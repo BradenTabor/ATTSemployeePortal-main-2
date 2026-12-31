@@ -135,24 +135,31 @@ async function captureRoute(browser, route, label) {
 
       await emailInput.fill('design-check@atts.test');
       await page.locator('#auth-password').fill('definitely-wrong-123');
+      // Hold the auth request so the button's loading/disabled state stays visible.
+      const authRoute = /\/auth\/v1\/token/;
+      await page.route(authRoute, async (route) => {
+        await new Promise((r) => setTimeout(r, 5000));
+        await route.abort('failed').catch(() => {});
+      });
       await page.locator('button[type="submit"]').first().click({ timeout: 2500 }).catch(() => {});
-      await sleep(220);
+      await sleep(700);
       f = path.join(OUT, `desktop-${label}-loading.jpg`);
       await shot(page, f); results.states.push(path.basename(f));
-      await sleep(5500);
+      await sleep(5200);
       f = path.join(OUT, `desktop-${label}-error.jpg`);
       await shot(page, f); results.states.push(path.basename(f));
+      await page.unroute(authRoute).catch(() => {});
     }
   } catch { /* ignore */ }
 
   // hero load motion burst
   ensure(path.join(OUT, 'motion'));
   await page.goto(BASE + route, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
-  await sleep(200);
-  for (let i = 0; i < 10; i++) {
+  await sleep(450);
+  for (let i = 0; i < 12; i++) {
     const f = path.join(OUT, 'motion', `motion-hero-${label}-${String(i).padStart(2, '0')}.jpg`);
     await shot(page, f).catch(() => {});
-    await sleep(280);
+    await sleep(320);
     results.motion++;
   }
   await page.close().catch(() => {});
