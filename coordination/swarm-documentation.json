@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "concurrency": 1,
+  "jobs": [
+    {
+      "id": "documentation",
+      "agent": "openai",
+      "sensitive": false,
+      "model": "gpt-4.1-mini",
+      "prompt": "Write a concise first-run checklist grounded only in the supplied README. Include setup, validation, review and integration; do not invent features.",
+      "context": [
+        "README.md"
+      ],
+      "outputs": [
+        "coordination/documentation.md"
+      ],
+      "maxOutputTokens": 4096,
+      "timeoutMs": 180000
+    }
+  ]
+}
