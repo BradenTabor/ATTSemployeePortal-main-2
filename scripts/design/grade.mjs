@@ -142,7 +142,7 @@ async function callAnthropic({ prompt, images, rubric }) {
   const content = [{ type: 'text', text: prompt }];
   for (const im of images) content.push({ type: 'image', source: { type: 'base64', media_type: im.mime, data: im.data } });
   const body = {
-    model, max_tokens: 3500, temperature: 0.2,
+    model, max_tokens: 3500,
     system: `You are the INDEPENDENT DESIGN GRADER (Opus 5.6) for the ATTS Employee Portal redesign. You see only screenshots and the rubric — never source code or the builder's claims. Be exacting and fair. Score every design criterion on the 1–5 scale, cite what you actually see, and return ONLY the JSON object requested. Rubric:\n\n${rubric}`,
     messages: [{ role: 'user', content }],
   };

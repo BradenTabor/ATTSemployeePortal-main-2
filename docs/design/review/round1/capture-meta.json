@@ -1,0 +1,24 @@
+{
+  "capturedAt": "2026-12-31T23:25:34.633Z",
+  "routes": [
+    {
+      "route": "/",
+      "label": "home",
+      "desktop": [
+        "desktop-home.jpg"
+      ],
+      "mobile": [
+        "mobile-home.jpg",
+        "mobile-home-scroll-00.jpg"
+      ],
+      "states": [
+        "desktop-home-signup.jpg",
+        "mobile-home-signup.jpg",
+        "reduced-motion-desktop-home.jpg"
+      ],
+      "motion": 10,
+      "body": "ALL TERRAIN TREE SERVICE PORTAL ATTS / PORTAL 01 / FIELD OPERATIONS Welcome back Sign in to reach your dashboard and stay connected with your crew. 01 Safety-first OSHA & ANSI work"
+    }
+  ],
+  "totalImages": 16
+}

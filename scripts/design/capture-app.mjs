@@ -16,7 +16,8 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import net from 'node:net';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, '../..');
@@ -24,8 +25,8 @@ const argv = process.argv.slice(2);
 const arg = (n, d = null) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
 const ROUND = path.resolve(REPO, arg('round', 'docs/design/review/round1'));
 const ROUTES = String(arg('routes', '/')).split(',').map((s) => s.trim()).filter(Boolean);
-const PORT = Number(arg('port', '5199'));
-const BASE = `http://127.0.0.1:${PORT}`;
+let PORT = Number(arg('port', '0'));
+let BASE = '';
 const OUT = path.join(ROUND, 'candidate');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -44,6 +45,16 @@ async function waitForServer(url, timeoutMs = 90000) {
   return false;
 }
 
+async function dismissUpdateIfPresent(page) {
+  try {
+    const btn = page.getByRole('button', { name: /Update Now/i }).first();
+    if (await btn.isVisible({ timeout: 800 }).catch(() => false)) {
+      await btn.click({ timeout: 2500 }).catch(() => {});
+      await sleep(4500);
+    }
+  } catch { /* ignore */ }
+}
+
 async function shot(page, file, opts = {}) {
   await page.screenshot({ path: file, type: 'jpeg', quality: 86, timeout: 45000, ...opts }).catch((e) => console.warn('shot fail', path.basename(file), e.message.slice(0, 120)));
 }
@@ -52,14 +63,16 @@ async function captureRoute(browser, route, label) {
   const results = { route, label, desktop: [], mobile: [], states: [], motion: 0 };
 
   // ---------- desktop ----------
-  const dctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const dctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, serviceWorkers: 'block' });
   const page = await dctx.newPage();
   page.on('pageerror', (e) => console.warn('pageerror:', e.message.slice(0, 160)));
   await page.goto(BASE + route, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch((e) => console.warn('goto:', e.message.slice(0, 120)));
   await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
   await sleep(2600);
+  await dismissUpdateIfPresent(page);
   await page.evaluate(() => document.fonts && document.fonts.ready).catch(() => {});
   await sleep(600);
+  results.body = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 180);
   const dFile = path.join(OUT, `desktop-${label}.jpg`);
   await shot(page, dFile);
   results.desktop.push(path.basename(dFile));
@@ -83,16 +96,16 @@ async function captureRoute(browser, route, label) {
 
   // auth mode toggle state (sign-up)
   try {
-    const toggle = page.getByRole('button', { name: /Sign Up|Switch to Sign Up|Create/i }).first();
-    if (await toggle.isVisible({ timeout: 800 }).catch(() => false)) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const toggle = page.locator('button').filter({ hasText: /^\s*Sign Up\s*$/i }).first();
+    if (await toggle.count() && await toggle.isVisible().catch(() => false)) {
       await toggle.click({ timeout: 2500 }).catch(() => {});
       await sleep(1100);
       const f = path.join(OUT, `desktop-${label}-signup.jpg`);
       await shot(page, f);
       results.states.push(path.basename(f));
-      // back to sign in if possible
-      const back = page.getByRole('button', { name: /Sign In|Switch to Sign In/i }).first();
-      if (await back.isVisible({ timeout: 600 }).catch(() => false)) { await back.click({ timeout: 2000 }).catch(() => {}); await sleep(600); }
+      const back = page.locator('button').filter({ hasText: /^\s*Sign In\s*$/i }).first();
+      if (await back.count() && await back.isVisible().catch(() => false)) { await back.click({ timeout: 2000 }).catch(() => {}); await sleep(600); }
     }
   } catch { /* ignore */ }
 
@@ -110,11 +123,12 @@ async function captureRoute(browser, route, label) {
   await dctx.close().catch(() => {});
 
   // ---------- mobile ----------
-  const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   const mp = await mctx.newPage();
   await mp.goto(BASE + route, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
   await mp.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
   await sleep(2600);
+  await dismissUpdateIfPresent(mp);
   await mp.evaluate(() => document.fonts && document.fonts.ready).catch(() => {});
   await sleep(500);
   const mFile = path.join(OUT, `mobile-${label}.jpg`);
@@ -135,8 +149,8 @@ async function captureRoute(browser, route, label) {
   // mobile signup state (if toggle exists)
   try {
     await mp.evaluate(() => window.scrollTo(0, 0));
-    const toggle = mp.getByRole('button', { name: /Sign Up|Switch to Sign Up|Create/i }).first();
-    if (await toggle.isVisible({ timeout: 700 }).catch(() => false)) {
+    const toggle = mp.locator('button').filter({ hasText: /^\s*Sign Up\s*$/i }).first();
+    if (await toggle.count() && await toggle.isVisible().catch(() => false)) {
       await toggle.click({ timeout: 2500 }).catch(() => {});
       await sleep(1000);
       const f = path.join(OUT, `mobile-${label}-signup.jpg`);
@@ -148,7 +162,7 @@ async function captureRoute(browser, route, label) {
   await mctx.close().catch(() => {});
 
   // ---------- reduced motion ----------
-  const rctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const rctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
   const rp = await rctx.newPage();
   await rp.goto(BASE + route, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
   await sleep(2200);
@@ -165,10 +179,22 @@ async function main() {
   ensure(OUT);
   ensure(path.join(OUT, 'motion'));
   console.log(`round: ${path.relative(REPO, ROUND)}`);
-  console.log('starting vite dev server...');
-  const server = spawn('npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
+  console.log('building production bundle for preview...');
+  const env = { ...process.env, VITE_SUPABASE_URL: process.env.VITE_SUPABASE_URL || 'https://placeholder.supabase.co', VITE_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY || 'placeholder-anon-key' };
+  spawnSync('npm', ['run', 'build'], { cwd: REPO, env, stdio: 'inherit' });
+  if (!PORT) {
+    PORT = await new Promise((resolve, reject) => {
+      const s = net.createServer();
+      s.once('error', reject);
+      s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => resolve(p)); });
+    });
+  }
+  BASE = `http://127.0.0.1:${PORT}`;
+  console.log('starting vite preview server on', BASE);
+  const server = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
     cwd: REPO,
-    env: { ...process.env, VITE_SUPABASE_URL: process.env.VITE_SUPABASE_URL || 'https://placeholder.supabase.co', VITE_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY || 'placeholder-anon-key' },
+    env,
+    detached: true,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let serverLog = '';
@@ -184,8 +210,8 @@ async function main() {
     for (const route of ROUTES) summary.push(await captureRoute(browser, route, slug(route)));
   } finally {
     await browser.close().catch(() => {});
-    server.kill('SIGTERM');
-    try { spawn('pkill', ['-P', String(server.pid)]); } catch { /* ignore */ }
+    try { process.kill(-server.pid, 'SIGTERM'); } catch { /* ignore */ }
+    try { server.kill('SIGTERM'); } catch { /* ignore */ }
   }
   const meta = { capturedAt: new Date().toISOString(), routes: summary, totalImages: fs.readdirSync(OUT).filter((f) => f.endsWith('.jpg')).length + (fs.existsSync(path.join(OUT, 'motion')) ? fs.readdirSync(path.join(OUT, 'motion')).length : 0) };
   fs.writeFileSync(path.join(ROUND, 'capture-meta.json'), JSON.stringify(meta, null, 2) + '\n');
