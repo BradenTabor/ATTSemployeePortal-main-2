@@ -2,7 +2,7 @@
 /**
  * Payroll Hours Reminder SMS
  *
- * Thu–Sat 8:00 AM America/Chicago (dual UTC crons + wall-clock guard).
+ * Mon–Thu 6:00 PM America/Chicago (dual UTC crons + wall-clock guard).
  * Escalating reminders to submit payroll hours before Saturday.
  *
  * Invoke: x-internal-key: INTERNAL_SECRET or Bearer service role.
@@ -25,18 +25,19 @@ const BATCH_SIZE = 500;
 const MAX_FIRST_NAME_LEN = 40;
 const MAX_SMS_LEN = 160;
 
-const DOW_TO_TIER: Record<number, 1 | 2 | 3> = { 4: 1, 5: 2, 6: 3 };
+// Mon/Tue: friendly (tier 1) · Wed: due Saturday (tier 2) · Thu: last reminder (tier 3)
+const DOW_TO_TIER: Record<number, 1 | 2 | 3> = { 1: 1, 2: 1, 3: 2, 4: 3 };
 
 const BODY_WITH_NAME: Record<1 | 2 | 3, string> = {
   1: "ATTS: Hi {name}, friendly reminder to submit your payroll hours before Saturday. Open the ATTS app, Forms, Payroll Form. Reply STOP to opt out.",
-  2: "ATTS: Hi {name}, payroll hours are due tomorrow (Saturday). Please submit today via the ATTS app, Forms, Payroll Form. Reply STOP to opt out.",
-  3: "ATTS: Hi {name}, today is the deadline for payroll hours. Please submit as soon as you can via the ATTS app, Forms, Payroll Form. Reply STOP to opt out.",
+  2: "ATTS: Hi {name}, payroll hours are due Saturday. Please submit today via the ATTS app, Forms, Payroll Form. Reply STOP to opt out.",
+  3: "ATTS: Hi {name}, last reminder - payroll hours are due Saturday. Please submit via the ATTS app, Forms, Payroll Form. Reply STOP to opt out.",
 };
 
 const BODY_NO_NAME: Record<1 | 2 | 3, string> = {
   1: "ATTS: Friendly reminder to submit payroll hours before Saturday. ATTS app, Forms, Payroll Form. Reply STOP to opt out.",
-  2: "ATTS: Payroll hours are due tomorrow (Saturday). Submit today via ATTS app, Forms, Payroll Form. Reply STOP to opt out.",
-  3: "ATTS: Today is the deadline for payroll hours. Submit via ATTS app, Forms, Payroll Form. Reply STOP to opt out.",
+  2: "ATTS: Payroll hours are due Saturday. Submit today via ATTS app, Forms, Payroll Form. Reply STOP to opt out.",
+  3: "ATTS: Last reminder - payroll hours are due Saturday. Submit via ATTS app, Forms, Payroll Form. Reply STOP to opt out.",
 };
 
 function json(data: unknown, status = 200) {
@@ -97,7 +98,7 @@ function getChicagoDayOfWeekParts(): number {
   return map[day] ?? -1;
 }
 
-function isEightAmChicago(now = new Date()): boolean {
+function isSixPmChicago(now = new Date()): boolean {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: TZ,
     hour: "numeric",
@@ -106,7 +107,7 @@ function isEightAmChicago(now = new Date()): boolean {
   }).formatToParts(now);
   const hour = Number(parts.find((p) => p.type === "hour")?.value);
   const minute = Number(parts.find((p) => p.type === "minute")?.value);
-  return hour === 8 && minute >= 0 && minute < 5;
+  return hour === 18 && minute >= 0 && minute < 5;
 }
 
 function buildMessageForTier(
@@ -162,8 +163,8 @@ Deno.serve(async (req: Request) => {
 
   const todayStr = getChicagoToday();
 
-  if (!forceDay && !isEightAmChicago()) {
-    return json({ skipped: true, reason: "Not 8 AM Central", date: todayStr });
+  if (!forceDay && !isSixPmChicago()) {
+    return json({ skipped: true, reason: "Not 6 PM Central", date: todayStr });
   }
 
   const { data: settingsRow } = await supabase
@@ -193,7 +194,9 @@ Deno.serve(async (req: Request) => {
     tier = mapped;
   }
 
-  if (tier === 1 || tier === 2) {
+  // Every Mon–Thu run is before the Saturday deadline, so a company-calendar
+  // day off skips all tiers (there is no separate deadline-day run any more).
+  {
     const { data: companyOff } = await supabase
       .from("company_calendar")
       .select("date")

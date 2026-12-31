@@ -15,7 +15,7 @@
 #   - monthly-compliance-summary (1st of every month, 14:00 UTC = 8 AM CST) - executive compliance email
 #   - weekly-attendance-summary (Monday 12:00 UTC = 7 AM CDT / 6 AM CST) - weekly attendance email
 #   - weekly-safety-audit-report (Friday 23:00 UTC = 5 PM CST) - weekly safety audit report
-#   - payroll-hours-reminder-sms-utc14 / utc13 (Thu-Sat 14:00/13:00 UTC) - payroll hours SMS; wall-clock 8 AM CT guard
+#   - payroll-hours-reminder-sms-utc14 / utc13 (Mon-Thu 00:00/23:00 UTC) - payroll hours SMS; wall-clock 6 PM CT guard
 #
 # It avoids committing the service role key to the repository.
 #
@@ -396,7 +396,7 @@ SELECT cron.schedule(
 );
 
 -- =============================================================================
--- 12. Payroll Hours Reminder SMS — UTC+14 slot (Thu-Sat 14:00 UTC = 8 AM CST)
+-- 12. Payroll Hours Reminder SMS — UTC 00:00 slot (Mon-Thu 6 PM CST = 00:00 UTC Tue-Fri)
 -- =============================================================================
 DO \$\$
 BEGIN
@@ -407,7 +407,7 @@ END \$\$;
 
 SELECT cron.schedule(
   'payroll-hours-reminder-sms-utc14',
-  '0 14 * * 4,5,6',
+  '0 0 * * 2,3,4,5',
   \$cron\$
   SELECT net.http_post(
     url := 'https://emqqxfzahmwnehxcpxzp.supabase.co/functions/v1/payroll-hours-reminder-sms',
@@ -421,7 +421,7 @@ SELECT cron.schedule(
 );
 
 -- =============================================================================
--- 13. Payroll Hours Reminder SMS — UTC+13 slot (Thu-Sat 13:00 UTC = 8 AM CDT)
+-- 13. Payroll Hours Reminder SMS — UTC 23:00 slot (Mon-Thu 6 PM CDT = 23:00 UTC Mon-Thu)
 -- =============================================================================
 DO \$\$
 BEGIN
@@ -432,7 +432,7 @@ END \$\$;
 
 SELECT cron.schedule(
   'payroll-hours-reminder-sms-utc13',
-  '0 13 * * 4,5,6',
+  '0 23 * * 1,2,3,4',
   \$cron\$
   SELECT net.http_post(
     url := 'https://emqqxfzahmwnehxcpxzp.supabase.co/functions/v1/payroll-hours-reminder-sms',
@@ -484,8 +484,8 @@ if [ $? -eq 0 ]; then
   echo "   • monthly-compliance-summary       - 1st of each month 8:00 AM CST (14:00 UTC)"
   echo "   • weekly-attendance-summary         - Monday 7:00 AM CDT / 6:00 AM CST (12:00 UTC)"
   echo "   • weekly-safety-audit-report        - Friday 5:00 PM CST (23:00 UTC)"
-  echo "   • payroll-hours-reminder-sms-utc14  - Thu-Sat 8 AM CST (14:00 UTC) + wall-clock guard"
-  echo "   • payroll-hours-reminder-sms-utc13  - Thu-Sat 8 AM CDT (13:00 UTC) + wall-clock guard"
+  echo "   • payroll-hours-reminder-sms-utc14  - Mon-Thu 6 PM CST (00:00 UTC Tue-Fri) + wall-clock guard"
+  echo "   • payroll-hours-reminder-sms-utc13  - Mon-Thu 6 PM CDT (23:00 UTC Mon-Thu) + wall-clock guard"
   echo ""
   echo "📊 To verify execution history:"
   echo "   SELECT * FROM public.cron_job_runs ORDER BY start_time DESC LIMIT 10;"

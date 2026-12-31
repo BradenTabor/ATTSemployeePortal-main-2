@@ -1,20 +1,21 @@
 # Payroll Hours Reminder SMS
 
-**Production status:** Live on `emqqxfzahmwnehxcpxzp` — `payroll_reminder_sms_config.enabled = true`, crons active Thu–Sat 8 AM CT (~21 recipients per run).
+**Production status:** Live on `emqqxfzahmwnehxcpxzp` — `payroll_reminder_sms_config.enabled = true`, crons active Mon–Thu 6 PM CT (~21 recipients per run).
 
-Automated SMS every **Thursday, Friday, and Saturday at 8:00 AM America/Chicago**, reminding active employees to submit payroll hours before Saturday. Sent via **ClickSend** from Edge Function `payroll-hours-reminder-sms`.
+Automated SMS every **Monday, Tuesday, Wednesday, and Thursday at 6:00 PM America/Chicago**, reminding active employees to submit payroll hours before Saturday. Sent via **ClickSend** from Edge Function `payroll-hours-reminder-sms`.
 
 ## Schedule
 
 | Day (Central) | Tier | Tone |
 |---------------|------|------|
-| Thursday | 1 | Friendly reminder |
-| Friday | 2 | Due tomorrow — please submit today |
-| Saturday | 3 | Deadline today |
+| Monday | 1 | Friendly reminder |
+| Tuesday | 1 | Friendly reminder |
+| Wednesday | 2 | Due Saturday — please submit today |
+| Thursday | 3 | Last reminder — due Saturday |
 
-**DST:** Transitions occur at 2:00 AM on Sundays in March and November. This schedule runs Thu–Sat at 8:00 AM CT only, so transition days never affect delivery. Two pg_cron jobs (`payroll-hours-reminder-sms-utc14` at 14:00 UTC, `payroll-hours-reminder-sms-utc13` at 13:00 UTC) both call the same function; an in-function **wall-clock guard** (`isEightAmChicago`) ensures only the invocation at true 8:00 AM Central sends.
+**DST:** Transitions occur at 2:00 AM on Sundays in March and November. This schedule runs Mon–Thu at 6:00 PM CT only, so transition days never affect delivery. Two pg_cron jobs call the same function — `payroll-hours-reminder-sms-utc14` at 00:00 UTC Tue–Fri (6:00 PM CST) and `payroll-hours-reminder-sms-utc13` at 23:00 UTC Mon–Thu (6:00 PM CDT). Job names are kept for the cron-monitoring views. An in-function **wall-clock guard** (`isSixPmChicago`) ensures only the invocation at true 6:00 PM Central sends.
 
-**Company calendar:** Thu and Fri runs skip when `company_calendar` has today’s date. **Saturday always sends** (deadline day).
+**Company calendar:** Every run skips when `company_calendar` has today’s date.
 
 ## Recipients
 
@@ -35,10 +36,10 @@ Payroll submission is an external Google Form; the app cannot detect who has sub
 
 All expected skips return **HTTP 200** with `{ skipped: true, reason }` so pg_cron does not log false failures:
 
-- Not 8 AM Central (wrong UTC slot)
+- Not 6 PM Central (wrong UTC slot)
 - Disabled via `app_settings.payroll_reminder_sms_config`
-- Company calendar (Thu/Fri)
-- Not Thu/Fri/Sat
+- Company calendar
+- Not Mon–Thu
 - Already sent / in progress
 
 Auth failures: **401**. DB/ClickSend failures: **500**.
@@ -66,7 +67,7 @@ Returns `eligible_count`, exclusions, and `sample_messages`.
 
 ## force_day (testing)
 
-Service role only. Bypasses wall-clock guard and day-of-week. Sets tier directly (`1` = Thu copy, `2` = Fri, `3` = Sat).
+Service role only. Bypasses wall-clock guard and day-of-week. Sets tier directly (`1` = friendly reminder, `2` = due Saturday, `3` = last reminder).
 
 ```bash
 curl -s -X POST ".../payroll-hours-reminder-sms" \
@@ -145,19 +146,19 @@ WHERE recipient_count > 0
 ### 4. Annual estimate
 
 ```
-messages_per_year = N × 3 × 52
+messages_per_year = N × 4 × 52
 annual_usd        = messages_per_year × P × 1 segment
 ```
 
-Example: N=22, P=$0.024 → ~$82.37/year (replace with your SQL results).
+Example: N=22, P=$0.024 → ~$109.82/year (replace with your SQL results).
 
 ### Approval checklist
 
 - [ ] Phone diagnostic → `regex_fail = ___`
 - [ ] Eligible recipients → **N = ___**
 - [ ] Avg price or ClickSend dashboard → **P = $___/segment**
-- [ ] Annual cost **N × 156 × P = $___**
-- [ ] ClickSend balance OK for first month (~N × 3 × P)
+- [ ] Annual cost **N × 208 × P = $___**
+- [ ] ClickSend balance OK for first month (~N × 4 × P)
 - [ ] Dry-run `eligible_count` matches SQL (± normalization)
 - [ ] `deploy-cron-auth.sh` run after migration
 - [ ] `payroll_reminder_sms_config.enabled = true`
@@ -165,7 +166,7 @@ Example: N=22, P=$0.024 → ~$82.37/year (replace with your SQL results).
 ## Deploy
 
 1. `supabase functions deploy payroll-hours-reminder-sms --no-verify-jwt`
-2. Apply migration `20260521120000_payroll_hours_reminder_sms.sql` (or `psql $SUPABASE_DB_URL -f ...`)
+2. Apply migrations `20260521120000_payroll_hours_reminder_sms.sql` and `20261231223000_payroll_reminder_mon_thu_6pm.sql` (or `psql $SUPABASE_DB_URL -f ...`). The schedule migration uses `cron.alter_job` so the existing cron Bearer token is preserved.
 3. Configure cron Bearer keys (`./scripts/deploy-cron-auth.sh` or payroll-only SQL in deploy section)
 4. `./scripts/test-payroll-sms-reminder.sh` — dry-run + idempotency checks (no SMS)
 5. Enable after cost approval (`payroll_reminder_sms_config.enabled`)
