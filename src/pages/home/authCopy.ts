@@ -28,8 +28,8 @@ export const AUTH_VALUE_PROP =
 export const AUTH_INTERFACE = {
   brand: "All Terrain",
   fieldGrid: "FIELD GRID / 01",
-  canopyLayer: "CANOPY LAYER",
-  altitude: "ALT 000m",
+  canopyLayer: "CANOPY LAYER / 05",
+  utilitySpan: "UTILITY SPAN / 02",
   brandDetail: "Tree Service Portal",
   portalCode: "ATTS / PORTAL",
   fieldOperations: "01 / Field operations",
@@ -64,7 +64,7 @@ export const AUTH_FORM_COPY = {
     description: "Enter your details to access the portal.",
     passwordPlaceholder: "Enter password",
     submit: "Sign In",
-    pending: "Signing in...",
+    pending: "Signing in…",
     switchHint: "New to ATTS? Switch to Sign Up.",
   },
   signup: {
@@ -73,10 +73,36 @@ export const AUTH_FORM_COPY = {
     description: "Set up your account with your crew details.",
     passwordPlaceholder: "Create password",
     submit: "Create Account",
-    pending: "Creating account...",
+    pending: "Creating account…",
     switchHint: "Already have an account? Sign in above.",
   },
 } as const;
+
+/** Only curated recovery copy reaches the form; provider/JS strings stay out. */
+export function authErrorMessage(error: string): string {
+  if (/fetch|network|connection|timeout|timed out|load failed/i.test(error)) {
+    return "Couldn't reach the portal. Check your connection and try again.";
+  }
+  if (/invalid.*credentials|invalid.*password/i.test(error)) {
+    return "That email and password don't match. Check your details and try again.";
+  }
+  if (/email.*not confirmed/i.test(error)) {
+    return "Confirm your email using the link in your inbox, then sign in.";
+  }
+  if (/already.*registered|already.*exists/i.test(error)) {
+    return "This email already has an account. Switch to Sign In or reset your password.";
+  }
+  if (/rate.?limit|too many|too.*requests|security purposes/i.test(error)) {
+    return "You've tried a few times. Wait a moment, then try again.";
+  }
+  if (/password.*(weak|short|least)|weak.*password/i.test(error)) {
+    return "Choose a stronger password with at least 6 characters, then try again.";
+  }
+  if (/required onboarding/i.test(error)) {
+    return "Complete your name and license details to create your account.";
+  }
+  return "We couldn't complete your request. Please try again in a moment.";
+}
 
 /** Validation belongs to the form presentation; auth handlers stay unchanged. */
 export const AUTH_VALIDATION = {

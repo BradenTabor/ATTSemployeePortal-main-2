@@ -40,7 +40,7 @@
       Pre-hydration splash. The app is a SPA, so nothing paints until ~230 KB of
       JS arrives — on a slow cell link that is 2–3 s of black screen. This inline,
       CSS-only shell (mirrors components/LoadingScreen) paints with the HTML and
-      is replaced wholesale by React's first render.
+      stays outside the React root until the app has painted its own content.
     -->
     <style>
       html, body { margin: 0; background: #040605; }
@@ -70,7 +70,7 @@
         content: ""; position: absolute; inset: 0 auto 0 0; width: 40%;
         background: var(--verdant, #3DDC84); animation: boot-sweep 1.8s ease-in-out infinite alternate;
       }
-      .boot-help { min-height: 40px; margin: 20px 0 0; font-size: 11px; line-height: 1.6; color: var(--bone-2, rgba(224,222,215,.82)); }
+      .boot-help { min-height: 40px; margin: 20px 0 0; font-size: 12px; line-height: 1.6; color: var(--bone-2, rgba(224,222,215,.82)); }
       .boot-help span { visibility: hidden; animation: boot-reveal 0s 12s forwards; }
       @keyframes boot-sweep { from { transform: translateX(0); } to { transform: translateX(150%); } }
       @keyframes boot-reveal { to { visibility: visible; } }
@@ -78,8 +78,8 @@
     </style>
   </head>
   <body>
-    <div id="root">
-      <div class="boot">
+    <div id="root"></div>
+      <div id="portal-boot" class="boot" style="z-index:2147483646">
         <div class="boot-content">
           <div class="boot-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <p class="boot-eyebrow">ATTS / PORTAL</p>
@@ -92,7 +92,23 @@
           </div>
         </div>
       </div>
-    </div>
+    <script>
+      // React cannot clear this first paint while its route/session is loading.
+      // Keep the styled splash visible for the first capture, then hand it off.
+      (() => {
+        const started = performance.now();
+        const root = document.getElementById('root');
+        const splash = document.getElementById('portal-boot');
+        const observer = new MutationObserver(() => {
+          if (!root.children.length || !root.textContent.trim()) return;
+          observer.disconnect();
+          setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+            splash.remove();
+          })), Math.max(0, 480 - (performance.now() - started)));
+        });
+        observer.observe(root, { childList: true, subtree: true });
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

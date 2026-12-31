@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useNetworkStore } from "../lib/networkStatus";
@@ -16,6 +16,20 @@ export default function Home() {
   const isDeviceOnline = useNetworkStore((s) => s.isOnline);
   const auth = useAuthForm();
   const hero = AUTH_HERO[auth.mode];
+  const [entered, setEntered] = useState(false);
+
+  // Start the signature entrance after both the HTML and session splashes leave.
+  useEffect(() => {
+    const reveal = () => {
+      if (document.querySelector(".boot")) return;
+      setEntered(true);
+      observer.disconnect();
+    };
+    const observer = new MutationObserver(reveal);
+    observer.observe(document.body, { childList: true, subtree: true });
+    reveal();
+    return () => observer.disconnect();
+  }, []);
 
   // Redirect to the appropriate dashboard based on user role
   useEffect(() => {
@@ -28,9 +42,9 @@ export default function Home() {
 
   return (
     <AuthShell
-      brand={<AuthBrandPanel title={hero.title} subtitle={hero.subtitle} />}
+      brand={<AuthBrandPanel title={hero.title} subtitle={hero.subtitle} entered={entered} />}
       footer={
-        <p className="text-center [font-family:'Martian_Mono',monospace] text-[10px] xl:text-[11px] uppercase leading-relaxed tracking-[0.08em] text-[var(--ink-2,#6A6966)]">
+        <p className="text-center text-xs leading-relaxed text-[var(--ink-2,#6A6966)]">
           {AUTH_INTERFACE.footer}
         </p>
       }

@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { Lock, ArrowUpRight, WifiOff, ChevronDown, CalendarDays } from "lucide-react";
-import { AUTH_FORM_COPY, AUTH_INTERFACE, AUTH_VALIDATION, LICENSE_CLASS_OPTIONS, type AuthMode } from "./authCopy";
+import { AlertCircle, Lock, ArrowUpRight, WifiOff, ChevronDown, CalendarDays } from "lucide-react";
+import { authErrorMessage, AUTH_FORM_COPY, AUTH_INTERFACE, AUTH_VALIDATION, LICENSE_CLASS_OPTIONS, type AuthMode } from "./authCopy";
 import type { AuthFormApi } from "./useAuthForm";
 
 interface AuthFormProps {
@@ -12,13 +12,13 @@ interface AuthFormProps {
 }
 
 const focusStyles = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ember,#FF3D00)]";
-const inputStyles = `block h-12 min-h-[48px] w-full min-w-0 appearance-none rounded-none border border-[var(--line-light,rgba(39,38,37,.16))] bg-transparent px-3 py-2 text-base text-[var(--ink,#272625)] placeholder:text-[var(--ink-2,#6A6966)] transition-colors duration-150 hover:border-[var(--ink-2,#6A6966)] aria-[invalid=true]:border-[var(--danger)] disabled:cursor-not-allowed disabled:bg-[var(--paper-2)] disabled:opacity-60 motion-reduce:transition-none ${focusStyles}`;
-const labelStyles = "block [font-family:'Martian_Mono',monospace] text-[10px] xl:text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--ink-2,#6A6966)]";
+const inputStyles = `block h-12 min-h-[48px] w-full min-w-0 appearance-none rounded-none border border-[color-mix(in_srgb,var(--ink)_28%,transparent)] bg-transparent px-3 py-2 text-base text-[var(--ink,#272625)] placeholder:text-[var(--ink-2,#6A6966)] transition-colors duration-150 hover:border-[color-mix(in_srgb,var(--ink)_45%,transparent)] aria-[invalid=true]:border-[var(--danger,#E5484D)] aria-[invalid=true]:bg-[color-mix(in_srgb,var(--danger)_4%,var(--paper))] disabled:cursor-not-allowed disabled:bg-[var(--paper-2)] disabled:opacity-60 motion-reduce:transition-none ${focusStyles}`;
+const labelStyles = "block [font-family:'Martian_Mono',monospace] text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--ink-2,#6A6966)]";
 
 const MODES: AuthMode[] = ["login", "signup"];
 
 function FieldError({ id, message }: { id: string; message?: string }) {
-  return message ? <p id={`${id}-error`} className="text-xs leading-snug text-[var(--danger)]" aria-live="polite">{message}</p> : null;
+  return message ? <p id={`${id}-error`} className="flex items-start gap-1.5 text-xs leading-relaxed text-[var(--danger,#E5484D)]" aria-live="polite"><AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span>{message}</span></p> : null;
 }
 
 function validExpiration(value: string) {
@@ -75,7 +75,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline, hasSes
         <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-[var(--ink,#272625)]" />
         <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-[var(--ink,#272625)]" />
       </div>
-      <div className="flex items-center justify-between border-b border-[var(--line-light,rgba(39,38,37,.16))] px-5 py-3 [font-family:'Martian_Mono',monospace] text-[10px] xl:text-[11px] uppercase tracking-[0.12em] sm:px-6">
+      <div className="flex items-center justify-between border-b border-[var(--line-light,rgba(39,38,37,.16))] px-5 py-3 [font-family:'Martian_Mono',monospace] text-[11px] uppercase tracking-[0.12em] sm:px-6">
         <span>{AUTH_INTERFACE.accessLabel}</span>
         <Lock className="h-3.5 w-3.5" aria-hidden="true" />
       </div>
@@ -114,7 +114,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline, hasSes
                     setSubmitted(false);
                     auth.handleModeSwitch(option);
                   }}
-                  className={`relative min-h-[48px] flex-1 border-b-2 border-transparent px-3 py-3 [font-family:'Martian_Mono',monospace] text-[10px] xl:text-[11px] font-medium uppercase tracking-[0.12em] transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none ${focusStyles} ${active ? "text-[var(--ink,#272625)]" : "text-[var(--ink-2,#6A6966)] hover:border-[var(--ink-3,#A6A39D)] hover:text-[var(--ink,#272625)]"}`}
+                  className={`relative min-h-[48px] flex-1 border-b-2 border-transparent px-3 py-3 [font-family:'Martian_Mono',monospace] text-[11px] font-medium uppercase tracking-[0.12em] transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none ${focusStyles} ${active ? "text-[var(--ink,#272625)]" : "text-[var(--ink-2,#6A6966)] hover:border-[var(--ink-3,#A6A39D)] hover:text-[var(--ink,#272625)]"}`}
                 >
                   {active && (
                     <motion.span
@@ -132,7 +132,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline, hasSes
           </div>
         </div>
 
-        <div className="mt-4">
+        <div className="mt-6">
           <h2 className="text-[clamp(1.625rem,2.2vw,2rem)] font-semibold leading-[1.05] tracking-[-0.03em]">{copy.title}</h2>
           <p className="mt-2 text-sm leading-relaxed text-[var(--ink-2,#6A6966)]">{copy.description}</p>
         </div>
@@ -145,7 +145,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline, hasSes
         )}
 
         <form id="auth-fields" role="tabpanel" aria-labelledby={`auth-tab-${auth.mode}`} aria-busy={loading} noValidate onSubmit={handleSubmit} className="mt-4 space-y-3">
-          {submitted && Object.keys(errors).length > 0 && <p role="alert" className="border-l-2 border-[var(--danger)] bg-[var(--paper-2)] px-3 py-2 text-sm text-[var(--ink)]">{AUTH_VALIDATION.summary}</p>}
+          {submitted && Object.keys(errors).length > 0 && <p role="alert" className="flex items-start gap-2 border-l-2 border-[var(--danger)] bg-[var(--paper-2)] px-3 py-2 text-sm text-[var(--ink)]"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--danger)]" aria-hidden="true" /><span>{AUTH_VALIDATION.summary}</span></p>}
           <div className="space-y-1.5 text-left">
             <label htmlFor="auth-email" className={labelStyles}>
               {AUTH_INTERFACE.email}
@@ -170,7 +170,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline, hasSes
                 {AUTH_INTERFACE.password}
               </label>
               {isSignup && (
-                <span className="flex items-center gap-1 text-[10px] xl:text-[11px] text-[var(--ink-2,#6A6966)]">
+                <span className="flex items-center gap-1 text-xs text-[var(--ink-2,#6A6966)]">
                   <Lock className="h-3 w-3" aria-hidden="true" />
                   {AUTH_INTERFACE.passwordMinimum}
                 </span>
@@ -193,7 +193,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline, hasSes
                 type="button"
                 disabled={loading}
                 onClick={() => auth.setShowPassword((prev) => !prev)}
-                className={`absolute right-0.5 top-0.5 flex min-h-[44px] min-w-[48px] items-center justify-center [font-family:'Martian_Mono',monospace] text-[10px] xl:text-[11px] uppercase tracking-[0.1em] text-[var(--ink-2,#6A6966)] transition-colors hover:bg-[var(--paper-2,#E6E4DF)] hover:text-[var(--ink,#272625)] disabled:cursor-not-allowed disabled:opacity-60 ${focusStyles}`}
+                className={`absolute right-0.5 top-0.5 flex min-h-[44px] min-w-[56px] items-center justify-center text-xs font-medium text-[var(--ink-2,#6A6966)] transition-colors hover:bg-[var(--paper-2,#E6E4DF)] hover:text-[var(--ink,#272625)] disabled:cursor-not-allowed disabled:opacity-60 ${focusStyles}`}
                 aria-label={auth.showPassword ? "Hide password" : "Show password"}
               >
                 {auth.showPassword ? AUTH_INTERFACE.hide : AUTH_INTERFACE.show}
@@ -319,9 +319,12 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline, hasSes
           )}
 
           {error && (
-            <div role="alert" className="border-l-2 border-[var(--danger,#E5484D)] bg-[var(--paper-2,#E6E4DF)] px-4 py-3 text-sm text-[var(--ink,#272625)]">
-              <p className="font-semibold">{AUTH_VALIDATION.failure}</p>
-              <p className="mt-1">{error}</p>
+            <div role="alert" className="flex items-start gap-2.5 border-l-2 border-[var(--danger,#E5484D)] bg-[var(--paper-2,#E6E4DF)] px-4 py-3 text-sm text-[var(--ink,#272625)]">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--danger,#E5484D)]" aria-hidden="true" />
+              <div>
+                <p className="font-semibold">{AUTH_VALIDATION.failure}</p>
+                <p className="mt-1 leading-relaxed">{authErrorMessage(error)}</p>
+              </div>
             </div>
           )}
 
@@ -337,11 +340,11 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline, hasSes
             disabled={loading}
             aria-busy={loading}
             aria-label={loading ? copy.pending : copy.submit}
-            className={`group flex min-h-[52px] w-full items-center justify-between gap-3 rounded-none border border-[var(--ember,#FF3D00)] bg-[var(--ember,#FF3D00)] px-4 py-3 text-base font-semibold text-[var(--void,#040605)] transition-colors duration-150 enabled:hover:border-[var(--ink,#272625)] enabled:hover:bg-[var(--ink,#272625)] enabled:hover:text-[var(--paper,#EFEEEA)] enabled:active:bg-[var(--void,#040605)] disabled:cursor-wait disabled:border-[var(--line-light)] disabled:bg-[var(--paper-3)] disabled:text-[var(--ink-2)] motion-reduce:transition-none ${focusStyles}`}
+            className={`group flex min-h-[52px] w-full items-center justify-between gap-3 rounded-none border border-[var(--ember,#FF3D00)] bg-[var(--ember,#FF3D00)] px-4 py-3 text-base font-semibold text-[var(--void,#040605)] transition-colors duration-150 enabled:hover:border-[var(--ink,#272625)] enabled:hover:bg-[var(--ink,#272625)] enabled:hover:text-[var(--paper,#EFEEEA)] enabled:active:bg-[var(--void,#040605)] disabled:cursor-wait disabled:justify-center disabled:border-[var(--ink)] disabled:bg-[var(--ink)] disabled:text-[var(--paper)] motion-reduce:transition-none ${focusStyles}`}
           >
             {loading ? (
               <span role="status" className="flex items-center gap-2">
-                <svg className="h-4 w-4 animate-spin motion-reduce:animate-none" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <svg className="h-5 w-5 animate-spin motion-reduce:animate-none" viewBox="0 0 24 24" fill="none" aria-hidden>
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path
                     className="opacity-75"

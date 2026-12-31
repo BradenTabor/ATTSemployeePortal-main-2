@@ -13,7 +13,7 @@ interface SessionOverlayProps {
 /**
  * SessionOverlay — shown while an existing session is being restored.
  * Reuses the CANOPY splash so cold-load and session-restore feel identical,
- * fades its content over an opaque void backing before uncovering the app.
+ * fades the complete splash to uncover the app without an empty backing frame.
  */
 export default function SessionOverlay({ isLoading, playSound = false }: SessionOverlayProps) {
   const reduceMotion = useReducedMotion();
@@ -35,13 +35,11 @@ export default function SessionOverlay({ isLoading, playSound = false }: Session
           initial={{ opacity: 1 }}
           animate={{ opacity: 1 }}
           exit="exit"
-          variants={{ exit: { opacity: 1, transition: { duration: reduceMotion ? 0 : 0.18 } } }}
+          variants={{ exit: { opacity: 0, transition: { duration: reduceMotion ? 0 : 0.15, ease: EASE_CANOPY_IN } } }}
           className="fixed inset-0 bg-[var(--void,#040605)]"
           style={{ zIndex: Z.modal }}
         >
-          <motion.div variants={{ exit: { opacity: 0, transition: { duration: reduceMotion ? 0 : 0.18, ease: EASE_CANOPY_IN } } }}>
-            <LoadingScreen message="Restoring your session" />
-          </motion.div>
+          <LoadingScreen message="Restoring your session" />
         </motion.div>
       )}
     </AnimatePresence>

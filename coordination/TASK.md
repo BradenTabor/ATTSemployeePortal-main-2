@@ -44,9 +44,9 @@ Functionality grader: GPT Astra 6.3 (`openai/gpt-6.3-astra`, OpenRouter).
 - Raise any cap only with the owner's explicit approval.
 
 ## Model access verified by smoke runs
-- [ ] Anthropic `claude-opus-5-6` — pending first smoke call.
-- [ ] OpenRouter `openai/gpt-6.3-astra` — pending first smoke call.
-- [ ] Builder lane smoke job — pending.
+- [x] Anthropic `claude-opus-5-6` — verified live in rounds 1-2 (design grader returns structured scores).
+- [ ] OpenRouter `openai/gpt-6.3-astra` — BLOCKED: OpenRouter returns 402 insufficient credits (account total_credits 1730 / total_usage 1730.18, balance exhausted). Needs owner top-up before functionality grading can run.
+- [x] Builder lane smoke job — Claude `sonnet` (design-foundation) and Codex `gpt-6.1-sol` (auth-experience, auth-polish) completed and passed checks.
 
 ## Acceptance commands / UI or platform checks
 - `bash scripts/design/check.sh typecheck`
@@ -69,11 +69,20 @@ Functionality grader: GPT Astra 6.3 (`openai/gpt-6.3-astra`, OpenRouter).
   by the orchestrator; UI check + vision grading after each round).
 
 ## Current run IDs, ownership, build dispatch count and next action
-- No swarm runs dispatched yet (phase: reference capture + harness setup).
-- Build dispatch count: 0.
+- Run `1798758320619-c880e9a6` (round 1): design-foundation (Claude sonnet) + auth-experience (Codex) — integrated, checks green, commit e8edd85.
+- Round 1 capture + Opus 5.6 grade: 3.63/5 fail (D5=3, D6=3, D8=3; rest 4). Astra blocked (402 credits).
+- Run `1798759691993-8797215e` (round 2): auth-polish (Codex) — integrated, checks green, commit b4ccf0e.
+- Round 2 capture + Opus 5.6 grade: 3.88/5 fail (only D5=3; D1-D4/D6-D8=4).
+- Run `1798760438554-30fb0ca3` (round 3): auth-polish-r3 (Codex) — running.
+- Build dispatch count: 4 jobs across 3 runs.
+- Next action: integrate round 3, capture round3, re-grade with Opus; once D5>=4 and Astra credits added, re-run both graders. Then extend design system to app shell/dashboard (needs authenticated capture path).
 
 ## Actual checks, mutations, cost, remaining unknowns
 - Repo baseline before design work: typecheck/lint/unit(976 pass)/build green.
-- Reference capture in progress (see `.swarm/reference/`).
-- Unknowns: screen-by-screen scope for the first build round; spend ceiling for
-  multi-round Opus/Astra grading (current $5/day lane caps may throttle).
+- Reference capture complete: 263 sumslab + 370 endurosat raw images in `.swarm/reference/`; 98 curated in `docs/design/reference/curated/`.
+- All integrated build rounds: typecheck/lint/unit(976 pass, 43 skipped)/build green; bundle size check passed.
+- Swarm spend so far: $0.28 (Claude lane); Codex lane $0 reported.
+- Auth CLI is logged into Supabase as `bradenalltts@gmail.com` (ATTS project).
+- Blocker 1: OpenRouter credits exhausted -> GPT Astra 6.3 functionality grader cannot run.
+- Blocker 2: authenticated screens need an E2E Supabase database; project `opckcaoinceazlzmtryt` is empty (0 tables) and migration replay fails at 20241205_job_tracker (known issue #5). Options: seed E2E schema, provide a test account, or build a design-preview route.
+- Unknowns: screen-by-screen scope for app-wide rollout (dashboard/forms/etc.); spend ceiling for multi-round grading (lane daily caps $5/day).
