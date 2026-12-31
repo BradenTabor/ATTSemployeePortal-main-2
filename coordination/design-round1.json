@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "concurrency": 2,
+  "contract": "coordination/design-contract.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "design-foundation",
+      "agent": "claude",
+      "model": "sonnet",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Implement the CANOPY / ORBITAL design-token foundation and reusable primitives. Read docs/design/design-system.md, docs/design/tokens.json and coordination/design-contract.md first. Edit ONLY your declared outputs: src/index.css, tailwind.config.js, src/components/design/index.ts, Eyebrow.tsx, HudFrame.tsx, SignalButton.tsx, StatBlock.tsx, Reveal.tsx.\n\n1) src/index.css: ADD the CSS custom properties listed in the contract to :root (keep every existing CANOPY token and rule intact); add @media (prefers-reduced-motion: reduce) rules that neutralise new transform animations; add keyframes reveal-rise, frame-draw, signal-pulse, scan-line; add utility classes .type-display (font-family display, weight 700, tracking -0.03em, line-height 0.95), .type-editorial (Fraunces italic 400), .type-instrument (Martian Mono 500, uppercase, 11px, letter-spacing .12em) and .text-balance-safe if useful. Do not remove existing keyframes or classes used elsewhere.\n2) tailwind.config.js: extend theme.colors with paper, paper-2, paper-3, ink-2, ink-3, line-light, void, surface-1, surface-2, surface-3, bone, bone-2, bone-3, line-dark, ember, blueprint, amber, danger; extend fontFamily display/editorial/body/mono while keeping existing sans/display/mono; add keyframes/animation entries for reveal-rise, frame-draw, signal-pulse, scan-line. Keep every existing color/scale/screen untouched.\n3) src/components/design/*: implement the exact exported APIs in coordination/design-contract.md. Use cn from '@/lib/utils'; square corners (no rounded-xl/2xl/3xl); hairline borders; focus-visible ring; SignalButton supports primary/ember/outline/ghost/quiet x sm/md/lg, loading, href, forwards button props; HudFrame supports header, ticks (8px corner ticks, aria-hidden), as prop; Eyebrow supports index + tone; StatBlock renders tabular mono value + mono label + optional delta; Reveal uses framer-motion with useReducedMotion and accepts delay/y/className. src/components/design/index.ts re-exports all. Keep TypeScript strict-safe.\n\nDo not edit any other files. You cannot run shell; keep code clean. Report what you added in 5 bullets or fewer.",
+      "context": [
+        "coordination/design-contract.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/lib/utils.ts",
+        "src/motion/presets.ts",
+        "package.json",
+        "tests/vitest.config.ts"
+      ],
+      "outputs": [
+        "src/index.css",
+        "tailwind.config.js",
+        "src/components/design/index.ts",
+        "src/components/design/Eyebrow.tsx",
+        "src/components/design/HudFrame.tsx",
+        "src/components/design/SignalButton.tsx",
+        "src/components/design/StatBlock.tsx",
+        "src/components/design/Reveal.tsx"
+      ]
+    },
+    {
+      "id": "auth-experience",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Redesign the ATTS Employee Portal landing/login screen (Home) with the CANOPY / ORBITAL design system. Read coordination/design-contract.md, docs/design/design-system.md, docs/design/tokens.json, src/pages/Home.tsx and src/pages/home/* first.\n\nDesign language to fuse: Sumslab (warm paper #EFEEEA, ink #272625, ember #FF3D00, hairline borders, square corners, huge tight Bricolage Grotesque display with one Fraunces italic accent word, tiny Martian Mono uppercase numbered labels, data-ledger panels) + Endurosat Space Service (void #040605 cosmic surfaces, blueprint #00A1FF hairline line-art and starfield, HUD frame corner ticks, numbered mono meta, full-viewport cinematic scene, 450-900ms eased motion).\n\nEdit ONLY src/pages/Home.tsx and files under src/pages/home/ (scope open). You may rewrite styling/structure of AuthShell.tsx, AuthBrandPanel.tsx, AuthForm.tsx, authCopy.ts and ADD new files under src/pages/home/ (e.g. OrbitalField.tsx). Do NOT touch or import src/components/design/* (another job owns it) and do not edit src/index.css or tailwind.config.js; use Tailwind arbitrary values for the token colors/fonts plus existing self-hosted fonts and framer-motion (already installed).\n\nLayout: desktop (xl+) asymmetric split. LEFT (~58%) cosmic hero on void: subtle canvas or CSS starfield + faint blueprint orbit lines, hairline top bar with BrandMark and 'ALL TERRAIN / TREE SERVICE PORTAL' + mono meta, eyebrow '01 / FIELD OPERATIONS', huge display headline from AUTH_HERO[mode].title (keep copy verbatim; final word in Fraunces italic), subtitle, trust signals from AUTH_TRUST_SIGNALS as numbered hairline rows with icons, and a mono stat/ticker strip. RIGHT (~42%) warm paper panel: square corners, 1px hairline border, 8px corner ticks, optional mono header strip 'SECURE ACCESS / 02', containing AuthForm. Restyle AuthForm for paper: square 0-radius fields with hairline borders and mono uppercase labels, ember primary submit button (ink text/paper or white), clear focus-visible ring, keep mode toggle, show/hide password, forgot-password, loading/error/disabled states, offline notice. Mobile (<xl): compact hero then paper form, no horizontal scroll, 44px targets, safe-area padding.\n\nMotion: entrance stagger with framer-motion; ambient starfield/orbit subtle and pause/disable under prefers-reduced-motion; a restrained frame/underline draw. No glassmorphism, no pill buttons, no rounded-xl/2xl/3xl, no gradients other than subtle radial glow.\n\nMUST keep behavior and selectors intact: #auth-email, #auth-password, button[type=submit], aria-label='Authentication mode', Show/Hide password aria-labels, forgot password flow, online/offline notice, all useAuthForm logic untouched. Run `bash scripts/design/check.sh typecheck`, `.sh lint`, `.sh unit`, `.sh build` and fix until green. Report files changed and design decisions in 6 bullets or fewer.",
+      "context": [
+        "coordination/design-contract.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/pages/Home.tsx",
+        "src/pages/home/AuthShell.tsx",
+        "src/pages/home/AuthBrandPanel.tsx",
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/authCopy.ts",
+        "src/pages/home/useAuthForm.ts",
+        "src/components/canopy/BrandMark.tsx",
+        "src/components/canopy/Eyebrow.tsx",
+        "src/motion/presets.ts",
+        "src/index.css",
+        "tailwind.config.js",
+        "tests/e2e/helpers/auth.ts",
+        "tests/e2e/auth-flows.spec.ts",
+        "package.json",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md"
+      ],
+      "outputs": [
+        "src/pages/Home.tsx"
+      ],
+      "scope": "open",
+      "outputDirs": [
+        "src/pages/home"
+      ]
+    }
+  ]
+}
