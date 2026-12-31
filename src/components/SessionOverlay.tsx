@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import LoadingScreen from "@/components/LoadingScreen";
 import { EASE_CANOPY_IN } from "@/motion/presets";
+import { Z } from "@/lib/zIndex";
 
 interface SessionOverlayProps {
   isLoading: boolean;
@@ -12,7 +13,7 @@ interface SessionOverlayProps {
 /**
  * SessionOverlay — shown while an existing session is being restored.
  * Reuses the CANOPY splash so cold-load and session-restore feel identical,
- * and dissolves out once auth resolves.
+ * fades its content over an opaque void backing before uncovering the app.
  */
 export default function SessionOverlay({ isLoading, playSound = false }: SessionOverlayProps) {
   const reduceMotion = useReducedMotion();
@@ -33,9 +34,14 @@ export default function SessionOverlay({ isLoading, playSound = false }: Session
           key="session-overlay"
           initial={{ opacity: 1 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: reduceMotion ? 0 : 0.18, ease: EASE_CANOPY_IN } }}
+          exit="exit"
+          variants={{ exit: { opacity: 1, transition: { duration: reduceMotion ? 0 : 0.18 } } }}
+          className="fixed inset-0 bg-[var(--void,#040605)]"
+          style={{ zIndex: Z.modal }}
         >
-          <LoadingScreen message="Restoring your session" />
+          <motion.div variants={{ exit: { opacity: 0, transition: { duration: reduceMotion ? 0 : 0.18, ease: EASE_CANOPY_IN } } }}>
+            <LoadingScreen message="Restoring your session" />
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>

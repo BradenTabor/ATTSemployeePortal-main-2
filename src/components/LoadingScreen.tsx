@@ -1,5 +1,4 @@
 import { memo } from "react";
-import logo from "@/assets/atts-logo.webp";
 import { Z } from "@/lib/zIndex";
 
 interface LoadingScreenProps {
@@ -11,10 +10,9 @@ function LoadingScreenComponent({ message = "Opening your portal…" }: LoadingS
   return (
     <div className="boot" style={{ zIndex: Z.modal }}>
       <div className="boot-content">
-        <div className="boot-tile">
-          <img className="boot-logo" src={logo} alt="ATTS" width={64} height={64} />
-        </div>
-        <p className="boot-name">All Terrain</p>
+        <div className="boot-corners" aria-hidden="true"><i /><i /><i /><i /></div>
+        <p className="boot-eyebrow">ATTS / PORTAL</p>
+        <p className="boot-name">All <em>Terrain</em></p>
         <p className="boot-sub">Tree Service · Employee Portal</p>
         <div className="boot-loading">
           <p className="boot-status" role="status" aria-live="polite">{message}</p>

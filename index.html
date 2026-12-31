@@ -44,37 +44,33 @@
     -->
     <style>
       html, body { margin: 0; background: #040605; }
-      /* Shared by the HTML splash and React LoadingScreen: no font or JS dependency. */
+      /* Shared by the HTML splash and React LoadingScreen; token fallbacks paint before CSS loads. */
       .boot {
         position: fixed; inset: 0; display: grid; place-items: center;
         box-sizing: border-box; overflow: auto; padding: 32px 24px;
-        background: #040605; color: #F4F7F2;
-        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: var(--void, #040605); color: var(--bone, #E4EAE1);
+        font-family: var(--font-display, 'Bricolage Grotesque', system-ui, sans-serif);
         -webkit-font-smoothing: antialiased;
       }
-      .boot-content { position: relative; width: min(100%, 360px); text-align: center; }
-      .boot-content::before {
-        content: ""; position: absolute; inset: -80px -24px; pointer-events: none;
-        background: radial-gradient(ellipse, rgba(61,220,132,0.09), transparent 70%);
-      }
-      .boot-tile {
-        position: relative; display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto;
-        box-sizing: border-box; overflow: hidden; border-radius: 22px 8px 22px 8px; border: 1px solid rgba(244,247,242,0.4);
-        background: linear-gradient(160deg, #FFFFFF 0%, #E4EAE1 100%);
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 8px 24px -12px rgba(61,220,132,0.45);
-        color: #040605; font-weight: 800; font-size: 17px; letter-spacing: 0.08em;
-      }
-      .boot-logo { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 52%; transform: scale(1.9); }
-      .boot-name { position: relative; margin: 24px 0 0; font-size: clamp(28px, 4vw, 36px); font-weight: 400; line-height: 1.2; letter-spacing: -0.035em; }
-      .boot-sub { position: relative; margin: 8px 0 0; font-size: 12px; line-height: 1.5; letter-spacing: 0.04em; color: #ABC0B3; }
-      .boot-loading { position: relative; margin: 32px auto 0; max-width: 256px; }
-      .boot-status { margin: 0 0 14px; font-size: 14px; font-weight: 500; line-height: 1.5; color: #E4EAE1; }
-      .boot-track { position: relative; height: 4px; border-radius: 999px; overflow: hidden; background: #24372D; }
+      .boot-content { position: relative; box-sizing: border-box; width: min(100%, 400px); padding: 32px 24px 16px; text-align: left; border: 1px solid var(--line-dark, rgba(224,222,215,.14)); }
+      .boot-corners { position: absolute; inset: -1px; pointer-events: none; }
+      .boot-corners i { position: absolute; width: 8px; height: 8px; border-color: var(--bone, #E4EAE1); border-style: solid; }
+      .boot-corners i:nth-child(1) { top: 0; left: 0; border-width: 1px 0 0 1px; }
+      .boot-corners i:nth-child(2) { top: 0; right: 0; border-width: 1px 1px 0 0; }
+      .boot-corners i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+      .boot-corners i:nth-child(4) { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+      .boot-eyebrow { margin: 0; font-family: var(--font-mono, 'Martian Mono', monospace); font-size: 11px; line-height: 1.5; letter-spacing: .12em; text-transform: uppercase; color: var(--bone-2, rgba(224,222,215,.82)); }
+      .boot-name { margin: 32px 0 0; font-size: clamp(36px, 6vw, 48px); font-weight: 600; line-height: .95; letter-spacing: -.04em; }
+      .boot-name em { display: block; font-family: var(--font-editorial, 'Fraunces', Georgia, serif); font-weight: 400; }
+      .boot-sub { margin: 16px 0 0; font-size: 12px; line-height: 1.5; color: var(--bone-2, rgba(224,222,215,.82)); }
+      .boot-loading { margin: 40px 0 0; }
+      .boot-status { margin: 0 0 16px; font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--bone, #E4EAE1); }
+      .boot-track { position: relative; height: 1px; overflow: hidden; background: var(--line-dark, rgba(224,222,215,.14)); }
       .boot-track::after {
-        content: ""; position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: inherit;
-        background: #8DF5A8; animation: boot-sweep 1.5s ease-in-out infinite alternate;
+        content: ""; position: absolute; inset: 0 auto 0 0; width: 40%;
+        background: var(--verdant, #3DDC84); animation: boot-sweep 1.8s ease-in-out infinite alternate;
       }
-      .boot-help { min-height: 40px; margin: 16px 0 0; font-size: 12px; line-height: 1.6; color: #ABC0B3; }
+      .boot-help { min-height: 40px; margin: 20px 0 0; font-size: 11px; line-height: 1.6; color: var(--bone-2, rgba(224,222,215,.82)); }
       .boot-help span { visibility: hidden; animation: boot-reveal 0s 12s forwards; }
       @keyframes boot-sweep { from { transform: translateX(0); } to { transform: translateX(150%); } }
       @keyframes boot-reveal { to { visibility: visible; } }
@@ -85,10 +81,9 @@
     <div id="root">
       <div class="boot">
         <div class="boot-content">
-          <div class="boot-tile">
-            <img class="boot-logo" src="/src/assets/atts-logo.webp" alt="ATTS" width="64" height="64" fetchpriority="high" />
-          </div>
-          <p class="boot-name">All Terrain</p>
+          <div class="boot-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <p class="boot-eyebrow">ATTS / PORTAL</p>
+          <p class="boot-name">All <em>Terrain</em></p>
           <p class="boot-sub">Tree Service · Employee Portal</p>
           <div class="boot-loading">
             <p class="boot-status" role="status">Opening your portal…</p>

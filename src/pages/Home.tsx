@@ -30,7 +30,7 @@ export default function Home() {
     <AuthShell
       brand={<AuthBrandPanel title={hero.title} subtitle={hero.subtitle} />}
       footer={
-        <p className="text-center [font-family:'Martian_Mono',monospace] text-[9px] uppercase leading-relaxed tracking-[0.08em] text-[var(--ink-2,#6A6966)]">
+        <p className="text-center [font-family:'Martian_Mono',monospace] text-[10px] xl:text-[11px] uppercase leading-relaxed tracking-[0.08em] text-[var(--ink-2,#6A6966)]">
           {AUTH_INTERFACE.footer}
         </p>
       }

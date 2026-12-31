@@ -109,6 +109,42 @@ async function captureRoute(browser, route, label) {
     }
   } catch { /* ignore */ }
 
+  // interaction states: hover, focus, validation, loading, auth error
+  try {
+    const submitBtn = page.locator('button[type="submit"]').first();
+    if (await submitBtn.count()) {
+      await submitBtn.hover();
+      await sleep(350);
+      let f = path.join(OUT, `desktop-${label}-hover.jpg`);
+      await shot(page, f); results.states.push(path.basename(f));
+      await page.mouse.move(8, 8);
+      await sleep(200);
+    }
+    const emailInput = page.locator('#auth-email');
+    if (await emailInput.count()) {
+      await emailInput.focus();
+      await sleep(350);
+      let f = path.join(OUT, `desktop-${label}-focus.jpg`);
+      await shot(page, f); results.states.push(path.basename(f));
+
+      await emailInput.fill('not-an-email');
+      await page.keyboard.press('Tab');
+      await sleep(600);
+      f = path.join(OUT, `desktop-${label}-validation.jpg`);
+      await shot(page, f); results.states.push(path.basename(f));
+
+      await emailInput.fill('design-check@atts.test');
+      await page.locator('#auth-password').fill('definitely-wrong-123');
+      await page.locator('button[type="submit"]').first().click({ timeout: 2500 }).catch(() => {});
+      await sleep(220);
+      f = path.join(OUT, `desktop-${label}-loading.jpg`);
+      await shot(page, f); results.states.push(path.basename(f));
+      await sleep(5500);
+      f = path.join(OUT, `desktop-${label}-error.jpg`);
+      await shot(page, f); results.states.push(path.basename(f));
+    }
+  } catch { /* ignore */ }
+
   // hero load motion burst
   ensure(path.join(OUT, 'motion'));
   await page.goto(BASE + route, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});

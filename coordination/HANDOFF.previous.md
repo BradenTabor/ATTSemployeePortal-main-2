@@ -5,11 +5,12 @@
 ```text
 Project Swarm brief
 Goal: none
-Done: none
+Done:
+  - run 1798758320619-c880e9a6 integrated, 13 files
 Running: none
 Needs the owner: none
 Next 3 actions:
-  1. swarm integrate 1798758320619-c880e9a6 --queue
+  1. swarm integrate 1798759691993-8797215e --queue
   2. swarm "describe the goal in one sentence"
   3. swarm status
 Rules:
@@ -22,4 +23,4 @@ Rules:
 
 Pending approvals: none
 
-Generated at: 2026-12-31T23:12:49.252Z
+Generated at: 2026-12-31T23:35:58.377Z

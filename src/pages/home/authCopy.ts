@@ -27,6 +27,9 @@ export const AUTH_VALUE_PROP =
 /** Interface and instrument copy shared by the two sides of the auth scene. */
 export const AUTH_INTERFACE = {
   brand: "All Terrain",
+  fieldGrid: "FIELD GRID / 01",
+  canopyLayer: "CANOPY LAYER",
+  altitude: "ALT 000m",
   brandDetail: "Tree Service Portal",
   portalCode: "ATTS / PORTAL",
   fieldOperations: "01 / Field operations",
@@ -73,6 +76,19 @@ export const AUTH_FORM_COPY = {
     pending: "Creating account...",
     switchHint: "Already have an account? Sign in above.",
   },
+} as const;
+
+/** Validation belongs to the form presentation; auth handlers stay unchanged. */
+export const AUTH_VALIDATION = {
+  email: "Enter a valid email address.",
+  password: "Use at least 6 characters.",
+  fullName: "Enter your full name.",
+  license: "Enter your license number.",
+  licenseClass: "Select your license class.",
+  expiration: "Enter a valid date as YYYY-MM-DD.",
+  summary: "Check the highlighted fields to continue.",
+  failure: "Unable to continue",
+  datePlaceholder: "YYYY-MM-DD",
 } as const;
 
 export interface TrustSignal {
