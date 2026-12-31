@@ -24,6 +24,57 @@ export const AUTH_HERO: Record<AuthMode, HeroCopy> = {
 export const AUTH_VALUE_PROP =
   "The field operations portal for All Terrain Tree Service.";
 
+/** Interface and instrument copy shared by the two sides of the auth scene. */
+export const AUTH_INTERFACE = {
+  brand: "All Terrain",
+  brandDetail: "Tree Service Portal",
+  portalCode: "ATTS / PORTAL",
+  fieldOperations: "01 / Field operations",
+  safeguards: "Crew safeguards",
+  accessType: "Role-based access",
+  accessLabel: "Secure access / 02",
+  footer: "Secure portal powered by Supabase",
+  offline: "You're offline. Sign in requires an internet connection.",
+  email: "Email",
+  emailPlaceholder: "you@atts.com",
+  password: "Password",
+  passwordMinimum: "Min. 6 characters",
+  fullName: "Full Name",
+  fullNamePlaceholder: "Your name",
+  license: "License #",
+  licensePlaceholder: "CDL / ID",
+  phone: "Phone Number",
+  phonePlaceholder: "(555) 555-5555",
+  licenseClass: "License Class",
+  select: "Select",
+  expiration: "Expiration",
+  show: "Show",
+  hide: "Hide",
+  forgotPassword: "Forgot your password?",
+  confirmAccount: "Check your email to confirm your account.",
+};
+
+export const AUTH_FORM_COPY = {
+  login: {
+    tab: "Sign In",
+    title: "Your crew is connected.",
+    description: "Enter your details to access the portal.",
+    passwordPlaceholder: "Enter password",
+    submit: "Sign In",
+    pending: "Signing in...",
+    switchHint: "New to ATTS? Switch to Sign Up.",
+  },
+  signup: {
+    tab: "Sign Up",
+    title: "Make it official.",
+    description: "Set up your account with your crew details.",
+    passwordPlaceholder: "Create password",
+    submit: "Create Account",
+    pending: "Creating account...",
+    switchHint: "Already have an account? Sign in above.",
+  },
+} as const;
+
 export interface TrustSignal {
   icon: LucideIcon;
   label: string;

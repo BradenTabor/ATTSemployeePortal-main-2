@@ -71,12 +71,57 @@
   --lime-400: #b8ff7a;
   --lime-500: #9beb5b;
 
-  --font-display: 'Fraunces', Georgia, serif;
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-editorial: 'Fraunces', Georgia, serif;
+  --font-body: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
   --font-sans: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
   --font-mono: 'Martian Mono', ui-monospace, SFMono-Regular, monospace;
 
   --ease-canopy: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-canopy-in: cubic-bezier(0.7, 0, 0.84, 0);
+
+  /* ORBITAL — paper (light) surfaces */
+  --paper: #efeeea;
+  --paper-2: #e6e4df;
+  --paper-3: #ddd9d3;
+  --ink: #272625;
+  --ink-2: #6a6966;
+  --ink-3: #a6a39d;
+  --line-light: rgba(39, 38, 37, 0.16);
+
+  /* ORBITAL — dark surfaces */
+  --void: #040605;
+  --surface-1: #0b100d;
+  --surface-2: #121a15;
+  --surface-3: #1e2a23;
+  --bone: #e4eae1;
+  --bone-2: rgba(224, 222, 215, 0.82);
+  --bone-3: rgba(224, 222, 215, 0.55);
+  --line-dark: rgba(224, 222, 215, 0.14);
+
+  /* ORBITAL — signals */
+  --verdant: #3ddc84;
+  --verdant-bright: #5ee898;
+  --verdant-deep: #12482a;
+  --ember: #ff3d00;
+  --blueprint: #00a1ff;
+  --amber: #fcb900;
+  --danger: #e5484d;
+
+  /* ORBITAL — motion */
+  --dur-micro: 150ms;
+  --dur-base: 250ms;
+  --dur-reveal: 450ms;
+  --dur-scene: 900ms;
+  --ease-swift: cubic-bezier(0.51, 0.01, 0.2, 1);
+  --ease-reveal: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-cinematic: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-exit: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ORBITAL — radius */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-pill: 999px;
 
   --radius-leaf: 28px 8px 28px 8px;
   --radius-leaf-sm: 18px 6px 18px 6px;
@@ -160,6 +205,24 @@
 @keyframes loading-sweep {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(300%); }
+}
+
+/* ORBITAL keyframes */
+@keyframes reveal-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes frame-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes signal-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.45); }
+  50% { opacity: 0.65; box-shadow: 0 0 0 6px rgba(61, 220, 132, 0); }
+}
+@keyframes scan-line {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(100%); }
 }
 
 /* ----------------------------------------------------------------------------
@@ -264,19 +327,31 @@ input[type="datetime-local"] {
   .type-display {
     font-family: var(--font-display);
     font-optical-sizing: auto;
-    font-variation-settings: 'SOFT' 30, 'WONK' 1;
-    letter-spacing: -0.035em;
+    font-weight: 700;
+    letter-spacing: -0.03em;
     line-height: 0.95;
+  }
+
+  /* Editorial accent: one italic word per title */
+  .type-editorial {
+    font-family: var(--font-editorial);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
   }
 
   /* Monospace instrument label: eyebrows, axis labels, IDs */
   .type-instrument {
     font-family: var(--font-mono);
-    font-size: 0.625rem;
-    letter-spacing: 0.22em;
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
+
+  .text-balance-safe { text-wrap: balance; overflow-wrap: break-word; }
 
   /* Hairline with a slowly travelling vein of light */
   .vein {
@@ -439,6 +514,22 @@ input[type="datetime-local"] {
   }
   .skip-link:focus { top: 0; }
   .text-accessible-muted { color: var(--ink-300); }
+}
+
+/* ORBITAL: reduced motion — no transforms or loops; opacity-only */
+@media (prefers-reduced-motion: reduce) {
+  .animate-reveal-rise,
+  .animate-frame-draw,
+  .animate-signal-pulse,
+  .animate-scan-line {
+    animation: none !important;
+    transform: none !important;
+  }
+  .animate-scan-line { display: none; }
+  [data-orbital-motion] {
+    transform: none !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .animate-fadeIn { animation: fadeIn 0.4s var(--ease-canopy) forwards; }

@@ -8,7 +8,7 @@ import { AuthShell } from "./home/AuthShell";
 import { AuthBrandPanel } from "./home/AuthBrandPanel";
 import { AuthForm } from "./home/AuthForm";
 import { useAuthForm } from "./home/useAuthForm";
-import { AUTH_HERO } from "./home/authCopy";
+import { AUTH_HERO, AUTH_INTERFACE } from "./home/authCopy";
 
 export default function Home() {
   const navigate = useNavigate();
@@ -30,8 +30,8 @@ export default function Home() {
     <AuthShell
       brand={<AuthBrandPanel title={hero.title} subtitle={hero.subtitle} />}
       footer={
-        <p className="text-center text-[11px] text-white/25">
-          Secure portal powered by Supabase
+        <p className="text-center [font-family:'Martian_Mono',monospace] text-[9px] uppercase leading-relaxed tracking-[0.08em] text-[var(--ink-2,#6A6966)]">
+          {AUTH_INTERFACE.footer}
         </p>
       }
     >
