@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r14.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "chrome-r14",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 14 desktop dock fix for ATTS CANOPY/ORBITAL (round-12 feedback docs/design/review/round12-feedback.md \u2014 Opus D4=3 because floating BACK/ADMIN + gift cover the Safety Briefing headline/copy, and desktop bottom fade muddies paper cards). Read coordination/design-contract-r14.md, docs/design/review/round12-feedback.md, src/components/ReturnButton.tsx, src/components/manual-awards/ManualAwardsShell.tsx, src/components/CollectPointsButton.tsx, src/layouts/DashboardLayout.tsx and src/components/canopy/InstrumentBar.tsx first.\n\nEdit ONLY src/components/ReturnButton.tsx, src/components/manual-awards/ManualAwardsShell.tsx, src/components/CollectPointsButton.tsx, src/layouts/DashboardLayout.tsx.\n\n1) Desktop (lg+): stop floating controls over content. Make ReturnButton a solid full-width bottom dock bar on desktop too (same treatment as mobile: fixed bottom, bg-void, 1px top hairline border-line-dark, min-height 56px, z-40, safe-area padding) with Back/Main segments on the left; keep mobile bar as-is. Remove the lg transparent/offset classes.\n2) Place the gift shortcuts (ManualAwardsShell + CollectPointsButton) inside the same bottom bar zone on desktop: bottom ~8px, right 12px (CollectPoints adjacent at 12px + 52px if both show), square 44px hairline ember buttons; on mobile keep them above/inside the dock bar zone as currently with safe area; ensure they never float over page content mid-screen.\n3) Remove the desktop gradient fade overlay in DashboardLayout (the pointer-events-none absolute inset-x-0 bottom-0 with lg:bg-gradient-to-t from-void) so paper cards no longer turn muddy; reserve solid bottom spacing instead.\n4) Ensure the layout scroll container's bottom padding >= dock bar height + 24px (mobile ~68px+safe; desktop ~56px+24px) and add scroll-padding-bottom so the last rows/headings are never covered while scrolled or at the end. Keep the spacer logic consistent.\n5) Keep square/hairline/ember, no rounded/mint/glow; keep all handlers/routes/aria/data-testids; reduced-motion respected.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r14.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round12-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/components/ReturnButton.tsx",
+        "src/components/manual-awards/ManualAwardsShell.tsx",
+        "src/components/CollectPointsButton.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/canopy/InstrumentBar.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/components/ReturnButton.tsx",
+        "src/components/manual-awards/ManualAwardsShell.tsx",
+        "src/components/CollectPointsButton.tsx",
+        "src/layouts/DashboardLayout.tsx"
+      ]
+    },
+    {
+      "id": "offline-r14",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 14 offline-overlay fixes for ATTS CANOPY/ORBITAL (round-12 feedback docs/design/review/round12-feedback.md \u2014 Opus D4/D6=3: floating OFFLINE toast covers Receipts card text and sign-in footer, duplicate offline indicators in different colours, green avatar dot persists while offline). Read coordination/design-contract-r14.md, docs/design/review/round12-feedback.md, src/components/OfflineSyncIndicator.tsx, OfflineModeBanner.tsx, OfflineFormIndicator.tsx, src/components/dashboard/AvatarDropdownPortal.tsx, src/components/canopy/InstrumentBar.tsx and src/index.css first.\n\nEdit ONLY src/components/OfflineSyncIndicator.tsx, OfflineModeBanner.tsx, OfflineFormIndicator.tsx, src/components/dashboard/AvatarDropdownPortal.tsx.\n\n1) OfflineSyncIndicator: remove the floating offline toast overlay entirely when offline (`if (!isOnline) return null;` or render inline non-floating). Offline is already communicated by the header status chip (InstrumentBar shows OFFLINE with ember dot) and inline OfflineModeBanner/OfflineFormIndicator. Keep a compact non-overlapping 'SYNCING N' chip only when online && queueLength > 0 (square hairline, bg-void, ember dot, 11px mono); if it still floats, place it bottom-center above the dock with safe spacing, and keep click-to-sync + aria-live. Also suppress when an inline banner is present.\n2) Unify offline colour: every offline indicator uses ember (#FF3D00) square dot/label on void/surface-1 hairline \u2014 no red dot + yellow square mix, no emerald anywhere. OfflineModeBanner + OfflineFormIndicator use the same ember square marker and mono 'OFFLINE' label style; readable 13px text, contrast >=0.72.\n3) AvatarDropdownPortal: the avatar presence dot (currently bg-verdant-500) must reflect connectivity \u2014 use navigator.onLine + online/offline listeners (and OfflineQueueContext if convenient) to show ember when offline, verdant only when online; or hide the dot when offline. Keep component behavior/dropdown intact.\n4) Offline actions: where these components render retry/sync buttons, make network-dependent actions disabled with clear explanation while offline if not already; keep inline banner retry handler. Do not break existing hooks/aria.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r14.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round12-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/components/OfflineSyncIndicator.tsx",
+        "src/components/OfflineModeBanner.tsx",
+        "src/components/OfflineFormIndicator.tsx",
+        "src/components/dashboard/AvatarDropdownPortal.tsx",
+        "src/components/canopy/InstrumentBar.tsx",
+        "tests/unit/components/offline/OfflineFormIndicator.test.tsx",
+        "tests/unit/components/offline/OfflineModeBanner.test.tsx"
+      ],
+      "outputs": [
+        "src/components/OfflineSyncIndicator.tsx",
+        "src/components/OfflineModeBanner.tsx",
+        "src/components/OfflineFormIndicator.tsx",
+        "src/components/dashboard/AvatarDropdownPortal.tsx"
+      ]
+    },
+    {
+      "id": "announcements-r14",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 14 Announcements polish for ATTS CANOPY/ORBITAL (round-12 feedback docs/design/review/round12-feedback.md \u2014 Opus D1/D3/D4/D8 notes). Read coordination/design-contract-r14.md, docs/design/design-system.md, docs/design/review/round12-feedback.md, src/pages/Announcements.tsx and src/index.css first.\n\nEdit ONLY src/pages/Announcements.tsx.\n\n1) Hero tree line art is nearly invisible: raise contrast/quality \u2014 give it the same glow/line-weight treatment as the forms/profile illustrations (blueprint #00A1FF with soft glow/filter, brighter strokes, dotted texture), keeping it behind the heading area and clear of text/search.\n2) Warmth: bring a Sumslab warm-paper surface into the page (e.g. feature/pinned announcement card or the search/filters panel on warm paper with ink ticks, or a warm paper notice panel) so the page is not entirely dark; ensure contrast/readability and that it fits CANOPY/ORBITAL (paper #F4F0E6/ink ticks, square corners, hairline).\n3) Keep the mobile title wrap/date meta fix and shorter placeholder; ensure no text covered by fixed chrome; keep offline notice single/unified ember square (no rounded green).\n4) Keep all hooks/handlers/ids/aria/labels; no count-up; desktop secondary >=14px where appropriate.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r14.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round12-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/Announcements.tsx",
+        "src/components/AnnouncementDetailModal.tsx"
+      ],
+      "outputs": [
+        "src/pages/Announcements.tsx"
+      ]
+    },
+    {
+      "id": "forms-profile-r14",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 14 Forms + Profile usability fixes for ATTS CANOPY/ORBITAL (round-12 feedback docs/design/review/round12-feedback.md \u2014 Opus D7 note: forms header cramped between title, label and search; Astra F4/F3). Read coordination/design-contract-r14.md, docs/design/design-system.md, docs/design/review/round12-feedback.md, src/pages/forms/Forms.tsx, src/pages/Profile.tsx, src/components/profile/AvatarUpload.tsx and src/index.css first.\n\nEdit ONLY src/pages/forms/Forms.tsx and src/pages/Profile.tsx.\n\nFORMS:\n1) Mobile header cramped: give the title/eyebrow and search field breathing room at 390px (consistent vertical rhythm, reduce overlapping label/count, maybe move count into meta row), ensure search has full width and 44px height; first form card still appears early.\n2) Mobile category controls clipped: add a clear overflow affordance beyond the edge fade (e.g. partial next chip visible + chevron/scroll hint or horizontal snap), and ensure all categories reachable by scroll/touch; keep chips aligned to grid left edge.\n3) Warmth: bring a warm-paper element into the Forms page if not present (paper 'required today' strip or a paper hero card) consistent with Sumslab paper/ink ticks.\n\nPROFILE:\n4) Offline network actions: make network-dependent actions explicit while offline \u2014 disable/visually mute 'Change Photo'/remove/upload or other network save actions with explanatory 13px text (reuse existing isOnline state where present), and if the page shows cached data add a freshness timestamp (e.g. 'Updated 2 min ago' or cached indicator) using existing state; do not fake data.\n5) Warmth/contrast: ensure profile has a warm paper surface or clearly separated paper-styled section consistent with forms/sign-in; raise secondary text contrast >=0.72 while keeping 14px desktop.\n6) Keep single photo action (no duplicate Change/Change Photo), keep all hooks/ids/aria/handlers.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r14.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round12-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx",
+        "src/components/profile/AvatarUpload.tsx",
+        "tests/vitest.config.ts"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx"
+      ]
+    }
+  ]
+}
