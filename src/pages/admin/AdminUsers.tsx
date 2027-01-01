@@ -2,21 +2,44 @@ import { useEffect, useState, useCallback, memo, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Users, Search, Filter, Mail, Calendar, Shield, Sparkles, X, Clock, Award, Ban, CheckCircle, Trash2, UserCog } from "lucide-react";
+import { Users, Search, Filter, Mail, Calendar, Shield, X, Clock, Award, Ban, CheckCircle, Trash2, UserCog } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabaseClient";
 import { useAuth } from "../../contexts/AuthContext";
 import { subscribeToTableChanges } from "../../lib/realtime";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
-import TableSkeleton from "../../components/skeletons/TableSkeleton";
 import { toast } from "../../lib/toast";
 import { logger } from "../../lib/logger";
-import { TextEffect } from "../../components/ui/TextEffect";
 import { getDeviceCapabilities } from "../../lib/mobilePerf";
 import { UserAvatar } from "../../components/ui/UserAvatar";
 import { differenceInMonths } from "date-fns";
 import { Z } from "@/lib/zIndex";
+
+const CONTROL =
+  "inline-flex min-h-11 min-w-11 max-w-full shrink-0 items-center justify-center gap-1.5 border px-3 py-2 text-xs font-semibold " +
+  "transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember " +
+  "disabled:cursor-not-allowed disabled:border-dashed disabled:!border-line-light disabled:!bg-transparent disabled:!text-ink-2 " +
+  "disabled:!transform-none motion-reduce:!transform-none motion-reduce:transition-none";
+const SECONDARY = CONTROL + " cta-shape-tab border-line-light bg-paper text-ink hover:bg-paper-3 hover:border-ink/40 active:bg-paper-2";
+const PRIMARY = CONTROL + " cta-ember cta-shape-leaf";
+const FIELD =
+  "min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper-2 px-3 py-3 text-sm text-ink " +
+  "[color-scheme:light] accent-ember placeholder:text-ink-2 focus:border-ember focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember " +
+  "disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:text-ink-2 motion-reduce:transition-none";
+const PAPER_FRAME = "relative rounded-none border border-line-light bg-paper text-ink";
+const MODAL_FRAME = PAPER_FRAME + " w-full min-w-0 max-w-md max-h-[min(90dvh,36rem)] overflow-y-auto overscroll-contain p-4 sm:p-6 shadow-[0_24px_80px_rgba(0,0,0,0.55)]";
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 text-current opacity-50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 interface AppUser {
   id: string;
@@ -53,29 +76,29 @@ function getTenure(hireDate: string | null): TenureInfo | null {
 const getExperienceBadgeClass = (level: string | null): string => {
   switch (level) {
     case 'expert':
-      return 'bg-[#121A15] text-[#8DF5A8] border border-emerald-500/40';
+      return 'bg-paper-2 text-ink border border-line-light';
     case 'journeyman':
-      return 'bg-[#1C3B2C] text-[#B4E6C9] border border-indigo-400/40';
+      return 'bg-paper-2 text-ink border border-line-light';
     case 'apprentice':
-      return 'bg-[#1E2A23] text-[#C8F55E] border border-amber-400/40';
+      return 'bg-paper-2 text-ink border border-line-light';
     default:
-      return 'bg-white/5 text-[#8A9A8E] border border-white/10';
+      return 'bg-paper-2 text-ink border border-line-light';
   }
 };
 
 const getRoleBadgeClass = (role: string): string => {
   const badgeClasses: Record<string, string> = {
     // Existing roles
-    admin: "bg-[#121A15] text-[#ffb199] border border-[#ff6b4a]/40",
-    mechanic: "bg-[#121A15] text-[#B4E6C9] border border-[#5FAF86]/40",
-    employee: "bg-[#1E2A23] text-[#B5F0D0] border border-[#7FE0B0]/40",
-    manager: "bg-[#1E2A23] text-[#8DF5A8] border border-[#3DDC84]/40",
-    // New roles - aligned with dashboard themes
-    general_foreman: "bg-[#12482A]/30 text-[#C8FFD4] border border-[#5EE898]/40",
-    safety_officer: "bg-[#1E2A23]/30 text-[#fef2f2] border border-[#fecaca]/40",
-    foreman: "bg-[#0B100D]/30 text-[#EFFFF3] border border-[#5EE898]/35",
+    admin: "bg-paper-2 text-ink border border-line-light",
+    mechanic: "bg-paper-2 text-ink border border-line-light",
+    employee: "bg-paper-2 text-ink border border-line-light",
+    manager: "bg-paper-2 text-ink border border-line-light",
+    // Role labels share the neutral document chip treatment
+    general_foreman: "bg-paper-2 text-ink border border-line-light",
+    safety_officer: "bg-paper-2 text-ink border border-line-light",
+    foreman: "bg-paper-2 text-ink border border-line-light",
   };
-  return badgeClasses[role] || "bg-white/5 text-[#F4F7F2] border border-white/15";
+  return badgeClasses[role] || "bg-paper-2 text-ink border border-line-light";
 };
 
 const formatJoinedDate = (iso: string) =>
@@ -130,13 +153,14 @@ const MobileUserCard = ({
 }: MobileUserCardProps) => {
   const tenure = getTenure(user.hire_date);
   const canAct = user.user_id !== authUserId;
-  
+
   return (
     <motion.article
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="rounded-xl sm:rounded-leaf-sm border border-[#E4EAE1]/15 bg-gradient-to-br from-[#121A15]/80 to-[#0B100D]/60 p-3 sm:p-4 space-y-2.5 sm:space-y-3 active:bg-[#F4F7F2]/5 transition-colors"
+      initial={false}
+      animate={{ opacity: 1 }}
+      className={PAPER_FRAME + " anim-lift space-y-3 p-4"}
     >
+      <FrameTicks />
       {/* User Avatar & Email */}
       <div className="flex items-start gap-2.5 sm:gap-3">
         <UserAvatar
@@ -146,20 +170,20 @@ const MobileUserCard = ({
           size="sm"
         />
         <div className="flex-1 min-w-0">
-          <p className="font-semibold text-white text-xs sm:text-sm truncate">
+          <p className="font-semibold text-ink text-sm break-words">
             {user.full_name || user.email}
           </p>
           {user.full_name && (
-            <p className="text-[9px] sm:text-[0.65rem] text-[#B8C4B6] truncate">{user.email}</p>
+            <p className="text-xs text-ink-2 break-all">{user.email}</p>
           )}
-          <p className="text-[9px] sm:text-[0.65rem] text-[#B8C4B6]/60">ID: {user.id.slice(0, 8)}…</p>
+          <p className="type-instrument text-ink-2">ID: {user.id.slice(0, 8)}…</p>
         </div>
       </div>
 
       {/* Role Section */}
-      <div className="space-y-1.5 sm:space-y-2">
-        <p className="text-[9px] sm:text-xs uppercase text-[#F4F7F2]/70 font-mono font-medium tracking-[0.14em]">Role</p>
-        
+      <div className="space-y-1.5 border-t border-line-light pt-3">
+        <p className="type-instrument text-ink-2">Role</p>
+
         {editingRoleUserId === user.id ? (
           <div className="space-y-2" data-testid="edit-user-form">
             {/* Role Dropdown */}
@@ -167,7 +191,7 @@ const MobileUserCard = ({
               value={pendingRole}
               onChange={(e) => onRoleChange(e.target.value)}
               disabled={savingRole}
-              className="w-full rounded-lg sm:rounded-xl bg-[#040605]/70 border border-[#F4F7F2]/20 px-2.5 sm:px-3 py-2 text-xs sm:text-sm text-[#F4F7F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60 min-h-[40px] sm:min-h-[44px]"
+              className={FIELD}
             >
               <option value="employee">Employee</option>
               <option value="admin">Admin</option>
@@ -177,20 +201,20 @@ const MobileUserCard = ({
               <option value="safety_officer">Safety Officer</option>
               <option value="foreman">Foreman</option>
             </select>
-            
+
             {/* Save/Cancel Buttons */}
             <div className="flex gap-2">
               <button
                 onClick={() => onSaveRole(user.id, user.email)}
                 disabled={savingRole}
-                className="flex-1 px-2.5 sm:px-3 py-2 rounded-lg sm:rounded-xl bg-[#F4F7F2]/20 border border-[#F4F7F2]/40 text-[10px] sm:text-xs font-semibold text-[#F4F7F2] hover:bg-[#F4F7F2]/30 active:bg-[#F4F7F2]/40 disabled:opacity-50 transition-colors min-h-[40px] sm:min-h-[44px]"
+                className={PRIMARY + " flex-1"}
               >
                 {savingRole ? 'Saving...' : 'Save'}
               </button>
               <button
                 onClick={onCancelEdit}
                 disabled={savingRole}
-                className="flex-1 px-2.5 sm:px-3 py-2 rounded-lg sm:rounded-xl border border-[#E4EAE1]/25 text-[10px] sm:text-xs font-semibold text-[#F4F7F2] hover:bg-white/5 active:bg-white/10 disabled:opacity-50 transition-colors min-h-[40px] sm:min-h-[44px]"
+                className={SECONDARY + " flex-1"}
               >
                 Cancel
               </button>
@@ -199,11 +223,11 @@ const MobileUserCard = ({
         ) : (
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className={`inline-flex items-center px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-semibold ${getRoleBadgeClass(user.role)}`}>
+              <span className={`inline-flex items-center px-2 sm:px-3 py-1 sm:py-1.5 rounded-none font-mono text-[11px] ${getRoleBadgeClass(user.role)}`}>
                 {user.role.charAt(0).toUpperCase() + user.role.slice(1).replace('_', ' ')}
               </span>
               {user.status === 'blocked' && (
-                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-none font-mono text-[11px] bg-paper-2 text-ink border border-line-light">
                   <Ban className="w-3 h-3" /> Blocked
                 </span>
               )}
@@ -212,7 +236,7 @@ const MobileUserCard = ({
               type="button"
               data-testid="edit-user"
               onClick={() => onEditRole(user.id, user.role)}
-              className="tap-44 relative px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-[#E4EAE1]/25 text-[10px] sm:text-xs font-semibold text-[#F4F7F2] hover:bg-white/5 active:bg-white/10 transition-colors min-h-[36px] sm:min-h-[40px]"
+              className={SECONDARY}
             >
               Edit
             </button>
@@ -221,15 +245,15 @@ const MobileUserCard = ({
       </div>
 
       {/* Manager Section */}
-      <div className="space-y-1.5 sm:space-y-2">
-        <p className="text-[9px] sm:text-xs uppercase text-[#F4F7F2]/70 font-mono font-medium tracking-[0.14em]">Manager</p>
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] text-[#D3DCD1]">
+      <div className="space-y-1.5 border-t border-line-light pt-3">
+        <p className="type-instrument text-ink-2">Manager</p>
+        <div className="flex min-w-0 items-center justify-between gap-3">
+          <span className="min-w-0 break-words text-sm text-ink">
             {user.manager_id ? (managerNameMap[user.manager_id] ?? "—") : "—"}
           </span>
           <button
             onClick={() => onEditManager(user)}
-            className="tap-44 relative px-2.5 py-1.5 rounded-lg border border-[#E4EAE1]/25 text-[10px] font-semibold text-[#F4F7F2] hover:bg-white/5 transition-colors"
+            className={SECONDARY}
           >
             {user.manager_id ? "Change" : "Set manager"}
           </button>
@@ -237,32 +261,32 @@ const MobileUserCard = ({
       </div>
 
       {/* Experience Section */}
-      <div className="space-y-1.5 sm:space-y-2">
-        <p className="text-[9px] sm:text-xs uppercase text-[#F4F7F2]/70 font-mono font-medium tracking-[0.14em]">Experience</p>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 flex-wrap">
+      <div className="space-y-1.5 border-t border-line-light pt-3">
+        <p className="type-instrument text-ink-2">Experience</p>
+        <div className="flex min-w-0 items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             {tenure && (
-              <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold ${
-                tenure.isNewHire 
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' 
-                  : 'bg-[#1E2A23] text-[#8DF5A8] border border-green-500/30'
+              <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-none font-mono text-[11px] ${
+                tenure.isNewHire
+                  ? 'bg-ember/10 text-ember border border-ember'
+                  : 'bg-paper-2 text-ink border border-line-light'
               }`}>
                 <Clock className="w-3 h-3" />
                 {tenure.displayText}
               </span>
             )}
             {user.experience_level && (
-              <span className={`inline-flex items-center px-2 py-1 rounded-full text-[10px] font-semibold ${getExperienceBadgeClass(user.experience_level)}`}>
+              <span className={`inline-flex items-center px-2 py-1 rounded-none font-mono text-[11px] ${getExperienceBadgeClass(user.experience_level)}`}>
                 {user.experience_level.charAt(0).toUpperCase() + user.experience_level.slice(1)}
               </span>
             )}
             {!tenure && !user.experience_level && (
-              <span className="text-[10px] text-[#B8C4B6]/60">Not set</span>
+              <span className="text-[11px] text-ink-2">Not set</span>
             )}
           </div>
           <button
             onClick={() => onEditExperience(user)}
-            className="tap-44 relative px-2.5 py-1.5 rounded-lg border border-[#E4EAE1]/25 text-[10px] font-semibold text-[#F4F7F2] hover:bg-white/5 transition-colors"
+            className={SECONDARY}
           >
             Edit
           </button>
@@ -271,28 +295,28 @@ const MobileUserCard = ({
 
       {/* Block / Unblock / Delete (not self) */}
       {canAct && (
-        <div className="space-y-1.5 sm:space-y-2">
-          <p className="text-[9px] sm:text-xs uppercase text-[#F4F7F2]/70 font-mono font-medium tracking-[0.14em]">Actions</p>
+        <div className="space-y-1.5 border-t border-line-light pt-3">
+          <p className="type-instrument text-ink-2">Actions</p>
           <div className="flex flex-wrap gap-2">
             {user.status === 'blocked' ? (
               <button
                 onClick={() => onUnblock(user)}
                 disabled={unblockPending}
-                className="tap-44 relative inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-500/30 text-[10px] font-semibold text-emerald-300 hover:bg-emerald-500/10 disabled:opacity-50"
+                className={SECONDARY}
               >
                 <CheckCircle className="w-3 h-3" /> Unblock
               </button>
             ) : (
               <button
                 onClick={() => setBlockModalUser(user)}
-                className="tap-44 relative inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-500/30 text-[10px] font-semibold text-amber-300 hover:bg-amber-500/10"
+                className={SECONDARY}
               >
                 <Ban className="w-3 h-3" /> Block
               </button>
             )}
             <button
               onClick={() => setDeleteModalUser(user)}
-              className="tap-44 relative inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-500/30 text-[10px] font-semibold text-red-300 hover:bg-red-500/10"
+              className={SECONDARY}
             >
               <Trash2 className="w-3 h-3" /> Delete
             </button>
@@ -301,21 +325,30 @@ const MobileUserCard = ({
       )}
 
       {/* Joined Date */}
-      <div className="pt-1.5 sm:pt-2 border-t border-white/5">
-        <p className="text-[10px] sm:text-xs text-[#D3DCD1]">{formatJoinedDate(user.created_at)}</p>
-        <p className="text-[9px] sm:text-[0.7rem] text-[#B8C4B6]">{formatJoinedTime(user.created_at)}</p>
+      <div className="pt-1.5 sm:pt-2 border-t border-line-light">
+        <p className="text-[11px] sm:text-xs text-ink">{formatJoinedDate(user.created_at)}</p>
+        <p className="text-[11px] sm:text-xs text-ink-2">{formatJoinedTime(user.created_at)}</p>
       </div>
     </motion.article>
   );
 };
 
 const MobileLoadingSkeleton = () => (
-  <div className="md:hidden space-y-3 p-4">
+  <div className="grid grid-cols-1 gap-3 bg-void p-3 text-bone sm:grid-cols-2 xl:hidden" aria-hidden="true">
     {Array.from({ length: 4 }).map((_, index) => (
-      <div
-        key={index}
-        className="rounded-leaf-sm border border-white/5 bg-white/5 h-28 animate-pulse"
-      />
+      <div key={index} className="relative min-h-[500px] space-y-4 border border-line-dark bg-surface-1 p-4">
+        <FrameTicks />
+        <div className="flex gap-3">
+          <div className="h-10 w-10 rounded-full bg-surface-2" />
+          <div className="flex-1 space-y-2"><div className="h-4 w-3/4 bg-surface-2" /><div className="h-3 w-1/2 bg-surface-2" /></div>
+        </div>
+        {Array.from({ length: 4 }).map((_, row) => (
+          <div key={row} className="space-y-3 border-t border-line-dark py-3">
+            <div className="h-3 w-20 bg-surface-2" />
+            <div className="flex justify-between gap-4"><div className="h-8 w-1/2 bg-surface-2" /><div className="h-11 w-20 bg-surface-2" /></div>
+          </div>
+        ))}
+      </div>
     ))}
   </div>
 );
@@ -343,8 +376,8 @@ const ExperienceEditModal = ({ user, isOpen, onClose, onSave, saving }: Experien
 
   const handleSave = async () => {
     await onSave(
-      user.id, 
-      hireDate || null, 
+      user.id,
+      hireDate || null,
       experienceLevel as 'apprentice' | 'journeyman' | 'expert' | null
     );
   };
@@ -354,39 +387,40 @@ const ExperienceEditModal = ({ user, isOpen, onClose, onSave, saving }: Experien
       {isOpen && (
       <motion.div style={{ zIndex: Z.modal }}
         key="experience-modal"
-        initial={{ opacity: 0 }}
+        initial={false}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
+        transition={{ duration: 0.15 }}
         className="fixed inset-0 flex items-center justify-center p-4"
         onClick={onClose}
       >
-        <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+        <div className="absolute inset-0 bg-void/75" />
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          initial={false}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-md max-h-[min(90vh,32rem)] overflow-y-auto rounded-leaf-sm border border-[#E4EAE1]/20 bg-gradient-to-br from-[#121A15] via-[#0B100D] to-[#040605] p-6 shadow-2xl"
+          className={MODAL_FRAME}
         >
+          <FrameTicks />
             {/* Header */}
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#F4F7F2]/15 border border-[#F4F7F2]/30 flex items-center justify-center">
-                  <Award className="w-5 h-5 text-[#F4F7F2]" />
+            <div className="flex items-start justify-between gap-2 border-b border-line-light pb-4 mb-4 [&>div]:min-w-0 [&>div>div]:min-w-0 [&_p]:break-words">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-line-light bg-paper-2 text-ink">
+                  <Award className="w-5 h-5 text-ink" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-white">Edit Experience</h3>
-                  <p className="text-xs text-[#B8C4B6]">{user.full_name || user.email}</p>
+                  <h3 className="font-display text-xl font-semibold leading-tight text-ink">Edit Experience</h3>
+                  <p className="text-xs text-ink-2">{user.full_name || user.email}</p>
                 </div>
               </div>
               <button
                 onClick={onClose}
-                className="p-2 rounded-lg hover:bg-white/5 transition-colors"
+                className={SECONDARY}
                 aria-label="Close user form"
               >
-                <X className="w-5 h-5 text-[#B8C4B6]" />
+                <X className="w-5 h-5 text-ink-2" />
               </button>
             </div>
 
@@ -394,17 +428,17 @@ const ExperienceEditModal = ({ user, isOpen, onClose, onSave, saving }: Experien
             <div className="space-y-4">
               {/* Hire Date */}
               <div>
-                <label className="block text-xs text-[#F4F7F2]/80 uppercase mb-2 font-mono font-medium tracking-[0.14em]">
+                <label className="type-instrument mb-2 block text-ink-2">
                   Hire Date
                 </label>
                 <input
                   type="date"
                   value={hireDate}
                   onChange={(e) => setHireDate(e.target.value)}
-                  className="w-full rounded-xl bg-[#040605]/70 border border-[#F4F7F2]/20 px-4 py-3 text-sm text-[#F4F7F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60"
+                  className={FIELD}
                 />
                 {hireDate && (
-                  <p className="mt-1.5 text-xs text-[#B8C4B6]">
+                  <p className="mt-1.5 text-xs text-ink-2">
                     Tenure: {getTenure(hireDate)?.displayText || 'N/A'}
                   </p>
                 )}
@@ -412,20 +446,20 @@ const ExperienceEditModal = ({ user, isOpen, onClose, onSave, saving }: Experien
 
               {/* Experience Level */}
               <div>
-                <label className="block text-xs text-[#F4F7F2]/80 uppercase mb-2 font-mono font-medium tracking-[0.14em]">
+                <label className="type-instrument mb-2 block text-ink-2">
                   Experience Level
                 </label>
                 <select
                   value={experienceLevel}
                   onChange={(e) => setExperienceLevel(e.target.value as 'apprentice' | 'journeyman' | 'expert' | '')}
-                  className="w-full rounded-xl bg-[#040605]/70 border border-[#F4F7F2]/20 px-4 py-3 text-sm text-[#F4F7F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60"
+                  className={FIELD}
                 >
                   <option value="">Not Set</option>
                   <option value="apprentice">Apprentice (&lt;1 year)</option>
                   <option value="journeyman">Journeyman (1-5 years)</option>
                   <option value="expert">Expert (5+ years)</option>
                 </select>
-                <p className="mt-1.5 text-xs text-[#B8C4B6]">
+                <p className="mt-1.5 text-xs text-ink-2">
                   Used for Safety Forecast crew risk scoring
                 </p>
               </div>
@@ -436,14 +470,14 @@ const ExperienceEditModal = ({ user, isOpen, onClose, onSave, saving }: Experien
               <button
                 onClick={onClose}
                 disabled={saving}
-                className="flex-1 px-4 py-3 rounded-xl border border-[#E4EAE1]/25 text-sm font-semibold text-[#F4F7F2] hover:bg-white/5 disabled:opacity-50 transition-colors"
+                className={SECONDARY + " flex-1"}
               >
                 Cancel
               </button>
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="flex-1 px-4 py-3 rounded-xl bg-[#F4F7F2]/20 border border-[#F4F7F2]/40 text-sm font-semibold text-[#F4F7F2] hover:bg-[#F4F7F2]/30 disabled:opacity-50 transition-colors"
+                className={PRIMARY + " flex-1"}
               >
                 {saving ? 'Saving...' : 'Save Changes'}
               </button>
@@ -490,54 +524,55 @@ const ManagerEditModal = ({
       {isOpen && (
       <motion.div style={{ zIndex: Z.modal }}
         key="manager-modal"
-        initial={{ opacity: 0 }}
+        initial={false}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
+        transition={{ duration: 0.15 }}
         className="fixed inset-0 flex items-center justify-center p-4"
         onClick={onClose}
       >
-        <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+        <div className="absolute inset-0 bg-void/75" />
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          initial={false}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-md max-h-[min(90vh,32rem)] overflow-y-auto rounded-leaf-sm border border-[#E4EAE1]/20 bg-gradient-to-br from-[#121A15] via-[#0B100D] to-[#040605] p-6 shadow-2xl"
+          className={MODAL_FRAME}
         >
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#1E2A23] border border-[#3DDC84]/40 flex items-center justify-center">
-                  <UserCog className="w-5 h-5 text-[#8DF5A8]" />
+          <FrameTicks />
+            <div className="flex items-start justify-between gap-2 border-b border-line-light pb-4 mb-4 [&>div]:min-w-0 [&>div>div]:min-w-0 [&_p]:break-words">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-line-light bg-paper-2 text-ink">
+                  <UserCog className="w-5 h-5 text-ink" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-white">Assign Manager</h3>
-                  <p className="text-xs text-[#B8C4B6]">{user.full_name || user.email}</p>
+                  <h3 className="font-display text-xl font-semibold leading-tight text-ink">Assign Manager</h3>
+                  <p className="text-xs text-ink-2">{user.full_name || user.email}</p>
                 </div>
               </div>
               <button
                 onClick={onClose}
-                className="p-2 rounded-lg hover:bg-white/5 transition-colors"
+                className={SECONDARY}
                 aria-label="Close manager picker"
               >
-                <X className="w-5 h-5 text-[#B8C4B6]" />
+                <X className="w-5 h-5 text-ink-2" />
               </button>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs text-[#F4F7F2]/80 uppercase mb-2 font-mono font-medium tracking-[0.14em]">
+                <label className="type-instrument mb-2 block text-ink-2">
                   Manager
                 </label>
                 {loadingPicker ? (
-                  <p className="text-sm text-[#B8C4B6]">Loading users…</p>
+                  <p className="flex min-h-11 items-center border border-line-light bg-paper-2 px-3 text-sm text-ink-2">Loading users…</p>
                 ) : (
                   <select
                     value={managerId}
                     onChange={(e) => setManagerId(e.target.value)}
                     disabled={saving}
-                    className="w-full rounded-xl bg-[#040605]/70 border border-[#F4F7F2]/20 px-4 py-3 text-sm text-[#F4F7F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60"
+                    className={FIELD}
                   >
                     <option value="">No manager</option>
                     {options.map((u) => (
@@ -547,7 +582,7 @@ const ManagerEditModal = ({
                     ))}
                   </select>
                 )}
-                <p className="mt-1.5 text-xs text-[#B8C4B6]">
+                <p className="mt-1.5 text-xs text-ink-2">
                   Used for compliance notifications and reporting
                 </p>
               </div>
@@ -557,14 +592,14 @@ const ManagerEditModal = ({
               <button
                 onClick={onClose}
                 disabled={saving}
-                className="flex-1 px-4 py-3 rounded-xl border border-[#E4EAE1]/25 text-sm font-semibold text-[#F4F7F2] hover:bg-white/5 disabled:opacity-50 transition-colors"
+                className={SECONDARY + " flex-1"}
               >
                 Cancel
               </button>
               <button
                 onClick={handleSave}
                 disabled={saving || loadingPicker}
-                className="flex-1 px-4 py-3 rounded-xl bg-[#F4F7F2]/20 border border-[#F4F7F2]/40 text-sm font-semibold text-[#F4F7F2] hover:bg-[#F4F7F2]/30 disabled:opacity-50 transition-colors"
+                className={PRIMARY + " flex-1"}
               >
                 {saving ? 'Saving...' : 'Save'}
               </button>
@@ -597,61 +632,62 @@ const BlockUserModal = ({
       {isOpen && (
       <motion.div style={{ zIndex: Z.modal }}
         key="block-modal"
-        initial={{ opacity: 0 }}
+        initial={false}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
+        transition={{ duration: 0.15 }}
         className="fixed inset-0 flex items-center justify-center p-4"
         onClick={onClose}
       >
-        <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+        <div className="absolute inset-0 bg-void/75" />
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          initial={false}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-md max-h-[min(90vh,32rem)] overflow-y-auto rounded-leaf-sm border border-[#E4EAE1]/20 bg-gradient-to-br from-[#121A15] via-[#0B100D] to-[#040605] p-6 shadow-2xl"
+          className={MODAL_FRAME}
         >
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
-                <Ban className="w-5 h-5 text-amber-400" />
+          <FrameTicks />
+          <div className="flex items-start justify-between gap-2 border-b border-line-light pb-4 mb-4 [&>div]:min-w-0 [&>div>div]:min-w-0 [&_p]:break-words">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-line-light bg-paper-2 text-ink">
+                <Ban className="w-5 h-5 text-ink" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white">Block User</h3>
-                <p className="text-xs text-[#B8C4B6]">{user.full_name || user.email}</p>
+                <h3 className="font-display text-xl font-semibold leading-tight text-ink">Block User</h3>
+                <p className="text-xs text-ink-2">{user.full_name || user.email}</p>
               </div>
             </div>
-            <button onClick={onClose} className="p-2 rounded-lg hover:bg-white/5" aria-label="Close">
-              <X className="w-5 h-5 text-[#B8C4B6]" />
+            <button onClick={onClose} className={SECONDARY} aria-label="Close">
+              <X className="w-5 h-5 text-ink-2" />
             </button>
           </div>
-          <p className="text-sm text-[#B8C4B6] mb-4">
+          <p className="text-sm text-ink-2 mb-4">
             This will prevent the user from logging in. Their data will be preserved and the account can be unblocked later.
           </p>
           <div>
-            <label className="block text-xs text-[#F4F7F2]/80 uppercase mb-2 font-mono font-medium tracking-[0.14em]">Reason (optional)</label>
+            <label className="type-instrument mb-2 block text-ink-2">Reason (optional)</label>
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="e.g. Policy violation, Suspicious activity..."
               rows={3}
-              className="w-full rounded-xl bg-[#040605]/70 border border-[#F4F7F2]/20 px-4 py-3 text-sm text-[#F4F7F2] placeholder:text-[#5A6B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60 resize-none"
+              className={FIELD + " resize-none"}
             />
           </div>
           <div className="flex gap-3 mt-6">
             <button
               onClick={onClose}
               disabled={pending}
-              className="flex-1 px-4 py-3 rounded-xl border border-[#E4EAE1]/25 text-sm font-semibold text-[#F4F7F2] hover:bg-white/5 disabled:opacity-50"
+              className={SECONDARY + " flex-1"}
             >
               Cancel
             </button>
             <button
               onClick={() => onConfirm(reason)}
               disabled={pending}
-              className="flex-1 px-4 py-3 rounded-xl bg-amber-500/20 border border-amber-500/40 text-sm font-semibold text-amber-200 hover:bg-amber-500/30 disabled:opacity-50"
+              className={PRIMARY + " flex-1"}
             >
               {pending ? 'Blocking...' : 'Block User'}
             </button>
@@ -693,57 +729,58 @@ const DeleteUserModal = ({
       {isOpen && (
       <motion.div style={{ zIndex: Z.modal }}
         key="delete-modal"
-        initial={{ opacity: 0 }}
+        initial={false}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
+        transition={{ duration: 0.15 }}
         className="fixed inset-0 flex items-center justify-center p-4"
         onClick={onClose}
       >
-        <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+        <div className="absolute inset-0 bg-void/75" />
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          initial={false}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-md max-h-[min(90vh,32rem)] overflow-y-auto rounded-leaf-sm border border-red-500/30 bg-gradient-to-br from-[#121A15] via-[#0B100D] to-[#040605] p-6 shadow-2xl"
+          className={MODAL_FRAME}
         >
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center">
-                <Trash2 className="w-5 h-5 text-red-400" />
+          <FrameTicks />
+          <div className="flex items-start justify-between gap-2 border-b border-line-light pb-4 mb-4 [&>div]:min-w-0 [&>div>div]:min-w-0 [&_p]:break-words">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-line-light bg-paper-2 text-ink">
+                <Trash2 className="w-5 h-5 text-danger" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white">Permanently Delete User</h3>
-                <p className="text-xs text-[#B8C4B6] mt-0.5">{user.email}</p>
+                <h3 className="font-display text-xl font-semibold leading-tight text-ink">Permanently Delete User</h3>
+                <p className="text-xs text-ink-2 mt-0.5">{user.email}</p>
               </div>
             </div>
-            <button onClick={onClose} className="p-2 rounded-lg hover:bg-white/5" aria-label="Close">
-              <X className="w-5 h-5 text-[#B8C4B6]" />
+            <button onClick={onClose} className={SECONDARY} aria-label="Close">
+              <X className="w-5 h-5 text-ink-2" />
             </button>
           </div>
-          <p className="text-sm text-[#B8C4B6] mb-4">
+          <p className="text-sm text-ink-2 mb-4">
             This action <strong>cannot be undone</strong>. The user will be removed from Supabase and all app access. Consider blocking instead if the ban might be temporary.
           </p>
           <div className="space-y-4">
             <div>
-              <label className="block text-xs text-[#F4F7F2]/80 uppercase mb-2 font-mono font-medium tracking-[0.14em]">Reason (required)</label>
+              <label className="type-instrument mb-2 block text-ink-2">Reason (required)</label>
               <textarea
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="e.g. GDPR deletion request, Spam account..."
                 rows={2}
-                className="w-full rounded-xl bg-[#040605]/70 border border-[#F4F7F2]/20 px-4 py-3 text-sm text-[#F4F7F2] placeholder:text-[#5A6B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60 resize-none"
+                className={FIELD + " resize-none"}
               />
             </div>
             <div>
-              <label className="block text-xs text-[#F4F7F2]/80 uppercase mb-2 font-mono font-medium tracking-[0.14em]">
-                Type <span className="text-[#B8C4B6] font-normal select-all" title="Select to copy">{DELETE_CONFIRM_PHRASE}</span> to confirm
+              <label className="type-instrument mb-2 block text-ink-2">
+                Type <span className="text-ink-2 font-normal select-all" title="Select to copy">{DELETE_CONFIRM_PHRASE}</span> to confirm
                 <button
                   type="button"
                   onClick={handleCopyPhrase}
-                  className="ml-2 px-2 py-0.5 rounded text-[10px] font-medium border border-[#F4F7F2]/30 text-[#B8C4B6] hover:bg-white/5 hover:border-[#F4F7F2]/50"
+                  className={SECONDARY + " ml-2"}
                 >
                   Copy
                 </button>
@@ -753,7 +790,7 @@ const DeleteUserModal = ({
                 value={confirmPhrase}
                 onChange={(e) => setConfirmPhrase(e.target.value)}
                 placeholder={DELETE_CONFIRM_PHRASE}
-                className="w-full rounded-xl bg-[#040605]/70 border border-[#F4F7F2]/20 px-4 py-3 text-sm text-[#F4F7F2] placeholder:text-[#5A6B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60"
+                className={FIELD}
                 spellCheck={false}
               />
             </div>
@@ -762,14 +799,14 @@ const DeleteUserModal = ({
             <button
               onClick={onClose}
               disabled={pending}
-              className="flex-1 px-4 py-3 rounded-xl border border-[#E4EAE1]/25 text-sm font-semibold text-[#F4F7F2] hover:bg-white/5 disabled:opacity-50"
+              className={SECONDARY + " flex-1"}
             >
               Cancel
             </button>
             <button
               onClick={() => onConfirm(reason)}
               disabled={pending || !isValid}
-              className="flex-1 px-4 py-3 rounded-xl bg-red-500/20 border border-red-500/40 text-sm font-semibold text-red-200 hover:bg-red-500/30 disabled:opacity-50"
+              className={PRIMARY + " flex-1"}
             >
               {pending ? 'Deleting...' : 'Delete Permanently'}
             </button>
@@ -972,7 +1009,7 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
       try {
         const { error } = await supabase
           .from('app_users')
-          .update({ 
+          .update({
             hire_date: hireDate || null,
             experience_level: experienceLevel || null
           })
@@ -1275,11 +1312,12 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
   if (currentUserRole !== "admin") {
     if (embedded) return null;
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-900 via-black to-neutral-900 flex items-center justify-center">
-        <div className="text-center">
-          <Shield className="w-16 h-16 text-red-400 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-white mb-2">Access Denied</h2>
-          <p className="text-gray-400">You do not have permission to view this page.</p>
+      <div className="flex min-h-screen items-center justify-center bg-void p-5 text-bone">
+        <div className="relative w-full max-w-md border border-line-dark bg-surface-1 p-6 text-center">
+          <FrameTicks />
+          <Shield className="mx-auto mb-4 h-12 w-12 text-danger" />
+          <h2 className="type-novel mb-2 text-2xl text-bone">Access Denied</h2>
+          <p className="text-bone-2">You do not have permission to view this page.</p>
         </div>
       </div>
     );
@@ -1287,82 +1325,54 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
 
   const inner = (
     <>
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pb-4 pt-4 sm:pt-6">
-        {/* Premium Glass Header - Gold Theme */}
-        <div className="mb-5 md:mb-6">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="relative"
-          >
-            <div 
-              className="relative overflow-hidden rounded-leaf-sm md:rounded-leaf border border-white/[0.12] shadow-[0_8px_32px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.1)]"
-              style={{
-                background: 'linear-gradient(145deg, rgba(221,255,133, 0.1) 0%, rgba(30,42,35, 0.65) 40%, rgba(11,16,13, 0.75) 100%)',
-                backdropFilter: 'blur(24px) saturate(1.6)',
-                WebkitBackdropFilter: 'blur(24px) saturate(1.6)',
-              }}
-            >
-              <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(125deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 25%, transparent 50%)' }} />
-              <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 40%)' }} />
-              <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at 25% 0%, rgba(221,255,133, 0.2) 0%, transparent 45%)' }} />
-              <div className="absolute top-0 left-0 w-32 h-32 pointer-events-none" style={{ background: 'radial-gradient(circle at 20% 20%, rgba(255,255,255,0.12) 0%, transparent 50%)' }} />
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-white/5 via-white/25 to-white/5 rounded-t-[inherit]" />
-              <div className="absolute top-0 left-0 bottom-0 w-[1px] bg-gradient-to-b from-white/20 via-white/5 to-transparent rounded-l-[inherit]" />
-
-              <div className="relative px-5 py-4 md:px-7 md:py-5">
-                <div className="flex items-center gap-3 mb-3 flex-wrap">
-                  <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, delay: 0.2 }} className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F4F7F2]/15 border border-[#F4F7F2]/30">
-                    <Sparkles className="w-3.5 h-3.5 text-[#F4F7F2]" />
-                    <span className="text-[10px] uppercase text-[#E4EAE1] font-mono font-medium tracking-[0.14em]">Admin • Directory</span>
-                  </motion.div>
-                  <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, delay: 0.3 }} className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#121A15]/60 border border-[#F4F7F2]/20">
-                    <Users className="w-3 h-3 text-[#F4F7F2]" />
-                    <span className="text-[9px] uppercase text-[#E4EAE1]/70 font-mono font-medium tracking-[0.14em]">{debouncedSearchQuery ? "Filtered" : "Live"} view</span>
-                  </motion.div>
-                  <Link
-                    to="/admin/email-recipients"
-                    className="tap-44 relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#F4F7F2]/30 bg-[#F4F7F2]/10 text-[10px] font-semibold text-[#E4EAE1] hover:bg-[#F4F7F2]/20 hover:border-[#F4F7F2]/50 transition-colors"
-                  >
-                    <Mail className="w-3 h-3" />
-                    Email Recipients
-                  </Link>
-                </div>
-                <div className="flex items-center gap-4">
-                  <motion.div initial={{ scaleY: 0, opacity: 0 }} animate={{ scaleY: 1, opacity: 1 }} transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} className="w-1 h-14 md:h-16 rounded-full bg-gradient-to-b from-[#E4EAE1] via-[#F4F7F2] to-[#8DF5A8] origin-top flex-shrink-0" style={{ boxShadow: '0 0 20px rgba(221,255,133, 0.5), 0 0 40px rgba(221,255,133, 0.25)' }} />
-                  <div className="flex-1 min-w-0">
-                    {enableAnimations ? (
-                      <TextEffect as={embedded ? "h2" : "h1"} preset="blurSlide" per="char" delay={0.15} className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]" segmentWrapperClassName="text-glow">
-                        User Management Console
-                      </TextEffect>
-                    ) : embedded ? (
-                      <h2 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">User Management Console</h2>
-                    ) : (
-                      <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">User Management Console</h1>
-                    )}
-                    <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.7 }} className="mt-1.5 md:mt-2 text-xs sm:text-sm text-[#E4EAE1]/50 font-medium leading-relaxed max-w-xl">
-                      Search, filter, and audit every account from one control surface
-                    </motion.p>
-                  </div>
-                </div>
-              </div>
-              <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-black/30 to-transparent" />
-              <div className="absolute top-0 right-0 bottom-0 w-[1px] bg-gradient-to-b from-transparent via-black/20 to-transparent" />
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] bg-void px-3 pb-4 pt-3 text-bone sm:px-6 sm:pt-5">
+        <header className={"relative mb-4 border border-line-dark bg-surface-1 p-4 sm:p-6 " + (enableAnimations ? "anim-stagger" : "")}>
+          <FrameTicks />
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line-dark pb-3">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <span className="type-instrument text-bone-2">Admin • Directory</span>
+              <span className="type-instrument inline-flex items-center gap-2 text-bone-2">
+                <span aria-hidden="true" className={"h-1.5 w-1.5 rounded-full " + (debouncedSearchQuery ? "bg-bone-3" : "bg-verdant")} />
+                {debouncedSearchQuery ? "Filtered" : "Live"} view
+              </span>
             </div>
-          </motion.div>
-        </div>
+            <Link to="/admin/email-recipients" className={CONTROL + " cta-paper cta-shape-tab"}>
+              <Mail className="h-4 w-4" /> Email Recipients
+            </Link>
+          </div>
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="min-w-0 max-w-2xl">
+              {embedded ? (
+                <h2 className="type-novel text-[clamp(1.75rem,3.5vw,3rem)] text-bone">User Management <span className="type-editorial-alt">Console</span></h2>
+              ) : (
+                <h1 className="type-novel text-[clamp(1.75rem,3.5vw,3rem)] text-bone">User Management <span className="type-editorial-alt">Console</span></h1>
+              )}
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-bone-2">Search, filter, and audit every account from one control surface</p>
+            </div>
+            <dl className="grid shrink-0 grid-cols-2 border border-line-dark bg-surface-2 lg:min-w-56">
+              <div className="min-w-0 border-r border-line-dark px-3 py-2">
+                <dt className="type-instrument text-bone-2">Users</dt>
+                <dd className="type-numeric mt-1 break-all text-xl text-bone">{loading ? "—" : totalUsers ?? 0}</dd>
+              </div>
+              <div className="min-w-0 px-3 py-2">
+                <dt className="type-instrument text-bone-2">Page</dt>
+                <dd className="type-numeric mt-1 text-xl text-bone">{currentPage}<span className="ml-1 font-mono text-xs text-bone-2">/ {totalPages}</span></dd>
+              </div>
+            </dl>
+          </div>
+        </header>
 
-        <div className="space-y-4 sm:space-y-6 md:space-y-8">
+        <div className="min-w-0 space-y-3 sm:space-y-4">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="rounded-leaf-sm sm:rounded-leaf border border-[#E4EAE1]/20 bg-gradient-to-br from-[#121A15] via-[#0B100D] to-[#040605] p-3 sm:p-4 md:p-6 space-y-3 sm:space-y-4 shadow-[0_25px_50px_rgba(0,0,0,0.55)]"
+            initial={false}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
+            className={PAPER_FRAME + " space-y-3 p-3 sm:p-4"}
           >
+            <FrameTicks />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4">
               <div className="relative">
-                <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#8A9A8E] absolute left-3 sm:left-4 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-ink-2 absolute left-3 sm:left-4 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Search by email..."
@@ -1371,18 +1381,18 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
                     setSearchQuery(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full rounded-xl sm:rounded-leaf-sm bg-[#040605]/70 border border-[#F4F7F2]/20 pl-9 sm:pl-11 pr-3 sm:pr-4 py-2.5 sm:py-3 text-xs sm:text-sm text-[#F4F7F2] placeholder:text-[#8A9A8E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60 min-h-[42px] sm:min-h-[48px]"
+                  className={FIELD + " pl-10 pr-9"}
                 />
               </div>
               <div className="relative">
-                <Filter className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#8A9A8E] absolute left-3 sm:left-4 top-1/2 -translate-y-1/2" />
+                <Filter className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-ink-2 absolute left-3 sm:left-4 top-1/2 -translate-y-1/2" />
                 <select
                   value={roleFilter || ""}
                   onChange={(e) => {
                     setRoleFilter(e.target.value || null);
                     setCurrentPage(1);
                   }}
-                  className="w-full rounded-xl sm:rounded-leaf-sm bg-[#040605]/70 border border-[#F4F7F2]/20 pl-9 sm:pl-11 pr-8 sm:pr-4 py-2.5 sm:py-3 text-xs sm:text-sm text-[#F4F7F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60 appearance-none cursor-pointer min-h-[42px] sm:min-h-[48px]"
+                  className={FIELD + " pl-10 pr-9" + (roleFilter ? " !border-ember !bg-ember/10 !text-ember" : "")}
                 >
                   <option value="">All Roles</option>
                   <option value="employee">Employee</option>
@@ -1397,29 +1407,29 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
             </div>
             {(searchQuery || roleFilter) && (
               <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                className="flex flex-wrap gap-1.5 sm:gap-2 pt-1.5 sm:pt-2"
+                initial={false}
+                animate={{ opacity: 1 }}
+                className="flex min-w-0 flex-wrap gap-2 pt-1"
               >
                 {searchQuery && (
-                  <span className="inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 rounded-full border border-[#F4F7F2]/30 bg-[#F4F7F2]/10 text-[10px] sm:text-xs text-[#F4F7F2]">
-                    <span className="truncate max-w-[120px] sm:max-w-none">Email: {searchQuery}</span>
+                  <span className="inline-flex min-w-0 max-w-full items-center gap-2 border border-ember bg-ember/10 pl-3 text-xs text-ember">
+                    <span className="min-w-0 truncate max-w-[160px] sm:max-w-[28rem]">Email: {searchQuery}</span>
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
-                      className="hover:text-white active:text-white/80 min-w-[16px] min-h-[16px] flex items-center justify-center"
+                      className={SECONDARY}
                     >
                       ✕
                     </button>
                   </span>
                 )}
                 {roleFilter && (
-                  <span className="inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 rounded-full border border-[#E4EAE1]/30 bg-[#E4EAE1]/10 text-[10px] sm:text-xs text-[#F4F7F2]">
-                    <span>Role: {roleFilter.replace('_', ' ')}</span>
+                  <span className="inline-flex min-w-0 max-w-full items-center gap-2 border border-ember bg-ember/10 pl-3 text-xs text-ember">
+                    <span className="min-w-0 break-words">Role: {roleFilter.replace('_', ' ')}</span>
                     <button
                       type="button"
                       onClick={() => setRoleFilter(null)}
-                      className="hover:text-white active:text-white/80 min-w-[16px] min-h-[16px] flex items-center justify-center"
+                      className={SECONDARY}
                     >
                       ✕
                     </button>
@@ -1430,25 +1440,33 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.05 }}
-            className="rounded-leaf border border-[#E4EAE1]/20 bg-gradient-to-br from-[#0B100D] via-[#040605] to-[#040605] overflow-hidden shadow-[0_40px_80px_rgba(0,0,0,0.65)]"
+            initial={false}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
+            className={PAPER_FRAME + " min-w-0"}
           >
+            <FrameTicks />
             {loading ? (
               <>
-                <div className="hidden md:block">
-                  <TableSkeleton rows={6} columns={4} variant="gold" />
+                <div className="hidden xl:block">
+                  <div aria-hidden="true" className="bg-void p-4 text-bone">
+                    <div className="h-12 border border-line-dark bg-surface-2" />
+                    {Array.from({ length: 6 }).map((_, row) => (
+                      <div key={row} className="grid min-h-[176px] grid-cols-6 items-center gap-4 border-x border-b border-line-dark bg-surface-1 p-4">
+                        {Array.from({ length: 6 }).map((_, col) => <div key={col} className="h-8 bg-surface-2" />)}
+                      </div>
+                    ))}
+                  </div>
                 </div>
                 <MobileLoadingSkeleton />
               </>
             ) : users.length === 0 ? (
-              <div className="text-center py-24 space-y-3">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-leaf-sm bg-[#121A15] border border-[#E4EAE1]/30 mx-auto">
-                  <Users className="w-7 h-7 text-[#F4F7F2]" />
+              <div className="space-y-3 px-5 py-12 text-center sm:py-16">
+                <div className="mx-auto inline-flex h-14 w-14 items-center justify-center border border-line-light bg-paper-2">
+                  <Users className="w-7 h-7 text-ink" />
                 </div>
-                <h3 className="text-xl font-semibold text-white">No Users Found</h3>
-                <p className="text-sm text-[#E4EAE1]/70 max-w-sm mx-auto">
+                <h3 className="type-novel text-2xl text-ink">No Users Found</h3>
+                <p className="text-sm text-ink-2 max-w-sm mx-auto">
                   {searchQuery || roleFilter
                     ? "Adjust your filters or keywords to see additional records."
                     : "No users are currently registered."}
@@ -1456,141 +1474,141 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
               </div>
             ) : (
               <>
-                <div className="hidden md:block overflow-x-auto">
-                  <table className="w-full" data-testid="user-list">
-                    <thead className="bg-gradient-to-r from-[#1E2A23] to-[#121A15] border-b border-[#E4EAE1]/15 text-[0.65rem] uppercase text-[#F4F7F2]/80 font-mono font-medium tracking-[0.14em]">
+                <div className="hidden min-w-0 xl:block">
+                  <table className="w-full table-fixed [&_th:first-child]:w-[23%] [&_th:last-child]:w-[23%]" data-testid="user-list">
+                    <thead className="border-b border-line-light bg-paper-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">
                       <tr>
-                        <th className="px-6 py-4 text-left">
+                        <th className="px-3 py-4 text-left align-top font-medium">
                           <span className="inline-flex items-center gap-2">
                             <Mail className="w-4 h-4" />
                             Email
                           </span>
                         </th>
-                        <th className="px-6 py-4 text-left">Role</th>
-                        <th className="px-6 py-4 text-left">
+                        <th className="px-3 py-4 text-left align-top font-medium">Role</th>
+                        <th className="px-3 py-4 text-left align-top font-medium">
                           <span className="inline-flex items-center gap-2">
                             <UserCog className="w-4 h-4" />
                             Manager
                           </span>
                         </th>
-                        <th className="px-6 py-4 text-left">
+                        <th className="px-3 py-4 text-left align-top font-medium">
                           <span className="inline-flex items-center gap-2">
                             <Award className="w-4 h-4" />
                             Experience
                           </span>
                         </th>
-                        <th className="px-6 py-4 text-left">
+                        <th className="px-3 py-4 text-left align-top font-medium">
                           <span className="inline-flex items-center gap-2">
                             <Calendar className="w-4 h-4" />
                             Joined
                           </span>
                         </th>
-                        <th className="px-6 py-4 text-left">Actions</th>
+                        <th className="px-3 py-4 text-left align-top font-medium">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/5 text-sm text-[#F4F7F2]/90">
-                      {users.map((user, index) => (
+                    <tbody className="divide-y divide-line-light text-sm text-ink">
+                      {users.map((user) => (
                         <motion.tr
                           key={user.id}
                           data-testid="user-row"
-                          initial={{ opacity: 0, y: 12 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: index * 0.03 }}
-                          className="hover:bg-white/5 transition-colors"
+                          initial={false}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: 0.15 }}
+                          className="transition-colors hover:bg-paper-2 motion-reduce:transition-none"
                         >
-                          <td className="px-6 py-5">
-                            <div className="flex items-center gap-3">
+                          <td className="break-words px-3 py-4 align-top [overflow-wrap:anywhere]">
+                            <div className="flex min-w-0 items-center gap-3">
                               <UserAvatar
                                 avatarUrl={user.avatar_url}
                                 name={user.full_name}
                                 email={user.email}
                                 size="md"
                               />
-                              <div>
-                                <p className="font-semibold text-white">
+                              <div className="min-w-0">
+                                <p className="font-semibold text-ink">
                                   {user.full_name || user.email}
                                 </p>
                                 {user.full_name && (
-                                  <p className="text-[0.65rem] text-[#B8C4B6]">{user.email}</p>
+                                  <p className="text-[11px] text-ink-2">{user.email}</p>
                                 )}
-                                <p className="text-[0.65rem] text-[#B8C4B6]/60">ID: {user.id.slice(0, 8)}…</p>
+                                <p className="type-instrument text-ink-2">ID: {user.id.slice(0, 8)}…</p>
                               </div>
                             </div>
                           </td>
-                          <td className="px-6 py-5">
+                          <td className="break-words px-3 py-4 align-top [overflow-wrap:anywhere]">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span
-                                className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold ${getRoleBadgeClass(
+                                className={`inline-flex items-center px-3 py-1.5 rounded-none font-mono text-[11px] ${getRoleBadgeClass(
                                   user.role
                                 )}`}
                               >
                                 {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
                               </span>
                               {user.status === 'blocked' && (
-                                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-none font-mono text-[11px] bg-paper-2 text-ink border border-line-light">
                                   <Ban className="w-3 h-3" /> Blocked
                                 </span>
                               )}
                             </div>
                           </td>
-                          <td className="px-6 py-5">
+                          <td className="break-words px-3 py-4 align-top [overflow-wrap:anywhere]">
                             <div className="flex flex-col gap-1.5">
-                              <span className="text-[#D3DCD1]">
+                              <span className="text-ink">
                                 {user.manager_id ? (managerNameMap[user.manager_id] ?? "—") : "—"}
                               </span>
                               <button
                                 onClick={() => setManagerModalUser(user)}
-                                className="w-fit px-3 py-1.5 rounded-xl border border-[#E4EAE1]/25 text-xs font-semibold text-[#F4F7F2] hover:bg-white/5 transition-colors"
+                                className={SECONDARY + " w-fit"}
                               >
                                 {user.manager_id ? "Change" : "Set manager"}
                               </button>
                             </div>
                           </td>
-                          <td className="px-6 py-5">
+                          <td className="break-words px-3 py-4 align-top [overflow-wrap:anywhere]">
                             {(() => {
                               const tenure = getTenure(user.hire_date);
                               return (
                                 <div className="flex flex-col gap-1.5">
                                   {tenure && (
-                                    <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold w-fit ${
-                                      tenure.isNewHire 
-                                        ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' 
-                                        : 'bg-[#1E2A23] text-[#8DF5A8] border border-green-500/30'
+                                    <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-none font-mono text-[11px] w-fit ${
+                                      tenure.isNewHire
+                                        ? 'bg-ember/10 text-ember border border-ember'
+                                        : 'bg-paper-2 text-ink border border-line-light'
                                     }`}>
                                       <Clock className="w-3 h-3" />
                                       {tenure.displayText}
                                     </span>
                                   )}
                                   {user.experience_level && (
-                                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-[10px] font-semibold w-fit ${getExperienceBadgeClass(user.experience_level)}`}>
+                                    <span className={`inline-flex items-center px-2 py-1 rounded-none font-mono text-[11px] w-fit ${getExperienceBadgeClass(user.experience_level)}`}>
                                       {user.experience_level.charAt(0).toUpperCase() + user.experience_level.slice(1)}
                                     </span>
                                   )}
                                   {!tenure && !user.experience_level && (
-                                    <span className="text-xs text-[#B8C4B6]/60">Not set</span>
+                                    <span className="text-xs text-ink-2">Not set</span>
                                   )}
                                 </div>
                               );
                             })()}
                           </td>
-                          <td className="px-6 py-5">
-                            <p className="text-[#D3DCD1]">
+                          <td className="break-words px-3 py-4 align-top [overflow-wrap:anywhere]">
+                            <p className="text-ink">
                               {formatJoinedDate(user.created_at)}
                             </p>
-                            <p className="text-xs text-[#B8C4B6]">
+                            <p className="text-xs text-ink-2">
                               {formatJoinedTime(user.created_at)}
                             </p>
                           </td>
                           {/* Actions Column */}
-                          <td className="px-6 py-5">
+                          <td className="break-words px-3 py-4 align-top [overflow-wrap:anywhere]">
                             {editingRoleUserId === user.id ? (
-                              <div className="flex items-center gap-2" data-testid="edit-user-form">
+                              <div className="flex flex-wrap items-center gap-2" data-testid="edit-user-form">
                                 {/* Role Dropdown */}
                                 <select
                                   value={pendingRole}
                                   onChange={(e) => setPendingRole(e.target.value)}
                                   disabled={savingRole}
-                                  className="rounded-xl bg-[#040605]/70 border border-[#F4F7F2]/20 px-3 py-1.5 text-xs text-[#F4F7F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60"
+                                  className={FIELD}
                                 >
                                   <option value="employee">Employee</option>
                                   <option value="admin">Admin</option>
@@ -1600,16 +1618,16 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
                                   <option value="safety_officer">Safety Officer</option>
                                   <option value="foreman">Foreman</option>
                                 </select>
-                                
+
                                 {/* Save Button */}
                                 <button
                                   onClick={() => handleRoleChange(user.id, user.email)}
                                   disabled={savingRole}
-                                  className="px-3 py-1.5 rounded-xl bg-[#F4F7F2]/20 border border-[#F4F7F2]/40 text-xs font-semibold text-[#F4F7F2] hover:bg-[#F4F7F2]/30 disabled:opacity-50 transition-colors whitespace-nowrap"
+                                  className={PRIMARY}
                                 >
                                   {savingRole ? 'Saving...' : 'Save'}
                                 </button>
-                                
+
                                 {/* Cancel Button */}
                                 <button
                                   onClick={() => {
@@ -1617,7 +1635,7 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
                                     setPendingRole("");
                                   }}
                                   disabled={savingRole}
-                                  className="px-3 py-1.5 rounded-xl border border-[#E4EAE1]/25 text-xs font-semibold text-[#F4F7F2] hover:bg-white/5 disabled:opacity-50 transition-colors"
+                                  className={SECONDARY}
                                 >
                                   Cancel
                                 </button>
@@ -1631,13 +1649,13 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
                                     setEditingRoleUserId(user.id);
                                     setPendingRole(user.role);
                                   }}
-                                  className="px-3 py-1.5 rounded-xl border border-[#E4EAE1]/25 text-xs font-semibold text-[#F4F7F2] hover:bg-white/5 transition-colors"
+                                  className={SECONDARY}
                                 >
                                   Edit Role
                                 </button>
                                 <button
                                   onClick={() => setExperienceModalUser(user)}
-                                  className="px-3 py-1.5 rounded-xl border border-[#E4EAE1]/25 text-xs font-semibold text-[#F4F7F2] hover:bg-white/5 transition-colors"
+                                  className={SECONDARY}
                                 >
                                   Edit Experience
                                 </button>
@@ -1647,21 +1665,21 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
                                       <button
                                         onClick={() => handleUnblock(user)}
                                         disabled={unblockPending}
-                                        className="px-3 py-1.5 rounded-xl border border-emerald-500/30 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/10 transition-colors disabled:opacity-50 flex items-center gap-1"
+                                        className={SECONDARY}
                                       >
                                         <CheckCircle className="w-3 h-3" /> Unblock
                                       </button>
                                     ) : (
                                       <button
                                         onClick={() => setBlockModalUser(user)}
-                                        className="px-3 py-1.5 rounded-xl border border-amber-500/30 text-xs font-semibold text-amber-300 hover:bg-amber-500/10 transition-colors flex items-center gap-1"
+                                        className={SECONDARY}
                                       >
                                         <Ban className="w-3 h-3" /> Block
                                       </button>
                                     )}
                                     <button
                                       onClick={() => setDeleteModalUser(user)}
-                                      className="px-3 py-1.5 rounded-xl border border-red-500/30 text-xs font-semibold text-red-300 hover:bg-red-500/10 transition-colors flex items-center gap-1"
+                                      className={SECONDARY}
                                     >
                                       <Trash2 className="w-3 h-3" /> Delete
                                     </button>
@@ -1675,7 +1693,7 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
                     </tbody>
                   </table>
                 </div>
-                <div className="md:hidden space-y-3 p-4">
+                <div className="grid grid-cols-1 items-start gap-3 bg-paper-2 p-3 sm:grid-cols-2 xl:hidden">
                   {users.map((user) => (
                     <MobileUserCard
                       key={user.id}
@@ -1704,32 +1722,32 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
                     />
                   ))}
                 </div>
-                <div className="border-t border-[#E4EAE1]/15 bg-[#0B100D]/80">
-                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-[#D3DCD1]">
-                    <div className="text-[10px] sm:text-sm">
-                      <span className="text-[#F4F7F2]">{(currentPage - 1) * pageSize + 1}</span> –
-                      <span className="text-[#F4F7F2]">
+                <div className="border-t border-line-light bg-paper-2">
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-ink">
+                    <div className="text-[11px] sm:text-sm">
+                      <span className="text-ink">{(currentPage - 1) * pageSize + 1}</span> –
+                      <span className="text-ink">
                         {" "}
                         {Math.min(currentPage * pageSize, totalUsers || 0)}
                       </span>{" "}
                       of
-                      <span className="text-[#F4F7F2]"> {totalUsers || 0}</span> users
+                      <span className="text-ink"> {totalUsers || 0}</span> users
                     </div>
                     <div className="flex items-center gap-1.5 sm:gap-2">
                       <button
                         disabled={currentPage === 1 || loading}
                         onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
-                        className="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-leaf-sm border border-[#E4EAE1]/25 text-[10px] sm:text-xs font-semibold text-[#F4F7F2] disabled:opacity-40 hover:bg-white/5 active:bg-white/10 transition-colors min-h-[36px] sm:min-h-[40px]"
+                        className={SECONDARY}
                       >
                         <span className="hidden xs:inline">←</span> Prev
                       </button>
-                      <span className="text-[10px] sm:text-xs text-[#B8C4B6] px-1 sm:px-2">
+                      <span className="text-[11px] sm:text-xs text-ink-2 px-1 sm:px-2">
                         {currentPage} / {totalPages}
                       </span>
                       <button
                         disabled={currentPage >= totalPages || loading}
                         onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
-                        className="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-leaf-sm border border-[#E4EAE1]/25 text-[10px] sm:text-xs font-semibold text-[#F4F7F2] disabled:opacity-40 hover:bg-white/5 active:bg-white/10 transition-colors min-h-[36px] sm:min-h-[40px]"
+                        className={SECONDARY}
                       >
                         Next <span className="hidden xs:inline">→</span>
                       </button>
