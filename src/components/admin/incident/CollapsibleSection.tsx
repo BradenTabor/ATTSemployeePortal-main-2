@@ -1,4 +1,5 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { useId } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { cn } from "../../../lib/utils";
 
@@ -13,8 +14,6 @@ interface CollapsibleSectionProps {
   badgeColor?: string;
 }
 
-const sectionSpring = { type: "spring" as const, stiffness: 350, damping: 32 };
-
 export function CollapsibleSection({
   title,
   icon,
@@ -25,64 +24,72 @@ export function CollapsibleSection({
   badge,
   badgeColor = "white",
 }: CollapsibleSectionProps) {
+  const contentId = useId();
+  const reduceMotion = useReducedMotion();
+  const sectionTransition = {
+    duration: reduceMotion ? 0.15 : 0.45,
+    ease: [0.2, 0.7, 0.2, 1] as const,
+  };
   return (
     <div className={cn(
-      "rounded-xl overflow-hidden transition-all duration-300",
-      "border",
+      "min-w-0 rounded-none border border-line-dark transition-colors duration-150",
       isOpen
-        ? "border-red-500/15 bg-white/[0.02] shadow-[0_0_16px_rgba(239,68,68,0.04)]"
-        : "border-white/[0.06] bg-transparent"
+        ? "border-l-ember bg-surface-2"
+        : "bg-surface-1"
     )}>
       <button
         type="button"
         onClick={onToggle}
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? contentId : undefined}
         className={cn(
-          "w-full flex items-center justify-between px-3.5 py-2.5 transition-all duration-200 active:scale-[0.995]",
+          "flex min-h-11 w-full items-center justify-between gap-3 px-3 py-3 text-left transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember",
           isOpen
-            ? "bg-gradient-to-r from-red-500/[0.06] to-transparent"
-            : "bg-white/[0.03] hover:bg-white/[0.05]"
+            ? "bg-ember/5"
+            : "hover:bg-surface-2"
         )}
       >
-        <div className="flex items-center gap-2.5">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           <span className={cn(
-            "transition-colors duration-200",
-            isOpen ? "text-red-400/70" : "text-white/40"
-          )}>
+            "shrink-0 transition-colors duration-150",
+            isOpen ? "text-ember" : "text-bone-2"
+          )} aria-hidden="true">
             {icon}
           </span>
-          <span className="text-xs font-semibold text-white/90 tracking-tight">{title}</span>
-          {required && <span className="text-red-400 text-[10px] font-bold">*</span>}
+          <span className="min-w-0 flex-1 font-body text-[13px] font-semibold leading-snug text-bone">{title}</span>
+          {required && <span className="text-bone-2 text-[13px] font-semibold">*</span>}
           {badge && (
             <span className={cn(
-              "text-[9px] font-semibold px-2 py-0.5 rounded-md",
-              badgeColor === "amber" && "bg-amber-500/15 text-amber-300 border border-amber-500/15",
-              badgeColor === "red" && "bg-red-500/15 text-red-300 border border-red-500/15",
-              badgeColor === "white" && "bg-white/[0.06] text-white/50 border border-white/[0.06]"
+              "rounded-none px-1.5 py-1 font-mono text-[11px] font-medium leading-snug",
+              badgeColor === "red" ? "bg-danger/10 text-danger" : "bg-surface-3 text-bone-2"
             )}>
               {badge}
             </span>
           )}
         </div>
         <motion.div
-          animate={{ rotate: isOpen ? 180 : 0 }}
-          transition={sectionSpring}
+          animate={{ rotate: reduceMotion ? 0 : isOpen ? 180 : 0 }}
+          transition={sectionTransition}
+          aria-hidden="true"
         >
           <ChevronDown className={cn(
-            "w-3.5 h-3.5 transition-colors duration-200",
-            isOpen ? "text-red-400/60" : "text-white/30"
+            "h-4 w-4 shrink-0 transition-colors duration-150",
+            isOpen ? "text-ember" : "text-bone-2"
           )} />
         </motion.div>
       </button>
       <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={sectionSpring}
+            key="section-content"
+            id={contentId}
+            initial={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            animate={reduceMotion ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+            exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            transition={sectionTransition}
             className="overflow-hidden"
           >
-            <div className="px-3.5 pb-3.5 pt-2 space-y-3">
+            <div className="min-w-0 space-y-4 px-3 pb-4 pt-3 text-[13px] leading-relaxed text-bone-2">
               {children}
             </div>
           </motion.div>
