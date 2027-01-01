@@ -62,7 +62,13 @@
         "tests/vitest.config.ts",
         "src/components/canopy/SectionRail.tsx",
         "src/pages/Announcements.tsx",
-        "src/pages/admin/AdminDashboard.tsx"
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
       ],
       "outputs": [
         "src/components/canopy/SectionRail.tsx",
@@ -98,7 +104,13 @@
         "src/pages/forms/Forms.tsx",
         "src/components/AnnouncementDetailModal.tsx",
         "src/components/dashboard/ExpandableSection.tsx",
-        "src/pages/admin/AdminDashboard.tsx"
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
       ],
       "outputs": [
         "src/layouts/DashboardLayout.tsx",
