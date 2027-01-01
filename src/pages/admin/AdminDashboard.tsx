@@ -126,7 +126,7 @@ const FIELD =
   "outline-none transition-colors duration-150 focus:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
 
 function formatDisplayName(name: string) {
-  return name.trim().replace(/\S+/gu, (word) => word.charAt(0).toLocaleUpperCase("en-US") + word.slice(1));
+  return name.trim().replace(/\p{L}[\p{L}\p{M}]*/gu, (word) => word.charAt(0).toLocaleUpperCase("en-US") + word.slice(1));
 }
 
 /** Presentation only: keep the original announcement title available to the editor. */
@@ -138,9 +138,17 @@ function briefingDisplay(title: string) {
   const date = new Date(`${match[1]} UTC`);
   if (Number.isNaN(date.getTime())) return null;
 
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  }).formatToParts(date);
+  const datePart = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "";
+
   return {
-    headline: "Safety briefing",
-    meta: `${date.toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" })} · ${match[2].replace(/\s*([AP]M)$/i, " $1").toUpperCase()}`,
+    headline: "Safety Briefing",
+    meta: `${datePart("weekday")} · ${datePart("month")} ${datePart("day")} · ${match[2].replace(/\s*([AP]M)$/i, " $1")}`.toUpperCase(),
   };
 }
 
@@ -256,7 +264,7 @@ function ContactRequestModalContent({ request, onClose }: { request: ContactRequ
               <p id="contact-request-title" className="type-instrument text-bone-2">
                 Contact message
               </p>
-              <p className="type-display mt-1 text-2xl text-bone-50">{request.name}</p>
+              <p className="type-display mt-1 text-2xl text-bone-50">{formatDisplayName(request.name)}</p>
               <a href={`mailto:${request.email}`} className="text-sm text-bone-2 transition-colors hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none">
                 {request.email}
               </a>
@@ -556,7 +564,7 @@ export default function AdminDashboard() {
         <div data-admin-orbital className="relative mx-auto w-full max-w-[1400px] bg-void pb-[calc(7rem+env(safe-area-inset-bottom))]">
           <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8">
             {/* Section rail */}
-            <aside className="sticky top-[var(--app-header-h)] z-40 -ml-[max(1.25rem,env(safe-area-inset-left))] -mr-[max(1.25rem,env(safe-area-inset-right))] mb-4 border-y border-line-dark bg-void pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] py-2 lg:top-[calc(var(--app-header-h)_+_16px)] lg:mx-0 lg:mb-0 lg:self-start lg:border-y-0 lg:border-r lg:pl-0 lg:pr-5 lg:pt-0">
+            <aside className="sticky top-[var(--app-header-h)] z-40 -ml-[max(1.25rem,env(safe-area-inset-left))] -mr-[max(1.25rem,env(safe-area-inset-right))] mb-4 border-y border-line-dark bg-void py-2 lg:top-[calc(var(--app-header-h)_+_16px)] lg:mx-0 lg:mb-0 lg:self-start lg:border-y-0 lg:border-r lg:pl-0 lg:pr-5 lg:pt-0">
               <div>
                 <p className="type-instrument mb-5 hidden text-bone-2 lg:block">Command Canopy</p>
                 <div className="lg:[&_button]:text-sm lg:[&_a]:text-sm">
@@ -564,7 +572,7 @@ export default function AdminDashboard() {
                     sections={railSections}
                     active={activeSection}
                     onJump={jumpTo}
-                    className="[&>div]:scroll-px-0 [&>div]:px-0 [&>div]:![mask-image:none] [&>div]:![-webkit-mask-image:none] [&_button[aria-current=true]]:bg-ember/10 [&_button[aria-current=true]]:text-ember"
+                    className="[&>div]:scroll-px-5 [&>div]:overscroll-x-contain [&>div]:pl-[max(1.25rem,env(safe-area-inset-left))] [&>div]:pr-[max(1.25rem,env(safe-area-inset-right))] [&>div>button]:px-2.5 [&_button[aria-current=true]]:border-ember [&_button[aria-current=true]]:bg-ember/10 [&_button[aria-current=true]]:text-ember"
                   />
                 </div>
               </div>
@@ -875,7 +883,7 @@ export default function AdminDashboard() {
                               <li
                                 key={announcement.id}
                                 className={`group relative flex items-center gap-3 rounded-none border px-3 py-2.5 transition-colors duration-150 motion-reduce:transition-none ${
-                                  isEditing ? "border-ember/50 bg-ember/10" : "border-line-dark bg-void hover:border-ember hover:bg-surface-3"
+                                  isEditing ? "border-ember bg-ember/10" : "border-line-dark bg-void hover:border-ember hover:bg-surface-3"
                                 }`}
                               >
                                 <span className="type-instrument w-5 text-bone-2">{String(i + 1).padStart(2, "0")}</span>
@@ -883,8 +891,8 @@ export default function AdminDashboard() {
                                   <p className={briefing ? "type-display break-words text-xl text-bone" : "line-clamp-2 break-words text-sm font-medium text-bone-50"}>{briefing?.headline ?? announcement.title}</p>
                                   {briefing && <p className="mt-1 font-mono text-[11px] leading-relaxed text-bone-2">{briefing.meta}</p>}
                                   <p className="mt-1 flex min-w-0 flex-wrap gap-x-1 font-mono text-xs text-bone-2">
-                                    <span className="shrink-0">{announcement.date}</span>
-                                    <span className="min-w-0 truncate">· {authorDisplay}</span>
+                                    {!briefing && <span className="shrink-0">{announcement.date}</span>}
+                                    <span className="min-w-0 truncate">{!briefing && "· "}{authorDisplay}</span>
                                   </p>
                                 </div>
                                 <button
@@ -994,7 +1002,7 @@ export default function AdminDashboard() {
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-semibold text-bone-50">{request.name}</p>
+                              <p className="truncate text-sm font-semibold text-bone-50">{formatDisplayName(request.name)}</p>
                               <a href={`mailto:${request.email}`} onClick={(e) => e.stopPropagation()} className="block truncate text-sm text-bone-2 transition-colors hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none">
                                 {request.email}
                               </a>

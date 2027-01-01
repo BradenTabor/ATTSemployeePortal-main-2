@@ -98,9 +98,16 @@ function formatDate(dateString: string | null): string {
 
 function formatRoleName(role: string): string {
   return role
+    .toLocaleLowerCase('en-US')
     .split('_')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
+}
+
+function formatDisplayName(name: string | null | undefined): string {
+  return (name?.trim() || 'Employee')
+    .toLocaleLowerCase('en-US')
+    .replace(/(^|[\s'’-])(\p{L})/gu, (_match, separator: string, letter: string) => separator + letter.toLocaleUpperCase('en-US'));
 }
 
 function formatTimestamp(value: string): string {
@@ -334,6 +341,8 @@ export default function Profile() {
     return () => clearTimeout(t);
   }, [location.state, enableAnimations]);
 
+  const displayName = formatDisplayName(fullName || profile?.full_name);
+
   if (loading) {
     return (
       <DashboardLayout title="My Profile" pageHeading>
@@ -400,7 +409,7 @@ export default function Profile() {
           {!isOnline && (
             <div id="profile-offline-notice" role="status" className="mb-6 border border-line-dark bg-surface-1 p-4">
               <p className="type-instrument flex items-center gap-2 text-bone-2">
-                <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-amber" />
+                <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-bone-2" />
                 Offline / {profile ? 'Last loaded profile' : 'Saved account details'}
               </p>
               <p className="mt-2 text-sm leading-relaxed text-bone-2">Photo changes, profile refresh, and notification preferences need a connection. Reconnect to enable these actions; your profile will refresh automatically.</p>
@@ -412,11 +421,11 @@ export default function Profile() {
               {/* AvatarUpload owns the photo preview, change action, and removal. */}
               <fieldset disabled={!isOnline} aria-describedby={!isOnline ? 'profile-offline-notice' : undefined} className="min-w-0 [&_button:disabled]:cursor-not-allowed [&_button:disabled]:border-dashed [&_button:disabled]:bg-surface-1 [&_button:disabled]:text-bone-2">
                 {/* Reset any open crop dialog when connectivity changes. */}
-                <AvatarUpload key={isOnline ? 'photo-online' : 'photo-offline'} currentAvatarUrl={avatarUrl} name={fullName || profile?.full_name} />
+                <AvatarUpload key={isOnline ? 'photo-online' : 'photo-offline'} currentAvatarUrl={avatarUrl} name={displayName} />
               </fieldset>
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="font-display text-[clamp(1.75rem,4.5vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{fullName || profile?.full_name || 'Employee'}</h1>
+              <h1 className="font-display text-[clamp(1.75rem,4.5vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{displayName}</h1>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <span className="type-instrument inline-flex items-center gap-2 border border-line-dark bg-surface-2 px-3 py-2 text-bone-2">
                   <Shield aria-hidden="true" className="h-3.5 w-3.5" />{formatRoleName(role || 'employee')}
@@ -434,12 +443,10 @@ export default function Profile() {
                 <Mail aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" /><span className="min-w-0 [overflow-wrap:anywhere]">{user?.email || profile?.email || 'Not set'}</span>
               </p>
               <p className="type-instrument mt-4 text-bone-2">Member Since / {profile?.created_at ? formatDate(profile.created_at) : 'Unknown'}</p>
-              {(lastSyncedAt || profile?.updated_at) && (
-                <div className="mt-4 space-y-1 border-t border-line-dark pt-3 text-sm leading-relaxed text-bone-2">
-                  {lastSyncedAt && <p>Last synced <time dateTime={lastSyncedAt}>{formatTimestamp(lastSyncedAt)}</time>.</p>}
-                  {profile?.updated_at && <p>Profile updated <time dateTime={profile.updated_at}>{formatTimestamp(profile.updated_at)}</time>.</p>}
-                </div>
-              )}
+              <div className="mt-4 space-y-1 border-t border-line-dark pt-3 text-sm leading-relaxed text-bone-2">
+                {lastSyncedAt ? <p>Last synced <time dateTime={lastSyncedAt}>{formatTimestamp(lastSyncedAt)}</time>.</p> : <p>Sync time unavailable. Refresh your profile when connected.</p>}
+                {profile?.updated_at && <p>Profile updated <time dateTime={profile.updated_at}>{formatTimestamp(profile.updated_at)}</time>.</p>}
+              </div>
             </div>
           </div>
           <svg aria-hidden="true" focusable="false" viewBox="0 0 240 240" className="pointer-events-none h-36 w-full self-center border-t border-line-dark pt-4 text-blueprint lg:h-56 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0" fill="none" stroke="currentColor" strokeWidth="1">
@@ -447,26 +454,28 @@ export default function Profile() {
               <pattern id="profile-orbital-grid" width="24" height="24" patternUnits="userSpaceOnUse">
                 <circle cx="1" cy="1" r="1" fill="currentColor" fillOpacity="0.25" stroke="none" />
               </pattern>
-              <radialGradient id="profile-canopy-depth">
-                <stop stopColor="currentColor" stopOpacity="0.16" />
-                <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-              </radialGradient>
-              <filter id="profile-canopy-glow" x="-30%" y="-20%" width="160%" height="140%">
-                <feGaussianBlur stdDeviation="2.5" result="glow" />
-                <feMerge><feMergeNode in="glow" /><feMergeNode in="SourceGraphic" /></feMerge>
-              </filter>
-              <path id="profile-canopy-outline" d="M120 16L96 56H106L76 100H94L58 152H84L44 196H196L156 152H182L146 100H164L134 56H144ZM120 196V220" />
+              <pattern id="profile-canopy-depth" width="7" height="7" patternUnits="userSpaceOnUse">
+                <path d="M0 7L7 0" strokeWidth="0.5" strokeOpacity="0.25" />
+              </pattern>
+              <path id="profile-canopy-outline" d="M158 42L140 74H148L126 110H139L114 148H202L177 110H190L168 74H176ZM158 148V174" />
             </defs>
-            <ellipse cx="120" cy="120" rx="112" ry="116" fill="url(#profile-canopy-depth)" stroke="none" />
             <path d="M8 8H232V232H8Z" fill="url(#profile-orbital-grid)" stroke="none" />
             <path d="M16 32H224M16 112H224M16 192H224M64 16V224M176 16V224" strokeWidth="0.75" strokeOpacity="0.18" />
-            <use href="#profile-canopy-outline" x="7" y="5" strokeOpacity="0.2" strokeWidth="0.75" />
-            <use href="#profile-canopy-outline" strokeWidth="1.8" strokeOpacity="0.95" filter="url(#profile-canopy-glow)" />
-            <path d="M28 220H212M64 228H176" strokeOpacity="0.65" />
-            <path d="M100 56H140M92 100H148M80 152H160M64 188H176" strokeDasharray="1 5" strokeOpacity="0.5" />
-            <path d="M120 24V196M120 80L100 100M120 112L148 140M120 152L92 180M28 40V196M22 40H34M22 196H34" strokeDasharray="3 5" strokeOpacity="0.5" />
-            <path d="M8 208L38 188L64 200M176 204L202 182L232 194M168 100H204V76M8 16H24M16 8V24M216 224H232M224 216V232" strokeOpacity="0.65" />
-            <path d="M114 16H126M120 10V22" className="stroke-bone-2" />
+            <path d="M16 131L65 82L104 113L136 91L224 139M16 143L66 99L104 128L139 110L224 151" strokeWidth="0.75" strokeOpacity="0.5" />
+            <path d="M16 170C56 140 86 179 124 159S191 148 224 169V216H16Z" fill="var(--surface-2)" stroke="none" />
+            <path d="M16 170C56 140 86 179 124 159S191 148 224 169" strokeWidth="1.8" strokeOpacity="0.85" />
+            <path d="M16 183C54 151 89 191 127 173S189 159 224 182M16 197C53 165 92 205 130 187S189 173 224 195M16 211C55 181 94 219 134 201S190 188 224 209" strokeWidth="0.75" strokeOpacity="0.65" />
+            <path d="M24 215C59 193 97 226 135 212S193 199 216 215" strokeDasharray="1 4" strokeOpacity="0.5" />
+            <use href="#profile-canopy-outline" x="6" y="5" strokeOpacity="0.3" strokeWidth="0.75" />
+            <use href="#profile-canopy-outline" fill="var(--surface-2)" strokeWidth="1.8" strokeOpacity="0.95" />
+            <use href="#profile-canopy-outline" fill="url(#profile-canopy-depth)" stroke="none" />
+            <path d="M158 63V148M158 91L146 104M158 116L174 132" strokeOpacity="0.65" />
+            <path d="M62 119L50 141H56L39 166H85L68 141H74ZM62 166V180" strokeWidth="1.25" fill="var(--surface-2)" strokeOpacity="0.75" />
+            <path d="M28 40V128M22 40H34M22 128H34M158 24V180M104 44H208" strokeDasharray="2 5" strokeOpacity="0.4" />
+            <path d="M192 110H216V88M8 16H24M16 8V24M216 224H232M224 216V232M28 224H192" strokeOpacity="0.65" />
+            <g fill="var(--surface-2)" strokeWidth="1.25">
+              <circle cx="65" cy="82" r="3" /><circle cx="136" cy="91" r="3" /><circle cx="158" cy="42" r="3" />
+            </g>
           </svg>
           </div>
         </motion.header>
@@ -479,7 +488,7 @@ export default function Profile() {
               driversLicenseNumber={profile?.drivers_license_number ?? null}
               driversLicenseClass={profile?.drivers_license_class ?? null}
               driversLicenseExpiration={profile?.drivers_license_expiration ?? null}
-              fullName={fullName || profile?.full_name || 'Employee'}
+              fullName={displayName}
             />
           </motion.div>
 

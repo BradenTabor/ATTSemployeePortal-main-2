@@ -16,13 +16,13 @@ import { formToast } from "../lib/formToast";
 import { logger } from "../lib/logger";
 
 const FOCUS_RING = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
-const FRAME = "relative border border-line-dark bg-surface-1 text-bone";
+const FRAME = "relative border border-line-dark bg-surface-2 text-bone";
 const CONTROL = "inline-flex min-h-11 items-center justify-center gap-2 border border-line-dark bg-surface-2 px-4 py-2 text-sm text-bone transition-colors hover:border-ember hover:bg-ember/10 hover:text-ember disabled:cursor-not-allowed disabled:border-line-dark disabled:bg-surface-1 disabled:text-bone-2 disabled:opacity-60 motion-reduce:transition-none";
 const PAPER_CONTROL = "inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-light bg-transparent px-4 py-2 text-sm text-ink transition-colors hover:border-ink hover:bg-ink/5 active:bg-ink/10 disabled:cursor-not-allowed disabled:border-line-light disabled:bg-ink/5 disabled:text-ink-2 motion-reduce:transition-none";
 
 function FrameTicks({ paper = false }: { paper?: boolean }) {
   return (
-    <span aria-hidden="true" className={cn("pointer-events-none absolute inset-0", paper && "text-ink")}>
+    <span aria-hidden="true" className={cn("pointer-events-none absolute inset-px", paper && "text-ink")}>
       <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
       <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
       <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
@@ -33,24 +33,46 @@ function FrameTicks({ paper = false }: { paper?: boolean }) {
 
 function CanopyDiagram() {
   const dotsId = useId();
+  const canopyId = useId();
+  const canopyDotsId = useId();
+  const canopyClipId = useId();
 
   return (
-    <svg viewBox="0 0 240 180" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true" focusable="false" className="h-full w-full text-blueprint">
+    <svg viewBox="0 0 240 180" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true" focusable="false" className="h-full w-full text-blueprint">
       <defs>
         <pattern id={dotsId} width="12" height="12" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r="0.7" fill="currentColor" stroke="none" opacity="0.3" />
+          <circle cx="1" cy="1" r="0.7" fill="currentColor" stroke="none" opacity="0.35" />
         </pattern>
+        <pattern id={canopyDotsId} width="8" height="8" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="0.8" fill="currentColor" stroke="none" opacity="0.65" />
+          <circle cx="6" cy="6" r="0.5" fill="currentColor" stroke="none" opacity="0.35" />
+        </pattern>
+        <path id={canopyId} d="M120 24 94 66h14l-28 41h27l-22 30h70l-22-30h27l-28-41h14L120 24ZM116 137v17h8v-17" />
+        <clipPath id={canopyClipId}><use href={`#${canopyId}`} /></clipPath>
       </defs>
       <rect x="8" y="8" width="224" height="164" fill={`url(#${dotsId})`} stroke="none" />
-      <g strokeWidth="1" opacity="0.6">
-        <path d="M120 12v156M20 145h200" />
+      <g strokeWidth="0.65" opacity="0.45">
+        <path d="M120 12v156M20 154h200M50 24v130M190 24v130M32 66h176M32 107h176" />
         <path d="M20 38h45M42 16v45M174 151h45M196 129v45M16 95h20m168 0h20" strokeDasharray="2 5" />
         <path d="M8 24V8h16m192 0h16v16M8 156v16h16m192 0h16v-16" />
       </g>
-      <g style={{ filter: "drop-shadow(0 0 5px rgba(0,161,255,0.5))" }}>
-        <ellipse cx="120" cy="95" rx="105" ry="36" transform="rotate(-24 120 95)" opacity="0.75" />
-        <path d="M120 26 94 68h14L80 109h27l-20 30h66l-20-30h27l-28-41h14L120 26Z" strokeWidth="1.8" />
-        <path d="m120 68-12 17m12 6 16 19m-16 11-11 13" strokeWidth="1" />
+      <ellipse cx="120" cy="154" rx="62" ry="12" strokeWidth="0.75" opacity="0.5" />
+      <ellipse cx="120" cy="95" rx="105" ry="36" transform="rotate(-24 120 95)" opacity="0.7" />
+      <ellipse cx="120" cy="95" rx="90" ry="29" transform="rotate(24 120 95)" strokeDasharray="1 5" opacity="0.5" />
+      <use href={`#${canopyId}`} x="7" y="4" strokeWidth="0.75" opacity="0.35" />
+      <rect x="80" y="24" width="80" height="130" fill={`url(#${canopyDotsId})`} stroke="none" clipPath={`url(#${canopyClipId})`} />
+      <use href={`#${canopyId}`} strokeWidth="1.8" />
+      <g strokeWidth="0.85" opacity="0.8">
+        <path d="M120 38v111m0-82-14 19m14 6 18 21m-18 7-13 14M97 137l23-30 23 30M105 107l15-24 15 24" />
+        <path d="m146 66 22-14h25m-38 85 22 9h29M44 120h20l16-13" />
+      </g>
+      <g fill="currentColor" stroke="none">
+        <circle cx="120" cy="24" r="2.2" />
+        <circle cx="120" cy="83" r="1.6" />
+        <circle cx="120" cy="107" r="1.6" />
+        <circle cx="193" cy="52" r="1.5" />
+        <circle cx="206" cy="146" r="1.5" />
+        <circle cx="44" cy="120" r="1.5" />
       </g>
     </svg>
   );
@@ -75,7 +97,7 @@ const EmptyState = ({ searchTerm, onClearFilter }: { searchTerm: string; onClear
   <section className={cn(FRAME, "grid items-center gap-6 p-6 sm:grid-cols-[1fr_180px] sm:p-10")} aria-label="No announcements">
     <FrameTicks />
     <div>
-      <p className="type-instrument text-bone-2">02 / Broadcast archive</p>
+      <p className="type-instrument text-[13px] text-bone-2">02 / Broadcast archive</p>
       <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight">All quiet for now</h2>
       <p className="mt-3 max-w-lg break-words text-sm leading-relaxed text-bone-2">
         {searchTerm
@@ -124,7 +146,7 @@ const FeaturedAnnouncementCard = ({ announcement, formatDate, isOnline, onClick 
     >
       <FrameTicks />
       <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <span className="type-instrument inline-flex items-center gap-2 text-bone-2">
+        <span className="type-instrument inline-flex items-center gap-2 text-[13px] text-bone-2">
           <Megaphone className="h-4 w-4" aria-hidden="true" /> 01 / Latest signal
         </span>
         <span className="inline-flex min-w-0 items-center gap-2 text-sm tabular-nums text-bone-2">
@@ -159,7 +181,7 @@ const FeaturedAnnouncementCard = ({ announcement, formatDate, isOnline, onClick 
             isClaimable={true}
           />
           {isOnline && announcement.author !== "Safety AI" && (
-            <span className="type-instrument hidden items-center gap-2 text-bone-2 sm:inline-flex">
+            <span className="type-instrument hidden items-center gap-2 text-[13px] text-bone-2 sm:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-verdant-500" /> Live
             </span>
           )}
@@ -207,11 +229,11 @@ const AnnouncementCard = forwardRef<HTMLDivElement, AnnouncementCardProps>(
         role="button"
         data-testid="announcement-item"
         aria-label={`Read announcement: ${announcement.title}`}
-        className={cn(FRAME, FOCUS_RING, "group flex h-full min-w-0 cursor-pointer flex-col p-5 transition-colors hover:border-ember hover:bg-surface-2 motion-reduce:transition-none")}
+        className={cn(FRAME, FOCUS_RING, "group flex h-full min-w-0 cursor-pointer flex-col p-5 transition-colors hover:border-ember motion-reduce:transition-none")}
       >
         <FrameTicks />
         <div className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:justify-between">
-          <span className="type-instrument text-bone-2">{String(index + 2).padStart(2, "0")} / Update</span>
+          <span className="type-instrument text-[13px] text-bone-2">{String(index + 2).padStart(2, "0")} / Update</span>
           <span className="text-sm tabular-nums text-bone-2">{formatDate(announcement.created_at)}</span>
         </div>
         <h3 className="mt-4 break-words font-display text-xl font-semibold leading-tight tracking-tight text-bone [overflow-wrap:anywhere]">
@@ -265,17 +287,18 @@ const SearchBar = ({ value, onChange, onClear, visibleCount, totalCount, syncSta
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 sm:flex sm:flex-wrap sm:gap-x-4">
       <div className="col-span-2 flex flex-wrap gap-2" role="group" aria-label="Filter announcements">
         {[{ label: "All broadcasts", query: "" }, { label: "Safety AI", query: "Safety AI" }].map((filter) => (
-          <button
-            key={filter.label}
-            type="button"
-            aria-pressed={value === filter.query}
-            onClick={() => onChange(filter.query)}
-            className={cn(
-              FOCUS_RING,
-              "min-h-11 rounded-none border px-3 py-2 text-sm font-medium transition-colors duration-150 ease-[var(--ease-swift)] active:bg-ink/10 motion-reduce:transition-none",
-              value === filter.query ? "border-ember bg-ember/10 text-ember active:bg-ember/10" : "border-line-light text-ink-2 hover:border-ink hover:bg-ink/5 hover:text-ink"
-            )}
-          >{filter.label}</button>
+          <span key={filter.label} className={cn("inline-flex", value === filter.query && "bg-void")}>
+            <button
+              type="button"
+              aria-pressed={value === filter.query}
+              onClick={() => onChange(filter.query)}
+              className={cn(
+                FOCUS_RING,
+                "min-h-11 rounded-none border px-3 py-2 text-sm font-medium transition-colors duration-150 ease-[var(--ease-swift)] active:bg-ink/10 motion-reduce:transition-none",
+                value === filter.query ? "border-ember bg-ember/10 text-ember active:bg-ember/10" : "border-line-light text-ink-2 hover:border-ink hover:bg-ink/5 hover:text-ink"
+              )}
+            >{filter.label}</button>
+          </span>
         ))}
       </div>
       <div className="flex min-w-0 flex-col gap-1 sm:ml-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2">
@@ -382,21 +405,21 @@ export default function Announcements() {
   return (
     <DashboardLayout title="Announcements" pageHeading>
       <div className="mx-auto w-full max-w-[1320px] min-w-0 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] pt-4 sm:pt-6" data-testid="announcements">
-        <header className={cn(FRAME, "mb-6 overflow-hidden bg-surface-2 p-5 sm:p-8 md:mb-8")}>
+        <header className={cn(FRAME, "mb-5 overflow-hidden p-5 sm:px-8 sm:py-5")}>
           <FrameTicks />
-          <div className="grid gap-6 md:grid-cols-[1fr_220px] md:items-center">
+          <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_220px] md:items-center">
             <div className="min-w-0">
-              <p className="type-instrument text-bone-2">01 / Announcements</p>
-              <h1 className="mt-5 font-display text-[clamp(2.5rem,5vw,4rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-bone">
+              <p className="type-instrument text-[13px] text-bone-2">01 / Announcements</p>
+              <h1 className="mt-3 font-display text-[clamp(2.5rem,4.5vw,3.25rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-bone">
                 The crew <span className="type-editorial">brief.</span>
               </h1>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-bone-2">Broadcasts from leadership, safety, and operations</p>
-              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 border-t border-line-dark pt-4 text-sm text-bone-2">
+              <p className="mt-3 max-w-xl text-base leading-relaxed text-bone-2">Broadcasts from leadership, safety, and operations</p>
+              <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-line-dark pt-3 text-sm text-bone-2">
                 <span><span className="font-mono tabular-nums text-bone">{loading ? "—" : totalCount}</span> broadcasts</span>
                 {latestAnnouncement && <span aria-label={`Last updated ${latestDateInfo.date}`}>Updated {latestDateInfo.date}</span>}
               </div>
             </div>
-            <div className="pointer-events-none hidden h-48 md:block"><CanopyDiagram /></div>
+            <div className="pointer-events-none hidden h-40 md:block"><CanopyDiagram /></div>
           </div>
         </header>
 
@@ -422,7 +445,7 @@ export default function Announcements() {
             visibleCount={searchTerm ? filteredAnnouncements.length : announcements.length}
             totalCount={totalCount}
             syncStatus={isOnline && (
-              <div role="status" className="type-instrument inline-flex items-center gap-2 text-ink">
+              <div role="status" className="type-instrument inline-flex items-center gap-2 text-[13px] text-ink">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" />
                 {newAnnouncementIndicator ? "New Broadcast!" : "Live Synced"}
               </div>

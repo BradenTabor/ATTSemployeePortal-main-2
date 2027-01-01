@@ -270,7 +270,7 @@ interface FormCategorySectionProps {
 }
 
 const FormCategorySection = ({ category, forms, onJsaPickerOpen, complianceStatus }: FormCategorySectionProps) => (
-  <section className="min-w-0 space-y-3 border-t border-line-dark pt-2 sm:space-y-5 sm:pt-6" aria-label={category}>
+  <section className="min-w-0 space-y-4 border-t border-line-dark pt-4 sm:space-y-5 sm:pt-6" aria-label={category}>
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
         <h2 className="flex items-center gap-3 font-display text-xl font-semibold leading-tight tracking-[-0.03em] text-bone sm:text-2xl">
@@ -393,7 +393,7 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
           aria-label={category === "All" ? "Show all forms" : `Filter by ${category}`}
           aria-pressed={isActive}
           className={cn(
-            "flex min-h-11 min-w-11 basis-[calc(50%_-_0.25rem)] shrink-0 snap-start snap-always items-center justify-center gap-2 rounded-none border px-2 py-2 text-sm font-medium transition-colors duration-150 ease-[var(--ease-swift)] active:bg-surface-3 motion-reduce:transition-none sm:basis-auto sm:gap-3 sm:px-3",
+            "flex min-h-11 min-w-max basis-[44%] shrink-0 snap-start snap-always items-center justify-center gap-2 rounded-none border px-2 py-2 text-sm font-medium transition-colors duration-150 ease-[var(--ease-swift)] active:bg-surface-3 motion-reduce:transition-none sm:basis-auto sm:gap-3 sm:px-3",
             focusRing,
             "focus-visible:outline-offset-[-3px]",
             isActive ? "border-ember bg-ember/10 text-ember active:bg-ember/10" : "border-line-dark bg-surface-1 text-bone-2 hover:border-ember hover:text-bone"
@@ -407,10 +407,10 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
       );
     })}
   </div>
-  {edges.left && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-2 bg-gradient-to-r from-void to-transparent" />}
-  {edges.right && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-2 bg-gradient-to-l from-void to-transparent" />}
+  {edges.left && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-void to-transparent" />}
+  {edges.right && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-5 bg-gradient-to-l from-void to-transparent" />}
   </div>
-  <p id="forms-category-help" className={cn("pb-2 pt-1 text-sm text-bone-2", !edges.left && !edges.right && "sr-only")}>
+  <p id="forms-category-help" className="sr-only">
     Swipe or scroll for more categories. Use Tab to reach each filter.
   </p>
   </div>
@@ -580,42 +580,41 @@ export default function Forms() {
               <pattern id="forms-orbital-grid" width="24" height="24" patternUnits="userSpaceOnUse">
                 <circle cx="1" cy="1" r="1" fill="currentColor" fillOpacity="0.25" />
               </pattern>
-              <radialGradient id="forms-canopy-depth">
-                <stop stopColor="currentColor" stopOpacity="0.16" />
-                <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-              </radialGradient>
-              <filter id="forms-canopy-glow" x="-30%" y="-20%" width="160%" height="140%">
-                <feGaussianBlur stdDeviation="3" result="glow" />
-                <feMerge><feMergeNode in="glow" /><feMergeNode in="SourceGraphic" /></feMerge>
-              </filter>
-              <path id="forms-canopy-outline" d="M160 40L132 88H144L112 140H132L96 192H224L188 140H208L176 88H188ZM160 192V220" />
+              <pattern id="forms-canopy-depth" width="8" height="8" patternUnits="userSpaceOnUse">
+                <path d="M0 8L8 0" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.18" />
+              </pattern>
+              <path id="forms-canopy-outline" d="M80 158C51 149 56 112 82 103C75 76 104 54 129 64C140 33 181 32 196 60C228 49 253 73 247 100C279 112 273 149 246 158C225 184 192 170 163 181C134 168 101 185 80 158Z" />
             </defs>
-            <ellipse cx="160" cy="140" rx="138" ry="128" fill="url(#forms-canopy-depth)" />
             <path d="M0 0H320V280H0Z" fill="url(#forms-orbital-grid)" />
             <g stroke="currentColor" strokeWidth="1">
               <path d="M40 24H280V232H40ZM40 80H280M40 184H280M88 24V232M232 24V232" strokeOpacity="0.3" />
-              <use href="#forms-canopy-outline" x="8" y="6" strokeOpacity="0.2" strokeWidth="0.75" />
-              <use href="#forms-canopy-outline" strokeWidth="1.8" strokeOpacity="0.95" filter="url(#forms-canopy-glow)" />
+              <use href="#forms-canopy-outline" x="9" y="10" strokeOpacity="0.3" strokeWidth="0.75" />
+              <use href="#forms-canopy-outline" fill="var(--surface-2)" strokeWidth="1.8" strokeOpacity="0.95" />
+              <use href="#forms-canopy-outline" fill="url(#forms-canopy-depth)" stroke="none" />
+              <path d="M83 143C69 123 91 107 108 110C96 86 125 73 142 86C147 58 182 57 189 84C215 70 238 94 223 115C248 119 250 144 229 151C209 167 186 150 162 165C139 151 108 168 95 149" strokeWidth="0.75" strokeOpacity="0.6" />
+              <path d="M148 218L152 147L131 125M172 218L168 145L195 117M160 170V101M152 150L107 135M168 148L219 132M160 122L143 104M160 113L179 96" strokeWidth="1.8" strokeOpacity="0.85" />
               <path d="M72 220H248M96 228H224" strokeOpacity="0.6" />
-              <path d="M140 88H180M128 140H192M112 184H208" strokeDasharray="1 5" strokeOpacity="0.5" />
-              <path d="M160 24V220M56 48V192M50 48H62M50 192H62M160 104L140 124M160 140L184 164M160 176L140 192" strokeDasharray="3 5" strokeOpacity="0.6" />
-              <path d="M224 192H256V208M32 24H48M40 16V32M272 232H288M280 224V240" strokeOpacity="0.85" />
+              <path d="M88 96H232M72 144H248M160 24V232M56 48V192M50 48H62M50 192H62" strokeDasharray="2 5" strokeOpacity="0.4" />
+              <path d="M224 168H264V208M32 24H48M40 16V32M272 232H288M280 224V240" strokeOpacity="0.85" />
+              <g fill="var(--surface-1)" strokeWidth="1.25">
+                <circle cx="131" cy="125" r="3" /><circle cx="195" cy="117" r="3" /><circle cx="160" cy="101" r="3" />
+              </g>
             </g>
           </svg>
           <figcaption className="type-instrument text-right text-bone-2">Field / 01</figcaption>
           </figure>
           </div>
-          <div className="relative min-w-0 border-t border-line-dark bg-surface-1 px-4 py-3 sm:px-6 lg:px-8">
+          <div className="relative min-w-0 border-t border-line-dark bg-surface-1 px-4 py-4 sm:px-6 lg:px-8">
             <SearchBar value={searchQuery} onChange={setSearchQuery} />
           </div>
         </header>
 
         {/* The shell measures InstrumentBar, including safe-area padding. */}
-        <div ref={filterBarRef} className="sticky top-[var(--app-header-h)] z-40 isolate mt-2 min-w-0 border-y border-line-dark bg-void sm:mt-4 sm:py-1">
+        <div ref={filterBarRef} className="sticky top-[var(--app-header-h)] z-40 isolate mt-6 min-w-0 border-y border-line-dark bg-void py-1">
           <CategoryFilter activeCategory={activeCategory} onChange={setActiveCategory} />
         </div>
 
-        <div className={cn("relative mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-none border bg-paper px-4 py-2 text-sm leading-relaxed text-ink/80", error ? "border-danger" : "border-line-light")} aria-busy={isLoading}>
+        <div className={cn("relative mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-none border bg-paper px-4 py-3 text-sm leading-relaxed text-ink/80", error ? "border-danger" : "border-line-light")} aria-busy={isLoading}>
           <CornerTicks paper />
           {isLoading ? (
             <div role="status" className="w-full">
@@ -648,7 +647,7 @@ export default function Forms() {
           )}
         </div>
 
-        <div className="mt-2 min-h-[360px] min-w-0 space-y-8 pt-0 sm:mt-4 sm:space-y-10">
+        <div className="mt-6 min-h-[360px] min-w-0 space-y-8 sm:mt-8 sm:space-y-10">
           {sections.length > 0 ? sections.map(({ category, forms }) => (
             <FormCategorySection
               key={category}
