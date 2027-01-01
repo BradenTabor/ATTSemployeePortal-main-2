@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "concurrency": 1,
+  "contract": "coordination/design-contract-r22.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "announcements-r22b",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 22 announcements loading-ghost fix for ATTS CANOPY/ORBITAL (round-20 feedback docs/design/review/round20-feedback.md \u2014 Opus 4.13 PASS; D5/D6: announcements loading frame shows ghosted double-exposed header text/card outlines from old shell skeleton overlapping the new page skeleton). Read coordination/design-contract-r22.md, docs/design/review/round20-feedback.md, src/pages/Announcements.tsx, src/components/SessionOverlay.tsx, src/components/LoadingScreen.tsx, src/routes/index.tsx and src/index.css first.\n\nEdit ONLY src/pages/Announcements.tsx, src/components/SessionOverlay.tsx, src/routes/index.tsx.\n\n1) Trace the loading layers when /announcements loads: static index.html splash \u2192 React SessionOverlay skeleton \u2192 route Suspense fallback skeleton \u2192 page-level skeleton. Make sure only ONE skeleton is visible at a time with no crossfade/ghost overlap: when SessionOverlay hides, unmount immediately (no opacity fade lingering); suppress/omit the route fallback skeleton on Announcements once the page component mounts (page renders its own skeleton); ensure the page skeleton has an opaque background so nothing shows through it (bg-void). If AnimatePresence/opacity transitions crossfade whole pages, remove the fade for the loading swap.\n2) Ensure the announcements loading skeleton is a single clean lit layout: header skeleton (eyebrow/title lines), toolbar row, 3-4 card rows \u2014 surface-2 blocks + hairline, no duplicated ghost header. Keep aria-busy/status.\n3) Keep live-synced/loaded-count logic (only show loaded status after data), one-row toolbar, paper/ink ticks, tree glow, mobile wrap, all hooks/ids/aria/handlers.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r22.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round20-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/Announcements.tsx",
+        "src/components/SessionOverlay.tsx",
+        "src/components/LoadingScreen.tsx",
+        "src/routes/index.tsx"
+      ],
+      "outputs": [
+        "src/pages/Announcements.tsx",
+        "src/components/SessionOverlay.tsx",
+        "src/routes/index.tsx"
+      ]
+    }
+  ]
+}
