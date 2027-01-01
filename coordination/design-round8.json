@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "concurrency": 3,
+  "contract": "coordination/design-contract-r8.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "shell-r8",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 8 shell/dock/top-band fixes for the ATTS CANOPY/ORBITAL redesign, driven by round-6 Opus + Astra feedback (docs/design/review/round6-feedback.md). Read coordination/design-contract-r8.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round6-feedback.md, src/components/ReturnButton.tsx, src/components/manual-awards/ManualAwardsShell.tsx, src/components/CollectPointsButton.tsx, src/components/canopy/InstrumentBar.tsx, src/layouts/DashboardLayout.tsx first.\n\nEdit ONLY those five files.\n\n1) DOCK OVERLAP (highest priority): the fixed ReturnButton dock ('BACK | MAIN/ADMIN') bottom-left and the floating gift shortcut (ManualAwardsShell: a green rounded-full gift button) / CollectPointsButton bottom-right currently cover page content on desktop and mobile. Rebuild them as intentional square hairline chrome that never overlaps content:\n  - Mobile: make ReturnButton a full-width solid bottom dock bar (left:0 right:0 bottom:0, min-height 56px, bg-void, 1px top hairline, safe-area bottom padding, z-40) with its Back/Home segments aligned left; place the gift shortcut(s) inside that same bar zone on the right (bottom safe-area + 12px, right 12px; if both exist stack them horizontally with 8px gap, 44px square hairline buttons, ember icon, no rounded-full, no green). Add a solid background so nothing shows through.\n  - Desktop: keep the dock bottom-left and gift bottom-right but square hairline with solid bg; move them to the outer gutters (not over the max-width content column) where possible; remove glow/rounded-full/mint.\n  - Ensure DashboardLayout's scroll container reserves enough bottom padding (>= dock height + 24px, incl. safe area) so the last content row is never hidden; add scroll-padding-bottom if helpful.\n  - ManualAwardsShell: square 44px hairline button, ember icon/accents, solid bg-void, no rounded-full, no verdant border; keep its link/handler/aria intact.\n2) DEAD TOP BAND: round-6 graders noted an empty ~82px band above the header and content clipped at a hard edge on scrolled views. Make the InstrumentBar compact and flush at the top: reduce DashboardLayout top padding (e.g. pt-3 sm:pt-4), tighten InstrumentBar's vertical padding/margins so the header sits near the top; if the bar is sticky, give it a solid void background + 1px bottom hairline so scrolled content cleanly disappears beneath it (no clipped card slivers). Keep brand link, clock, LINK/OFFLINE chip, role chip, title props and animated hairline rule.\n3) Keep everything square/hairline/ember; text contrast >= 0.72 for secondary; meta >= 11px. Keep all behavior, labels, aria, data-testids and routes.\nRun bash scripts/design/check.sh typecheck, lint, unit, build and fix until all pass. Report in 5 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r8.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round6-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/components/ReturnButton.tsx",
+        "src/components/manual-awards/ManualAwardsShell.tsx",
+        "src/components/CollectPointsButton.tsx",
+        "src/components/canopy/InstrumentBar.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/canopy/BrandMark.tsx"
+      ],
+      "outputs": [
+        "src/components/ReturnButton.tsx",
+        "src/components/manual-awards/ManualAwardsShell.tsx",
+        "src/components/CollectPointsButton.tsx",
+        "src/components/canopy/InstrumentBar.tsx",
+        "src/layouts/DashboardLayout.tsx"
+      ]
+    },
+    {
+      "id": "forms-profile-r8",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 8 fixes for Forms hub + Profile in the ATTS CANOPY/ORBITAL redesign, driven by round-6 Opus + Astra feedback (docs/design/review/round6-feedback.md). Read coordination/design-contract-r8.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round6-feedback.md, src/pages/forms/Forms.tsx and src/pages/Profile.tsx first.\n\nEdit ONLY src/pages/forms/Forms.tsx and src/pages/Profile.tsx.\n\nFORMS (/forms):\n1) Sticky filter bar / card slivers: grader saw card slivers above the sticky filter bar and content clipped at a hard edge below the top band. Give the sticky filter bar a solid opaque background (void/surface-1), 1px hairline top/bottom borders, a correct top offset that accounts for the compact InstrumentBar (do not rely on negative margins that let cards show through), and ensure it sits above cards (z-index). Remove negative top bands/overlap; add proper vertical padding so content never clips under the bar.\n2) Bring the cosmic language to the page (grader: 'forms are plain black with barely visible grid'): add a restrained CANOPY / ORBITAL motif to the header \u2014 e.g. a faint blueprint #00A1FF dotted grid/contour or wireframe conifer/orbit linework at low opacity behind the hero (SVG/CSS, no heavy blur), plus corner ticks/hairlines. Keep text contrast strong.\n3) States/UX: ensure loading/compliance-error states and empty-search state are designed (square hairline, 13px, readable contrast), selected category chip = ember border/underline; focus-visible rings ember; keep 44px targets; no horizontal overflow.\n\nPROFILE (/profile):\n4) Notification preferences toggles: grader flagged solid orange ON toggles read like buttons. Rebuild notification switches as recognizable square/track switches (track + knob, distinct on/off: on = ember track or ember outline + ink knob; off = hairline track + bone-2 knob) with aria-checked/role=switch semantics; reserve solid ember buttons for primary actions only. Keep every preference update handler/queries intact.\n5) Add a restrained cosmic/blueprint motif to the profile header (faint blueprint ring/contour or dot grid, corner ticks) so it matches admin's signature; ensure fixed dock never covers the name (rely on shell-r8 dock once integrated; add bottom padding pb-28 if needed).\n6) Ensure all secondary text >= rgba(224,222,215,0.72), 13px body/helper, ember focus rings, square corners (no rounded-xl/leaf/pill). Keep all hooks/handlers/ids/aria/labels intact.\nRun bash scripts/design/check.sh typecheck, lint, unit, build and fix until all pass. Report in 5 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r8.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round6-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx",
+        "src/components/AdaptiveCardWrapper.tsx"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx"
+      ]
+    },
+    {
+      "id": "admin-r8",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 8 admin dashboard fixes for the ATTS CANOPY/ORBITAL redesign, driven by round-6 graders (docs/design/review/round6-feedback.md \u2014 Opus 3.63, Astra 3.13). Read coordination/design-contract-r8.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round6-feedback.md and src/pages/admin/AdminDashboard.tsx first.\n\nEdit ONLY src/pages/admin/AdminDashboard.tsx.\n\n1) 550px VOID IN CREATE ANNOUNCEMENT: the composer card is stretching to match the Broadcast log column and leaves a huge empty area beneath the form. Stop stretching the composer card \u2014 let it size to its content (self-start / h-auto). Let the Broadcast log fill its own height naturally or align both cards at the top (items-start) with balanced internal content; if one column is shorter, do NOT force equal heights to create void \u2014 instead add a compact, meaningful hairline info/pulse block under the composer (e.g. 'Broadcast channels: Push + In-app' / last broadcast meta from existing data, or keep simply content-height). Result: no large dead space.\n2) SECTION RHYTHM + NO NESTED FRAMES: ensure each section panel is a single hairline frame with 8px corner ticks; remove redundant wrapper borders around Safety Incidents section (component itself is restyled); consistent section spacing; bottom padding pb-28 so the dock never covers the last rows.\n3) ACCENT/CONTRAST sweep in your file: ember #FF3D00 only for active/primary/selected; remove any remaining lime/verdant decorative accents (verdant live dot only); secondary text >= rgba(224,222,215,0.72); body/helper >= 13px; placeholders >= 0.55. Check the inbox list ends cleanly (last row not cut off; bottom fade/'View all' if existing).\n4) Micro-interactions/perf: keep motion restrained (reveals, active rail handled elsewhere); no heavy blur/glow; avoid layout shift. Do not change hooks, guards, SECTION_IDS, aria labels, copy, data fetching or handlers.\nRun bash scripts/design/check.sh typecheck, lint, unit, build and fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r8.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round6-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx",
+        "src/components/dashboard/AdminQuickAccess.tsx",
+        "src/components/dashboard/AdminMonitorAccess.tsx",
+        "src/components/admin/AdminManualNotifications.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminDashboard.tsx"
+      ]
+    }
+  ]
+}

@@ -64,16 +64,24 @@ function pickCandidateImages() {
   const candDir = path.join(ROUND, 'candidate');
   const all = walk(candDir).sort();
   if (!all.length) throw new Error(`no candidate images under ${candDir}`);
-  const desktop = all.filter((p) => /desktop/i.test(path.basename(p)) && !/reduced/i.test(path.basename(p)));
-  const mobile = all.filter((p) => /mobile/i.test(path.basename(p)));
-  const motion = all.filter((p) => /motion/i.test(p) || /load-|video-/.test(path.basename(p)));
-  const other = all.filter((p) => !desktop.includes(p) && !mobile.includes(p) && !motion.includes(p));
-  // Prefer a balanced desktop/mobile selection; motion only if room remains.
-  const half = Math.max(1, Math.floor(MAX_CANDIDATE / 2));
-  let picked = [...spread(desktop.length ? desktop : other, half), ...spread(mobile.length ? mobile : other, MAX_CANDIDATE - half)];
-  if (picked.length < MAX_CANDIDATE && motion.length) picked.push(...spread(motion, MAX_CANDIDATE - picked.length));
-  picked = [...new Set(picked)].slice(0, MAX_CANDIDATE);
-  return picked;
+  const isMotion = (p) => p.split(path.sep).includes('motion') || /^motion-/i.test(path.basename(p)) || /load-|video-/.test(path.basename(p));
+  const motion = all.filter(isMotion);
+  const reduced = all.filter((p) => /reduced-motion/i.test(path.basename(p)) && !isMotion(p));
+  const scroll = all.filter((p) => /-scroll-\d+/i.test(path.basename(p)) && !isMotion(p) && !reduced.includes(p));
+  // Top-of-screen shots + interaction states (everything that is not a scroll tile, motion frame or reduced-motion still).
+  const tops = all.filter((p) => !isMotion(p) && !reduced.includes(p) && !scroll.includes(p));
+  const picked = [];
+  // Always include one reduced-motion still and a few motion frames when present.
+  if (reduced.length) picked.push(reduced[0]);
+  if (motion.length) picked.push(...spread(motion, Math.min(3, Math.max(1, Math.floor(MAX_CANDIDATE * 0.2)))));
+  // Then cover every screen/state top shot, then fill remaining slots with scroll tiles evenly.
+  const cap = (n) => Math.max(0, Math.min(n, MAX_CANDIDATE - picked.length));
+  picked.push(...spread(tops, Math.min(tops.length, cap(Math.ceil((MAX_CANDIDATE - picked.length) * 0.7)))));
+  picked.push(...spread(scroll, cap(MAX_CANDIDATE - picked.length)));
+  if (picked.length < MAX_CANDIDATE) {
+    picked.push(...spread(all.filter((p) => !picked.includes(p)), MAX_CANDIDATE - picked.length));
+  }
+  return [...new Set(picked)].slice(0, MAX_CANDIDATE);
 }
 
 function pickReferenceImages() {
