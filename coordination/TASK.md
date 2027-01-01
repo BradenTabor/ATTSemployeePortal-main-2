@@ -148,3 +148,7 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 30 private capture (133 files, 11 routes incl. /admin/operations,/admin/rewards,/admin/jsa,/forms/jsa) + both graders: **Opus 4.00 PASS**, **Astra 4.13 FAIL (only F3=3: only JSA step 1 shown; mobile Operations tabs hide Crews; Sections menu Profile partly obscured)**. Feedback recorded in coordinator notes.
 - Round 32 (`coordination/design-round32.json`: adminops-r32, menu-r32, polish-r32) → RUNNING; watcher `proc_8e1d934ea8cd` notifies on completion. Capture-private now clicks JSA stepper steps 2/3/4/6 desktop + step 6 mobile (no submit) and rank includes them.
 - Next action: integrate round 32 → capture round 31 (11 routes + JSA steps, max-candidate 44) → grade both → continue remaining admin subpages + role dashboards; final pass + deploy.
+
+- Round 31 capture (138 files, 11 routes + JSA steps 2/3/4/6 + step6 mobile) + grade: Opus 4.00 PASS; Astra 3.75 FAIL (F3/F6/F7=3): JSA progress mismatch 8% vs 0%, false ticks on visited steps, Review date UTC shift Dec31 vs Jan1, Conditions emoji, Operations mobile tabs still clip Crews, AdminJSA mobile stats stack.
+- Capture harness now also records JSA step 5 (desktop+mobile) and a second 6-frame motion burst on /forms.
+- Round 33 (`coordination/design-round33.json`: jsa-logic-r33, conditions-r33, adminops-r33, adminjsa-r33) → RUNNING; watcher `proc_80b45d4c55e2` notifies on completion.
