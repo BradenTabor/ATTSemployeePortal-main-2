@@ -110,9 +110,12 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 18 private capture + both graders: **Opus 4.00 PASS**, **Astra 3.50 fail** (F2/F3/F4/F6/F7=3). Found disabled CSS overridden by disabled:!bg-void (solid black on paper) + grader spread() skipping states. Selection fixed (slice, priority, max 30). Feedback `docs/design/review/round18-feedback.md`.
 - Round 20 `1798791712087-1fd61b83` (6 jobs) complete + integrated checks green.
 - Round 19 private capture (74 files, max-candidate 30 includes all tops + states) + both graders: **Opus 4.00 PASS**, **Astra 3.88 fail** (F2=5; F4/F5/F7/F8=4; only F3 external workflow + F6 loading/interaction = 3). Profile 'loading' was page fade-in from opacity 0. Feedback `docs/design/review/round19-feedback.md`.
-- Round 21 (`coordination/design-round21.json`: profile-r21, forms-r21, chrome-r21, surface-r21, auth-r21) → RUNNING; watcher `proc_ba06a9f282ba` notifies on completion.
-- Build dispatch count: 87 jobs across 40 runs.
-- Next action: integrate round 21 → capture private round20 → grade both → expand Settings, Safety Briefing (field-role login needed), admin subpages, role dashboards; performance/a11y pass; final pass then deploy.
+- Round 21 `1798793009216-dff32c7c` (5 jobs) complete + integrated checks green.
+- Round 20 private capture + both graders: **Opus 4.13 PASS (D1=5)**, **Astra 4.00 overall FAIL (only F3=3; F6 now 4)**. Feedback `docs/design/review/round20-feedback.md`.
+- Capture harness now records expanded mobile Sections menu, opened announcement modal, expanded admin disclosure.
+- Round 22 (`coordination/design-round22.json`: announcements-r22, forms-r22, admin-r22) → RUNNING; watcher `proc_63d070a491bb` notifies on completion.
+- Build dispatch count: 90 jobs across 41 runs.
+- Next action: integrate round 22 → capture private round21 (max 30) → grade both → F3 needs internal form workflow evidence (JSA/DVIR) + safe write path; expand Settings, Safety Briefing (field-role login needed), admin subpages, role dashboards; final pass then deploy.
 
 ## Actual checks, mutations, cost, remaining unknowns
 - Baseline gates green; every integrated round green: typecheck, lint, unit 976 pass / 43 skipped, build + bundle check.
