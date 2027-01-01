@@ -1,0 +1,5 @@
+# Design contract — round 29 (menu/skeleton fixes, layout polish, JSA wizard steps restyle)
+
+Spec: docs/design/design-system.md + docs/design/tokens.json. Feedback: docs/design/review/round27-feedback.md.
+Ownership: menu-skeleton-r29 = SectionRail.tsx, Announcements.tsx; layout-polish-r29 = DashboardLayout.tsx, Profile.tsx, Settings.tsx, Forms.tsx, AnnouncementDetailModal.tsx, ExpandableSection.tsx; jsa-steps-a-r29 = jsa-steps/StepJobInfo.tsx, StepConditions.tsx, StepSafetyPpe.tsx; jsa-steps-b-r29 = jsa-steps/StepSpans.tsx, StepReview.tsx, StepSiteHazards.tsx.
+Invariants: CANOPY/ORBITAL; ember #FF3D00 single solid primary; blueprint outline/info role consistent (all external/info links incl. Field Resources same treatment); verdant status dots only; square corners + ticks; warm paper forms/document areas with ink; dark chrome; CTA shapes only leaf primary / tab secondary; no pill; skeleton dimensions match loaded layout; mobile 390x844 fold intact (no clipping, no overflow, dock clearance); desktop body/secondary >=14px contrast >=4.5:1; preserve hooks/ids/aria/handlers/routes; reduced-motion; gates = bash scripts/design/check.sh typecheck|lint|unit|build.
