@@ -64,7 +64,13 @@
         "src/components/CollectPointsButton.tsx",
         "src/components/canopy/InstrumentBar.tsx",
         "src/layouts/DashboardLayout.tsx",
-        "src/components/canopy/BrandMark.tsx"
+        "src/components/canopy/BrandMark.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
       ],
       "outputs": [
         "src/components/ReturnButton.tsx",
@@ -98,7 +104,8 @@
         "package.json",
         "src/pages/forms/Forms.tsx",
         "src/pages/Profile.tsx",
-        "src/components/AdaptiveCardWrapper.tsx"
+        "src/components/AdaptiveCardWrapper.tsx",
+        "tests/vitest.config.ts"
       ],
       "outputs": [
         "src/pages/forms/Forms.tsx",
