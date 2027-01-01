@@ -39,7 +39,7 @@ export default function AdminQuickAccess() {
             <Icon className="h-4 w-4 shrink-0 text-bone-2 group-hover:text-ember" aria-hidden />
             <span className="min-w-0 flex-1">
               <span className="block text-base font-semibold leading-tight text-bone">{link.label}</span>
-              <span className="mt-1 block text-[13px] leading-snug text-bone-2">{link.desc}</span>
+              <span className="mt-1 block text-sm leading-snug text-bone-2">{link.desc}</span>
             </span>
             <ArrowUpRight
               className="h-4 w-4 shrink-0 text-bone-2 transition-transform duration-150 ease-canopy group-hover:translate-x-1 group-hover:text-ember motion-reduce:transform-none motion-reduce:transition-none"
