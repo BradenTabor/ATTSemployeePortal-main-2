@@ -362,7 +362,19 @@ async function main() {
     // Continuous interaction sequence: navigation, scrolling, filter typing and JSA step changes
     try {
       let seqN = 0;
+      const seqStart = Date.now();
       const seqShot = async () => {
+        const elapsed = ((Date.now() - seqStart) / 1000).toFixed(1);
+        await page.evaluate((label) => {
+          let el = document.getElementById('__seq_hud');
+          if (!el) {
+            el = document.createElement('div');
+            el.id = '__seq_hud';
+            el.style.cssText = 'position:fixed;top:10px;right:12px;z-index:2147483000;pointer-events:none;background:#080b09;color:#F4F7F2;border:1px solid #FF3D00;border-radius:2px;padding:4px 8px;font:600 11px/1.2 ui-monospace,monospace;letter-spacing:.06em;box-shadow:0 4px 16px rgba(0,0,0,.55)';
+            document.body.appendChild(el);
+          }
+          el.textContent = label;
+        }, `SEQ ${String(seqN).padStart(2, '0')} · +${elapsed}s`).catch(() => {});
         const f = path.join(OUT, 'motion', `motion-seq-${String(seqN++).padStart(2, '0')}.jpg`);
         await shot(page, f); summary.files.push(path.relative(OUT, f));
       };
@@ -376,12 +388,14 @@ async function main() {
       const search = page.locator('input[type="search"], input[placeholder*="Search" i]').first();
       if (await search.count() && await search.isVisible().catch(() => false)) {
         await search.click({ timeout: 2500 }).catch(() => {});
-        await page.keyboard.type('safe', { delay: 80 }).catch(() => {});
-        await sleep(500); await seqShot();
-        await page.keyboard.type('ty', { delay: 80 }).catch(() => {});
-        await sleep(600); await seqShot();
+        await page.keyboard.type('safe', { delay: 45 }).catch(() => {});
+        await sleep(150); await seqShot();
+        await sleep(550); await seqShot();
+        await page.keyboard.type('ty', { delay: 45 }).catch(() => {});
+        await sleep(150); await seqShot();
+        await sleep(550); await seqShot();
         await search.fill('').catch(() => {});
-        await sleep(400); await seqShot();
+        await sleep(300); await seqShot();
       }
       await page.goto(BASE + '/forms/jsa', { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
       await sleep(1000); await seqShot();
@@ -389,7 +403,8 @@ async function main() {
         const btn = page.locator(`[data-testid="jsa-step-${n}"]`).first();
         if (await btn.count() && await btn.isVisible().catch(() => false)) {
           await btn.click({ timeout: 2500 }).catch(() => {});
-          await sleep(800); await seqShot();
+          await sleep(150); await seqShot();
+          await sleep(550); await seqShot();
         }
       }
     } catch { /* ignore interaction sequence */ }

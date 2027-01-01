@@ -383,6 +383,7 @@ export default function DailyJSAForm() {
     handleFieldBlur,
     additionalErrors,
     allErrors,
+    getValidationErrors,
   } = useJSAFormValidation(form);
 
   // Submission hook - handles database operations
@@ -1394,7 +1395,13 @@ export default function DailyJSAForm() {
     navigate(getRoleDashboard(role));
   }, [navigate, role]);
 
-  const hasValidationErrors = Object.keys(allErrors).some((k) => allErrors[k]);
+  // On the Review step show ALL missing required fields (not just touched ones),
+  // so the disabled Done button always has a complete, actionable error list.
+  const reviewErrors = useMemo(
+    () => (currentStep === 6 ? getValidationErrors() : allErrors),
+    [currentStep, getValidationErrors, allErrors],
+  );
+  const hasValidationErrors = Object.keys(reviewErrors).some((k) => reviewErrors[k]);
   const validationSummaryEl = (
     <ValidationSummary
       errors={allErrors}
@@ -1648,7 +1655,7 @@ export default function DailyJSAForm() {
             lastSaved={lastSaved}
             hasUnsavedChanges={hasUnsavedChanges}
             stepCompletionStatus={stepCompletionStatus}
-            validationErrors={allErrors}
+            validationErrors={reviewErrors}
             banner={hasValidationErrors ? <div className="sm:hidden">{validationSummaryEl}</div> : undefined}
             headerRight={
               !isEditMode &&

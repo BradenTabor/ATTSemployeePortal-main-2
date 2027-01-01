@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useFormValidation, type ValidationRule } from '../useFormValidation';
 import { validators } from '../../lib/formValidation';
 import type { DailyJsaFormState } from '../../pages/forms/dailyJSAFormState';
@@ -136,6 +136,21 @@ export function useJSAFormValidation(form: DailyJsaFormState) {
     return errs;
   }, [form]);
 
+  // Pure full validation of every rule + additional checks, without touching
+  // error state — used to display EVERY missing requirement on the Review step
+  // (recorded `errors` only contains fields the user has already touched).
+  const getValidationErrors = useCallback(() => {
+    const combined: Record<string, string> = {};
+    validationRules.forEach((rule) => {
+      const error = rule.validator((form as unknown as Record<string, unknown>)[rule.field as string], form);
+      if (error) combined[rule.field as string] = error;
+    });
+    Object.entries(additionalErrors).forEach(([key, value]) => {
+      if (value && typeof value === 'string') combined[key] = value;
+    });
+    return combined;
+  }, [form, validationRules, additionalErrors]);
+
   const allErrors = useMemo(() => {
     const combined: Record<string, string> = {};
     Object.entries(errors).forEach(([key, value]) => {
@@ -156,5 +171,6 @@ export function useJSAFormValidation(form: DailyJsaFormState) {
     handleFieldBlur,
     additionalErrors,
     allErrors,
+    getValidationErrors,
   };
 }
