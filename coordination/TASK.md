@@ -73,9 +73,10 @@ Functionality grader: GPT Astra 6.3 (`openai/gpt-6.3-astra`, OpenRouter).
 - Round 1 capture + Opus 5.6 grade: 3.63/5 fail (D5=3, D6=3, D8=3; rest 4). Astra blocked (402 credits).
 - Run `1798759691993-8797215e` (round 2): auth-polish (Codex) — integrated, checks green, commit b4ccf0e.
 - Round 2 capture + Opus 5.6 grade: 3.88/5 fail (only D5=3; D1-D4/D6-D8=4).
-- Run `1798760438554-30fb0ca3` (round 3): auth-polish-r3 (Codex) — running.
-- Build dispatch count: 4 jobs across 3 runs.
-- Next action: integrate round 3, capture round3, re-grade with Opus; once D5>=4 and Astra credits added, re-run both graders. Then extend design system to app shell/dashboard (needs authenticated capture path).
+- Run `1798760438554-30fb0ca3` (round 3): auth-polish-r3 (Codex) — integrated, checks green, commit e16c30a; Opus 3.88 fail (D4=3).
+- Run `1798761192980-067306f5` (round 4): auth-polish-r4 (Codex) — integrated, checks green, commit 78724bf; **Opus 4.00 PASS (all D1-D8 = 4)**; Astra still blocked (402 credits).
+- Build dispatch count: 5 jobs across 4 runs.
+- Next action: owner to add OpenRouter credits for GPT Astra 6.3 and decide authenticated-capture path (E2E schema seed / test account / preview route); then re-run both graders on round 4 and start app-wide rollout (app shell, dashboard, forms, profile).
 
 ## Actual checks, mutations, cost, remaining unknowns
 - Repo baseline before design work: typecheck/lint/unit(976 pass)/build green.
