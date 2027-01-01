@@ -139,5 +139,7 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Supabase CLI logged in as `bradenalltts@gmail.com`; production project `emqqxfzahmwnehxcpxzp` (ATTS portal APP 2). E2E project still empty — authenticated capture uses the owner's prod account on a local preview build and stays private.
 - Unknowns/risks: remaining screens count, time per round (~10 min builder + capture/grade), potential need for additional outputs discovered by builders (they block correctly when a nested component isn't owned), privacy of authenticated captures.
 - Round 27 `$(git log -1 --format=%h --grep='round 28' 2>/dev/null || echo see-git)` capture + grade: Opus 4.00 PASS (all D1-D8=4); Astra 4.00 overall FAIL (F3=3, F6=3; F2/F8=5). Feedback `docs/design/review/round27-feedback.md`.
-- Round 29 (`coordination/design-round29.json`: menu-skeleton-r29, layout-polish-r29, jsa-steps-a-r29, jsa-steps-b-r29) → RUNNING; watcher `proc_62a09c7d46b4` notifies on completion. Expansion into JSA wizard steps started.
-- Next action: integrate round 29 → capture round 28 → grade both → restyle DailyJSAForm/DVIRForm pages + admin subpages + role dashboards; final pass + deploy.
+- Round 29 `1798823419453-25967315` (4 jobs) complete + integrated checks green (menu/skeleton fixes + JSA steps B/SectionRail/Announcements changed).
+- Round 28 capture + grade: **Opus 4.00 PASS (all D1-D8=4)**, **Astra 4.25 PASS (all F>=4; F2/F8=5, F3=4)** ✅ BOTH PASS again. Feedback `docs/design/review/round28-feedback.md`. Privacy redaction hardened (70ms interval + attributes).
+- Round 30 (`coordination/design-round30.json`: jsa-page-r30, treefelling-r30, dvir-r30, adminhub-r30) → RUNNING; watcher `proc_7791bac4dab8` notifies on completion.
+- Next action: integrate round 30 → capture round 29 (add /forms/jsa route + internal form screenshot) → grade both → restyle remaining admin subpages + role dashboards; final full capture + deploy.
