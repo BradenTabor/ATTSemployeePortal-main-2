@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "concurrency": 1,
+  "contract": "coordination/design-contract-r43.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "certsections-r43b",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 43 Certifications sections restyle (legacy green/rounded styles inside the Certifications hub tabs). Read coordination/design-contract-r43.md, docs/design/design-system.md, src/index.css, CertificationsManagementSection.tsx, CertificationsReportsSection.tsx, CertificationAuditLogPanel.tsx and CertificationsHub.tsx (hub reads these sections) first.\n\nEdit ONLY CertificationsManagementSection.tsx, CertificationsReportsSection.tsx, CertificationAuditLogPanel.tsx. Note: a prior attempt failed the full unit gate only on tests/unit/components/DVIRTemplatePrecedence.integration.test.tsx:255 (time-dependent/unrelated to these files); the test file is now in context \u2014 if it fails due to the system clock/TZ, do not edit it; report it and ensure all tests related to your changes pass.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface panels + hairlines, warm paper for tables/document/forms, 4-corner ticks, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; no solid ember except primary CTA leaf), neutral secondary buttons, blueprint info only, verdant status dots ONLY (no lime/emerald/green fills, no green active tabs), danger errors, dashed disabled, square corners; no rounded-xl/full, pill, gradient, glow, backdrop-blur.\n2) Tables/lists: paper/document rows, square hairline status chips with readable contrast; selects/dates styled square with inset ChevronDown pr-9, 44px; modals/panels opaque + ticks; loading skeleton lit; empty/error states; mobile 390x844 single-column card reflow, 44px targets, no horizontal overflow.\n3) Keep EVERY hook/query/mutation/handler/id/aria/testid/table semantics/filter logic/copy intent exactly. No data changes; reduced motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r43.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/components/admin/certifications/CertificationsManagementSection.tsx",
+        "src/components/admin/certifications/CertificationsReportsSection.tsx",
+        "src/components/admin/certifications/CertificationAuditLogPanel.tsx",
+        "src/pages/admin/CertificationsHub.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/DVIRTemplatePrecedence.integration.test.tsx",
+        "tests/unit/components/DVIRFormValidation.integration.test.tsx",
+        "tests/unit/components/DVIRSubmission.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/components/admin/certifications/CertificationsManagementSection.tsx",
+        "src/components/admin/certifications/CertificationsReportsSection.tsx",
+        "src/components/admin/certifications/CertificationAuditLogPanel.tsx"
+      ]
+    }
+  ]
+}
