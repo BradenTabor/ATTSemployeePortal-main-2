@@ -1,0 +1,186 @@
+#!/usr/bin/env node
+/**
+ * Authenticated candidate capture for the ATTS design review (PRIVATE).
+ *
+ * Signs in with the owner-provided account against the production Supabase
+ * project on a LOCAL preview build, dismisses onboarding overlays, redacts
+ * emails / phone numbers / long token-like strings (e.g. monitor passwords)
+ * in the page before every screenshot, and writes the images to a gitignored
+ * round directory (default `.swarm/private-review/<round>`).
+ *
+ * Credentials are read from a JSON file passed via ATTS_CAPTURE_CRED_FILE:
+ *   { "email": "...", "password": "...", "anon": "<prod anon key>" }
+ * The file is never read from or written to the repository.
+ *
+ * Usage:
+ *   ATTS_CAPTURE_CRED_FILE=/path/cred.json node scripts/design/capture-private.mjs \
+ *     --round .swarm/private-review/round5 [--routes /admin,/forms,/profile] [--port 0]
+ */
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import net from 'node:net';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawn, spawnSync } from 'node:child_process';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO = path.resolve(__dirname, '../..');
+const argv = process.argv.slice(2);
+const arg = (n, d = null) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
+const ROUND = path.resolve(REPO, arg('round', '.swarm/private-review/round5'));
+const ROUTES = String(arg('routes', '/admin')).split(',').map((s) => s.trim()).filter(Boolean);
+const OUT = path.join(ROUND, 'candidate');
+const CRED_FILE = process.env.ATTS_CAPTURE_CRED_FILE;
+const PROD_URL = 'https://emqqxfzahmwnehxcpxzp.supabase.co';
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const ensure = (d) => fs.mkdirSync(d, { recursive: true });
+const slug = (s) => (s === '/' ? 'home' : s.replace(/^\/+|\/+$/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase()) || 'home';
+
+if (!CRED_FILE) { console.error('ATTS_CAPTURE_CRED_FILE is required'); process.exit(2); }
+const cred = JSON.parse(fs.readFileSync(CRED_FILE, 'utf8'));
+if (!cred.email || !cred.password || !cred.anon) { console.error('cred file needs email, password, anon'); process.exit(2); }
+ensure(OUT);
+ensure(path.join(OUT, 'motion'));
+
+async function freePort() {
+  return new Promise((resolve, reject) => {
+    const s = net.createServer();
+    s.once('error', reject);
+    s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => resolve(p)); });
+  });
+}
+async function waitForServer(url, timeoutMs = 90000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try { const r = await fetch(url); if (r.ok) return true; } catch { /* not up */ }
+    await sleep(500);
+  }
+  return false;
+}
+
+async function redact(page) {
+  await page.evaluate(() => {
+    const email = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+    const longToken = /\b(?=[A-Za-z0-9_-]{16,}\b)(?=.*[0-9])[A-Za-z0-9_-]{16,}\b/g;
+    const phone = /\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/g;
+    const maskText = (t) => t.replace(email, '•••@•••').replace(phone, '•••-•••-••••').replace(longToken, '••••••••');
+    const walk = (root) => {
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = w.nextNode())) {
+        const v = n.nodeValue || '';
+        const masked = maskText(v);
+        if (masked !== v) n.nodeValue = masked;
+      }
+    };
+    walk(document.body);
+    document.querySelectorAll('input, textarea').forEach((el) => {
+      const v = el.value || '';
+      if (el.type === 'password' && v) el.value = '••••••••';
+      else if (v && (v.match(email) || v.match(longToken) || v.match(phone))) el.value = '••••••••';
+    });
+  });
+}
+
+async function dismissOverlays(page) {
+  for (const name of [/^Skip$/i, /^Close$/i, /^Got it$/i, /^Not now$/i, /^Dismiss$/i, /^Maybe later$/i, /^No thanks$/i]) {
+    const b = page.getByRole('button', { name }).first();
+    if (await b.isVisible().catch(() => false)) { await b.click({ timeout: 2000 }).catch(() => {}); await sleep(600); }
+  }
+  await page.keyboard.press('Escape').catch(() => {});
+  await sleep(400);
+}
+
+async function shot(page, file) {
+  await redact(page).catch(() => {});
+  await page.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 45000 }).catch((e) => console.warn('shot fail', path.basename(file), e.message.slice(0, 100)));
+}
+
+async function capture(page, route, label, prefix, tiles) {
+  await page.goto(BASE + route, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+  await page.waitForLoadState('networkidle', { timeout: 12000 }).catch(() => {});
+  await sleep(2600);
+  await dismissOverlays(page);
+  await page.evaluate(() => document.fonts && document.fonts.ready).catch(() => {});
+  await sleep(400);
+  const files = [];
+  const top = path.join(OUT, `${prefix}-${label}.jpg`);
+  await shot(page, top); files.push(path.basename(top));
+  const h = await page.evaluate(() => document.documentElement.scrollHeight);
+  const vh = await page.evaluate(() => window.innerHeight);
+  if (tiles && h > vh + 120) {
+    let i = 0;
+    for (let y = vh * 0.85; y < h && i < tiles; y += vh * 0.85) {
+      await page.evaluate((yy) => window.scrollTo(0, yy), y);
+      await sleep(650);
+      const f = path.join(OUT, `${prefix}-${label}-scroll-${String(i).padStart(2, '0')}.jpg`);
+      await shot(page, f); files.push(path.basename(f));
+      i++;
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await sleep(400);
+  }
+  return { route, label, prefix, files };
+}
+
+let BASE = '';
+async function main() {
+  const env = { ...process.env, VITE_SUPABASE_URL: PROD_URL, VITE_SUPABASE_ANON_KEY: cred.anon };
+  console.log('building preview bundle with production Supabase env...');
+  const bld = spawnSync('npm', ['run', 'build'], { cwd: REPO, env, encoding: 'utf8' });
+  if (bld.status !== 0) { console.error('build failed:', (bld.stderr || '').slice(-800)); process.exit(1); }
+  const port = Number(arg('port', '0')) || await freePort();
+  BASE = `http://127.0.0.1:${port}`;
+  console.log('starting preview on', BASE);
+  const server = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { cwd: REPO, env, detached: true, stdio: 'ignore' });
+  if (!(await waitForServer(BASE + '/'))) { console.error('preview did not start'); try { process.kill(-server.pid, 'SIGTERM'); } catch {} process.exit(1); }
+
+  const browser = await chromium.launch({ headless: true, channel: 'chrome' });
+  const summary = { capturedAt: new Date().toISOString(), routes: [], files: [] };
+  try {
+    // Public login screen (logged out)
+    const pub = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+    const pp = await pub.newPage();
+    const r1 = await capture(pp, '/', 'home', 'desktop', 0);
+    summary.routes.push(r1); summary.files.push(...r1.files);
+    await pp.close(); await pub.close();
+
+    // Logged-in desktop
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await sleep(2200);
+    await page.locator('#auth-email').fill(cred.email);
+    await page.locator('#auth-password').fill(cred.password);
+    await page.locator('button[type="submit"]').first().click();
+    await page.waitForURL((u) => !/\/$/.test(new URL(u).pathname), { timeout: 25000 }).catch(() => {});
+    await sleep(3200);
+    await dismissOverlays(page);
+    console.log('signed in ->', new URL(page.url()).pathname);
+    for (const r of ROUTES) {
+      const res = await capture(page, r, slug(r), 'desktop', 8);
+      summary.routes.push(res); summary.files.push(...res.files);
+      console.log('desktop', r, '->', res.files.length, 'shots');
+    }
+    const state = await ctx.storageState();
+    await page.close(); await ctx.close();
+
+    // Logged-in mobile (reuse session)
+    const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', storageState: state });
+    const mp = await mctx.newPage();
+    for (const r of ROUTES) {
+      const res = await capture(mp, r, slug(r), 'mobile', 6);
+      summary.routes.push(res); summary.files.push(...res.files);
+      console.log('mobile', r, '->', res.files.length, 'shots');
+    }
+    await mp.close(); await mctx.close();
+  } finally {
+    await browser.close().catch(() => {});
+    try { process.kill(-server.pid, 'SIGTERM'); } catch {}
+  }
+  fs.writeFileSync(path.join(ROUND, 'capture-meta.json'), JSON.stringify({ capturedAt: summary.capturedAt, total: summary.files.length, routes: summary.routes.map((r) => ({ route: r.route, label: r.label, prefix: r.prefix, files: r.files })) }, null, 2) + '\n');
+  console.log('captured', summary.files.length, 'images ->', path.relative(REPO, OUT));
+}
+
+main().catch((e) => { console.error('FAIL', e.message.slice(0, 300)); process.exit(1); });

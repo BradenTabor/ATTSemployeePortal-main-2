@@ -10,20 +10,23 @@ criterion ≥4 and overall ≥4.0 from **both** graders).
 | round1 | Auth/landing: tokens foundation + first split layout | **3.63 — fail** (D5=3, D6=3, D8=3) | blocked — OpenRouter 402 (no credits) | Baseline capture; no states/motion depth |
 | round2 | Auth: motion, splash restyle, validation/loading/error states, custom select/date | **3.88 — fail** (D5=3) | blocked — OpenRouter 402 | D6/D8 improved to 4 |
 | round3 | Auth: staged entrance, luminous tree, traveling nodes, text masks, friendly errors | **3.88 — fail** (D4=3) | blocked — OpenRouter 402 | D5 improved to 4; masks read as black boxes |
-| round4 | Auth: soft artwork mask, composition fixes, illustration depth, distinct focus ring | **4.00 — pass** (all D1–D8 = 4) | blocked — OpenRouter 402 | Auth screen approved by design grader |
+| round4 | Auth: soft artwork mask, composition fixes, illustration depth, distinct focus ring | **4.00 — pass** (all D1–D8 = 4) | **3.50 — fail** (F3=2; F1/F4/F6=3; auth-only capture) | Design approved; Astra (via Codex/ChatGPT account lane) correctly asked for authenticated flows, success/empty/offline states and mobile registration |
 
-## Current grader blockers
+## Grader lanes
 
-- **GPT Astra 6.3 (OpenRouter):** returns HTTP 402 — the OpenRouter account
-  (`project-swarm/openrouter.api_key`) has used all credits
-  (`total_credits: 1730`, `total_usage: 1730.18`). Top up OpenRouter credits
-  and re-run: `node scripts/design/grade.mjs --round docs/design/review/round4 --grader astra`.
-- **Authenticated screens** (dashboard, forms, profile, etc.) need a non-production
-  Supabase session. Production is refused by the E2E guard; the dedicated E2E
-  project `opckcaoinceazlzmtryt` is empty (0 tables) and a full migration replay
-  stops at `20241205_job_tracker` (known issue #5). Needs an E2E schema seed,
-  a test account, or an approved preview path before app-wide rollout can be
-  captured and graded.
+- **Opus 5.6 (design):** Anthropic API (`claude-opus-5-6`) — working.
+- **GPT Astra 6.3 (functionality):** OpenRouter key is out of credits (HTTP 402,
+  `total_credits: 1730`, `total_usage: 1730.18`). The grader harness now falls back
+  to the owner's ChatGPT plan via `codex exec -m gpt-6.3-astra` with image input and
+  strict output schema (`--astra-lane codex|auto` in `scripts/design/grade.mjs`).
+- **Authenticated capture:** `scripts/design/capture-private.mjs` signs in with the
+  owner-provided account on a local preview build against production Supabase,
+  dismisses onboarding overlays, redacts emails/phones/long token strings and writes
+  **gitignored** screenshots to `.swarm/private-review/<round>/`. Authenticated
+  screenshots are never committed to the public repo; review scores are summarized
+  here only. Credentials come from `ATTS_CAPTURE_CRED_FILE` (outside the repo).
+- The dedicated E2E Supabase project `opckcaoinceazlzmtryt` is still empty (0 tables)
+  and a full migration replay stops at `20241205_job_tracker` (known issue #5).
 
 ## Round 4 Opus strengths & carry-over polish (not blocking)
 
