@@ -17,7 +17,8 @@ import { logger } from "../lib/logger";
 
 const FOCUS_RING = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
 const FRAME = "relative border border-line-dark bg-surface-2 text-bone";
-const DISABLED_CONTROL = "disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-dark disabled:bg-void disabled:text-bone-2/[0.65]";
+const DISABLED_CONTROL = "disabled:cursor-not-allowed disabled:!border-dashed disabled:!border-bone-2/40 disabled:!bg-void disabled:!text-bone-2";
+const LOADING_CONTROL = "disabled:!cursor-wait disabled:!border-solid disabled:!border-ink disabled:!bg-ink disabled:!text-paper";
 const CONTROL = cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-sm text-bone transition-colors enabled:hover:border-ember enabled:hover:bg-ember/5 motion-reduce:transition-none", DISABLED_CONTROL);
 const PAPER_CONTROL = cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-light bg-transparent px-4 py-2 text-sm text-ink transition-colors enabled:hover:border-ink enabled:hover:bg-ink/5 enabled:active:bg-ink/10 motion-reduce:transition-none", DISABLED_CONTROL);
 
@@ -376,7 +377,7 @@ export default function Announcements() {
   }, [restAnnouncements, currentPage, pageSize, searchTerm]);
 
   const handleManualRefresh = async () => {
-    if (!isOnline) {
+    if (!isOnline || refreshing) {
       return;
     }
     setRefreshing(true);
@@ -433,8 +434,8 @@ export default function Announcements() {
               <p className="type-instrument text-sm text-bone-2">{searchTerm ? "Latest match" : "Latest broadcast"}</p>
               {latestAnnouncement ? (
                 <>
-                  <p className="mt-3 line-clamp-2 break-words font-display text-xl font-semibold leading-tight text-bone [overflow-wrap:anywhere]">{latestAnnouncement.title}</p>
-                  <p className="mt-2 truncate text-sm text-bone-2">{latestAnnouncement.author || "ATTS Leadership"}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-bone-2">Newest {latestDateInfo.date}{latestDateInfo.time ? ` at ${latestDateInfo.time}` : ""}</p>
+                  <p className="mt-2 break-words text-sm text-bone-2">From {latestAnnouncement.author || "ATTS Leadership"}</p>
                   <button type="button" onClick={() => setSelectedAnnouncement(latestAnnouncement)} className={cn(FOCUS_RING, "mt-2 inline-flex min-h-11 items-center gap-2 text-sm text-bone underline decoration-ember underline-offset-4 hover:decoration-bone")}>
                     Read broadcast <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -479,8 +480,9 @@ export default function Announcements() {
                 type="button"
                 onClick={handleManualRefresh}
                 disabled={refreshing || !isOnline}
+                aria-busy={refreshing}
                 aria-label={refreshing ? "Syncing announcements" : "Refresh announcements"}
-                className={cn(PAPER_CONTROL, FOCUS_RING)}
+                className={cn(PAPER_CONTROL, FOCUS_RING, refreshing && isOnline && LOADING_CONTROL)}
               >
                 <RefreshCcw className={cn("h-4 w-4", refreshing && "motion-safe:animate-spin")} aria-hidden />
                 {refreshing ? "Syncing..." : "Sync Feed"}
@@ -490,7 +492,8 @@ export default function Announcements() {
           {refreshError && (
             <div role="alert" className="mt-3 flex flex-wrap items-center justify-between gap-3 border border-ember bg-ember/5 px-4 py-3 text-sm text-ink">
               <p>Unable to refresh announcements. Please try again.</p>
-              <button type="button" onClick={handleManualRefresh} disabled={refreshing || !isOnline} className={cn(PAPER_CONTROL, FOCUS_RING)}>
+              <button type="button" onClick={handleManualRefresh} disabled={refreshing || !isOnline} aria-busy={refreshing} className={cn(PAPER_CONTROL, FOCUS_RING, refreshing && isOnline && LOADING_CONTROL)}>
+                {refreshing && <RefreshCcw className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />}
                 {refreshing ? "Retrying..." : "Retry"}
               </button>
             </div>

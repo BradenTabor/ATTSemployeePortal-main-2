@@ -25,6 +25,7 @@ export function useAuthForm() {
   const isSignup = mode === "signup";
 
   const handleModeSwitch = (newMode: AuthMode) => {
+    if (loading) return;
     logger.info(`Switching mode to: ${newMode}`);
     setMode(newMode);
     setError(null);
@@ -41,7 +42,7 @@ export function useAuthForm() {
 
   const handleSignIn = async (e: FormEvent) => {
     e.preventDefault();
-    if (!navigator.onLine) return;
+    if (loading || !navigator.onLine) return;
     logger.info("Attempting login for:", email);
     setLoading(true);
     setError(null);
@@ -69,7 +70,7 @@ export function useAuthForm() {
 
   const handleSignUp = async (e: FormEvent) => {
     e.preventDefault();
-    if (!navigator.onLine) return;
+    if (loading || !navigator.onLine) return;
     logger.info("Attempting signup for:", email);
     setLoading(true);
     setError(null);

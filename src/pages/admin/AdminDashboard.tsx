@@ -314,7 +314,7 @@ function SectionShell({
   return (
     <motion.section
       id={id}
-      className="scroll-mt-[calc(var(--app-header-h)_+_96px)] space-y-4 last:pb-6 sm:last:pb-8 lg:scroll-mt-[calc(var(--app-header-h)_+_24px)]"
+      className="scroll-mt-[calc(var(--app-header-h)_+_24px)] space-y-3 last:pb-6 sm:space-y-4 sm:last:pb-8"
       aria-label={label}
       variants={reduce ? reducedMotionFade : orbitalItem}
       initial={reduce ? false : "hidden"}
@@ -561,10 +561,10 @@ export default function AdminDashboard() {
   return (
     <DashboardLayout title="Admin Panel" pageHeading>
       <>
-        <div data-admin-orbital className="relative mx-auto w-full max-w-[1400px] bg-void pb-[calc(7rem+env(safe-area-inset-bottom))]">
+        <div data-admin-orbital className="relative mx-auto w-full max-w-[1400px] bg-void pb-[calc(var(--canopy-dock-clearance)+2rem)] lg:pb-[calc(7rem+env(safe-area-inset-bottom))]">
           <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8">
             {/* Section rail */}
-            <aside className="sticky top-[var(--app-header-h)] z-40 -ml-[max(1.25rem,env(safe-area-inset-left))] -mr-[max(1.25rem,env(safe-area-inset-right))] mb-4 border-y border-line-dark bg-void py-2 lg:top-[calc(var(--app-header-h)_+_16px)] lg:mx-0 lg:mb-0 lg:self-start lg:border-y-0 lg:border-r lg:pl-0 lg:pr-5 lg:pt-0">
+            <aside className="relative z-40 -ml-[max(1.25rem,env(safe-area-inset-left))] -mr-[max(1.25rem,env(safe-area-inset-right))] mb-3 border-y border-line-dark bg-void sm:mb-4 sm:py-2 lg:sticky lg:top-[calc(var(--app-header-h)_+_16px)] lg:mx-0 lg:mb-0 lg:self-start lg:border-y-0 lg:border-r lg:pl-0 lg:pr-5 lg:pt-0">
               <div>
                 <p className="type-instrument mb-5 hidden text-bone-2 lg:block">Command Canopy</p>
                 <div className="lg:[&_button]:text-sm lg:[&_a]:text-sm">
@@ -584,7 +584,7 @@ export default function AdminDashboard() {
               {/* ------------------------------------------------------------ */}
               <SectionShell id={SECTION_IDS.glance} index={1} label="At a glance" reduce={reduce}>
                 <motion.div
-                  className={`${PANEL} isolate overflow-hidden !bg-surface-1 bg-[radial-gradient(ellipse_at_85%_15%,rgba(0,161,255,0.09),transparent_65%)] p-4 sm:p-8 lg:p-10`}
+                  className={`${PANEL} isolate overflow-hidden !bg-surface-1 bg-[radial-gradient(ellipse_at_85%_15%,rgba(0,161,255,0.09),transparent_65%)] p-3 sm:p-8 lg:p-10`}
                   initial={reduce ? false : { opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
@@ -608,13 +608,13 @@ export default function AdminDashboard() {
                         />
                       </div>
                     </div>
-                    <div className="relative mt-4 grid items-center md:mt-7 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-6">
+                    <div className="relative mt-2 grid items-center sm:mt-4 md:mt-7 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-6">
                       <div className="relative z-10 min-w-0">
-                        <h1 className="type-display text-[clamp(2.25rem,5vw,4rem)] text-bone">
+                        <h1 className="type-display text-[clamp(2rem,8.2vw,2.25rem)] text-bone sm:text-[clamp(2.25rem,5vw,4rem)]">
                           Welcome back,<br />
                           <span className="type-editorial block break-words">{displayName}</span>
                         </h1>
-                        <p className="mt-3 max-w-lg text-pretty text-sm leading-relaxed text-bone-2 md:mt-5 md:text-base">
+                        <p className="mt-2 max-w-lg text-pretty text-sm leading-relaxed text-bone-2 sm:mt-3 md:mt-5 md:text-base">
                           Every instrument of the operation on one surface — people, broadcasts, requests and safety.
                         </p>
                       </div>
@@ -624,7 +624,7 @@ export default function AdminDashboard() {
                     </div>
                   </div>
 
-                  <div className="relative mt-4 border-t border-line-dark pt-4 md:mt-8 md:pt-8">
+                  <div className="relative mt-3 border-t border-line-dark pt-3 sm:mt-4 sm:pt-4 md:mt-8 md:pt-8">
                     <AdminKpiBand pendingRequests={contactRequests.length} pendingRequestsLoading={contactLoading} onShowRequests={() => jumpTo(SECTION_IDS.inbox)} />
                   </div>
                 </motion.div>
@@ -1050,6 +1050,8 @@ export default function AdminDashboard() {
             </div>
           </div>
         </div>
+
+        <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-[var(--canopy-dock-height)] z-20 h-4 bg-gradient-to-t from-void to-transparent lg:hidden" />
 
         {createPortal(<IncidentLoggingModal isOpen={showIncidentModal} onClose={() => setShowIncidentModal(false)} />, document.body)}
 

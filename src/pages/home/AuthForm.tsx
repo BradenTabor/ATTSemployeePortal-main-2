@@ -12,10 +12,10 @@ interface AuthFormProps {
 }
 
 const focusStyles = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
-const disabledStyles = "disabled:cursor-not-allowed disabled:border disabled:border-dashed disabled:border-line-dark disabled:bg-void disabled:text-[color-mix(in_srgb,var(--bone-2)_80%,transparent)]";
-const inputStyles = `block h-12 min-h-[48px] w-full min-w-0 appearance-none rounded-none border border-[color-mix(in_srgb,var(--ink)_28%,transparent)] bg-transparent px-3 py-2 text-base text-[var(--ink,#272625)] placeholder:text-[var(--ink-2,#6A6966)] transition-colors duration-150 enabled:hover:border-[color-mix(in_srgb,var(--ink)_45%,transparent)] aria-[invalid=true]:border-[var(--danger,#E5484D)] aria-[invalid=true]:bg-[color-mix(in_srgb,var(--danger)_4%,var(--paper))] motion-reduce:transition-none ${focusStyles} ${disabledStyles}`;
+const inputStyles = `block h-12 min-h-[48px] w-full min-w-0 appearance-none rounded-none border border-[color-mix(in_srgb,var(--ink)_28%,transparent)] bg-transparent px-3 py-2 text-base text-[var(--ink,#272625)] placeholder:text-[var(--ink-2,#6A6966)] transition-colors duration-150 enabled:hover:border-[color-mix(in_srgb,var(--ink)_45%,transparent)] aria-[invalid=true]:border-[var(--danger,#E5484D)] aria-[invalid=true]:bg-[color-mix(in_srgb,var(--danger)_4%,var(--paper))] motion-reduce:transition-none ${focusStyles}`;
 const labelStyles = "block [font-family:'Martian_Mono',monospace] text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--ink-2,#6A6966)] sm:text-sm";
-const offlineActionStyles = "cursor-not-allowed border border-dashed border-line-dark bg-void text-[color-mix(in_srgb,var(--bone-2)_80%,transparent)] no-underline";
+// Only offline actions use disabled styling; pending authentication stays solid.
+const offlineActionStyles = "cursor-not-allowed border border-dashed border-line-dark bg-void text-[rgba(224,222,215,0.74)] [--canopy-disabled-text:rgba(224,222,215,0.74)] disabled:!bg-void [&[href][aria-disabled=true]]:!bg-void no-underline";
 
 const MODES: AuthMode[] = ["login", "signup"];
 
@@ -33,6 +33,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
   const reduce = useReducedMotion();
   const { isSignup, loading, error, success } = auth;
   const copy = AUTH_FORM_COPY[auth.mode];
+  const isOfflineIdle = !isDeviceOnline && !loading;
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
   const errors: Record<string, string> = {};
@@ -46,7 +47,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
   }
   const messageFor = (id: string) => (submitted || touched[id]) ? errors[id] : undefined;
   const fieldState = (id: string) => ({
-    disabled: loading,
+    "aria-busy": loading,
     onBlur: () => setTouched((previous) => ({ ...previous, [id]: true })),
     "aria-invalid": !!messageFor(id),
     "aria-describedby": messageFor(id) ? `${id}-error` : undefined,
@@ -110,15 +111,16 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
                   tabIndex={active ? 0 : -1}
                   id={`auth-tab-${option}`}
                   aria-controls="auth-fields"
-                  disabled={loading}
+                  aria-busy={loading}
                   onClick={() => {
+                    if (loading) return;
                     setTouched({});
                     setSubmitted(false);
                     auth.handleModeSwitch(option);
                   }}
-                  className={`relative min-h-[48px] flex-1 border-b-2 border-transparent px-3 py-3 [font-family:'Martian_Mono',monospace] text-[11px] font-medium uppercase tracking-[0.12em] transition-colors duration-150 motion-reduce:transition-none sm:text-sm ${focusStyles} ${disabledStyles} ${active ? "text-[var(--ink,#272625)]" : "text-[var(--ink-2,#6A6966)] enabled:hover:border-[var(--ink-3,#A6A39D)] enabled:hover:text-[var(--ink,#272625)]"}`}
+                  className={`relative min-h-[48px] flex-1 border-b-2 border-transparent px-3 py-3 [font-family:'Martian_Mono',monospace] text-[11px] font-medium uppercase tracking-[0.12em] transition-colors duration-150 motion-reduce:transition-none sm:text-sm ${focusStyles} ${active ? "text-[var(--ink,#272625)]" : "text-[var(--ink-2,#6A6966)] enabled:hover:border-[var(--ink-3,#A6A39D)] enabled:hover:text-[var(--ink,#272625)]"}`}
                 >
-                  {active && !loading && (
+                  {active && (
                     <motion.span
                       aria-hidden="true"
                       initial={reduce ? false : { scaleX: 0 }}
@@ -155,6 +157,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
             <input
               id="auth-email"
               {...fieldState("auth-email")}
+              readOnly={loading}
               type="email"
               value={auth.email}
               onChange={(e) => auth.setEmail(e.target.value)}
@@ -182,6 +185,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
               <input
                 id="auth-password"
                 {...fieldState("auth-password")}
+                readOnly={loading}
                 type={auth.showPassword ? "text" : "password"}
                 value={auth.password}
                 onChange={(e) => auth.setPassword(e.target.value)}
@@ -193,9 +197,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
               />
               <button
                 type="button"
-                disabled={loading}
                 onClick={() => auth.setShowPassword((prev) => !prev)}
-                className={`absolute right-0.5 top-0.5 flex min-h-[44px] min-w-[56px] items-center justify-center rounded-none border border-transparent text-sm font-medium text-[var(--ink-2,#6A6966)] transition-colors enabled:hover:bg-[var(--paper-2,#E6E4DF)] enabled:hover:text-[var(--ink,#272625)] motion-reduce:transition-none ${disabledStyles} ${focusStyles}`}
+                className={`absolute right-0.5 top-0.5 flex min-h-[44px] min-w-[56px] items-center justify-center rounded-none border border-transparent text-sm font-medium text-[var(--ink-2,#6A6966)] transition-colors enabled:hover:bg-[var(--paper-2,#E6E4DF)] enabled:hover:text-[var(--ink,#272625)] motion-reduce:transition-none ${focusStyles}`}
                 aria-label={auth.showPassword ? "Hide password" : "Show password"}
               >
                 {auth.showPassword ? AUTH_INTERFACE.hide : AUTH_INTERFACE.show}
@@ -219,6 +222,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
                   <input
                     id="auth-fullname"
                     {...fieldState("auth-fullname")}
+                    readOnly={loading}
                     type="text"
                     value={auth.fullName}
                     onChange={(e) => auth.setFullName(e.target.value)}
@@ -236,6 +240,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
                   <input
                     id="auth-license"
                     {...fieldState("auth-license")}
+                    readOnly={loading}
                     type="text"
                     value={auth.driversLicenseNumber}
                     onChange={(e) => auth.setDriversLicenseNumber(e.target.value)}
@@ -253,7 +258,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
                 </label>
                 <input
                   id="auth-phone"
-                  disabled={loading}
+                  readOnly={loading}
+                  aria-busy={loading}
                   type="tel"
                   value={auth.phoneNumber}
                   onChange={(e) => auth.setPhoneNumber(e.target.value)}
@@ -272,8 +278,17 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
                     <select
                       id="license-class"
                       {...fieldState("license-class")}
+                      aria-readonly={loading}
                       value={auth.driversLicenseClass}
-                      onChange={(e) => auth.setDriversLicenseClass(e.target.value)}
+                      onChange={(e) => {
+                        if (!loading) auth.setDriversLicenseClass(e.target.value);
+                      }}
+                      onPointerDown={(event) => {
+                        if (loading) event.preventDefault();
+                      }}
+                      onKeyDown={(event) => {
+                        if (loading && event.key !== "Tab") event.preventDefault();
+                      }}
                       required
                       className={`${inputStyles} pr-10`}
                     >
@@ -298,6 +313,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
                     <input
                       id="license-expiration"
                       {...fieldState("license-expiration")}
+                      readOnly={loading}
                       type="text"
                       inputMode="numeric"
                       placeholder={AUTH_VALIDATION.datePlaceholder}
@@ -339,18 +355,17 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
 
           <button
             type="submit"
-            disabled={loading || !isDeviceOnline}
+            disabled={isOfflineIdle}
             aria-busy={loading}
             aria-label={loading ? copy.pending : copy.submit}
             aria-describedby={!isDeviceOnline ? "auth-offline-notice" : undefined}
-            className={`group flex min-h-[52px] w-full items-center justify-between gap-3 rounded-none border border-ember bg-ember px-4 py-3 text-base font-semibold text-void transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-ink enabled:hover:text-paper enabled:active:bg-void disabled:justify-center motion-reduce:transition-none ${focusStyles} ${disabledStyles}`}
+            className={`group flex min-h-[52px] w-full items-center gap-3 rounded-none border px-4 py-3 text-base font-semibold transition-colors duration-150 motion-reduce:transition-none ${focusStyles} ${loading ? "cursor-wait justify-center border-ember bg-ember text-void" : isOfflineIdle ? `justify-center ${offlineActionStyles}` : "justify-between border-ember bg-ember text-void hover:border-ink hover:bg-ink hover:text-paper active:bg-void"}`}
           >
             {loading ? (
-              <span role="status" className="flex items-center gap-2">
+              <span role="status" aria-live="polite" className="flex items-center gap-2">
                 <svg className="h-5 w-5 animate-spin motion-reduce:animate-none" viewBox="0 0 24 24" fill="none" aria-hidden>
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path
-                    className="opacity-75"
                     fill="currentColor"
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                   />
