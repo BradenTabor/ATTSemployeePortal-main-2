@@ -1,8 +1,8 @@
-import { useState, useMemo, useCallback, memo } from 'react';
+import { useState, useMemo, useCallback, memo, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Briefcase,
-  Sparkles,
   Shield,
   AlertTriangle,
   Plus,
@@ -14,9 +14,9 @@ import { calculateJobProgress } from '../../lib/jobProgressUtils';
 import { JobList, JobCreationForm, JobTrackerErrorBoundary } from '../../components/jobs';
 import type { JobFormData, JobStatus } from '../../types/jobs';
 import { toast } from '../../lib/toast';
-import { TextEffect } from '../../components/ui/TextEffect';
 import { getDeviceCapabilities } from '../../lib/mobilePerf';
 import { Z } from "@/lib/zIndex";
+import { useModalOverlay } from "../../hooks/useModalOverlay";
 
 function AdminJobTracker() {
   const { role, user } = useAuth();
@@ -135,14 +135,11 @@ function AdminJobTracker() {
   if (!isAdmin) {
     return (
       <DashboardLayout title="Job Tracker" pageHeading>
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="text-center">
-            <Shield className="w-16 h-16 text-red-400 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-white mb-2">Access Denied</h2>
-            <p className="text-gray-400">
-              You do not have permission to view this page.
-            </p>
-          </div>
+        <div className="relative border border-line-dark bg-surface-1 p-6 text-bone">
+          <FrameTicks />
+          <Shield className="mb-4 h-8 w-8 text-danger" />
+          <h2 className="type-novel text-2xl">Access Denied</h2>
+          <p className="mt-2 text-sm text-bone-2">You do not have permission to view this page.</p>
         </div>
       </DashboardLayout>
     );
@@ -150,116 +147,51 @@ function AdminJobTracker() {
 
   return (
     <DashboardLayout title="Job Progress Tracker" pageHeading>
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pb-4 pt-4 sm:pt-6">
-        {/* Premium Glass Header - Gold Theme */}
-        <div className="mb-5 md:mb-6">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="relative"
-          >
-            <div 
-              className="relative overflow-hidden rounded-leaf-sm md:rounded-leaf border border-white/[0.12] shadow-[0_8px_32px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.1)]"
-              style={{
-                background: 'linear-gradient(145deg, rgba(221,255,133, 0.1) 0%, rgba(30,42,35, 0.65) 40%, rgba(11,16,13, 0.75) 100%)',
-                backdropFilter: 'blur(24px) saturate(1.6)',
-                WebkitBackdropFilter: 'blur(24px) saturate(1.6)',
-              }}
-            >
-              <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(125deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 25%, transparent 50%)' }} />
-              <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 40%)' }} />
-              <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at 25% 0%, rgba(221,255,133, 0.2) 0%, transparent 45%)' }} />
-              <div className="absolute top-0 left-0 w-32 h-32 pointer-events-none" style={{ background: 'radial-gradient(circle at 20% 20%, rgba(255,255,255,0.12) 0%, transparent 50%)' }} />
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-white/5 via-white/25 to-white/5 rounded-t-[inherit]" />
-              <div className="absolute top-0 left-0 bottom-0 w-[1px] bg-gradient-to-b from-white/20 via-white/5 to-transparent rounded-l-[inherit]" />
-
-              <div className="relative px-5 py-4 md:px-7 md:py-5">
-                <div className="flex items-center gap-3 mb-3">
-                  <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, delay: 0.2 }} className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F4F7F2]/15 border border-[#F4F7F2]/30">
-                    <Sparkles className="w-3.5 h-3.5 text-[#F4F7F2]" />
-                    <span className="text-[10px] uppercase text-[#E4EAE1] font-mono font-medium tracking-[0.14em]">Admin • Job Management</span>
-                  </motion.div>
-                  <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, delay: 0.3 }} className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#121A15]/60 border border-[#F4F7F2]/20">
-                    <Briefcase className="w-3 h-3 text-[#F4F7F2]" />
-                    <span className="text-[9px] uppercase text-[#E4EAE1]/70 font-mono font-medium tracking-[0.14em]">{jobs.length} total jobs</span>
-                  </motion.div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <motion.div initial={{ scaleY: 0, opacity: 0 }} animate={{ scaleY: 1, opacity: 1 }} transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} className="w-1 h-14 md:h-16 rounded-full bg-gradient-to-b from-[#E4EAE1] via-[#F4F7F2] to-[#8DF5A8] origin-top flex-shrink-0" style={{ boxShadow: '0 0 20px rgba(221,255,133, 0.5), 0 0 40px rgba(221,255,133, 0.25)' }} />
-                  <div className="flex-1 min-w-0">
-                    {enableAnimations ? (
-                      <TextEffect as="h1" preset="blurSlide" per="char" delay={0.15} className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]" segmentWrapperClassName="text-glow">
-                        Job Progress Tracker
-                      </TextEffect>
-                    ) : (
-                      <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">Job Progress Tracker</h1>
-                    )}
-                    <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.7 }} className="mt-1.5 md:mt-2 text-xs sm:text-sm text-[#E4EAE1]/50 font-medium leading-relaxed max-w-xl">
-                      Create, assign, and monitor job timelines with real-time progress tracking
-                    </motion.p>
-                  </div>
-                </div>
-              </div>
-              <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-black/30 to-transparent" />
-              <div className="absolute top-0 right-0 bottom-0 w-[1px] bg-gradient-to-b from-transparent via-black/20 to-transparent" />
-            </div>
-          </motion.div>
-        </div>
+      <div className={`mx-auto w-full min-w-0 max-w-[1320px] space-y-5 px-4 pb-4 pt-4 sm:px-6 sm:pt-6 ${enableAnimations ? 'anim-stagger' : ''}`}>
+        <header className="relative border border-line-dark bg-surface-1 p-5 text-bone sm:p-7">
+          <FrameTicks />
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">
+            <span>Admin • Job Management</span>
+            <span className="flex items-center gap-2"><Briefcase className="h-3.5 w-3.5" aria-hidden />{jobs.length} total jobs</span>
+          </div>
+          <h1 className="type-novel text-[clamp(1.9rem,5vw,3.5rem)] leading-[1.05] tracking-tight">
+            Job Progress <span className="type-editorial-alt italic">Tracker</span>
+          </h1>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone-2">
+            Create, assign, and monitor job timelines with real-time progress tracking
+          </p>
+        </header>
 
         <JobTrackerErrorBoundary>
-          <div className="space-y-8">
-            {/* Warning banner for exceeded jobs */}
+          <div className="space-y-4">
             <AnimatePresence>
               {jobStats.exceeded > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="rounded-leaf-sm border border-red-500/30 bg-red-500/10 p-4"
-                >
-                  <div className="flex items-center gap-3">
-                    <AlertTriangle className="w-5 h-5 text-red-400" />
+                <motion.div key="exceeded" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
+                  className="border border-danger/40 bg-surface-1 p-4 text-bone" role="alert">
+                  <div className="flex items-start gap-3">
+                    <AlertTriangle className="h-5 w-5 shrink-0 text-danger" />
                     <div>
-                      <p className="text-sm font-semibold text-red-400">
+                      <p className="text-sm font-semibold">
                         {jobStats.exceeded} job{jobStats.exceeded !== 1 ? 's have' : ' has'} exceeded their timeline
                       </p>
-                      <p className="text-xs text-red-400/70 mt-0.5">
-                        Review and update status or extend deadlines as needed.
-                      </p>
+                      <p className="mt-1 text-xs text-bone-2">Review and update status or extend deadlines as needed.</p>
                     </div>
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
 
-            {/* Create button for main content area */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex items-center justify-between"
-            >
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-xl bg-[#F4F7F2]/10 border border-[#F4F7F2]/30">
-                  <Briefcase className="w-5 h-5 text-[#F4F7F2]" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-white">All Jobs</h3>
-                  <p className="text-xs text-white/50 hover:scale-[1.02]">Manage and monitor job progress</p>
-                </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-dark pb-4">
+              <div className="min-w-0">
+                <h3 className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone">All Jobs</h3>
+                <p className="mt-1 text-xs text-bone-2">Manage and monitor job progress</p>
               </div>
+              <button onClick={() => setShowCreateForm(true)}
+                className="cta-ember cta-shape-leaf inline-flex min-h-11 items-center justify-center gap-2 border px-4 py-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none">
+                <Plus className="h-4 w-4" />Create Job
+              </button>
+            </div>
 
-              <motion.button
-                whileTap={{ scale: 0.98 }}
-                onClick={() => setShowCreateForm(true)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#E4EAE1] via-[#F4F7F2] to-[#8DF5A8] text-[#040605] text-sm font-semibold hover:shadow-[0_0_20px_rgba(221,255,133,0.3)] transition-shadow"
-              >
-                <Plus className="w-4 h-4" />
-                Create Job
-              </motion.button>
-            </motion.div>
-
-            {/* Job List */}
             <JobList
               jobs={jobs}
               crewMembers={crewMembers}
@@ -276,37 +208,49 @@ function AdminJobTracker() {
           </div>
         </JobTrackerErrorBoundary>
 
-        {/* Create Job Modal */}
-        <AnimatePresence>
-          {showCreateForm && (
-            <motion.div style={{ zIndex: Z.modal }}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
-              onClick={() => setShowCreateForm(false)}
-            >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-leaf border border-[#E4EAE1]/20 bg-gradient-to-br from-[#0B100D] via-[#040605] to-[#040605] p-6 shadow-[0_40px_80px_rgba(0,0,0,0.7)]"
-              >
+        {createPortal(
+          <AnimatePresence>
+            {showCreateForm && (
+              <CreateJobDialog key="create-job" onClose={() => setShowCreateForm(false)}>
                 <JobCreationForm
                   crewMembers={crewMembers}
                   crewLoading={crewLoading}
                   onSubmit={handleCreateJob}
                   onCancel={() => setShowCreateForm(false)}
                 />
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              </CreateJobDialog>
+            )}
+          </AnimatePresence>, document.body
+        )}
       </div>
     </DashboardLayout>
   );
 }
 
-export default memo(AdminJobTracker);
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+    </span>
+  );
+}
 
+function CreateJobDialog({ children, onClose }: { children: ReactNode; onClose: () => void }) {
+  const { modalRef, zIndex } = useModalOverlay({ isOpen: true, onClose, zIndex: Z.modal });
+  return (
+    <motion.div style={{ zIndex }} initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
+      className="fixed inset-0 flex items-center justify-center bg-void/80 p-3 sm:p-4" onClick={onClose}>
+      <motion.div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="job-form-title" initial={false}
+        className="relative max-h-[90dvh] w-full min-w-0 max-w-2xl overflow-y-auto border border-line-light bg-paper p-4 text-ink sm:p-6"
+        onClick={(e) => e.stopPropagation()}>
+        <FrameTicks />
+        {children}
+      </motion.div>
+    </motion.div>
+  );
+}
+
+export default memo(AdminJobTracker);
