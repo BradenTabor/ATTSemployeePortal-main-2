@@ -68,7 +68,8 @@ function planDock(role: string | null | undefined, path: string): DockPlan | nul
 const SEGMENT =
   "relative flex h-11 min-w-[44px] items-center gap-2 rounded-none font-mono text-[11px] uppercase tracking-[0.12em] " +
   "text-bone transition-colors duration-150 ease-canopy hover:bg-surface-3 hover:text-ember active:bg-surface-2 " +
-  "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none " +
+  "lg:border lg:border-line-dark lg:bg-void lg:hover:border-ember lg:hover:bg-surface-3 lg:active:bg-surface-2";
 
 function ReturnButtonComponent() {
   const { pathname } = useLocation();
@@ -96,56 +97,66 @@ function ReturnButtonComponent() {
   }, [navigate, plan]);
 
   return (
-    <AnimatePresence>
+    <>
+      {/* DashboardLayout reserves space inside its own scroll viewport. Other
+          pages need an in-flow spacer so their final controls clear the dock. */}
       {plan && (
-        <motion.nav
-          key="return-dock"
-          aria-label="Return navigation"
-          data-testid="return-dock"
-          className="fixed inset-x-0 bottom-0 z-40 flex min-h-[calc(68px+env(safe-area-inset-bottom,0px))] items-start border-t border-line-dark bg-void pb-[calc(12px+env(safe-area-inset-bottom,0px))] pl-[max(12px,env(safe-area-inset-left,0px))] pr-[calc(116px+env(safe-area-inset-right,0px))] pt-3 sm:inset-x-auto sm:bottom-[calc(12px+env(safe-area-inset-bottom,0px))] sm:left-[max(12px,env(safe-area-inset-left,0px))] sm:min-h-0 sm:border-t-0 sm:p-0"
-          initial={reduce ? false : { opacity: 0, y: 12 }}
-          animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
-          exit={reduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
-          transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
-        >
-          <div className="relative flex items-stretch rounded-none border border-line-dark bg-void">
-            <span aria-hidden="true" className="pointer-events-none absolute -left-px -top-px h-2 w-2 border-l border-t border-bone-2" />
-            <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -right-px h-2 w-2 border-b border-r border-bone-2" />
-
-            {plan.showBack && (
-              <>
-                <button
-                  type="button"
-                  onClick={goBack}
-                  aria-label="Go back"
-                  data-testid="return-dock-back"
-                  className={cn(SEGMENT, "group/back pl-3.5 pr-4")}
-                >
-                  <ArrowLeft
-                    className="h-4 w-4 text-bone-2 transition-transform duration-150 ease-canopy motion-safe:group-hover/back:-translate-x-0.5"
-                    aria-hidden
-                  />
-                  Back
-                </button>
-                <span aria-hidden className="my-2.5 w-px bg-line-dark" />
-              </>
-            )}
-
-            <button
-              type="button"
-              onClick={goHome}
-              aria-label={`Return to ${plan.homeLabel}`}
-              title={`Return to ${plan.homeLabel}`}
-              data-testid="return-dock-home"
-              className={cn(SEGMENT, plan.showBack ? "px-3.5 sm:pr-4" : "pl-3.5 pr-4")}
-            >
-              <Home className="h-4 w-4 text-bone-2" aria-hidden />
-              <span className={plan.showBack ? "hidden sm:inline" : undefined}>{plan.homeShort}</span>
-            </button>
-          </div>
-        </motion.nav>
+        <div
+          aria-hidden="true"
+          className="h-[calc(92px+env(safe-area-inset-bottom,0px))] shrink-0 lg:h-[calc(128px+env(safe-area-inset-bottom,0px))] [body:has([data-scroll-container])_&]:hidden"
+        />
       )}
-    </AnimatePresence>
+      <AnimatePresence>
+        {plan && (
+          <motion.nav
+            key="return-dock"
+            aria-label="Return navigation"
+            data-testid="return-dock"
+            className="fixed inset-x-0 bottom-0 z-40 flex min-h-[calc(68px+env(safe-area-inset-bottom,0px))] items-start border-t border-line-dark bg-void pb-[calc(12px+env(safe-area-inset-bottom,0px))] pl-[max(12px,env(safe-area-inset-left,0px))] pr-[calc(116px+env(safe-area-inset-right,0px))] pt-3 lg:inset-x-auto lg:bottom-[calc(12px+env(safe-area-inset-bottom,0px))] lg:left-[max(12px,env(safe-area-inset-left,0px))] lg:min-h-0 lg:border-t-0 lg:bg-transparent lg:p-0"
+            initial={reduce ? false : { opacity: 0, y: 12 }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
+          >
+            <div className="relative flex items-stretch rounded-none border border-line-dark bg-void lg:gap-2 lg:border-0 lg:bg-transparent">
+              <span aria-hidden="true" className="pointer-events-none absolute -left-px -top-px h-2 w-2 border-l border-t border-bone-2" />
+              <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -right-px h-2 w-2 border-b border-r border-bone-2" />
+
+              {plan.showBack && (
+                <>
+                  <button
+                    type="button"
+                    onClick={goBack}
+                    aria-label="Go back"
+                    data-testid="return-dock-back"
+                    className={cn(SEGMENT, "group/back pl-3.5 pr-4")}
+                  >
+                    <ArrowLeft
+                      className="h-4 w-4 text-bone-2 transition-transform duration-150 ease-canopy motion-safe:group-hover/back:-translate-x-0.5"
+                      aria-hidden
+                    />
+                    Back
+                  </button>
+                  <span aria-hidden className="my-2.5 w-px bg-line-dark lg:hidden" />
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={goHome}
+                aria-label={`Return to ${plan.homeLabel}`}
+                title={`Return to ${plan.homeLabel}`}
+                data-testid="return-dock-home"
+                className={cn(SEGMENT, plan.showBack ? "px-3.5 lg:pr-4" : "pl-3.5 pr-4")}
+              >
+                <Home className="h-4 w-4 text-bone-2" aria-hidden />
+                <span className={plan.showBack ? "hidden lg:inline" : undefined}>{plan.homeShort}</span>
+              </button>
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
 
