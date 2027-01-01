@@ -63,7 +63,7 @@ export default function AdminMonitorAccess() {
       </div>
       {loading ? <p role="status" className="border-t border-line-light pt-5 text-sm text-ink-2">Loading login password…</p> : error ? (
         <div className="flex flex-wrap items-center gap-3">
-          <p role="alert" className="border-l-2 border-ember pl-3 text-sm text-ink">Unable to load the login password. Check your connection and try again.</p>
+          <p role="alert" className="border-l-2 border-danger pl-3 text-sm text-ink">Unable to load the login password. Check your connection and try again.</p>
           <button type="button" onClick={() => setAttempt(value => value + 1)} className="min-h-[44px] rounded-none border border-ink px-4 text-sm text-ink transition-colors duration-150 hover:bg-paper-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none">Retry password</button>
         </div>
       ) : (

@@ -30,12 +30,12 @@ const PANEL =
   "before:pointer-events-none before:absolute before:left-0 before:top-0 before:h-2 before:w-2 before:border-l before:border-t before:border-bone-2 " +
   "after:pointer-events-none after:absolute after:bottom-0 after:right-0 after:h-2 after:w-2 after:border-b after:border-r after:border-bone-2";
 const PRIMARY_BUTTON =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-verdant-500 bg-verdant-500 px-5 py-3 font-semibold text-void " +
-  "transition-colors duration-150 hover:border-verdant-400 hover:bg-verdant-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdant-500 " +
-  "disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-5 py-3 font-semibold text-void " +
+  "transition-colors duration-150 hover:border-bone hover:bg-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember " +
+  "disabled:cursor-not-allowed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none";
 const SECONDARY_BUTTON =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-1 px-5 py-3 font-medium text-bone " +
-  "transition-colors duration-150 hover:border-bone-2 hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdant-500 motion-reduce:transition-none";
+  "transition-colors duration-150 hover:border-bone-2 hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
 
 // Scope legacy shared control styling to their dashboard hosts.
 const EMBEDDED_SURFACE =
@@ -44,39 +44,9 @@ const EMBEDDED_SURFACE =
   "[&_[class*='text-bone-']]:!text-bone-2 [&_[class*='text-gray-']]:!text-bone-2 " +
   "[&_.text-xs]:!text-[13px] [&_.type-instrument]:!text-[11px] " +
   "[&_button]:min-h-11 [&_button]:!text-bone [&_a]:!text-bone [&_input]:!text-bone [&_textarea]:!text-bone " +
-  "[&_button]:focus-visible:!outline-verdant-500 [&_a]:focus-visible:!outline-verdant-500 " +
+  "[&_button]:focus-visible:!outline-ember [&_a]:focus-visible:!outline-ember [&_input]:focus-visible:!outline-ember " +
+  "[&_input]:placeholder:!text-bone-2 [&_p]:!text-[13px] [&_p]:!text-bone-2 " +
   "[&_*]:motion-reduce:!transform-none [&_*]:motion-reduce:!animate-none";
-
-// The avatar menu portals to body, outside its styled dashboard trigger.
-// Keep these rules mounted only while this page is present.
-const PORTAL_STYLES = `
-  body:has([data-admin-orbital]) > :not(#root),
-  body:has([data-admin-orbital]) > :not(#root) * {
-    border-radius: 0 !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    box-shadow: none !important;
-    background-image: none !important;
-  }
-  body:has([data-admin-orbital]) > :not(#root) [class*="border-"] {
-    border-color: var(--line-dark) !important;
-  }
-  body:has([data-admin-orbital]) > :not(#root) [class*="bg-[linear-gradient"],
-  body:has([data-admin-orbital]) > :not(#root) [role="menu"] {
-    background-color: var(--surface-1) !important;
-  }
-  body:has([data-admin-orbital]) > :not(#root) .text-xs {
-    font-size: 13px !important;
-  }
-  body:has([data-admin-orbital]) > :not(#root) [class*="text-[10px]"],
-  body:has([data-admin-orbital]) > :not(#root) [class*="text-[9px]"] {
-    font-size: 11px !important;
-  }
-  body:has([data-admin-orbital]) > :not(#root) [class*="text-bone-"],
-  body:has([data-admin-orbital]) > :not(#root) [class*="text-white/"] {
-    color: var(--bone-2) !important;
-  }
-`;
 
 const orbitalItem: Variants = {
   hidden: { opacity: 0, y: 16 },
@@ -148,7 +118,7 @@ const CONTACT_TOPIC_LABELS: Record<string, string> = {
 
 const FIELD =
   "min-h-[44px] w-full rounded-none border border-line-dark bg-void px-3.5 py-3 text-sm text-bone placeholder:text-bone-2 " +
-  "outline-none transition-colors duration-150 focus:border-verdant-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdant-500 motion-reduce:transition-none";
+  "outline-none transition-colors duration-150 focus:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
 
 /** Static field-grid diagram stays inexpensive and legible under reduced motion. */
 function CanopyBlueprint() {
@@ -177,7 +147,7 @@ function CanopyBlueprint() {
         <circle cx="220" cy="44" r="2.5" /><circle cx="135" cy="210" r="2" />
         <circle cx="326" cy="266" r="2" /><circle cx="46" cy="220" r="2" />
       </g>
-      <path d="M349 259h5v5h-5z" fill="#3DDC84" />
+      <path d="M349 259h5v5h-5z" fill="#00A1FF" />
       <path d="M174 108h4v4h-4z" fill="#FF3D00" />
     </svg>
   );
@@ -185,10 +155,10 @@ function CanopyBlueprint() {
 
 function DashboardNavCard({ title, description, icon, to, compact }: ComponentProps<typeof BrandedNavCard>) {
   return (
-    <Link to={to} className={`${PANEL} group flex h-full flex-col gap-5 p-5 transition-colors duration-150 hover:border-bone-2 hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdant-500 motion-reduce:transition-none`}>
+    <Link to={to} className={`${PANEL} group flex h-full flex-col gap-5 p-5 transition-colors duration-150 hover:border-ember hover:bg-surface-2 active:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none`}>
       <div className="flex items-center justify-between gap-4 text-bone-2">
         <span aria-hidden className="flex h-5 w-5 items-center justify-center [&_svg]:h-5 [&_svg]:w-5 [&_svg]:text-bone-2">{icon}</span>
-        <ArrowUpRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1 group-hover:text-verdant-500 motion-reduce:transform-none motion-reduce:transition-none" aria-hidden />
+        <ArrowUpRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1 group-hover:text-ember motion-reduce:transform-none motion-reduce:transition-none" aria-hidden />
       </div>
       <div>
         <h3 className={`font-display font-semibold leading-tight tracking-tight text-bone ${compact ? "text-base" : "text-xl"}`}>{title}</h3>
@@ -227,24 +197,24 @@ function ContactRequestModalContent({ request, onClose }: { request: ContactRequ
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p id="contact-request-title" className="type-instrument text-verdant-500">
+              <p id="contact-request-title" className="type-instrument text-ember">
                 Contact message
               </p>
               <p className="type-display mt-1 text-2xl text-bone-50">{request.name}</p>
-              <a href={`mailto:${request.email}`} className="text-[13px] text-bone-2 transition-colors hover:text-verdant-500">
+              <a href={`mailto:${request.email}`} className="text-[13px] text-bone-2 transition-colors hover:text-ember">
                 {request.email}
               </a>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="min-h-11 min-w-11 rounded-none border border-line-dark bg-surface-2 p-2 text-bone-2 transition-colors duration-150 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-verdant-500 motion-reduce:transition-none"
+              className="min-h-11 min-w-11 rounded-none border border-line-dark bg-surface-2 p-2 text-bone-2 transition-colors duration-150 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
               aria-label="Close full message"
             >
               <X className="h-4 w-4" aria-hidden />
             </button>
           </div>
-          <div className={`${PANEL} space-y-2.5 p-4`}>
+          <div className="space-y-2.5 border-t border-line-dark py-4">
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">
               <span>{CONTACT_TOPIC_LABELS[request.topic] ?? request.topic}</span>
               <span>{new Date(request.submitted_at).toLocaleString()}</span>
@@ -280,7 +250,7 @@ function SectionShell({
   return (
     <motion.section
       id={id}
-      className="scroll-mt-6 space-y-4"
+      className="scroll-mt-6 space-y-4 last:pb-6 sm:last:pb-8"
       aria-label={label}
       variants={reduce ? reducedMotionFade : orbitalItem}
       initial="hidden"
@@ -495,7 +465,7 @@ export default function AdminDashboard() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-ink-950">
         <div className="text-center">
-          <Shield className="mx-auto mb-4 h-16 w-16 text-rose-400" aria-hidden />
+          <Shield className="mx-auto mb-4 h-16 w-16 text-danger" aria-hidden />
           <h2 className="type-display mb-2 text-3xl text-bone-50">Access Denied</h2>
           <p className="text-bone-2">You do not have permission to view this page.</p>
         </div>
@@ -506,8 +476,7 @@ export default function AdminDashboard() {
   return (
     <DashboardLayout title="Admin Panel" pageHeading>
       <>
-        <style>{PORTAL_STYLES}</style>
-        <div data-admin-orbital className="relative mx-auto w-full max-w-[1400px] bg-void pb-6">
+        <div data-admin-orbital className="relative mx-auto w-full max-w-[1400px] bg-void pb-[calc(6rem+env(safe-area-inset-bottom))] sm:pb-[calc(5rem+env(safe-area-inset-bottom))]">
           <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8">
             {/* Section rail */}
             <aside className="sticky top-0 z-20 -mx-4 mb-6 border-y border-line-dark bg-void px-4 py-3 lg:static lg:mx-0 lg:mb-0 lg:border-y-0 lg:border-r lg:pl-0 lg:pr-5 lg:pt-0">
@@ -530,22 +499,21 @@ export default function AdminDashboard() {
                 >
                   <span aria-hidden className="pointer-events-none absolute right-0 top-0 h-2 w-2 border-r border-t border-bone-2" />
                   <span aria-hidden className="pointer-events-none absolute bottom-0 left-0 h-2 w-2 border-b border-l border-bone-2" />
-                  <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_90%_20%,rgba(0,161,255,0.08),transparent_55%)]" />
                   <CanopyBlueprint />
 
                   <div className="relative">
                     <div className="flex items-start justify-between gap-4">
                       <p className="type-instrument flex max-w-[70%] items-start gap-2.5 leading-relaxed text-bone-2">
-                        <span aria-hidden className="mt-1 h-2 w-2 shrink-0 bg-verdant-500" />
+                        <span aria-hidden className="mt-1 h-2 w-2 shrink-0 bg-ember" />
                         Command Canopy / {role}
                       </p>
-                      <div className="shrink-0 [&_button]:!rounded-none [&_button]:!border-line-dark [&_button]:!bg-surface-2 [&_button]:!shadow-none [&_button]:!backdrop-blur-none">
+                      <div className="shrink-0">
                         <AvatarDropdownPortal
                           email={session?.user?.email}
                           role={role}
                           fullName={displayName}
                           avatarUrl={avatarUrl}
-                          theme="gold"
+                          theme="ember"
                           onSignOut={handleSignOut}
                         />
                       </div>
@@ -608,7 +576,7 @@ export default function AdminDashboard() {
                     <button
                       type="button"
                       onClick={() => setShowAllNavCards((p) => !p)}
-                      className="relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-none border border-line-dark px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 transition-colors duration-150 hover:border-verdant-500 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-verdant-500 motion-reduce:transition-none"
+                      className="relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-none border border-line-dark px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 transition-colors duration-150 hover:border-ember hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
                     >
                       {showAllNavCards ? "Show less" : `+${hiddenCount} more`}
                       <motion.span animate={{ rotate: reduce ? 0 : showAllNavCards ? 180 : 0 }} transition={{ duration: 0.4, ease: EASE_CANOPY }}>
@@ -669,12 +637,12 @@ export default function AdminDashboard() {
                   </button>
                 }
               >
-                <div className="grid items-start gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+                <div className="grid items-stretch gap-4 lg:grid-cols-[1.1fr_0.9fr]">
                   {/* Composer */}
-                  <div className={`${PANEL} relative self-start p-5 sm:p-6`}>
+                  <div className={`${PANEL} flex h-full min-w-0 flex-col p-5 sm:p-6`}>
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="type-instrument text-verdant-500">{isEditMode ? "Edit" : "Publish"}</p>
+                        <p className="type-instrument text-ember">{isEditMode ? "Edit" : "Publish"}</p>
                         <h3 className="type-display mt-1 text-2xl text-bone-50 sm:text-3xl">{isEditMode ? "Edit announcement" : "Create announcement"}</h3>
                         <p className="mt-2 max-w-md text-sm text-bone-2">
                           {isEditMode ? "Update the details below and save your changes." : "Publish news that appears instantly on the announcements page."}
@@ -690,25 +658,25 @@ export default function AdminDashboard() {
                           animate={{ opacity: 1, height: "auto" }}
                           exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
                           transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
-                          className="overflow-hidden"
+                          className="flex flex-1 flex-col overflow-hidden"
                         >
-                          <div className="mt-5 space-y-4">
+                          <div className="mt-5 flex flex-1 flex-col gap-4">
                             {feedback && (
                               <div
                                 role={feedback.type === "error" ? "alert" : "status"}
                                 className={`rounded-none border px-3.5 py-2.5 text-sm ${
                                   feedback.type === "success"
-                                    ? "border-verdant-500/30 bg-verdant-500/10 text-verdant-100"
-                                    : "border-rose-500/30 bg-rose-500/10 text-rose-100"
+                                    ? "border-line-dark bg-surface-2 text-bone"
+                                    : "border-danger/40 bg-danger/10 text-bone"
                                 }`}
                               >
                                 {feedback.message}
                               </div>
                             )}
 
-                            <form aria-label={isEditMode ? "Edit announcement form" : "Create announcement form"} className="space-y-4" onSubmit={handleCreateAnnouncement}>
+                            <form aria-label={isEditMode ? "Edit announcement form" : "Create announcement form"} className="flex flex-1 flex-col gap-4" onSubmit={handleCreateAnnouncement}>
                               {isEditMode && editingAnnouncement && (
-                                <div className="flex items-center gap-2 border-b border-line-dark pb-2 font-mono text-[11px] text-verdant-500">
+                                <div className="flex items-center gap-2 border-b border-line-dark pb-2 font-mono text-[11px] text-ember">
                                   <Pencil className="h-3 w-3" aria-hidden />
                                   <span className="truncate">
                                     Editing: <strong className="text-bone-50">{editingAnnouncement.title}</strong>
@@ -721,7 +689,7 @@ export default function AdminDashboard() {
                                 </label>
                                 <input id="ann-title" type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. New safety protocols" className={FIELD} />
                               </div>
-                              <div className="space-y-2">
+                              <div className="flex flex-1 flex-col gap-2">
                                 <label htmlFor="ann-message" className="type-instrument block text-bone-2">
                                   Message
                                 </label>
@@ -731,13 +699,13 @@ export default function AdminDashboard() {
                                   onChange={(e) => setMessage(e.target.value)}
                                   placeholder="Share the details your team should know..."
                                   rows={4}
-                                  className={`${FIELD} resize-none`}
+                                  className={`${FIELD} min-h-[160px] flex-1 resize-y`}
                                 />
                               </div>
 
                               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                                 <label className="inline-flex items-center gap-2 text-[13px] text-bone-2">
-                                  <input type="checkbox" checked={scheduleLater} onChange={(e) => setScheduleLater(e.target.checked)} className="h-4 w-4 accent-verdant-400" />
+                                  <input type="checkbox" checked={scheduleLater} onChange={(e) => setScheduleLater(e.target.checked)} className="h-4 w-4 accent-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember" />
                                   Schedule publish date
                                 </label>
                                 {scheduleLater && (
@@ -770,28 +738,38 @@ export default function AdminDashboard() {
                                   {isEditMode ? "Cancel" : "Hide"}
                                 </button>
                               </div>
-                              {isSaving && <div className="h-px bg-verdant-500" />}
+                              {isSaving && <div className="h-px bg-ember" />}
                             </form>
                           </div>
                         </motion.div>
                       ) : (
-                        <motion.p key="closed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-5 border-t border-line-dark pt-4 text-[13px] text-bone-2">
+                        <motion.p key="closed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-auto border-t border-line-dark pt-5 text-[13px] leading-relaxed text-bone-2">
                           Open the composer to publish an update.
                         </motion.p>
                       )}
                     </AnimatePresence>
+                    <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-line-dark pt-5">
+                      <div>
+                        <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">Recent broadcasts</dt>
+                        <dd className="mt-2 font-mono text-xl tabular-nums text-bone">{announcementsLoading ? "—" : announcements?.length ?? 0}</dd>
+                      </div>
+                      <div>
+                        <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">Delivery</dt>
+                        <dd className="mt-2 text-[13px] leading-relaxed text-bone-2">Announcements page</dd>
+                      </div>
+                    </dl>
                   </div>
 
                   {/* Recent */}
-                  <div className={`${PANEL} flex flex-col p-5 sm:p-6`}>
+                  <div className={`${PANEL} flex h-full min-w-0 flex-col p-5 sm:p-6`}>
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="type-instrument text-bone-2">Recent</p>
                         <h3 className="type-display mt-1 text-2xl text-bone-50">Broadcast log</h3>
                       </div>
-                      <Megaphone className="h-4 w-4 text-verdant-500" aria-hidden />
+                      <Megaphone className="h-4 w-4 text-ember" aria-hidden />
                     </div>
-                    <div className="mt-4 flex-1">
+                    <div className="mt-4 flex flex-1 flex-col">
                       {announcementsLoading ? (
                         <div className="space-y-2">
                           {Array.from({ length: 4 }).map((_, i) => (
@@ -801,7 +779,7 @@ export default function AdminDashboard() {
                       ) : !announcements || announcements.length === 0 ? (
                         <p className="text-[13px] text-bone-2">No announcements yet.</p>
                       ) : (
-                        <ul className="max-h-[420px] space-y-1.5 overflow-y-auto pr-1">
+                        <ul className="grid flex-1 auto-rows-fr gap-1.5 pb-4">
                           {announcements.map((announcement, i) => {
                             const isEditing = editingAnnouncement?.id === announcement.id;
                             const authorDisplay = announcement.author.includes("@") ? announcement.author.split("@")[0] : announcement.author;
@@ -809,21 +787,21 @@ export default function AdminDashboard() {
                               <li
                                 key={announcement.id}
                                 className={`group relative flex items-center gap-3 rounded-none border px-3 py-2.5 transition-colors duration-300 ${
-                                  isEditing ? "border-verdant-400/50 bg-verdant-500/10" : "border-line-dark bg-void hover:border-verdant-400/30"
+                                  isEditing ? "border-ember/50 bg-ember/10" : "border-line-dark bg-void hover:border-ember/30"
                                 }`}
                               >
                                 <span className="type-instrument w-5 text-bone-2">{String(i + 1).padStart(2, "0")}</span>
                                 <div className="min-w-0 flex-1">
                                   <p className="truncate text-sm font-medium text-bone-50">{announcement.title}</p>
-                                  <p className="mt-0.5 truncate font-mono text-[11px] text-bone-2">
+                                  <p className="mt-1 truncate font-mono text-xs text-bone-2">
                                     {announcement.date} · {authorDisplay}
                                   </p>
                                 </div>
                                 <button
                                   type="button"
                                   onClick={() => handleEditAnnouncement(announcement)}
-                                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-none border transition-colors ${
-                                    isEditing ? "border-verdant-400/50 bg-verdant-500/20 text-verdant-200" : "border-line-dark text-bone-2 hover:border-verdant-400/40 hover:text-verdant-200"
+                                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-none border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ${
+                                    isEditing ? "border-ember/50 bg-ember/20 text-ember" : "border-line-dark text-bone-2 hover:border-ember/40 hover:text-ember"
                                   }`}
                                   aria-label={`Edit announcement: ${announcement.title}`}
                                 >
@@ -846,7 +824,7 @@ export default function AdminDashboard() {
                 label="Inbox"
                 reduce={reduce}
                 action={
-                  <span className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-none border border-line-dark bg-surface-1 px-3 py-2 text-verdant-500">
+                  <span className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-none border border-line-dark bg-surface-1 px-3 py-2 text-bone-2">
                     <span className="h-1.5 w-1.5 rounded-full bg-verdant-500" />
                     <span className="font-mono text-[11px] uppercase tracking-[0.15em]">{contactRequests.length} live</span>
                   </span>
@@ -855,15 +833,15 @@ export default function AdminDashboard() {
                 <div className={`${PANEL} space-y-4 p-5 sm:p-6`}>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="type-instrument text-verdant-500">Contact requests</p>
+                      <p className="type-instrument text-ember">Contact requests</p>
                       <h3 className="type-display mt-1 text-2xl text-bone-50 sm:text-3xl">Messages from the field</h3>
                       <p className="mt-2 max-w-lg text-sm text-bone-2">Routed here from the Contact page for follow-up.</p>
                     </div>
-                    <Inbox className="hidden h-5 w-5 text-verdant-500 sm:block" aria-hidden />
+                    <Inbox className="hidden h-5 w-5 text-ember sm:block" aria-hidden />
                   </div>
 
                   {contactRequests.length > 0 && (
-                    <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    <div className="flex items-center gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                       <Filter className="h-3 w-3 shrink-0 text-bone-2" aria-hidden />
                       <div className="flex gap-1.5">
                         {["all", "general", "hr", "safety", "payroll"].map((topic) => {
@@ -874,8 +852,8 @@ export default function AdminDashboard() {
                               type="button"
                               onClick={() => setContactTopicFilter(topic)}
                               aria-pressed={active}
-                              className={`tap-44 relative whitespace-nowrap min-h-11 rounded-none border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.15em] transition-colors duration-300 ${
-                                active ? "border-verdant-400 bg-verdant-400 text-ink-950" : "border-line-dark text-bone-2 hover:border-verdant-400/40 hover:text-bone-50"
+                              className={`tap-44 relative whitespace-nowrap min-h-11 rounded-none border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.15em] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ${
+                                active ? "border-ember bg-ember text-ink-950" : "border-line-dark text-bone-2 hover:border-ember/40 hover:text-bone-50"
                               }`}
                             >
                               {topic === "all" ? "All" : CONTACT_TOPIC_LABELS[topic] ?? topic}
@@ -884,7 +862,7 @@ export default function AdminDashboard() {
                         })}
                       </div>
                       {contactTopicFilter !== "all" && (
-                        <button type="button" onClick={() => setContactTopicFilter("all")} className="inline-flex min-h-11 shrink-0 items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-verdant-500">
+                        <button type="button" onClick={() => setContactTopicFilter("all")} className="inline-flex min-h-11 shrink-0 items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember">
                           <X className="h-3 w-3" aria-hidden />
                           Reset
                         </button>
@@ -893,13 +871,13 @@ export default function AdminDashboard() {
                   )}
 
                   {contactError && (
-                    <div role="alert" className="rounded-none border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-100">
+                    <div role="alert" className="rounded-none border border-danger/40 bg-danger/10 px-3.5 py-2.5 text-sm text-bone">
                       {contactError}
                     </div>
                   )}
 
                   {contactLoading ? (
-                    <div className="grid gap-2.5 sm:grid-cols-2">
+                    <div className="grid gap-2.5 pb-4 sm:grid-cols-2">
                       {Array.from({ length: 4 }).map((_, i) => (
                         <div key={i} className="h-28 rounded-none bg-bone-50/5" />
                       ))}
@@ -907,7 +885,7 @@ export default function AdminDashboard() {
                   ) : filteredContactRequests.length === 0 ? (
                     <p className="py-2 text-sm text-bone-2">{contactRequests.length === 0 ? "No contact requests yet." : "No requests match this filter."}</p>
                   ) : (
-                    <div className="grid gap-2.5 sm:grid-cols-2">
+                    <div className="grid gap-2.5 pb-4 sm:grid-cols-2">
                       {filteredContactRequests.map((request, index) => (
                         <motion.article
                           key={request.id}
@@ -916,12 +894,12 @@ export default function AdminDashboard() {
                           transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY, delay: reduce ? 0 : index * 0.05 }}
                           whileTap={reduce ? undefined : { scale: 0.985 }}
                           onClick={() => setExpandedRequest(request)}
-                          className="group cursor-pointer space-y-2 rounded-none border border-line-dark bg-void p-4 transition-colors duration-300 hover:border-verdant-400/40 hover:bg-surface-2"
+                          className="group cursor-pointer space-y-2 rounded-none border border-line-dark bg-void p-4 transition-colors duration-150 hover:border-ember hover:bg-surface-2 motion-reduce:transition-none sm:last:odd:col-span-2"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm font-semibold text-bone-50">{request.name}</p>
-                              <a href={`mailto:${request.email}`} onClick={(e) => e.stopPropagation()} className="block truncate text-[13px] text-bone-2 transition-colors hover:text-verdant-500">
+                              <a href={`mailto:${request.email}`} onClick={(e) => e.stopPropagation()} className="block truncate text-[13px] text-bone-2 transition-colors hover:text-ember">
                                 {request.email}
                               </a>
                             </div>
@@ -930,9 +908,9 @@ export default function AdminDashboard() {
                             </span>
                           </div>
                           <p className="line-clamp-2 text-[13px] leading-relaxed text-bone-2">{request.message}</p>
-                          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
                             <span className="text-bone-2">{new Date(request.submitted_at).toLocaleString()}</span>
-                            <span className="text-verdant-500">Open ↗</span>
+                            <span className="text-ember">Open ↗</span>
                           </div>
                         </motion.article>
                       ))}
@@ -946,13 +924,13 @@ export default function AdminDashboard() {
                 <div className={`${PANEL} space-y-5 p-5 sm:p-6`}>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="type-instrument text-verdant-500">Push</p>
+                      <p className="type-instrument text-ember">Push</p>
                       <h3 className="type-display mt-1 text-2xl text-bone-50 sm:text-3xl">Send a push notification</h3>
                       <p className="mt-2 max-w-lg text-sm text-bone-2">Broadcast directly to users' devices. Target everyone, specific roles, or job crews.</p>
                     </div>
-                    <Bell className="hidden h-5 w-5 text-verdant-500 sm:block" aria-hidden />
+                    <Bell className="hidden h-5 w-5 text-ember sm:block" aria-hidden />
                   </div>
-                  <div className={`border-t border-line-dark pt-5 ${EMBEDDED_SURFACE}`}>
+                  <div className="border-t border-line-dark pt-5">
                     <AdminManualNotifications />
                   </div>
                 </div>
@@ -963,9 +941,7 @@ export default function AdminDashboard() {
 
               {/* 08 · Incidents */}
               <SectionShell id={SECTION_IDS.incidents} index={8} label="Safety incidents" reduce={reduce}>
-                <div className={`${PANEL} p-5 sm:p-6 ${EMBEDDED_SURFACE}`}>
-                  <SafetyIncidentsList onLogIncident={() => setShowIncidentModal(true)} />
-                </div>
+                <SafetyIncidentsList onLogIncident={() => setShowIncidentModal(true)} />
               </SectionShell>
             </div>
           </div>

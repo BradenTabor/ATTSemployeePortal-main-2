@@ -36,8 +36,8 @@ interface KpiCell {
 const CELL_CLASS =
   'group relative flex min-h-[152px] w-full flex-col justify-between rounded-none border border-line-dark ' +
   'bg-surface-1 p-4 text-left transition-colors duration-[250ms] ease-canopy sm:p-5 ' +
-  'hover:border-bone-2 hover:bg-surface-2 ' +
-  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdant-500 motion-reduce:transition-none ' +
+  'hover:border-ember hover:bg-surface-2 ' +
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ' +
   'before:pointer-events-none before:absolute before:-left-px before:-top-px before:h-2 before:w-2 before:border-l before:border-t before:border-bone-2 ' +
   'after:pointer-events-none after:absolute after:-bottom-px after:-right-px after:h-2 after:w-2 after:border-b after:border-r after:border-bone-2';
 
@@ -66,7 +66,7 @@ function CellInner({ cell, index }: { cell: KpiCell; index: number }) {
         <div className="mt-2 flex items-center justify-between">
           <p className="type-instrument text-bone-2 [letter-spacing:0.04em] xl:[letter-spacing:0.12em]">{cell.label}</p>
           {(cell.to || cell.onClick) && <ArrowUpRight
-            className="ml-1 h-3.5 w-3.5 shrink-0 text-bone-2 transition-colors duration-150 group-hover:text-verdant-500 motion-reduce:transition-none"
+            className="ml-1 h-3.5 w-3.5 shrink-0 text-bone-2 transition-colors duration-150 group-hover:text-ember motion-reduce:transition-none"
             aria-hidden
           />}
         </div>

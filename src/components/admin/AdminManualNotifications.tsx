@@ -13,7 +13,8 @@
 import { useState, useCallback, memo, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Send, 
+  Send,
+  Check,
   CheckCircle, 
   AlertTriangle, 
   Users, 
@@ -72,33 +73,15 @@ const CATEGORY_ICONS: Record<NotificationCategory, React.ReactNode> = {
   certification_expiry_digest: <Award className="w-4 h-4" />,
 };
 
-// Severity color mapping
-const SEVERITY_STYLES: Record<NotificationSeverity, { bg: string; border: string; text: string; glow: string }> = {
-  low: { 
-    bg: 'bg-[#121A15]/80', 
-    border: 'border-[#F4F7F2]/30', 
-    text: 'text-[#E4EAE1]',
-    glow: '',
-  },
-  medium: { 
-    bg: 'bg-amber-500/10', 
-    border: 'border-amber-500/40', 
-    text: 'text-amber-300',
-    glow: 'shadow-[0_0_15px_rgba(174,219,63,0.15)]',
-  },
-  high: { 
-    bg: 'bg-orange-500/15', 
-    border: 'border-orange-500/50', 
-    text: 'text-orange-300',
-    glow: 'shadow-[0_0_20px_rgba(174,219,63,0.2)]',
-  },
-  critical: { 
-    bg: 'bg-red-500/15', 
-    border: 'border-red-500/50', 
-    text: 'text-red-300',
-    glow: 'shadow-[0_0_25px_rgba(239,68,68,0.25)]',
-  },
-};
+const OPTION_CARD =
+  'relative min-h-11 rounded-none border px-3 py-3 text-sm transition-colors duration-150 ' +
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none';
+const OPTION_SELECTED = 'border-ember bg-ember/10 text-bone';
+const OPTION_IDLE = 'border-line-dark bg-void text-bone-2 hover:border-ember hover:bg-surface-2';
+const FIELD =
+  'min-h-11 w-full rounded-none border border-line-dark bg-void px-4 py-3.5 text-base text-bone ' +
+  'placeholder:text-[rgba(224,222,215,0.55)] focus:border-ember focus-visible:outline focus-visible:outline-2 ' +
+  'focus-visible:outline-offset-2 focus-visible:outline-ember transition-colors duration-150 motion-reduce:transition-none';
 
 function AdminManualNotificationsComponent() {
   const { role, user } = useAuth();
@@ -117,7 +100,6 @@ function AdminManualNotificationsComponent() {
   const { createNotification, loading } = useCreateNotification();
 
   // Computed values
-  const severityStyle = useMemo(() => SEVERITY_STYLES[formState.severity], [formState.severity]);
   const categoryIcon = useMemo(() => CATEGORY_ICONS[formState.category], [formState.category]);
 
   // Update form field
@@ -207,41 +189,28 @@ function AdminManualNotificationsComponent() {
   };
 
   return (
-    <div className="relative space-y-6">
-      {/* Quick Stats / Preview Bar */}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl ${severityStyle.bg} border ${severityStyle.border} ${severityStyle.glow} transition-all`}>
-          <Zap className={`w-3.5 h-3.5 ${severityStyle.text}`} />
-          <span className={`text-xs font-semibold uppercase tracking-wider ${severityStyle.text}`}>
-            {formState.severity} Priority
-          </span>
+    <div className="relative space-y-6 text-bone">
+      {/* Current selection summary */}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-line-dark pb-5 text-[13px] text-bone-2">
+        <div className="inline-flex items-center gap-2">
+          <Zap className="h-4 w-4 text-ember" aria-hidden />
+          <span className="font-semibold uppercase tracking-wider">{formState.severity} Priority</span>
         </div>
-        
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#121A15]/60 border border-[#F4F7F2]/20">
-          {categoryIcon}
-          <span className="text-xs font-medium text-[#E4EAE1]/80">
-            {NOTIFICATION_CATEGORIES.find(c => c.value === formState.category)?.label}
-          </span>
+        <div className="inline-flex items-center gap-2">
+          <span aria-hidden>{categoryIcon}</span>
+          <span>{NOTIFICATION_CATEGORIES.find(c => c.value === formState.category)?.label}</span>
         </div>
-        
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#121A15]/60 border border-[#F4F7F2]/20">
-          {getTargetIcon(formState.targetType)}
-          <span className="text-xs font-medium text-[#E4EAE1]/80">
-            {getTargetLabel(formState.targetType)}
-          </span>
+        <div className="inline-flex items-center gap-2">
+          <span aria-hidden>{getTargetIcon(formState.targetType)}</span>
+          <span>{getTargetLabel(formState.targetType)}</span>
         </div>
       </div>
 
-      {/* Form Container */}
-      <form onSubmit={handleSubmit} className="space-y-5">
-        {/* Title Input */}
+      <form onSubmit={handleSubmit} className="space-y-6">
         <div className="space-y-2">
-          <label 
-            htmlFor="notification-title" 
-            className="flex items-center gap-2 text-sm font-semibold text-[#E4EAE1]"
-          >
+          <label htmlFor="notification-title" className="flex items-center gap-2 text-sm font-semibold text-bone">
             <span>Notification Title</span>
-            <span className="text-[#F4F7F2]">*</span>
+            <span className="text-bone">*</span>
           </label>
           <input
             id="notification-title"
@@ -251,21 +220,15 @@ function AdminManualNotificationsComponent() {
             placeholder="Enter a clear, concise title..."
             required
             maxLength={100}
-            className="w-full px-4 py-3.5 rounded-leaf-sm bg-[#0B100D]/80 border border-[#F4F7F2]/25 text-[#F4F7F2] placeholder-[#E4EAE1]/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 focus-visible:border-[#F4F7F2]/50 transition-all shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]"
+            className={FIELD}
           />
-          <p className="text-[10px] text-[#E4EAE1]/40 pl-1">
-            {formState.title.length}/100 characters
-          </p>
+          <p className="text-[13px] text-bone-2">{formState.title.length}/100 characters</p>
         </div>
 
-        {/* Body Textarea */}
         <div className="space-y-2">
-          <label 
-            htmlFor="notification-body" 
-            className="flex items-center gap-2 text-sm font-semibold text-[#E4EAE1]"
-          >
+          <label htmlFor="notification-body" className="flex items-center gap-2 text-sm font-semibold text-bone">
             <span>Message Body</span>
-            <span className="text-[#E4EAE1]/40 text-xs font-normal">(optional)</span>
+            <span className="text-[13px] font-normal text-bone-2">(optional)</span>
           </label>
           <textarea
             id="notification-body"
@@ -274,74 +237,59 @@ function AdminManualNotificationsComponent() {
             placeholder="Add additional details or context..."
             rows={3}
             maxLength={500}
-            className="w-full px-4 py-3.5 rounded-leaf-sm bg-[#0B100D]/80 border border-[#F4F7F2]/25 text-[#F4F7F2] placeholder-[#E4EAE1]/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 focus-visible:border-[#F4F7F2]/50 transition-all resize-none shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]"
+            className={`${FIELD} resize-y`}
           />
-          <p className="text-[10px] text-[#E4EAE1]/40 pl-1">
-            {formState.body.length}/500 characters
-          </p>
+          <p className="text-[13px] text-bone-2">{formState.body.length}/500 characters</p>
         </div>
 
-        {/* Category Pills */}
-        <div className="space-y-3">
-          <label className="block text-sm font-semibold text-[#E4EAE1]">
-            Category
-          </label>
-          <div className="flex flex-wrap gap-2">
+        <fieldset className="min-w-0 space-y-3">
+          <legend className="text-sm font-semibold text-bone">Category</legend>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {NOTIFICATION_CATEGORIES.map(cat => (
               <button
                 key={cat.value}
                 type="button"
                 onClick={() => updateField('category', cat.value)}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all ${
-                  formState.category === cat.value
-                    ? 'bg-gradient-to-br from-[#F4F7F2]/25 to-[#8DF5A8]/15 border-[#F4F7F2]/50 text-[#F4F7F2] shadow-[0_0_20px_rgba(221,255,133,0.15)]'
-                    : 'bg-[#0B100D]/60 border-[#F4F7F2]/15 text-[#E4EAE1]/60 hover:border-[#F4F7F2]/30 hover:text-[#E4EAE1]/80 hover:bg-[#0B100D]/80'
-                }`}
+                aria-pressed={formState.category === cat.value}
+                className={`${OPTION_CARD} flex items-center gap-2 text-left ${formState.category === cat.value ? OPTION_SELECTED : OPTION_IDLE}`}
               >
-                {CATEGORY_ICONS[cat.value]}
-                <span className="text-sm font-medium">{cat.label}</span>
+                <span aria-hidden>{CATEGORY_ICONS[cat.value]}</span>
+                <span className="min-w-0 flex-1 font-medium">{cat.label}</span>
+                <Check className={`h-4 w-4 shrink-0 text-ember ${formState.category === cat.value ? '' : 'invisible'}`} aria-hidden />
               </button>
             ))}
           </div>
-        </div>
+        </fieldset>
 
-        {/* Severity Selection */}
-        <div className="space-y-3">
-          <label className="block text-sm font-semibold text-[#E4EAE1]">
-            Priority Level
-          </label>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <fieldset className="min-w-0 space-y-3">
+          <legend className="text-sm font-semibold text-bone">Priority Level</legend>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {NOTIFICATION_SEVERITIES.map(sev => {
-              const style = SEVERITY_STYLES[sev.value];
               const isSelected = formState.severity === sev.value;
-              
               return (
                 <button
                   key={sev.value}
                   type="button"
                   onClick={() => updateField('severity', sev.value)}
-                  className={`flex flex-col items-center justify-center gap-1 px-3 py-3 rounded-xl border transition-all ${
-                    isSelected
-                      ? `${style.bg} ${style.border} ${style.text} ${style.glow}`
-                      : 'bg-[#0B100D]/60 border-[#F4F7F2]/15 text-[#E4EAE1]/50 hover:border-[#F4F7F2]/25'
-                  }`}
+                  aria-pressed={isSelected}
+                  className={`${OPTION_CARD} flex items-center justify-between gap-2 text-left ${isSelected ? OPTION_SELECTED : OPTION_IDLE}`}
                 >
-                  <span className="text-sm font-semibold">{sev.label}</span>
-                  {sev.value === 'critical' && (
-                    <span className="text-[9px] uppercase opacity-70 font-mono font-medium tracking-[0.14em]">Urgent</span>
-                  )}
+                  <span className="flex flex-col gap-1">
+                    <span className="font-semibold">{sev.label}</span>
+                    {sev.value === 'critical' && (
+                      <span className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2">Urgent</span>
+                    )}
+                  </span>
+                  <Check className={`h-4 w-4 shrink-0 text-ember ${isSelected ? '' : 'invisible'}`} aria-hidden />
                 </button>
               );
             })}
           </div>
-        </div>
+        </fieldset>
 
-        {/* Target Audience */}
-        <div className="space-y-3">
-          <label className="block text-sm font-semibold text-[#E4EAE1]">
-            Target Audience
-          </label>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <fieldset className="min-w-0 space-y-3">
+          <legend className="text-sm font-semibold text-bone">Target Audience</legend>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
             {NOTIFICATION_TARGET_TYPES.map(target => (
               <button
                 key={target.value}
@@ -350,70 +298,55 @@ function AdminManualNotificationsComponent() {
                   updateField('targetType', target.value);
                   updateField('targetRef', '');
                 }}
-                className={`flex items-center justify-center gap-2 px-3 py-3 rounded-xl border transition-all ${
-                  formState.targetType === target.value
-                    ? 'bg-gradient-to-br from-[#F4F7F2]/25 to-[#8DF5A8]/15 border-[#F4F7F2]/50 text-[#F4F7F2] shadow-[0_0_20px_rgba(221,255,133,0.15)]'
-                    : 'bg-[#0B100D]/60 border-[#F4F7F2]/15 text-[#E4EAE1]/60 hover:border-[#F4F7F2]/30 hover:text-[#E4EAE1]/80'
-                }`}
+                aria-pressed={formState.targetType === target.value}
+                className={`${OPTION_CARD} flex items-center gap-2 text-left ${formState.targetType === target.value ? OPTION_SELECTED : OPTION_IDLE}`}
               >
-                {getTargetIcon(target.value)}
-                <span className="text-sm font-medium">{getTargetLabel(target.value)}</span>
+                <span aria-hidden>{getTargetIcon(target.value)}</span>
+                <span className="min-w-0 flex-1 font-medium">{getTargetLabel(target.value)}</span>
+                <Check className={`h-4 w-4 shrink-0 text-ember ${formState.targetType === target.value ? '' : 'invisible'}`} aria-hidden />
               </button>
             ))}
           </div>
-        </div>
+        </fieldset>
 
-        {/* Conditional Target Ref Selection */}
         <AnimatePresence mode="wait">
           {formState.targetType === 'role' && (
-            <motion.div 
+            <motion.fieldset
               key="role-select"
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-              className="space-y-2 overflow-hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className="min-w-0 space-y-3"
             >
-              <label 
-                htmlFor="notification-role" 
-                className="block text-sm font-semibold text-[#E4EAE1]"
-              >
-                Select Role
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+              <legend className="text-sm font-semibold text-bone">Select Role</legend>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
                 {TARGETABLE_ROLES.map(roleOption => (
                   <button
                     key={roleOption.value}
                     type="button"
                     onClick={() => updateField('targetRef', roleOption.value)}
-                    className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border transition-all text-sm ${
-                      formState.targetRef === roleOption.value
-                        ? 'bg-[#F4F7F2]/15 border-[#F4F7F2]/50 text-[#F4F7F2]'
-                        : 'bg-[#0B100D]/60 border-[#F4F7F2]/15 text-[#E4EAE1]/60 hover:border-[#F4F7F2]/30'
-                    }`}
+                    aria-pressed={formState.targetRef === roleOption.value}
+                    className={`${OPTION_CARD} flex items-center justify-between gap-2 text-left ${formState.targetRef === roleOption.value ? OPTION_SELECTED : OPTION_IDLE}`}
                   >
                     {roleOption.label}
+                    <Check className={`h-4 w-4 shrink-0 text-ember ${formState.targetRef === roleOption.value ? '' : 'invisible'}`} aria-hidden />
                   </button>
                 ))}
               </div>
-            </motion.div>
+            </motion.fieldset>
           )}
 
           {formState.targetType === 'crew' && (
-            <motion.div 
+            <motion.div
               key="crew-input"
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-              className="space-y-2 overflow-hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className="space-y-2"
             >
-              <label 
-                htmlFor="notification-job" 
-                className="block text-sm font-semibold text-[#E4EAE1]"
-              >
-                Job ID
-              </label>
+              <label htmlFor="notification-job" className="block text-sm font-semibold text-bone">Job ID</label>
               <input
                 id="notification-job"
                 type="text"
@@ -421,57 +354,46 @@ function AdminManualNotificationsComponent() {
                 onChange={(e) => updateField('targetRef', e.target.value)}
                 placeholder="Enter job UUID..."
                 required
-                className="w-full px-4 py-3 rounded-xl bg-[#0B100D]/80 border border-[#F4F7F2]/25 text-[#F4F7F2] placeholder-[#E4EAE1]/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 focus-visible:border-[#F4F7F2]/50 transition-all"
+                className={FIELD}
               />
-              <p className="text-xs text-[#E4EAE1]/40 pl-1">
+              <p className="text-[13px] leading-relaxed text-bone-2">
                 All crew members assigned to this job will receive the notification
               </p>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Result Message */}
         <AnimatePresence mode="wait">
           {result && (
             <motion.div
               key="result"
-              initial={{ opacity: 0, y: -10, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.98 }}
-              transition={{ duration: 0.2 }}
-              className={`p-5 rounded-leaf-sm border ${
-                result.type === 'success'
-                  ? 'bg-gradient-to-br from-emerald-500/15 to-emerald-600/10 border-emerald-500/40 shadow-[0_0_25px_rgba(47,164,90,0.15)]'
-                  : 'bg-gradient-to-br from-red-500/15 to-red-600/10 border-red-500/40 shadow-[0_0_25px_rgba(239,68,68,0.15)]'
-              }`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              role={result.type === 'success' ? 'status' : 'alert'}
+              className={`border-l-2 bg-surface-2 p-5 ${result.type === 'success' ? 'border-bone-2' : 'border-danger'}`}
             >
               <div className="flex items-start gap-4">
                 {result.type === 'success' ? (
-                  <div className="p-2 rounded-xl bg-emerald-500/20 border border-emerald-500/30">
-                    <CheckCircle className="w-5 h-5 text-emerald-400" />
-                  </div>
+                  <CheckCircle className="h-5 w-5 shrink-0 text-bone" aria-hidden />
                 ) : (
-                  <div className="p-2 rounded-xl bg-red-500/20 border border-red-500/30">
-                    <AlertTriangle className="w-5 h-5 text-red-400" />
-                  </div>
+                  <AlertTriangle className="h-5 w-5 shrink-0 text-danger" aria-hidden />
                 )}
-                <div className="flex-1 min-w-0">
-                  <p className={`font-semibold ${result.type === 'success' ? 'text-emerald-300' : 'text-red-300'}`}>
-                    {result.message}
-                  </p>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-bone">{result.message}</p>
                   {result.type === 'success' && (
                     <div className="mt-3 space-y-2">
-                      <div className="flex items-center gap-3 text-sm text-emerald-300/80">
+                      <div className="flex flex-wrap items-center gap-3 text-sm text-bone-2">
                         <span className="flex items-center gap-1.5">
-                          <Users className="w-4 h-4" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-verdant-500" aria-hidden />
+                          <Users className="h-4 w-4" aria-hidden />
                           <strong>{result.dispatched}</strong> delivered
                         </span>
-                        <span className="text-emerald-300/40">|</span>
-                        <span className="text-emerald-300/60">{result.skipped} skipped</span>
+                        <span className="text-bone-2">|</span>
+                        <span>{result.skipped} skipped</span>
                       </div>
-                      <p className="text-xs text-emerald-300/50 font-mono">
-                        Event: {result.eventId?.slice(0, 8)}...
-                      </p>
+                      <p className="font-mono text-xs text-bone-2">Event: {result.eventId?.slice(0, 8)}...</p>
                     </div>
                   )}
                 </div>
@@ -480,34 +402,27 @@ function AdminManualNotificationsComponent() {
           )}
         </AnimatePresence>
 
-        {/* Submit Button */}
-        <motion.button
+        <button
           type="submit"
           disabled={loading || !formState.title.trim()}
-          whileHover={{ scale: loading ? 1 : 1.01 }}
-          whileTap={{ scale: loading ? 1 : 0.99 }}
-          className="w-full flex items-center justify-center gap-3 px-6 py-4 rounded-leaf-sm font-bold text-[#0B100D] bg-gradient-to-r from-[#E4EAE1] via-[#F4F7F2] to-[#8DF5A8] hover:from-[#F4F7F2] hover:via-[#E4EAE1] hover:to-[#F4F7F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-[0_15px_40px_rgba(221,255,133,0.25)] hover:shadow-[0_20px_50px_rgba(221,255,133,0.35)]"
+          aria-busy={loading}
+          className="flex min-h-12 w-full items-center justify-center gap-3 rounded-none border border-ember bg-ember px-6 py-4 text-sm font-bold text-void transition-colors duration-150 hover:border-bone hover:bg-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:border-bone-2 disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none"
         >
           {loading ? (
             <>
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-                className="w-5 h-5 border-2 border-[#0B100D]/30 border-t-[#0B100D] rounded-full"
-              />
+              <span className="h-2 w-2 bg-bone-2" aria-hidden />
               <span>Sending Notification...</span>
             </>
           ) : (
             <>
-              <Send className="w-5 h-5" />
+              <Send className="h-5 w-5" aria-hidden />
               <span>Send Push Notification</span>
-              <ChevronRight className="w-4 h-4 opacity-60" />
+              <ChevronRight className="h-4 w-4" aria-hidden />
             </>
           )}
-        </motion.button>
+        </button>
 
-        {/* Footer Notice */}
-        <p className="text-[10px] text-[#E4EAE1]/30 text-center leading-relaxed">
+        <p className="border-t border-line-dark pt-4 text-[13px] leading-relaxed text-bone-2">
           Notifications are delivered instantly via push. All actions are logged for audit purposes.
           <br />
           Users with notifications disabled will not receive this message.

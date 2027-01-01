@@ -40,89 +40,6 @@ interface AvatarDropdownPortalProps {
 }
 
 // ============================================================================
-// THEME CONFIG
-// ============================================================================
-
-const themeConfig: Record<AvatarTheme, {
-  gradient: string;
-  ring: string;
-  online: string;
-  menuBg: string;
-  menuBorder: string;
-  shine: string;
-  accent: string;
-  accentBg: string;
-  accentBorder: string;
-}> = {
-  emerald: {
-    gradient: 'from-emerald-400 via-emerald-500 to-emerald-700',
-    ring: 'ring-emerald-400/30',
-    online: 'bg-emerald-400',
-    menuBg: 'linear-gradient(145deg, rgba(11,16,13, 0.98) 0%, rgba(4,6,5, 0.99) 100%)',
-    menuBorder: 'border-emerald-500/30',
-    shine: 'via-emerald-400/50',
-    accent: 'text-emerald-400',
-    accentBg: 'bg-emerald-500/10',
-    accentBorder: 'border-emerald-500/20',
-  },
-  gold: {
-    gradient: 'from-amber-300 via-yellow-400 to-amber-600',
-    ring: 'ring-amber-400/30',
-    online: 'bg-amber-400',
-    menuBg: 'linear-gradient(145deg, rgba(11,16,13, 0.98) 0%, rgba(4,6,5, 0.99) 100%)',
-    menuBorder: 'border-amber-500/30',
-    shine: 'via-amber-400/50',
-    accent: 'text-amber-400',
-    accentBg: 'bg-amber-500/10',
-    accentBorder: 'border-amber-500/20',
-  },
-  ember: {
-    gradient: 'from-orange-400 via-orange-500 to-orange-700',
-    ring: 'ring-orange-400/30',
-    online: 'bg-orange-400',
-    menuBg: 'linear-gradient(145deg, rgba(11,16,13, 0.98) 0%, rgba(4,6,5, 0.99) 100%)',
-    menuBorder: 'border-orange-500/30',
-    shine: 'via-orange-400/50',
-    accent: 'text-orange-400',
-    accentBg: 'bg-orange-500/10',
-    accentBorder: 'border-orange-500/20',
-  },
-  purple: {
-    gradient: 'from-purple-400 via-purple-500 to-purple-700',
-    ring: 'ring-purple-400/30',
-    online: 'bg-purple-400',
-    menuBg: 'linear-gradient(145deg, rgba(28,59,44, 0.98) 0%, rgba(18,26,21, 0.99) 100%)',
-    menuBorder: 'border-purple-500/30',
-    shine: 'via-purple-400/50',
-    accent: 'text-purple-400',
-    accentBg: 'bg-purple-500/10',
-    accentBorder: 'border-purple-500/20',
-  },
-  blue: {
-    gradient: 'from-blue-400 via-blue-500 to-blue-700',
-    ring: 'ring-blue-400/30',
-    online: 'bg-blue-400',
-    menuBg: 'linear-gradient(145deg, rgba(18,26,21, 0.98) 0%, rgba(11,16,13, 0.99) 100%)',
-    menuBorder: 'border-blue-500/30',
-    shine: 'via-blue-400/50',
-    accent: 'text-blue-400',
-    accentBg: 'bg-blue-500/10',
-    accentBorder: 'border-blue-500/20',
-  },
-  redwhite: {
-    gradient: 'from-red-400 via-red-500 to-red-700',
-    ring: 'ring-red-400/30',
-    online: 'bg-red-400',
-    menuBg: 'linear-gradient(145deg, rgba(30,42,35, 0.98) 0%, rgba(11,16,13, 0.99) 100%)',
-    menuBorder: 'border-red-400/30',
-    shine: 'via-red-400/50',
-    accent: 'text-red-400',
-    accentBg: 'bg-red-500/10',
-    accentBorder: 'border-red-500/20',
-  },
-};
-
-// ============================================================================
 // HELPER FUNCTIONS
 // ============================================================================
 
@@ -161,7 +78,6 @@ function AvatarDropdownPortalComponent({
   
   const initials = getInitials(fullName, email);
   const hasAvatar = avatarUrl && !imageError;
-  const colors = themeConfig[theme];
 
   // Calculate menu position when opening - handles all screen sizes
   useEffect(() => {
@@ -224,23 +140,20 @@ function AvatarDropdownPortalComponent({
   }, [isOpen]);
 
   return (
-    <div className="relative">
+    <div className="relative" data-theme={theme}>
       <motion.button
         ref={buttonRef}
         whileHover={caps.prefersReducedMotion ? undefined : { scale: 1.02 }}
         whileTap={caps.prefersReducedMotion ? undefined : { scale: 0.97 }}
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 p-2 -m-1 rounded-leaf-sm hover:bg-white/5 active:bg-white/10 transition-colors touch-manipulation min-w-[48px] min-h-[48px]"
+        className="flex min-h-[48px] min-w-[48px] touch-manipulation items-center gap-2 rounded-none border border-line-dark p-2 text-bone transition-colors duration-150 hover:border-ember hover:bg-surface-2 active:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
         aria-label="Open profile menu"
         aria-expanded={isOpen}
         aria-haspopup="menu"
       >
         {/* Avatar with tap hint ring */}
         <div className="relative">
-          {/* Tap hint - subtle pulsing ring on mobile */}
-          <div className={`absolute inset-0 rounded-xl ${colors.ring} scale-110 opacity-0 sm:hidden ${!isOpen ? 'animate-pulse opacity-30' : ''}`} />
-          
-          <div className={`w-11 h-11 sm:w-11 sm:h-11 rounded-xl overflow-hidden bg-gradient-to-br ${colors.gradient} flex items-center justify-center text-white font-bold text-sm shadow-lg ring-2 ${colors.ring}`}>
+          <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-line-dark bg-surface-2 text-sm font-bold text-bone">
             {hasAvatar ? (
               <img
                 src={avatarUrl}
@@ -253,11 +166,11 @@ function AvatarDropdownPortalComponent({
             )}
           </div>
           {/* Online indicator */}
-          <div className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full ${colors.online} border-2 border-black/50`} />
+          <div className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-void bg-verdant-500" />
         </div>
         
         {/* Dropdown indicator - always visible on mobile for clarity */}
-        <ChevronDown className={`w-4 h-4 text-white/40 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-4 h-4 text-bone-2 transition-transform duration-150 motion-reduce:transform-none motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''}`} />
       </motion.button>
 
       {/* Portal-rendered dropdown */}
@@ -270,6 +183,7 @@ function AvatarDropdownPortalComponent({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
                 onClick={() => setIsOpen(false)}
                 className="fixed inset-0 z-[9998]"
                 style={{ background: 'rgba(0,0,0,0.4)' }}
@@ -277,28 +191,23 @@ function AvatarDropdownPortalComponent({
               
               {/* Menu */}
               <motion.div
-                initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
                 transition={{ duration: 0.15 }}
-                className={`fixed w-64 max-w-[calc(100vw-2rem)] rounded-leaf-sm border ${colors.menuBorder} shadow-2xl shadow-black/50 z-[9999] overflow-hidden`}
+                className="fixed z-[9999] w-64 max-w-[calc(100vw-2rem)] rounded-none border border-line-dark bg-surface-1 text-bone before:pointer-events-none before:absolute before:-left-px before:-top-px before:h-2 before:w-2 before:border-l before:border-t before:border-bone-2 after:pointer-events-none after:absolute after:-bottom-px after:-right-px after:h-2 after:w-2 after:border-b after:border-r after:border-bone-2"
                 style={{
                   top: menuPosition.top,
                   ...(menuPosition.left !== undefined 
                     ? { left: menuPosition.left, right: 'auto' } 
                     : { right: menuPosition.right, left: 'auto' }
                   ),
-                  background: colors.menuBg,
-                  backdropFilter: 'blur(20px)',
                 }}
               >
-                {/* Top shine */}
-                <div className={`absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent ${colors.shine} to-transparent`} />
-                
                 {/* User info header */}
-                <div className="p-4 border-b border-white/10">
+                <div className="border-b border-line-dark p-4">
                   <div className="flex items-center gap-3">
-                    <div className={`w-12 h-12 rounded-xl overflow-hidden bg-gradient-to-br ${colors.gradient} flex items-center justify-center text-white font-bold text-lg shadow-lg ring-1 ${colors.ring}`}>
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line-dark bg-surface-2 text-lg font-bold text-bone">
                       {hasAvatar ? (
                         <img
                           src={avatarUrl}
@@ -310,16 +219,16 @@ function AvatarDropdownPortalComponent({
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-white truncate">{fullName || email}</p>
-                      <p className={`text-xs ${colors.accent}/60 capitalize`}>{role?.replace(/_/g, ' ')}</p>
+                      <p className="truncate text-sm font-semibold text-bone">{fullName || email}</p>
+                      <p className="mt-1 text-[13px] capitalize text-bone-2">{role?.replace(/_/g, ' ')}</p>
                     </div>
                   </div>
                   
                   {/* Reward points badge */}
                   {rewardPoints > 0 && (
-                    <div className="mt-3 flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                      <Trophy className="w-4 h-4 text-amber-400" />
-                      <span className="text-xs font-medium text-amber-300">{rewardPoints} reward points</span>
+                    <div className="mt-3 flex items-center gap-2 border-t border-line-dark pt-3">
+                      <Trophy className="h-4 w-4 text-bone-2" />
+                      <span className="text-[13px] font-medium text-bone-2">{rewardPoints} reward points</span>
                     </div>
                   )}
                 </div>
@@ -329,38 +238,38 @@ function AvatarDropdownPortalComponent({
                   <Link
                     to="/profile"
                     onClick={() => setIsOpen(false)}
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-xl hover:${colors.accentBg} transition-colors group`}
+                    className="group flex min-h-11 items-center gap-3 rounded-none px-3 py-2.5 text-bone-2 transition-colors duration-150 hover:bg-surface-2 hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ember motion-reduce:transition-none"
                   >
-                    <div className={`w-8 h-8 rounded-lg ${colors.accentBg} border ${colors.accentBorder} flex items-center justify-center group-hover:bg-opacity-30 transition-colors`}>
-                      <User className={`w-4 h-4 ${colors.accent}`} />
+                    <div className="flex h-8 w-8 items-center justify-center">
+                      <User className="h-4 w-4" aria-hidden />
                     </div>
-                    <span className="text-sm text-white/80 group-hover:text-white">View Profile</span>
+                    <span className="text-sm">View Profile</span>
                   </Link>
                   
                   <Link
                     to="/settings"
                     onClick={() => setIsOpen(false)}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-blue-500/10 transition-colors group"
+                    className="group flex min-h-11 items-center gap-3 rounded-none px-3 py-2.5 text-bone-2 transition-colors duration-150 hover:bg-surface-2 hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ember motion-reduce:transition-none"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center group-hover:bg-blue-500/20 transition-colors">
-                      <Settings className="w-4 h-4 text-blue-400" />
+                    <div className="flex h-8 w-8 items-center justify-center">
+                      <Settings className="h-4 w-4" aria-hidden />
                     </div>
-                    <span className="text-sm text-white/80 group-hover:text-white">Settings</span>
+                    <span className="text-sm">Settings</span>
                   </Link>
                   
-                  <div className="my-1 mx-3 h-px bg-white/5" />
+                  <div className="mx-3 my-1 h-px bg-line-dark" />
                   
                   <button
                     onClick={() => {
                       setIsOpen(false);
                       onSignOut();
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-red-500/10 transition-colors group"
+                    className="group flex min-h-11 w-full items-center gap-3 rounded-none px-3 py-2.5 text-bone-2 transition-colors duration-150 hover:bg-surface-2 hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ember motion-reduce:transition-none"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/20 flex items-center justify-center group-hover:bg-red-500/20 transition-colors">
-                      <LogOut className="w-4 h-4 text-red-400" />
+                    <div className="flex h-8 w-8 items-center justify-center">
+                      <LogOut className="h-4 w-4" aria-hidden />
                     </div>
-                    <span className="text-sm text-red-400 group-hover:text-red-300">Sign Out</span>
+                    <span className="text-sm">Sign Out</span>
                   </button>
                 </div>
               </motion.div>

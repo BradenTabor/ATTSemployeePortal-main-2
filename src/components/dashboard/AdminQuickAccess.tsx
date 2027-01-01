@@ -31,18 +31,18 @@ export default function AdminQuickAccess() {
             className={
               'group relative flex min-h-[88px] items-center gap-3 rounded-none px-5 py-5 transition-colors duration-150 ease-canopy ' +
               'hover:bg-surface-2 focus:outline-none motion-reduce:transition-none ' +
-              'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-verdant-500 ' +
+              'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ember ' +
               (index > 0 ? 'border-t border-line-dark xl:border-l xl:border-t-0' : '')
             }
           >
             <span className="type-instrument text-bone-2">{String(index + 1).padStart(2, '0')}</span>
-            <Icon className="h-4 w-4 shrink-0 text-bone-2 group-hover:text-verdant-500" aria-hidden />
+            <Icon className="h-4 w-4 shrink-0 text-bone-2 group-hover:text-ember" aria-hidden />
             <span className="min-w-0 flex-1">
               <span className="block text-base font-semibold leading-tight text-bone">{link.label}</span>
               <span className="mt-1 block text-[13px] leading-snug text-bone-2">{link.desc}</span>
             </span>
             <ArrowUpRight
-              className="h-4 w-4 shrink-0 text-bone-2 transition-transform duration-150 ease-canopy group-hover:translate-x-1 group-hover:text-verdant-500 motion-reduce:transform-none motion-reduce:transition-none"
+              className="h-4 w-4 shrink-0 text-bone-2 transition-transform duration-150 ease-canopy group-hover:translate-x-1 group-hover:text-ember motion-reduce:transform-none motion-reduce:transition-none"
               aria-hidden
             />
           </Link>
