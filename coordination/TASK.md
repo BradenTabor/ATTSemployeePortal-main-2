@@ -126,9 +126,11 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 24 private capture (92 files) graded: Opus 4.13 PASS (7 screens), Astra 4.00 FAIL only F3=3. Feedback `docs/design/review/round23-feedback.md`.
 - Round 26 foundation (vetted ideas `docs/design/improvement-ideas-r26.md`): self-hosted novelty fonts Syne/Unbounded/Instrument Serif, CSS type classes `.type-novel/.type-numeric/.type-editorial-alt`, motion utilities `.anim-*`, CTA colour/shape family `.cta-*`; gates green.
 - Round 26 `1798817439820-269af056`: mobile-admin-r26, mobile-forms-profile-r26, mobile-content-r26 complete + integrated checks green; mobile-auth-chrome-r26 blocked needing gift shortcut outputs.
-- Round 26b (`coordination/design-round26b.json`: mobile-auth-chrome-r26b with ManualAwardsShell/CollectPointsButton) → RUNNING; watcher `proc_e9f4b8517f50` notifies on completion.
-- Build dispatch count: 121 jobs across 54 runs.
-- Next action: integrate round 26b → capture round 25 (7 screens, mobile audit) → grade both → inspect mobile fold/novelty/CTA screenshots → continue JSA wizard steps + admin subpages + role dashboards; F3 blocked on safe non-prod write path; final pass + deploy.
+- Round 26b `1798818018214-34455735` landed via --accept-blocked (all gates passed; job self-blocked only on browser screenshot check) + integrated.
+- Round 25 private capture (100 files; 7 screens) graded: **Opus 4.00 PASS**, **Astra 4.13 FAIL (only F3=3; F2/F8=5)**. Mobile audit verified: admin 2x2 stats above 48px dock, forms first card visible, announcements title/date clean, auth form early. Opus critique accepted: consolidate CTA geometry to ember leaf primary + blueprint tab secondary, verdant status-only, Settings mobile tabs, hero art fragments, Forms desktop hero. Feedback `docs/design/review/round25-feedback.md`.
+- Round 27 (`coordination/design-round27.json`: chrome-cta-r27, forms-admin-r27, settings-contact-r27) → RUNNING; watcher `proc_87ef74f7bf15` notifies on completion.
+- Build dispatch count: 124 jobs across 56 runs.
+- Next action: integrate round 27 → capture round 26 → grade both → inspect mobile+novelty screenshots → continue JSA wizard steps + admin subpages + role dashboards; F3 blocked on safe non-prod write path; final pass + deploy.
 
 ## Actual checks, mutations, cost, remaining unknowns
 - Baseline gates green; every integrated round green: typecheck, lint, unit 976 pass / 43 skipped, build + bundle check.
