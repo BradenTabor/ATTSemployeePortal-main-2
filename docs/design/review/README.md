@@ -28,6 +28,7 @@ criterion ≥4 and overall ≥4.0 from **both** graders).
 | round22 | Forms/cards, announcements dark panels, admin mobile tree, profile serif, opened-state capture | **4.00 — PASS** (all D1–D8 = 4) | **4.25 — PASS** (all F ≥ 4; F2/F8 = 5) | ✅ BOTH GRADERS PASS current scope |
 | round23 | Expanded: Settings, Contact, Team Contacts restyled | **4.13 — PASS** (D1=5) | **4.00 — FAIL** (only F3=3) | 7 screens Opus-approved; F3 needs completed form |
 | round25 | Mobile fold + novelty fonts (Syne/Unbounded/Instrument Serif) + motion + CTA variants | **4.00 — PASS** | **4.13 — FAIL** (only F3=3; F2/F8=5) | No regressions; CTA discipline refined in round 27 |
+| round27 | Header fix, forms card, blueprint outline, dock, mobile menu resources | **4.00 — PASS** (all D1–D8=4) | **4.00 — FAIL** (F3/F6=3; F2/F8=5) | Menu clipping + skeleton shift queued |
 
 ## Grader lanes
 

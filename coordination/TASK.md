@@ -138,3 +138,6 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Swarm/API spend: tiny so far; Codex builders & Astra grader run on the owner's ChatGPT plan (not OpenRouter credits); Anthropic Opus grader on Anthropic lane (~$5/day cap).
 - Supabase CLI logged in as `bradenalltts@gmail.com`; production project `emqqxfzahmwnehxcpxzp` (ATTS portal APP 2). E2E project still empty — authenticated capture uses the owner's prod account on a local preview build and stays private.
 - Unknowns/risks: remaining screens count, time per round (~10 min builder + capture/grade), potential need for additional outputs discovered by builders (they block correctly when a nested component isn't owned), privacy of authenticated captures.
+- Round 27 `$(git log -1 --format=%h --grep='round 28' 2>/dev/null || echo see-git)` capture + grade: Opus 4.00 PASS (all D1-D8=4); Astra 4.00 overall FAIL (F3=3, F6=3; F2/F8=5). Feedback `docs/design/review/round27-feedback.md`.
+- Round 29 (`coordination/design-round29.json`: menu-skeleton-r29, layout-polish-r29, jsa-steps-a-r29, jsa-steps-b-r29) → RUNNING; watcher `proc_62a09c7d46b4` notifies on completion. Expansion into JSA wizard steps started.
+- Next action: integrate round 29 → capture round 28 → grade both → restyle DailyJSAForm/DVIRForm pages + admin subpages + role dashboards; final pass + deploy.
