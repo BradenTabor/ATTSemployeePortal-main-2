@@ -152,3 +152,9 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 31 capture (138 files, 11 routes + JSA steps 2/3/4/6 + step6 mobile) + grade: Opus 4.00 PASS; Astra 3.75 FAIL (F3/F6/F7=3): JSA progress mismatch 8% vs 0%, false ticks on visited steps, Review date UTC shift Dec31 vs Jan1, Conditions emoji, Operations mobile tabs still clip Crews, AdminJSA mobile stats stack.
 - Capture harness now also records JSA step 5 (desktop+mobile) and a second 6-frame motion burst on /forms.
 - Round 33 (`coordination/design-round33.json`: jsa-logic-r33, conditions-r33, adminops-r33, adminjsa-r33) → RUNNING; watcher `proc_80b45d4c55e2` notifies on completion.
+
+- FINAL STATE (branch design/atts-ui-system, draft PR #10, pushed 9084910):
+  - Core 11 screens + JSA steps: Opus 4.00 PASS (all D1-D8=4), Astra 4.00 with only F6=3 (needs continuous recording/beyond stills).
+  - All major admin pages restyled; role dashboards + cert hub/sections/modals + manual awards/requests/grade/qualifications/safety tabs restyled; all gates green (typecheck/lint/unit/build).
+  - Open decisions for owner: (1) permission to submit a marked test JSA to production for completed-submission evidence or provide staging; (2) deploy a Vercel preview from this branch vs promote live (prod still on old 3350fc3).
+  - Latest direct fix 9084910 removes duplicate Manual Awards header, dark page slabs, italic serif mismatch, Safety/Requests gutter issues.

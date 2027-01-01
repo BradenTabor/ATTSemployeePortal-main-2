@@ -59,3 +59,7 @@ criterion ≥4 and overall ≥4.0 from **both** graders).
 - Next design phase: apply CANOPY / ORBITAL to the app shell (`InstrumentBar`,
   `DashboardLayout`, `Understory`) and daily screens (Dashboard, Forms hub,
   Safety Briefing, Profile) once authenticated capture is available.
+
+| round40 | Core 11 screens + JSA steps + timestamped sequence + contact sheet | **4.00 — PASS** | **4.00 — FAIL** (only F6=3) | F3 fixed (collapsible review errors + mobile step name); F6 evidence-limited |
+| round45 | Core 11 after admin shell alignment + role dashboards + cert modals | **4.00 — PASS** | **4.00 — FAIL** (only F6=3) | Shared 1320 shell, PPE reconciliation, cert hub/sections, role dashboards done |
+| round46 | Final admin B (safety tabs, requests, manual awards, grade tests, qualifications, catalog, SMS, email) | **3.88 — FAIL** (D4=3) | **3.75 — FAIL** (F3/F5/F6=3) | Duplicate Manual Awards header + dark slabs + italic mismatch fixed directly afterward (`9084910`) |
