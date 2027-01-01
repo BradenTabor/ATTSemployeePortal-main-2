@@ -123,8 +123,7 @@
         "package.json",
         "tests/vitest.config.ts",
         "src/components/AnnouncementDetailModal.tsx",
-        "src/pages/forms/Forms.tsx",
-        "src/components/canopy/ExpandableSection.tsx"
+        "src/pages/forms/Forms.tsx"
       ],
       "outputs": [
         "src/components/AnnouncementDetailModal.tsx",
