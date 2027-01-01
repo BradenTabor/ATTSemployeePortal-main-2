@@ -22,11 +22,9 @@ interface UnderstoryProps {
 
 function CssUnderstory({ intensity }: { intensity: number }) {
   return (
-    <div className="absolute inset-0 bg-[linear-gradient(180deg,#040605_0%,#020403_100%)]">
-      <div className="absolute inset-0" style={{ opacity: intensity }}>
-        <div className="absolute inset-0 bg-[radial-gradient(100%_80%_at_90%_0%,rgba(0,161,255,0.025),transparent_75%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(100%_90%_at_0%_100%,rgba(61,220,132,0.015),transparent_75%)]" />
-      </div>
+    <div className="absolute inset-0" style={{ opacity: intensity }}>
+      <div className="absolute inset-0 bg-[radial-gradient(100%_80%_at_90%_0%,rgba(0,161,255,0.025),transparent_75%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(100%_90%_at_0%_100%,rgba(61,220,132,0.015),transparent_75%)]" />
     </div>
   );
 }
@@ -38,9 +36,20 @@ function UnderstoryComponent({ intensity = 1, fixed = false, className = "" }: U
   const [glFailed, setGlFailed] = useState(false);
   const useGL = !caps.isLowEnd && !(reduceMotion ?? caps.prefersReducedMotion) && !glFailed;
   const onUnsupported = useCallback(() => setGlFailed(true), []);
+  // Only the viewport layer owns an opaque base. Section-local instances must
+  // blend into it at every edge, including beneath short lists. Apply the same
+  // generous feather to CSS, linework and WebGL so fallback modes cannot expose
+  // the content column's rectangular bounds either.
+  const edgeMask = fixed
+    ? undefined
+    : "radial-gradient(ellipse closest-side at 50% 50%, #000 0%, rgba(0,0,0,0.8) 35%, transparent 100%)";
 
   return (
-    <div className={`pointer-events-none ${fixed ? "fixed" : "absolute"} inset-0 overflow-hidden bg-[#020403] ${className}`} aria-hidden>
+    <div
+      className={`pointer-events-none ${fixed ? "fixed bg-void" : "absolute"} inset-0 overflow-hidden ${className}`}
+      style={{ maskImage: edgeMask, WebkitMaskImage: edgeMask }}
+      aria-hidden
+    >
       <CssUnderstory intensity={glowIntensity} />
       {useGL && (
         <div className="absolute inset-0">

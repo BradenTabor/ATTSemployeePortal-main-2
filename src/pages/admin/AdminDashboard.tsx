@@ -26,7 +26,7 @@ import { useActiveSection } from "../../components/canopy/useActiveSection";
 import { EASE_CANOPY, reducedMotionFade } from "../../motion/presets";
 
 const PANEL =
-  "relative rounded-none border border-line-dark bg-surface-2 " +
+  "relative rounded-none border border-bone/20 bg-surface-2 " +
   "before:pointer-events-none before:absolute before:left-0 before:top-0 before:h-2 before:w-2 before:border-l before:border-t before:border-bone-2 " +
   "after:pointer-events-none after:absolute after:bottom-0 after:right-0 after:h-2 after:w-2 after:border-b after:border-r after:border-bone-2";
 const PRIMARY_BUTTON =
@@ -35,7 +35,7 @@ const PRIMARY_BUTTON =
   "disabled:cursor-not-allowed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none";
 const SECONDARY_BUTTON =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-1 px-5 py-3 font-medium text-bone " +
-  "transition-colors duration-150 hover:border-bone-2 hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
+  "transition-colors duration-150 hover:border-ember hover:bg-surface-3 hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
 
 // Scope legacy shared control styling to their dashboard hosts.
 const EMBEDDED_SURFACE =
@@ -45,6 +45,7 @@ const EMBEDDED_SURFACE =
   "[&_.text-xs]:!text-sm [&_.type-instrument]:!text-[11px] " +
   "[&_button]:min-h-11 [&_button]:!text-bone [&_a]:!text-bone [&_input]:!text-bone [&_textarea]:!text-bone " +
   "[&_button]:focus-visible:!outline-ember [&_a]:focus-visible:!outline-ember [&_input]:focus-visible:!outline-ember " +
+  "[&_button]:focus-visible:!ring-ember [&_a]:focus-visible:!ring-ember [&_input]:focus-visible:!ring-ember " +
   "[&_input]:placeholder:!text-bone-2 [&_p]:!text-sm [&_p]:!text-bone-2 " +
   "[&_*]:motion-reduce:!transform-none [&_*]:motion-reduce:!animate-none";
 
@@ -130,11 +131,32 @@ function CanopyBlueprint({ reduce }: { reduce: boolean }) {
     <svg aria-hidden="true" focusable="false" viewBox="0 0 440 340" fill="none"
       className="pointer-events-none mx-auto block h-auto w-full max-w-[320px] text-blueprint">
       <defs>
+        <radialGradient id="admin-canopy-halo">
+          <stop stopColor="var(--blueprint)" stopOpacity="0.18" />
+          <stop offset="1" stopColor="var(--blueprint)" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="admin-canopy-edge" x1="155" y1="44" x2="294" y2="294" gradientUnits="userSpaceOnUse">
+          <stop stopColor="var(--bone)" stopOpacity="0.9" />
+          <stop offset="0.48" stopColor="var(--blueprint)" />
+          <stop offset="1" stopColor="var(--blueprint)" stopOpacity="0.5" />
+        </linearGradient>
+        <linearGradient id="admin-canopy-volume" x1="165" y1="94" x2="280" y2="266" gradientUnits="userSpaceOnUse">
+          <stop stopColor="var(--blueprint)" stopOpacity="0.12" />
+          <stop offset="1" stopColor="var(--blueprint)" stopOpacity="0.02" />
+        </linearGradient>
         <pattern id="admin-canopy-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r="0.8" fill="currentColor" opacity="0.4" />
+          <circle cx="1" cy="1" r="0.8" fill="currentColor" opacity="0.22" />
+        </pattern>
+        <pattern id="admin-canopy-points" width="12" height="12" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="3" r="0.7" fill="currentColor" opacity="0.55" />
+          <circle cx="8" cy="9" r="0.5" fill="var(--bone)" opacity="0.3" />
         </pattern>
       </defs>
+      <ellipse cx="224" cy="164" rx="190" ry="160" fill="url(#admin-canopy-halo)" />
+      <ellipse cx="220" cy="279" rx="170" ry="46" fill="url(#admin-canopy-halo)" />
       <path fill="url(#admin-canopy-grid)" d="M0 0H440V340H0z" />
+      <path d="M220 44 180 103 198 103 159 151 184 151 135 210 164 210 114 266 220 294 326 266 276 210H305L256 151H281L242 103H260Z" fill="url(#admin-canopy-volume)" />
+      <path d="M220 44 180 103 198 103 159 151 184 151 135 210 164 210 114 266H326L276 210H305L256 151H281L242 103H260Z" fill="url(#admin-canopy-points)" />
       <g stroke="currentColor" strokeWidth="0.8">
         <ellipse cx="220" cy="220" rx="174" ry="65" opacity="0.5" />
         <ellipse cx="220" cy="220" rx="142" ry="42" strokeDasharray="3 7" opacity="0.5" />
@@ -144,13 +166,16 @@ function CanopyBlueprint({ reduce }: { reduce: boolean }) {
         <path d="M38 283H402M220 26V312M72 50V310M368 50V310" strokeDasharray="2 8" opacity="0.3" />
         <motion.path
           d="M220 44 180 103 198 103 159 151 184 151 135 210 164 210 114 266H326L276 210H305L256 151H281L242 103H260Z"
+          stroke="url(#admin-canopy-edge)"
+          strokeWidth="1.6"
           initial={reduce ? false : { pathLength: 0 }}
           animate={{ pathLength: 1 }}
           transition={{ duration: reduce ? 0 : 0.9, ease: "easeInOut" }}
         />
         <path d="M220 44 201 103 210 103 191 151 203 151 180 210 194 210 171 266H269L246 210H260L237 151H249L230 103H239Z" opacity="0.6" />
-        <path d="M180 103 220 117 260 103M159 151 220 172 281 151M135 210 220 238 305 210M114 266 220 294 326 266" opacity="0.65" />
-        <path d="M220 44V294M208 274V307H232V274M184 151 220 136 256 151M164 210 220 188 276 210" opacity="0.5" />
+        <path d="M180 103 220 117 260 103M159 151 220 172 281 151M135 210 220 238 305 210M114 266 220 294 326 266" strokeWidth="1.1" opacity="0.8" />
+        <path d="M220 44V294M208 274V307H232V274M184 151 220 136 256 151M164 210 220 188 276 210" stroke="url(#admin-canopy-edge)" strokeWidth="1.2" opacity="0.75" />
+        <path d="M171 266 220 281 269 266M208 307 220 311 232 307M220 294V311" strokeWidth="0.6" opacity="0.6" />
         <path d="M88 86H151L174 110M293 159H346V126M285 281H372" opacity="0.7" />
         <path d="M78 82V90M74 86H82M350 122H358M354 118V126" opacity="0.8" />
       </g>
@@ -170,9 +195,9 @@ function CanopyBlueprint({ reduce }: { reduce: boolean }) {
 function DashboardNavCard({ title, description, icon, to, compact }: ComponentProps<typeof BrandedNavCard>) {
   return (
     <Link to={to} className={`${PANEL} group flex h-full gap-4 p-5 transition-colors duration-150 hover:border-ember hover:bg-surface-3 active:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ${compact ? "flex-col items-start" : "items-center"}`}>
-      <span aria-hidden className="flex h-5 w-5 shrink-0 items-center justify-center text-bone-2 [&_svg]:h-5 [&_svg]:w-5 [&_svg]:text-bone-2">{icon}</span>
+      <span aria-hidden className="flex h-5 w-5 shrink-0 items-center justify-center text-bone-2 [&_svg]:h-5 [&_svg]:w-5 [&_svg]:text-bone-2 group-hover:[&_svg]:text-ember">{icon}</span>
       <div className="min-w-0 flex-1">
-        <h3 className={`font-display font-semibold leading-tight tracking-tight text-bone ${compact ? "text-base" : "text-xl"}`}>{title}</h3>
+        <h3 className={`font-display font-semibold leading-tight tracking-tight text-bone group-hover:text-ember ${compact ? "text-base" : "text-xl"}`}>{title}</h3>
         <p className="mt-2 text-sm leading-relaxed text-bone-2">{description}</p>
       </div>
       <ArrowUpRight className={`h-4 w-4 shrink-0 text-bone-2 transition-transform duration-150 group-hover:translate-x-1 group-hover:text-ember motion-reduce:transform-none motion-reduce:transition-none ${compact ? "absolute right-5 top-5" : ""}`} aria-hidden />
@@ -213,14 +238,14 @@ function ContactRequestModalContent({ request, onClose }: { request: ContactRequ
                 Contact message
               </p>
               <p className="type-display mt-1 text-2xl text-bone-50">{request.name}</p>
-              <a href={`mailto:${request.email}`} className="text-sm text-bone-2 transition-colors hover:text-ember">
+              <a href={`mailto:${request.email}`} className="text-sm text-bone-2 transition-colors hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none">
                 {request.email}
               </a>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="min-h-11 min-w-11 rounded-none border border-line-dark bg-surface-2 p-2 text-bone-2 transition-colors duration-150 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
+              className="min-h-11 min-w-11 rounded-none border border-line-dark bg-surface-2 p-2 text-bone-2 transition-colors duration-150 hover:border-ember hover:bg-surface-3 hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
               aria-label="Close full message"
             >
               <X className="h-4 w-4" aria-hidden />
@@ -527,7 +552,7 @@ export default function AdminDashboard() {
               {/* ------------------------------------------------------------ */}
               <SectionShell id={SECTION_IDS.glance} index={1} label="At a glance" reduce={reduce}>
                 <motion.div
-                  className={`${PANEL} isolate overflow-hidden !bg-surface-1 p-4 sm:p-8 lg:p-10`}
+                  className={`${PANEL} isolate overflow-hidden !bg-surface-1 bg-[radial-gradient(ellipse_at_85%_15%,rgba(0,161,255,0.09),transparent_65%)] p-4 sm:p-8 lg:p-10`}
                   initial={reduce ? false : { opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
@@ -561,7 +586,7 @@ export default function AdminDashboard() {
                           Every instrument of the operation on one surface — people, broadcasts, requests and safety.
                         </p>
                       </div>
-                      <div className="pointer-events-none absolute -right-3 -top-3 w-[42%] max-w-[160px] opacity-25 md:static md:w-full md:max-w-none md:pb-4 md:opacity-100">
+                      <div className="pointer-events-none absolute -bottom-5 -right-8 w-[38%] max-w-[128px] opacity-[0.14] [mask-image:linear-gradient(to_right,transparent,black_65%)] md:static md:w-full md:max-w-none md:pb-4 md:opacity-100 md:[mask-image:none]">
                         <CanopyBlueprint reduce={reduce} />
                       </div>
                     </div>
@@ -825,7 +850,7 @@ export default function AdminDashboard() {
                               <li
                                 key={announcement.id}
                                 className={`group relative flex items-center gap-3 rounded-none border px-3 py-2.5 transition-colors duration-150 motion-reduce:transition-none ${
-                                  isEditing ? "border-ember/50 bg-ember/10" : "border-line-dark bg-void hover:border-ember/30"
+                                  isEditing ? "border-ember/50 bg-ember/10" : "border-line-dark bg-void hover:border-ember hover:bg-surface-3"
                                 }`}
                               >
                                 <span className="type-instrument w-5 text-bone-2">{String(i + 1).padStart(2, "0")}</span>
@@ -840,7 +865,7 @@ export default function AdminDashboard() {
                                   type="button"
                                   onClick={() => handleEditAnnouncement(announcement)}
                                   className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-none border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ${
-                                    isEditing ? "border-ember/50 bg-ember/20 text-ember" : "border-line-dark text-bone-2 hover:border-ember/40 hover:text-ember"
+                                    isEditing ? "border-ember/50 bg-ember/20 text-ember" : "border-line-dark text-bone-2 hover:border-ember hover:bg-surface-3 hover:text-ember"
                                   }`}
                                   aria-label={`Edit announcement: ${announcement.title}`}
                                 >
@@ -894,7 +919,7 @@ export default function AdminDashboard() {
                                   onClick={() => setContactTopicFilter(topic)}
                                   aria-pressed={active}
                                   className={`tap-44 relative whitespace-nowrap min-h-11 rounded-none border px-3 py-1.5 text-sm transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ${
-                                    active ? "border-ember bg-ember/10 text-ember" : "border-line-dark text-bone-2 hover:border-ember/40 hover:text-bone-50"
+                                    active ? "border-ember bg-ember/10 text-ember" : "border-line-dark text-bone-2 hover:border-ember hover:bg-surface-3 hover:text-bone-50"
                                   }`}
                                 >
                                   {topic === "all" ? "All" : CONTACT_TOPIC_LABELS[topic] ?? topic}
@@ -944,7 +969,7 @@ export default function AdminDashboard() {
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm font-semibold text-bone-50">{request.name}</p>
-                              <a href={`mailto:${request.email}`} onClick={(e) => e.stopPropagation()} className="block truncate text-sm text-bone-2 transition-colors hover:text-ember">
+                              <a href={`mailto:${request.email}`} onClick={(e) => e.stopPropagation()} className="block truncate text-sm text-bone-2 transition-colors hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none">
                                 {request.email}
                               </a>
                             </div>
