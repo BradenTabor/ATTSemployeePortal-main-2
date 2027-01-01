@@ -99,6 +99,12 @@ async function shot(page, file) {
 
 async function capture(page, route, label, prefix, tiles) {
   await page.goto(BASE + route, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+  const earlyFiles = [];
+  if (prefix === 'desktop') {
+    await sleep(180);
+    const lf = path.join(OUT, `${prefix}-${label}-loading.jpg`);
+    await shot(page, lf); earlyFiles.push(path.basename(lf));
+  }
   await page.waitForLoadState('networkidle', { timeout: 12000 }).catch(() => {});
   await sleep(2600);
   await dismissOverlays(page);
@@ -131,6 +137,18 @@ async function capture(page, route, label, prefix, tiles) {
     }, sc.inner);
     await sleep(400);
   }
+  // Offline state (desktop): flip the context offline while the page is loaded
+  if (prefix === 'desktop') {
+    try {
+      await page.context().setOffline(true);
+      await sleep(1400);
+      const of = path.join(OUT, `${prefix}-${label}-offline.jpg`);
+      await shot(page, of); files.push(path.basename(of));
+      await page.context().setOffline(false);
+      await sleep(600);
+    } catch { /* ignore offline capture */ }
+  }
+  files.push(...earlyFiles);
   // Forms hub empty-search state (desktop)
   if (route === '/forms' && prefix === 'desktop') {
     try {

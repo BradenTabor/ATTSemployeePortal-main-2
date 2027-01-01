@@ -76,7 +76,7 @@ function pickCandidateImages() {
   if (motion.length) picked.push(...spread(motion, Math.min(3, Math.max(1, Math.floor(MAX_CANDIDATE * 0.2)))));
   // Then cover every screen/state top shot, then fill remaining slots with scroll tiles evenly.
   const cap = (n) => Math.max(0, Math.min(n, MAX_CANDIDATE - picked.length));
-  picked.push(...spread(tops, Math.min(tops.length, cap(Math.ceil((MAX_CANDIDATE - picked.length) * 0.7)))));
+  picked.push(...spread(tops, cap(tops.length)));
   picked.push(...spread(scroll, cap(MAX_CANDIDATE - picked.length)));
   if (picked.length < MAX_CANDIDATE) {
     picked.push(...spread(all.filter((p) => !picked.includes(p)), MAX_CANDIDATE - picked.length));
