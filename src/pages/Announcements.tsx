@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo, useId, forwardRef } from "react";
+import { useEffect, useState, useMemo, useId, forwardRef, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { PaginationControls } from "../components/PaginationControls";
 import { RefreshCcw, ChevronRight, Megaphone, Search, Calendar, Expand, WifiOff } from "lucide-react";
@@ -20,13 +20,13 @@ const FRAME = "relative border border-line-dark bg-surface-1 text-bone";
 const CONTROL = "inline-flex min-h-11 items-center justify-center gap-2 border border-line-dark bg-surface-2 px-4 py-2 text-sm text-bone transition-colors hover:border-ember hover:bg-ember/10 hover:text-ember disabled:cursor-not-allowed disabled:border-line-dark disabled:bg-surface-1 disabled:text-bone-2 disabled:opacity-60 motion-reduce:transition-none";
 const PAPER_CONTROL = "inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-light bg-transparent px-4 py-2 text-sm text-ink transition-colors hover:border-ink hover:bg-ink/5 active:bg-ink/10 disabled:cursor-not-allowed disabled:border-line-light disabled:bg-ink/5 disabled:text-ink-2 motion-reduce:transition-none";
 
-function FrameTicks() {
+function FrameTicks({ paper = false }: { paper?: boolean }) {
   return (
-    <span aria-hidden="true" className="pointer-events-none absolute inset-0">
-      <span className="absolute -left-px -top-px h-2 w-2 border-l border-t border-current" />
-      <span className="absolute -right-px -top-px h-2 w-2 border-r border-t border-current" />
-      <span className="absolute -bottom-px -left-px h-2 w-2 border-b border-l border-current" />
-      <span className="absolute -bottom-px -right-px h-2 w-2 border-b border-r border-current" />
+    <span aria-hidden="true" className={cn("pointer-events-none absolute inset-0", paper && "text-ink")}>
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
     </span>
   );
 }
@@ -241,10 +241,12 @@ interface SearchBarProps {
   onClear: () => void;
   visibleCount: number;
   totalCount: number;
+  syncStatus: ReactNode;
+  syncControl: ReactNode;
 }
 
-const SearchBar = ({ value, onChange, onClear, visibleCount, totalCount }: SearchBarProps) => (
-  <div className="space-y-4">
+const SearchBar = ({ value, onChange, onClear, visibleCount, totalCount, syncStatus, syncControl }: SearchBarProps) => (
+  <div className="space-y-3">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
       <div className="relative min-w-0 flex-1">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden />
@@ -260,8 +262,8 @@ const SearchBar = ({ value, onChange, onClear, visibleCount, totalCount }: Searc
         <button type="button" onClick={onClear} aria-label="Clear search" className={cn(PAPER_CONTROL, FOCUS_RING)}>Clear</button>
       )}
     </div>
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter announcements">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 sm:flex sm:flex-wrap sm:gap-x-4">
+      <div className="col-span-2 flex flex-wrap gap-2" role="group" aria-label="Filter announcements">
         {[{ label: "All broadcasts", query: "" }, { label: "Safety AI", query: "Safety AI" }].map((filter) => (
           <button
             key={filter.label}
@@ -270,15 +272,19 @@ const SearchBar = ({ value, onChange, onClear, visibleCount, totalCount }: Searc
             onClick={() => onChange(filter.query)}
             className={cn(
               FOCUS_RING,
-              "min-h-11 rounded-none border px-3 py-2 text-sm transition-colors active:bg-ink/10 motion-reduce:transition-none",
-              value === filter.query ? "border-ember bg-ember/10 text-ink" : "border-line-light text-ink-2 hover:border-ink hover:bg-ink/5 hover:text-ink"
+              "min-h-11 rounded-none border px-3 py-2 text-sm font-medium transition-colors duration-150 ease-[var(--ease-swift)] active:bg-ink/10 motion-reduce:transition-none",
+              value === filter.query ? "border-ember bg-ember/10 text-ember active:bg-ember/10" : "border-line-light text-ink-2 hover:border-ink hover:bg-ink/5 hover:text-ink"
             )}
           >{filter.label}</button>
         ))}
       </div>
-      <div className="text-sm tabular-nums text-ink-2" aria-live="polite" aria-label={`Showing ${visibleCount} of ${totalCount} announcements`}>
-        <span className="text-ink">{visibleCount}</span> of {totalCount} loaded
+      <div className="flex min-w-0 flex-col gap-1 sm:ml-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2">
+        <div className="text-sm tabular-nums text-ink-2" aria-live="polite" aria-label={`Showing ${visibleCount} of ${totalCount} announcements`}>
+          <span className="text-ink">{visibleCount}</span> of {totalCount} loaded
+        </div>
+        {syncStatus}
       </div>
+      <div className="ml-auto shrink-0 justify-self-end">{syncControl}</div>
     </div>
     {value && <p className="text-sm text-ink-2">Searching loaded broadcasts. Clear the filter to browse the archive.</p>}
   </div>
@@ -407,35 +413,35 @@ export default function Announcements() {
           </div>
         )}
 
-        <div className="relative mb-6 space-y-4 rounded-none border border-line-light bg-[#F4F0E6] p-4 text-ink sm:p-6">
-          <FrameTicks />
+        <div className="relative mb-6 rounded-none border border-line-light bg-paper px-4 py-3 text-ink sm:px-6">
+          <FrameTicks paper />
           <SearchBar
             value={searchTerm}
             onChange={(value) => { setSearchTerm(value); setCurrentPage(1); }}
             onClear={() => { setSearchTerm(""); setCurrentPage(1); }}
             visibleCount={searchTerm ? filteredAnnouncements.length : announcements.length}
             totalCount={totalCount}
-          />
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-light pt-4">
-            {isOnline && (
+            syncStatus={isOnline && (
               <div role="status" className="type-instrument inline-flex items-center gap-2 text-ink">
-                <span className="h-1.5 w-1.5 rounded-full bg-verdant-500" />
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" />
                 {newAnnouncementIndicator ? "New Broadcast!" : "Live Synced"}
               </div>
             )}
-            <button
-              type="button"
-              onClick={handleManualRefresh}
-              disabled={refreshing || !isOnline}
-              aria-label={refreshing ? "Syncing announcements" : "Refresh announcements"}
-              className={cn(PAPER_CONTROL, FOCUS_RING)}
-            >
-              <RefreshCcw className={cn("h-4 w-4", refreshing && "motion-safe:animate-spin")} aria-hidden />
-              {refreshing ? "Syncing..." : "Sync Feed"}
-            </button>
-          </div>
+            syncControl={(
+              <button
+                type="button"
+                onClick={handleManualRefresh}
+                disabled={refreshing || !isOnline}
+                aria-label={refreshing ? "Syncing announcements" : "Refresh announcements"}
+                className={cn(PAPER_CONTROL, FOCUS_RING)}
+              >
+                <RefreshCcw className={cn("h-4 w-4", refreshing && "motion-safe:animate-spin")} aria-hidden />
+                {refreshing ? "Syncing..." : "Sync Feed"}
+              </button>
+            )}
+          />
           {refreshError && (
-            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border border-ember bg-ember/5 px-4 py-3 text-sm text-ink">
+            <div role="alert" className="mt-3 flex flex-wrap items-center justify-between gap-3 border border-ember bg-ember/5 px-4 py-3 text-sm text-ink">
               <p>Unable to refresh announcements. Please try again.</p>
               <button type="button" onClick={handleManualRefresh} disabled={refreshing || !isOnline} className={cn(PAPER_CONTROL, FOCUS_RING)}>
                 {refreshing ? "Retrying..." : "Retry"}

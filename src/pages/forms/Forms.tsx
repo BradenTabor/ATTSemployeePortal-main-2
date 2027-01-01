@@ -5,8 +5,6 @@ import { SAFETY_CRITICAL_ITEM_IDS } from "./dvir/types";
 import {
   ArrowRight,
   CalendarDays,
-  ChevronLeft,
-  ChevronRight,
   ClipboardList,
   DollarSign,
   ExternalLink,
@@ -170,11 +168,11 @@ const chipClass = "text-sm font-medium text-ink/80";
 
 function CornerTicks({ paper = false }: { paper?: boolean }) {
   return (
-    <span aria-hidden="true" className={cn("pointer-events-none absolute inset-0", paper ? "text-ink" : "text-bone-2")}>
-      <span className="absolute -left-px -top-px h-2 w-2 border-l border-t border-current" />
-      <span className="absolute -right-px -top-px h-2 w-2 border-r border-t border-current" />
-      <span className="absolute -bottom-px -left-px h-2 w-2 border-b border-l border-current" />
-      <span className="absolute -bottom-px -right-px h-2 w-2 border-b border-r border-current" />
+    <span aria-hidden="true" className={cn("pointer-events-none absolute inset-px", paper ? "text-ink" : "text-bone-2")}>
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
     </span>
   );
 }
@@ -376,16 +374,10 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
     else if (right > rail.scrollLeft + rail.clientWidth) rail.scrollLeft = right - rail.clientWidth;
   }, [activeCategory]);
 
-  const scrollCategories = (direction: -1 | 1) => {
-    const rail = railRef.current;
-    if (!rail) return;
-    rail.scrollBy({ left: direction * Math.max(rail.clientWidth * 0.8, 160), behavior: "instant" });
-  };
-
   return (
-  <div className="flex min-w-0 items-center gap-2">
-  <div className="relative min-w-0 flex-1">
-  <div id="forms-category-rail" ref={railRef} className="relative flex min-w-0 snap-x snap-proximity gap-2 overflow-x-auto overscroll-x-contain py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Form categories">
+  <div className="min-w-0">
+  <div className="relative min-w-0">
+  <div id="forms-category-rail" ref={railRef} className="relative flex min-w-0 snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Form categories" aria-describedby="forms-category-help">
     {CATEGORY_OPTIONS.map((category) => {
       const isActive = category === activeCategory;
       const mobileLabel = category === "Finance & Procurement" ? "Finance"
@@ -401,33 +393,26 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
           aria-label={category === "All" ? "Show all forms" : `Filter by ${category}`}
           aria-pressed={isActive}
           className={cn(
-            "flex min-h-11 min-w-11 shrink-0 snap-start items-center gap-3 rounded-none border px-3 py-2 text-sm font-medium transition-colors duration-150 ease-[var(--ease-swift)] active:bg-surface-3 motion-reduce:transition-none",
+            "flex min-h-11 min-w-11 basis-[calc(50%_-_0.25rem)] shrink-0 snap-start snap-always items-center justify-center gap-2 rounded-none border px-2 py-2 text-sm font-medium transition-colors duration-150 ease-[var(--ease-swift)] active:bg-surface-3 motion-reduce:transition-none sm:basis-auto sm:gap-3 sm:px-3",
             focusRing,
             "focus-visible:outline-offset-[-3px]",
             isActive ? "border-ember bg-ember/10 text-ember active:bg-ember/10" : "border-line-dark bg-surface-1 text-bone-2 hover:border-ember hover:text-bone"
           )}
         >
           <span className={cn("h-1.5 w-1.5 shrink-0", isActive ? "bg-ember" : "border border-bone-2")} aria-hidden="true" />
-          <span className="sm:hidden">{mobileLabel}</span>
+          <span className="whitespace-nowrap sm:hidden">{mobileLabel}</span>
           <span className="hidden sm:inline">{category === "All" ? "All Forms" : category}</span>
           <span className={cn("tabular-nums", !isActive && "text-bone-2")}>{count}</span>
         </button>
       );
     })}
   </div>
-  {edges.left && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-void to-transparent" />}
-  {edges.right && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-5 bg-gradient-to-l from-void to-transparent" />}
+  {edges.left && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-2 bg-gradient-to-r from-void to-transparent" />}
+  {edges.right && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-2 bg-gradient-to-l from-void to-transparent" />}
   </div>
-  {(edges.left || edges.right) && (
-    <div className="flex shrink-0 gap-1" role="group" aria-label="Scroll categories">
-      <button type="button" onClick={() => scrollCategories(-1)} disabled={!edges.left} aria-label="Previous categories" aria-controls="forms-category-rail" className={cn("flex h-11 w-11 items-center justify-center border border-line-dark bg-surface-1 text-bone hover:border-ember active:bg-surface-3 disabled:cursor-not-allowed disabled:bg-void disabled:text-bone-2", focusRing, "focus-visible:outline-offset-[-3px]")}>
-        <ChevronLeft aria-hidden="true" className="h-4 w-4" />
-      </button>
-      <button type="button" onClick={() => scrollCategories(1)} disabled={!edges.right} aria-label="More categories" aria-controls="forms-category-rail" className={cn("flex h-11 w-11 items-center justify-center border border-line-dark bg-surface-1 text-bone hover:border-ember active:bg-surface-3 disabled:cursor-not-allowed disabled:bg-void disabled:text-bone-2", focusRing, "focus-visible:outline-offset-[-3px]")}>
-        <ChevronRight aria-hidden="true" className="h-4 w-4" />
-      </button>
-    </div>
-  )}
+  <p id="forms-category-help" className={cn("pb-2 pt-1 text-sm text-bone-2", !edges.left && !edges.right && "sr-only")}>
+    Swipe or scroll for more categories. Use Tab to reach each filter.
+  </p>
   </div>
   );
 };

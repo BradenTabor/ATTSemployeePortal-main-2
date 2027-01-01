@@ -60,7 +60,7 @@ interface UserProfile {
 
 
 const focusStyle = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-void';
-const actionStyle = `inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-sm font-medium text-bone transition-colors duration-150 hover:border-ember hover:bg-surface-3 disabled:cursor-not-allowed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none ${focusStyle}`;
+const actionStyle = `inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-sm font-medium text-bone transition-colors duration-150 hover:border-ember hover:bg-surface-3 disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-dark disabled:bg-surface-1 disabled:text-bone-2 motion-reduce:transition-none ${focusStyle}`;
 const revealVariants: Variants = {
   hidden: { opacity: 0, y: 12 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.2, 0.7, 0.2, 1] } },
@@ -72,7 +72,7 @@ const containerVariants: Variants = {
 
 function CornerTicks({ paper = false }: { paper?: boolean }) {
   return (
-    <span aria-hidden="true" className={`pointer-events-none absolute inset-[-1px] ${paper ? 'text-ink' : 'text-bone-2'}`}>
+    <span aria-hidden="true" className={`pointer-events-none absolute inset-px ${paper ? 'text-ink' : 'text-bone-2'}`}>
       <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
       <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
       <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
@@ -101,6 +101,20 @@ function formatRoleName(role: string): string {
     .split('_')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
+}
+
+function formatTimestamp(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Unavailable';
+  return date.toLocaleString('en-US', {
+    timeZone: 'America/Chicago',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  });
 }
 
 // ============================================================================
@@ -220,6 +234,7 @@ export default function Profile() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [isOnline, setIsOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine);
 
   useEffect(() => {
@@ -244,7 +259,10 @@ export default function Profile() {
 
   // Fetch user profile from database
   const fetchProfile = useCallback(async () => {
-    if (!user?.id) return;
+    if (!user?.id || !isOnline) {
+      setLoading(false);
+      return;
+    }
     
     setLoading(true);
     setError(null);
@@ -258,13 +276,14 @@ export default function Profile() {
       
       if (fetchError) throw fetchError;
       setProfile(data);
+      setLastSyncedAt(new Date().toISOString());
     } catch (err) {
       logger.error('[Profile] Failed to fetch profile:', err);
       setError('Failed to load profile data');
     } finally {
       setLoading(false);
     }
-  }, [user?.id]);
+  }, [user?.id, isOnline]);
 
   useEffect(() => {
     fetchProfile();
@@ -384,10 +403,7 @@ export default function Profile() {
                 <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-amber" />
                 Offline / {profile ? 'Last loaded profile' : 'Saved account details'}
               </p>
-              <p className="mt-2 text-[13px] leading-relaxed text-bone-2 sm:text-sm">Connect to change or remove your photo and save notification preferences.</p>
-              {profile?.updated_at && (
-                <p className="mt-2 text-[13px] leading-relaxed text-bone-2 sm:text-sm">Profile last updated {formatDate(profile.updated_at)}.</p>
-              )}
+              <p className="mt-2 text-sm leading-relaxed text-bone-2">Photo changes, profile refresh, and notification preferences need a connection. Reconnect to enable these actions; your profile will refresh automatically.</p>
             </div>
           )}
           <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_12rem]">
@@ -418,6 +434,12 @@ export default function Profile() {
                 <Mail aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" /><span className="min-w-0 [overflow-wrap:anywhere]">{user?.email || profile?.email || 'Not set'}</span>
               </p>
               <p className="type-instrument mt-4 text-bone-2">Member Since / {profile?.created_at ? formatDate(profile.created_at) : 'Unknown'}</p>
+              {(lastSyncedAt || profile?.updated_at) && (
+                <div className="mt-4 space-y-1 border-t border-line-dark pt-3 text-sm leading-relaxed text-bone-2">
+                  {lastSyncedAt && <p>Last synced <time dateTime={lastSyncedAt}>{formatTimestamp(lastSyncedAt)}</time>.</p>}
+                  {profile?.updated_at && <p>Profile updated <time dateTime={profile.updated_at}>{formatTimestamp(profile.updated_at)}</time>.</p>}
+                </div>
+              )}
             </div>
           </div>
           <svg aria-hidden="true" focusable="false" viewBox="0 0 240 240" className="pointer-events-none h-36 w-full self-center border-t border-line-dark pt-4 text-blueprint lg:h-56 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0" fill="none" stroke="currentColor" strokeWidth="1">
@@ -483,7 +505,7 @@ export default function Profile() {
                 { label: 'Email Address', value: user?.email || 'Not set', icon: Mail },
                 { label: 'Account Role', value: formatRoleName(role || 'employee'), icon: Shield },
                 { label: 'Member Since', value: profile?.created_at ? formatDate(profile.created_at) : 'Unknown', icon: Calendar },
-                { label: 'Last Updated', value: profile?.updated_at ? formatDate(profile.updated_at) : 'Never', icon: RefreshCw },
+                { label: 'Last Updated', value: profile?.updated_at ? formatTimestamp(profile.updated_at) : 'Never', icon: RefreshCw },
               ].map((item) => (
                 <div key={item.label} className="min-w-0 border-b border-line-light py-4">
                   <dt className="type-instrument flex items-center gap-2 text-ink"><item.icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />{item.label}</dt>

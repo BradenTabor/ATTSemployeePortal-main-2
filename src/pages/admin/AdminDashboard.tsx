@@ -125,6 +125,25 @@ const FIELD =
   "min-h-[44px] w-full rounded-none border border-line-dark bg-void px-3.5 py-3 text-sm text-bone placeholder:text-bone-2 " +
   "outline-none transition-colors duration-150 focus:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
 
+function formatDisplayName(name: string) {
+  return name.trim().replace(/\S+/gu, (word) => word.charAt(0).toLocaleUpperCase("en-US") + word.slice(1));
+}
+
+/** Presentation only: keep the original announcement title available to the editor. */
+function briefingDisplay(title: string) {
+  const match = /^Safety Briefing\s*-\s*(.+?)\s*\((\d{1,2}:\d{2}\s*[AP]M)\)$/i.exec(title);
+  if (!match) return null;
+
+  // The title contains a calendar date, not an instant: UTC prevents device-zone shifts.
+  const date = new Date(`${match[1]} UTC`);
+  if (Number.isNaN(date.getTime())) return null;
+
+  return {
+    headline: "Safety briefing",
+    meta: `${date.toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" })} · ${match[2].replace(/\s*([AP]M)$/i, " $1").toUpperCase()}`,
+  };
+}
+
 /** Compact mobile backdrop; desktop reserves the full trunk/base in flow. */
 function CanopyBlueprint({ reduce }: { reduce: boolean }) {
   return (
@@ -373,7 +392,7 @@ export default function AdminDashboard() {
   const reduce = (prefersReducedMotion ?? caps.prefersReducedMotion) || caps.isLowEnd;
 
   const displayName = useMemo(
-    () => fullName?.split(" ")[0] || session?.user?.email?.split("@")[0] || "Admin",
+    () => formatDisplayName(fullName?.trim() || session?.user?.email?.split("@")[0] || "Admin"),
     [fullName, session?.user?.email]
   );
 
@@ -541,7 +560,12 @@ export default function AdminDashboard() {
               <div>
                 <p className="type-instrument mb-5 hidden text-bone-2 lg:block">Command Canopy</p>
                 <div className="lg:[&_button]:text-sm lg:[&_a]:text-sm">
-                  <SectionRail sections={railSections} active={activeSection} onJump={jumpTo} />
+                  <SectionRail
+                    sections={railSections}
+                    active={activeSection}
+                    onJump={jumpTo}
+                    className="[&>div]:scroll-px-0 [&>div]:px-0 [&>div]:![mask-image:none] [&>div]:![-webkit-mask-image:none] [&_button[aria-current=true]]:bg-ember/10 [&_button[aria-current=true]]:text-ember"
+                  />
                 </div>
               </div>
             </aside>
@@ -845,7 +869,8 @@ export default function AdminDashboard() {
                         <ul className="grid gap-1.5">
                           {announcements.map((announcement, i) => {
                             const isEditing = editingAnnouncement?.id === announcement.id;
-                            const authorDisplay = announcement.author.includes("@") ? announcement.author.split("@")[0] : announcement.author;
+                            const authorDisplay = formatDisplayName(announcement.author.includes("@") ? announcement.author.split("@")[0] : announcement.author);
+                            const briefing = briefingDisplay(announcement.title);
                             return (
                               <li
                                 key={announcement.id}
@@ -855,7 +880,8 @@ export default function AdminDashboard() {
                               >
                                 <span className="type-instrument w-5 text-bone-2">{String(i + 1).padStart(2, "0")}</span>
                                 <div className="min-w-0 flex-1">
-                                  <p className="line-clamp-2 break-words text-sm font-medium text-bone-50">{announcement.title}</p>
+                                  <p className={briefing ? "type-display break-words text-xl text-bone" : "line-clamp-2 break-words text-sm font-medium text-bone-50"}>{briefing?.headline ?? announcement.title}</p>
+                                  {briefing && <p className="mt-1 font-mono text-[11px] leading-relaxed text-bone-2">{briefing.meta}</p>}
                                   <p className="mt-1 flex min-w-0 flex-wrap gap-x-1 font-mono text-xs text-bone-2">
                                     <span className="shrink-0">{announcement.date}</span>
                                     <span className="min-w-0 truncate">· {authorDisplay}</span>
@@ -865,7 +891,7 @@ export default function AdminDashboard() {
                                   type="button"
                                   onClick={() => handleEditAnnouncement(announcement)}
                                   className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-none border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ${
-                                    isEditing ? "border-ember/50 bg-ember/20 text-ember" : "border-line-dark text-bone-2 hover:border-ember hover:bg-surface-3 hover:text-ember"
+                                    isEditing ? "border-ember bg-ember/10 text-ember" : "border-line-dark text-bone-2 hover:border-ember hover:bg-surface-3 hover:text-ember"
                                   }`}
                                   aria-label={`Edit announcement: ${announcement.title}`}
                                 >

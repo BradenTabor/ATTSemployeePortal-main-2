@@ -14,6 +14,7 @@ interface AuthFormProps {
 const focusStyles = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink,#272625)]";
 const inputStyles = `block h-12 min-h-[48px] w-full min-w-0 appearance-none rounded-none border border-[color-mix(in_srgb,var(--ink)_28%,transparent)] bg-transparent px-3 py-2 text-base text-[var(--ink,#272625)] placeholder:text-[var(--ink-2,#6A6966)] transition-colors duration-150 hover:border-[color-mix(in_srgb,var(--ink)_45%,transparent)] aria-[invalid=true]:border-[var(--danger,#E5484D)] aria-[invalid=true]:bg-[color-mix(in_srgb,var(--danger)_4%,var(--paper))] disabled:cursor-not-allowed disabled:bg-[var(--paper-2)] disabled:opacity-60 motion-reduce:transition-none ${focusStyles}`;
 const labelStyles = "block [font-family:'Martian_Mono',monospace] text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--ink-2,#6A6966)]";
+const offlineActionStyles = "cursor-not-allowed border-dashed border-[var(--bone-3)] bg-[var(--surface-3)] text-[var(--bone-2)]";
 
 const MODES: AuthMode[] = ["login", "signup"];
 
@@ -51,7 +52,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline, hasSes
   });
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (loading) return;
+    if (loading || !isDeviceOnline || !navigator.onLine) return;
     if (Object.keys(errors).length) {
       setSubmitted(true);
       event.currentTarget.querySelector<HTMLElement>(`#${Object.keys(errors)[0]}`)?.focus();
@@ -137,10 +138,13 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline, hasSes
           <p className="mt-2 text-sm leading-relaxed text-[var(--ink-2,#6A6966)]">{copy.description}</p>
         </div>
 
-        {!isDeviceOnline && !hasSession && (
-          <div role="status" className="mt-5 flex items-start gap-2 border border-[var(--line-light,rgba(39,38,37,.16))] bg-[var(--paper-2,#E6E4DF)] px-3 py-3 text-sm text-[var(--ink,#272625)]">
+        {!isDeviceOnline && (
+          <div id="auth-offline-notice" role="status" className="mt-5 flex items-start gap-2 border border-[var(--line-light,rgba(39,38,37,.16))] bg-[var(--paper-2,#E6E4DF)] px-3 py-3 text-sm text-[var(--ink,#272625)]">
             <WifiOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{AUTH_INTERFACE.offline}</span>
+            <span>
+              {!hasSession && <span className="block">{AUTH_INTERFACE.offline}</span>}
+              <span className="block">Sign-in needs a connection. Reconnect to sign in, create an account, or reset your password.</span>
+            </span>
           </div>
         )}
 
@@ -337,10 +341,11 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline, hasSes
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !isDeviceOnline}
             aria-busy={loading}
             aria-label={loading ? copy.pending : copy.submit}
-            className={`group flex min-h-[52px] w-full items-center justify-between gap-3 rounded-none border border-[var(--ember,#FF3D00)] bg-[var(--ember,#FF3D00)] px-4 py-3 text-base font-semibold text-[var(--void,#040605)] transition-colors duration-150 enabled:hover:border-[var(--ink,#272625)] enabled:hover:bg-[var(--ink,#272625)] enabled:hover:text-[var(--paper,#EFEEEA)] enabled:active:bg-[var(--void,#040605)] disabled:cursor-wait disabled:justify-center disabled:border-[var(--ink)] disabled:bg-[var(--ink)] disabled:text-[var(--paper)] motion-reduce:transition-none ${focusStyles}`}
+            aria-describedby={!isDeviceOnline ? "auth-offline-notice" : undefined}
+            className={`group flex min-h-[52px] w-full items-center justify-between gap-3 rounded-none border px-4 py-3 text-base font-semibold transition-colors duration-150 motion-reduce:transition-none ${focusStyles} ${!isDeviceOnline ? offlineActionStyles : "border-[var(--ember,#FF3D00)] bg-[var(--ember,#FF3D00)] text-[var(--void,#040605)] enabled:hover:border-[var(--ink,#272625)] enabled:hover:bg-[var(--ink,#272625)] enabled:hover:text-[var(--paper,#EFEEEA)] enabled:active:bg-[var(--void,#040605)] disabled:cursor-wait disabled:justify-center disabled:border-[var(--ink)] disabled:bg-[var(--ink)] disabled:text-[var(--paper)]"}`}
           >
             {loading ? (
               <span role="status" className="flex items-center gap-2">
@@ -357,7 +362,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline, hasSes
             ) : (
               <>
                 {copy.submit}
-                <ArrowUpRight className="h-5 w-5 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-1" aria-hidden="true" />
+                <ArrowUpRight className={`h-5 w-5 motion-safe:transition-transform motion-safe:duration-150 ${isDeviceOnline ? "motion-safe:group-hover:translate-x-1" : ""}`} aria-hidden="true" />
               </>
             )}
           </button>
@@ -365,7 +370,13 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline, hasSes
           {!isSignup && (
             <Link
               to="/reset-password"
-              className={`flex min-h-[44px] items-center justify-center text-center text-xs text-[var(--ink-2,#6A6966)] underline decoration-[var(--line-light,rgba(39,38,37,.16))] underline-offset-4 transition-colors hover:text-[var(--ink,#272625)] ${focusStyles}`}
+              aria-disabled={!isDeviceOnline || undefined}
+              aria-describedby={!isDeviceOnline ? "auth-offline-notice" : undefined}
+              tabIndex={!isDeviceOnline ? -1 : undefined}
+              onClick={(event) => {
+                if (!isDeviceOnline || !navigator.onLine) event.preventDefault();
+              }}
+              className={`flex min-h-[44px] items-center justify-center text-center text-sm transition-colors motion-reduce:transition-none ${focusStyles} ${!isDeviceOnline ? `border rounded-none px-3 ${offlineActionStyles}` : "text-[var(--ink-2,#6A6966)] underline decoration-[var(--line-light,rgba(39,38,37,.16))] underline-offset-4 hover:text-[var(--ink,#272625)]"}`}
             >
               {AUTH_INTERFACE.forgotPassword}
             </Link>

@@ -5,9 +5,11 @@ import { getDeviceCapabilities } from "@/lib/mobilePerf";
 /**
  * Understory — the CANOPY / ORBITAL atmosphere.
  *
- * Paints layered CSS gradients immediately, then (on capable devices) lazy-
- * loads the WebGL2 shader chunk and fades it in on top. Low-end devices,
- * reduced-motion users, and browsers without WebGL2 keep the CSS layer.
+ * The fixed viewport instance paints CSS linework immediately, then (on
+ * capable devices) lazy-loads the WebGL2 shader. Section-local instances stay
+ * transparent so content columns never paint another atmospheric surface.
+ * Low-end devices, reduced-motion users, and browsers without WebGL2 keep
+ * the same viewport-wide CSS layer.
  */
 
 const UnderstoryGL = lazy(() => import("./UnderstoryGL"));
@@ -15,7 +17,7 @@ const UnderstoryGL = lazy(() => import("./UnderstoryGL"));
 interface UnderstoryProps {
   /** 0–1 overall glow intensity */
   intensity?: number;
-  /** Pin to the viewport instead of the nearest positioned ancestor */
+  /** Own the viewport atmosphere; local instances remain transparent. */
   fixed?: boolean;
   className?: string;
 }
@@ -34,20 +36,20 @@ function UnderstoryComponent({ intensity = 1, fixed = false, className = "" }: U
   const reduceMotion = useReducedMotion();
   const glowIntensity = Math.max(0, Math.min(1, intensity));
   const [glFailed, setGlFailed] = useState(false);
-  const useGL = !caps.isLowEnd && !(reduceMotion ?? caps.prefersReducedMotion) && !glFailed;
+  const useGL = fixed && !caps.isLowEnd && !(reduceMotion ?? caps.prefersReducedMotion) && !glFailed;
   const onUnsupported = useCallback(() => setGlFailed(true), []);
-  // Only the viewport layer owns an opaque base. Section-local instances must
-  // blend into it at every edge, including beneath short lists. Apply the same
-  // generous feather to CSS, linework and WebGL so fallback modes cannot expose
-  // the content column's rectangular bounds either.
-  const edgeMask = fixed
-    ? undefined
-    : "radial-gradient(ellipse closest-side at 50% 50%, #000 0%, rgba(0,0,0,0.8) 35%, transparent 100%)";
+
+  // AppAtmosphere owns the single fixed background across route changes.
+  // Masking a second field only softens its boundary: the extra tint and
+  // independently aligned grid still expose the content column as it scrolls.
+  // Keep local wrappers for existing callers, but paint all layers only once.
+  if (!fixed) {
+    return <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`} aria-hidden />;
+  }
 
   return (
     <div
-      className={`pointer-events-none ${fixed ? "fixed bg-void" : "absolute"} inset-0 overflow-hidden ${className}`}
-      style={{ maskImage: edgeMask, WebkitMaskImage: edgeMask }}
+      className={`pointer-events-none fixed bg-void inset-0 overflow-hidden ${className}`}
       aria-hidden
     >
       <CssUnderstory intensity={glowIntensity} />
