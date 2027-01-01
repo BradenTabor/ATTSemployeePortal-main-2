@@ -92,9 +92,10 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 12 `1798783030033-2aebaebe`: admin-r12 + shell-r12 complete + integrated checks green; forms-profile-r12 blocked needing AvatarUpload.tsx.
 - Round 12b `1798783350922-d846b3c0` integrated checks green.
 - Round 11 private capture (`.swarm/private-review/round11`, 74 files incl. per-route loading + offline states) + both graders: **Opus 4.00 PASS**; **Astra 3.50 fail** (offline states revealed rounded green pills/dup messaging, loading generic). Feedback `docs/design/review/round11-feedback.md`.
-- Round 13 (`coordination/design-round13.json`: offline-r13, announcements-r13, shell-r13) → RUNNING; watcher `proc_2e67b215ca79` notifies on completion.
-- Build dispatch count: 39 jobs across 23 runs.
-- Next action: integrate round 13 → capture private round12 → grade both → expand to Safety Briefing, Settings, form-fill pages, admin subpages, role dashboards (needs non-admin login/E2E schema), workflow/a11y/perf; repeat until every screen passes both graders, then push final + deploy.
+- Round 13 `1798783949735-d370ec0a`: offline-r13 + announcements-r13 complete and integrated checks green; shell-r13 blocked needing DashboardLayout.tsx.
+- Round 13b (`coordination/design-round13b.json`: shell-r13b with DashboardLayout) → RUNNING; watcher `proc_5bdc26a12dc6` notifies on completion.
+- Build dispatch count: 42 jobs across 25 runs.
+- Next action: integrate round 13b → capture private round12 (loading/offline states) → grade both → expand to Safety Briefing, Settings, form-fill pages, admin subpages, role dashboards (needs non-admin login/E2E schema), workflow/a11y/perf; repeat until every screen passes both graders, then push final + deploy.
 
 ## Actual checks, mutations, cost, remaining unknowns
 - Baseline gates green; every integrated round green: typecheck, lint, unit 976 pass / 43 skipped, build + bundle check.
