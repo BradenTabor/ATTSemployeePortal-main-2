@@ -1,0 +1,5 @@
+# Design contract — round 31 (JSA step A inputs, Admin Operations tab fix, AdminJSA, AdminSafetySettings)
+
+Spec: docs/design/design-system.md + docs/design/tokens.json. Feedback: docs/design/review/round28-feedback.md.
+Ownership: jsa-steps-a-r31 = StepJobInfo.tsx, StepConditions.tsx, StepSafetyPpe.tsx, GlassyPickers.tsx, LocationInputField.tsx, ContactTemplatePicker.tsx, SavedLocationPicker.tsx, VoiceInputButton.tsx; adminops-r31 = AdminOperationsHub.tsx; adminjsa-r31 = AdminJSA.tsx; adminsafety-r31 = AdminSafetySettings.tsx.
+Invariants: CANOPY/ORBITAL; ember #FF3D00 single solid primary; neutral paper/ink secondary buttons; blueprint illustration/info only; verdant status dots only (no emerald text/icons/buttons/inputs); square corners + ticks; warm paper form content with ink; dark near-black chrome; input 16px mobile, 44px targets; no rounded-lg/xl/full (dots/avatar circles only) except CTA leaf/tab; no opacity-0 mount; preserve every hook/query/validation/upload/submit handler, id, aria, testid, copy intent; reduced-motion; gates = bash scripts/design/check.sh typecheck|lint|unit|build.

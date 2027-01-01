@@ -73,7 +73,7 @@ function pickCandidateImages() {
   // Prioritise the canonical full-screen shots first, then key states, so loading/offline captures never crowd out the main screens.
   const topRank = (p) => {
     const b = path.basename(p);
-    if (/^(desktop|mobile)-(home|admin|forms|profile|announcements|settings|contact|team-contacts)\.jpg$/.test(b)) return (b.startsWith('desktop') ? 0 : 1);
+    if (/^(desktop|mobile)-(home|admin|forms|profile|announcements|settings|contact|team-contacts|admin-operations|admin-rewards|forms-jsa)\.jpg$/.test(b)) return (b.startsWith('desktop') ? 0 : 1);
     if (/keyboard/.test(b)) return 2;
     if (/-open\.|-sections|expanded|modal/.test(b)) return 3;
     if (/empty/.test(b)) return 4;
