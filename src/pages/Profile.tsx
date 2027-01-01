@@ -365,7 +365,7 @@ export default function Profile() {
           <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_12rem]">
           <div className="flex min-w-0 flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
             <div className="w-full shrink-0 sm:w-60">
-              {/* AvatarUpload owns the single Change Photo / Remove control. */}
+              {/* AvatarUpload owns the photo preview, change action, and removal. */}
               <AvatarUpload currentAvatarUrl={avatarUrl} name={fullName || profile?.full_name} />
             </div>
             <div className="min-w-0 flex-1">
@@ -389,14 +389,28 @@ export default function Profile() {
               <p className="type-instrument mt-4 text-bone-2">Member Since / {profile?.created_at ? formatDate(profile.created_at) : 'Unknown'}</p>
             </div>
           </div>
-          <svg aria-hidden="true" focusable="false" viewBox="0 0 240 240" className="pointer-events-none h-32 w-full self-center border-t border-line-dark pt-4 text-blueprint lg:h-56 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0" fill="none" stroke="currentColor" strokeWidth="1">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 240 240" className="pointer-events-none h-36 w-full self-center border-t border-line-dark pt-4 text-blueprint lg:h-56 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0" fill="none" stroke="currentColor" strokeWidth="1">
             <defs>
               <pattern id="profile-orbital-grid" width="24" height="24" patternUnits="userSpaceOnUse">
                 <circle cx="1" cy="1" r="1" fill="currentColor" fillOpacity="0.25" stroke="none" />
               </pattern>
+              <radialGradient id="profile-canopy-depth">
+                <stop stopColor="currentColor" stopOpacity="0.16" />
+                <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+              </radialGradient>
+              <filter id="profile-canopy-glow" x="-30%" y="-20%" width="160%" height="140%">
+                <feGaussianBlur stdDeviation="2.5" result="glow" />
+                <feMerge><feMergeNode in="glow" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+              <path id="profile-canopy-outline" d="M120 16L96 56H106L76 100H94L58 152H84L44 196H196L156 152H182L146 100H164L134 56H144ZM120 196V220" />
             </defs>
+            <ellipse cx="120" cy="120" rx="112" ry="116" fill="url(#profile-canopy-depth)" stroke="none" />
             <path d="M8 8H232V232H8Z" fill="url(#profile-orbital-grid)" stroke="none" />
-            <path d="M120 16L96 56H106L76 100H94L58 152H84L44 196H196L156 152H182L146 100H164L134 56H144ZM120 196V220M28 220H212" strokeOpacity="0.85" />
+            <path d="M16 32H224M16 112H224M16 192H224M64 16V224M176 16V224" strokeWidth="0.75" strokeOpacity="0.18" />
+            <use href="#profile-canopy-outline" x="7" y="5" strokeOpacity="0.2" strokeWidth="0.75" />
+            <use href="#profile-canopy-outline" strokeWidth="1.8" strokeOpacity="0.95" filter="url(#profile-canopy-glow)" />
+            <path d="M28 220H212M64 228H176" strokeOpacity="0.65" />
+            <path d="M100 56H140M92 100H148M80 152H160M64 188H176" strokeDasharray="1 5" strokeOpacity="0.5" />
             <path d="M120 24V196M120 80L100 100M120 112L148 140M120 152L92 180M28 40V196M22 40H34M22 196H34" strokeDasharray="3 5" strokeOpacity="0.5" />
             <path d="M8 208L38 188L64 200M176 204L202 182L232 194M168 100H204V76M8 16H24M16 8V24M216 224H232M224 216V232" strokeOpacity="0.65" />
             <path d="M114 16H126M120 10V22" className="stroke-bone-2" />

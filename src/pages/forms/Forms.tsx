@@ -381,7 +381,7 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
 
   return (
   <div className="relative min-w-0">
-  <div ref={railRef} className="relative flex min-w-0 gap-2 overflow-x-auto overscroll-x-contain px-5 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Form categories">
+  <div ref={railRef} className="relative flex min-w-0 gap-2 overflow-x-auto overscroll-x-contain py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Form categories">
     {CATEGORY_OPTIONS.map((category) => {
       const isActive = category === activeCategory;
       const mobileLabel = category === "Finance & Procurement" ? "Finance"
@@ -540,6 +540,9 @@ export default function Forms() {
   }, [activeCategory, filteredForms]);
 
   const trimmedQuery = searchQuery.trim();
+  const completedRequiredCount = compliance
+    ? [compliance.jsa, compliance.dvir, compliance.equipment].filter(Boolean).length
+    : null;
   const resetFilters = () => {
     setSearchQuery("");
     setActiveCategory("All");
@@ -559,26 +562,39 @@ export default function Forms() {
         )}
         <header className="relative isolate grid gap-2 rounded-none border border-line-dark bg-surface-1 p-2 motion-safe:animate-reveal-rise sm:gap-0 sm:p-0">
           <CornerTicks />
-          <div className="relative isolate grid min-w-0 items-center gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.7fr)] sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+          <div className="relative isolate grid min-w-0 items-center gap-4 sm:grid-cols-[minmax(0,1fr)_12rem] sm:px-6 sm:py-4 lg:grid-cols-[minmax(0,1fr)_15rem] lg:px-8">
             <div className="min-w-0">
-              <p className="type-instrument mb-4 hidden text-bone-2 sm:block">Company Forms</p>
-              <h1 className="type-display text-[clamp(1.5rem,5.5vw,4rem)] text-bone">
+              <p className="type-instrument mb-3 hidden text-bone-2 sm:block">Company Forms</p>
+              <h1 className="type-display text-[clamp(1.5rem,4vw,3rem)] text-bone">
                 <span className="inline-block sm:block">Pick the <em className="type-editorial">Form</em></span>{" "}
                 <span className="inline-block whitespace-nowrap sm:block">you need</span>
               </h1>
-              <p className="mt-4 hidden max-w-xl text-[15px] leading-relaxed text-bone-2 sm:block">Organized categories, instant search, and easy access</p>
+              <p className="mt-3 hidden max-w-xl text-[15px] leading-relaxed text-bone-2 sm:block">Organized categories, instant search, and easy access</p>
             </div>
-          <figure aria-hidden="true" className="pointer-events-none hidden w-full max-w-[20rem] justify-self-end sm:block">
-          <svg focusable="false" viewBox="0 0 320 280" className="w-full text-blueprint" fill="none">
+          <figure aria-hidden="true" className="pointer-events-none hidden w-full justify-self-end sm:block">
+          <svg focusable="false" viewBox="0 0 320 280" className="h-36 w-full text-blueprint lg:h-40" fill="none">
             <defs>
               <pattern id="forms-orbital-grid" width="24" height="24" patternUnits="userSpaceOnUse">
                 <circle cx="1" cy="1" r="1" fill="currentColor" fillOpacity="0.25" />
               </pattern>
+              <radialGradient id="forms-canopy-depth">
+                <stop stopColor="currentColor" stopOpacity="0.16" />
+                <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+              </radialGradient>
+              <filter id="forms-canopy-glow" x="-30%" y="-20%" width="160%" height="140%">
+                <feGaussianBlur stdDeviation="3" result="glow" />
+                <feMerge><feMergeNode in="glow" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+              <path id="forms-canopy-outline" d="M160 40L132 88H144L112 140H132L96 192H224L188 140H208L176 88H188ZM160 192V220" />
             </defs>
+            <ellipse cx="160" cy="140" rx="138" ry="128" fill="url(#forms-canopy-depth)" />
             <path d="M0 0H320V280H0Z" fill="url(#forms-orbital-grid)" />
             <g stroke="currentColor" strokeWidth="1">
               <path d="M40 24H280V232H40ZM40 80H280M40 184H280M88 24V232M232 24V232" strokeOpacity="0.3" />
-              <path d="M160 40L132 88H144L112 140H132L96 192H224L188 140H208L176 88H188ZM160 192V220M72 220H248" strokeOpacity="0.85" />
+              <use href="#forms-canopy-outline" x="8" y="6" strokeOpacity="0.2" strokeWidth="0.75" />
+              <use href="#forms-canopy-outline" strokeWidth="1.8" strokeOpacity="0.95" filter="url(#forms-canopy-glow)" />
+              <path d="M72 220H248M96 228H224" strokeOpacity="0.6" />
+              <path d="M140 88H180M128 140H192M112 184H208" strokeDasharray="1 5" strokeOpacity="0.5" />
               <path d="M160 24V220M56 48V192M50 48H62M50 192H62M160 104L140 124M160 140L184 164M160 176L140 192" strokeDasharray="3 5" strokeOpacity="0.6" />
               <path d="M224 192H256V208M32 24H48M40 16V32M272 232H288M280 224V240" strokeOpacity="0.85" />
             </g>
@@ -586,18 +602,18 @@ export default function Forms() {
           <figcaption className="type-instrument text-right text-bone-2">Field / 01</figcaption>
           </figure>
           </div>
-          <div className="relative min-w-0 bg-surface-1 sm:border-t sm:border-line-dark sm:px-6 sm:py-5 lg:px-8">
+          <div className="relative min-w-0 bg-surface-1 sm:border-t sm:border-line-dark sm:px-6 sm:py-3 lg:px-8">
             <SearchBar value={searchQuery} onChange={setSearchQuery} totalCount={formsCatalog.length} filteredCount={filteredForms.length} />
           </div>
         </header>
 
         {/* The shell measures InstrumentBar, including safe-area padding. */}
-        <div ref={filterBarRef} className="sticky top-[var(--app-header-h)] z-40 isolate mt-2 min-w-0 border-y border-line-dark bg-void sm:mt-6 sm:py-2">
+        <div ref={filterBarRef} className="sticky top-[var(--app-header-h)] z-40 isolate mt-2 min-w-0 border-y border-line-dark bg-void sm:mt-4 sm:py-1">
           <CategoryFilter activeCategory={activeCategory} onChange={setActiveCategory} />
           <p className="sr-only lg:hidden">Scroll categories to see more <span aria-hidden="true">→</span></p>
         </div>
 
-        <div className={cn("relative mt-3 flex flex-wrap items-center justify-between gap-3 rounded-none border bg-surface-2 p-4 text-sm leading-relaxed text-bone-2 sm:mt-6 [&>p]:min-w-0 [&>p]:flex-1 [&>p]:basis-48", error ? "border-danger" : "border-line-dark", !isLoading && !error && "hidden sm:flex")} aria-busy={isLoading}>
+        <div className={cn("relative mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-none border bg-surface-2 px-4 py-2 text-sm leading-relaxed text-bone-2", error ? "border-danger" : "border-line-dark")} aria-busy={isLoading}>
           <CornerTicks />
           {isLoading ? (
             <div role="status" className="w-full">
@@ -615,11 +631,22 @@ export default function Forms() {
               <button type="button" onClick={() => void refetch()} className={cn("min-h-11 shrink-0 rounded-none border border-ember px-4 text-bone hover:bg-surface-2 active:bg-surface-3", focusRing)}>Retry status</button>
             </>
           ) : (
-            <p>Today’s required forms <span className="mx-2" aria-hidden="true">/</span> Check each card for completion.</p>
+            <>
+              <p role="status" className="min-w-0">
+                <span className="text-bone">Today’s required forms</span>
+                <span className="mx-2" aria-hidden="true">/</span>
+                {completedRequiredCount === null ? 'Completion status unavailable' : (
+                  <><span className="font-medium tabular-nums text-bone">{completedRequiredCount} / 3</span> completed · {completedRequiredCount === 3 ? 'All complete' : `${3 - completedRequiredCount} remaining`}</>
+                )}
+              </p>
+              <button type="button" onClick={() => { setSearchQuery(""); setActiveCategory("Daily Operations"); }} className={cn("inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-bone hover:text-ember", focusRing)}>
+                View daily forms <ArrowRight aria-hidden="true" className="h-4 w-4 text-ember" />
+              </button>
+            </>
           )}
         </div>
 
-        <div className="mt-2 min-h-[360px] min-w-0 space-y-8 pt-0 sm:mt-6 sm:space-y-10 sm:pt-2">
+        <div className="mt-2 min-h-[360px] min-w-0 space-y-8 pt-0 sm:mt-4 sm:space-y-10">
           {sections.length > 0 ? sections.map(({ category, forms }) => (
             <FormCategorySection
               key={category}

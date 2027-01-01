@@ -14,7 +14,7 @@
  */
 
 import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
-import { Camera, Trash2, Upload, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { Trash2, Upload, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../contexts/AuthContext';
 import { logger } from '../../lib/logger';
@@ -535,7 +535,7 @@ export default function AvatarUpload({
   }, [currentAvatarUrl, refreshAvatar]);
   
   const busy = state !== 'idle';
-  const controlStyle = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-3 py-2 text-[13px] font-medium text-bone transition-colors duration-150 hover:border-ember hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-void disabled:cursor-not-allowed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none';
+  const controlStyle = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-3 py-2 text-sm font-medium text-bone transition-colors duration-150 hover:border-ember hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-void disabled:cursor-not-allowed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none';
 
   return (
     <>
@@ -551,12 +551,8 @@ export default function AvatarUpload({
 
       <div className="relative min-w-0 border border-line-dark bg-void p-4 text-bone" aria-busy={busy}>
         <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={handleAvatarClick}
-            disabled={busy || !isOnline}
-            aria-label={hasAvatar ? 'Change Photo' : 'Upload Photo'}
-            className="group relative h-28 w-28 shrink-0 rounded-full border border-line-dark bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-void disabled:cursor-not-allowed"
+          <div
+            className="relative h-28 w-28 shrink-0 rounded-full border border-line-dark bg-surface-2"
           >
             <span className="absolute inset-0 overflow-hidden rounded-full">
               {hasAvatar ? (
@@ -568,16 +564,12 @@ export default function AvatarUpload({
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <span className="flex h-full w-full items-center justify-center font-display text-4xl font-semibold tracking-[-0.03em]">{initials}</span>
+                <span role="img" aria-label={name ? `Initials for ${name}` : 'No profile photo'} className="flex h-full w-full items-center justify-center font-display text-4xl font-semibold tracking-[-0.03em]">{initials}</span>
               )}
-              <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-void/80 text-bone opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none">
-                <Camera className="h-6 w-6" />
-              </span>
             </span>
-          </button>
+          </div>
           <div className="min-w-0">
-            <Camera aria-hidden="true" className="mb-2 h-5 w-5 text-bone-2" />
-            <p className="type-instrument text-bone-2">{hasAvatar ? 'Change' : 'Add Photo'}</p>
+            <p className="type-instrument text-bone-2">Profile photo</p>
           </div>
         </div>
 
@@ -593,7 +585,7 @@ export default function AvatarUpload({
           )}
         </div>
 
-        <div className="mt-3 min-h-5 text-[13px] leading-relaxed text-bone-2" role="status" aria-live="polite">
+        <div className="mt-3 min-h-5 text-sm leading-relaxed text-bone-2" role="status" aria-live="polite">
           {state === 'selecting' && <span className="flex items-center gap-2"><Loader2 aria-hidden="true" className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" />Preparing...</span>}
           {state === 'cropping' && <span>Preview &amp; crop photo</span>}
           {state === 'uploading' && (
@@ -608,12 +600,12 @@ export default function AvatarUpload({
         </div>
 
         {feedback && (
-          <p role={feedback.kind === 'error' ? 'alert' : 'status'} className={`mt-2 flex items-start gap-2 border p-3 text-[13px] leading-relaxed ${feedback.kind === 'error' ? 'border-danger text-bone' : 'border-line-dark text-bone'}`}>
-            {feedback.kind === 'error' ? <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-danger" /> : <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#3DDC84]" />}
+          <p role={feedback.kind === 'error' ? 'alert' : 'status'} className={`mt-2 flex items-start gap-2 border p-3 text-sm leading-relaxed ${feedback.kind === 'error' ? 'border-danger text-bone' : 'border-line-dark text-bone'}`}>
+            {feedback.kind === 'error' ? <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-danger" /> : <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-bone" />}
             <span className="min-w-0 [overflow-wrap:anywhere]">{feedback.message}</span>
           </p>
         )}
-        {!isOnline && <p className="mt-3 text-[13px] leading-relaxed text-bone-2">You're offline. Connect to upload photos.</p>}
+        {!isOnline && <p className="mt-3 text-sm leading-relaxed text-bone-2">You're offline. Connect to upload photos.</p>}
       </div>
 
       {state === 'cropping' && selectedImage && (
