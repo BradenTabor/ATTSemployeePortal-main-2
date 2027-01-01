@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "concurrency": 3,
+  "contract": "coordination/design-contract-r27.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "chrome-cta-r27",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 27 CTA shape consolidation for ATTS CANOPY/ORBITAL (round-25 feedback docs/design/review/round25-feedback.md \u2014 Opus 4.00 PASS; D6: button geometry mixes leaf-cut, tab, pill, circular, square). Read coordination/design-contract-r27.md, docs/design/review/round25-feedback.md, src/index.css, src/components/ReturnButton.tsx, src/components/manual-awards/ManualAwardsShell.tsx, src/components/CollectPointsButton.tsx and src/components/canopy/InstrumentBar.tsx first.\n\nEdit ONLY src/index.css, src/components/ReturnButton.tsx, src/components/manual-awards/ManualAwardsShell.tsx, src/components/CollectPointsButton.tsx.\n\n1) Remove `.cta-shape-pill` from src/index.css (definition) and from all usages in these files.\n2) Dock controls: MAIN/HOME button \u2192 `cta-ember cta-shape-leaf` (primary ember leaf, min 44px); BACK \u2192 `cta-paper cta-shape-tab` (utility tab); gift shortcuts (ManualAwardsShell + CollectPointsButton) \u2192 `cta-blueprint cta-shape-tab` (secondary/info tab) \u2014 square-ish single tab corner, no pill/circle; keep 44px hit area (use h-11 w-11 or px-3 min-h-11, not rounded-full).\n3) Keep dock slimmer (42px desktop / 48px mobile + safe-area), solid bg-void + 1px top hairline, no gradient band over content, bottom padding = dock + 44px; keep handlers/routes/aria/data-testids; reduced motion.\n4) Do not touch button geometry of unrelated header icons/hamburger (those remain square/icon controls per system).\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r27.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/improvement-ideas-r26.md",
+        "docs/design/review/round25-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/ReturnButton.tsx",
+        "src/components/manual-awards/ManualAwardsShell.tsx",
+        "src/components/CollectPointsButton.tsx",
+        "src/components/canopy/InstrumentBar.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/index.css",
+        "src/components/ReturnButton.tsx",
+        "src/components/manual-awards/ManualAwardsShell.tsx",
+        "src/components/CollectPointsButton.tsx"
+      ]
+    },
+    {
+      "id": "forms-admin-r27",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 27 Forms desktop hero + Admin mobile art/CTA discipline for ATTS CANOPY/ORBITAL (round-25 feedback docs/design/review/round25-feedback.md \u2014 Opus 4.00 PASS; D2/D4/D7). Read coordination/design-contract-r27.md, docs/design/review/round25-feedback.md, src/pages/forms/Forms.tsx, src/pages/admin/AdminDashboard.tsx and src/index.css first.\n\nEdit ONLY src/pages/forms/Forms.tsx and src/pages/admin/AdminDashboard.tsx.\n\nFORMS DESKTOP:\n1) Enlarge the Forms hero headline to match other page heroes: use `.type-novel` (Syne) at ~56-64px desktop (keep Instrument Serif italic accent on one word; mobile stays ~28-30px).\n2) Align the 'Today's required forms' card to the same grid as search/chips/cards (no floating placement); close the excessive gap above '10 OF 10 FORMS'; tighten hero composition so elements feel anchored.\n3) Shape discipline: 'View daily forms' button \u2192 `cta-blueprint cta-shape-tab` (info/secondary, NOT leaf); keep primary shapes elsewhere only; remove any cta-shape-pill usage.\n4) Keep mobile fold gains (first card visible above dock), category select, external notices, states.\n\nADMIN:\n5) Mobile hero art: currently a cropped tiny triangle/squashed tree at right. Replace with either a whole deliberate emblem (full small conifer/contour ~48-64px inside a hairline frame at the hero corner, clear of text) or remove the art on mobile entirely \u2014 no fragment/strip and no lines behind text. Desktop hero stays full.\n6) CTA shape discipline: primary admin button constant uses `cta-ember cta-shape-leaf` (change from tab); 'Sections' button keeps ember outline tab; quick access/forms link stays blueprint tab/square; no cta-shape-pill or verdant button fills in this file (verdant only dots).\n7) Keep mobile 2x2 stats fully above dock at scroll 0, avatar chip, hooks/guards/SECTION_IDS/aria/copy/handlers, authoritative counts, reduced-motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r27.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/improvement-ideas-r26.md",
+        "docs/design/review/round25-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/forms/Forms.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx",
+        "src/components/canopy/SectionRail.tsx"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx",
+        "src/pages/admin/AdminDashboard.tsx"
+      ]
+    },
+    {
+      "id": "settings-contact-r27",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 27 Settings tabs/Add colour + Contact/Team hero art for ATTS CANOPY/ORBITAL (round-25 feedback docs/design/review/round25-feedback.md \u2014 Opus 4.00 PASS; D3/D6/D7). Read coordination/design-contract-r27.md, docs/design/review/round25-feedback.md, src/pages/Settings.tsx, src/pages/Contact.tsx, src/pages/TeamContacts.tsx and src/index.css first.\n\nEdit ONLY src/pages/Settings.tsx, src/pages/Contact.tsx, src/pages/TeamContacts.tsx.\n\n1) SETTINGS: the mobile tab row ('Preferences' touches both borders). Change to a 2x2 grid on mobile or a horizontal scrollable row with >=8px side padding per tab and gap-2 so labels never touch borders; verify 44px targets. Keep desktop as is if fine.\n2) Accent discipline: `primaryButtonClass` (Add Template etc.) currently `cta-verdant cta-shape-tab` \u2014 change to `cta-ember cta-shape-leaf anim-glint` (ember = primary action; verdant status-only). Audit Contact/Team for any green/verdant button fills or cta-shape-pill usage and convert: 'Add Location'/primary adds \u2192 ember leaf; Email links \u2192 `cta-blueprint cta-shape-tab` (info); utility buttons \u2192 ink/paper tab/square; remove pill shapes from buttons.\n3) Mobile hero art on Contact + Team Contacts: currently cropped fragments. Replace with a whole deliberate emblem (full small conifer/contour/globe icon ~48-64px in a hairline frame at hero corner, clear of text) or remove on mobile; never a fragment/strip or lines behind copy. Keep desktop hero motif.\n4) Keep mobile fold (first useful card/row visible early; compact heroes), paper token, ink ticks, square avatars (no glow), all hooks/ids/aria/handlers.\n5) Verify no remaining `cta-shape-pill` or solid green buttons in these files.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r27.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/improvement-ideas-r26.md",
+        "docs/design/review/round25-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/Settings.tsx",
+        "src/pages/Contact.tsx",
+        "src/pages/TeamContacts.tsx"
+      ],
+      "outputs": [
+        "src/pages/Settings.tsx",
+        "src/pages/Contact.tsx",
+        "src/pages/TeamContacts.tsx"
+      ]
+    }
+  ]
+}
