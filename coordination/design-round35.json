@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r35.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "adjobprogress-r35",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 35 expansion: restyle AdminJobProgress (job progress tracker: job cards/rows, progress metrics, filters, updates) to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r35.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/pages/admin/AdminJobProgress.tsx and src/pages/admin/AdminDashboard.tsx (reference) first.\n\nEdit ONLY src/pages/admin/AdminJobProgress.tsx.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface-1/2 panels + visible hairline separation, warm paper for tables/document areas, 4-corner ticks, Bricolage/Syne headings + Instrument Serif editorial accent, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only for primary CTA leaf), neutral paper/ink secondary buttons (NO blue outline buttons), blueprint only illustration/info, verdant status dots only, danger red errors, dashed transparent disabled, square corners (dots/avatar circles only), CTA shapes leaf primary/tab secondary (no pills).\n2) Header/hero, KPI/stat cards (.type-numeric Unbounded), tabs/filters/search/selects (use existing AdminSegmentedControl where applicable; if inline tabs, unified ember outline+tint), tables/lists (paper/document-like rows, square hairline status chips), modals/drawers in file (paper/void + ticks + hairline), loading skeletons matching loaded geometry, empty/error states, mobile 390x844 reflow with 44px targets and no horizontal overflow; first content visible in first viewport.\n3) Use .type-novel titles, .type-numeric stats, subtle .anim-stagger/.anim-lift; first paint visible; reduced-motion.\n4) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/copy intent/table semantics/filter logic exactly. No data/logic changes.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r35.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminJobProgress.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminJobProgress.tsx"
+      ]
+    },
+    {
+      "id": "adsafetyrewards-r35",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 35 expansion: restyle AdminSafetyRewardsPage (safety rewards administration: stats, awards, forms/tables) to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r35.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/pages/admin/AdminSafetyRewardsPage.tsx and src/pages/admin/AdminDashboard.tsx (reference) first.\n\nEdit ONLY src/pages/admin/AdminSafetyRewardsPage.tsx.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface-1/2 panels + visible hairline separation, warm paper for tables/document areas, 4-corner ticks, Bricolage/Syne headings + Instrument Serif editorial accent, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only for primary CTA leaf), neutral paper/ink secondary buttons (NO blue outline buttons), blueprint only illustration/info, verdant status dots only, danger red errors, dashed transparent disabled, square corners (dots/avatar circles only), CTA shapes leaf primary/tab secondary (no pills).\n2) Header/hero, KPI/stat cards (.type-numeric Unbounded), tabs/filters/search/selects (use existing AdminSegmentedControl where applicable; if inline tabs, unified ember outline+tint), tables/lists (paper/document-like rows, square hairline status chips), modals/drawers in file (paper/void + ticks + hairline), loading skeletons matching loaded geometry, empty/error states, mobile 390x844 reflow with 44px targets and no horizontal overflow; first content visible in first viewport.\n3) Use .type-novel titles, .type-numeric stats, subtle .anim-stagger/.anim-lift; first paint visible; reduced-motion.\n4) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/copy intent/table semantics/filter logic exactly. No data/logic changes.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r35.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminSafetyRewardsPage.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminSafetyRewardsPage.tsx"
+      ]
+    },
+    {
+      "id": "adcompliance-r35",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 35 expansion: restyle AdminComplianceAudit (compliance audit records, filters, export/actions, tables) to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r35.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/pages/admin/AdminComplianceAudit.tsx and src/pages/admin/AdminDashboard.tsx (reference) first.\n\nEdit ONLY src/pages/admin/AdminComplianceAudit.tsx.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface-1/2 panels + visible hairline separation, warm paper for tables/document areas, 4-corner ticks, Bricolage/Syne headings + Instrument Serif editorial accent, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only for primary CTA leaf), neutral paper/ink secondary buttons (NO blue outline buttons), blueprint only illustration/info, verdant status dots only, danger red errors, dashed transparent disabled, square corners (dots/avatar circles only), CTA shapes leaf primary/tab secondary (no pills).\n2) Header/hero, KPI/stat cards (.type-numeric Unbounded), tabs/filters/search/selects (use existing AdminSegmentedControl where applicable; if inline tabs, unified ember outline+tint), tables/lists (paper/document-like rows, square hairline status chips), modals/drawers in file (paper/void + ticks + hairline), loading skeletons matching loaded geometry, empty/error states, mobile 390x844 reflow with 44px targets and no horizontal overflow; first content visible in first viewport.\n3) Use .type-novel titles, .type-numeric stats, subtle .anim-stagger/.anim-lift; first paint visible; reduced-motion.\n4) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/copy intent/table semantics/filter logic exactly. No data/logic changes.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r35.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminComplianceAudit.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminComplianceAudit.tsx"
+      ]
+    },
+    {
+      "id": "adactivity-r35",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 35 expansion: restyle AdminUserActivity (staff activity feed/log, filters, member summaries) to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r35.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/pages/admin/AdminUserActivity.tsx and src/pages/admin/AdminDashboard.tsx (reference) first.\n\nEdit ONLY src/pages/admin/AdminUserActivity.tsx.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface-1/2 panels + visible hairline separation, warm paper for tables/document areas, 4-corner ticks, Bricolage/Syne headings + Instrument Serif editorial accent, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only for primary CTA leaf), neutral paper/ink secondary buttons (NO blue outline buttons), blueprint only illustration/info, verdant status dots only, danger red errors, dashed transparent disabled, square corners (dots/avatar circles only), CTA shapes leaf primary/tab secondary (no pills).\n2) Header/hero, KPI/stat cards (.type-numeric Unbounded), tabs/filters/search/selects (use existing AdminSegmentedControl where applicable; if inline tabs, unified ember outline+tint), tables/lists (paper/document-like rows, square hairline status chips), modals/drawers in file (paper/void + ticks + hairline), loading skeletons matching loaded geometry, empty/error states, mobile 390x844 reflow with 44px targets and no horizontal overflow; first content visible in first viewport.\n3) Use .type-novel titles, .type-numeric stats, subtle .anim-stagger/.anim-lift; first paint visible; reduced-motion.\n4) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/copy intent/table semantics/filter logic exactly. No data/logic changes.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r35.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminUserActivity.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminUserActivity.tsx"
+      ]
+    }
+  ]
+}
