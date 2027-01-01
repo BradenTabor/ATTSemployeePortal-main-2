@@ -1,9 +1,9 @@
-import { useMemo, useState, FormEvent, useEffect, useCallback, type ReactNode } from "react";
+import { useMemo, useState, FormEvent, useEffect, useCallback, type ComponentProps, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { useModalOverlay } from "../../hooks/useModalOverlay";
-import { Shield, Megaphone, Inbox, X, Filter, Pencil, Bell, ChevronDown, Radio } from "lucide-react";
+import { Shield, Megaphone, Inbox, X, Filter, Pencil, Bell, ChevronDown, ArrowUpRight } from "lucide-react";
 import IncidentLoggingModal from "../../components/admin/IncidentLoggingModal";
 import SafetyIncidentsList from "../../components/admin/SafetyIncidentsList";
 import DashboardLayout from "../../layouts/DashboardLayout";
@@ -11,41 +11,92 @@ import { ADMIN_CORE_NAV_CARDS, ADMIN_ROLE_DASHBOARDS_NAV_CARDS } from "../../com
 import { getDeviceCapabilities } from "../../lib/mobilePerf";
 import { AdminManualNotifications } from "../../components/admin/AdminManualNotifications";
 import { EnableNotificationsButton } from "../../components/notifications";
-import BrandedNavCard from "../../components/BrandedNavCard";
+import type BrandedNavCard from "../../components/BrandedNavCard";
 import { AvatarDropdownPortal } from "../../components/dashboard/AvatarDropdownPortal";
 import { useAuth } from "../../contexts/AuthContext";
 import { supabase } from "../../lib/supabaseClient";
 import { subscribeToTableChanges } from "../../lib/realtime";
 import { logger } from "../../lib/logger";
 import { DateField } from "../../components/forms/GlassyPickers";
-import { glass, canopy } from "../../lib/glass";
 import AdminKpiBand from "../../components/dashboard/AdminKpiBand";
 import AdminQuickAccess from "../../components/dashboard/AdminQuickAccess";
 import AdminMonitorAccess from "../../components/dashboard/AdminMonitorAccess";
-import { Eyebrow } from "../../components/canopy/Eyebrow";
 import { SectionRail } from "../../components/canopy/SectionRail";
 import { useActiveSection } from "../../components/canopy/useActiveSection";
-import { TiltCard } from "../../components/canopy/TiltCard";
-import {
-  EASE_CANOPY,
-  riseThroughBlur,
-  unfurlContainer,
-  staggerItem,
-  reducedMotionFade,
-  scrollFadeUp,
-  tweenMedium,
-} from "../../motion/presets";
+import { EASE_CANOPY, reducedMotionFade } from "../../motion/presets";
+
+const PANEL =
+  "relative rounded-none border border-line-dark bg-surface-1 " +
+  "before:pointer-events-none before:absolute before:left-0 before:top-0 before:h-2 before:w-2 before:border-l before:border-t before:border-bone-2 " +
+  "after:pointer-events-none after:absolute after:bottom-0 after:right-0 after:h-2 after:w-2 after:border-b after:border-r after:border-bone-2";
+const PRIMARY_BUTTON =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-verdant-500 bg-verdant-500 px-5 py-3 font-semibold text-void " +
+  "transition-colors duration-150 hover:border-verdant-400 hover:bg-verdant-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdant-500 " +
+  "disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none";
+const SECONDARY_BUTTON =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-1 px-5 py-3 font-medium text-bone " +
+  "transition-colors duration-150 hover:border-bone-2 hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdant-500 motion-reduce:transition-none";
+
+// Scope legacy shared control styling to their dashboard hosts.
+const EMBEDDED_SURFACE =
+  "[&_*]:!rounded-none [&_*]:!shadow-none [&_*]:!backdrop-blur-none [&_*]:!bg-none " +
+  "[&_[class*='border-']]:!border-line-dark [&_[class*='bg-']]:!bg-surface-1 " +
+  "[&_[class*='text-bone-']]:!text-bone-2 [&_[class*='text-gray-']]:!text-bone-2 " +
+  "[&_.text-xs]:!text-[13px] [&_.type-instrument]:!text-[11px] " +
+  "[&_button]:min-h-11 [&_button]:!text-bone [&_a]:!text-bone [&_input]:!text-bone [&_textarea]:!text-bone " +
+  "[&_button]:focus-visible:!outline-verdant-500 [&_a]:focus-visible:!outline-verdant-500 " +
+  "[&_*]:motion-reduce:!transform-none [&_*]:motion-reduce:!animate-none";
+
+// The avatar menu portals to body, outside its styled dashboard trigger.
+// Keep these rules mounted only while this page is present.
+const PORTAL_STYLES = `
+  body:has([data-admin-orbital]) > :not(#root),
+  body:has([data-admin-orbital]) > :not(#root) * {
+    border-radius: 0 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    background-image: none !important;
+  }
+  body:has([data-admin-orbital]) > :not(#root) [class*="border-"] {
+    border-color: var(--line-dark) !important;
+  }
+  body:has([data-admin-orbital]) > :not(#root) [class*="bg-[linear-gradient"],
+  body:has([data-admin-orbital]) > :not(#root) [role="menu"] {
+    background-color: var(--surface-1) !important;
+  }
+  body:has([data-admin-orbital]) > :not(#root) .text-xs {
+    font-size: 13px !important;
+  }
+  body:has([data-admin-orbital]) > :not(#root) [class*="text-[10px]"],
+  body:has([data-admin-orbital]) > :not(#root) [class*="text-[9px]"] {
+    font-size: 11px !important;
+  }
+  body:has([data-admin-orbital]) > :not(#root) [class*="text-bone-"],
+  body:has([data-admin-orbital]) > :not(#root) [class*="text-white/"] {
+    color: var(--bone-2) !important;
+  }
+`;
+
+const orbitalItem: Variants = {
+  hidden: { opacity: 0, y: 16 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE_CANOPY } },
+  exit: { opacity: 0, transition: { duration: 0.15 } },
+};
+const orbitalContainer: Variants = {
+  hidden: { opacity: 1 },
+  visible: { opacity: 1, transition: { staggerChildren: 0.07 } },
+};
 
 /** Entrance for control-panel cards revealed by "+N more" (staggered via `custom` index). */
 const revealedNavCard: Variants = {
-  hidden: staggerItem.hidden,
+  hidden: orbitalItem.hidden,
   visible: (i: number = 0) => ({
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { ...tweenMedium, delay: i * 0.06 },
+    transition: { duration: 0.45, ease: EASE_CANOPY, delay: i * 0.06 },
   }),
-  exit: staggerItem.exit,
+  exit: orbitalItem.exit,
 };
 import {
   useAnnouncementsQuery,
@@ -96,8 +147,56 @@ const CONTACT_TOPIC_LABELS: Record<string, string> = {
 };
 
 const FIELD =
-  "w-full rounded-leaf-xs border border-bone-50/[0.12] bg-ink-950/80 px-3.5 py-3 text-sm text-bone-50 placeholder:text-ink-400 " +
-  "outline-none transition-[border-color,box-shadow] duration-300 ease-canopy focus:border-verdant-400/70 focus:shadow-glow min-h-[44px]";
+  "min-h-[44px] w-full rounded-none border border-line-dark bg-void px-3.5 py-3 text-sm text-bone placeholder:text-bone-2 " +
+  "outline-none transition-colors duration-150 focus:border-verdant-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdant-500 motion-reduce:transition-none";
+
+/** Static field-grid diagram stays inexpensive and legible under reduced motion. */
+function CanopyBlueprint() {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 440 340" fill="none"
+      className="pointer-events-none absolute -right-16 top-24 -z-10 w-[300px] text-blueprint opacity-20 md:-right-10 md:top-16 md:w-[42%] md:opacity-70">
+      <defs>
+        <pattern id="admin-canopy-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="0.8" fill="currentColor" opacity="0.4" />
+        </pattern>
+      </defs>
+      <path fill="url(#admin-canopy-grid)" d="M0 0H440V340H0z" />
+      <g stroke="currentColor" strokeWidth="0.8">
+        <ellipse cx="220" cy="220" rx="174" ry="65" opacity="0.5" />
+        <ellipse cx="220" cy="220" rx="142" ry="42" strokeDasharray="3 7" opacity="0.5" />
+        <ellipse cx="220" cy="190" rx="90" ry="136" transform="rotate(42 220 190)" opacity="0.3" />
+        <path d="M38 283H402M220 26V312M72 50V310M368 50V310" strokeDasharray="2 8" opacity="0.3" />
+        <path d="M220 44 180 103 198 103 159 151 184 151 135 210 164 210 114 266H326L276 210H305L256 151H281L242 103H260Z" />
+        <path d="M220 44 201 103 210 103 191 151 203 151 180 210 194 210 171 266H269L246 210H260L237 151H249L230 103H239Z" opacity="0.6" />
+        <path d="M180 103 220 117 260 103M159 151 220 172 281 151M135 210 220 238 305 210M114 266 220 294 326 266" opacity="0.65" />
+        <path d="M220 44V294M208 274V307H232V274M184 151 220 136 256 151M164 210 220 188 276 210" opacity="0.5" />
+        <path d="M88 86H151L174 110M293 159H346V126M285 281H372" opacity="0.7" />
+        <path d="M78 82V90M74 86H82M350 122H358M354 118V126" opacity="0.8" />
+      </g>
+      <g fill="currentColor">
+        <circle cx="220" cy="44" r="2.5" /><circle cx="135" cy="210" r="2" />
+        <circle cx="326" cy="266" r="2" /><circle cx="46" cy="220" r="2" />
+      </g>
+      <path d="M349 259h5v5h-5z" fill="#3DDC84" />
+      <path d="M174 108h4v4h-4z" fill="#FF3D00" />
+    </svg>
+  );
+}
+
+function DashboardNavCard({ title, description, icon, to, compact }: ComponentProps<typeof BrandedNavCard>) {
+  return (
+    <Link to={to} className={`${PANEL} group flex h-full flex-col gap-5 p-5 transition-colors duration-150 hover:border-bone-2 hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdant-500 motion-reduce:transition-none`}>
+      <div className="flex items-center justify-between gap-4 text-bone-2">
+        <span aria-hidden className="flex h-5 w-5 items-center justify-center [&_svg]:h-5 [&_svg]:w-5 [&_svg]:text-bone-2">{icon}</span>
+        <ArrowUpRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1 group-hover:text-verdant-500 motion-reduce:transform-none motion-reduce:transition-none" aria-hidden />
+      </div>
+      <div>
+        <h3 className={`font-display font-semibold leading-tight tracking-tight text-bone ${compact ? "text-base" : "text-xl"}`}>{title}</h3>
+        <p className="mt-2 text-[13px] leading-relaxed text-bone-2">{description}</p>
+      </div>
+    </Link>
+  );
+}
 
 function ContactRequestModalContent({ request, onClose }: { request: ContactRequest; onClose: () => void }) {
   const { modalRef, zIndex } = useModalOverlay({ isOpen: true, onClose, zIndex: 100 });
@@ -109,51 +208,51 @@ function ContactRequestModalContent({ request, onClose }: { request: ContactRequ
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
+        transition={{ duration: 0.15 }}
         aria-hidden
         onClick={(e) => e.target === e.currentTarget && onClose()}
       >
-        <motion.div className="absolute inset-0 bg-ink-950/80 backdrop-blur-sm" onClick={onClose} />
+        <motion.div className="absolute inset-0 bg-void/80" onClick={onClose} />
         <motion.div
           ref={modalRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="contact-request-title"
-          className={`${glass.elevated} relative w-full max-w-lg space-y-4 p-6 text-bone-100`}
-          initial={{ opacity: 0, scale: 0.96, y: 16, filter: "blur(8px)" }}
-          animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
-          exit={{ opacity: 0, scale: 0.96, y: 16 }}
-          transition={{ duration: 0.5, ease: EASE_CANOPY }}
+          className={`${PANEL} relative w-full max-w-lg space-y-4 p-6 text-bone-100`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15, ease: EASE_CANOPY }}
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p id="contact-request-title" className="type-instrument text-verdant-300">
+              <p id="contact-request-title" className="type-instrument text-verdant-500">
                 Contact message
               </p>
               <p className="type-display mt-1 text-2xl text-bone-50">{request.name}</p>
-              <a href={`mailto:${request.email}`} className="text-xs text-bone-300 transition-colors hover:text-verdant-300">
+              <a href={`mailto:${request.email}`} className="text-[13px] text-bone-2 transition-colors hover:text-verdant-500">
                 {request.email}
               </a>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-leaf-xs border border-bone-50/[0.1] bg-bone-50/[0.04] p-2 text-bone-300 transition hover:bg-bone-50/[0.08] hover:text-bone-50"
+              className="min-h-11 min-w-11 rounded-none border border-line-dark bg-surface-2 p-2 text-bone-2 transition-colors duration-150 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-verdant-500 motion-reduce:transition-none"
               aria-label="Close full message"
             >
               <X className="h-4 w-4" aria-hidden />
             </button>
           </div>
-          <div className={`${glass.subtle} space-y-2.5 p-4`}>
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-bone-400">
+          <div className={`${PANEL} space-y-2.5 p-4`}>
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">
               <span>{CONTACT_TOPIC_LABELS[request.topic] ?? request.topic}</span>
               <span>{new Date(request.submitted_at).toLocaleString()}</span>
             </div>
             <p className="whitespace-pre-line text-sm leading-relaxed text-bone-200">{request.message}</p>
           </div>
           <div className="flex justify-end">
-            <button type="button" onClick={onClose} className={`${canopy.buttonPrimary} px-5 py-2.5 text-sm`}>
+            <button type="button" onClick={onClose} className={`${PRIMARY_BUTTON} px-5 py-2.5 text-sm`}>
               Close
             </button>
           </div>
@@ -183,15 +282,17 @@ function SectionShell({
       id={id}
       className="scroll-mt-6 space-y-4"
       aria-label={label}
-      variants={reduce ? reducedMotionFade : scrollFadeUp}
+      variants={reduce ? reducedMotionFade : orbitalItem}
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.05 }}
     >
       <div className="flex items-center gap-3">
-        <Eyebrow index={index} tone="bone" className="flex-1">
-          {label}
-        </Eyebrow>
+        <h2 className="type-instrument flex min-w-0 flex-1 items-center gap-3 text-bone-2">
+          <span className="shrink-0 tabular-nums">{String(index).padStart(2, "0")} /</span>
+          <span>{label}</span>
+          <span aria-hidden className="h-px min-w-3 flex-1 bg-line-dark" />
+        </h2>
         {action}
       </div>
       {children}
@@ -396,103 +497,67 @@ export default function AdminDashboard() {
         <div className="text-center">
           <Shield className="mx-auto mb-4 h-16 w-16 text-rose-400" aria-hidden />
           <h2 className="type-display mb-2 text-3xl text-bone-50">Access Denied</h2>
-          <p className="text-bone-400">You do not have permission to view this page.</p>
+          <p className="text-bone-2">You do not have permission to view this page.</p>
         </div>
       </div>
     );
   }
 
-  const headline = `Welcome back, ${displayName}`;
-  const headlineWords = headline.split(" ");
-
   return (
     <DashboardLayout title="Admin Panel" pageHeading>
       <>
-        <div className="relative mx-auto w-full max-w-[1400px] pb-6">
-          <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10">
+        <style>{PORTAL_STYLES}</style>
+        <div data-admin-orbital className="relative mx-auto w-full max-w-[1400px] bg-void pb-6">
+          <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8">
             {/* Section rail */}
-            <aside className="sticky top-0 z-20 -mx-4 mb-4 bg-ink-950/60 px-4 py-2 backdrop-blur-md lg:static lg:mx-0 lg:mb-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none">
+            <aside className="sticky top-0 z-20 -mx-4 mb-6 border-y border-line-dark bg-void px-4 py-3 lg:static lg:mx-0 lg:mb-0 lg:border-y-0 lg:border-r lg:pl-0 lg:pr-5 lg:pt-0">
               <div className="lg:sticky lg:top-2">
-                <p className="type-instrument mb-3 hidden text-bone-50/40 lg:block">Command Canopy</p>
+                <p className="type-instrument mb-5 hidden text-bone-2 lg:block">Command Canopy</p>
                 <SectionRail sections={railSections} active={activeSection} onJump={jumpTo} />
               </div>
             </aside>
 
-            <div className="space-y-12 md:space-y-16">
+            <div className="min-w-0 space-y-16 md:space-y-20">
               {/* ------------------------------------------------------------ */}
               {/* 01 · Hero + At a glance                                        */}
               {/* ------------------------------------------------------------ */}
-              <section id={SECTION_IDS.glance} className="scroll-mt-6" aria-label="At a glance">
+              <SectionShell id={SECTION_IDS.glance} index={1} label="At a glance" reduce={reduce}>
                 <motion.div
-                  className={`${canopy.hero} p-6 sm:p-8 lg:p-10`}
-                  initial={reduce ? false : { opacity: 0, y: 28, filter: "blur(12px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ duration: 1, ease: EASE_CANOPY }}
+                  className={`${PANEL} isolate overflow-hidden p-5 sm:p-8 lg:p-10`}
+                  initial={reduce ? false : { opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
                 >
-                  {/* seed orb — 3D hero object */}
-                  {!caps.isLowEnd && !caps.isMobile && (
-                    <motion.img
-                      src="/assets/canopy/orb.webp"
-                      alt=""
-                      aria-hidden
-                      width={1024}
-                      height={1024}
-                      decoding="async"
-                      className={`pointer-events-none absolute -right-24 -top-24 hidden w-[420px] select-none mix-blend-screen md:block lg:-right-16 lg:-top-28 lg:w-[500px] ${reduce ? "" : "animate-drift"}`}
-                      style={{
-                        maskImage: "radial-gradient(50% 50% at 50% 50%, black 45%, transparent 100%)",
-                        WebkitMaskImage: "radial-gradient(50% 50% at 50% 50%, black 45%, transparent 100%)",
-                      }}
-                      initial={reduce ? false : { opacity: 0, scale: 0.85, rotate: 8 }}
-                      animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                      transition={{ duration: 1.8, ease: EASE_CANOPY, delay: 0.2 }}
-                    />
-                  )}
+                  <span aria-hidden className="pointer-events-none absolute right-0 top-0 h-2 w-2 border-r border-t border-bone-2" />
+                  <span aria-hidden className="pointer-events-none absolute bottom-0 left-0 h-2 w-2 border-b border-l border-bone-2" />
+                  <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_90%_20%,rgba(0,161,255,0.08),transparent_55%)]" />
+                  <CanopyBlueprint />
 
-                  <div className="relative flex items-start justify-between gap-4">
-                    <div className="min-w-0 flex-1">
-                      <Eyebrow tone="verdant" rule={false}>
-                        <span className="inline-flex items-center gap-2">
-                          <Radio className="h-3 w-3 animate-pulse" aria-hidden />
-                          Command Canopy · {role}
-                        </span>
-                      </Eyebrow>
-
-                      <h1 className="type-display mt-5 max-w-3xl text-balance text-[clamp(2.25rem,6vw,4.75rem)] font-light text-bone-50">
-                        {headlineWords.map((w, i) => (
-                          <motion.span
-                            key={`${w}-${i}`}
-                            className={`inline-block ${i === headlineWords.length - 1 ? "italic text-verdant-300 text-glow" : ""}`}
-                            variants={reduce ? reducedMotionFade : riseThroughBlur}
-                            initial="hidden"
-                            animate="visible"
-                            transition={{ delay: reduce ? 0 : 0.2 + i * 0.08 }}
-                          >
-                            {w}
-                            {i < headlineWords.length - 1 && "\u00A0"}
-                          </motion.span>
-                        ))}
-                      </h1>
-
-                      <motion.p
-                        className="mt-4 max-w-xl text-pretty text-base text-bone-300 sm:text-lg"
-                        initial={reduce ? false : { opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, ease: EASE_CANOPY, delay: 0.55 }}
-                      >
-                        Every instrument of the operation on one surface — people, broadcasts, requests and safety.
-                      </motion.p>
+                  <div className="relative">
+                    <div className="flex items-start justify-between gap-4">
+                      <p className="type-instrument flex max-w-[70%] items-start gap-2.5 leading-relaxed text-bone-2">
+                        <span aria-hidden className="mt-1 h-2 w-2 shrink-0 bg-verdant-500" />
+                        Command Canopy / {role}
+                      </p>
+                      <div className="shrink-0 [&_button]:!rounded-none [&_button]:!border-line-dark [&_button]:!bg-surface-2 [&_button]:!shadow-none [&_button]:!backdrop-blur-none">
+                        <AvatarDropdownPortal
+                          email={session?.user?.email}
+                          role={role}
+                          fullName={displayName}
+                          avatarUrl={avatarUrl}
+                          theme="gold"
+                          onSignOut={handleSignOut}
+                        />
+                      </div>
                     </div>
-
-                    <div className="relative z-10 shrink-0">
-                      <AvatarDropdownPortal
-                        email={session?.user?.email}
-                        role={role}
-                        fullName={displayName}
-                        avatarUrl={avatarUrl}
-                        theme="gold"
-                        onSignOut={handleSignOut}
-                      />
+                    <div className="mt-7 md:max-w-[72%]">
+                      <h1 className="type-display text-[clamp(2.5rem,5vw,4rem)] text-bone">
+                        Welcome back,<br />
+                        <span className="type-editorial block break-words">{displayName}</span>
+                      </h1>
+                      <p className="mt-5 max-w-lg text-pretty text-base leading-relaxed text-bone-2">
+                        Every instrument of the operation on one surface — people, broadcasts, requests and safety.
+                      </p>
                     </div>
                   </div>
 
@@ -500,7 +565,7 @@ export default function AdminDashboard() {
                     <AdminKpiBand pendingRequests={contactRequests.length} onShowRequests={() => jumpTo(SECTION_IDS.inbox)} />
                   </div>
                 </motion.div>
-              </section>
+              </SectionShell>
 
               {/* 02 · Quick access */}
               <SectionShell id={SECTION_IDS.quick} index={2} label="Quick access" reduce={reduce}>
@@ -512,14 +577,14 @@ export default function AdminDashboard() {
               <SectionShell id={SECTION_IDS.navigate} index={3} label="Navigate the app" reduce={reduce}>
                 <motion.div
                   className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0 lg:grid-cols-5 [&::-webkit-scrollbar]:hidden"
-                  variants={reduce ? reducedMotionFade : unfurlContainer}
+                  variants={reduce ? reducedMotionFade : orbitalContainer}
                   initial="hidden"
                   whileInView="visible"
                   viewport={{ once: true, amount: 0.2 }}
                 >
                   {ADMIN_ROLE_DASHBOARDS_NAV_CARDS.map((card) => (
-                    <motion.div key={card.to} variants={reduce ? reducedMotionFade : staggerItem} className="w-[68%] flex-none snap-center sm:w-auto">
-                      <BrandedNavCard
+                    <motion.div key={card.to} variants={reduce ? reducedMotionFade : orbitalItem} className="w-[68%] flex-none snap-center sm:w-auto">
+                      <DashboardNavCard
                         title={card.title.replace(/ Dashboard$/, "")}
                         description={card.description}
                         icon={card.icon}
@@ -543,10 +608,10 @@ export default function AdminDashboard() {
                     <button
                       type="button"
                       onClick={() => setShowAllNavCards((p) => !p)}
-                      className="tap-44 relative inline-flex items-center gap-1.5 rounded-full border border-bone-50/[0.12] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-bone-300 transition-colors hover:border-verdant-400/50 hover:text-verdant-200"
+                      className="relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-none border border-line-dark px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 transition-colors duration-150 hover:border-verdant-500 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-verdant-500 motion-reduce:transition-none"
                     >
                       {showAllNavCards ? "Show less" : `+${hiddenCount} more`}
-                      <motion.span animate={{ rotate: showAllNavCards ? 180 : 0 }} transition={{ duration: 0.4, ease: EASE_CANOPY }}>
+                      <motion.span animate={{ rotate: reduce ? 0 : showAllNavCards ? 180 : 0 }} transition={{ duration: 0.4, ease: EASE_CANOPY }}>
                         <ChevronDown className="h-3 w-3" aria-hidden />
                       </motion.span>
                     </button>
@@ -555,7 +620,7 @@ export default function AdminDashboard() {
               >
                 <motion.div
                   className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
-                  variants={reduce ? reducedMotionFade : unfurlContainer}
+                  variants={reduce ? reducedMotionFade : orbitalContainer}
                   initial="hidden"
                   whileInView="visible"
                   viewport={{ once: true, amount: 0.1 }}
@@ -569,16 +634,14 @@ export default function AdminDashboard() {
                       return (
                         <motion.div
                           key={card.to}
-                          variants={reduce ? reducedMotionFade : revealedLater ? revealedNavCard : staggerItem}
+                          variants={reduce ? reducedMotionFade : revealedLater ? revealedNavCard : orbitalItem}
                           {...(revealedLater
                             ? { initial: "hidden", animate: "visible", custom: index - VISIBLE_NAV_CARD_COUNT }
                             : {})}
-                          layout
-                          exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.2 } }}
+                          layout={!reduce}
+                          exit={{ opacity: 0, transition: { duration: 0.15 } }}
                         >
-                          <TiltCard max={5} className="h-full rounded-leaf">
-                            <BrandedNavCard title={card.title} description={card.description} icon={card.icon} to={card.to} variant={card.variant ?? "gold"} />
-                          </TiltCard>
+                          <DashboardNavCard title={card.title} description={card.description} icon={card.icon} to={card.to} variant={card.variant ?? "gold"} />
                         </motion.div>
                       );
                     })}
@@ -598,7 +661,7 @@ export default function AdminDashboard() {
                     onClick={() => setComposerOpen(true)}
                     disabled={composerOpen}
                     aria-expanded={composerOpen}
-                    className={`${canopy.buttonPrimary} px-4 py-2 text-xs`}
+                    className={`${PRIMARY_BUTTON} px-4 py-2 text-[13px]`}
                   >
                     <Megaphone className="h-3.5 w-3.5" aria-hidden />
                     <span className="sm:hidden">New</span>
@@ -608,12 +671,12 @@ export default function AdminDashboard() {
               >
                 <div className="grid items-start gap-4 lg:grid-cols-[1.1fr_0.9fr]">
                   {/* Composer */}
-                  <div className={`${glass.cardGold} relative self-start p-5 sm:p-6`}>
+                  <div className={`${PANEL} relative self-start p-5 sm:p-6`}>
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="type-instrument text-verdant-300">{isEditMode ? "Edit" : "Publish"}</p>
+                        <p className="type-instrument text-verdant-500">{isEditMode ? "Edit" : "Publish"}</p>
                         <h3 className="type-display mt-1 text-2xl text-bone-50 sm:text-3xl">{isEditMode ? "Edit announcement" : "Create announcement"}</h3>
-                        <p className="mt-2 max-w-md text-sm text-bone-300">
+                        <p className="mt-2 max-w-md text-sm text-bone-2">
                           {isEditMode ? "Update the details below and save your changes." : "Publish news that appears instantly on the announcements page."}
                         </p>
                       </div>
@@ -625,15 +688,15 @@ export default function AdminDashboard() {
                           key="composer"
                           initial={reduce ? false : { opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.5, ease: EASE_CANOPY }}
+                          exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                          transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
                           className="overflow-hidden"
                         >
                           <div className="mt-5 space-y-4">
                             {feedback && (
                               <div
                                 role={feedback.type === "error" ? "alert" : "status"}
-                                className={`rounded-leaf-xs border px-3.5 py-2.5 text-sm ${
+                                className={`rounded-none border px-3.5 py-2.5 text-sm ${
                                   feedback.type === "success"
                                     ? "border-verdant-500/30 bg-verdant-500/10 text-verdant-100"
                                     : "border-rose-500/30 bg-rose-500/10 text-rose-100"
@@ -645,7 +708,7 @@ export default function AdminDashboard() {
 
                             <form aria-label={isEditMode ? "Edit announcement form" : "Create announcement form"} className="space-y-4" onSubmit={handleCreateAnnouncement}>
                               {isEditMode && editingAnnouncement && (
-                                <div className="flex items-center gap-2 border-b border-bone-50/[0.08] pb-2 font-mono text-[11px] text-verdant-300">
+                                <div className="flex items-center gap-2 border-b border-line-dark pb-2 font-mono text-[11px] text-verdant-500">
                                   <Pencil className="h-3 w-3" aria-hidden />
                                   <span className="truncate">
                                     Editing: <strong className="text-bone-50">{editingAnnouncement.title}</strong>
@@ -653,13 +716,13 @@ export default function AdminDashboard() {
                                 </div>
                               )}
                               <div className="space-y-2">
-                                <label htmlFor="ann-title" className="type-instrument block text-bone-300">
+                                <label htmlFor="ann-title" className="type-instrument block text-bone-2">
                                   Title
                                 </label>
                                 <input id="ann-title" type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. New safety protocols" className={FIELD} />
                               </div>
                               <div className="space-y-2">
-                                <label htmlFor="ann-message" className="type-instrument block text-bone-300">
+                                <label htmlFor="ann-message" className="type-instrument block text-bone-2">
                                   Message
                                 </label>
                                 <textarea
@@ -673,7 +736,7 @@ export default function AdminDashboard() {
                               </div>
 
                               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                                <label className="inline-flex items-center gap-2 text-xs text-bone-300">
+                                <label className="inline-flex items-center gap-2 text-[13px] text-bone-2">
                                   <input type="checkbox" checked={scheduleLater} onChange={(e) => setScheduleLater(e.target.checked)} className="h-4 w-4 accent-verdant-400" />
                                   Schedule publish date
                                 </label>
@@ -684,8 +747,8 @@ export default function AdminDashboard() {
                                       value={publishDate}
                                       onChange={(e) => setPublishDate(e.target.value)}
                                       helperText="Goes live at 12:01 AM"
-                                      containerClassName="text-bone-50"
-                                      labelClassName="type-instrument text-bone-300"
+                                      containerClassName={`text-bone ${EMBEDDED_SURFACE}`}
+                                      labelClassName="type-instrument text-bone-2"
                                       variant="gold"
                                     />
                                   </div>
@@ -693,7 +756,7 @@ export default function AdminDashboard() {
                               </div>
 
                               <div className="flex gap-2 pt-1">
-                                <button type="submit" disabled={!isValid || isSaving} className={`${canopy.buttonPrimary} flex-1 text-sm`}>
+                                <button type="submit" disabled={!isValid || isSaving} className={`${PRIMARY_BUTTON} flex-1 text-sm`}>
                                   {isSaving ? (isEditMode ? "Updating..." : "Publishing...") : isEditMode ? "Update" : "Publish"}
                                 </button>
                                 <button
@@ -702,17 +765,17 @@ export default function AdminDashboard() {
                                     setComposerOpen(false);
                                     if (isEditMode) resetToCreateMode();
                                   }}
-                                  className={`${canopy.buttonGhost} text-sm`}
+                                  className={`${SECONDARY_BUTTON} text-sm`}
                                 >
                                   {isEditMode ? "Cancel" : "Hide"}
                                 </button>
                               </div>
-                              {isSaving && <div className="vein" />}
+                              {isSaving && <div className="h-px bg-verdant-500" />}
                             </form>
                           </div>
                         </motion.div>
                       ) : (
-                        <motion.p key="closed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-5 border-t border-bone-50/[0.08] pt-4 text-xs text-bone-400">
+                        <motion.p key="closed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-5 border-t border-line-dark pt-4 text-[13px] text-bone-2">
                           Open the composer to publish an update.
                         </motion.p>
                       )}
@@ -720,23 +783,23 @@ export default function AdminDashboard() {
                   </div>
 
                   {/* Recent */}
-                  <div className={`${glass.card} flex flex-col p-5 sm:p-6`}>
+                  <div className={`${PANEL} flex flex-col p-5 sm:p-6`}>
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="type-instrument text-bone-300">Recent</p>
+                        <p className="type-instrument text-bone-2">Recent</p>
                         <h3 className="type-display mt-1 text-2xl text-bone-50">Broadcast log</h3>
                       </div>
-                      <Megaphone className="h-4 w-4 text-verdant-300" aria-hidden />
+                      <Megaphone className="h-4 w-4 text-verdant-500" aria-hidden />
                     </div>
                     <div className="mt-4 flex-1">
                       {announcementsLoading ? (
                         <div className="space-y-2">
                           {Array.from({ length: 4 }).map((_, i) => (
-                            <div key={i} className="h-14 animate-pulse rounded-leaf-xs bg-bone-50/5" />
+                            <div key={i} className="h-14 rounded-none bg-bone-50/5" />
                           ))}
                         </div>
                       ) : !announcements || announcements.length === 0 ? (
-                        <p className="text-xs text-bone-400">No announcements yet.</p>
+                        <p className="text-[13px] text-bone-2">No announcements yet.</p>
                       ) : (
                         <ul className="max-h-[420px] space-y-1.5 overflow-y-auto pr-1">
                           {announcements.map((announcement, i) => {
@@ -745,22 +808,22 @@ export default function AdminDashboard() {
                             return (
                               <li
                                 key={announcement.id}
-                                className={`group relative flex items-center gap-3 rounded-leaf-xs border px-3 py-2.5 transition-colors duration-300 ${
-                                  isEditing ? "border-verdant-400/50 bg-verdant-500/10" : "border-bone-50/[0.06] bg-ink-950/50 hover:border-verdant-400/30"
+                                className={`group relative flex items-center gap-3 rounded-none border px-3 py-2.5 transition-colors duration-300 ${
+                                  isEditing ? "border-verdant-400/50 bg-verdant-500/10" : "border-line-dark bg-void hover:border-verdant-400/30"
                                 }`}
                               >
-                                <span className="type-instrument w-5 text-bone-50/30">{String(i + 1).padStart(2, "0")}</span>
+                                <span className="type-instrument w-5 text-bone-2">{String(i + 1).padStart(2, "0")}</span>
                                 <div className="min-w-0 flex-1">
                                   <p className="truncate text-sm font-medium text-bone-50">{announcement.title}</p>
-                                  <p className="mt-0.5 truncate font-mono text-[10px] text-bone-400">
+                                  <p className="mt-0.5 truncate font-mono text-[11px] text-bone-2">
                                     {announcement.date} · {authorDisplay}
                                   </p>
                                 </div>
                                 <button
                                   type="button"
                                   onClick={() => handleEditAnnouncement(announcement)}
-                                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-leaf-xs border transition-colors ${
-                                    isEditing ? "border-verdant-400/50 bg-verdant-500/20 text-verdant-200" : "border-bone-50/[0.1] text-bone-300 hover:border-verdant-400/40 hover:text-verdant-200"
+                                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-none border transition-colors ${
+                                    isEditing ? "border-verdant-400/50 bg-verdant-500/20 text-verdant-200" : "border-line-dark text-bone-2 hover:border-verdant-400/40 hover:text-verdant-200"
                                   }`}
                                   aria-label={`Edit announcement: ${announcement.title}`}
                                 >
@@ -783,25 +846,25 @@ export default function AdminDashboard() {
                 label="Inbox"
                 reduce={reduce}
                 action={
-                  <span className={canopy.pillLive}>
-                    <span className="h-1.5 w-1.5 rounded-full bg-verdant-400 animate-pulse" />
-                    <span className="font-mono text-[10px] uppercase tracking-[0.15em]">{contactRequests.length} live</span>
+                  <span className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-none border border-line-dark bg-surface-1 px-3 py-2 text-verdant-500">
+                    <span className="h-1.5 w-1.5 rounded-full bg-verdant-500" />
+                    <span className="font-mono text-[11px] uppercase tracking-[0.15em]">{contactRequests.length} live</span>
                   </span>
                 }
               >
-                <div className={`${glass.cardGold} space-y-4 p-5 sm:p-6`}>
+                <div className={`${PANEL} space-y-4 p-5 sm:p-6`}>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="type-instrument text-verdant-300">Contact requests</p>
+                      <p className="type-instrument text-verdant-500">Contact requests</p>
                       <h3 className="type-display mt-1 text-2xl text-bone-50 sm:text-3xl">Messages from the field</h3>
-                      <p className="mt-2 max-w-lg text-sm text-bone-300">Routed here from the Contact page for follow-up.</p>
+                      <p className="mt-2 max-w-lg text-sm text-bone-2">Routed here from the Contact page for follow-up.</p>
                     </div>
-                    <Inbox className="hidden h-5 w-5 text-verdant-300 sm:block" aria-hidden />
+                    <Inbox className="hidden h-5 w-5 text-verdant-500 sm:block" aria-hidden />
                   </div>
 
                   {contactRequests.length > 0 && (
                     <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                      <Filter className="h-3 w-3 shrink-0 text-bone-400" aria-hidden />
+                      <Filter className="h-3 w-3 shrink-0 text-bone-2" aria-hidden />
                       <div className="flex gap-1.5">
                         {["all", "general", "hr", "safety", "payroll"].map((topic) => {
                           const active = contactTopicFilter === topic;
@@ -811,8 +874,8 @@ export default function AdminDashboard() {
                               type="button"
                               onClick={() => setContactTopicFilter(topic)}
                               aria-pressed={active}
-                              className={`tap-44 relative whitespace-nowrap rounded-full border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.15em] transition-colors duration-300 ${
-                                active ? "border-verdant-400 bg-verdant-400 text-ink-950" : "border-bone-50/[0.12] text-bone-300 hover:border-verdant-400/40 hover:text-bone-50"
+                              className={`tap-44 relative whitespace-nowrap min-h-11 rounded-none border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.15em] transition-colors duration-300 ${
+                                active ? "border-verdant-400 bg-verdant-400 text-ink-950" : "border-line-dark text-bone-2 hover:border-verdant-400/40 hover:text-bone-50"
                               }`}
                             >
                               {topic === "all" ? "All" : CONTACT_TOPIC_LABELS[topic] ?? topic}
@@ -821,7 +884,7 @@ export default function AdminDashboard() {
                         })}
                       </div>
                       {contactTopicFilter !== "all" && (
-                        <button type="button" onClick={() => setContactTopicFilter("all")} className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] uppercase tracking-[0.15em] text-bone-400 hover:text-bone-50">
+                        <button type="button" onClick={() => setContactTopicFilter("all")} className="inline-flex min-h-11 shrink-0 items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-verdant-500">
                           <X className="h-3 w-3" aria-hidden />
                           Reset
                         </button>
@@ -830,7 +893,7 @@ export default function AdminDashboard() {
                   )}
 
                   {contactError && (
-                    <div role="alert" className="rounded-leaf-xs border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-100">
+                    <div role="alert" className="rounded-none border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-100">
                       {contactError}
                     </div>
                   )}
@@ -838,38 +901,38 @@ export default function AdminDashboard() {
                   {contactLoading ? (
                     <div className="grid gap-2.5 sm:grid-cols-2">
                       {Array.from({ length: 4 }).map((_, i) => (
-                        <div key={i} className="h-28 animate-pulse rounded-leaf-sm bg-bone-50/5" />
+                        <div key={i} className="h-28 rounded-none bg-bone-50/5" />
                       ))}
                     </div>
                   ) : filteredContactRequests.length === 0 ? (
-                    <p className="py-2 text-sm text-bone-400">{contactRequests.length === 0 ? "No contact requests yet." : "No requests match this filter."}</p>
+                    <p className="py-2 text-sm text-bone-2">{contactRequests.length === 0 ? "No contact requests yet." : "No requests match this filter."}</p>
                   ) : (
                     <div className="grid gap-2.5 sm:grid-cols-2">
                       {filteredContactRequests.map((request, index) => (
                         <motion.article
                           key={request.id}
-                          initial={reduce ? false : { opacity: 0, y: 14, filter: "blur(4px)" }}
-                          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                          transition={{ duration: 0.6, ease: EASE_CANOPY, delay: index * 0.05 }}
-                          whileTap={{ scale: 0.985 }}
+                          initial={reduce ? false : { opacity: 0, y: 14 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY, delay: reduce ? 0 : index * 0.05 }}
+                          whileTap={reduce ? undefined : { scale: 0.985 }}
                           onClick={() => setExpandedRequest(request)}
-                          className="group cursor-pointer space-y-2 rounded-leaf-sm border border-bone-50/[0.08] bg-ink-950/50 p-4 transition-colors duration-300 hover:border-verdant-400/40 hover:bg-ink-900/70"
+                          className="group cursor-pointer space-y-2 rounded-none border border-line-dark bg-void p-4 transition-colors duration-300 hover:border-verdant-400/40 hover:bg-surface-2"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm font-semibold text-bone-50">{request.name}</p>
-                              <a href={`mailto:${request.email}`} onClick={(e) => e.stopPropagation()} className="block truncate text-[11px] text-bone-400 transition-colors hover:text-verdant-300">
+                              <a href={`mailto:${request.email}`} onClick={(e) => e.stopPropagation()} className="block truncate text-[13px] text-bone-2 transition-colors hover:text-verdant-500">
                                 {request.email}
                               </a>
                             </div>
-                            <span className="shrink-0 rounded-full border border-bone-50/[0.12] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.15em] text-bone-300">
+                            <span className="shrink-0 rounded-none border border-line-dark px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.15em] text-bone-2">
                               {CONTACT_TOPIC_LABELS[request.topic] ?? request.topic}
                             </span>
                           </div>
-                          <p className="line-clamp-2 text-xs leading-relaxed text-bone-300">{request.message}</p>
-                          <div className="flex items-center justify-between font-mono text-[10px]">
-                            <span className="text-bone-400">{new Date(request.submitted_at).toLocaleString()}</span>
-                            <span className="text-verdant-300 opacity-70 transition-opacity group-hover:opacity-100">Open ↗</span>
+                          <p className="line-clamp-2 text-[13px] leading-relaxed text-bone-2">{request.message}</p>
+                          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                            <span className="text-bone-2">{new Date(request.submitted_at).toLocaleString()}</span>
+                            <span className="text-verdant-500">Open ↗</span>
                           </div>
                         </motion.article>
                       ))}
@@ -880,27 +943,29 @@ export default function AdminDashboard() {
 
               {/* 07 · Push */}
               <SectionShell id={SECTION_IDS.push} index={7} label="Push notifications" reduce={reduce}>
-                <div className={`${glass.cardGold} space-y-5 p-5 sm:p-6`}>
+                <div className={`${PANEL} space-y-5 p-5 sm:p-6`}>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="type-instrument text-verdant-300">Push</p>
+                      <p className="type-instrument text-verdant-500">Push</p>
                       <h3 className="type-display mt-1 text-2xl text-bone-50 sm:text-3xl">Send a push notification</h3>
-                      <p className="mt-2 max-w-lg text-sm text-bone-300">Broadcast directly to users' devices. Target everyone, specific roles, or job crews.</p>
+                      <p className="mt-2 max-w-lg text-sm text-bone-2">Broadcast directly to users' devices. Target everyone, specific roles, or job crews.</p>
                     </div>
-                    <Bell className="hidden h-5 w-5 text-verdant-300 sm:block" aria-hidden />
+                    <Bell className="hidden h-5 w-5 text-verdant-500 sm:block" aria-hidden />
                   </div>
-                  <div className="border-t border-bone-50/[0.08] pt-5">
+                  <div className={`border-t border-line-dark pt-5 ${EMBEDDED_SURFACE}`}>
                     <AdminManualNotifications />
                   </div>
                 </div>
-                <div className="flex justify-center">
+                <div className={`flex justify-center ${EMBEDDED_SURFACE}`}>
                   <EnableNotificationsButton variant="gold" />
                 </div>
               </SectionShell>
 
               {/* 08 · Incidents */}
               <SectionShell id={SECTION_IDS.incidents} index={8} label="Safety incidents" reduce={reduce}>
-                <SafetyIncidentsList onLogIncident={() => setShowIncidentModal(true)} />
+                <div className={`${PANEL} p-5 sm:p-6 ${EMBEDDED_SURFACE}`}>
+                  <SafetyIncidentsList onLogIncident={() => setShowIncidentModal(true)} />
+                </div>
               </SectionShell>
             </div>
           </div>
