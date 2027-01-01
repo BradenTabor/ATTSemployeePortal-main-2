@@ -15,11 +15,11 @@ Done:
   - run 1798827317604-1f240e1a integrated, 5 files
   - run 1798826452784-daba05a5 integrated, 2 files
 Running:
-  - 1798837831340-4cee1a8d running (queued 0, running 1, complete 0, failed 0, timeout 0, cancelled 0, skipped 0)
+  - 1798838342136-35ed85d8 running (queued 0, running 1, complete 0, failed 0, timeout 0, cancelled 0, skipped 0)
 Needs the owner: none
 Next 3 actions:
-  1. swarm monitor 1798837831340-4cee1a8d --watch
-  2. swarm inspect 1798837194856-553e3d5e --results
+  1. swarm monitor 1798838342136-35ed85d8 --watch
+  2. swarm inspect 1798837831340-4cee1a8d --results
   3. swarm "describe the goal in one sentence"
 Rules:
   - Route cheapest first: Haiku (anthropic), Cursor, Codex; Claude only after two failures; Hermes only for research; OpenRouter only for non-sensitive bookkeeping.
@@ -31,4 +31,4 @@ Rules:
 
 Pending approvals: none
 
-Generated at: 2027-01-01T21:18:39.147Z
+Generated at: 2027-01-01T21:21:27.244Z
