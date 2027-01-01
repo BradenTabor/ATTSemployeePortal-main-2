@@ -371,7 +371,7 @@ export function StepSpans({
                           value={span.location}
                           onChange={(e) => onSpanChange(globalIndex, "location", e.target.value)}
                           placeholder="e.g., Pole 42, Main St & 5th"
-                          className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-base text-ink placeholder:text-ink focus:outline-none focus-visible:border-ember"
+                          className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-base text-ink placeholder:text-ink-2/50 focus:outline-none focus-visible:border-ember"
                         />
                       </div>
                       <div>
@@ -386,7 +386,7 @@ export function StepSpans({
                             onChange={(e) => onSpanChange(globalIndex, "initials", e.target.value.toUpperCase())}
                             placeholder="ABC"
                             maxLength={4}
-                            className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-base text-ink placeholder:text-ink focus:outline-none focus-visible:border-ember uppercase"
+                            className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-base text-ink placeholder:text-ink-2/50 focus:outline-none focus-visible:border-ember uppercase"
                           />
                           {userInitials && !span.initials && (
                             <button
@@ -445,7 +445,7 @@ export function StepSpans({
                         value={span.hazards}
                         onChange={(e) => onSpanChange(globalIndex, "hazards", e.target.value)}
                         placeholder="Describe hazards for this span..."
-                        className="min-h-11 w-full min-w-0 resize-y rounded-none border border-line-light bg-paper-2 px-3 py-2 text-base text-ink placeholder:text-ink focus:outline-none focus-visible:border-ember"
+                        className="min-h-11 w-full min-w-0 resize-y rounded-none border border-line-light bg-paper-2 px-3 py-2 text-base text-ink placeholder:text-ink-2/50 focus:outline-none focus-visible:border-ember"
                       />
                     </div>
 
@@ -493,7 +493,7 @@ export function StepSpans({
                         value={span.mitigation}
                         onChange={(e) => onSpanChange(globalIndex, "mitigation", e.target.value)}
                         placeholder="Describe mitigation steps..."
-                        className="min-h-11 w-full min-w-0 resize-y rounded-none border border-line-light bg-paper-2 px-3 py-2 text-base text-ink placeholder:text-ink focus:outline-none focus-visible:border-ember"
+                        className="min-h-11 w-full min-w-0 resize-y rounded-none border border-line-light bg-paper-2 px-3 py-2 text-base text-ink placeholder:text-ink-2/50 focus:outline-none focus-visible:border-ember"
                       />
                     </div>
                   </div>

@@ -1,4 +1,4 @@
-import { Check, CheckCircle2 } from "lucide-react";
+import { Check } from "lucide-react";
 import { cn } from "../../../lib/utils";
 
 type ConditionState = "good" | "needs_replaced";
@@ -75,13 +75,11 @@ export function StepSafetyPpe({
                     : "border-line-light bg-paper text-ink-2 hover:border-ink-2 hover:bg-paper-2 active:bg-paper-3"
                 )}
               >
-                <CheckCircle2
-                  aria-hidden="true"
-                  className={cn(
-                    "w-4 h-4 flex-shrink-0",
-                    active ? "text-ember" : "text-ink-2"
-                  )}
-                />
+                {active ? (
+                  <Check aria-hidden="true" className="w-4 h-4 flex-shrink-0 text-ember" />
+                ) : (
+                  <span aria-hidden="true" className="block h-4 w-4 flex-shrink-0 border border-line-light" />
+                )}
                 <span className="min-w-0 font-medium leading-snug">{job.label}</span>
               </button>
             );

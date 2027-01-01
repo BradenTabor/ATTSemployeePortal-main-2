@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  ChevronDown,
   ChevronLeft,
   Loader2,
   Save,
@@ -79,6 +80,7 @@ export function JsaWizard({
   banner,
 }: JsaWizardProps) {
   const reduceMotion = useReducedMotion();
+  const [errorsExpanded, setErrorsExpanded] = useState(false);
   const [direction, setDirection] = useState(0);
   const [completeError, setCompleteError] = useState<string | null>(null);
   const [showSaveOptions, setShowSaveOptions] = useState(false);
@@ -268,7 +270,7 @@ export function JsaWizard({
             </div>
             <span className="type-instrument shrink-0 text-bone-2" aria-hidden="true">{currentStep}/{totalSteps}</span>
           </div>
-          <p className="sr-only sm:hidden">Swipe left/right to navigate steps</p>
+          <p className="mt-1.5 text-center text-xs text-bone-2 sm:hidden">Step {currentStep} of {totalSteps} · {JSA_STEPS.find((st) => st.id === currentStep)?.shortTitle}</p>
         </div>
       </div>
 
@@ -370,47 +372,63 @@ export function JsaWizard({
             </button>
           )}
         </div>
-        {isLastStep && !isValid && (
-          <div role="alert" className="mx-3 mb-2 border-t-2 border-danger/70 bg-danger/5 px-3 py-2 text-left text-[13px] leading-snug text-bone">
-            <p className="mb-1 flex items-center gap-1.5 font-semibold text-danger">
-              <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0" />
-              {(() => {
-                const count = Object.values(validationErrors || {}).filter((e) => e && typeof e === 'string' && e.trim()).length;
-                return count > 0 ? `Please fix ${count} ${count === 1 ? 'issue' : 'issues'}:` : 'Please fix the following issues:';
-              })()}
-            </p>
-            <div className="grid gap-x-4 gap-y-0.5 sm:grid-cols-2">
-              {(() => {
-                const actualErrors = Object.entries(validationErrors || {})
-                  .filter(([, error]) => error && typeof error === 'string' && error.trim())
-                  .map(([field, error]) => ({ field, error: error as string }));
-                if (actualErrors.length === 0) {
-                  return <p className="text-bone-2">Check all required fields: date, location, contacts (with valid phone numbers), jobs, and signature</p>;
-                }
-                const LABELS: Record<string, [string, number]> = {
-                  jobDate: ['Date', 1], workLocation: ['Location', 1], ocContact: ['OC Contact', 1],
-                  docContact: ['DOC Contact', 1], gfContact: ['GF Contact', 1], safetyContact: ['Safety Contact', 1],
-                  jobsPerformed: ['Jobs', 2], jobsOther: ['Other job', 2], ppe: ['PPE', 2],
-                  weatherConditions: ['Weather', 3], weatherModifiers: ['Weather', 3],
-                  hazardsPresent: ['Hazards', 4], trafficHazards: ['Traffic hazards', 4], trafficSetup: ['Traffic setup', 4],
-                  spans: ['Tree spans', 5], employeeSignature: ['Signature', 6], notes: ['Notes', 6],
-                };
-                return actualErrors.map(({ field, error }) => {
-                  const [label, step] = LABELS[field] ?? [field.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()), 6];
-                  return (
-                    <button key={field} type="button" onClick={() => goToStep(step)}
-                      className="block w-full text-left text-bone-2 transition-colors hover:text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember">
-                      <span className="font-medium text-bone">{label}</span>
-                      <span aria-hidden="true"> — </span>
-                      <span>{error}</span>
-                      <span className="ml-1.5 font-mono text-[11px] text-ember">STEP {step}</span>
+        {isLastStep && !isValid && (() => {
+          const actualErrors = Object.entries(validationErrors || {})
+            .filter(([, error]) => error && typeof error === 'string' && error.trim())
+            .map(([field, error]) => ({ field, error: error as string }));
+          const LABELS: Record<string, [string, number]> = {
+            jobDate: ['Date', 1], workLocation: ['Location', 1], ocContact: ['OC Contact', 1],
+            docContact: ['DOC Contact', 1], gfContact: ['GF Contact', 1], safetyContact: ['Safety Contact', 1],
+            jobsPerformed: ['Jobs', 2], jobsOther: ['Other job', 2], ppe: ['PPE', 2],
+            weatherConditions: ['Weather', 3], weatherModifiers: ['Weather', 3],
+            hazardsPresent: ['Hazards', 4], trafficHazards: ['Traffic hazards', 4], trafficSetup: ['Traffic setup', 4],
+            spans: ['Tree spans', 5], employeeSignature: ['Signature', 6], notes: ['Notes', 6],
+          };
+          const resolved = actualErrors.map(({ field, error }) => ({
+            field,
+            error,
+            label: (LABELS[field] ?? [field.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()), 6])[0],
+            step: (LABELS[field] ?? ['', 6])[1],
+          }));
+          const count = resolved.length;
+          const first = resolved[0];
+          return (
+            <div role="alert" className="mx-3 mb-2 border-t-2 border-danger/70 bg-danger/5 px-3 py-2 text-left text-[13px] leading-snug text-bone">
+              <button type="button" onClick={() => setErrorsExpanded((v) => !v)} aria-expanded={errorsExpanded}
+                className="flex w-full items-center justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember">
+                <span className="flex min-w-0 items-center gap-1.5 font-semibold text-danger">
+                  <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  {count > 0 ? `Please fix ${count} ${count === 1 ? 'issue' : 'issues'}` : 'Please fix the following issues'}
+                </span>
+                {count > 0 && (
+                  <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] uppercase tracking-[0.1em] text-bone-2">
+                    {errorsExpanded ? 'Hide' : 'Show all'}
+                    <ChevronDown aria-hidden="true" className={cn('h-3.5 w-3.5 transition-transform', errorsExpanded && 'rotate-180')} />
+                  </span>
+                )}
+              </button>
+              {count === 0 ? (
+                <p className="mt-1 text-bone-2">Check all required fields: date, location, contacts (with valid phone numbers), jobs, and signature</p>
+              ) : first && !errorsExpanded ? (
+                <button type="button" onClick={() => goToStep(first.step)}
+                  className="mt-1 flex w-full items-baseline justify-between gap-2 text-left text-bone-2 hover:text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember">
+                  <span className="min-w-0"><span className="font-medium text-bone">{first.label}</span> — {first.error}</span>
+                  <span className="shrink-0 whitespace-nowrap font-mono text-[10px] text-ember">STEP {first.step}</span>
+                </button>
+              ) : (
+                <div className="mt-1 grid gap-x-4 gap-y-0.5 sm:grid-cols-2">
+                  {resolved.map((e) => (
+                    <button key={e.field} type="button" onClick={() => goToStep(e.step)}
+                      className="flex w-full items-baseline justify-between gap-2 text-left text-bone-2 transition-colors hover:text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember">
+                      <span className="min-w-0"><span className="font-medium text-bone">{e.label}</span> — {e.error}</span>
+                      <span className="shrink-0 whitespace-nowrap font-mono text-[10px] text-ember">STEP {e.step}</span>
                     </button>
-                  );
-                });
-              })()}
+                  ))}
+                </div>
+              )}
             </div>
-          </div>
-        )}
+          );
+        })()}
       </div>
     </div>
   );
