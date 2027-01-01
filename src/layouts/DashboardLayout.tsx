@@ -69,13 +69,13 @@ export default function DashboardLayout({
   return (
     <div
       ref={layoutRef}
-      className={`relative isolate h-dvh-safe w-full overflow-hidden font-body text-bone [--app-section-rail-top:var(--app-header-h)] [--app-section-rail-desktop-top:calc(var(--app-header-h)+16px)] ${hideHeader ? "[--app-header-h:0px]" : "[--app-header-h:calc(56px+env(safe-area-inset-top,0px))] sm:[--app-header-h:calc(64px+env(safe-area-inset-top,0px))]"}`}
+      className={`relative isolate h-dvh-safe w-full overflow-hidden font-body text-bone [--canopy-dock-clearance:calc(var(--canopy-dock-height)+40px)] [--app-section-rail-top:var(--app-header-h)] [--app-section-rail-desktop-top:calc(var(--app-header-h)+16px)] ${hideHeader ? "[--app-header-h:0px]" : "[--app-header-h:calc(56px+env(safe-area-inset-top,0px))] sm:[--app-header-h:calc(64px+env(safe-area-inset-top,0px))]"}`}
     >
       <div
         data-scroll-container
         // Keep the scroll viewport full-height with no scrim above the dock.
         // The shared clearance includes the responsive dock height, safe area
-        // and 24px of breathing room for final rows and focused fields.
+        // and 40px of breathing room for final rows and focused fields.
         // Safe-area top padding belongs inside the opaque header so its
         // background always paints from y=0, including in standalone mode.
         className="relative z-10 h-full overflow-y-auto overflow-x-hidden scroll-container scroll-smooth-touch scroll-pb-[var(--canopy-dock-clearance)] motion-reduce:scroll-auto pb-[var(--canopy-dock-clearance)]"

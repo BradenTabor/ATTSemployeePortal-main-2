@@ -181,7 +181,9 @@ export function OfflineModeBanner() {
               disabled={!isOnline || isSyncing}
               aria-disabled={!isOnline || isSyncing}
               title={!isOnline ? 'Reconnect to sync queued submissions' : undefined}
-              className="inline-flex min-h-11 items-center gap-2 rounded-none border border-line-dark px-3 py-2 text-sm font-medium text-bone-2 transition-colors enabled:bg-void enabled:hover:bg-surface-2 enabled:active:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:[--canopy-disabled-text:rgba(224,222,215,0.72)] motion-reduce:transition-none"
+              // This panel stays dark even on paper. Supply its disabled tokens
+              // to the shared rule rather than competing with its !important border.
+              className="inline-flex min-h-11 items-center gap-2 rounded-none border px-3 py-2 text-sm font-medium transition-colors [--line-dark:rgba(224,222,215,0.35)] [--canopy-disabled-text:rgba(224,222,215,0.72)] enabled:border-ember enabled:bg-transparent enabled:text-bone enabled:hover:bg-surface-2 enabled:active:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
             >
               <RefreshCw className={cn("h-3.5 w-3.5 shrink-0", isOnline && isSyncing && "motion-safe:animate-spin")} aria-hidden />
               {!isOnline ? 'Sync when online' : isSyncing ? 'Syncing...' : syncError ? 'Retry' : 'Sync now'}

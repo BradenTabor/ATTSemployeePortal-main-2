@@ -164,7 +164,8 @@ const CATEGORY_OPTIONS: CategoryFilterOption[] = [
 ];
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
-const chipClass = "text-sm font-medium text-ink/80";
+const eyebrowStyle = "type-instrument text-[11px] tracking-[0.18em] uppercase";
+const chipClass = "text-sm font-medium text-ink/90";
 
 function CornerTicks({ paper = false }: { paper?: boolean }) {
   return (
@@ -190,7 +191,7 @@ const FormCard = ({ form, index, isOnline, horizontal = false, onJsaPickerOpen, 
   const Icon = form.icon;
   const isExternal = form.type === "external";
   const isUnavailable = isExternal && !isOnline;
-  const secondaryText = isUnavailable ? "text-bone-2" : "text-ink/80";
+  const secondaryText = isUnavailable ? "text-bone-2" : "text-ink/90";
   const dividerClass = isUnavailable ? "border-line-dark" : "border-line-light";
   const externalNoticeId = `form-${form.id}-external-notice`;
   const useJsaPicker = form.id === "daily-jsa" && onJsaPickerOpen;
@@ -203,14 +204,14 @@ const FormCard = ({ form, index, isOnline, horizontal = false, onJsaPickerOpen, 
   const cardClass = cn(
     "group relative flex h-full min-h-[240px] w-full scroll-mb-4 flex-col rounded-none border border-line-light bg-paper p-4 text-left text-ink transition-colors duration-150 ease-[var(--ease-swift)] hover:border-ember focus-visible:border-ember motion-reduce:transition-none sm:min-h-[264px] sm:p-5",
     horizontal && "sm:grid sm:min-h-[180px] sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6",
-    isUnavailable && "canopy-disabled",
+    isUnavailable && "canopy-disabled [--canopy-disabled-text:rgba(224,222,215,0.82)]",
     focusRing
   );
   const cardContent = (
     <>
       <CornerTicks paper={!isUnavailable} />
       <div className={cn("mb-4 flex items-center justify-between gap-3", horizontal && "sm:col-span-2")}>
-        <span className={cn("type-instrument", secondaryText)}>{String(index + 1).padStart(2, "0")} / FORM</span>
+        <span className={cn(eyebrowStyle, isUnavailable ? "text-bone-2/70" : "text-ink/90")}>{String(index + 1).padStart(2, "0")} / FORM</span>
         <span className={cn(chipClass, secondaryText)}>{isExternal ? "Ext" : "Int"}</span>
       </div>
       <div className="mb-4 flex items-start gap-3">
@@ -238,7 +239,7 @@ const FormCard = ({ form, index, isOnline, horizontal = false, onJsaPickerOpen, 
       </div>
       <div className={cn("flex flex-col gap-3 border-t pt-4 text-sm", dividerClass, secondaryText, horizontal && "sm:col-start-2 sm:row-start-2 sm:row-span-3 sm:max-w-64 sm:justify-center sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0")}>
         {isExternal && (
-          <span id={externalNoticeId} className="flex items-start gap-2 font-mono text-[13px] leading-relaxed sm:text-sm">
+          <span id={externalNoticeId} className="flex items-start gap-2 text-sm leading-relaxed">
             <ExternalLink className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               Opens Google Forms · may require Google sign-in.
@@ -304,7 +305,7 @@ const FormCategorySection = ({ category, forms, isOnline, onJsaPickerOpen, compl
         </h2>
         <p className="mt-2 hidden text-sm leading-relaxed text-bone-2 sm:block">{CATEGORY_META[category].description}</p>
       </div>
-      <span className="type-instrument shrink-0 py-1 text-bone-2">{forms.length} form{forms.length !== 1 ? "s" : ""}</span>
+      <span className={cn(eyebrowStyle, "shrink-0 py-1 text-bone-2/70")}>{forms.length} form{forms.length !== 1 ? "s" : ""}</span>
     </div>
     <div className={cn("grid grid-cols-1 gap-4", forms.length === 2 ? "sm:grid-cols-2" : forms.length > 2 && "sm:grid-cols-2 xl:grid-cols-3")}>
       {forms.map((form) => (
@@ -331,7 +332,7 @@ const searchInputId = "forms-search";
 
 const SearchBar = ({ value, onChange }: SearchBarProps) => (
   <div className="min-w-0">
-    <label htmlFor={searchInputId} className="type-instrument mb-2 block text-bone-2">01 / Find a form</label>
+    <label htmlFor={searchInputId} className={cn(eyebrowStyle, "mb-2 block text-bone-2/70")}>01 / Find a form</label>
     <div className="relative">
       <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-2" aria-hidden="true" />
       <input
@@ -459,7 +460,7 @@ const EmptyState = ({ query, onReset, onJsaPickerOpen }: { query: string; onRese
       </button>
     </div>
     <nav aria-label="Suggested forms" className="min-w-0 border-t border-line-dark pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-      <p className="type-instrument mb-3 text-bone-2">Suggested forms</p>
+      <p className={cn(eyebrowStyle, "mb-3 text-bone-2/70")}>Suggested forms</p>
       <p className="mb-4 text-sm leading-relaxed text-bone-2">Start with a common field or employee form.</p>
       {formsCatalog.filter((form) => ["daily-jsa", "dvir", "request-time-off"].includes(form.id)).map((form) => {
         const Icon = form.icon;
@@ -602,8 +603,8 @@ export default function Forms() {
           <div className="relative isolate grid min-w-0 items-center gap-4 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_12rem] sm:px-6 lg:grid-cols-[minmax(0,1fr)_15rem] lg:px-8">
             <div className="min-w-0">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-bone-2">
-                <p className="type-instrument">Company Forms</p>
-                <span className="type-instrument" role="status">{filteredForms.length} of {formsCatalog.length} forms</span>
+                <p className={cn(eyebrowStyle, "text-bone-2/70")}>Company Forms</p>
+                <span className={cn(eyebrowStyle, "text-bone-2/70")} role="status">{filteredForms.length} of {formsCatalog.length} forms</span>
               </div>
               <h1 className="type-display text-[clamp(1.75rem,5vw,3rem)] text-bone">
                 <span className="inline-block sm:block">Pick the <em className="type-editorial">Form</em></span>{" "}
@@ -648,7 +649,7 @@ export default function Forms() {
               </g>
             </g>
           </svg>
-          <figcaption className="type-instrument text-right text-bone-2">Field / 01</figcaption>
+          <figcaption className={cn(eyebrowStyle, "text-right text-bone-2/70")}>Field / 01</figcaption>
           </figure>
           </div>
           <div className="relative min-w-0 border-t border-line-dark bg-surface-1 px-4 py-4 sm:px-6 lg:px-8">
@@ -661,7 +662,7 @@ export default function Forms() {
           <CategoryFilter activeCategory={activeCategory} onChange={setActiveCategory} />
         </div>
 
-        <div className={cn("relative mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-none border bg-paper px-4 py-3 text-sm leading-relaxed text-ink/80", error ? "border-danger" : "border-line-light")} aria-busy={isLoading}>
+        <div className={cn("relative mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-none border bg-paper px-4 py-3 text-sm leading-relaxed text-ink/90", error ? "border-danger" : "border-line-light")} aria-busy={isLoading}>
           <CornerTicks paper />
           {isLoading ? (
             <div role="status" className="w-full">

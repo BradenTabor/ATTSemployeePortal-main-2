@@ -60,10 +60,11 @@ interface UserProfile {
 
 
 const focusStyle = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember';
-const disabledStyle = 'disabled:cursor-not-allowed disabled:border disabled:!border-dashed disabled:!border-bone-2/40 disabled:!bg-void disabled:!text-bone-2';
+const eyebrowStyle = 'type-instrument text-[11px] tracking-[0.18em] uppercase';
+const disabledStyle = 'disabled:cursor-not-allowed disabled:border disabled:!border-dashed disabled:!border-line-dark disabled:!bg-transparent disabled:!text-bone-2 disabled:!opacity-100';
 const savingStyle = '[&:disabled[aria-busy=true]]:!border-solid [&:disabled[aria-busy=true]]:!border-ink [&:disabled[aria-busy=true]]:!bg-ink [&:disabled[aria-busy=true]]:!text-paper';
 // Keep embedded photo and notification controls on the same page-level contract.
-const embeddedControlStyle = '[&_button:disabled]:cursor-not-allowed [&_button:disabled]:rounded-none [&_button:disabled]:border [&_button:disabled]:!border-dashed [&_button:disabled]:!border-bone-2/40 [&_button:disabled]:!bg-void [&_button:disabled]:!text-bone-2 [&_button:disabled]:opacity-100 [&_button:focus-visible]:ring-0 [&_button:focus-visible]:outline [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-ember';
+const embeddedControlStyle = '[&_button:disabled]:cursor-not-allowed [&_button:disabled]:rounded-none [&_button:disabled]:border [&_button:disabled]:!border-dashed [&_button:disabled]:!border-line-dark [&_button:disabled]:!bg-transparent [&_button:disabled]:!text-bone-2 [&_button:disabled]:!opacity-100 [&_button:focus-visible]:ring-0 [&_button:focus-visible]:outline [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-ember';
 const actionStyle = `inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-sm font-medium text-bone transition-colors duration-150 enabled:hover:border-ember enabled:hover:bg-surface-3 motion-reduce:transition-none ${focusStyle} ${disabledStyle}`;
 const revealVariants: Variants = {
   hidden: { opacity: 0, y: 12 },
@@ -199,7 +200,7 @@ function ProfileSection({ id, number, title, subtitle, icon, children, paper = f
     >
       <CornerTicks paper={paper} />
       <div className={`mb-5 border-b pb-5 ${paper ? 'border-line-light' : 'border-line-dark'}`}>
-        <p className={`type-instrument mb-3 ${paper ? 'text-ink' : 'text-bone-2'}`}>{number} / {title}</p>
+        <p className={`${eyebrowStyle} mb-3 ${paper ? 'text-ink/90' : 'text-bone-2/70'}`}>{number} / {title}</p>
         <div className="flex items-start gap-3">
           <span aria-hidden="true" className="mt-1 shrink-0">{icon}</span>
           <div className="min-w-0">
@@ -225,13 +226,13 @@ function QuickActionButton({ href, icon, title, subtitle }: QuickActionProps) {
     <a href={href} className={`group relative flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-none border border-line-light bg-paper p-4 text-ink transition-colors duration-150 hover:border-ember hover:bg-ink/5 active:bg-ink/10 motion-reduce:transition-none ${focusStyle}`}>
       <CornerTicks paper />
       <div className="flex min-w-0 items-center gap-3">
-        <span aria-hidden="true" className="shrink-0 text-ink/80">{icon}</span>
+        <span aria-hidden="true" className="shrink-0 text-ink/90">{icon}</span>
         <div className="min-w-0">
           <p className="text-sm font-semibold">{title}</p>
-          <p className="mt-1 text-sm leading-relaxed text-ink/80">{subtitle}</p>
+          <p className="mt-1 text-sm leading-relaxed text-ink/90">{subtitle}</p>
         </div>
       </div>
-      <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-ink/80 group-hover:text-ember" />
+      <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-ink/90 group-hover:text-ember" />
     </a>
   );
 }
@@ -357,7 +358,7 @@ export default function Profile() {
           <h1 className="sr-only">My Profile</h1>
           <div role="status" aria-busy="true" aria-live="polite" className="relative min-h-72 rounded-none border border-line-dark bg-surface-2 p-5 text-bone sm:p-8">
             <CornerTicks />
-            <p className="type-instrument text-bone-2">01 / My Profile</p>
+            <p className={`${eyebrowStyle} text-bone-2/70`}>01 / My Profile</p>
             <div aria-hidden="true" className="mt-6 flex flex-wrap items-center gap-6">
               <div className="h-28 w-28 rounded-none border border-line-dark bg-surface-3" />
               <div className="min-w-0 flex-1 space-y-4">
@@ -400,11 +401,11 @@ export default function Profile() {
           variants={revealVariants}
           initial={enableAnimations ? 'hidden' : false}
           animate="visible"
-          className="relative isolate grid min-w-0 rounded-none border border-line-light bg-paper text-ink md:grid-cols-[minmax(0,1fr)_16rem] lg:grid-cols-[minmax(0,1fr)_14rem_16rem]"
+          className="relative isolate grid min-w-0 rounded-none border border-line-light bg-paper text-ink md:grid-cols-[minmax(0,1fr)_17rem] md:gap-x-5 md:pr-6 lg:grid-cols-[minmax(0,1fr)_12rem_17rem]"
         >
           <CornerTicks paper />
           <div className="min-w-0 p-5 sm:p-6">
-            <p className="type-instrument mb-3 text-ink/80">01 / My Profile</p>
+            <p className={`${eyebrowStyle} mb-3 text-ink/90`}>01 / My Profile</p>
             <h1 className="font-display text-[clamp(1.75rem,4.5vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{displayName}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 border border-line-light px-3 py-2 text-sm text-ink">
@@ -419,11 +420,11 @@ export default function Profile() {
                 )}
               </AnimatePresence>
             </div>
-            <p className="mt-3 flex min-w-0 items-start gap-2 text-sm leading-relaxed text-ink/80">
+            <p className="mt-3 flex min-w-0 items-start gap-2 text-sm leading-relaxed text-ink/90">
               <Mail aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" /><span className="min-w-0 [overflow-wrap:anywhere]">{user?.email || profile?.email || 'Not set'}</span>
             </p>
-            <p className="mt-3 text-sm leading-relaxed text-ink/80">Member since / {profile?.created_at ? formatDate(profile.created_at) : 'Unknown'}</p>
-            <div className="mt-3 space-y-1 border-t border-line-light pt-3 text-sm leading-relaxed text-ink/80">
+            <p className="mt-3 text-sm leading-relaxed text-ink/90">Member since / {profile?.created_at ? formatDate(profile.created_at) : 'Unknown'}</p>
+            <div className="mt-3 space-y-1 border-t border-line-light pt-3 text-sm leading-relaxed text-ink/90">
               {lastSyncedAt ? <p>Last synced <time dateTime={lastSyncedAt}>{formatTimestamp(lastSyncedAt)}</time>.</p> : <p>Sync time unavailable. Refresh your profile when connected.</p>}
               {profile?.updated_at && <p>Profile updated <time dateTime={profile.updated_at}>{formatTimestamp(profile.updated_at)}</time>.</p>}
             </div>
@@ -470,9 +471,9 @@ export default function Profile() {
               <circle cx="65" cy="82" r="3" /><circle cx="136" cy="91" r="3" /><circle cx="158" cy="42" r="3" />
             </g>
           </svg>
-          <div className="min-w-0 border-t border-line-dark bg-void p-5 text-bone sm:p-6 md:my-6 md:mr-6 md:self-start md:border">
+          <div className="min-w-0 border-t border-line-dark bg-void p-5 text-bone sm:p-6 md:my-6 md:self-start md:border">
             {/* AvatarUpload owns the photo preview, change action, and removal. */}
-            <fieldset disabled={!isOnline} aria-describedby={!isOnline ? 'profile-offline-notice' : undefined} className={`min-w-0 [&>div]:border-0 [&>div]:bg-transparent [&>div]:p-0 ${embeddedControlStyle}`}>
+            <fieldset disabled={!isOnline} aria-describedby={!isOnline ? 'profile-offline-notice' : undefined} className={`min-w-0 [&>div]:border-0 [&>div]:bg-transparent [&>div]:p-0 [&>div>div:first-child]:flex-col [&>div>div:first-child]:items-start [&>div>div:first-child]:gap-3 [&>div>div:first-child>div:last-child]:order-first [&_.type-instrument]:text-[11px] [&_.type-instrument]:tracking-[0.18em] [&_.type-instrument]:text-bone-2/70 [&_.type-instrument]:whitespace-normal [&_.type-instrument]:text-left ${embeddedControlStyle}`}>
               {/* Reset any open crop dialog when connectivity changes. */}
               <AvatarUpload key={isOnline ? 'photo-online' : 'photo-offline'} currentAvatarUrl={avatarUrl} name={displayName} />
             </fieldset>
@@ -480,7 +481,7 @@ export default function Profile() {
         </motion.header>
         {!isOnline && (
           <div id="profile-offline-notice" role="status" className="border border-line-dark bg-surface-1 p-4">
-            <p className="type-instrument flex items-center gap-2 text-bone-2">
+            <p className={`${eyebrowStyle} flex items-center gap-2 text-bone-2/70`}>
               <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-bone-2" />
               Offline / {profile ? 'Last loaded profile' : 'Saved account details'}
             </p>
@@ -490,7 +491,7 @@ export default function Profile() {
 
         <motion.div variants={containerVariants} initial={enableAnimations ? 'hidden' : false} animate="visible" className="min-w-0 space-y-6">
           <motion.div variants={enableAnimations ? revealVariants : undefined} className="min-w-0">
-            <p className="type-instrument mb-3 text-bone-2">02 / Certifications</p>
+            <p className={`${eyebrowStyle} mb-3 text-bone-2/70`}>02 / Certifications</p>
             <MyCertificationsSection
               userId={user?.id}
               driversLicenseNumber={profile?.drivers_license_number ?? null}
@@ -525,7 +526,7 @@ export default function Profile() {
                 { label: 'Last Updated', value: profile?.updated_at ? formatTimestamp(profile.updated_at) : 'Never', icon: RefreshCw },
               ].map((item) => (
                 <div key={item.label} className="min-w-0 border-b border-line-light py-4">
-                  <dt className="type-instrument flex items-center gap-2 text-ink"><item.icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />{item.label}</dt>
+                  <dt className={`${eyebrowStyle} flex items-center gap-2 text-ink/90`}><item.icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />{item.label}</dt>
                   <dd className="mt-2 text-base font-medium tabular-nums [overflow-wrap:anywhere]">{item.value}</dd>
                 </div>
               ))}

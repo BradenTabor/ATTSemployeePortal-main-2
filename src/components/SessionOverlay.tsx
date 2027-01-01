@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import LoadingScreen, { LoadingRail, RouteSkeleton } from "@/components/LoadingScreen";
 import { EASE_CANOPY_IN } from "@/motion/presets";
 
 interface SessionOverlayProps {
@@ -14,7 +13,7 @@ interface SessionOverlayProps {
 
 /**
  * Session restoration occupies the route's space without intercepting input.
- * Public first boot stays minimal; private URLs preview their content geometry.
+ * Shares the static boot shell's styles from index.html for a seamless handoff.
  */
 export default function SessionOverlay({ isLoading, restoring = false, pathname = "/", playSound = false }: SessionOverlayProps) {
   const reduceMotion = useReducedMotion();
@@ -37,25 +36,55 @@ export default function SessionOverlay({ isLoading, restoring = false, pathname 
           animate={{ opacity: 1 }}
           exit="exit"
           variants={{ exit: { opacity: 0, transition: { duration: reduceMotion ? 0 : 0.15, ease: EASE_CANOPY_IN } } }}
-          className="pointer-events-none w-full bg-void text-bone"
+          className="boot-shell pointer-events-none w-full"
+          data-loading-route={pathname}
         >
-          {restoring ? (
-            <div className="min-h-dvh-safe pb-[var(--canopy-dock-clearance)]" aria-busy="true">
-              <div className="border-b border-line-dark pt-[env(safe-area-inset-top,0px)]">
-                <div className="mx-auto flex min-h-14 max-w-[calc(1320px+2.5rem)] items-center justify-between gap-4 px-5 sm:min-h-16 lg:max-w-[calc(1320px+6rem)] lg:px-12">
-                  <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center border border-line-dark bg-surface-2 font-display text-[13px] font-extrabold tracking-tight sm:h-10 sm:w-10 sm:text-sm">ATTS</span>
-                  <p className="font-mono text-sm uppercase tracking-[0.12em] text-bone-2" role="status" aria-live="polite">
-                    <span className="sr-only">Restoring your session</span>
-                    <span aria-hidden="true">Restoring session</span>
-                  </p>
+          <p className="boot-sr" role="status" aria-live="polite">
+            {restoring ? "Restoring your session" : "Loading employee portal…"}
+          </p>
+          <div aria-busy="true" aria-hidden="true">
+            <div className="boot-header">
+              <div className="boot-container boot-header-inner">
+                <div className="boot-brand">
+                  <span className="boot-mark">ATTS</span>
+                  <span className="boot-wordmark">All Terrain</span>
                 </div>
-                <LoadingRail />
-              </div>
-              <div className="mx-auto w-full max-w-[calc(1320px+2.5rem)] px-5 pt-2 sm:pt-6 lg:max-w-[calc(1320px+6rem)] lg:px-12">
-                <RouteSkeleton pathname={pathname} />
+                <div className="boot-loading">
+                  <p className="boot-label">{restoring ? "RESTORING SESSION" : "LOADING"}</p>
+                  <div className="boot-track" />
+                </div>
               </div>
             </div>
-          ) : <LoadingScreen message="Loading employee portal…" />}
+            <div className="boot-container boot-main">
+              <div className="boot-heading">
+                <div className="boot-line boot-line-label" />
+                <div className="boot-line boot-line-title" />
+                <div className="boot-line boot-line-short" />
+              </div>
+              <div className="boot-stats">
+                {[0, 1, 2, 3].map((item) => (
+                  <div key={item} className="boot-stat">
+                    <div className="boot-line boot-line-label" />
+                    <div className="boot-line boot-line-value" />
+                    <div className="boot-line boot-line-short" />
+                  </div>
+                ))}
+              </div>
+              <div className="boot-panels">
+                {[0, 1].map((panel) => (
+                  <div key={panel} className="boot-panel">
+                    {[0, 1, 2].map((row) => (
+                      <div key={row} className="boot-row">
+                        <div className="boot-line boot-line-label" />
+                        <div className="boot-line" />
+                        <div className="boot-line boot-line-short" />
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

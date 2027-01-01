@@ -102,7 +102,7 @@ function ReturnButtonComponent() {
       {plan && (
         <div
           aria-hidden="true"
-          className="h-[var(--canopy-dock-clearance)] shrink-0 [body:has([data-scroll-container])_&]:hidden"
+          className="h-[calc(var(--canopy-dock-height)+40px)] shrink-0 [body:has([data-scroll-container])_&]:hidden"
         />
       )}
       <AnimatePresence>

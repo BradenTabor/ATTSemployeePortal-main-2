@@ -17,6 +17,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { supabase } from "../../lib/supabaseClient";
 import { subscribeToTableChanges } from "../../lib/realtime";
 import { logger } from "../../lib/logger";
+import { useNetworkStore } from "../../lib/networkStatus";
 import { DateField } from "../../components/forms/GlassyPickers";
 import AdminKpiBand from "../../components/dashboard/AdminKpiBand";
 import AdminQuickAccess from "../../components/dashboard/AdminQuickAccess";
@@ -339,6 +340,7 @@ function SectionShell({
 export default function AdminDashboard() {
   const navigate = useNavigate();
   const { session, role, signOut, setSession, avatarUrl, fullName } = useAuth();
+  const isOnline = useNetworkStore((state) => state.isOnline);
   const isAdmin = role === "admin";
 
   const handleSignOut = useCallback(async () => {
@@ -626,6 +628,13 @@ export default function AdminDashboard() {
                   </div>
 
                   <div className="relative mt-3 border-t border-line-dark pt-3 sm:mt-4 sm:pt-4 md:mt-8 md:pt-8">
+                    <div role="status" aria-live="polite" aria-atomic="true">
+                      {!isOnline && (
+                        <span className="mb-3 inline-block max-w-full rounded-none border border-line-dark px-3 py-2 font-mono text-sm leading-relaxed text-bone-2">
+                          OFFLINE · values may be out of date
+                        </span>
+                      )}
+                    </div>
                     <AdminKpiBand pendingRequests={contactRequests.length} pendingRequestsLoading={contactLoading} onShowRequests={() => jumpTo(SECTION_IDS.inbox)} />
                   </div>
                 </motion.div>

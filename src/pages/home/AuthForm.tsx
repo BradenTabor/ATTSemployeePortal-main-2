@@ -15,7 +15,9 @@ const focusStyles = "focus-visible:outline focus-visible:outline-2 focus-visible
 const inputStyles = `block h-12 min-h-[48px] w-full min-w-0 appearance-none rounded-none border border-[color-mix(in_srgb,var(--ink)_28%,transparent)] bg-transparent px-3 py-2 text-base text-[var(--ink,#272625)] placeholder:text-[var(--ink-2,#6A6966)] transition-colors duration-150 enabled:hover:border-[color-mix(in_srgb,var(--ink)_45%,transparent)] aria-[invalid=true]:border-[var(--danger,#E5484D)] aria-[invalid=true]:bg-[color-mix(in_srgb,var(--danger)_4%,var(--paper))] motion-reduce:transition-none ${focusStyles}`;
 const labelStyles = "block [font-family:'Martian_Mono',monospace] text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--ink-2,#6A6966)] sm:text-sm";
 // Only offline actions use disabled styling; pending authentication stays solid.
-const offlineActionStyles = "cursor-not-allowed border border-dashed border-line-dark bg-void text-[rgba(224,222,215,0.74)] [--canopy-disabled-text:rgba(224,222,215,0.74)] disabled:!bg-void [&[href][aria-disabled=true]]:!bg-void no-underline";
+const offlineActionStyles = "cursor-not-allowed border border-dashed bg-transparent text-[rgba(39,38,37,0.72)] [--canopy-disabled-text:rgba(39,38,37,0.72)] disabled:!border-[rgba(39,38,37,0.35)]";
+// Keep disabled links unboxed despite the global aria-disabled border rule.
+const offlineLinkStyles = "pointer-events-none cursor-not-allowed text-[rgba(39,38,37,0.72)] [--canopy-disabled-text:rgba(39,38,37,0.72)] [&[aria-disabled=true]]:!border-0";
 
 const MODES: AuthMode[] = ["login", "signup"];
 
@@ -389,7 +391,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
               onClick={(event) => {
                 if (!isDeviceOnline || !navigator.onLine) event.preventDefault();
               }}
-              className={`flex min-h-[44px] items-center justify-center rounded-none text-center text-sm underline decoration-[var(--line-light,rgba(39,38,37,.16))] underline-offset-4 transition-colors motion-reduce:transition-none ${focusStyles} ${!isDeviceOnline ? offlineActionStyles : "text-ink-2 hover:text-ink"}`}
+              className={`flex min-h-[44px] items-center justify-center rounded-none text-center text-sm underline decoration-[var(--line-light,rgba(39,38,37,.16))] underline-offset-4 transition-colors motion-reduce:transition-none ${focusStyles} ${!isDeviceOnline ? offlineLinkStyles : "text-ink-2 hover:text-ink"}`}
             >
               {AUTH_INTERFACE.forgotPassword}
             </Link>

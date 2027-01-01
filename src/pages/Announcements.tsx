@@ -17,10 +17,11 @@ import { logger } from "../lib/logger";
 
 const FOCUS_RING = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
 const FRAME = "relative border border-line-dark bg-surface-2 text-bone";
-const DISABLED_CONTROL = "disabled:cursor-not-allowed disabled:!border-dashed disabled:!border-bone-2/40 disabled:!bg-void disabled:!text-bone-2";
+const EYEBROW = "type-instrument text-[11px] tracking-[0.18em] text-bone-2";
+const DISABLED_CONTROL = "disabled:cursor-not-allowed disabled:!border-dashed disabled:!border-line-dark disabled:!bg-transparent disabled:!text-bone-2";
 const LOADING_CONTROL = "disabled:!cursor-wait disabled:!border-solid disabled:!border-ink disabled:!bg-ink disabled:!text-paper";
 const CONTROL = cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-sm text-bone transition-colors enabled:hover:border-ember enabled:hover:bg-ember/5 motion-reduce:transition-none", DISABLED_CONTROL);
-const PAPER_CONTROL = cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-light bg-transparent px-4 py-2 text-sm text-ink transition-colors enabled:hover:border-ink enabled:hover:bg-ink/5 enabled:active:bg-ink/10 motion-reduce:transition-none", DISABLED_CONTROL);
+const PAPER_CONTROL = cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-light bg-transparent px-4 py-2 text-sm text-ink transition-colors enabled:hover:border-ink enabled:hover:bg-ink/5 enabled:active:bg-ink/10 motion-reduce:transition-none", DISABLED_CONTROL, "disabled:!border-ink/40 disabled:!text-ink/75");
 
 function FrameTicks({ paper = false }: { paper?: boolean }) {
   return (
@@ -95,12 +96,17 @@ const AnnouncementsSkeleton = () => (
   <div role="status" aria-label="Loading announcements" className="space-y-6">
     <span className="sr-only">Loading announcements</span>
     {[0, 1, 2].map((item) => (
-      <div key={item} className={cn(FRAME, "space-y-5 p-5 sm:p-8 motion-safe:animate-pulse")}>
+      <div key={item} aria-hidden="true" className={cn(FRAME, "space-y-5 p-5 sm:p-8")}>
         <FrameTicks />
-        <div className="h-3 w-32 bg-surface-3" />
-        <div className="h-8 w-3/4 bg-surface-3" />
-        <div className="h-4 w-full bg-surface-2" />
-        <div className="h-4 w-2/3 bg-surface-2" />
+        <p className={cn(EYEBROW, "flex items-center gap-2")}>
+          <span className="h-1.5 w-1.5 shrink-0 bg-ember" /> Loading broadcast
+        </p>
+        <div className="h-8 w-3/4 border border-line-dark bg-bone/10" />
+        <div className="space-y-3 border-y border-line-dark py-5">
+          <div className="h-4 w-full border border-line-dark bg-bone/10" />
+          <div className="h-4 w-2/3 border border-line-dark bg-bone/10" />
+        </div>
+        <div className="h-4 w-32 border border-line-dark bg-bone/10" />
       </div>
     ))}
   </div>
@@ -110,7 +116,7 @@ const EmptyState = ({ searchTerm, onClearFilter }: { searchTerm: string; onClear
   <section className={cn(FRAME, "grid items-center gap-6 p-6 sm:grid-cols-[1fr_180px] sm:p-10")} aria-label="No announcements">
     <FrameTicks />
     <div>
-      <p className="type-instrument text-sm text-bone-2">02 / Broadcast archive</p>
+      <p className={EYEBROW}>02 / Broadcast archive</p>
       <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight">All quiet for now</h2>
       <p className="mt-3 max-w-lg break-words text-sm leading-relaxed text-bone-2">
         {searchTerm
@@ -158,49 +164,54 @@ const FeaturedAnnouncementCard = ({ announcement, formatDate, isOnline, onClick 
       className={cn(FRAME, FOCUS_RING, "group/featured cursor-pointer bg-surface-2 p-5 transition-colors hover:border-ember sm:p-8 motion-reduce:transition-none")}
     >
       <FrameTicks />
-      <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <span className="type-instrument inline-flex items-center gap-2 text-sm text-bone-2">
-          <Megaphone className="h-4 w-4" aria-hidden="true" /> 01 / Latest signal
-        </span>
-        <span className="inline-flex min-w-0 items-center gap-2 text-sm tabular-nums text-bone-2">
-          <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
-          {formatDate(announcement.created_at)}
-        </span>
-      </div>
-      <h2 className="mt-5 break-words font-display text-[clamp(1.75rem,3.5vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-bone [overflow-wrap:anywhere]">
-        {announcement.title}
-      </h2>
-      <p className="mt-4 max-w-[68ch] whitespace-pre-wrap break-words text-base leading-relaxed text-bone-2 line-clamp-5">
-        {announcement.message}
-      </p>
-      <div className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm text-bone-2 group-hover/featured:text-ember">
-        <Expand className="h-4 w-4" aria-hidden="true" />
-        <span>Tap to read full message</span>
-        <ChevronRight className="h-4 w-4" aria-hidden="true" />
-      </div>
-      <div className="mt-5 border-t border-line-dark pt-5">
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-dark bg-void font-display text-lg text-bone">
-            {announcement.author ? announcement.author.charAt(0).toUpperCase() : "A"}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="break-words text-sm font-semibold text-bone">{announcement.author || "ATTS Leadership"}</p>
-            <p className="mt-1 text-sm text-bone-2">Originator</p>
-          </div>
-          <CollectPointsButton
-            announcementId={announcement.id}
-            author={announcement.author}
-            className="hidden sm:flex"
-            isClaimable={true}
-          />
-          {isOnline && announcement.author !== "Safety AI" && (
-            <span className="type-instrument hidden items-center gap-2 text-sm text-bone-2 sm:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-verdant-500" /> Live
-            </span>
-          )}
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,0.38fr)] lg:gap-8">
+        <div className="min-w-0">
+          <span className={cn(EYEBROW, "inline-flex items-center gap-2")}>
+            <Megaphone className="h-4 w-4" aria-hidden="true" /> 01 / Latest signal
+          </span>
+          <h2 className="mt-5 break-words font-display text-[clamp(1.75rem,3.5vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-bone [overflow-wrap:anywhere]">
+            {announcement.title}
+          </h2>
+          <p className="mt-4 max-w-[68ch] whitespace-pre-wrap break-words text-base leading-relaxed text-bone-2 line-clamp-5">
+            {announcement.message}
+          </p>
         </div>
-        <div className="mt-4 sm:hidden">
-          <CollectPointsButton announcementId={announcement.id} author={announcement.author} isClaimable={true} />
+        <div className="flex min-w-0 flex-col gap-5 border-t border-line-dark pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+          <div>
+            <p className={EYEBROW}>Published</p>
+            <p className="mt-2 inline-flex min-w-0 items-center gap-2 text-sm tabular-nums text-bone-2">
+              <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {formatDate(announcement.created_at)}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-dark bg-void font-display text-lg text-bone">
+              {announcement.author ? announcement.author.charAt(0).toUpperCase() : "A"}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="break-words text-sm font-semibold text-bone">{announcement.author || "ATTS Leadership"}</p>
+              <p className="mt-1 text-sm text-bone-2">Originator</p>
+            </div>
+            <CollectPointsButton
+              announcementId={announcement.id}
+              author={announcement.author}
+              className="hidden sm:flex"
+              isClaimable={true}
+            />
+            {isOnline && announcement.author !== "Safety AI" && (
+              <span className={cn(EYEBROW, "hidden items-center gap-2 sm:inline-flex")}>
+                <span className="h-1.5 w-1.5 bg-bone-2" /> Live
+              </span>
+            )}
+          </div>
+          <div className="sm:hidden">
+            <CollectPointsButton announcementId={announcement.id} author={announcement.author} isClaimable={true} />
+          </div>
+          <div className="mt-auto inline-flex min-h-11 items-center gap-2 border-t border-line-dark pt-4 text-sm text-bone-2 group-hover/featured:text-bone">
+            <Expand className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="underline decoration-ember underline-offset-4">Tap to read full message</span>
+            <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </div>
         </div>
       </div>
     </motion.article>
@@ -246,7 +257,7 @@ const AnnouncementCard = forwardRef<HTMLDivElement, AnnouncementCardProps>(
       >
         <FrameTicks />
         <div className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:justify-between">
-          <span className="type-instrument text-sm text-bone-2">{String(index + 2).padStart(2, "0")} / Update</span>
+          <span className={EYEBROW}>{String(index + 2).padStart(2, "0")} / Update</span>
           <span className="text-sm tabular-nums text-bone-2">{formatDate(announcement.created_at)}</span>
         </div>
         <h3 className="mt-4 break-words font-display text-xl font-semibold leading-tight tracking-tight text-bone [overflow-wrap:anywhere]">
@@ -276,11 +287,12 @@ interface SearchBarProps {
   onClear: () => void;
   visibleCount: number;
   totalCount: number;
+  loading: boolean;
   syncStatus: ReactNode;
   syncControl: ReactNode;
 }
 
-const SearchBar = ({ value, onChange, onClear, visibleCount, totalCount, syncStatus, syncControl }: SearchBarProps) => (
+const SearchBar = ({ value, onChange, onClear, visibleCount, totalCount, loading, syncStatus, syncControl }: SearchBarProps) => (
   <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 lg:grid-cols-[minmax(0,1fr)_auto_auto]">
     <div className="col-span-2 flex min-w-0 items-center gap-2 lg:col-span-1">
       <div className="relative min-w-0 flex-1">
@@ -315,8 +327,8 @@ const SearchBar = ({ value, onChange, onClear, visibleCount, totalCount, syncSta
     </div>
     <div className="col-start-2 row-start-3 justify-self-end lg:col-start-3 lg:row-start-1">{syncControl}</div>
     <div className="col-start-1 row-start-3 flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-2 lg:col-span-3 lg:row-start-2 lg:border-t lg:border-line-light lg:pt-2">
-      <div className="tabular-nums" aria-live="polite" aria-label={`Showing ${visibleCount} of ${totalCount} announcements`}>
-        <span className="text-ink">{visibleCount}</span> of {totalCount} loaded
+      <div className="tabular-nums" aria-live="polite" aria-label={loading ? "Loading announcement counts" : `Showing ${visibleCount} of ${totalCount} announcements`}>
+        <span className="text-ink">{loading ? "—" : visibleCount}</span> of {loading ? "—" : totalCount}{loading ? " broadcasts" : " loaded"}
       </div>
       {syncStatus}
     </div>
@@ -420,7 +432,7 @@ export default function Announcements() {
           <FrameTicks />
           <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_180px] md:items-center lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_180px] lg:gap-6">
             <div className="min-w-0">
-              <p className="type-instrument text-sm text-bone-2">01 / Announcements</p>
+              <p className={EYEBROW}>01 / Announcements</p>
               <h1 className="mt-2 font-display text-[clamp(2.5rem,4.5vw,3rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-bone">
                 The crew <span className="type-editorial">brief.</span>
               </h1>
@@ -431,7 +443,7 @@ export default function Announcements() {
               </div>
             </div>
             <div className="hidden min-w-0 border-l border-line-dark pl-6 lg:block">
-              <p className="type-instrument text-sm text-bone-2">{searchTerm ? "Latest match" : "Latest broadcast"}</p>
+              <p className={EYEBROW}>{searchTerm ? "Latest match" : "Latest broadcast"}</p>
               {latestAnnouncement ? (
                 <>
                   <p className="mt-3 text-sm leading-relaxed text-bone-2">Newest {latestDateInfo.date}{latestDateInfo.time ? ` at ${latestDateInfo.time}` : ""}</p>
@@ -469,10 +481,15 @@ export default function Announcements() {
             onClear={() => { setSearchTerm(""); setCurrentPage(1); }}
             visibleCount={searchTerm ? filteredAnnouncements.length : announcements.length}
             totalCount={totalCount}
-            syncStatus={isOnline && (
-              <div role="status" className="type-instrument inline-flex items-center gap-2 text-sm text-ink">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" />
-                {newAnnouncementIndicator ? "New Broadcast!" : "Live Synced"}
+            loading={loading}
+            syncStatus={(
+              <div role="status" className={cn(EYEBROW, "inline-flex items-center gap-2 text-ink")}>
+                <span aria-hidden="true" className={cn("h-1.5 w-1.5 shrink-0", loading || refreshing ? "bg-ember" : "bg-ink")} />
+                {loading ? (isOnline ? "Loading broadcasts" : "Loading cache")
+                  : isOfflineData || !isOnline ? "Cached / Offline"
+                  : refreshing ? "Syncing"
+                  : refreshError ? "Sync failed"
+                  : newAnnouncementIndicator ? "New Broadcast!" : "Live Synced"}
               </div>
             )}
             syncControl={(
