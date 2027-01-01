@@ -1,7 +1,6 @@
 import { memo, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import logo from "@/assets/atts-logo.webp";
 import { useAuth } from "@/contexts/AuthContext";
 import { getRoleDashboard } from "@/lib/navigation";
 import { useNetworkStore } from "@/lib/networkStatus";
@@ -64,16 +63,18 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
     .join("");
 
   return (
-    <header className={cn("relative w-full bg-void/80", className)}>
+    <header className={cn("relative w-full bg-void", className)}>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
         <div className="flex min-w-0 items-center">
           <Link
             to={home}
-            className="group relative flex min-h-11 items-center gap-3 rounded-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-verdant-500"
+            className="group relative flex min-h-11 items-center gap-3 rounded-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ember"
             aria-label="Go to dashboard"
           >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden border border-line-dark bg-paper">
-              <img src={logo} alt="" aria-hidden="true" decoding="async" className="h-full w-full scale-[1.9] object-contain" style={{ objectPosition: "50% 52%" }} />
+            <span aria-hidden="true" className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-line-dark bg-surface-1 font-display text-[15px] font-extrabold tracking-[-0.06em] text-bone">
+              <span className="pointer-events-none absolute -left-px -top-px h-2 w-2 border-l border-t border-bone-2" />
+              ATTS
+              <span className="pointer-events-none absolute -bottom-px -right-px h-2 w-2 border-b border-r border-bone-2" />
             </span>
             <span className="flex min-w-0 flex-col leading-none">
               <span className="type-display text-[clamp(1.25rem,2vw,1.5rem)] text-bone transition-colors duration-150 group-hover:text-paper motion-reduce:transition-none">
