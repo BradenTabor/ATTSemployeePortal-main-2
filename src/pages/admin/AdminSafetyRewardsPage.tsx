@@ -18,8 +18,10 @@ import { useModalOverlay } from '../../hooks/useModalOverlay';
 
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember';
 const DISABLED = 'disabled:cursor-not-allowed disabled:border-dashed disabled:!bg-transparent disabled:!text-ink-2 disabled:!border-line-light disabled:!transform-none';
-const SECONDARY_BUTTON = `cta-paper cta-shape-tab inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border px-3 py-2 text-sm font-medium transition-colors motion-reduce:transition-none ${FOCUS} ${DISABLED}`;
-const PRIMARY_BUTTON = `cta-ember cta-shape-leaf inline-flex min-h-11 min-w-0 items-center justify-center gap-2 border px-4 py-2 text-sm font-semibold motion-reduce:transition-none ${FOCUS} ${DISABLED}`;
+const BUTTON = `inline-flex min-h-11 min-w-11 max-w-full items-center justify-center gap-2 whitespace-nowrap border text-sm [&_svg]:shrink-0 motion-reduce:transition-none ${FOCUS} ${DISABLED}`;
+const SECONDARY_BUTTON = `${BUTTON} rounded-none border-line-light bg-transparent px-3 py-2 font-medium text-ink transition-colors hover:border-ink-2 hover:bg-ink/5`;
+const DARK_SECONDARY_BUTTON = `${BUTTON} rounded-none border-line-dark bg-transparent px-3 py-2 font-medium text-bone-2 transition-colors hover:border-bone/40 hover:bg-surface-3 hover:text-bone`;
+const PRIMARY_BUTTON = `${BUTTON} cta-ember cta-shape-leaf px-4 py-2 font-semibold`;
 const FIELD = `min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-2 focus:border-ember ${FOCUS}`;
 
 function FrameTicks({ paperBottom = false }: { paperBottom?: boolean }) {
@@ -119,15 +121,17 @@ function MonthCard({ year, month, reward, hasDrawing, now, onEdit, onDraw }: Mon
         </div>
       ) : (
         <div className="flex h-24 w-full items-center justify-center border-y border-line-light bg-paper">
-          <Trophy aria-hidden="true" className="h-8 w-8 text-ink-2" />
+          <span className="flex h-11 w-11 items-center justify-center rounded-none border border-line-light bg-surface-1 text-ember">
+            <Trophy aria-hidden="true" className="h-5 w-5" strokeWidth={1.6} />
+          </span>
         </div>
       )}
 
-      <div className="mt-auto flex gap-2 bg-paper p-3 text-ink">
+      <div className="mt-auto flex flex-wrap gap-2 bg-paper p-3 text-ink">
         {status !== 'drawing-complete' && (
           <button
             onClick={() => onEdit(year, month, reward)}
-            className={`${SECONDARY_BUTTON} flex-1`}
+            className={`${SECONDARY_BUTTON} flex-1 basis-24`}
           >
             {reward ? 'Edit' : 'Set Up'}
           </button>
@@ -135,7 +139,7 @@ function MonthCard({ year, month, reward, hasDrawing, now, onEdit, onDraw }: Mon
         {status === 'drawing-complete' && (
           <button
             onClick={() => onEdit(year, month, reward)}
-            className={`${SECONDARY_BUTTON} flex-1`}
+            className={`${SECONDARY_BUTTON} flex-1 basis-24`}
             disabled
           >
             View
@@ -336,7 +340,7 @@ function EditModal({ year, month, existing, onClose }: EditModalProps) {
 
           <div>
             <span className="type-instrument text-ink-2">Prize Image</span>
-            <div className="mt-1 flex items-center gap-3">
+            <div className="mt-1 flex flex-wrap items-center gap-3">
               {form.grand_prize_image_url ? (
                 <img
                   src={form.grand_prize_image_url}
@@ -375,7 +379,7 @@ function EditModal({ year, month, existing, onClose }: EditModalProps) {
             </button>
           ) : (
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="type-novel text-lg text-ink">Runner-up Prize 1</span>
                 <button
                   onClick={() => {
@@ -388,7 +392,7 @@ function EditModal({ year, month, existing, onClose }: EditModalProps) {
                     handleField('runner_up_2_description', '');
                     handleField('runner_up_2_image_url', '');
                   }}
-                  className={`min-h-11 shrink-0 px-2 text-sm text-ink-2 hover:text-danger ${FOCUS}`}
+                  className={`min-h-11 min-w-11 shrink-0 whitespace-nowrap rounded-none px-2 text-sm text-ink-2 hover:text-danger ${FOCUS}`}
                 >
                   Remove
                 </button>
@@ -437,7 +441,7 @@ function EditModal({ year, month, existing, onClose }: EditModalProps) {
               </button>
             ) : (
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="type-novel text-lg text-ink">Runner-up Prize 2</span>
                   <button
                     onClick={() => {
@@ -446,7 +450,7 @@ function EditModal({ year, month, existing, onClose }: EditModalProps) {
                       handleField('runner_up_2_description', '');
                       handleField('runner_up_2_image_url', '');
                     }}
-                    className={`min-h-11 shrink-0 px-2 text-sm text-ink-2 hover:text-danger ${FOCUS}`}
+                    className={`min-h-11 min-w-11 shrink-0 whitespace-nowrap rounded-none px-2 text-sm text-ink-2 hover:text-danger ${FOCUS}`}
                   >
                     Remove
                   </button>
@@ -485,7 +489,7 @@ function EditModal({ year, month, existing, onClose }: EditModalProps) {
         )}
 
         {/* Actions */}
-        <div className="flex gap-3 mt-6 pt-4 border-t border-line-light">
+        <div className="mt-6 flex flex-col gap-3 border-t border-line-light pt-4 sm:flex-row">
           <button
             onClick={onClose}
             className={`${SECONDARY_BUTTON} flex-1`}
@@ -565,11 +569,13 @@ function DrawModal({ year, month, isRedraw, onClose }: DrawModalProps) {
       >
         <FrameTicks />
         <div className="mb-4 flex items-start gap-3 border-b border-line-light pb-4">
-          {isRedraw ? (
-            <RefreshCw aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-ink-2" />
-          ) : (
-            <Trophy aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-ink-2" />
-          )}
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line-light bg-surface-1 text-ember">
+            {isRedraw ? (
+              <RefreshCw aria-hidden="true" className="h-5 w-5" strokeWidth={1.6} />
+            ) : (
+              <Trophy aria-hidden="true" className="h-5 w-5" strokeWidth={1.6} />
+            )}
+          </span>
           <h2 id="reward-draw-title" className="type-novel min-w-0 text-xl leading-tight text-ink">
             {isRedraw ? 'Re-draw' : 'Run Drawing'} — {MONTHS[month - 1]} {year}
           </h2>
@@ -597,7 +603,7 @@ function DrawModal({ year, month, isRedraw, onClose }: DrawModalProps) {
           </div>
         )}
 
-        <div className="flex gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row">
           <button
             onClick={onClose}
             className={`${SECONDARY_BUTTON} flex-1`}
@@ -672,7 +678,9 @@ function AdminSafetyRewardsPage() {
           className="relative flex items-center gap-3 border border-line-dark bg-surface-1 p-4 sm:gap-6 sm:p-6"
         >
           <FrameTicks />
-          <img loading="lazy" src="/assets/safety-rewards.webp" alt="" className="h-14 w-14 shrink-0 object-contain sm:h-24 sm:w-24" />
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line-dark text-ember">
+            <Trophy aria-hidden="true" className="h-5 w-5" strokeWidth={1.6} />
+          </span>
           <div className="min-w-0">
             <h1 className="type-novel text-[clamp(1.6rem,4vw,3rem)] text-bone">Safety <span className="type-editorial-alt">Rewards</span></h1>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-bone-2">
@@ -687,7 +695,7 @@ function AdminSafetyRewardsPage() {
           <button
             onClick={() => setSelectedYear((y) => y - 1)}
             aria-label="Previous year"
-            className={SECONDARY_BUTTON}
+            className={DARK_SECONDARY_BUTTON}
           >
             <ChevronLeft aria-hidden="true" className="w-5 h-5" />
           </button>
@@ -697,7 +705,7 @@ function AdminSafetyRewardsPage() {
           <button
             onClick={() => setSelectedYear((y) => y + 1)}
             aria-label="Next year"
-            className={SECONDARY_BUTTON}
+            className={DARK_SECONDARY_BUTTON}
           >
             <ChevronRight aria-hidden="true" className="w-5 h-5" />
           </button>
@@ -747,7 +755,7 @@ function AdminSafetyRewardsPage() {
             </div>
             <button
               onClick={() => refetch()}
-              className={SECONDARY_BUTTON}
+              className={DARK_SECONDARY_BUTTON}
             >
               Retry
             </button>
@@ -811,7 +819,7 @@ function AdminSafetyRewardsPage() {
           <div className="flex justify-center">
             <button
               onClick={() => setSelectedYear((y) => y + 1)}
-              className={SECONDARY_BUTTON}
+              className={DARK_SECONDARY_BUTTON}
             >
               <ChevronRight aria-hidden="true" className="w-4 h-4" /> View {selectedYear + 1}
             </button>
