@@ -73,18 +73,18 @@ export default function DashboardLayout({
     >
       <div
         data-scroll-container
-        // Keep the scroll viewport full-height; only the dock's 12px edge fades.
-        // The shared clearance includes the responsive dock height, safe area
-        // and 48px of breathing room for final rows and focused fields.
+        // Keep the scroll viewport full-height; content passes cleanly under
+        // the solid dock. Main owns the matching bottom padding so final rows
+        // and focused fields clear the dock, safe area and 48px breathing room.
         // Safe-area top padding belongs inside the opaque header so its
         // background always paints from y=0, including in standalone mode.
-        className="relative z-10 h-full overflow-y-auto overflow-x-hidden scroll-container scroll-smooth-touch scroll-pb-[var(--canopy-dock-clearance)] motion-reduce:scroll-auto pb-[var(--canopy-dock-clearance)]"
+        className="relative z-10 h-full overflow-y-auto overflow-x-hidden scroll-container scroll-smooth-touch scroll-pb-[var(--canopy-dock-clearance)] motion-reduce:scroll-auto"
       >
         {!hideHeader && (
           <InstrumentBar ref={headerRef} title={title} hideTitle={pageHeading} className="pl-[max(1.25rem,env(safe-area-inset-left,0px))] pr-[max(1.25rem,env(safe-area-inset-right,0px))] pt-[env(safe-area-inset-top,0px)] lg:pl-[max(3rem,env(safe-area-inset-left,0px))] lg:pr-[max(3rem,env(safe-area-inset-right,0px))]" />
         )}
 
-        <main className={`relative z-0 mx-auto flex w-full min-w-0 max-w-[calc(1320px+2.5rem)] flex-col items-center justify-start pl-[max(1.25rem,env(safe-area-inset-left,0px))] pr-[max(1.25rem,env(safe-area-inset-right,0px))] pb-8 lg:max-w-[calc(1320px+6rem)] lg:pl-[max(3rem,env(safe-area-inset-left,0px))] lg:pr-[max(3rem,env(safe-area-inset-right,0px))] ${hideHeader ? "pt-[env(safe-area-inset-top,0px)]" : "pt-2 sm:pt-6"}`}>
+        <main className={`relative z-0 mx-auto flex w-full min-w-0 max-w-[calc(1320px+2.5rem)] flex-col items-center justify-start pl-[max(1.25rem,env(safe-area-inset-left,0px))] pr-[max(1.25rem,env(safe-area-inset-right,0px))] pb-[calc(var(--canopy-dock-clearance)+2rem)] lg:max-w-[calc(1320px+6rem)] lg:pl-[max(3rem,env(safe-area-inset-left,0px))] lg:pr-[max(3rem,env(safe-area-inset-right,0px))] ${hideHeader ? "pt-[env(safe-area-inset-top,0px)]" : "pt-2 sm:pt-6"}`}>
           {title && !pageHeading && <h1 className="sr-only">{title}</h1>}
           {children}
         </main>

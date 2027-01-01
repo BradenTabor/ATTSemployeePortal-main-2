@@ -85,6 +85,11 @@ const DOCK_GEOMETRY = `
       --canopy-dock-inset: env(safe-area-inset-bottom, 0px);
     }
   }
+  /* Paint the shared hairline inside the opaque bar, never over paper. */
+  .canopy-return-dock::before {
+    top: 0;
+    bottom: auto;
+  }
 `;
 
 function ReturnButtonComponent() {
@@ -135,12 +140,10 @@ function ReturnButtonComponent() {
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
             transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
           >
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-[calc(100%+1px)] h-3 bg-[linear-gradient(to_bottom,transparent,var(--void))]"
-            />
             <div className="relative flex items-stretch rounded-none border-x border-line-dark bg-void">
               <span aria-hidden="true" className="pointer-events-none absolute -left-px -top-px h-2 w-2 border-l border-t border-bone-2" />
+              <span aria-hidden="true" className="pointer-events-none absolute -right-px -top-px h-2 w-2 border-r border-t border-bone-2" />
+              <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -left-px h-2 w-2 border-b border-l border-bone-2" />
               <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -right-px h-2 w-2 border-b border-r border-bone-2" />
 
               {plan.showBack && (

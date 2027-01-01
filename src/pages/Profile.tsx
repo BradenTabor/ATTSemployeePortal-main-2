@@ -60,7 +60,8 @@ interface UserProfile {
 
 
 const focusStyle = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember';
-const eyebrowStyle = 'type-instrument text-[13px] leading-relaxed tracking-[0.12em] uppercase sm:text-sm';
+const eyebrowStyle = 'font-mono text-[11px] not-italic leading-relaxed tracking-[0.18em] uppercase';
+const skeletonBlock = 'border border-bone/20 bg-surface-2';
 const disabledStyle = 'disabled:cursor-not-allowed disabled:border disabled:!border-dashed disabled:!border-line-dark disabled:!bg-transparent disabled:!text-bone-2 disabled:!opacity-100';
 const savingStyle = '[&:disabled[aria-busy=true]]:!border-solid [&:disabled[aria-busy=true]]:!border-ink [&:disabled[aria-busy=true]]:!bg-ink [&:disabled[aria-busy=true]]:!text-paper';
 // Keep embedded photo and notification controls on the same page-level contract.
@@ -78,7 +79,7 @@ const containerVariants: Variants = {
 
 function CornerTicks({ paper = false }: { paper?: boolean }) {
   return (
-    <span aria-hidden="true" className={`pointer-events-none absolute inset-px ${paper ? 'text-ink' : 'text-bone-2'}`}>
+    <span aria-hidden="true" className={`pointer-events-none absolute inset-px ${paper ? 'text-ink' : 'text-bone'}`}>
       <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
       <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
       <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
@@ -352,32 +353,56 @@ export default function Profile() {
 
   const displayName = formatDisplayName(fullName || profile?.full_name);
 
-  if (loading) {
+  // Keep loaded details painted during a refresh; only the initial fetch needs a skeleton.
+  if (loading && !profile && isOnline) {
     return (
       <DashboardLayout title="My Profile" pageHeading>
-        <div className="mx-auto w-full min-w-0 max-w-5xl bg-void pb-28 pt-5 font-body sm:pt-6">
+        <div className="mx-auto w-full min-w-0 max-w-5xl space-y-6 bg-void pb-28 pt-5 font-body text-bone sm:pt-6">
           <h1 className="sr-only">My Profile</h1>
-          <div role="status" aria-busy="true" aria-live="polite" className="relative min-h-72 min-w-0 rounded-none border border-line-light bg-paper p-5 text-ink sm:p-6">
-            <CornerTicks paper />
-            <p className="text-lg leading-snug text-ink">01 / My <span className="type-editorial">Profile</span></p>
-            <h2 className="mt-3 font-display text-[clamp(1.75rem,4.5vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{displayName}</h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink [overflow-wrap:anywhere]">{user?.email || profile?.email || 'Loading account details…'}</p>
-            <div aria-hidden="true" className="mt-6 flex flex-wrap items-center gap-6">
-              <div className="h-28 w-28 rounded-none border border-line-light bg-ink/5" />
-              <div className="min-w-0 flex-1 space-y-4">
-                <div className="h-8 w-3/4 rounded-none border border-line-light bg-ink/5" />
-                <div className="h-4 w-1/2 rounded-none border border-line-light bg-ink/5" />
+          <div role="status" aria-busy="true" aria-live="polite" className="relative grid min-w-0 rounded-none border border-bone/25 bg-surface-1 md:grid-cols-[minmax(0,1fr)_17rem] md:gap-x-5 md:pr-6 lg:grid-cols-[minmax(0,1fr)_12rem_17rem]">
+            <CornerTicks />
+            <div className="min-w-0 p-5 sm:p-6">
+              <p className={`${eyebrowStyle} mb-3 text-bone-2`}>01 / PROFILE</p>
+              <h2 className="font-display text-[clamp(1.75rem,4.5vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em]">My <span className="type-editorial">Profile</span></h2>
+              <p className="mt-3 text-sm text-bone-2">Loading your profile...</p>
+              <div aria-hidden="true" className="mt-4 space-y-3">
+                <div className={`${skeletonBlock} h-8 w-3/4`} />
+                <div className={`${skeletonBlock} h-9 w-28`} />
+                <div className={`${skeletonBlock} h-5 w-full max-w-64`} />
+                <div className={`${skeletonBlock} h-5 w-1/2`} />
+                <div className="space-y-2 border-t border-line-dark pt-3">
+                  <div className={`${skeletonBlock} h-4 w-3/4`} />
+                  <div className={`${skeletonBlock} h-4 w-2/3`} />
+                </div>
+                <div className={`${skeletonBlock} h-11 w-48 max-w-full`} />
               </div>
             </div>
-            <p className="mt-6 flex items-center gap-2 text-sm text-ink"><Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />Loading your profile...</p>
+            <div aria-hidden="true" className="hidden min-w-0 items-center lg:flex">
+              <div className={`${skeletonBlock} aspect-square w-full`} />
+            </div>
+            <div aria-hidden="true" className="relative min-w-0 border-t border-bone/25 bg-void p-5 sm:p-6 md:my-6 md:self-start md:border">
+              <CornerTicks />
+              <div className={`${skeletonBlock} mb-3 h-4 w-28`} />
+              <div className={`${skeletonBlock} h-28 w-28 rounded-full`} />
+              <div className={`${skeletonBlock} mt-4 h-11 w-full`} />
+              <div className={`${skeletonBlock} mt-3 h-4 w-3/4`} />
+            </div>
           </div>
-          <p className={`${eyebrowStyle} mb-3 mt-6 text-bone-2`}>02 / Certifications</p>
-          <div aria-hidden="true" className="relative space-y-5 rounded-none border border-line-dark bg-surface-2 p-5 sm:p-6">
-            <CornerTicks />
-            <div className="h-5 w-1/3 border border-line-dark bg-surface-3" />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="h-32 border border-line-dark bg-surface-1" />
-              <div className="h-32 border border-line-dark bg-surface-1" />
+          <div>
+            <p className={`${eyebrowStyle} mb-3 text-bone-2`}>02 / Certifications</p>
+            <div aria-hidden="true" className="relative space-y-5 rounded-none border border-bone/25 bg-surface-1 p-5 sm:p-6">
+              <CornerTicks />
+              <div className={`${skeletonBlock} h-6 w-1/3`} />
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[0, 1].map((item) => (
+                  <div key={item} className={`${skeletonBlock} relative space-y-4 p-4`}>
+                    <CornerTicks />
+                    <div className="h-5 w-3/4 border border-bone/20 bg-surface-3" />
+                    <div className="h-4 w-1/2 border border-bone/20 bg-surface-3" />
+                    <div className="h-11 w-full border border-bone/20 bg-surface-3" />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -409,8 +434,9 @@ export default function Profile() {
         >
           <CornerTicks paper />
           <div className="min-w-0 p-5 sm:p-6">
-            <p className="mb-3 text-lg leading-snug text-ink">01 / My <span className="type-editorial">Profile</span></p>
-            <h1 className="font-display text-[clamp(1.75rem,4.5vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{displayName}</h1>
+            <p className={`${eyebrowStyle} mb-3 text-ink`}>01 / PROFILE</p>
+            <h1 className="font-display text-[clamp(1.75rem,4.5vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em]">My <span className="type-editorial">Profile</span></h1>
+            <p className="mt-3 font-display text-2xl font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{displayName}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 border border-line-light px-3 py-2 text-sm text-ink">
                 <Shield aria-hidden="true" className="h-3.5 w-3.5" />{formatRoleName(role || 'employee')}
@@ -475,7 +501,8 @@ export default function Profile() {
               <circle cx="65" cy="82" r="3" /><circle cx="136" cy="91" r="3" /><circle cx="158" cy="42" r="3" />
             </g>
           </svg>
-          <div className="min-w-0 border-t border-line-dark bg-void p-5 text-bone sm:p-6 md:my-6 md:self-start md:border">
+          <div className="relative min-w-0 border-t border-line-dark bg-void p-5 text-bone sm:p-6 md:my-6 md:self-start md:border">
+            <CornerTicks />
             {/* AvatarUpload owns the photo preview, change action, and removal. */}
             <fieldset disabled={!isOnline} aria-describedby={!isOnline ? 'profile-offline-notice' : undefined} className={`min-w-0 [&>div]:border-0 [&>div]:bg-transparent [&>div]:p-0 [&>div>div:first-child]:flex-col [&>div>div:first-child]:items-start [&>div>div:first-child]:gap-3 [&>div>div:first-child>div:last-child]:order-first [&_.type-instrument]:text-[13px] sm:[&_.type-instrument]:text-sm [&_.type-instrument]:leading-relaxed [&_.type-instrument]:tracking-[0.12em] [&_.type-instrument]:text-bone-2 [&_.type-instrument]:whitespace-normal [&_.type-instrument]:text-left ${embeddedControlStyle}`}>
               {/* Reset any open crop dialog when connectivity changes. */}
@@ -484,9 +511,10 @@ export default function Profile() {
           </div>
         </motion.header>
         {!isOnline && (
-          <div id="profile-offline-notice" role="status" className="border border-line-dark bg-surface-1 p-4">
+          <div id="profile-offline-notice" role="status" className="relative border border-line-dark bg-surface-1 p-4">
+            <CornerTicks />
             <p className={`${eyebrowStyle} flex items-center gap-2 text-bone-2`}>
-              <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-bone-2" />
+              <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-ember" />
               Offline / {profile ? 'Last loaded profile' : 'Saved account details'}
             </p>
             <p className="mt-2 text-sm leading-relaxed text-bone-2">Photo changes, profile refresh, and notification preferences need a connection. Reconnect to enable these actions; your profile will refresh automatically.</p>

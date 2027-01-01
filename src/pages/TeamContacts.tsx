@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { Phone, Mail, Search, Users, RefreshCw, ChevronDown } from "lucide-react";
 import DashboardLayout from "../layouts/DashboardLayout";
 import { useTeamContactsQuery, type TeamContact } from "../hooks/queries/useTeamContactsQuery";
-import { UserAvatar } from "../components/ui/UserAvatar";
 import { getDeviceCapabilities } from "../lib/mobilePerf";
 
 const ALL_ROLES = [
@@ -43,12 +42,28 @@ const action = "flex min-h-11 min-w-0 items-center gap-3 border border-ink/25 px
 
 function CornerTicks({ paper = false }: { paper?: boolean }) {
   return (
-    <span aria-hidden="true" className={"pointer-events-none absolute inset-[2px] " + (paper ? "text-ink/70" : "text-bone/80")}>
+    <span aria-hidden="true" className={"pointer-events-none absolute inset-px " + (paper ? "text-ink" : "text-bone-2")}>
       <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
       <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
       <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
       <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
     </span>
+  );
+}
+
+function BlueprintTree() {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 240 180" fill="none" className="h-full w-full text-blueprint">
+      <g stroke="currentColor" strokeWidth="1">
+        <path d="M20 16H220V164H20ZM20 54H220M20 126H220M64 16V164M176 16V164" strokeOpacity="0.2" />
+        <path d="M120 8V172M12 90H228" strokeDasharray="2 5" strokeOpacity="0.35" />
+        <path d="M56 112C32 99 42 69 65 66C58 41 87 28 104 41C116 15 149 25 153 46C178 35 203 61 188 81C211 98 194 122 172 121C150 143 125 126 104 136C86 123 66 133 56 112Z" strokeOpacity="0.3" transform="translate(5 5)" />
+        <path d="M56 112C32 99 42 69 65 66C58 41 87 28 104 41C116 15 149 25 153 46C178 35 203 61 188 81C211 98 194 122 172 121C150 143 125 126 104 136C86 123 66 133 56 112Z" fill="var(--surface-1)" strokeOpacity="0.75" />
+        <path d="M69 102C51 82 76 67 91 77C80 55 108 47 119 61C136 38 159 56 153 75C178 64 192 92 172 105C151 122 129 105 111 121C93 109 79 121 69 102Z" strokeOpacity="0.4" />
+        <path d="M113 151L115 107L91 87M128 151L125 104L153 82M120 122V65M116 113L76 101M125 110L171 99M73 152H168" strokeOpacity="0.85" />
+        <path d="M14 16H26M20 10V22M214 164H226M220 158V170" strokeOpacity="0.8" />
+      </g>
+    </svg>
   );
 }
 
@@ -95,23 +110,26 @@ export default function TeamContacts() {
   return (
     <DashboardLayout title="Team Contacts" pageHeading>
       <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 bg-void pb-8 pt-4 text-bone sm:space-y-8 sm:pt-6">
-        <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
+        <header className="relative grid min-w-0 items-center gap-5 border border-line-dark bg-surface-1 p-5 sm:grid-cols-[minmax(0,1fr)_clamp(9rem,20vw,15rem)] sm:px-6 sm:py-5">
           <CornerTicks />
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 text-bone-2">
-            <p className={eyebrow + " flex items-center gap-2"}>
-              <Users className="h-4 w-4" aria-hidden />01 / Team Directory
-            </p>
-            {contacts && (
-              <p className="font-mono text-sm tabular-nums">
-                {contacts.length} {contacts.length === 1 ? "member" : "members"}
+          <div className="min-w-0">
+            <div className="mb-4 text-bone-2">
+              <p className={eyebrow + " flex items-center gap-2"}>
+                <Users className="h-4 w-4" aria-hidden />01 / Team Directory
               </p>
-            )}
+            </div>
+            <h1 className="type-display text-[clamp(2rem,4vw,3.25rem)]">
+              ATTS Team <span className="type-editorial">Contacts</span>
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone-2">Tap a phone number or email to connect instantly</p>
+            <p className="mt-4 border-t border-line-dark pt-3 text-sm text-bone-2">
+              {contacts ? <><span className="font-mono tabular-nums text-bone">{contacts.length}</span> {contacts.length === 1 ? "member" : "members"} in the active directory</> : isLoading ? "Loading the active directory…" : "Active team directory"}
+            </p>
           </div>
-          <h1 className="type-display text-[clamp(2.5rem,5.5vw,4.5rem)]">
-            ATTS Team <span className="type-editorial">Contacts</span>
-          </h1>
-          <p className="mt-5 max-w-xl text-sm leading-relaxed text-bone-2">Tap a phone number or email to connect instantly</p>
-          <div className="mt-8 h-px w-24 bg-blueprint" aria-hidden="true" />
+          <figure className="pointer-events-none hidden min-w-0 sm:block" aria-hidden="true">
+            <div className="h-36"><BlueprintTree /></div>
+            <figcaption className={eyebrow + " mt-2 whitespace-nowrap text-center text-bone-2"}>Team / 01</figcaption>
+          </figure>
         </header>
 
         {isOffline && (
@@ -121,7 +139,8 @@ export default function TeamContacts() {
           </aside>
         )}
 
-        <section aria-label="Search and filter team contacts" className="border border-line-dark bg-surface-2 p-4 sm:p-5">
+        <section aria-label="Search and filter team contacts" className="relative border border-line-dark bg-surface-2 p-4 sm:p-5">
+          <CornerTicks />
           <p className={eyebrow + " mb-4 text-bone-2"}>02 / Find your teammate</p>
           <div className="flex flex-col gap-4 md:flex-row md:items-end">
             <div className="min-w-0 flex-1">
@@ -170,7 +189,7 @@ export default function TeamContacts() {
             <CornerTicks />
             <RefreshCw className="mb-5 h-6 w-6 text-danger" aria-hidden />
             <h3 className="font-display text-2xl font-semibold tracking-tight">Unable to load contacts</h3>
-            <p className="mb-5 mt-3 max-w-xl text-[13px] leading-relaxed text-bone-2 sm:text-sm">Something went wrong while fetching the team directory. Please check your connection and try again.</p>
+            <p className="mb-5 mt-3 max-w-xl text-sm leading-relaxed text-bone-2">Something went wrong while fetching the team directory. Please check your connection and try again.</p>
             <button type="button" onClick={() => refetch()} className="inline-flex min-h-11 items-center gap-2 border border-ember bg-ember/10 px-5 py-3 text-sm font-semibold text-ember transition-colors hover:bg-ember/20 motion-reduce:transition-none">
               <RefreshCw className="h-4 w-4" aria-hidden />Retry
             </button>
@@ -213,18 +232,34 @@ export default function TeamContacts() {
   );
 }
 
+function ContactAvatar({ contact }: { contact: TeamContact }) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const name = contact.full_name?.trim() || contact.email?.split("@")[0] || "?";
+  const words = name.split(/\s+/);
+  const initials = (words.length > 1 ? words[0].charAt(0) + words[words.length - 1].charAt(0) : name.slice(0, 2)).toUpperCase();
+
+  return (
+    <div aria-hidden="true" className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden border border-ink/25 bg-paper font-mono text-sm font-medium text-ink">
+      {initials}
+      {contact.avatar_url && contact.avatar_url !== failedUrl && (
+        <img src={contact.avatar_url} alt="" loading="lazy" onError={() => setFailedUrl(contact.avatar_url)} className="absolute inset-0 h-full w-full object-cover" />
+      )}
+    </div>
+  );
+}
+
 function ContactCard({ contact, index, animate }: { contact: TeamContact; index: number; animate: boolean }) {
   return (
     <motion.article
       initial={false}
       whileHover={animate ? { borderColor: "rgba(39,38,37,0.6)" } : undefined}
       transition={{ duration: animate ? 0.15 : 0 }}
-      className="relative min-w-0 border border-ink/25 bg-[#F4F0E6] p-5 text-ink sm:p-6"
+      className="relative min-w-0 border border-ink/25 bg-paper p-5 text-ink sm:p-6"
     >
       <CornerTicks paper />
       <p className={eyebrow + " mb-5 border-b border-ink/20 pb-4 text-[#585650]"}>Team / {String(index + 1).padStart(2, "0")}</p>
       <div className="mb-5 flex items-start gap-3">
-        <UserAvatar avatarUrl={contact.avatar_url} name={contact.full_name} email={contact.email} size="md" />
+        <ContactAvatar contact={contact} />
         <div className="min-w-0 flex-1">
           <h3 className="break-words font-display text-xl font-semibold leading-tight tracking-tight">{contact.full_name || "Unnamed User"}</h3>
           <span className="mt-2 inline-flex max-w-full border border-ink/25 px-2 py-1 text-sm leading-relaxed text-[#585650]">{formatRoleLabel(contact.role)}</span>
@@ -264,7 +299,7 @@ function SkeletonGrid() {
             <CornerTicks />
             <div className="mb-5 h-8 w-full border-b border-line-dark"><div className="h-3 w-24 bg-bone/20" /></div>
             <div className="mb-5 flex items-center gap-3">
-              <div className="h-10 w-10 shrink-0 rounded-full border border-line-dark bg-surface-2" />
+              <div className="h-11 w-11 shrink-0 border border-line-dark bg-bone/15" />
               <div className="min-w-0 flex-1 space-y-3">
                 <div className="h-5 w-3/4 bg-bone/20" />
                 <div className="h-6 w-1/2 border border-line-dark bg-surface-2" />

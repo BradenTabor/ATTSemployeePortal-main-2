@@ -165,10 +165,11 @@ const CATEGORY_OPTIONS: CategoryFilterOption[] = [
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
 const eyebrowStyle = "type-instrument text-[11px] tracking-[0.18em] uppercase";
 const chipClass = "text-sm font-medium text-ink";
+const skeletonBlock = "rounded-none border border-bone/20 bg-surface-2";
 
 function CornerTicks({ paper = false }: { paper?: boolean }) {
   return (
-    <span aria-hidden="true" className={cn("pointer-events-none absolute inset-px", paper ? "text-ink" : "text-bone-2")}>
+    <span aria-hidden="true" className={cn("pointer-events-none absolute inset-px", paper ? "text-ink" : "text-bone")}>
       <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
       <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
       <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
@@ -609,7 +610,8 @@ export default function Forms() {
     <DashboardLayout title="Company Forms" pageHeading>
       <div className="mx-auto w-full min-w-0 max-w-[1320px] bg-void pb-[var(--canopy-dock-clearance)] text-bone sm:pt-2">
         {openCriticalTrucks.length > 0 && (
-          <div className="mb-3 flex items-start gap-3 rounded-none border border-danger bg-surface-2 px-4 py-4" role="alert">
+          <div className="relative mb-3 flex items-start gap-3 rounded-none border border-danger bg-surface-2 px-4 py-4" role="alert">
+            <CornerTicks />
             <AlertCircle className="h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
             <p className="text-sm leading-relaxed text-bone">
               Vehicle {openCriticalTrucks.join(", ")} {openCriticalTrucks.length === 1 ? "has" : "have"} open safety-critical defects. Do not operate until resolved.
@@ -630,18 +632,17 @@ export default function Forms() {
               <p className="mt-2 hidden max-w-xl text-sm leading-relaxed text-bone-2 sm:block">Organized categories, instant search, and easy access</p>
               <p className="mt-4 border-t border-line-dark pt-3 text-sm tabular-nums text-bone-2" role="status">{filteredForms.length} of {formsCatalog.length} forms</p>
             </div>
-            <div className={cn("relative flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-none border px-4 py-3 text-sm leading-relaxed sm:p-4", isLoading ? "border-line-dark bg-void text-bone" : "bg-paper text-ink", error ? "border-danger" : !isLoading && "border-line-light")} aria-busy={isLoading}>
+            <div className={cn("relative flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-none border px-4 py-3 text-sm leading-relaxed sm:p-4", isLoading ? "border-bone/25 bg-surface-1 text-bone" : "bg-paper text-ink", error ? "border-danger" : !isLoading && "border-line-light")} aria-busy={isLoading}>
               <CornerTicks paper={!isLoading} />
               {isLoading ? (
-                <div role="status" className="w-full">
-                  <p>Checking today’s required forms…</p>
-                  <div aria-hidden="true" className="mt-3 grid grid-cols-3 gap-3 border-t border-line-dark pt-3">
-                    {["jsa", "dvir", "equipment"].map((key) => (
-                      <div key={key} className="h-12 rounded-none border border-line-dark bg-surface-2 p-2">
-                        <div className="h-2 w-2/3 bg-bone/20" />
-                        <div className="mt-2 h-2 w-full bg-bone/20" />
-                      </div>
-                    ))}
+                <div role="status" aria-live="polite" className="w-full">
+                  <p className="text-sm text-bone-2">Checking today’s required forms…</p>
+                  <div aria-hidden="true" className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1 basis-36 space-y-2">
+                      <div className={cn(skeletonBlock, "h-5 w-full max-w-48")} />
+                      <div className={cn(skeletonBlock, "h-4 w-3/4 max-w-36")} />
+                    </div>
+                    <div className={cn(skeletonBlock, "h-11 w-36")} />
                   </div>
                 </div>
               ) : error ? (
@@ -704,7 +705,7 @@ export default function Forms() {
               </g>
             </g>
           </svg>
-          <figcaption className={cn(eyebrowStyle, "text-right text-bone-2/70")}>Field / 01</figcaption>
+          <figcaption className={cn(eyebrowStyle, "whitespace-nowrap text-right text-bone-2/70")}>Field / 01</figcaption>
           </figure>
           </div>
           <div className="relative min-w-0 border-t border-line-dark bg-void px-4 py-3 sm:px-6 sm:py-2">
@@ -713,7 +714,7 @@ export default function Forms() {
         </header>
 
         {/* The shell measures InstrumentBar, including safe-area padding. */}
-        <div ref={filterBarRef} className="sticky top-[var(--app-header-h)] z-40 isolate mt-2 min-w-0 border-y border-line-dark bg-void py-1">
+        <div ref={filterBarRef} className="sticky top-[var(--app-header-h)] z-40 isolate mt-2 min-w-0 bg-void py-1">
           <CategoryFilter activeCategory={activeCategory} onChange={setActiveCategory} />
         </div>
 

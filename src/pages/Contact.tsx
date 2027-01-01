@@ -41,12 +41,28 @@ const paperField = "min-h-11 w-full min-w-0 rounded-none border border-ink/30 bg
 
 function CornerTicks({ paper = false }: { paper?: boolean }) {
   return (
-    <span aria-hidden="true" className={"pointer-events-none absolute inset-[2px] " + (paper ? "text-ink/70" : "text-bone/80")}>
+    <span aria-hidden="true" className={"pointer-events-none absolute inset-px " + (paper ? "text-ink" : "text-bone-2")}>
       <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
       <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
       <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
       <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
     </span>
+  );
+}
+
+function BlueprintTree() {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 240 180" fill="none" className="h-full w-full text-blueprint">
+      <g stroke="currentColor" strokeWidth="1">
+        <path d="M20 16H220V164H20ZM20 54H220M20 126H220M64 16V164M176 16V164" strokeOpacity="0.2" />
+        <path d="M120 8V172M12 90H228" strokeDasharray="2 5" strokeOpacity="0.35" />
+        <path d="M56 112C32 99 42 69 65 66C58 41 87 28 104 41C116 15 149 25 153 46C178 35 203 61 188 81C211 98 194 122 172 121C150 143 125 126 104 136C86 123 66 133 56 112Z" strokeOpacity="0.3" transform="translate(5 5)" />
+        <path d="M56 112C32 99 42 69 65 66C58 41 87 28 104 41C116 15 149 25 153 46C178 35 203 61 188 81C211 98 194 122 172 121C150 143 125 126 104 136C86 123 66 133 56 112Z" fill="var(--surface-1)" strokeOpacity="0.75" />
+        <path d="M69 102C51 82 76 67 91 77C80 55 108 47 119 61C136 38 159 56 153 75C178 64 192 92 172 105C151 122 129 105 111 121C93 109 79 121 69 102Z" strokeOpacity="0.4" />
+        <path d="M113 151L115 107L91 87M128 151L125 104L153 82M120 122V65M116 113L76 101M125 110L171 99M73 152H168" strokeOpacity="0.85" />
+        <path d="M14 16H26M20 10V22M214 164H226M220 158V170" strokeOpacity="0.8" />
+      </g>
+    </svg>
   );
 }
 
@@ -68,20 +84,28 @@ export default function Contact() {
 
   return (
     <DashboardLayout title="Contact Management & HR" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-8 bg-void pb-8 pt-4 text-bone sm:space-y-12 sm:pt-6">
-        <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 bg-void pb-8 pt-4 text-bone sm:space-y-8 sm:pt-6">
+        <header className="relative grid min-w-0 items-center gap-5 border border-line-dark bg-surface-1 p-5 sm:grid-cols-[minmax(0,1fr)_clamp(9rem,20vw,15rem)] sm:px-6 sm:py-5">
           <CornerTicks />
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 text-bone-2">
-            <p className={eyebrow + " flex items-center gap-2"}>
-              <Headphones className="h-4 w-4" aria-hidden="true" />01 / People & Support
-            </p>
-            <p className="flex items-center gap-2 text-sm"><Clock4 className="h-4 w-4" aria-hidden="true" />7a–6p CT</p>
+          <div className="min-w-0">
+            <div className="mb-4 text-bone-2">
+              <p className={eyebrow + " flex items-center gap-2"}>
+                <Headphones className="h-4 w-4" aria-hidden="true" />01 / People & Support
+              </p>
+            </div>
+            <h1 className="type-display max-w-[22ch] text-[clamp(2rem,4vw,3.25rem)]">
+              Connect with ATTS <span className="type-editorial">leadership</span>
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone-2">One touch to reach management, HR, or the safety desk</p>
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line-dark pt-3 text-sm text-bone-2">
+              <p><span className="font-mono tabular-nums text-bone">{String(CONTACT_CHANNELS.length).padStart(2, "0")}</span> direct contacts</p>
+              <p className="flex items-center gap-2"><Clock4 className="h-4 w-4" aria-hidden="true" />7a–6p CT</p>
+            </div>
           </div>
-          <h1 className="type-display max-w-[18ch] text-[clamp(2.5rem,5.5vw,4.5rem)]">
-            Connect with ATTS <span className="type-editorial">leadership</span>
-          </h1>
-          <p className="mt-5 max-w-xl text-sm leading-relaxed text-bone-2">One touch to reach management, HR, or the safety desk</p>
-          <div className="mt-8 h-px w-24 bg-blueprint" aria-hidden="true" />
+          <figure className="pointer-events-none hidden min-w-0 sm:block" aria-hidden="true">
+            <div className="h-36"><BlueprintTree /></div>
+            <figcaption className={eyebrow + " mt-2 whitespace-nowrap text-center text-bone-2"}>People / 01</figcaption>
+          </figure>
         </header>
 
         {isOffline && (
@@ -112,7 +136,7 @@ export default function Contact() {
           </div>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {CONTACT_CHANNELS.map((channel, index) => (
-              <article key={channel.title} className="relative min-w-0 border border-ink/25 bg-[#F4F0E6] p-5 text-ink sm:p-6">
+              <article key={channel.title} className="relative min-w-0 border border-ink/25 bg-paper p-5 text-ink sm:p-6">
                 <CornerTicks paper />
                 <div className="mb-5 flex items-center justify-between gap-3 border-b border-ink/20 pb-4">
                   <p className={eyebrow + " text-[#585650]"}>Contact / {String(index + 1).padStart(2, "0")}</p>
@@ -216,7 +240,7 @@ function ContactForm({ userId, userEmail, enableAnimations }: ContactFormProps) 
   };
 
   return (
-    <section className="relative space-y-6 border border-ink/25 bg-[#F4F0E6] p-5 text-ink [--canopy-disabled-text:#585650] [--line-dark:rgba(39,38,37,0.32)] sm:p-8">
+    <section className="relative space-y-6 border border-ink/25 bg-paper p-5 text-ink [--canopy-disabled-text:#585650] [--line-dark:rgba(39,38,37,0.32)] sm:p-8">
       <CornerTicks paper />
       <div className="border-b border-ink/20 pb-5">
         <p className={eyebrow + " mb-4 text-[#585650]"}>04 / Contact request</p>
@@ -226,19 +250,19 @@ function ContactForm({ userId, userEmail, enableAnimations }: ContactFormProps) 
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#585650]">We route requests automatically. Expect a confirmation email shortly after sending.</p>
       </div>
       {errors.form && (
-        <p className="border border-danger p-3 text-[13px] leading-relaxed text-[#A62429]" role="alert">{errors.form}</p>
+        <p className="border border-danger p-3 text-sm leading-relaxed text-[#A62429]" role="alert">{errors.form}</p>
       )}
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="min-w-0">
             <label htmlFor="name" className="mb-2 block text-sm font-semibold">Full name</label>
             <input id="name" name="name" value={form.name} onChange={handleChange} className={paperField} placeholder="Jane Crewlead" aria-invalid={errors.name ? "true" : "false"} aria-describedby={errors.name ? "name-error" : undefined} />
-            {errors.name && <p id="name-error" className="mt-2 text-[13px] text-[#A62429]">{errors.name}</p>}
+            {errors.name && <p id="name-error" className="mt-2 text-sm text-[#A62429]">{errors.name}</p>}
           </div>
           <div className="min-w-0">
             <label htmlFor="email" className="mb-2 block text-sm font-semibold">Company email</label>
             <input id="email" name="email" type="email" value={form.email} onChange={handleChange} className={paperField} placeholder="name@alltts.com" aria-invalid={errors.email ? "true" : "false"} aria-describedby={errors.email ? "email-error" : undefined} />
-            {errors.email && <p id="email-error" className="mt-2 text-[13px] text-[#A62429]">{errors.email}</p>}
+            {errors.email && <p id="email-error" className="mt-2 text-sm text-[#A62429]">{errors.email}</p>}
           </div>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
@@ -260,7 +284,7 @@ function ContactForm({ userId, userEmail, enableAnimations }: ContactFormProps) 
         <div>
           <label htmlFor="message" className="mb-2 block text-sm font-semibold">Message</label>
           <textarea id="message" name="message" value={form.message} onChange={handleChange} rows={5} className={paperField} placeholder="Share details so we can route your request." aria-invalid={errors.message ? "true" : "false"} aria-describedby={errors.message ? "message-error" : undefined} />
-          {errors.message && <p id="message-error" className="mt-2 text-[13px] text-[#A62429]">{errors.message}</p>}
+          {errors.message && <p id="message-error" className="mt-2 text-sm text-[#A62429]">{errors.message}</p>}
         </div>
         <div className="relative">
           <button type="submit" disabled={status === "loading"} aria-label={status === "loading" ? "Sending message" : status === "success" ? "Message sent" : status === "error" ? "Retry sending message" : "Send message"} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-none border border-ember bg-ember px-4 py-3 text-sm font-semibold text-void transition-colors hover:bg-ember/90 disabled:border-dashed disabled:bg-transparent disabled:text-[#585650] motion-reduce:transition-none">

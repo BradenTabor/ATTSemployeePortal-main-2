@@ -6,7 +6,7 @@
  */
 
 import { useState, useMemo, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { AlertTriangle, ChevronDown, ChevronUp, ArrowRight, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { scrollToField } from '../../lib/scrollToError';
@@ -67,6 +67,7 @@ export function ValidationSummary({
   className,
   compact = false,
 }: ValidationSummaryProps) {
+  const reduceMotion = useReducedMotion();
   // Start collapsed by default to be less intrusive
   const [isExpanded, setIsExpanded] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
@@ -150,37 +151,42 @@ export function ValidationSummary({
       role="alert"
       aria-live="polite"
       aria-atomic="true"
-      initial={{ opacity: 0, y: -20, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -10, scale: 0.95 }}
-      transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.15 }}
       className={cn(
-        'rounded-lg border border-rose-500/20 bg-black/40 backdrop-blur-md',
-        'shadow-xl shadow-rose-500/10',
-        compact ? 'max-w-[180px] sm:max-w-[220px] w-auto' : 'max-w-md w-full',
+        'relative rounded-none border border-line-light border-l-[3px] border-l-danger bg-[var(--paper)] text-ink',
+        compact ? 'w-full max-w-[280px]' : 'max-w-md w-full',
         className
       )}
       data-error="true"
     >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-ink">
+        <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+        <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+        <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+        <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+      </div>
       {/* Compact Header - always visible */}
       <div className={cn('flex items-center', compact ? 'gap-1.5 p-1.5 sm:p-2' : 'gap-2 p-3')}>
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
           className={cn(
-            'flex items-center flex-1 min-w-0 text-left hover:bg-rose-500/5 rounded-md transition-colors',
-            compact ? 'min-h-[44px] gap-1.5 px-1 py-0.5 -ml-0.5 sm:min-h-0 sm:gap-2 sm:px-1.5 sm:py-1 sm:-ml-1' : 'min-h-[44px] gap-2 px-2 py-1.5 -ml-2'
+            'flex items-center flex-1 min-w-0 text-left hover:bg-ink/5 rounded-none transition-colors',
+            compact ? 'min-h-[44px] gap-2 px-1 py-1' : 'min-h-[44px] gap-2 px-2 py-1.5 -ml-2'
           )}
           aria-expanded={isExpanded}
           aria-controls="validation-summary-content"
         >
-          <div className={cn('flex-shrink-0 rounded-md bg-rose-500/20', compact ? 'p-0.5 sm:p-1' : 'p-1.5')}>
-            <AlertTriangle className={cn('text-rose-400', compact ? 'w-3 h-3 sm:w-3.5 sm:h-3.5' : 'w-4 h-4')} />
+          <div className={cn('flex-shrink-0 rounded-none border border-line-light bg-transparent', compact ? 'p-0.5 sm:p-1' : 'p-1.5')}>
+            <AlertTriangle aria-hidden="true" className={cn('text-ink', compact ? 'w-3 h-3 sm:w-3.5 sm:h-3.5' : 'w-4 h-4')} />
           </div>
           <div className="flex-1 min-w-0">
             <h3 className={cn(
-              'font-medium text-white leading-tight',
-              compact ? 'text-xs' : 'text-sm'
+              'font-display font-semibold text-ink leading-tight',
+              'text-sm'
             )}>
               <span className="hidden sm:inline">
                 {errorCount} {errorCount === 1 ? 'issue' : 'issues'} need{errorCount === 1 ? 's' : ''} attention
@@ -190,7 +196,7 @@ export function ValidationSummary({
               </span>
             </h3>
             {!isExpanded && !compact && (
-              <p className="text-xs text-white/50 mt-0.5">
+              <p className="mt-0.5 text-sm text-ink-2">
                 Click to view details
               </p>
             )}
@@ -198,18 +204,18 @@ export function ValidationSummary({
           {compact && (
             <div className="flex-shrink-0">
               {isExpanded ? (
-                <ChevronUp className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/40" />
+                <ChevronUp aria-hidden="true" className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-ink-2" />
               ) : (
-                <ChevronDown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/40" />
+                <ChevronDown aria-hidden="true" className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-ink-2" />
               )}
             </div>
           )}
           {!compact && (
             <div className="flex-shrink-0">
               {isExpanded ? (
-                <ChevronUp className="w-4 h-4 text-white/40" />
+                <ChevronUp aria-hidden="true" className="w-4 h-4 text-ink-2" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-white/40" />
+                <ChevronDown aria-hidden="true" className="w-4 h-4 text-ink-2" />
               )}
             </div>
           )}
@@ -218,13 +224,13 @@ export function ValidationSummary({
           type="button"
           onClick={() => setIsDismissed(true)}
           className={cn(
-            'tap-44 relative flex-shrink-0 rounded-md hover:bg-white/5 text-white/40 hover:text-white/70 transition-colors',
+            'tap-44 relative flex-shrink-0 rounded-none hover:bg-ink/5 text-ink-2 hover:text-ink transition-colors',
             compact ? 'p-0.5 sm:p-1' : 'p-1.5'
           )}
           aria-label="Dismiss"
           title="Dismiss"
         >
-          <X className={cn(compact ? 'w-3 h-3 sm:w-3.5 sm:h-3.5' : 'w-4 h-4')} />
+          <X aria-hidden="true" className={cn(compact ? 'w-3 h-3 sm:w-3.5 sm:h-3.5' : 'w-4 h-4')} />
         </button>
       </div>
 
@@ -232,12 +238,13 @@ export function ValidationSummary({
       <AnimatePresence>
         {isExpanded && (
           <motion.div
+            key="validation-summary-content"
             id="validation-summary-content"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2, ease: 'easeInOut' }}
-            className="overflow-hidden border-t border-rose-500/10"
+            initial={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            animate={reduceMotion ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
+            exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0.15 : 0.2, ease: 'easeInOut' }}
+            className="overflow-hidden border-t border-line-light"
           >
             <div className={cn('space-y-1 max-h-64 overflow-y-auto', compact ? 'px-1.5 py-1 sm:px-2 sm:py-1.5' : 'px-3 py-2')}>
               {errorList.map(({ field, error, step }) => (
@@ -249,24 +256,24 @@ export function ValidationSummary({
                     setIsExpanded(false); // Collapse after clicking to navigate
                   }}
                   className={cn(
-                    'w-full flex items-start justify-between rounded-md hover:bg-rose-500/10 transition-colors text-left group',
-                    compact ? 'min-h-[40px] gap-1.5 p-1 sm:min-h-0 sm:gap-2 sm:p-1.5' : 'min-h-[40px] gap-2 p-2'
+                    'w-full flex items-start justify-between rounded-none hover:bg-ink/5 transition-colors text-left group',
+                    compact ? 'min-h-[44px] gap-2 p-1.5' : 'min-h-[44px] gap-2 p-2'
                   )}
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 mb-0.5">
-                      <span className={cn('font-medium text-rose-300', compact ? 'text-[10px] sm:text-[11px]' : 'text-xs')}>
+                      <span className={cn('font-medium text-ink text-sm')}>
                         {getFieldLabel(field)}
                       </span>
                       {step !== undefined && currentStep !== step && (
-                        <span className={cn('rounded bg-amber-500/20 text-amber-300', compact ? 'text-[8px] px-0.5 py-0.5 sm:text-[9px] sm:px-1' : 'text-[10px] px-1.5 py-0.5')}>
+                        <span className={cn('type-instrument border border-line-light px-1.5 py-0.5 text-ink-2')}>
                           S{step}
                         </span>
                       )}
                     </div>
-                    <p className={cn('error-message text-white/60 leading-tight', compact ? 'text-[10px] sm:text-[11px]' : 'text-xs')}>{error}</p>
+                    <p className={cn('error-message text-sm text-ink-2 leading-relaxed')}>{error}</p>
                   </div>
-                  <ArrowRight className={cn('text-white/30 group-hover:text-rose-300 transition-colors flex-shrink-0 mt-0.5', compact ? 'w-2.5 h-2.5 sm:w-3 sm:h-3' : 'w-3.5 h-3.5')} />
+                  <ArrowRight aria-hidden="true" className={cn('text-ink-2 group-hover:text-ink transition-colors flex-shrink-0 mt-0.5', compact ? 'w-2.5 h-2.5 sm:w-3 sm:h-3' : 'w-3.5 h-3.5')} />
                 </button>
               ))}
             </div>

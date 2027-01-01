@@ -7,12 +7,10 @@
  * @module DraftRecoveryModal
  */
 
-import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import { Clock, Trash2, RotateCcw } from 'lucide-react';
 import type { DraftData } from '../../hooks/useFormPersistence';
-import { BrandMark } from '@/components/canopy/BrandMark';
 import { useModalOverlay } from '../../hooks/useModalOverlay';
 
 interface DraftRecoveryModalProps<T> {
@@ -58,133 +56,58 @@ export function DraftRecoveryModal<T>({
 }: DraftRecoveryModalProps<T>) {
   const savedAt = draft?.savedAt ? new Date(draft.savedAt) : null;
   const { modalRef, zIndex } = useModalOverlay({ isOpen, onClose: onDiscard, zIndex: 100 });
-  const [logoEntranceDone, setLogoEntranceDone] = useState(false);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const t = setTimeout(() => setLogoEntranceDone(true), 480);
-    return () => clearTimeout(t);
-  }, [isOpen]);
-
-  if (!isOpen || !draft) return null;
+  const reduceMotion = useReducedMotion();
 
   const content = (
     <AnimatePresence>
-      <motion.div
-        className="fixed inset-0 flex items-center justify-center p-4"
-        style={{ zIndex }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        aria-hidden
-      >
-        {/* Backdrop */}
-        <motion.div
-          className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onDiscard}
-        />
-
-        {/* Modal */}
-        <motion.div
-          ref={modalRef}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="draft-recovery-modal-title"
-          className="relative w-full max-w-sm bg-gradient-to-br from-gray-900 via-gray-900 to-gray-950 rounded-leaf-sm border border-white/10 shadow-2xl overflow-hidden"
-          initial={{ scale: 0.9, y: 20, opacity: 0 }}
-          animate={{ scale: 1, y: 0, opacity: 1 }}
-          exit={{ scale: 0.9, y: 20, opacity: 0 }}
-          transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          onClick={(e) => e.stopPropagation()}
-        >
-            {/* Glow accent */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-24 bg-emerald-500/20 blur-3xl pointer-events-none" />
-
-            {/* Content */}
-            <div className="relative p-5">
-              {/* Icon — 3× size, premium in/out motion */}
-              <div className="flex justify-center mb-5">
-                <motion.div
-                  className="w-[128px] h-[128px] rounded-leaf-sm flex items-center justify-center overflow-hidden bg-transparent"
-                  initial={{ scale: 0.6, opacity: 0 }}
-                  animate={
-                    logoEntranceDone
-                      ? { scale: [1, 1.06, 1], opacity: 0.95 }
-                      : { scale: 1, opacity: 0.95 }
-                  }
-                  exit={{ scale: 0.85, opacity: 0 }}
-                  transition={
-                    logoEntranceDone
-                      ? {
-                          scale: { duration: 2.2, repeat: Infinity, repeatDelay: 0.6 },
-                          opacity: { duration: 0 },
-                        }
-                      : {
-                          type: 'spring',
-                          stiffness: 280,
-                          damping: 22,
-                          mass: 0.85,
-                        }
-                  }
-                >
-                  <BrandMark size={96} live />
-                </motion.div>
+      {isOpen && draft && (
+        <motion.div key="draft-recovery" className="fixed inset-0 flex items-center justify-center p-4"
+          style={{ zIndex }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+          <motion.div aria-hidden="true" className="absolute inset-0 bg-void/[0.72]"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} onClick={onDiscard} />
+          <motion.div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="draft-recovery-modal-title"
+            className="relative max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-none border border-line-dark bg-surface-1 text-bone shadow-[0_24px_80px_rgba(0,0,0,0.55)]"
+            initial={{ opacity: 0, y: reduceMotion ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduceMotion ? 0 : 12 }}
+            transition={{ duration: reduceMotion ? 0.15 : 0.25 }} onClick={(e) => e.stopPropagation()}>
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-bone-2">
+              <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+              <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+              <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+              <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+            </div>
+            <div className="p-5 sm:p-6">
+              <p className="type-instrument mb-5 text-bone-2">01 / Saved progress</p>
+              <div aria-hidden="true" className="mb-5 flex h-14 w-14 items-center justify-center border border-ember text-ember">
+                <RotateCcw className="h-6 w-6" />
               </div>
-
-              {/* Title */}
-              <h3 id="draft-recovery-modal-title" className="type-display text-[1.75rem] font-light text-bone-50 text-center mb-1">
+              <h3 id="draft-recovery-modal-title" className="mb-2 font-display text-3xl font-semibold leading-tight tracking-[-0.03em]">
                 Resume Draft?
               </h3>
-
-              {/* Subtitle */}
-              <p className="text-sm text-white/60 text-center mb-4">
-                You have an unsaved {FORM_LABELS[formType]} draft.
-              </p>
-
-              {/* Draft info card */}
-              <div className="bg-white/5 rounded-xl border border-white/10 p-3 mb-5">
-                <div className="flex items-center gap-2 text-xs text-white/50">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>
-                    Last saved: {savedAt ? formatTimeAgo(savedAt) : 'Unknown'}
-                  </span>
+              <p className="mb-5 text-sm leading-relaxed text-bone-2">You have an unsaved {FORM_LABELS[formType]} draft.</p>
+              <div className="mb-6 border border-line-dark bg-surface-2 p-3">
+                <div className="flex items-center gap-2 text-sm text-bone-2">
+                  <Clock aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  <span>Last saved: {savedAt ? formatTimeAgo(savedAt) : 'Unknown'}</span>
                 </div>
-                <div className="flex items-center gap-2 mt-1.5 text-xs text-emerald-300/70">
-                  <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full" />
-                  <span>
-                    Step {draft.currentStep} of 6 • {draft.completedSteps.length} steps completed
-                  </span>
+                <div className="mt-2 flex items-center gap-2 text-sm text-bone-2">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-ember" />
+                  <span>Step {draft.currentStep} of 6 • {draft.completedSteps.length} steps completed</span>
                 </div>
               </div>
-
-              {/* Actions */}
               <div className="grid grid-cols-2 gap-3">
-                {/* Discard */}
-                <button
-                  onClick={onDiscard}
-                  aria-label="Discard draft and start fresh"
-                  className="flex items-center justify-center gap-2 px-4 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-sm font-medium text-white/70 hover:text-white transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
-                >
-                  <Trash2 className="w-4 h-4" aria-hidden />
-                  Start Fresh
+                <button onClick={onDiscard} aria-label="Discard draft and start fresh"
+                  className="flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-transparent px-3 py-2.5 text-sm font-medium text-bone-2 transition-colors hover:border-bone-2 hover:bg-surface-2 hover:text-bone">
+                  <Trash2 className="h-4 w-4 shrink-0" aria-hidden />Start Fresh
                 </button>
-
-                {/* Restore */}
-                <button
-                  onClick={onRestore}
-                  aria-label="Restore draft"
-                  className="flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-sm font-semibold text-white transition-all shadow-lg shadow-emerald-900/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
-                >
-                  <RotateCcw className="w-4 h-4" aria-hidden />
-                  Restore
+                <button onClick={onRestore} aria-label="Restore draft"
+                  className="flex min-h-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-3 py-2.5 text-sm font-semibold text-void transition-colors hover:bg-ember/90">
+                  <RotateCcw className="h-4 w-4 shrink-0" aria-hidden />Restore
                 </button>
               </div>
             </div>
           </motion.div>
-      </motion.div>
+        </motion.div>
+      )}
     </AnimatePresence>
   );
 

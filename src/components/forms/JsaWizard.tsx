@@ -1,5 +1,5 @@
 import { type ReactNode, useCallback, useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,8 +13,6 @@ import {
 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { JSA_STEPS } from "./jsaSteps";
-import { FormProgressRing, FormProgressBar } from "./FormProgressRing";
-import { AutoSaveIndicator } from "./AutoSaveIndicator";
 import { logger } from "../../lib/logger";
 
 export type SaveMode = "draft" | "complete";
@@ -80,6 +78,7 @@ export function JsaWizard({
   headerRight,
   banner,
 }: JsaWizardProps) {
+  const reduceMotion = useReducedMotion();
   const [direction, setDirection] = useState(0);
   const [completeError, setCompleteError] = useState<string | null>(null);
   const [showSaveOptions, setShowSaveOptions] = useState(false);
@@ -177,7 +176,7 @@ export function JsaWizard({
   // Animation variants for step transitions
   const slideVariants = {
     enter: (dir: number) => ({
-      x: dir > 0 ? 50 : -50,
+      x: reduceMotion ? 0 : dir > 0 ? 50 : -50,
       opacity: 0,
     }),
     center: {
@@ -185,373 +184,167 @@ export function JsaWizard({
       opacity: 1,
     },
     exit: (dir: number) => ({
-      x: dir < 0 ? 50 : -50,
+      x: reduceMotion ? 0 : dir < 0 ? 50 : -50,
       opacity: 0,
     }),
   };
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden" data-testid="jsa-wizard">
-      {/* Premium Header - Mobile Optimized */}
-      <div
-        className="flex-shrink-0 border-b border-emerald-500/20"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(11,16,13,0.98) 0%, rgba(4,6,5,0.95) 100%)",
-        }}
-      >
-        {/* Top bar - Enhanced for mobile visibility */}
-        <div className="flex items-center justify-between px-3 py-2 sm:px-5 sm:py-2.5 gap-2">
-          {/* Back Button - More visible */}
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-void text-bone" data-testid="jsa-wizard">
+      <div className="relative flex-shrink-0 border-b border-line-dark bg-surface-1">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-bone-2">
+          <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+          <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+          <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+          <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+        </div>
+        <div className="flex items-center justify-between gap-2 px-3 py-3 sm:px-5">
           <motion.button
-            type="button"
-            onClick={onBack}
-            whileTap={{ scale: 0.95 }}
+            type="button" onClick={onBack}
+            whileTap={reduceMotion ? undefined : { scale: 0.98 }}
             data-testid="jsa-back"
-            className="tap-44 relative inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg bg-white/5 border border-white/10 text-white/80 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all touch-manipulation active:bg-white/15"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-none border border-line-dark px-2.5 py-2 text-sm text-bone-2 transition-colors hover:border-bone-2 hover:bg-surface-2 hover:text-bone"
           >
-            <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-            <span className="text-xs sm:text-sm font-medium">Back</span>
+            <ChevronLeft aria-hidden="true" className="h-4 w-4" />
+            <span>Back</span>
           </motion.button>
-
-          {/* Center - Progress Ring & Title */}
-          <div className="flex items-center gap-2 flex-1 justify-center min-w-0">
-            {/* Progress Ring (desktop) */}
-            <div className="hidden sm:block">
-              <FormProgressRing progress={progress} size={36} strokeWidth={3} />
+          <div className="flex min-w-0 flex-1 items-center justify-center gap-3">
+            <div role="progressbar" aria-label="Form completion" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}
+              className="hidden h-11 w-11 shrink-0 items-center justify-center border border-ember font-mono text-[11px] tabular-nums text-bone sm:flex">
+              {Math.round(progress)}%
             </div>
-            <div className="flex flex-col items-center sm:items-start">
-              <div className="flex items-center gap-2">
-                <h1 className="font-display text-sm font-medium tracking-tight text-bone-50 truncate">{title}</h1>
+            <div className="min-w-0 text-center sm:text-left">
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                <h1 className="font-display text-base font-semibold tracking-tight text-bone sm:text-lg">{title}</h1>
                 {isEditMode && (
-                  <span
-                    className={cn(
-                      "flex-shrink-0 px-1.5 py-0.5 rounded text-[8px] sm:text-[9px] font-bold uppercase tracking-wide",
-                      status === "completed"
-                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                        : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                    )}
-                  >
+                  <span className={cn("type-instrument border px-1.5 py-1", status === "completed" ? "border-line-dark bg-surface-2 text-bone-2" : "border-ember bg-ember/10 text-ember")}>
                     {status}
                   </span>
                 )}
               </div>
-              {/* Auto-save indicator (only for new forms) */}
               {!isEditMode && (
-                <AutoSaveIndicator
-                  status={hasUnsavedChanges ? "saving" : lastSaved ? "saved" : "idle"}
-                  lastSaved={lastSaved}
-                  hasUnsavedChanges={hasUnsavedChanges}
-                  className="mt-0.5"
-                />
+                <span role="status" className="mt-0.5 block text-sm text-bone-2">
+                  {hasUnsavedChanges ? "Saving draft…" : lastSaved ? "Draft saved" : "Draft saves automatically"}
+                </span>
               )}
             </div>
           </div>
-          {headerRight != null && (
-            <div className="flex-shrink-0 flex items-center">
-              {headerRight}
-            </div>
-          )}
+          {headerRight != null && <div className="flex shrink-0 items-center">{headerRight}</div>}
         </div>
-
-        {/* Mobile Progress Bar */}
-        <div className="sm:hidden px-3 pb-2">
-          <FormProgressBar progress={progress} showLabel={true} />
+        <div className="px-3 pb-3 sm:hidden">
+          <div className="mb-1 flex justify-between text-sm text-bone-2">
+            <span>Form completion</span><span className="font-mono tabular-nums">{Math.round(progress)}%</span>
+          </div>
+          <div role="progressbar" aria-label="Form completion" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)} className="h-1 bg-surface-3">
+            <div className="h-full bg-ember" style={{ width: `${Math.min(100, Math.max(0, progress))}%` }} />
+          </div>
         </div>
-
-        {/* Step Progress - Enhanced touch targets with completion badges */}
-        <div
-          className="px-3 pb-2.5 sm:px-4"
-          role="navigation"
-          aria-label={`Step ${currentStep} of ${totalSteps}, Daily JSA`}
-        >
-          <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-hide flex-1 min-w-0">
-            {JSA_STEPS.map((step) => {
-              const isActive = step.id === currentStep;
-              const isComplete = completedSteps.has(step.id) || step.id < currentStep;
-              
-              // Check step-specific completion for visual badge
-              const stepKey = `step${step.id}` as keyof typeof stepCompletionStatus;
-              const isStepComplete = stepCompletionStatus?.[stepKey] ?? false;
-              
-              return (
-                <motion.button
-                  key={step.id}
-                  type="button"
-                  onClick={() => goToStep(step.id)}
-                  whileTap={{ scale: 0.95 }}
-                  data-testid={`jsa-step-${step.id}`}
-                  data-active={isActive ? "true" : undefined}
-                  aria-current={isActive ? "step" : undefined}
-                  aria-label={`Step ${step.id}: ${step.title}${isComplete ? ', completed' : ''}${isActive ? ', current step' : ''}`}
-                  className={cn(
-                    // Increased min-height for better touch targets (44px minimum)
-                    "relative flex-shrink-0 flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-medium transition-all touch-manipulation",
-                    isActive
-                      ? "bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 shadow-lg shadow-emerald-900/20 active-step"
-                      : isComplete
-                      ? "bg-white/5 text-white/70 hover:bg-white/10 border border-transparent"
-                      : "bg-transparent text-white/40 hover:text-white/60 border border-transparent"
-                  )}
-                >
-                  <span
+        <div className="px-3 pb-3 sm:px-5" role="navigation" aria-label={`Step ${currentStep} of ${totalSteps}, Daily JSA`}>
+          <div className="flex items-center gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto sm:gap-2">
+              {JSA_STEPS.map((step) => {
+                const isActive = step.id === currentStep;
+                const isComplete = completedSteps.has(step.id) || step.id < currentStep;
+                const stepKey = `step${step.id}` as keyof typeof stepCompletionStatus;
+                const isStepComplete = stepCompletionStatus?.[stepKey] ?? false;
+                return (
+                  <motion.button key={step.id} type="button" onClick={() => goToStep(step.id)}
+                    whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                    data-testid={`jsa-step-${step.id}`} data-active={isActive ? "true" : undefined}
+                    aria-current={isActive ? "step" : undefined}
+                    aria-label={`Step ${step.id}: ${step.title}${isComplete ? ', completed' : ''}${isActive ? ', current step' : ''}`}
                     className={cn(
-                      // Increased size on mobile for easier tapping
-                      "w-6 h-6 sm:w-5 sm:h-5 rounded-full flex items-center justify-center text-[11px] sm:text-[10px] font-bold transition-all",
-                      isActive
-                        ? "bg-emerald-500 text-white shadow-md shadow-emerald-500/30"
-                        : isComplete || isStepComplete
-                        ? "bg-emerald-600/50 text-emerald-200"
-                        : "bg-white/10 text-white/50"
-                    )}
-                  >
-                    {(isComplete || isStepComplete) && !isActive ? (
-                      <Check className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
-                    ) : (
-                      step.id
-                    )}
-                  </span>
-                  <span className="hidden sm:inline">{step.shortTitle}</span>
-                  
-                  {/* Completion badge - small dot indicator */}
-                  {isStepComplete && !isActive && (
-                    <motion.span
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-gray-900 shadow-sm"
-                    />
-                  )}
-                </motion.button>
-              );
-            })}
+                      "relative flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-none border px-1 py-2 text-sm font-medium transition-colors touch-manipulation sm:flex-none sm:px-3",
+                      isActive ? "active-step border-ember bg-ember/10 text-ember" : isComplete ? "border-line-dark bg-surface-2 text-bone-2 hover:border-bone-2" : "border-line-dark bg-transparent text-bone-2 hover:border-bone-2 hover:bg-surface-2"
+                    )}>
+                    <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-none border font-mono text-[11px]", isActive ? "border-ember bg-ember text-void" : isComplete || isStepComplete ? "border-bone-2 text-bone" : "border-line-dark text-bone-2")}>
+                      {(isComplete || isStepComplete) && !isActive ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : step.id}
+                    </span>
+                    <span className="hidden sm:inline">{step.shortTitle}</span>
+                    {isStepComplete && !isActive && <span aria-hidden="true" className="absolute right-0.5 top-0.5 h-1 w-1 bg-ember" />}
+                  </motion.button>
+                );
+              })}
+            </div>
+            <span className="type-instrument shrink-0 text-bone-2" aria-hidden="true">{currentStep}/{totalSteps}</span>
           </div>
-          <span className="flex-shrink-0 text-xs font-medium text-white/60 tabular-nums" aria-hidden="true">
-            {currentStep}/{totalSteps}
-          </span>
-          </div>
-          
-          {/* Swipe hint for mobile (only on first visit) */}
-          <p className="sm:hidden text-center text-[9px] text-white/30 mt-1.5">
-            Swipe left/right to navigate steps
-          </p>
+          <p className="mt-1.5 text-center text-sm text-bone-2 sm:hidden">Swipe left/right to navigate steps</p>
         </div>
       </div>
 
-      {/* Scrollable Content Area - z-0 so footer (z-10) stays on top for clicks */}
-      <div
-        ref={contentRef}
-        className="relative z-0 flex-1 min-h-0 overflow-y-auto overflow-x-hidden"
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-      >
-        <div
-          className="max-w-2xl mx-auto px-3 py-3 sm:px-6 sm:py-5 pb-20"
-          style={{
-            backgroundColor: 'rgba(138,154,142, 1)',
-            background: 'radial-gradient(circle at 50% 50%, rgba(47,63,54, 1) 17%, rgba(47,63,54, 1) 35%, rgba(47,63,54, 1) 56%, rgba(30,42,35, 1) 74%, rgba(18,26,21, 1) 100%)',
-            boxShadow: 'inset 0px 4px 45px 25px rgba(0,0,0, 0.65)',
-          }}
-        >
+      <div ref={contentRef} className="relative z-0 min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-void" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+        <div className="mx-auto max-w-2xl px-3 py-4 sm:px-6 sm:py-6">
           {banner != null && <div className="mb-3 flex justify-end">{banner}</div>}
           <AnimatePresence mode="wait" custom={direction}>
-            <motion.div
-              key={currentStep}
-              custom={direction}
-              variants={slideVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{
-                x: { type: "spring", stiffness: 400, damping: 35 },
-                opacity: { duration: 0.15 },
-              }}
-            >
-              {/* Step Header - Compact on mobile */}
-              <div className="mb-3 sm:mb-5">
-                <div className="flex items-center gap-2 mb-0.5 sm:mb-1">
-                  <span className="text-xs text-emerald-400 uppercase font-mono font-medium tracking-[0.14em]">
-                    Step {currentStep} of {totalSteps}
-                  </span>
+            <motion.div key={currentStep} custom={direction} variants={slideVariants} initial="enter" animate="center" exit="exit"
+              transition={{ x: { duration: reduceMotion ? 0 : 0.25, ease: "easeOut" }, opacity: { duration: 0.15 } }}>
+              <div className="relative mb-4 border border-line-light bg-[var(--paper)] p-4 text-ink sm:mb-6 sm:p-5">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-ink">
+                  <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+                  <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+                  <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+                  <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
                 </div>
-                <h2 className="text-lg sm:text-xl font-bold text-white">
-                  {currentStepData?.title}
-                </h2>
+                <p className="type-instrument mb-2 text-ink-2">Step {currentStep} of {totalSteps}</p>
+                <h2 className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em] sm:text-3xl">{currentStepData?.title}</h2>
               </div>
-
               {children}
             </motion.div>
           </AnimatePresence>
         </div>
       </div>
 
-      {/* Fixed Footer Navigation - relative z-10 so it stays above content and receives clicks */}
-      <div
-        className="relative z-10 flex-shrink-0 border-t border-white/10 pointer-events-auto"
-        style={{
-          background:
-            "linear-gradient(0deg, rgba(4,6,5,0.98) 0%, rgba(11,16,13,0.95) 100%)",
-          paddingBottom: "max(env(safe-area-inset-bottom, 0px), 0.5rem)",
-        }}
-      >
-        <div className="flex items-center justify-between gap-2 px-4 py-3 sm:px-5">
-          {/* Previous step (not the same as top-bar "Back" which leaves the form) */}
-          <button
-            type="button"
-            data-testid="jsa-prev"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              handlePrevious();
-            }}
-            disabled={isFirstStep}
-            aria-disabled={isFirstStep}
-            className={cn(
-              "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-all touch-manipulation min-w-[80px]",
-              isFirstStep
-                ? "cursor-not-allowed bg-white/5 border border-white/10 text-white/60"
-                : "bg-white/10 text-white hover:bg-white/15 border border-white/10"
-            )}
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back</span>
+      <div className="relative z-10 flex-shrink-0 border-t border-line-dark bg-surface-1 pointer-events-auto"
+        style={{ paddingBottom: "max(env(safe-area-inset-bottom, 0px), 0.5rem)" }}>
+        <div className="flex items-center justify-between gap-2 px-3 py-3 sm:px-5">
+          <button type="button" data-testid="jsa-prev"
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePrevious(); }}
+            disabled={isFirstStep} aria-disabled={isFirstStep}
+            className={cn("inline-flex min-h-11 min-w-[80px] items-center justify-center gap-1.5 rounded-none border px-3 py-2.5 text-sm font-medium transition-colors touch-manipulation",
+              isFirstStep ? "cursor-not-allowed border-dashed border-line-dark bg-transparent text-bone-2" : "border-line-dark bg-transparent text-bone hover:border-bone-2 hover:bg-surface-2")}>
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" /><span>Back</span>
           </button>
-
-          {/* Center: Save with Mode Selector - Visual differentiation */}
-          <div className="relative rounded-xl bg-emerald-500/5 border border-emerald-500/15 px-2 py-1.5 sm:px-3 sm:py-2">
-            <button
-              ref={saveButtonRef}
-              type="button"
-              onClick={() => setShowSaveOptions(!showSaveOptions)}
-              disabled={saving}
-              data-testid="save-button"
-              className={cn(
-                "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all touch-manipulation",
-                saving
-                  ? "opacity-60 cursor-not-allowed bg-emerald-700/50 text-white/70"
-                  : "bg-emerald-600 text-white hover:bg-emerald-500 shadow-lg shadow-emerald-900/30"
-              )}
-            >
-              {saving ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Save className="w-4 h-4" />
-              )}
-              <span>Save</span>
+          <div className="relative">
+            <button ref={saveButtonRef} type="button" onClick={() => setShowSaveOptions(!showSaveOptions)} disabled={saving} data-testid="save-button"
+              className={cn("inline-flex min-h-11 items-center justify-center gap-1.5 rounded-none border px-4 py-2.5 text-sm font-semibold transition-colors touch-manipulation",
+                saving ? "cursor-not-allowed border-dashed border-line-dark bg-transparent text-bone-2" : "border-line-dark bg-transparent text-bone hover:border-ember hover:text-ember")}>
+              {saving ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <Save aria-hidden="true" className="h-4 w-4" />}<span>Save</span>
             </button>
-            <p className="sr-only">
-              Save as draft anytime to continue later, or save as complete when finished.
-            </p>
-
-            {/* Save Mode Selector Popover */}
+            <p className="sr-only">Save as draft anytime to continue later, or save as complete when finished.</p>
             <AnimatePresence>
               {showSaveOptions && !saving && (
-                <motion.div
-                  ref={saveMenuRef}
-                  initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                  transition={{ duration: 0.15, ease: "easeOut" }}
-                  className="absolute bottom-[calc(100%+0.75rem)] left-1/2 -ml-[140px] w-[280px] max-h-[60dvh] overflow-y-auto z-50"
-                >
-                  <div className="bg-gray-900/98 backdrop-blur-xl border border-white/15 rounded-xl shadow-2xl shadow-black/50 overflow-hidden">
-                    {/* Header */}
-                    <div className="flex items-center justify-between px-3 py-2 border-b border-white/10 bg-white/5">
-                      <span className="text-[10px] text-white/80 uppercase font-mono font-medium tracking-[0.14em]">
-                        Choose Save Type
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setShowSaveOptions(false)}
-                        aria-label="Close save options"
-                        className="p-1 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-
-                    {/* Options */}
-                    <div className="p-2 space-y-1.5">
-                      {/* Save Draft Option */}
-                      <button
-                        type="button"
-                        onClick={() => handleSave("draft")}
-                        data-testid="save-draft"
-                        className="w-full flex items-start gap-2.5 p-2.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 hover:border-amber-500/40 transition-all group"
-                      >
-                        <div className="flex-shrink-0 p-1.5 rounded-lg bg-amber-500/20 group-hover:bg-amber-500/30 transition-colors">
-                          <FileText className="w-4 h-4 text-amber-400" />
-                        </div>
-                        <div className="flex-1 text-left min-w-0">
-                          <p className="text-xs font-semibold text-amber-300 group-hover:text-amber-200">
-                            Save as Draft
-                          </p>
-                          <p className="text-[10px] text-white/50 mt-0.5 leading-relaxed">
-                            Save progress and continue later.
-                          </p>
-                        </div>
-                      </button>
-
-                      {/* Save Complete Option */}
-                      <button
-                        type="button"
-                        onClick={() => handleSave("complete")}
-                        disabled={!isValid}
-                        data-testid="save-complete"
-                        className={cn(
-                          "w-full flex items-start gap-2.5 p-2.5 rounded-lg border transition-all group",
-                          isValid
-                            ? "bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-500/20 hover:border-emerald-500/40"
-                            : "bg-white/5 border-white/10 opacity-50 cursor-not-allowed"
-                        )}
-                      >
-                        <div className={cn(
-                          "flex-shrink-0 p-1.5 rounded-lg transition-colors",
-                          isValid
-                            ? "bg-emerald-500/20 group-hover:bg-emerald-500/30"
-                            : "bg-white/10"
-                        )}>
-                          <CheckCircle2 className={cn(
-                            "w-4 h-4",
-                            isValid ? "text-emerald-400" : "text-white/30"
-                          )} />
-                        </div>
-                        <div className="flex-1 text-left min-w-0">
-                          <p className={cn(
-                            "text-xs font-semibold",
-                            isValid
-                              ? "text-emerald-300 group-hover:text-emerald-200"
-                              : "text-white/40"
-                          )}>
-                            Save as Complete
-                          </p>
-                          <p className="text-[10px] text-white/50 mt-0.5 leading-relaxed">
-                            {isValid
-                              ? "Mark as final submission."
-                              : "Fill required fields first."}
-                          </p>
-                        </div>
-                      </button>
-                    </div>
+                <motion.div key="save-options" ref={saveMenuRef} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
+                  className="absolute bottom-[calc(100%+0.75rem)] left-1/2 z-50 -ml-[140px] max-h-[60dvh] w-[280px] overflow-y-auto border border-line-dark bg-surface-2">
+                  <div className="flex items-center justify-between border-b border-line-dark bg-surface-1 px-3 py-2">
+                    <span className="type-instrument text-bone-2">Choose Save Type</span>
+                    <button type="button" onClick={() => setShowSaveOptions(false)} aria-label="Close save options" className="flex h-11 w-11 items-center justify-center text-bone-2 transition-colors hover:bg-surface-3 hover:text-bone">
+                      <X aria-hidden="true" className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <div className="space-y-2 p-2">
+                    <button type="button" onClick={() => handleSave("draft")} data-testid="save-draft"
+                      className="flex w-full items-start gap-2.5 border border-line-dark bg-transparent p-3 text-left text-bone transition-colors hover:border-ember hover:bg-ember/10">
+                      <FileText aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-bone-2" />
+                      <div className="min-w-0"><p className="text-sm font-semibold">Save as Draft</p><p className="mt-0.5 text-sm text-bone-2">Save progress and continue later.</p></div>
+                    </button>
+                    <button type="button" onClick={() => handleSave("complete")} disabled={!isValid} data-testid="save-complete"
+                      className={cn("flex w-full items-start gap-2.5 border bg-transparent p-3 text-left transition-colors", isValid ? "border-ember text-bone hover:bg-ember/10" : "cursor-not-allowed border-dashed border-line-dark text-bone-2")}>
+                      <CheckCircle2 aria-hidden="true" className={cn("mt-0.5 h-4 w-4 shrink-0", isValid ? "text-ember" : "text-bone-2")} />
+                      <div className="min-w-0"><p className="text-sm font-semibold">Save as Complete</p><p className="mt-0.5 text-sm text-bone-2">{isValid ? "Mark as final submission." : "Fill required fields first."}</p></div>
+                    </button>
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
-
-          {/* Next / Complete */}
           {isLastStep ? (
-            <div className="flex flex-col items-end gap-0">
-              <button
-                type="button"
-                data-testid="jsa-complete"
+            <div className="flex flex-col items-end">
+              <button type="button" data-testid="jsa-complete"
                 onClick={async (e) => {
                   e.preventDefault();
                   e.stopPropagation();
-
                   if (saving) return;
                   setCompleteError(null);
-
                   try {
                     await onComplete();
                   } catch (err) {
@@ -561,78 +354,40 @@ export function JsaWizard({
                   }
                 }}
                 disabled={saving || !isValid}
-                className={cn(
-                  "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all touch-manipulation min-w-[80px]",
-                  saving || !isValid
-                    ? "cursor-not-allowed border border-white/20 bg-white/10 text-white/70"
-                    : "bg-gradient-to-r from-amber-600 to-amber-700 text-white hover:from-amber-500 hover:to-amber-600"
-                )}
+                className={cn("inline-flex min-h-11 min-w-[80px] items-center justify-center gap-1.5 rounded-none border px-3 py-2.5 text-sm font-semibold transition-colors touch-manipulation", saving || !isValid ? "cursor-not-allowed border-dashed border-line-dark bg-transparent text-bone-2" : "border-ember bg-ember text-void hover:bg-ember/90")}
                 aria-label={saving ? "Submitting..." : !isValid ? "Please fix validation errors" : "Submit JSA form"}
-                title={saving ? "Submitting..." : !isValid ? "Please fix the issues above" : "Submit JSA form"}
-              >
-                {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-                {!saving && <Check className="w-4 h-4" />}
+                title={saving ? "Submitting..." : !isValid ? "Please fix the issues above" : "Submit JSA form"}>
+                {saving ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <Check aria-hidden="true" className="h-4 w-4" />}
                 <span>{saving ? "Saving..." : "Done"}</span>
               </button>
-              {completeError && (
-                <p role="alert" className="text-sm text-red-400 mt-2 text-right">
-                  {completeError}
-                </p>
-              )}
+              {completeError && <p role="alert" className="mt-2 max-w-[18rem] text-right text-sm text-danger">{completeError}</p>}
             </div>
           ) : (
-            <button
-              type="button"
-              data-testid="jsa-next"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                handleNext();
-              }}
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-600/80 px-3 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 transition-all touch-manipulation min-w-[80px] border border-emerald-500/30"
-            >
-              <span>Next</span>
-              <ArrowRight className="w-4 h-4" />
+            <button type="button" data-testid="jsa-next"
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleNext(); }}
+              className="inline-flex min-h-11 min-w-[80px] items-center justify-center gap-1.5 rounded-none border border-ember bg-ember px-3 py-2.5 text-sm font-semibold text-void transition-colors hover:bg-ember/90 touch-manipulation">
+              <span>Next</span><ArrowRight aria-hidden="true" className="h-4 w-4" />
             </button>
           )}
         </div>
-
-        {/* Validation hint - only show on last step */}
         {isLastStep && !isValid && (
-          <div className="max-h-16 overflow-y-auto px-3 text-center text-xs text-amber-200 pb-1 -mt-1 space-y-0.5">
+          <div className="-mt-1 max-h-24 space-y-0.5 overflow-y-auto px-3 pb-1 text-center text-sm text-bone-2">
             <p className="mb-1 font-medium">Please fix the following issues:</p>
             <div className="space-y-0.5">
               {(() => {
-                // Filter out undefined/null errors and get actual error messages
                 const actualErrors = Object.entries(validationErrors || {})
                   .filter(([, error]) => error && typeof error === 'string' && error.trim())
                   .map(([field, error]) => ({ field, error: error as string }));
-                
                 if (actualErrors.length === 0) {
-                  // If no specific errors but form is invalid, show generic message
-                  return (
-                    <p className="text-amber-200/80">
-                      Check all required fields: date, location, contacts (with valid phone numbers), jobs, and signature
-                    </p>
-                  );
+                  return <p>Check all required fields: date, location, contacts (with valid phone numbers), jobs, and signature</p>;
                 }
-                
                 return actualErrors.map(({ field, error }) => {
                   const fieldLabel = field === 'jobDate' ? 'Date' :
-                                   field === 'workLocation' ? 'Location' :
-                                   field === 'ocContact' ? 'OC Contact' :
-                                   field === 'docContact' ? 'DOC Contact' :
-                                   field === 'gfContact' ? 'GF Contact' :
-                                   field === 'safetyContact' ? 'Safety Contact' :
-                                   field === 'jobsPerformed' ? 'Jobs' :
-                                   field === 'employeeSignature' ? 'Signature' :
-                                   field;
-                  
-                  return (
-                    <p key={field} className="text-amber-200/90">
-                      • {fieldLabel}: {error}
-                    </p>
-                  );
+                    field === 'workLocation' ? 'Location' : field === 'ocContact' ? 'OC Contact' :
+                    field === 'docContact' ? 'DOC Contact' : field === 'gfContact' ? 'GF Contact' :
+                    field === 'safetyContact' ? 'Safety Contact' : field === 'jobsPerformed' ? 'Jobs' :
+                    field === 'employeeSignature' ? 'Signature' : field;
+                  return <p key={field}>• {fieldLabel}: {error}</p>;
                 });
               })()}
             </div>

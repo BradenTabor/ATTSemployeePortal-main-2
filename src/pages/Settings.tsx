@@ -43,17 +43,17 @@ import {
 
 // Shared treatments stay local to this settings surface.
 const eyebrowClass = 'font-mono text-[11px] font-medium uppercase tracking-[0.18em]';
-const fieldClass = 'min-h-11 min-w-0 w-full rounded-none border border-line-light bg-[#F4F0E6] px-3 py-2 text-sm text-ink placeholder:text-[#6A6966] [color-scheme:light]';
+const fieldClass = 'min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper px-3 py-2 text-sm text-ink placeholder:text-[#6A6966] [color-scheme:light]';
 const quietButtonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-transparent px-3 py-2 text-sm font-medium text-bone hover:bg-surface-2 motion-safe:transition-colors disabled:border-dashed disabled:text-bone-2';
-const paperButtonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-light bg-transparent px-3 py-2 text-sm font-medium text-ink hover:bg-[#E6E4DF] motion-safe:transition-colors disabled:border-dashed disabled:text-ink-2';
+const paperButtonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-light bg-transparent px-3 py-2 text-sm font-medium text-ink hover:bg-ink/5 motion-safe:transition-colors disabled:border-dashed disabled:text-ink-2';
 const primaryButtonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-3 py-2 text-sm font-semibold text-void hover:bg-[#FF5724] motion-safe:transition-colors disabled:border-dashed disabled:bg-transparent disabled:text-ink-2';
 const iconButtonClass = 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line-dark text-bone-2 hover:border-ember hover:bg-ember/10 hover:text-ember motion-safe:transition-colors';
-const rowClass = 'flex min-w-0 flex-wrap items-center justify-between gap-3 border border-line-dark bg-surface-2 p-3';
-const paperInsetClass = 'border border-line-light bg-[#F4F0E6] p-4 text-ink [--canopy-disabled-text:#6A6966] [--line-dark:rgba(39,38,37,0.24)]';
+const rowClass = 'relative flex min-w-0 flex-wrap items-center justify-between gap-3 border border-line-dark bg-surface-2 p-3';
+const paperInsetClass = 'relative border border-line-light bg-paper p-4 text-ink [--canopy-disabled-text:#6A6966] [--line-dark:rgba(39,38,37,0.24)]';
 
 function FrameTicks({ paper = false }: { paper?: boolean }) {
   return (
-    <div aria-hidden="true" className={cn('pointer-events-none absolute inset-[3px]', paper ? 'text-ink' : 'text-bone')}>
+    <div aria-hidden="true" className={cn('pointer-events-none absolute inset-px', paper ? 'text-ink' : 'text-bone-2')}>
       <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
       <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
       <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
@@ -64,7 +64,8 @@ function FrameTicks({ paper = false }: { paper?: boolean }) {
 
 function SettingsSkeleton() {
   return (
-    <div role="status" aria-label="Loading settings" className="space-y-3 border border-line-dark bg-surface-2 p-4 [--line-dark:rgba(224,222,215,0.24)]">
+    <div role="status" aria-label="Loading settings" className="relative space-y-3 border border-line-dark bg-surface-2 p-4 [--line-dark:rgba(224,222,215,0.24)]">
+      <FrameTicks />
       <span className="sr-only">Loading your saved settings…</span>
       {[0, 1, 2].map((row) => (
         <div key={row} aria-hidden="true" className="flex items-center gap-3 border-b border-line-dark pb-3 last:border-0 last:pb-0">
@@ -82,7 +83,8 @@ function SettingsSkeleton() {
 function SaveError({ message, onRetry }: { message: string | null; onRetry: () => void }) {
   if (!message) return null;
   return (
-    <div role="alert" className="mb-4 border border-danger bg-surface-1 p-3 text-[13px] leading-relaxed text-bone">
+    <div role="alert" className="relative mb-4 border border-danger bg-surface-1 p-3 text-sm leading-relaxed text-bone">
+      <FrameTicks />
       <p>{message}</p>
       <button type="button" onClick={onRetry} className={cn(quietButtonClass, 'mt-2')}>Try again</button>
     </div>
@@ -114,7 +116,7 @@ function SettingsSection({ title, subtitle, icon, children, action, badge, paper
       aria-labelledby={`${section.id}-title`}
       className={cn(
         'relative min-w-0 scroll-mt-[calc(var(--app-header-h)+24px)] border p-5 sm:p-6',
-        paper ? 'border-line-light bg-[#F4F0E6] text-ink [--canopy-disabled-text:#6A6966] [--line-dark:rgba(39,38,37,0.24)]' : 'border-line-dark bg-surface-1 text-bone',
+        paper ? 'border-line-light bg-paper text-ink [--canopy-disabled-text:#6A6966] [--line-dark:rgba(39,38,37,0.24)]' : 'border-line-dark bg-surface-1 text-bone',
       )}
     >
       <FrameTicks paper={paper} />
@@ -290,6 +292,7 @@ function ContactTemplatesSection() {
             className="mb-3 sm:mb-4 overflow-hidden"
           >
             <div className={cn(paperInsetClass, 'space-y-3')}>
+              <FrameTicks paper />
               <input
                 type="text"
                 value={formData.name}
@@ -382,7 +385,8 @@ function ContactTemplatesSection() {
 
       {/* Templates List */}
       {templates.length === 0 ? (
-        <div className="border border-line-dark px-4 py-8 text-left">
+        <div className="relative border border-line-dark px-4 py-8 text-left">
+          <FrameTicks />
           <Users className="w-10 h-10 sm:w-12 sm:h-12 text-bone-2 mb-4" />
           <p className="text-sm text-bone">No contact templates saved yet</p>
           <p className="text-sm leading-relaxed text-bone-2 mt-1">
@@ -396,6 +400,7 @@ function ContactTemplatesSection() {
               key={template.id}
               className={rowClass}
             >
+              <FrameTicks />
               <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                 {template.is_default && (
                   <Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-ember flex-shrink-0" />
@@ -555,6 +560,7 @@ function SavedLocationsSection() {
             className="mb-3 sm:mb-4 overflow-hidden"
           >
             <div className={cn(paperInsetClass, 'space-y-3')}>
+              <FrameTicks paper />
               <input
                 type="text"
                 value={formData.name}
@@ -636,7 +642,8 @@ function SavedLocationsSection() {
 
       {/* Locations List */}
       {locations.length === 0 ? (
-        <div className="border border-line-dark px-4 py-8 text-left">
+        <div className="relative border border-line-dark px-4 py-8 text-left">
+          <FrameTicks />
           <MapPin className="w-10 h-10 sm:w-12 sm:h-12 text-bone-2 mb-4" />
           <p className="text-sm text-bone">No saved locations yet</p>
           <p className="text-sm leading-relaxed text-bone-2 mt-1">
@@ -650,6 +657,7 @@ function SavedLocationsSection() {
               key={location.id}
               className={rowClass}
             >
+              <FrameTicks />
               <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                 <Navigation className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-bone flex-shrink-0" />
                 <div className="min-w-0">
@@ -718,13 +726,14 @@ function SignatureSection() {
     >
       {hasSignature && signature ? (
         <div className="space-y-3 sm:space-y-4">
-          <div className="border border-line-light bg-[#E6E4DF] p-4">
+          <div className="relative border border-line-light bg-paper p-4">
+            <FrameTicks paper />
             <p className={cn(eyebrowClass, 'mb-4 text-ink-2')}>Your Saved Signature</p>
             {signature.signature_type === 'canvas' ? (
               <img
                 src={signature.signature_data}
                 alt="Your signature"
-                className="mx-auto h-20 max-w-full border border-line-light bg-[#F4F0E6] p-2 object-contain"
+                className="mx-auto h-20 max-w-full border border-line-light bg-paper p-2 object-contain"
               />
             ) : (
               <p className="break-words text-center text-xl font-semibold text-ink">
@@ -747,7 +756,8 @@ function SignatureSection() {
           </button>
         </div>
       ) : (
-        <div className="border border-line-light px-4 py-8 text-left">
+        <div className="relative border border-line-light px-4 py-8 text-left">
+          <FrameTicks paper />
           <PenTool className="w-10 h-10 sm:w-12 sm:h-12 text-ink-2 mb-4" />
           <p className="text-sm text-ink">No signature saved</p>
           <p className="text-sm leading-relaxed text-ink-2 mt-1">
@@ -846,12 +856,11 @@ function PreferencesSection() {
               aria-label={`${preferences[item.key] ? "Disable" : "Enable"} ${item.label}`}
               role="switch"
               aria-checked={preferences[item.key]}
-              className={cn(
-                'relative flex h-11 w-14 shrink-0 items-center rounded-none border px-1 motion-safe:transition-colors',
-                preferences[item.key] ? 'border-ember bg-ember/10 text-ember' : 'border-line-light bg-transparent text-ink-2',
-              )}
+              className="group flex h-11 w-14 shrink-0 items-center rounded-none bg-transparent"
             >
-              <span aria-hidden="true" className={cn('h-5 w-5 border border-current', preferences[item.key] ? 'ml-auto bg-ember' : 'bg-ink-2')} />
+              <span aria-hidden="true" className={cn('relative h-7 w-full border motion-safe:transition-colors', preferences[item.key] ? 'border-ember bg-ember/10 group-hover:bg-ember/20' : 'border-ink/40 bg-transparent group-hover:border-ink')}>
+                <span className={cn('absolute left-1 top-1 h-4 w-4 border motion-safe:transition-transform', preferences[item.key] ? 'translate-x-6 border-ember bg-ember' : 'border-ink-2 bg-ink-2')} />
+              </span>
             </button>
           </motion.div>
         ))}
@@ -890,8 +899,16 @@ export default function Settings() {
                 <h1 className="font-display text-[clamp(2.5rem,5vw,4rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-bone">Settings, <span className="font-editorial font-normal italic">yours.</span></h1>
                 <p className="mt-4 max-w-[50ch] text-base leading-relaxed text-bone-2">Manage your saved data and preferences.</p>
               </div>
-              <div aria-hidden="true" className="hidden h-16 w-16 shrink-0 items-center justify-center border border-line-dark sm:flex">
-                <SettingsIcon className="h-7 w-7 text-bone" />
+              <div aria-hidden="true" className="relative hidden h-28 w-40 shrink-0 items-center justify-center sm:flex">
+                <svg focusable="false" viewBox="0 0 160 112" fill="none" className="pointer-events-none absolute inset-0 h-full w-full text-blueprint">
+                  <g stroke="currentColor" strokeWidth="1">
+                    <path d="M8 12H152V100H8ZM8 36H152M8 76H152M36 12V100M124 12V100" strokeOpacity="0.25" />
+                    <path d="M80 4V108M0 56H160" strokeDasharray="2 5" strokeOpacity="0.4" />
+                    <path d="M48 28H112V84H48Z" strokeOpacity="0.6" />
+                    <path d="M2 12H14M8 6V18M146 100H158M152 94V106" strokeOpacity="0.8" />
+                  </g>
+                </svg>
+                <SettingsIcon className="relative h-8 w-8 text-bone" />
               </div>
             </div>
             <nav aria-label="Settings sections" className="mt-6 grid grid-cols-2 gap-2 border-t border-line-dark pt-5 sm:flex sm:flex-wrap">

@@ -27,9 +27,19 @@ import { useActiveSection } from "../../components/canopy/useActiveSection";
 import { EASE_CANOPY } from "../../motion/presets";
 
 const PANEL =
-  "relative rounded-none border border-bone/25 border-t-bone/35 bg-[#1a221d] " +
-  "before:pointer-events-none before:absolute before:left-0 before:top-0 before:h-2 before:w-2 before:border-l before:border-t before:border-bone-2 " +
-  "after:pointer-events-none after:absolute after:bottom-0 after:right-0 after:h-2 after:w-2 after:border-b after:border-r after:border-bone-2";
+  "relative rounded-none border border-bone/25 border-t-bone/35 bg-[#1a221d]";
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 const PRIMARY_BUTTON =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-5 py-3 font-semibold text-void " +
   "transition-colors duration-150 hover:border-bone hover:bg-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember " +
@@ -160,7 +170,7 @@ function briefingDisplay(title: string) {
   };
 }
 
-/** One blueprint: cropped at the phone hero edge, full trunk/base in desktop flow. */
+/** One blueprint: cropped below the phone copy, full trunk/base in desktop flow. */
 function CanopyBlueprint({ reduce }: { reduce: boolean }) {
   return (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 440 340" fill="none"
@@ -258,6 +268,7 @@ function CanopyBlueprint({ reduce }: { reduce: boolean }) {
 function DashboardNavCard({ title, description, icon, to, compact }: ComponentProps<typeof BrandedNavCard>) {
   return (
     <Link to={to} className={`${PANEL} group flex h-full gap-4 p-5 transition-colors duration-150 hover:border-ember hover:bg-surface-3 active:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ${compact ? "flex-col items-start" : "items-center"}`}>
+      <FrameTicks />
       <span aria-hidden className="flex h-5 w-5 shrink-0 items-center justify-center text-bone-2 [&_svg]:h-5 [&_svg]:w-5 [&_svg]:text-bone-2 group-hover:[&_svg]:text-ember">{icon}</span>
       <div className="min-w-0 flex-1">
         <h3 className={`font-display font-semibold leading-tight tracking-tight text-bone group-hover:text-ember ${compact ? "text-base" : "text-xl"}`}>{title}</h3>
@@ -326,6 +337,7 @@ function ContactRequestModalContent({ request, onClose }: { request: ContactRequ
               Close
             </button>
           </div>
+          <FrameTicks />
         </motion.div>
       </motion.div>
     </AnimatePresence>
@@ -614,7 +626,8 @@ export default function AdminDashboard() {
                   />
                 </div>
               </div>
-              <nav aria-label="Field resources" className="mt-6 hidden border border-bone/25 border-t-bone/35 bg-[#121814] p-3 lg:block">
+              <nav aria-label="Field resources" className="relative mt-6 hidden border border-bone/25 border-t-bone/35 bg-[#121814] p-3 lg:block">
+                <FrameTicks />
                 <p className="type-instrument mb-2 text-bone-2">Field resources</p>
                 <Link to="/forms" className="flex min-h-11 items-center justify-between gap-2 border-b border-line-dark text-sm text-bone-2 transition-colors hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none">
                   Forms <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden />
@@ -647,8 +660,7 @@ export default function AdminDashboard() {
                       WebkitMaskImage: "radial-gradient(ellipse at 80% 30%, black, transparent 75%)",
                     }}
                   />
-                  <span aria-hidden className="pointer-events-none absolute right-0 top-0 h-2 w-2 border-r border-t border-bone-2" />
-                  <span aria-hidden className="pointer-events-none absolute bottom-0 left-0 h-2 w-2 border-b border-l border-bone-2" />
+                  <FrameTicks />
                   <div className="relative">
                     <div className="flex items-start justify-between gap-4">
                       <p className="type-instrument flex max-w-[70%] items-start gap-2.5 leading-relaxed text-bone-2">
@@ -668,7 +680,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="relative mt-2 grid items-center sm:mt-4 md:mt-7 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-6">
                       <div className="relative z-10 min-w-0">
-                        <h1 className="type-display pr-[72px] text-[clamp(2rem,8.2vw,2.25rem)] text-bone sm:pr-24 sm:text-[clamp(2.25rem,5vw,4rem)] md:pr-0">
+                        <h1 className="type-display text-[clamp(2rem,8.2vw,2.25rem)] text-bone sm:text-[clamp(2.25rem,5vw,4rem)]">
                           Welcome back,<br />
                           <span className="type-editorial block break-words">{displayName}</span>
                         </h1>
@@ -676,8 +688,10 @@ export default function AdminDashboard() {
                           Every instrument of the operation on one surface — people, broadcasts, requests and safety.
                         </p>
                       </div>
-                      <div className="pointer-events-none absolute -right-24 -top-6 h-44 w-72 overflow-hidden opacity-90 sm:-right-12 sm:-top-8 sm:h-56 sm:w-80 md:static md:h-auto md:w-full md:overflow-visible md:pb-4 md:opacity-100">
-                        <CanopyBlueprint reduce={reduce} />
+                      <div className="pointer-events-none relative -mr-3 mt-3 h-28 overflow-hidden sm:-mr-8 sm:h-32 md:m-0 md:h-auto md:w-full md:overflow-visible md:pb-4">
+                        <div className="absolute -right-12 -top-5 w-64 sm:w-72 md:static md:w-full">
+                          <CanopyBlueprint reduce={reduce} />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -693,6 +707,7 @@ export default function AdminDashboard() {
                     <div className={HERO_KPIS}>
                       <AdminKpiBand pendingRequests={contactRequests.length} pendingRequestsLoading={contactLoading} onShowRequests={() => jumpTo(SECTION_IDS.inbox)} />
                     </div>
+                    <p className="mt-3 text-sm leading-relaxed text-bone-2">Team count: portal users. Directory count: contact entries.</p>
                   </div>
                 </motion.div>
               </SectionShell>
@@ -802,6 +817,7 @@ export default function AdminDashboard() {
                 <div className="grid items-start gap-4 lg:grid-cols-[1.1fr_0.9fr]">
                   {/* Composer */}
                   <div className={`${PANEL} flex h-auto min-w-0 flex-col self-start p-5 sm:p-6`}>
+                    <FrameTicks />
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className={`type-instrument ${isEditMode ? "text-ember" : "text-bone-2"}`}>{isEditMode ? "Edit" : "Publish"}</p>
@@ -924,6 +940,7 @@ export default function AdminDashboard() {
 
                   {/* Recent */}
                   <div className={`${PANEL} flex h-auto min-w-0 flex-col self-start p-5 sm:p-6`}>
+                    <FrameTicks />
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="type-instrument text-bone-2">Recent</p>
@@ -953,6 +970,7 @@ export default function AdminDashboard() {
                                   isEditing ? "border-ember bg-ember/10" : "border-line-dark bg-void hover:border-ember hover:bg-surface-3"
                                 }`}
                               >
+                                <FrameTicks />
                                 <span className="type-instrument w-5 text-bone-2">{String(i + 1).padStart(2, "0")}</span>
                                 <div className="min-w-0 flex-1">
                                   <p className={briefing ? "type-display break-words text-xl text-bone" : "line-clamp-2 break-words text-sm font-medium text-bone-50"}>{briefing?.headline ?? announcement.title}</p>
@@ -1065,7 +1083,7 @@ export default function AdminDashboard() {
                           transition={{ duration: reduce ? 0.15 : 0.55, ease: [0.2, 0.7, 0.2, 1], delay: reduce ? 0 : index * 0.07 }}
                           whileTap={reduce ? undefined : { scale: 0.985 }}
                           onClick={() => setExpandedRequest(request)}
-                          className="group cursor-pointer space-y-2 rounded-none border border-line-dark bg-void p-4 transition-colors duration-150 hover:border-ember hover:bg-surface-2 motion-reduce:transition-none sm:last:odd:col-span-2"
+                          className="group relative cursor-pointer space-y-2 rounded-none border border-line-dark bg-void p-4 transition-colors duration-150 hover:border-ember hover:bg-surface-2 motion-reduce:transition-none sm:last:odd:col-span-2"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0 flex-1">
@@ -1083,10 +1101,12 @@ export default function AdminDashboard() {
                             <span className="text-bone-2">{new Date(request.submitted_at).toLocaleString()}</span>
                             <span className="text-bone-2 transition-colors duration-150 group-hover:text-ember motion-reduce:transition-none">Open ↗</span>
                           </div>
+                          <FrameTicks />
                         </motion.article>
                       ))}
                     </div>
                   )}
+                  <FrameTicks />
                 </div>
               </SectionShell>
 
@@ -1104,6 +1124,7 @@ export default function AdminDashboard() {
                   <div className="border-t border-line-dark pt-5">
                     <AdminManualNotifications />
                   </div>
+                  <FrameTicks />
                 </div>
                 <div className={`flex justify-center ${EMBEDDED_SURFACE}`}>
                   <EnableNotificationsButton variant="gold" />

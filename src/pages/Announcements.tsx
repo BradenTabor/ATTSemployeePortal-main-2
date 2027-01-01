@@ -17,7 +17,10 @@ import { logger } from "../lib/logger";
 
 const FOCUS_RING = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
 const FRAME = "relative rounded-none border border-bone/25 border-t-bone/35 bg-surface-1 text-bone";
-const SKELETON_BLOCK = "border border-bone/20 bg-surface-2";
+const SKELETON_BLOCK = "border border-bone/20 bg-bone/10";
+const FEATURED_FRAME = "bg-surface-2 p-5 sm:p-8";
+const FEATURED_GRID = "grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,0.38fr)] lg:gap-8";
+const FEATURED_META = "flex min-w-0 flex-col gap-5 border-t border-line-dark pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0";
 const CANOPY_OUTLINE = "M120 24 94 66h14l-28 41h27l-22 30h70l-22-30h27l-28-41h14L120 24ZM116 137v17h8v-17";
 const EYEBROW = "type-instrument text-bone-2";
 const DISABLED_CONTROL = "disabled:cursor-not-allowed disabled:!border-dashed disabled:!border-line-dark disabled:!bg-transparent disabled:!text-bone-2";
@@ -27,7 +30,7 @@ const PAPER_CONTROL = cn("inline-flex min-h-11 items-center justify-center gap-2
 
 function FrameTicks({ paper = false }: { paper?: boolean }) {
   return (
-    <span aria-hidden="true" className={cn("pointer-events-none absolute inset-px", paper && "text-ink")}>
+    <span aria-hidden="true" className={cn("pointer-events-none absolute inset-px !m-0", paper ? "text-ink" : "text-bone")}>
       <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
       <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
       <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
@@ -109,28 +112,37 @@ function CanopyDiagram({ signature = false }: { signature?: boolean }) {
 }
 
 const AnnouncementsSkeleton = () => (
-  <div role="status" aria-label="Loading announcements" aria-live="polite" aria-busy="true" className="min-h-dvh-safe space-y-6 bg-void">
-    <p className="font-mono text-sm text-bone-2">Loading announcements…</p>
-    <div aria-hidden="true" className="space-y-6">
-      <div className={cn(FRAME, "space-y-4 p-5 sm:px-8 sm:py-6")}>
-        <div className={cn(SKELETON_BLOCK, "h-3 w-32")} />
-        <div className={cn(SKELETON_BLOCK, "h-12 w-3/4 max-w-lg")} />
-        <div className={cn(SKELETON_BLOCK, "h-4 w-1/2 max-w-sm")} />
+  <div role="status" aria-label="Loading announcements" aria-live="polite" aria-busy="true" className={cn(FRAME, FEATURED_FRAME)}>
+    <FrameTicks />
+    <p className="sr-only">Loading announcements…</p>
+    <div aria-hidden="true" className={FEATURED_GRID}>
+      <div className="min-w-0">
+        <div className={cn(SKELETON_BLOCK, "h-4 w-40 max-w-full")} />
+        <div className="mt-5 space-y-2">
+          <div className={cn(SKELETON_BLOCK, "h-[clamp(1.89rem,3.78vw,2.97rem)] w-full max-w-lg")} />
+          <div className={cn(SKELETON_BLOCK, "h-[clamp(1.89rem,3.78vw,2.97rem)] w-2/3")} />
+        </div>
+        <div className="mt-4 max-w-[68ch] space-y-2.5">
+          {["w-full", "w-full", "w-5/6", "w-full", "w-2/3"].map((width, index) => (
+            <div key={index} className={cn(SKELETON_BLOCK, "h-4", width)} />
+          ))}
+        </div>
       </div>
-      <div className={cn(FRAME, "flex min-w-0 items-center gap-3 p-3 sm:p-4")}>
-        <div className={cn(SKELETON_BLOCK, "h-11 min-w-0 flex-1")} />
-        <div className={cn(SKELETON_BLOCK, "h-11 w-20 shrink-0 sm:w-28")} />
-        <div className={cn(SKELETON_BLOCK, "hidden h-11 w-28 shrink-0 sm:block")} />
-      </div>
-      <div className={cn(FRAME, "divide-y divide-line-dark")}>
-        {[0, 1, 2, 3].map((item) => (
-          <div key={item} className="space-y-4 p-5 sm:p-6">
-            <div className={cn(SKELETON_BLOCK, "h-3 w-24")} />
-            <div className={cn(SKELETON_BLOCK, "h-6 w-3/4 max-w-lg")} />
-            <div className={cn(SKELETON_BLOCK, "h-4 w-full")} />
-            <div className={cn(SKELETON_BLOCK, "h-4 w-2/3")} />
+      <div className={FEATURED_META}>
+        <div>
+          <div className={cn(SKELETON_BLOCK, "h-4 w-24")} />
+          <div className={cn(SKELETON_BLOCK, "mt-2 h-5 w-40 max-w-full")} />
+        </div>
+        <div className="flex items-center gap-4">
+          <div className={cn(SKELETON_BLOCK, "h-11 w-11 shrink-0 rounded-full")} />
+          <div className="min-w-0 flex-1">
+            <div className={cn(SKELETON_BLOCK, "h-5 w-32 max-w-full")} />
+            <div className={cn(SKELETON_BLOCK, "mt-1 h-5 w-20")} />
           </div>
-        ))}
+        </div>
+        <div className="mt-auto min-h-11 border-t border-line-dark pt-4">
+          <div className={cn(SKELETON_BLOCK, "h-5 w-52 max-w-full")} />
+        </div>
       </div>
     </div>
   </div>
@@ -185,10 +197,10 @@ const FeaturedAnnouncementCard = ({ announcement, formatDate, isOnline, onClick 
       role="button"
       data-testid="announcement-item"
       aria-label={`Read announcement: ${announcement.title}`}
-      className={cn(FRAME, FOCUS_RING, "group/featured cursor-pointer bg-surface-2 p-5 transition-colors hover:border-ember sm:p-8 motion-reduce:transition-none")}
+      className={cn(FRAME, FOCUS_RING, FEATURED_FRAME, "group/featured cursor-pointer transition-colors hover:border-ember motion-reduce:transition-none")}
     >
       <FrameTicks />
-      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,0.38fr)] lg:gap-8">
+      <div className={FEATURED_GRID}>
         <div className="min-w-0">
           <span className={cn(EYEBROW, "inline-flex items-center gap-2")}>
             <Megaphone className="h-4 w-4" aria-hidden="true" /> 01 / Latest signal
@@ -200,7 +212,7 @@ const FeaturedAnnouncementCard = ({ announcement, formatDate, isOnline, onClick 
             {announcement.message}
           </p>
         </div>
-        <div className="flex min-w-0 flex-col gap-5 border-t border-line-dark pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+        <div className={FEATURED_META}>
           <div>
             <p className={EYEBROW}>Published</p>
             <p className="mt-2 inline-flex min-w-0 items-center gap-2 text-sm tabular-nums text-bone-2">
@@ -322,27 +334,29 @@ const SearchBar = ({ value, onChange, onClear, visibleCount, totalCount, loading
       <div className="relative min-w-0 flex-1">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/80" aria-hidden />
         <input
+          disabled={loading}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder="Search the brief…"
           aria-label="Search announcements"
-          className={cn(FOCUS_RING, "min-h-11 w-full min-w-0 rounded-none border border-line-light bg-transparent py-2.5 pl-10 pr-4 text-sm text-ink placeholder:text-ink/80 hover:border-ink/40 focus-visible:border-ember")}
+          className={cn(FOCUS_RING, "min-h-11 w-full min-w-0 rounded-none border border-line-light bg-transparent py-2.5 pl-10 pr-4 text-sm text-ink placeholder:text-ink/80 hover:border-ink/40 focus-visible:border-ember disabled:!border-ink/40 disabled:!text-ink/75")}
         />
       </div>
       {value && (
-        <button type="button" onClick={onClear} aria-label="Clear search" className={cn(PAPER_CONTROL, FOCUS_RING, "shrink-0")}>Clear</button>
+        <button type="button" onClick={onClear} disabled={loading} aria-label="Clear search" className={cn(PAPER_CONTROL, FOCUS_RING, "shrink-0")}>Clear</button>
       )}
     </div>
     <div className="col-span-2 flex min-w-0 flex-wrap gap-2 lg:col-span-1" role="group" aria-label="Filter announcements">
       {[{ label: "All broadcasts", query: "" }, { label: "Safety AI", query: "Safety AI" }].map((filter) => (
-        <span key={filter.label} className={cn("inline-flex", value === filter.query && "bg-void")}>
+        <span key={filter.label} className={cn("inline-flex", !loading && value === filter.query && "bg-void")}>
           <button
             type="button"
+            disabled={loading}
             aria-pressed={value === filter.query}
             onClick={() => onChange(filter.query)}
             className={cn(
               FOCUS_RING,
-              "min-h-11 rounded-none border px-3 py-2 text-sm font-medium transition-colors duration-150 ease-[var(--ease-swift)] active:bg-ink/10 motion-reduce:transition-none",
+              "min-h-11 rounded-none border px-3 py-2 text-sm font-medium transition-colors duration-150 ease-[var(--ease-swift)] active:bg-ink/10 disabled:!border-ink/40 disabled:!text-ink/75 motion-reduce:transition-none",
               value === filter.query ? "border-ember bg-ember/5 text-ember active:bg-ember/5" : "border-line-light text-ink/80 hover:border-ink hover:bg-ink/5 hover:text-ink"
             )}
           >{filter.label}</button>
@@ -452,7 +466,6 @@ export default function Announcements() {
   return (
     <DashboardLayout title="Announcements" pageHeading>
       <div className="mx-auto w-full max-w-[1320px] min-w-0 bg-void pb-[calc(6rem+env(safe-area-inset-bottom,0px))] pt-4 sm:pt-6" data-testid="announcements" aria-busy={loading}>
-        {loading ? <AnnouncementsSkeleton /> : <>
         <header className={cn(FRAME, "isolate mb-5 overflow-hidden p-5 sm:px-8 sm:py-5")}>
           <FrameTicks />
           <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_180px] md:items-center lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_180px] lg:gap-6">
@@ -464,12 +477,18 @@ export default function Announcements() {
               <p className="mt-3 max-w-sm text-sm leading-relaxed text-bone-2">Broadcasts from leadership, safety, and operations</p>
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 border-t border-line-dark pt-3 text-sm text-bone-2">
                 <span><span className="font-mono tabular-nums text-bone">{loading ? "—" : totalCount}</span> broadcasts</span>
-                {latestAnnouncement && <span aria-label={`Last updated ${latestDateInfo.date}`}>Updated {latestDateInfo.date}</span>}
+                {loading ? <span aria-hidden="true" className={cn(SKELETON_BLOCK, "inline-block h-5 w-32")} /> : latestAnnouncement && <span aria-label={`Last updated ${latestDateInfo.date}`}>Updated {latestDateInfo.date}</span>}
               </div>
             </div>
             <div className="relative z-10 hidden min-w-0 border-l border-line-dark pl-6 lg:block">
               <p className={EYEBROW}>{searchTerm ? "Latest match" : "Latest broadcast"}</p>
-              {latestAnnouncement ? (
+              {loading ? (
+                <div aria-hidden="true" className="mt-3 space-y-2">
+                  <div className={cn(SKELETON_BLOCK, "h-5 w-full")} />
+                  <div className={cn(SKELETON_BLOCK, "h-5 w-3/4")} />
+                  <div className={cn(SKELETON_BLOCK, "mt-2 h-11 w-36 max-w-full")} />
+                </div>
+              ) : latestAnnouncement ? (
                 <>
                   <p className="mt-3 text-sm leading-relaxed text-bone-2">Newest {latestDateInfo.date}{latestDateInfo.time ? ` at ${latestDateInfo.time}` : ""}</p>
                   <p className="mt-2 break-words text-sm text-bone-2">From {latestAnnouncement.author || "ATTS Leadership"}</p>
@@ -481,12 +500,15 @@ export default function Announcements() {
                 <p className="mt-3 text-sm leading-relaxed text-bone-2">{loading ? "Loading the crew brief…" : searchTerm ? "No loaded broadcasts match this filter." : "New broadcasts will appear here."}</p>
               )}
             </div>
-            <div className="pointer-events-none absolute -right-8 top-4 z-0 h-44 w-56 opacity-25 md:static md:h-40 md:w-auto md:opacity-100"><CanopyDiagram signature /></div>
+            <div className="pointer-events-none relative -mr-5 h-28 overflow-hidden sm:-mr-8 md:m-0 md:h-40 md:overflow-visible">
+              <div className="absolute -right-8 -top-5 h-40 w-56 md:static md:h-full md:w-full"><CanopyDiagram signature /></div>
+            </div>
           </div>
         </header>
 
         {(isOfflineData || !isOnline) && (
           <div role="status" className={cn(FRAME, "mb-6 flex items-start gap-3 px-4 py-4 text-sm leading-relaxed text-bone-2")}>
+            <FrameTicks />
             <span aria-hidden="true" className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-none border border-ember bg-ember/10 text-ember">
               <WifiOff className="h-4 w-4" aria-hidden="true" />
             </span>
@@ -521,7 +543,7 @@ export default function Announcements() {
               <button
                 type="button"
                 onClick={handleManualRefresh}
-                disabled={refreshing || !isOnline}
+                disabled={loading || refreshing || !isOnline}
                 aria-busy={refreshing}
                 aria-label={refreshing ? "Syncing announcements" : "Refresh announcements"}
                 className={cn(PAPER_CONTROL, FOCUS_RING, refreshing && isOnline && LOADING_CONTROL)}
@@ -534,7 +556,7 @@ export default function Announcements() {
           {refreshError && (
             <div role="alert" className="mt-3 flex flex-wrap items-center justify-between gap-3 border border-ember bg-ember/5 px-4 py-3 text-sm text-ink">
               <p>Unable to refresh announcements. Please try again.</p>
-              <button type="button" onClick={handleManualRefresh} disabled={refreshing || !isOnline} aria-busy={refreshing} className={cn(PAPER_CONTROL, FOCUS_RING, refreshing && isOnline && LOADING_CONTROL)}>
+              <button type="button" onClick={handleManualRefresh} disabled={loading || refreshing || !isOnline} aria-busy={refreshing} className={cn(PAPER_CONTROL, FOCUS_RING, refreshing && isOnline && LOADING_CONTROL)}>
                 {refreshing && <RefreshCcw className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />}
                 {refreshing ? "Retrying..." : "Retry"}
               </button>
@@ -542,7 +564,7 @@ export default function Announcements() {
           )}
         </div>
 
-        <div className="w-full space-y-6">
+        {loading ? <AnnouncementsSkeleton /> : <div className="w-full space-y-6">
           {visibleAnnouncements === 0 ? (
             <EmptyState searchTerm={searchTerm} onClearFilter={() => { setSearchTerm(""); setCurrentPage(1); }} />
           ) : (
@@ -582,8 +604,7 @@ export default function Announcements() {
               )}
             </>
           )}
-        </div>
-        </>}
+        </div>}
       </div>
       <AnnouncementDetailModal announcement={selectedAnnouncement} isOpen={selectedAnnouncement !== null} onClose={() => setSelectedAnnouncement(null)} formatDate={formatDate} />
     </DashboardLayout>

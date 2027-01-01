@@ -23,7 +23,7 @@ export function FormViewport({ children }: { children: ReactNode }) {
   }, []);
   return createPortal(
     <div ref={root} data-testid="form-viewport"
-      className="fixed inset-x-0 top-0 z-20 flex h-dvh-safe min-h-0 flex-col overflow-hidden bg-[#0B100D] pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]">
+      className="fixed inset-x-0 top-0 z-20 flex h-dvh-safe min-h-0 flex-col overflow-hidden bg-void text-bone pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]">
       {children}
     </div>, document.body,
   );
