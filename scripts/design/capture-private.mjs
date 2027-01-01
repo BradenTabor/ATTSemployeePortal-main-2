@@ -131,6 +131,17 @@ async function capture(page, route, label, prefix, tiles) {
     }, sc.inner);
     await sleep(400);
   }
+  // Forms hub empty-search state (desktop)
+  if (route === '/forms' && prefix === 'desktop') {
+    try {
+      const search = page.locator('#forms-search').first();
+      if (await search.count() && await search.isVisible().catch(() => false)) {
+        await search.fill('zzzz-no-matching-form'); await sleep(900);
+        const ef = path.join(OUT, 'desktop-forms-empty.jpg'); await shot(page, ef); files.push(path.basename(ef));
+        await search.fill(''); await sleep(500);
+      }
+    } catch { /* ignore */ }
+  }
   return { route, label, prefix, files };
 }
 
@@ -154,11 +165,47 @@ async function main() {
     const pp = await pub.newPage();
     const r1 = await capture(pp, '/', 'home', 'desktop', 0);
     summary.routes.push(r1); summary.files.push(...r1.files);
+    // Public auth interaction states (hover, focus, validation, loading, auth error, signup)
+    try {
+      const authFiles = [];
+      const sub = pp.locator('button[type="submit"]').first();
+      await sub.hover().catch(() => {}); await sleep(350);
+      let f = path.join(OUT, 'desktop-home-hover.jpg'); await shot(pp, f); authFiles.push(path.basename(f));
+      const em = pp.locator('#auth-email');
+      await em.focus(); await sleep(300);
+      f = path.join(OUT, 'desktop-home-focus.jpg'); await shot(pp, f); authFiles.push(path.basename(f));
+      await em.fill('not-an-email'); await pp.keyboard.press('Tab'); await sleep(550);
+      f = path.join(OUT, 'desktop-home-validation.jpg'); await shot(pp, f); authFiles.push(path.basename(f));
+      await em.fill('design-check@atts.test'); await pp.locator('#auth-password').fill('wrong-password-123');
+      const authRoute = /\/auth\/v1\/token/;
+      await pp.route(authRoute, async (route) => { await sleep(4000); await route.abort('failed').catch(() => {}); });
+      await pp.locator('button[type="submit"]').first().click({ timeout: 2500 }).catch(() => {});
+      await sleep(700);
+      f = path.join(OUT, 'desktop-home-loading.jpg'); await shot(pp, f); authFiles.push(path.basename(f));
+      await sleep(4200);
+      f = path.join(OUT, 'desktop-home-error.jpg'); await shot(pp, f); authFiles.push(path.basename(f));
+      await pp.unroute(authRoute).catch(() => {});
+      await pp.reload({ waitUntil: 'domcontentloaded' }); await sleep(2000);
+      const tab = pp.locator('button').filter({ hasText: /^\s*Sign Up\s*$/i }).first();
+      if (await tab.count() && await tab.isVisible().catch(() => false)) {
+        await tab.click({ timeout: 2000 }).catch(() => {}); await sleep(900);
+        f = path.join(OUT, 'desktop-home-signup.jpg'); await shot(pp, f); authFiles.push(path.basename(f));
+      }
+      summary.files.push(...authFiles);
+    } catch { /* ignore auth states */ }
     await pp.close(); await pub.close();
     const pubm = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     const pmp = await pubm.newPage();
     const r1m = await capture(pmp, '/', 'home', 'mobile', 0);
     summary.routes.push(r1m); summary.files.push(...r1m.files);
+    try {
+      const mtab = pmp.locator('button').filter({ hasText: /^\s*Sign Up\s*$/i }).first();
+      if (await mtab.count() && await mtab.isVisible().catch(() => false)) {
+        await pmp.evaluate(() => window.scrollTo(0, 0));
+        await mtab.click({ timeout: 2000 }).catch(() => {}); await sleep(900);
+        const mf = path.join(OUT, 'mobile-home-signup.jpg'); await shot(pmp, mf); summary.files.push(path.basename(mf));
+      }
+    } catch { /* ignore */ }
     await pmp.close(); await pubm.close();
 
     // Logged-in desktop

@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "concurrency": 3,
+  "contract": "coordination/design-contract-r9.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "admin-r9",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 9 admin dashboard fixes for ATTS CANOPY/ORBITAL (round-7 grader feedback in docs/design/review/round7-feedback.md \u2014 Opus 3.75, Astra 3.13). Read coordination/design-contract-r9.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round7-feedback.md, src/pages/admin/AdminDashboard.tsx, src/components/dashboard/AdminKpiBand.tsx, src/motion/presets.ts, src/index.css first.\n\nEdit ONLY src/pages/admin/AdminDashboard.tsx and src/components/dashboard/AdminKpiBand.tsx.\n\n1) VISIBLE MOTION (D5=3): graders saw 3 motion frames nearly identical. Add clearly visible, restrained motion: (a) animated stat count-ups in AdminKpiBand (count from 0 to value over ~0.9s when mounted/in view, tabular numerals, final value exact, reduced-motion shows final value immediately); (b) staggered section reveals/card entrance (fade+rise 12-16px, 450-600ms, 70ms stagger, gated by prefers-reduced-motion); (c) slow orbit rotation / tree line-draw on the hero illustration (CSS/SVG loop 18-30s + a travelling node or stroke dash draw) so frames at 0.5s/1.5s/2.5s/3.5s differ visibly. Respect prefers-reduced-motion (static complete frame).\n2) HERO ARTWORK CUT-OFF (D4=3): the conifer trunk/base is hidden behind the stat cards. Scale/raise/reposition the SVG illustration (and/or reserve clear space above the KPI row) so the full tree base is visible and not overlapped by cards at 1440x900 and 390x844.\n3) SURFACES/GLOW (D3/D4): increase visual separation between page background and panels (hero surface-1 with blueprint/verdant low-opacity radial glow; cards slightly different tone + hairline; page/void darker). Bring the blue cosmic glow into the hero like the sign-in screen.\n4) STAT NUMERAL BASELINE (D7): fix baseline inconsistency between 2-digit and 1-digit KPI numbers at 390px (same line-height/tabular-nums, consistent baseline).\n5) Any remaining duplicate/empty issues: keep Broadcast composer content-height (no 550px void), section panels single-frame, contrast >=0.72, ember single accent. Do NOT change hooks, guards, SECTION_IDS, aria, copy or handlers.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 5 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r9.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round7-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx",
+        "src/components/dashboard/AdminQuickAccess.tsx",
+        "src/components/dashboard/AdminMonitorAccess.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx"
+      ]
+    },
+    {
+      "id": "forms-profile-r9",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 9 fixes for Forms hub + Profile in ATTS CANOPY/ORBITAL (round-7 grader feedback in docs/design/review/round7-feedback.md \u2014 Opus 3.75, Astra 3.13). Read coordination/design-contract-r9.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round7-feedback.md, src/pages/forms/Forms.tsx, src/pages/Profile.tsx, src/layouts/DashboardLayout.tsx, src/components/canopy/InstrumentBar.tsx, src/index.css first.\n\nEdit ONLY src/pages/forms/Forms.tsx and src/pages/Profile.tsx.\n\nFORMS:\n1) STICKY FILTER BAR (D4=3): cards still appear sliced above/below the bar. Give the sticky filter bar (category chips row) a fully opaque solid background (var(--void) or surface-1), 1px top+bottom hairline, correct top offset matching the compact InstrumentBar height, high z-index above cards, and add matching scroll-padding-top on the page scroll area; ensure no negative-margin overlap lets cards show through. Add vertical spacing so the first card isn't clipped.\n2) SPARSE ROWS: categories with 1-2 cards currently leave 2/3-row voids. Let sparse categories use a wider card layout (e.g. single card spans 1-2 columns with a horizontal layout: icon tile + text + action) or a consistent 2-column grid where the card stretches nicely; avoid large empty areas in the form grid.\n3) DUPLICATION + SPACING (D4): '10 OF 10 FORMS' appears twice in one viewport \u2014 show it once (keep the search meta or the header meta, not both); balance the search panel's top/bottom padding; tighten the mobile intro so the first actionable form appears sooner (<= ~220px before first card).\n4) COSMIC MOTIF + SURFACES: bring a stronger low-opacity blueprint glow/grid + line-art accent into the Forms header (matching sign-in) and increase page vs card surface separation; keep text contrast.\n5) STATES (Astra F4): add a clearly designed empty-search state (already exists? refine: square hairline panel, 13px copy, Reset search button with ember), error/retry state for compliance/failed loads, and loading skeleton (square hairline). Ensure all are accessible and visibly styled. Keep #forms-search, all links/cats/filters and handlers.\n\nPROFILE:\n6) D6: remove duplicated change-photo actions \u2014 keep ONE clear photo control (the AvatarUpload control), drop the extra 'CHANGE' chip/label; ensure both 'Change Photo'/'Remove' remain accessible once.\n7) Surfaces/glow: stronger page vs panel separation + a restrained blueprint ring/contour/dot-grid motif behind the profile header; ensure all secondary text >= rgba(224,222,215,0.72) and 13px body/helper.\n8) Loading/error states: ensure profile load shows square hairline skeleton and error/retry state if data fails; keep all hooks/handlers/aria/ids/labels.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 5 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r9.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round7-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/canopy/InstrumentBar.tsx",
+        "tests/vitest.config.ts"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx"
+      ]
+    },
+    {
+      "id": "shell-r9",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 9 shell/atmosphere/header fixes for ATTS CANOPY/ORBITAL (round-7 grader feedback in docs/design/review/round7-feedback.md \u2014 Opus 3.75, Astra 3.13). Read coordination/design-contract-r9.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round7-feedback.md, src/components/canopy/Understory.tsx, UnderstoryGL.tsx, src/layouts/DashboardLayout.tsx, src/components/canopy/InstrumentBar.tsx, SectionRail.tsx, src/index.css first.\n\nEdit ONLY: src/components/canopy/Understory.tsx, UnderstoryGL.tsx, src/layouts/DashboardLayout.tsx, src/components/canopy/InstrumentBar.tsx, src/components/canopy/SectionRail.tsx.\n\n1) REDUCED-MOTION BLACK SLABS (D3): the reduced-motion admin capture showed visible black content slabs against a tinted background \u2014 inspect Understory/DashboardLayout and make the reduced-motion/CSS-fallback atmosphere a clean, even deep gradient (void -> subtle blueprint/verdant glow) with no rectangular slabs; ensure dark panels sit on a consistent base and page/card separation is clear.\n2) MOBILE HEADER HEIGHT (D7): the two-row header + fixed bottom bar consume too much height on 390px. Compact the mobile InstrumentBar to a single efficient row where possible (brand + compact clock/status/role; hide secondary meta) and reduce vertical margins so the page starts higher; keep all readouts accessible (aria-labels). Keep the sticky top bar solid bg + hairline.\n3) SECTION RAIL EDGE FADE (D7): mobile chip rail clips hard at the edge \u2014 ensure a visible gradient edge fade on both sides (mask-image or overlay gradients matching void) and auto-scroll active tab (keep existing behavior).\n4) SURFACE SEPARATION: deepen void base slightly and lift surface-1/2 contrast in the CSS variables/usage where appropriate in these files (do not edit index.css; use arbitrary values/tokens) so cards read distinctly from page; keep hairline borders.\n5) Keep all props/behavior/aria, reduced-motion, low-end CSS fallback, lazy WebGL path; keep performance light (no heavy blur).\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r9.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round7-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/components/canopy/Understory.tsx",
+        "src/components/canopy/UnderstoryGL.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/canopy/InstrumentBar.tsx",
+        "src/components/canopy/SectionRail.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/components/canopy/Understory.tsx",
+        "src/components/canopy/UnderstoryGL.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/canopy/InstrumentBar.tsx",
+        "src/components/canopy/SectionRail.tsx"
+      ]
+    }
+  ]
+}
