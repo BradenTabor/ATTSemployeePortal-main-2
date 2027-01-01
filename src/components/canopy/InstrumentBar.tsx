@@ -73,11 +73,11 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
             aria-label="Go to dashboard"
           >
             <BrandMark size={36} />
-            <span className="flex min-w-0 flex-col leading-none">
-              <span className="type-novel text-[clamp(1.15rem,2vw,1.35rem)] uppercase tracking-[-0.01em] text-bone transition-colors duration-150 group-hover:text-paper motion-reduce:transition-none">
-                ATTS
+            <span className="hidden min-w-0 flex-col leading-none sm:flex">
+              <span className="type-novel text-[clamp(1.2rem,2vw,1.42rem)] uppercase tracking-[-0.015em] text-bone transition-colors duration-150 group-hover:text-paper motion-reduce:transition-none">
+                All Terrain
               </span>
-              <span className="type-instrument mt-1 text-bone-2">All Terrain Tree Service</span>
+              <span className="type-instrument mt-1 text-bone-2">Tree Service · Portal</span>
             </span>
           </Link>
         </div>
