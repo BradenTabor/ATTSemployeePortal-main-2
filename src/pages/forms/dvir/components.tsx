@@ -36,15 +36,21 @@ interface SectionCardProps {
 
 export const SectionCard = ({ title, subtitle, badge, children }: SectionCardProps) => (
   <section 
-    className="rounded-leaf-sm sm:rounded-leaf border border-white/10 bg-gradient-to-br from-gray-900/80 via-gray-900/40 to-gray-900/10 p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-2xl shadow-black/60"
+    className="relative min-w-0 rounded-none border border-line-light bg-paper p-4 text-ink [color-scheme:light] [--canopy-disabled-text:var(--ink-2)] [--line-dark:var(--line-light)] sm:p-6 space-y-4 sm:space-y-5 [&_input:not([type=radio])]:min-h-11 [&_input]:min-w-0 [&_input]:max-w-full [&_input]:placeholder:text-ink-2 [&_select]:min-h-11 [&_select]:min-w-0 [&_select]:max-w-full [&_textarea]:placeholder:text-ink-2 [&_button]:focus-visible:outline-ember"
   >
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-ink">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </div>
     <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
       <div className="min-w-0">
-        <p className="text-[9px] sm:text-[10px] sm:tracking-[0.3em] uppercase text-emerald-200/70 font-mono font-medium tracking-[0.14em]">
+        <p className="mb-2 font-mono text-[11px] uppercase font-medium tracking-[0.12em] text-ink-2">
           {badge || "DOT COMPLIANT"}
         </p>
-        <h2 className="text-base sm:text-lg font-semibold text-white">{title}</h2>
-        {subtitle && <p className="text-xs sm:text-sm text-white/70 mt-0.5 sm:mt-1 max-w-2xl">{subtitle}</p>}
+        <h2 className="font-display text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">{title}</h2>
+        {subtitle && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-2">{subtitle}</p>}
       </div>
     </div>
     <div className="space-y-3 sm:space-y-4">{children}</div>
@@ -106,34 +112,34 @@ export const MileageInput = ({ value, onChange, truckNumber, previousMileage, on
 
   return (
     <div className="space-y-2">
-      <label htmlFor="mileage" className="flex items-center gap-2 text-xs text-gray-300">
-        <Gauge className="w-3.5 h-3.5 text-emerald-400" />
+      <label htmlFor="mileage" className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">
+        <Gauge className="w-3.5 h-3.5 text-ink" />
         ODOMETER READING *
       </label>
       
       <div 
         className={cn(
-          "relative rounded-xl transition-all duration-200",
-          isFocused && "ring-2 ring-emerald-400/50"
+          "relative rounded-none transition-colors duration-200",
+          isFocused && "ring-2 ring-ember"
         )}
       >
         {/* Odometer-style background */}
         <div className={cn(
-          "absolute inset-0 rounded-xl bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 border transition-colors duration-200",
-          isFocused ? "border-emerald-500/50" : "border-gray-700",
-          !validation.valid && value && "border-red-500/50"
+          "absolute inset-0 rounded-none bg-paper border transition-colors duration-200",
+          isFocused ? "border-ember" : "border-line-light",
+          !validation.valid && value && "border-danger"
         )} />
         
         {/* Input container */}
         <div className="relative flex items-center">
           {/* Truck icon indicator */}
           <div className={cn(
-            "flex items-center justify-center w-12 h-12 rounded-l-xl border-r transition-colors",
-            isFocused ? "border-emerald-500/30 bg-emerald-500/10" : "border-gray-700 bg-black/30"
+            "flex items-center justify-center w-12 h-12 rounded-none border-r transition-colors",
+            isFocused ? "border-ember bg-paper-3" : "border-line-light bg-paper-2"
           )}>
             <Truck className={cn(
               "w-5 h-5 transition-colors",
-              isFocused ? "text-emerald-400" : "text-gray-500"
+              isFocused ? "text-ink" : "text-ink-2"
             )} />
           </div>
           
@@ -154,8 +160,8 @@ export const MileageInput = ({ value, onChange, truckNumber, previousMileage, on
             }}
             placeholder="123,456"
             className={cn(
-              "flex-1 bg-transparent px-4 py-3 text-lg font-mono text-white tracking-wider",
-              "placeholder:text-gray-600 focus:outline-none",
+              "min-w-0 w-full flex-1 bg-transparent px-3 py-3 text-lg font-mono text-ink tracking-wider",
+              "placeholder:text-ink-2 focus:outline-none",
               "tabular-nums"
             )}
             aria-label="Vehicle mileage"
@@ -163,7 +169,7 @@ export const MileageInput = ({ value, onChange, truckNumber, previousMileage, on
           />
           
           {/* Unit label */}
-          <div className="px-4 text-xs text-gray-500 font-medium">
+          <div className="px-4 text-base text-ink-2 font-medium">
             mi
           </div>
         </div>
@@ -173,14 +179,16 @@ export const MileageInput = ({ value, onChange, truckNumber, previousMileage, on
       <AnimatePresence mode="wait">
         {validation.message && (
           <motion.div
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
+            key="mileage-feedback"
+            initial={false}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
             className={cn(
-              "flex items-center gap-1.5 text-xs",
-              !validation.valid && "text-red-400",
-              validation.valid && validation.suggestion && "text-amber-400/90",
-              validation.valid && !validation.suggestion && "text-emerald-400/80"
+              "flex items-center gap-1.5 text-sm",
+              !validation.valid && "text-[color:color-mix(in_srgb,var(--danger)_70%,var(--ink))]",
+              validation.valid && validation.suggestion && "text-ink",
+              validation.valid && !validation.suggestion && "text-ink"
             )}
           >
             {!validation.valid ? (
@@ -197,7 +205,7 @@ export const MileageInput = ({ value, onChange, truckNumber, previousMileage, on
       
       {/* Previous mileage hint */}
       {truckNumber && previousMileage && (
-        <p className="text-[10px] text-gray-500">
+        <p className="text-[13px] text-ink-2 sm:text-sm">
           Last recorded for {truckNumber}: {previousMileage.toLocaleString()} mi
         </p>
       )}
@@ -218,26 +226,26 @@ interface ChecklistQuickActionsProps {
 }
 
 export const ChecklistQuickActions = ({ onMarkAllPass, onMarkAllFail, onClearAll, checkedCount, totalCount }: ChecklistQuickActionsProps) => (
-  <div className="flex flex-col gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-lg sm:rounded-xl bg-black/30 border border-white/5">
+  <div className="flex flex-col gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-none bg-paper border border-line-light">
     <div className="flex items-center justify-between gap-2">
       <div className="flex items-center gap-1.5 sm:gap-2">
-        <div className="text-[10px] sm:text-xs text-gray-400">
-          <span className="text-emerald-400 font-semibold">{checkedCount}</span>
-          <span className="text-gray-600"> / </span>
+        <div className="text-[13px] sm:text-sm text-ink-2">
+          <span className="text-ink font-semibold">{checkedCount}</span>
+          <span className="text-ink-2"> / </span>
           <span>{totalCount}</span>
-          <span className="ml-1 text-gray-600 hidden xs:inline">checked</span>
+          <span className="ml-1 text-ink-2 hidden xs:inline">checked</span>
         </div>
         {checkedCount === totalCount && checkedCount > 0 && (
           <motion.span 
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            className="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+            initial={false}
+            animate={{ opacity: 1 }}
+            className="px-2 py-0.5 text-sm text-ink border border-line-light"
           >
             ✓
           </motion.span>
         )}
       </div>
-      <span className="text-[9px] sm:text-[10px] uppercase text-white/50 hidden sm:inline font-mono font-medium tracking-[0.14em]">
+      <span className="text-[11px] uppercase text-ink-2 hidden sm:inline font-mono font-medium tracking-[0.12em]">
         Quick Actions
       </span>
     </div>
@@ -245,7 +253,7 @@ export const ChecklistQuickActions = ({ onMarkAllPass, onMarkAllFail, onClearAll
       <button
         type="button"
         onClick={onMarkAllPass}
-        className="flex-1 xs:flex-none flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-2.5 sm:py-2.5 text-[10px] sm:text-[10px] font-medium text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 active:bg-emerald-500/30 border border-emerald-500/30 rounded-lg transition-colors min-h-[44px]"
+        className="cta-shape-tab flex min-h-11 flex-1 items-center justify-center gap-1 border border-line-light bg-paper px-2 py-2.5 text-[13px] font-medium text-ink transition-colors hover:border-ink hover:bg-paper-3 active:bg-paper-3 sm:flex-none sm:px-3 sm:text-sm"
       >
         <CheckCheck className="w-3 h-3" />
         <span>All Pass</span>
@@ -254,7 +262,7 @@ export const ChecklistQuickActions = ({ onMarkAllPass, onMarkAllFail, onClearAll
         <button
           type="button"
           onClick={onMarkAllFail}
-          className="flex-1 xs:flex-none flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-2.5 sm:py-2.5 text-[10px] sm:text-[10px] font-medium text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 active:bg-rose-500/30 border border-rose-500/30 rounded-lg transition-colors min-h-[44px]"
+          className="cta-shape-tab flex min-h-11 flex-1 items-center justify-center gap-1 border border-line-light bg-paper px-2 py-2.5 text-[13px] font-medium text-ink transition-colors hover:border-danger hover:bg-danger/10 active:bg-danger/10 sm:flex-none sm:px-3 sm:text-sm"
         >
           <X className="w-3 h-3" />
           <span>All Fail</span>
@@ -264,7 +272,7 @@ export const ChecklistQuickActions = ({ onMarkAllPass, onMarkAllFail, onClearAll
         type="button"
         onClick={onClearAll}
         disabled={checkedCount === 0}
-        className="flex-1 xs:flex-none flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-2.5 sm:py-2.5 text-[10px] sm:text-[10px] font-medium text-gray-400 hover:text-white active:text-white bg-white/5 hover:bg-white/10 active:bg-white/15 border border-white/10 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 disabled:opacity-40 disabled:cursor-not-allowed disabled:focus-visible:ring-0 min-h-[44px]"
+        className="cta-shape-tab flex min-h-11 flex-1 items-center justify-center gap-1 border border-line-light bg-paper px-2 py-2.5 text-[13px] font-medium text-ink transition-colors hover:border-ink hover:bg-paper-3 active:bg-paper-3 disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent sm:flex-none sm:px-3 sm:text-sm"
       >
         <RotateCcw className="w-3 h-3" />
         <span>Clear</span>
@@ -307,160 +315,91 @@ export const FormProgress = ({ steps, lastSaved, hasUnsavedChanges }: FormProgre
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  
+
   return (
     <>
-    <div ref={sentinelRef} aria-hidden className="h-px w-px" />
-    <div className="sticky top-2 sm:top-4 z-40 mx-2 sm:mx-4">
-      <motion.div 
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="max-w-4xl mx-auto rounded-leaf-sm bg-black/70 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/50 overflow-hidden"
-      >
-        {/* Subtle gradient border effect */}
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent" />
-        
-        <div className={cn("p-4 sm:p-5", stuck && "py-2.5 sm:py-5")}>
-          {/* Top row: Title + Percentage */}
-          <div className={cn("flex items-center justify-between", stuck ? "mb-0 sm:mb-4" : "mb-4")}>
-            <div className="flex items-center gap-3">
-              <div className={cn(
-                "w-10 h-10 rounded-xl flex items-center justify-center transition-colors",
-                completedCount === steps.length 
-                  ? "bg-emerald-500/20 border border-emerald-500/40" 
-                  : "bg-white/5 border border-white/10"
-              )}>
-                {completedCount === steps.length ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                ) : (
-                  <Gauge className="w-5 h-5 text-gray-400" />
-                )}
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold text-white">
-                  {completedCount === steps.length ? "Ready to Submit!" : "DVIR Progress"}
-                </h3>
-                <div className="flex items-center gap-2">
-                  <p className="text-xs text-gray-500">
-                    {completedCount} of {steps.length} sections complete
-                  </p>
-                  {/* Auto-save indicator */}
-                  {(lastSaved || hasUnsavedChanges) && (
-                    <AutoSaveIndicator
-                      status={hasUnsavedChanges ? "saving" : lastSaved ? "saved" : "idle"}
-                      lastSaved={lastSaved ?? null}
-                      hasUnsavedChanges={hasUnsavedChanges ?? false}
-                      className="hidden sm:flex"
-                    />
+      <div ref={sentinelRef} aria-hidden className="h-px w-px" />
+      <div className="sticky top-2 z-40 mx-auto w-full max-w-4xl sm:top-4">
+        <motion.div
+          initial={false}
+          className="relative overflow-hidden rounded-none border border-line-dark bg-surface-1 text-bone"
+        >
+          <div className={cn("px-4 py-3 sm:p-5", stuck && "py-2 sm:py-4")}>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className={cn(
+                  "hidden h-11 w-11 shrink-0 items-center justify-center border sm:flex",
+                  completedCount === steps.length ? "border-ember text-bone" : "border-line-dark text-bone-2"
+                )}>
+                  {completedCount === steps.length ? (
+                    <CheckCircle2 className="h-5 w-5" />
+                  ) : (
+                    <Gauge className="h-5 w-5" />
                   )}
                 </div>
-              </div>
-            </div>
-            
-            {/* Circular percentage indicator */}
-            <div className="relative w-12 h-12">
-              <svg className="w-12 h-12 -rotate-90" viewBox="0 0 36 36">
-                {/* Background circle */}
-                <circle
-                  cx="18" cy="18" r="14"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  className="text-gray-800"
-                />
-                {/* Progress circle */}
-                <motion.circle
-                  cx="18" cy="18" r="14"
-                  fill="none"
-                  stroke="url(#progressGradient)"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeDasharray={`${progress * 0.88} 88`}
-                  initial={{ strokeDasharray: "0 88" }}
-                  animate={{ strokeDasharray: `${progress * 0.88} 88` }}
-                  transition={{ duration: 0.5, ease: "easeOut" }}
-                />
-                <defs>
-                  <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#3DDC84" />
-                    <stop offset="100%" stopColor="#5EE898" />
-                  </linearGradient>
-                </defs>
-              </svg>
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className={cn(
-                  "text-xs font-bold",
-                  progress === 100 ? "text-emerald-400" : "text-white"
-                )}>
-                  {Math.round(progress)}%
-                </span>
-              </div>
-            </div>
-          </div>
-          
-          {/* Progress bar */}
-          <div className={cn("relative h-1.5 bg-gray-800 rounded-full overflow-hidden mb-5", stuck && "hidden sm:block")}>
-            <motion.div
-              className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-400"
-              initial={{ width: 0 }}
-              animate={{ width: `${progress}%` }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-            />
-          </div>
-          
-          {/* Step indicators - collapsed on phones while the card is stuck */}
-          <div className={cn("flex items-start justify-between gap-2 sm:gap-4", stuck && "hidden sm:flex")}>
-            {steps.map((step, index) => {
-              const isCompleted = step.isComplete;
-              const isCurrent = step.isCurrent && !step.isComplete;
-              const isPending = !step.isComplete && !step.isCurrent;
-              
-              return (
-                <div 
-                  key={step.id} 
-                  className="flex-1 flex flex-col items-center text-center min-w-0"
-                >
-                  {/* Step indicator */}
-                  <div className={cn(
-                    "w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center mb-2 transition-all duration-300",
-                    isCompleted && "bg-emerald-500 shadow-lg shadow-emerald-500/25",
-                    isCurrent && "bg-emerald-500/20 border-2 border-emerald-400 shadow-lg shadow-emerald-500/20",
-                    isPending && "bg-gray-800/80 border border-gray-700"
-                  )}>
-                    {isCompleted ? (
-                      <motion.div
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                      >
-                        <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-                      </motion.div>
-                    ) : (
-                      <span className={cn(
-                        "text-xs sm:text-sm font-semibold",
-                        isCurrent ? "text-emerald-400" : "text-gray-500"
-                      )}>
-                        {index + 1}
-                      </span>
+                <div className="min-w-0">
+                  <h3 className="font-display text-base font-semibold">
+                    {completedCount === steps.length ? "Ready to Submit!" : "DVIR Progress"}
+                  </h3>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <p className="text-sm text-bone-2">
+                      {completedCount} of {steps.length} sections complete
+                    </p>
+                    {(lastSaved || hasUnsavedChanges) && (
+                      <AutoSaveIndicator
+                        status={hasUnsavedChanges ? "saving" : lastSaved ? "saved" : "idle"}
+                        lastSaved={lastSaved ?? null}
+                        hasUnsavedChanges={hasUnsavedChanges ?? false}
+                        className="hidden sm:flex"
+                      />
                     )}
                   </div>
-                  
-                  {/* Step label */}
-                  <span className={cn(
-                    "text-[10px] sm:text-xs font-medium leading-tight transition-colors truncate w-full",
-                    isCompleted && "text-emerald-400",
-                    isCurrent && "text-white",
-                    isPending && "text-gray-500"
-                  )}>
-                    {step.label}
-                  </span>
                 </div>
-              );
-            })}
+              </div>
+              <span className="shrink-0 font-mono text-lg tabular-nums text-bone sm:text-2xl">
+                {Math.round(progress)}%
+              </span>
+            </div>
+            <div className={cn("mt-3 h-1 bg-surface-3", stuck && "hidden sm:block")}>
+              <div id="progressGradient" className="h-full bg-ember" style={{ width: `${progress}%` }} />
+            </div>
+            <div className={cn("mt-3 grid grid-cols-5 gap-2 sm:gap-4", stuck && "hidden sm:grid")}>
+              {steps.map((step, index) => {
+                const isCompleted = step.isComplete;
+                const isCurrent = step.isCurrent && !step.isComplete;
+                const isPending = !step.isComplete && !step.isCurrent;
+
+                return (
+                  <div key={step.id} className="min-w-0 border-t border-line-dark pt-2">
+                    <div className={cn(
+                      "mb-1 flex h-6 items-center gap-1.5 font-mono text-[11px] tabular-nums",
+                      isCompleted && "text-bone",
+                      isCurrent && "text-bone",
+                      isPending && "text-bone-2"
+                    )}>
+                      {isCompleted ? (
+                        <CheckCircle2 className="h-4 w-4" />
+                      ) : (
+                        <span className={cn("flex h-6 w-6 items-center justify-center border", isCurrent ? "border-ember" : "border-line-dark")}>
+                          {index + 1}
+                        </span>
+                      )}
+                    </div>
+                    <span className={cn(
+                      "block truncate text-[13px] font-medium sm:text-sm",
+                      isCompleted && "text-bone",
+                      isCurrent && "text-bone underline decoration-ember underline-offset-4",
+                      isPending && "text-bone-2"
+                    )}>
+                      {step.label}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </motion.div>
-    </div>
+        </motion.div>
+      </div>
     </>
   );
 };
@@ -481,29 +420,29 @@ export const UploadTile = ({ label, description, required, status, onClick }: Up
   <button
     type="button"
     onClick={onClick}
-    className="group flex items-center justify-between gap-2 sm:gap-4 rounded-xl sm:rounded-leaf-sm border border-white/5 bg-white/[0.04] px-3 sm:px-4 py-3 text-left transition-all hover:border-emerald-400/40 hover:bg-white/[0.07] active:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 min-h-[60px] sm:min-h-[64px]"
+    className="cta-shape-tab group flex min-h-16 w-full min-w-0 flex-wrap items-center justify-between gap-2 border border-line-light bg-paper-2 px-3 py-3 text-left transition-colors hover:border-ink hover:bg-paper-3 active:bg-paper-3 sm:gap-4 sm:px-4"
   >
     <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-      <span className="inline-flex items-center justify-center rounded-xl sm:rounded-leaf-sm border border-emerald-400/30 bg-emerald-500/10 p-2 sm:p-2.5 text-emerald-200 flex-shrink-0">
+      <span className="inline-flex shrink-0 items-center justify-center border border-line-light p-2 text-ink sm:p-2.5">
         <Camera className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
       </span>
       <div className="min-w-0">
-        <p className="text-xs sm:text-sm font-semibold text-white flex items-center gap-1 flex-wrap">
-          <span className="truncate">{label}</span>
-          {required && <span className="text-rose-300 text-[9px] sm:text-[11px]">*</span>}
+        <p className="text-sm sm:text-sm font-semibold text-ink flex items-center gap-1 flex-wrap">
+          <span className="break-words">{label}</span>
+          {required && <span className="text-[color:color-mix(in_srgb,var(--danger)_70%,var(--ink))] text-[11px] sm:text-[11px]">*</span>}
         </p>
-        {description && <p className="text-[10px] sm:text-xs text-white/60 truncate">{description}</p>}
+        {description && <p className="mt-1 text-[13px] leading-snug text-ink sm:text-sm">{description}</p>}
       </div>
     </div>
     <span
       className={cn(
-        "inline-flex items-center gap-1 text-[10px] sm:text-xs font-semibold transition-colors flex-shrink-0",
-        status ? "text-emerald-300" : "text-amber-200"
+        "inline-flex items-center gap-1 text-[13px] sm:text-sm font-medium transition-colors flex-shrink-0",
+        status ? "text-ink" : "text-ink"
       )}
     >
       {status ? (
         <>
-          <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-verdant-500" />
           <span className="hidden xs:inline">Captured</span>
         </>
       ) : (
@@ -546,7 +485,7 @@ export const SignaturePad = forwardRef<SignaturePadHandle, SignaturePadProps>(
       if (!canvas || !ctx) return;
       const rect = canvas.getBoundingClientRect();
       ctx.clearRect(0, 0, rect.width, rect.height);
-      ctx.fillStyle = "#F4F7F2";
+      ctx.fillStyle = getComputedStyle(canvas).getPropertyValue("--paper").trim();
       ctx.fillRect(0, 0, rect.width, rect.height);
       strokesRef.current.forEach((stroke) => {
         ctx.beginPath();
@@ -573,7 +512,7 @@ export const SignaturePad = forwardRef<SignaturePadHandle, SignaturePadProps>(
       ctx.scale(dpr, dpr);
       ctx.lineWidth = 2.2;
       ctx.lineCap = "round";
-      ctx.strokeStyle = "#0B100D";
+      ctx.strokeStyle = getComputedStyle(canvas).getPropertyValue("--ink").trim();
       ctxRef.current = ctx;
       redraw();
     }, [redraw]);
@@ -665,27 +604,27 @@ export const SignaturePad = forwardRef<SignaturePadHandle, SignaturePadProps>(
 
     return (
       <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs text-white/70">
+        <div className="flex items-center justify-between text-sm text-ink">
           <span>{label}</span>
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={handleUndo}
               disabled={!hasDrawing}
-              className="text-[11px] text-white/60 hover:text-white disabled:opacity-30 disabled:hover:text-white/60 transition"
+              className="cta-shape-tab min-h-11 border border-line-light px-3 text-sm text-ink transition-colors hover:bg-paper-3 disabled:border-dashed disabled:bg-transparent"
             >
               Undo
             </button>
             <button
               type="button"
               onClick={handleClear}
-              className="text-[11px] text-white/60 hover:text-white transition"
+              className="cta-shape-tab min-h-11 border border-line-light px-3 text-sm text-ink transition-colors hover:bg-paper-3"
             >
               Clear
             </button>
           </div>
         </div>
-        <div className="rounded-leaf-sm border border-white/10 bg-white overflow-hidden shadow-inner">
+        <div className="rounded-none border border-line-light bg-paper overflow-hidden ">
           <canvas
             ref={canvasRef}
             className="w-full h-36 md:h-44 touch-none cursor-crosshair"
@@ -695,7 +634,7 @@ export const SignaturePad = forwardRef<SignaturePadHandle, SignaturePadProps>(
             onPointerLeave={handlePointerUp}
           />
         </div>
-        <p className="text-[11px] text-white/50">
+        <p className="text-sm text-ink-2">
           Use your finger or stylus. Undo or clear as needed before submitting.
         </p>
       </div>

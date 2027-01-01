@@ -66,6 +66,26 @@ const NOTCH_LABELS: Record<TreeFellingData["notch_type"], string> = {
   other: "Other",
 };
 
+const FORM_SECTIONS = [
+  ["site", "Site"],
+  ["tree", "Tree"],
+  ["fall", "Fall"],
+  ["safety", "Safety"],
+  ["crew", "Crew"],
+  ["equipment", "Equipment"],
+  ["hazards", "Hazards"],
+  ["review", "Review"],
+] as const;
+
+const sectionClass =
+  "relative min-w-0 scroll-mt-6 space-y-4 rounded-none border border-line-light bg-paper p-4 text-ink before:pointer-events-none before:absolute before:left-0 before:top-0 before:h-2 before:w-2 before:border-l before:border-t before:border-ink after:pointer-events-none after:absolute after:bottom-0 after:right-0 after:h-2 after:w-2 after:border-b after:border-r after:border-ink sm:p-6";
+const sectionHeadingClass =
+  "flex flex-wrap items-baseline gap-x-3 gap-y-1 font-display text-xl font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-2xl";
+const secondaryActionClass =
+  "cta-shape-tab inline-flex min-h-11 items-center justify-center border border-line-light bg-transparent px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-ink/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none disabled:border-dashed disabled:bg-transparent [--canopy-disabled-text:var(--ink-2)] [--line-dark:var(--line-light)]";
+const checkClass =
+  "h-5 w-5 shrink-0 rounded-none border-line-light bg-paper accent-ember text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember [--canopy-disabled-text:var(--ink-2)] [--line-dark:var(--line-light)]";
+
 export default function TreeFellingJSAForm() {
   const { id } = useParams<{ id?: string }>();
   const isEditMode = Boolean(id);
@@ -322,14 +342,14 @@ export default function TreeFellingJSAForm() {
 
   const isLoading = isEditMode && loadingRecord;
   const baseInputClass =
-    "w-full rounded-lg border bg-black/20 px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D] disabled:opacity-60";
-  const inputClass = baseInputClass + " border-white/10";
+    "min-h-11 w-full min-w-0 max-w-full rounded-none border bg-paper px-3 py-2.5 text-base text-ink placeholder:text-ink-2 [color-scheme:light] transition-colors hover:border-ink-2 focus:border-ember focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none disabled:border-dashed disabled:bg-transparent [--canopy-disabled-text:var(--ink-2)] [--line-dark:var(--line-light)]";
+  const inputClass = baseInputClass + " border-line-light";
   const inputErrorClass = (field: string) =>
-    baseInputClass + (shouldShowError(field) ? " border-red-500/50" : " border-white/10");
-  const labelClass = "mb-1 block text-xs text-gray-400";
+    baseInputClass + (shouldShowError(field) ? " border-danger" : " border-line-light");
+  const labelClass = "type-instrument mb-2 block text-ink-2";
   const fieldError = (field: string) =>
     shouldShowError(field) ? (
-      <p role="alert" className="text-xs text-red-400 mt-0.5">{getFieldError(field)}</p>
+      <p role="alert" className="mt-2 border-l-2 border-danger pl-2 text-sm leading-relaxed text-ink">{getFieldError(field)}</p>
     ) : null;
 
   return (
@@ -341,31 +361,78 @@ export default function TreeFellingJSAForm() {
         onRestore={restoreDraft}
         onDiscard={discardDraft}
       />
-      <div className="mx-auto max-w-2xl space-y-6 px-4 pb-8">
-        {isLoading && (
-          <p className="text-sm text-amber-300" role="status">
-            Loading JSA…
+      <div className="mx-auto w-full min-w-0 max-w-3xl space-y-4 bg-void px-4 pb-[calc(var(--canopy-dock-clearance)+1rem)] pt-4 text-bone sm:space-y-6 sm:px-6 sm:pt-6">
+        <header className="relative border border-line-dark bg-surface-1 p-4 sm:p-6">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-bone-2">
+            <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+            <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+          </div>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="type-instrument text-bone-2">Field operations / ANSI Z133</p>
+            <span className="type-instrument border border-line-dark px-2 py-1 text-bone-2">
+              {isEditMode ? "Edit record" : "Safety / JSA"}
+            </span>
+          </div>
+          <h1 className="font-display text-[clamp(2rem,7vw,3.5rem)] font-semibold leading-[0.95] tracking-[-0.03em]">
+            {isEditMode && "Edit "}Tree <span className="font-editorial font-normal italic">Felling</span> JSA
+          </h1>
+          <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-bone-2">
+            ANSI Z133 Tree Felling JSA. Complete tree assessment, fall plan, safety plan, crew, and equipment checklist.
           </p>
-        )}
-        <p className="text-sm text-gray-400">
-          ANSI Z133 Tree Felling JSA. Complete tree assessment, fall plan, safety plan, crew, and equipment checklist.
-        </p>
-        {lastSaved && !isEditMode && (
-          <p className="text-xs text-white/40">
-            Draft saved {lastSaved.toLocaleTimeString()}
-          </p>
-        )}
+          <dl className="mt-4 grid min-w-0 grid-cols-2 border-y border-line-dark py-3">
+            <div className="min-w-0 pr-3">
+              <dt className="type-instrument text-bone-2">Work site</dt>
+              <dd className="mt-1 break-words text-sm text-bone">{workLocation || "Site not entered"}</dd>
+            </div>
+            <div className="min-w-0 border-l border-line-dark pl-3">
+              <dt className="type-instrument text-bone-2">Tree / Job date</dt>
+              <dd className="mt-1 break-words text-sm capitalize text-bone">{treeData.tree_species || "Species not selected"}</dd>
+              <dd className="mt-1 text-sm tabular-nums text-bone-2">{jobDate}</dd>
+            </div>
+          </dl>
+          {lastSaved && !isEditMode && (
+            <p className="mt-3 text-sm text-bone-2">
+              <span aria-hidden="true" className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-verdant-500" />
+              Draft saved {lastSaved.toLocaleTimeString()}
+            </p>
+          )}
+        </header>
 
-        <OfflineFormIndicator className="mb-2" />
+        <OfflineFormIndicator className="w-full" />
+
+        <nav aria-label="Form sections" className="border border-line-dark bg-surface-1 p-2 sm:p-3">
+          <p className="type-instrument mb-2 px-1 text-bone-2">Assessment / 8 sections</p>
+          <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-8">
+            {FORM_SECTIONS.map(([section, label], index) => (
+              <a key={section} href={`#tree-felling-${section}`}
+                className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 border border-line-dark px-1 py-2 text-sm text-bone-2 transition-colors hover:border-ember hover:bg-surface-2 hover:text-bone motion-reduce:transition-none">
+                <span className="font-mono text-[11px] tabular-nums">{String(index + 1).padStart(2, "0")}</span>
+                <span>{label}</span>
+              </a>
+            ))}
+          </div>
+        </nav>
+
+        {isLoading && (
+          <div className="border border-line-light bg-paper p-4 text-ink" role="status">
+            <p className="text-sm">Loading JSA…</p>
+            <div aria-hidden="true" className="mt-4 grid grid-cols-2 gap-3">
+              <div className="h-3 w-20 bg-ink/20" />
+              <div className="h-3 w-24 bg-ink/20" />
+              <div className="h-11 bg-ink/10" />
+              <div className="h-11 bg-ink/10" />
+            </div>
+          </div>
+        )}
 
         {Object.keys(validationErrors).length > 0 && (
-          <ValidationSummary errors={validationErrors} formType="tree-felling-jsa" />
+          <ValidationSummary errors={validationErrors} formType="tree-felling-jsa" className="max-w-none" />
         )}
 
-        <fieldset className="space-y-6" disabled={isLoading} aria-busy={isLoading}>
+        <fieldset className="min-w-0 space-y-4 pb-6 sm:space-y-6" disabled={isLoading} aria-busy={isLoading}>
           {/* Date & location */}
-          <section className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
-            <h3 className="text-sm font-semibold text-white">Date & location</h3>
+          <section id="tree-felling-site" className={sectionClass}>
+            <h3 className={sectionHeadingClass}><span aria-hidden="true" className="type-instrument text-ink-2">01 /</span>Date & location</h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className={labelClass}>Date</label>
@@ -431,8 +498,8 @@ export default function TreeFellingJSAForm() {
           </section>
 
           {/* Tree Assessment */}
-          <section className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
-            <h3 className="text-sm font-semibold text-white">Tree assessment</h3>
+          <section id="tree-felling-tree" className={sectionClass}>
+            <h3 className={sectionHeadingClass}><span aria-hidden="true" className="type-instrument text-ink-2">02 /</span>Tree assessment</h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className={labelClass} htmlFor="tree_species">Tree species</label>
@@ -530,9 +597,9 @@ export default function TreeFellingJSAForm() {
           </section>
 
           {/* Lean & Fall Plan */}
-          <section className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-4">
-            <h3 className="text-sm font-semibold text-white">Lean & fall plan</h3>
-            <div className="flex flex-wrap gap-6">
+          <section id="tree-felling-fall" className={sectionClass}>
+            <h3 className={sectionHeadingClass}><span aria-hidden="true" className="type-instrument text-ink-2">03 /</span>Lean & fall plan</h3>
+            <div className="flex min-w-0 flex-wrap gap-6 border border-line-dark bg-surface-1 p-4 text-bone">
               <CompassSelector
                 label="Lean direction"
                 value={treeData.lean_direction}
@@ -546,17 +613,17 @@ export default function TreeFellingJSAForm() {
             </div>
             <div>
               <span className={labelClass}>Lean magnitude</span>
-              <div className="flex gap-4 mt-2" role="group" aria-label="Lean magnitude">
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1" role="group" aria-label="Lean magnitude">
                 {(["slight", "moderate", "heavy"] as const).map((m) => (
-                  <label key={m} className="flex items-center gap-2 cursor-pointer">
+                  <label key={m} className="flex min-h-11 cursor-pointer items-center gap-2">
                     <input
                       type="radio"
                       name="lean_magnitude"
                       checked={treeData.lean_magnitude === m}
                       onChange={() => updateTree("lean_magnitude", m)}
-                      className="rounded border-white/20 text-emerald-500 focus-visible:ring-emerald-500"
+                      className={checkClass}
                     />
-                    <span className="text-sm text-white capitalize">{m}</span>
+                    <span className="text-sm capitalize text-ink">{m}</span>
                   </label>
                 ))}
               </div>
@@ -597,12 +664,12 @@ export default function TreeFellingJSAForm() {
           </section>
 
           {/* Safety Plan — retreat, drop zone, hinge */}
-          <section className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-4">
-            <h3 className="text-sm font-semibold text-white">Safety plan (ANSI Z133)</h3>
-            <p className="text-xs text-gray-400">
+          <section id="tree-felling-safety" className={sectionClass}>
+            <h3 className={sectionHeadingClass}><span aria-hidden="true" className="type-instrument text-ink-2">04 /</span>Safety plan (ANSI Z133)</h3>
+            <p className="border-l border-blueprint pl-3 text-sm leading-relaxed text-ink-2">
               Planned retreat path — minimum 2 tree lengths at 45° from fall direction.
             </p>
-            <div className="flex flex-wrap gap-6">
+            <div className="flex min-w-0 flex-wrap gap-6 border border-line-dark bg-surface-1 p-4 text-bone">
               <CompassSelector
                 label="Retreat path direction"
                 value={treeData.retreat_path_direction}
@@ -629,7 +696,7 @@ export default function TreeFellingJSAForm() {
               {fieldError("retreat_path_distance")}
             </div>
             <div>
-              <label className="flex items-center gap-2 cursor-pointer">
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 border border-line-light p-3 hover:border-ink-2">
                 <input
                   type="checkbox"
                   checked={treeData.retreat_path_cleared}
@@ -637,10 +704,10 @@ export default function TreeFellingJSAForm() {
                     updateTree("retreat_path_cleared", e.target.checked);
                     handleFieldBlur("retreat_path_cleared");
                   }}
-                  className="rounded border-white/20 text-emerald-500 focus-visible:ring-emerald-500"
+                  className={checkClass}
                   aria-label="Retreat path cleared"
                 />
-                <span className="text-sm text-white">Retreat path has been cleared of obstacles.</span>
+                <span className="text-sm text-ink">Retreat path has been cleared of obstacles.</span>
               </label>
               {fieldError("retreat_path_cleared")}
             </div>
@@ -659,7 +726,7 @@ export default function TreeFellingJSAForm() {
               {fieldError("drop_zone_description")}
             </div>
             <div>
-              <label className="flex items-center gap-2 cursor-pointer">
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 border border-line-light p-3 hover:border-ink-2">
                 <input
                   type="checkbox"
                   checked={treeData.drop_zone_cleared}
@@ -667,10 +734,10 @@ export default function TreeFellingJSAForm() {
                     updateTree("drop_zone_cleared", e.target.checked);
                     handleFieldBlur("drop_zone_cleared");
                   }}
-                  className="rounded border-white/20 text-emerald-500 focus-visible:ring-emerald-500"
+                  className={checkClass}
                   aria-label="Drop zone cleared"
                 />
-                <span className="text-sm text-white">Drop zone has been cleared of personnel and obstacles.</span>
+                <span className="text-sm text-ink">Drop zone has been cleared of personnel and obstacles.</span>
               </label>
               {fieldError("drop_zone_cleared")}
             </div>
@@ -726,13 +793,13 @@ export default function TreeFellingJSAForm() {
           </section>
 
           {/* Crew positions */}
-          <section className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-white">Crew positions</h3>
+          <section id="tree-felling-crew" className={sectionClass}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className={sectionHeadingClass}><span aria-hidden="true" className="type-instrument text-ink-2">05 /</span>Crew positions</h3>
               <button
                 type="button"
                 onClick={addCrewMember}
-                className="text-xs text-amber-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 rounded"
+                className={secondaryActionClass}
                 aria-label="Add crew member"
               >
                 + Add crew member
@@ -740,22 +807,22 @@ export default function TreeFellingJSAForm() {
             </div>
             {fieldError("crew_positions")}
             {treeData.crew_positions.length === 0 ? (
-              <p className="text-xs text-gray-400">No crew members added yet.</p>
+              <p className="border border-dashed border-line-light p-4 text-sm text-ink-2">No crew members added yet.</p>
             ) : (
               treeData.crew_positions.map((crew, i) => (
-                <div key={i} className="flex flex-wrap items-center gap-2 p-2 rounded-lg bg-black/20">
+                <div key={i} className="grid min-w-0 grid-cols-1 items-center gap-3 border border-line-light p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
                   <input
                     type="text"
                     value={crew.name}
                     onChange={(e) => updateCrewMember(i, { name: e.target.value })}
                     placeholder="Name"
-                    className={inputClass + " flex-1 min-w-[100px]"}
+                    className={inputClass}
                     aria-label={`Crew member ${i + 1} name`}
                   />
                   <select
                     value={crew.role}
                     onChange={(e) => updateCrewMember(i, { role: e.target.value })}
-                    className={inputClass + " w-[180px]"}
+                    className={inputClass}
                     aria-label={`Crew member ${i + 1} role`}
                   >
                     {CREW_ROLES.map((r) => (
@@ -767,7 +834,7 @@ export default function TreeFellingJSAForm() {
                   <button
                     type="button"
                     onClick={() => removeCrewMember(i)}
-                    className="rounded p-2 text-red-400 hover:bg-red-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+                    className="cta-shape-tab inline-flex min-h-11 items-center justify-center border border-danger bg-transparent px-3 py-2 text-sm text-ink transition-colors hover:bg-danger/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
                     aria-label={`Remove crew member ${i + 1}`}
                   >
                     Remove
@@ -778,8 +845,8 @@ export default function TreeFellingJSAForm() {
           </section>
 
           {/* Equipment checklist */}
-          <section className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
-            <h3 className="text-sm font-semibold text-white">Equipment checklist</h3>
+          <section id="tree-felling-equipment" className={sectionClass}>
+            <h3 className={sectionHeadingClass}><span aria-hidden="true" className="type-instrument text-ink-2">06 /</span>Equipment checklist</h3>
             <div className="space-y-2">
               {(
                 [
@@ -791,7 +858,7 @@ export default function TreeFellingJSAForm() {
                 ] as const
               ).map(([key, label, errKey]) => (
                 <div key={key}>
-                  <label className="flex items-center gap-2 cursor-pointer">
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3 border border-line-light p-3 hover:border-ink-2">
                     <input
                       type="checkbox"
                       checked={treeData.equipment_checklist[key]}
@@ -799,10 +866,10 @@ export default function TreeFellingJSAForm() {
                         setEquipmentChecklist(key, e.target.checked);
                         handleFieldBlur(errKey);
                       }}
-                      className="rounded border-white/20 text-emerald-500 focus-visible:ring-emerald-500"
+                      className={checkClass}
                       aria-label={label}
                     />
-                    <span className="text-sm text-white">{label}</span>
+                    <span className="text-sm text-ink">{label}</span>
                   </label>
                   {fieldError(errKey)}
                 </div>
@@ -811,8 +878,8 @@ export default function TreeFellingJSAForm() {
           </section>
 
           {/* Overhead hazards */}
-          <section className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
-            <h3 className="text-sm font-semibold text-white">Overhead hazards</h3>
+          <section id="tree-felling-hazards" className={sectionClass}>
+            <h3 className={sectionHeadingClass}><span aria-hidden="true" className="type-instrument text-ink-2">07 /</span>Overhead hazards</h3>
             <div>
               <label className={labelClass}>Distance from lines</label>
               <input
@@ -837,23 +904,23 @@ export default function TreeFellingJSAForm() {
           </section>
 
           {/* Review / Signature */}
-          <section className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-4">
-            <h3 className="text-sm font-semibold text-white">Review & signature</h3>
+          <section id="tree-felling-review" className={sectionClass}>
+            <h3 className={sectionHeadingClass}><span aria-hidden="true" className="type-instrument text-ink-2">08 /</span>Review & signature</h3>
             <SignaturePad
               value={employeeSignaturePath}
               onChange={setEmployeeSignaturePath}
               formType="jsa"
               required={false}
               error={shouldShowError("employeeSignaturePath") ? getFieldError("employeeSignaturePath") : undefined}
-              className="max-w-xs"
+              className="max-w-full border border-line-dark bg-surface-1 p-3 text-bone sm:max-w-sm"
             />
-            <div className="flex items-center justify-between">
-              <h4 className="text-xs font-medium text-white/80">Observer signatures (up to 6)</h4>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-light pt-4">
+              <h4 className="text-sm font-medium text-ink">Observer signatures (up to 6)</h4>
               {observerSignatures.length < 6 && (
                 <button
                   type="button"
                   onClick={addObserverSignature}
-                  className="text-xs text-amber-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 rounded"
+                  className={secondaryActionClass}
                   aria-label="Add observer signature"
                 >
                   + Add
@@ -861,7 +928,7 @@ export default function TreeFellingJSAForm() {
               )}
             </div>
             {observerSignatures.map((sig, i) => (
-              <div key={i} className="flex gap-2">
+              <div key={i} className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,6rem)] gap-3">
                 <input
                   type="text"
                   value={sig.name}
@@ -871,7 +938,7 @@ export default function TreeFellingJSAForm() {
                     )
                   }
                   placeholder="Name"
-                  className={inputClass + " flex-1"}
+                  className={inputClass}
                   aria-label={`Observer ${i + 1} name`}
                 />
                 <input
@@ -883,7 +950,7 @@ export default function TreeFellingJSAForm() {
                     )
                   }
                   placeholder="Initials"
-                  className={inputClass + " w-28"}
+                  className={inputClass}
                   aria-label={`Observer ${i + 1} initials`}
                 />
               </div>
@@ -891,12 +958,12 @@ export default function TreeFellingJSAForm() {
           </section>
         </fieldset>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="sticky bottom-[var(--canopy-dock-height)] z-20 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] gap-2 border border-line-dark bg-surface-1 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:flex sm:flex-wrap sm:justify-end sm:p-4">
           <button
             type="button"
             onClick={() => handleSubmit(true)}
             disabled={submitting || isLoading}
-            className="min-h-[44px] inline-flex items-center justify-center rounded-lg bg-white/10 px-4 py-2 text-sm font-medium text-white hover:bg-white/20 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+            className="cta-shape-tab order-2 inline-flex min-h-11 items-center justify-center border border-line-dark bg-transparent px-2 py-2 text-sm font-medium text-bone transition-colors hover:border-bone-2 hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent sm:px-4"
             aria-label="Save draft"
           >
             Save draft
@@ -905,14 +972,14 @@ export default function TreeFellingJSAForm() {
             type="button"
             onClick={() => handleSubmit(false)}
             disabled={submitting || isLoading}
-            className="min-h-[44px] inline-flex items-center justify-center rounded-lg bg-amber-500/20 px-4 py-2 text-sm font-medium text-amber-400 hover:bg-amber-500/30 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+            className="cta-ember cta-shape-leaf order-3 inline-flex min-h-11 items-center justify-center border border-ember px-3 py-2 text-sm font-semibold text-void focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent sm:px-6"
             aria-label={isEditMode ? "Update Tree Felling JSA" : "Submit Tree Felling JSA"}
           >
             {isEditMode ? "Update" : "Submit"}
           </button>
           <Link
             to="/forms"
-            className="min-h-[44px] inline-flex items-center justify-center rounded-lg border border-white/20 px-4 py-2 text-sm text-gray-300 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+            className="cta-shape-tab order-1 inline-flex min-h-11 items-center justify-center border border-line-dark bg-transparent px-2 py-2 text-center text-sm text-bone-2 transition-colors hover:border-bone-2 hover:bg-surface-2 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none sm:mr-auto sm:px-4"
             aria-label="Back to Forms"
           >
             Back to Forms
