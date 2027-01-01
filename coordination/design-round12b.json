@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "concurrency": 1,
+  "contract": "coordination/design-contract-r12.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "forms-profile-r12b",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 12 Forms + Profile polish for ATTS CANOPY/ORBITAL (round-10 feedback docs/design/review/round10-feedback.md \u2014 Opus 4.00 PASS, Astra 3.63). Read coordination/design-contract-r12.md, docs/design/design-system.md, docs/design/review/round10-feedback.md, src/pages/forms/Forms.tsx, src/pages/Profile.tsx and src/index.css first.\n\nEdit ONLY src/pages/forms/Forms.tsx, src/pages/Profile.tsx, src/components/profile/AvatarUpload.tsx (both duplicate photo actions live inside AvatarUpload).\n\nFORMS:\n1) Reduce the desktop forms hero height so at least the first row of form cards is visible at 1440x900 (tighten paddings, smaller hero illustration area, compact header) while keeping the intro/eyebrow/heading/search.\n2) Align the forms filter chips row to the page's left grid edge (remove the 20px indent so chips line up with the search/cards grid).\n3) 'Today's required forms' bar is near-empty/full-width: give it real status content from existing compliance data (e.g. counts/status + CTA) or dramatically shrink it to a compact hairline strip so it doesn't read as a dead bar.\n4) Inner tree/hero illustration: raise glow/depth (soft filter glow, varied line weights, dotted texture) closer to sign-in quality; make sure it never overlaps search/chips/heading.\n\nPROFILE:\n5) Merge the duplicate 'Change' and 'Change Photo' controls into ONE clear photo action (keep AvatarUpload behavior, one accessible label/button); verify no other duplicates.\n6) Raise the profile header tree/field illustration quality (glow/depth/weight), consistent with forms; keep clear of heading on mobile.\n\n7) Keep text >=14px desktop secondary where appropriate; no count-up; keep all hooks/ids/aria/handlers/labels.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 5 bullets or fewer.\n\nNote: consolidate the duplicate 'Change' / 'Change Photo' controls inside AvatarUpload.tsx (one clear photo action; keep remove/preview/upload handlers and accessibility), and remove any redundant change trigger in Profile.tsx that duplicates it.",
+      "context": [
+        "coordination/design-contract-r12.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round10-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx",
+        "src/components/profile/AvatarUpload.tsx",
+        "tests/vitest.config.ts",
+        "src/components/profile/AvatarUpload.tsx"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx",
+        "src/components/profile/AvatarUpload.tsx"
+      ]
+    }
+  ]
+}
