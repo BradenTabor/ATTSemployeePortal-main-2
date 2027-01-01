@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "concurrency": 1,
+  "contract": "coordination/design-contract-r7.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "profile-r7b",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Restyle the ATTS Profile page (/profile) to the CANOPY / ORBITAL design system. Read coordination/design-contract-r7.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round5-admin-feedback.md, src/pages/Profile.tsx, src/components/profile/AvatarUpload.tsx and src/index.css first.\n\nEdit ONLY: src/pages/Profile.tsx, src/components/profile/AvatarUpload.tsx, src/components/notifications/EnableNotificationsButton.tsx. Do not touch MyCertificationsSection (another job owns it) or other files.\n\nRequirements:\n1) Replace the green/glass/rounded visual layer in these files with CANOPY / ORBITAL: square corners (0px; only avatar image circle/dots), 1px hairline borders, 8px corner ticks on hero/section panels, dark void/surface-1 panels, a warm paper panel where useful for identity/license summary, Bricolage display title with Fraunces italic accent, Martian Mono numbered eyebrows >= 11px, body >= 13px, secondary text >= rgba(224,222,215,0.72), placeholders >= 0.55. Remove rounded-xl/2xl/leaf, rounded-full pills, backdrop blur, emerald/white legacy colors, neon glow shadows.\n2) Accent discipline: ember #FF3D00 single signal accent for active tab/section, primary buttons, focus rings, selected states; verdant only for verified/success dots; blueprint only for technical accents; danger red only for errors/alerts. No lime accents.\n3) Layout: structure the page with numbered hairline sections (01 / PROFILE, 02 / CERTIFICATIONS, 03 / NOTIFICATIONS, 04 / SECURITY or as existing sections dictate) inside square hairline panels; ensure grid columns collapse cleanly at 390px with no horizontal scroll, 44px targets, sticky section nav if existing. Hero: avatar + name/role/email + mono metadata, ember edit action. Keep all fields/handlers/aria intact.\n4) States: visible focus-visible ember rings, hover states, loading/error/empty states for profile load, avatar upload (progress/disabled/error), saving states with readable labels and contrast; disabled buttons keep visible hairline container. Ensure success/error toasts/alerts are styled (danger red only errors).\n5) AvatarUpload: restyle to square hairline control group with clear change/remove buttons, preview states, accessible labels; keep upload/remove handlers and validation. Do not break camera/upload behavior.\n6) Motion/perf: restrained reveals (respect reduced motion), avoid heavy blur/shadows; keep layout stable during load, skeleton/placeholder states square and legible.\n\nKeep all hooks, data, data-testids, aria labels, copy and handlers intact. Run bash scripts/design/check.sh typecheck, lint, unit, build and fix until all pass. Report changes in 5 bullets or fewer.\n\nNote: Profile uses EnableNotificationsButton with variant='green' \u2014 restyle EnableNotificationsButton.tsx to CANOPY/ORBITAL (square hairline/ember treatment; keep variants API working, accessible states, permission logic intact).",
+      "context": [
+        "coordination/design-contract-r7.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round5-admin-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/pages/Profile.tsx",
+        "src/components/profile/AvatarUpload.tsx",
+        "src/motion/presets.ts",
+        "src/components/profile/MyCertificationsSection.tsx",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/components/notifications/EnableNotificationsButton.tsx"
+      ],
+      "outputs": [
+        "src/pages/Profile.tsx",
+        "src/components/profile/AvatarUpload.tsx",
+        "src/components/notifications/EnableNotificationsButton.tsx"
+      ]
+    }
+  ]
+}
