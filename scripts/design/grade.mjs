@@ -86,7 +86,13 @@ function pickCandidateImages() {
   const picked = [];
   // Always include one reduced-motion still and a few motion frames when present.
   if (reduced.length) picked.push(reduced[0]);
-  if (motion.length) picked.push(...spread(motion, Math.min(3, Math.max(1, Math.floor(MAX_CANDIDATE * 0.2)))));
+  const seqMotion = motion.filter((p) => /motion-seq-/.test(path.basename(p)));
+  if (seqMotion.length) {
+    // Continuous interaction sequence: navigation → scroll → filter typing → JSA steps
+    picked.push(...spread(seqMotion, Math.min(5, seqMotion.length)));
+  } else if (motion.length) {
+    picked.push(...spread(motion, Math.min(3, Math.max(1, Math.floor(MAX_CANDIDATE * 0.2)))));
+  }
   // Then cover every screen/state top shot, then fill remaining slots with scroll tiles evenly.
   const cap = (n) => Math.max(0, Math.min(n, MAX_CANDIDATE - picked.length));
   picked.push(...tops.slice(0, cap(tops.length)));

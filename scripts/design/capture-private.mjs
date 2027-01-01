@@ -359,6 +359,40 @@ async function main() {
         await sleep(350);
       }
     } catch { /* ignore forms motion */ }
+    // Continuous interaction sequence: navigation, scrolling, filter typing and JSA step changes
+    try {
+      let seqN = 0;
+      const seqShot = async () => {
+        const f = path.join(OUT, 'motion', `motion-seq-${String(seqN++).padStart(2, '0')}.jpg`);
+        await shot(page, f); summary.files.push(path.relative(OUT, f));
+      };
+      await page.goto(BASE + '/admin', { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+      await sleep(1000); await seqShot();
+      await page.evaluate(() => window.scrollTo(0, 380)).catch(() => {}); await sleep(350); await seqShot();
+      await page.evaluate(() => window.scrollTo(0, 0)).catch(() => {}); await sleep(250); await seqShot();
+      await page.goto(BASE + '/forms', { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+      await sleep(350); await seqShot();
+      await sleep(900); await seqShot();
+      const search = page.locator('input[type="search"], input[placeholder*="Search" i]').first();
+      if (await search.count() && await search.isVisible().catch(() => false)) {
+        await search.click({ timeout: 2500 }).catch(() => {});
+        await page.keyboard.type('safe', { delay: 80 }).catch(() => {});
+        await sleep(500); await seqShot();
+        await page.keyboard.type('ty', { delay: 80 }).catch(() => {});
+        await sleep(600); await seqShot();
+        await search.fill('').catch(() => {});
+        await sleep(400); await seqShot();
+      }
+      await page.goto(BASE + '/forms/jsa', { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+      await sleep(1000); await seqShot();
+      for (const n of [2, 4, 6]) {
+        const btn = page.locator(`[data-testid="jsa-step-${n}"]`).first();
+        if (await btn.count() && await btn.isVisible().catch(() => false)) {
+          await btn.click({ timeout: 2500 }).catch(() => {});
+          await sleep(800); await seqShot();
+        }
+      }
+    } catch { /* ignore interaction sequence */ }
     const state = await ctx.storageState();
     await page.close(); await ctx.close();
 

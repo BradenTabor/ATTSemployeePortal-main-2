@@ -268,7 +268,7 @@ export function JsaWizard({
             </div>
             <span className="type-instrument shrink-0 text-bone-2" aria-hidden="true">{currentStep}/{totalSteps}</span>
           </div>
-          <p className="mt-1.5 text-center text-sm text-bone-2 sm:hidden">Swipe left/right to navigate steps</p>
+          <p className="sr-only sm:hidden">Swipe left/right to navigate steps</p>
         </div>
       </div>
 
