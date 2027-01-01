@@ -26,11 +26,11 @@ export const AUTH_VALUE_PROP =
 
 /** Interface and instrument copy shared by the two sides of the auth scene. */
 export const AUTH_INTERFACE = {
-  brand: "All Terrain",
+  brand: "ATTS",
   fieldGrid: "FIELD GRID / 01",
   canopyLayer: "CANOPY LAYER / 05",
   utilitySpan: "UTILITY SPAN / 02",
-  brandDetail: "Tree Service Portal",
+  brandDetail: "All Terrain Tree Service",
   portalCode: "ATTS / PORTAL",
   fieldOperations: "01 / Field operations",
   safeguards: "Crew safeguards",
