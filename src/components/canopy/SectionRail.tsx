@@ -37,7 +37,7 @@ export function SectionRail({ sections, active, onJump, mobileResources, classNa
   const [sectionsOpen, setSectionsOpen] = useState(false);
   const disclosureRef = useRef<HTMLDivElement>(null);
   const sectionsMenuRef = useRef<HTMLUListElement>(null);
-  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 24, width: 0 });
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 24, width: 0, maxHeight: 0 });
   const [hasMoreBelow, setHasMoreBelow] = useState(false);
   const sectionsMenuId = useId();
   const reducedMotion = useReducedMotion();
@@ -67,7 +67,21 @@ export function SectionRail({ sections, active, onJump, mobileResources, classNa
     };
     const updatePosition = () => {
       const rect = host.getBoundingClientRect();
-      setMenuPosition({ top: rect.bottom + 8, left: rect.left, width: rect.width });
+      const viewport = window.visualViewport;
+      const viewportTop = viewport?.offsetTop ?? 0;
+      const viewportLeft = viewport?.offsetLeft ?? 0;
+      const viewportHeight = viewport?.height ?? window.innerHeight;
+      const viewportWidth = viewport?.width ?? document.documentElement.clientWidth;
+      // The portal sits above the dimmed dock. Use up to 82% of the visible
+      // viewport and lift the panel if its trigger is too low to fit below it.
+      const maxHeight = Math.max(0, Math.min(viewportHeight * 0.82, 640, viewportHeight - 16));
+      const width = Math.max(0, Math.min(rect.width, viewportWidth - 16));
+      setMenuPosition({
+        top: Math.max(viewportTop + 8, Math.min(rect.bottom + 8, viewportTop + viewportHeight - maxHeight - 8)),
+        left: Math.max(viewportLeft + 8, Math.min(rect.left, viewportLeft + viewportWidth - width - 8)),
+        width,
+        maxHeight,
+      });
     };
     const handlePageScroll = (event: Event) => {
       if (event.target instanceof Node && menu.contains(event.target)) return;
@@ -75,19 +89,42 @@ export function SectionRail({ sections, active, onJump, mobileResources, classNa
     };
     updatePosition();
     updateEdges();
-    const observer = new ResizeObserver(updateEdges);
+    const observer = new ResizeObserver(() => {
+      updatePosition();
+      updateEdges();
+    });
+    observer.observe(host);
     observer.observe(menu);
     for (const item of menu.children) observer.observe(item);
     menu.addEventListener("scroll", updateEdges, { passive: true });
     window.addEventListener("resize", updatePosition);
     window.addEventListener("scroll", handlePageScroll, true);
+    window.visualViewport?.addEventListener("resize", updatePosition);
+    window.visualViewport?.addEventListener("scroll", updatePosition);
     return () => {
       observer.disconnect();
       menu.removeEventListener("scroll", updateEdges);
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", handlePageScroll, true);
+      window.visualViewport?.removeEventListener("resize", updatePosition);
+      window.visualViewport?.removeEventListener("scroll", updatePosition);
     };
   }, [sectionsOpen, sections, mobileResources]);
+
+  useLayoutEffect(() => {
+    if (!sectionsOpen) return;
+    const menu = sectionsMenuRef.current;
+    const selected = menu?.querySelector<HTMLButtonElement>('[aria-current="true"]');
+    if (!menu || !selected) return;
+    // Scroll only the menu, never the underlying page or its sticky host.
+    const menuRect = menu.getBoundingClientRect();
+    const selectedRect = selected.getBoundingClientRect();
+    menu.scrollTo({
+      top: menu.scrollTop + selectedRect.top - menuRect.top - (menu.clientHeight - selectedRect.height) / 2,
+      behavior: "auto",
+    });
+    setHasMoreBelow(menu.scrollHeight - menu.clientHeight - menu.scrollTop > 1);
+  }, [sectionsOpen, menuPosition.maxHeight]);
 
   const closeSections = () => {
     setSectionsOpen(false);
@@ -190,8 +227,8 @@ export function SectionRail({ sections, active, onJump, mobileResources, classNa
                 <ul
                   ref={sectionsMenuRef}
                   id={sectionsMenuId}
-                  className="overflow-y-auto overscroll-contain rounded-none bg-surface-1 p-1 pb-[calc(24px+env(safe-area-inset-bottom,0px))] [scroll-padding-block:12px]"
-                  style={{ maxHeight: `max(0px, min(70dvh, 560px, calc(100dvh - ${menuPosition.top}px - var(--canopy-dock-clearance, 96px))))` }}
+                  className="overflow-y-auto overscroll-contain rounded-none bg-surface-1 p-1 pb-[calc(48px+env(safe-area-inset-bottom,0px))] [scroll-padding-top:12px] [scroll-padding-bottom:calc(48px+env(safe-area-inset-bottom,0px))]"
+                  style={{ maxHeight: Math.max(0, menuPosition.maxHeight - 2) }}
                   onKeyDown={(event) => {
                     if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
                     const items = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement | HTMLAnchorElement>("button, a[href]"));
@@ -249,11 +286,16 @@ export function SectionRail({ sections, active, onJump, mobileResources, classNa
                           </li>
                         ))}
                       </ul>
-              </li>
-            )}
-          </ul>
+                    </li>
+                  )}
+                </ul>
                 {hasMoreBelow && (
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-px bottom-px h-8 bg-gradient-to-t from-surface-1 to-transparent" />
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-px bottom-px flex h-12 items-end justify-center bg-gradient-to-t from-surface-1 via-surface-1/95 to-transparent pb-2 text-bone-2">
+                    <span className="flex items-center gap-2 bg-surface-1 px-2 text-xs font-medium">
+                      Scroll for more
+                      <ChevronDown className="h-4 w-4" />
+                    </span>
+                  </span>
                 )}
               </div>
             </div>,

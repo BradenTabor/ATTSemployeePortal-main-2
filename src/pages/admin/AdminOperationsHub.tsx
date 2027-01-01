@@ -77,16 +77,19 @@ interface PlacePrediction {
 // =============================================================================
 
 const PANEL = "relative rounded-none border border-bone/25 bg-surface-1";
-const PRIMARY = "cta-ember cta-shape-leaf inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border px-4 py-2.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
-const SECONDARY = "cta-ink cta-shape-tab inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border px-3 py-2.5 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
-const PAPER_SECONDARY = "cta-shape-tab inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border border-line-light bg-paper px-3 py-2.5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-paper-3 active:bg-paper-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
+const PRIMARY = "cta-ember cta-shape-leaf inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap border px-4 py-2.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
+const SECONDARY = "cta-ink cta-shape-tab inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap border px-3 py-2.5 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
+const PAPER_SECONDARY = "cta-shape-tab inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap border border-line-light bg-paper px-3 py-2.5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-paper-3 active:bg-paper-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
 const FIELD = "min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-sm text-ink placeholder:text-ink-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
 
 // Keep shared tab behavior; paint selection on the tab, never its inner layers.
 const OPERATIONS_TABS =
   "[&_*]:!rounded-none [&_*]:!shadow-none [&_*]:!backdrop-blur-none [&_*]:!bg-none [&_*]:!bg-transparent " +
+  "max-sm:[&>div]:!w-full max-sm:[&_div]:!min-w-0 max-sm:[&_div]:!max-w-full " +
   "max-sm:[&_[role='tablist']]:!grid max-sm:[&_[role='tablist']]:!w-full max-sm:[&_[role='tablist']]:!min-w-0 " +
   "max-sm:[&_[role='tablist']]:!grid-cols-3 max-sm:[&_[role='tablist']]:!gap-1 max-sm:[&_[role='tablist']]:!p-0 " +
+  "max-sm:[&_[role='tab']]:!w-full max-sm:[&_[role='tab']_svg]:!hidden " +
+  "max-sm:[&_[role='tab']_.text-xs]:!min-w-0 max-sm:[&_[role='tab']_.text-xs]:!px-1 max-sm:[&_[role='tab']_.text-xs]:!text-[11px] " +
   "[&_[role='tab']]:!min-h-11 [&_[role='tab']]:!min-w-0 [&_[role='tab']]:!justify-center " +
   "max-sm:[&_[role='tab']]:!gap-1 [&_[role='tab']]:!whitespace-nowrap [&_[role='tab']]:!border " +
   "[&_[role='tab']]:!border-line-dark max-sm:[&_[role='tab']]:!px-1 [&_[role='tab']]:!py-2.5 " +
@@ -105,6 +108,7 @@ const EMBEDDED_SURFACE =
   "[&_[class*='text-emerald-']]:!text-bone [&_[class*='text-green-']]:!text-bone " +
   "[&_[class*='text-[#']]:!text-bone [&_[class*='text-red-']]:!text-danger " +
   "[&_p]:!text-sm [&_.text-xs]:!text-sm [&_button]:min-h-11 [&_button]:min-w-11 " +
+  "[&_button]:!whitespace-nowrap max-sm:[&_button]:!shrink-0 max-sm:[&_div:has(>button)]:!flex-wrap " +
   "[&_button]:!text-bone [&_button]:!rounded-tr-[14px] [&_input]:min-h-11 [&_select]:min-h-11 " +
   "[&_input]:!text-bone [&_select]:!text-bone [&_textarea]:!text-bone " +
   "[&_input]:placeholder:!text-bone-2 [&_button]:focus-visible:!outline-ember " +
@@ -999,7 +1003,7 @@ function JobsTabContent({ userId }: { userId: string }) {
               exit={{ opacity: 0, transition: { duration: 0.15 } }}
               className="rounded-none border border-danger/40 bg-danger/10 p-3"
             >
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm font-semibold text-danger flex-1 min-w-0">{jobsError}</p>
                 <button
                   type="button"
@@ -1167,8 +1171,8 @@ function AdminOperationsHub() {
         <header className={`${PANEL} mb-4 p-5 sm:mb-6 sm:p-8 ${enableAnimations ? 'anim-ink-in' : ''}`}>
           <FrameTicks />
           <p className="type-instrument mb-3 text-bone-2">Admin Operations</p>
-          <h1 className="font-novel text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-none tracking-[-0.04em] text-balance-safe">
-            Operations <span className="font-editorial italic font-normal">Hub</span>
+          <h1 className="type-novel text-[clamp(2.25rem,5vw,4rem)] text-balance-safe">
+            Operations <span className="type-editorial-alt">Hub</span>
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-bone-2 sm:text-base">Manage work sites, crews, and job assignments</p>
           <div className="mt-5 grid grid-cols-3 divide-x divide-line-dark border-y border-line-dark py-3 sm:py-4">

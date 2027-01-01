@@ -167,9 +167,9 @@ const eyebrowStyle = "type-instrument text-[13px] tracking-[0.12em] uppercase";
 const chipClass = "text-sm font-medium text-ink";
 const skeletonBlock = "rounded-none border border-bone/20 bg-surface-2";
 
-function CornerTicks({ paper = false }: { paper?: boolean }) {
+function CornerTicks({ paper = false, className }: { paper?: boolean; className?: string }) {
   return (
-    <span aria-hidden="true" className={cn("pointer-events-none absolute inset-px", paper ? "text-ink" : "text-bone")}>
+    <span aria-hidden="true" className={cn("pointer-events-none absolute inset-px", paper ? "text-ink" : "text-bone", className)}>
       <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
       <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
       <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
@@ -623,9 +623,9 @@ export default function Forms() {
             </p>
           </div>
         )}
-        <header className="relative isolate grid rounded-none border border-line-dark bg-void sm:border-x-0">
-          <CornerTicks />
-          <div className="relative isolate grid min-w-0 items-center gap-3 px-3 py-3 sm:grid-cols-2 sm:items-start sm:gap-x-4 sm:gap-y-2 sm:px-0 sm:py-4 xl:grid-cols-12">
+        <header className="relative isolate grid rounded-none border border-line-dark bg-void">
+          <CornerTicks className="z-10" />
+          <div className="relative isolate grid min-w-0 items-center gap-3 px-3 py-3 sm:grid-cols-2 sm:items-start sm:gap-x-4 sm:gap-y-2 sm:px-5 sm:py-5 xl:grid-cols-12">
             <div className="min-w-0 pr-[88px] sm:pr-0 xl:col-span-6">
               <div className="mb-2 text-bone-2 sm:mb-3">
                 <p className={cn(eyebrowStyle, "text-bone-2")}>Company Forms</p>
@@ -697,7 +697,7 @@ export default function Forms() {
                       </ul>
                     </div>
                   )}
-                  <button type="button" onClick={() => { setSearchQuery(""); setActiveCategory("Daily Operations"); }} className={cn("cta-blueprint cta-shape-tab anim-glint inline-flex min-h-11 shrink-0 items-center justify-center gap-1 border px-2 text-[13px] font-semibold sm:gap-2 sm:px-3 sm:text-sm", focusRing)}>
+                  <button type="button" onClick={() => { setSearchQuery(""); setActiveCategory("Daily Operations"); }} className={cn("cta-ink cta-shape-tab anim-glint inline-flex min-h-11 shrink-0 items-center justify-center gap-1 border px-2 text-[13px] font-semibold sm:gap-2 sm:px-3 sm:text-sm", focusRing)}>
                     View daily forms <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
                   </button>
                 </>
@@ -742,7 +742,7 @@ export default function Forms() {
           <figcaption className={cn(eyebrowStyle, "hidden whitespace-nowrap text-right text-bone-2 xl:block")}>Field / 01</figcaption>
           </figure>
           </div>
-          <div className="relative min-w-0 border-t border-line-dark bg-void px-3 py-2 sm:px-0">
+          <div className="relative min-w-0 border-t border-line-dark bg-void px-3 py-2 sm:px-5">
             <SearchBar value={searchQuery} onChange={setSearchQuery} />
           </div>
         </header>

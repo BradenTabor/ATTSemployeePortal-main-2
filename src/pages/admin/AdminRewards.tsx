@@ -26,8 +26,8 @@ import { AwardPointsModal } from "../../components/admin/manual-awards/AwardPoin
 import { useManualAwardsModal } from "../../hooks/useManualAwardsModal";
 
 const PANEL = "relative rounded-none border border-bone/25 bg-surface-1";
-const PRIMARY = "cta-ember cta-shape-leaf inline-flex min-h-11 items-center justify-center gap-2 border px-4 py-2.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
-const SECONDARY = "cta-ink cta-shape-tab inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border px-4 py-2.5 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
+const PRIMARY = "cta-ember cta-shape-leaf inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap border px-4 py-2.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
+const SECONDARY = "cta-ink cta-shape-tab inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap border px-4 py-2.5 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
 
 function FrameTicks({ paper = false }: { paper?: boolean }) {
   return (
@@ -71,7 +71,7 @@ const UserRewardCard = memo(({ user, index, onClick }: UserRewardCardProps) => (
       <p className="text-sm text-ink-2">{user.claim_count} {user.claim_count === 1 ? "claim" : "claims"}</p>
       <div className="flex min-w-0 items-center gap-2">
         <Trophy className="h-4 w-4 shrink-0 text-ink" aria-hidden />
-        <span className="font-numeric text-xl tabular-nums [overflow-wrap:anywhere]">{user.total_points}</span>
+        <span className="type-numeric text-xl [overflow-wrap:anywhere]">{user.total_points}</span>
       </div>
     </div>
   </motion.button>
@@ -97,7 +97,7 @@ const MobileUserCard = memo(({ user, index, onClick }: UserRewardCardProps) => (
     </div>
     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line-light pt-3">
       <span className="text-sm text-ink-2">{user.claim_count} {user.claim_count === 1 ? "claim" : "claims"}</span>
-      <span className="flex min-w-0 items-center gap-2 font-numeric text-lg tabular-nums [overflow-wrap:anywhere]">
+      <span className="type-numeric flex min-w-0 items-center gap-2 text-lg [overflow-wrap:anywhere]">
         <Star className="h-4 w-4 shrink-0" aria-hidden />{user.total_points}
       </span>
     </div>
@@ -134,7 +134,7 @@ const StatCard = ({ icon, label, value, subtext }: StatCardProps) => (
     <div aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center border border-line-dark bg-surface-2 text-bone [&>svg]:h-5 [&>svg]:w-5 sm:mb-4">{icon}</div>
     <div className="min-w-0 flex-1">
       <p className="type-instrument text-bone-2">{label}</p>
-      <p className="mt-1 font-numeric text-[clamp(1.5rem,4vw,2.25rem)] leading-tight text-bone tabular-nums [overflow-wrap:anywhere]">{value}</p>
+      <p className="type-numeric mt-1 text-[clamp(1.5rem,4vw,2.25rem)] leading-tight text-bone [overflow-wrap:anywhere]">{value}</p>
       {subtext && <p className="mt-1 hidden text-sm leading-5 text-bone-2 sm:block">{subtext}</p>}
     </div>
   </motion.div>
@@ -238,11 +238,11 @@ function AdminRewards() {
             <span className="type-instrument text-bone-2">Admin • Rewards</span>
             <span className="type-instrument inline-flex items-center gap-2 text-bone-2"><Users className="h-3.5 w-3.5" aria-hidden />{debouncedSearchQuery ? "Filtered" : "All Users"}</span>
           </div>
-          <h1 className="max-w-3xl font-novel text-[clamp(2rem,4.8vw,4rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-balance-safe">
-            Safety Rewards <span className="font-editorial italic font-normal">Dashboard</span>
+          <h1 className="type-novel max-w-3xl text-[clamp(2rem,4.8vw,4rem)] text-balance-safe">
+            Safety Rewards <span className="type-editorial-alt">Dashboard</span>
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-bone-2 sm:text-base">Track reward claims from Safety AI announcements</p>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             {canAward && (
               <button type="button" onClick={() => openAwardModal()} className={PRIMARY}>
                 <Gift className="h-4 w-4" aria-hidden />Award Points
@@ -263,11 +263,11 @@ function AdminRewards() {
 
           <div className={`${PANEL} p-3 sm:p-5`}>
             <FrameTicks />
-            <div className="relative">
+            <div className="relative min-w-0">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-2" aria-hidden />
               <input
                 type="text"
-                placeholder="Search users by name or email..."
+                placeholder="Search rewards…"
                 value={searchQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
                 className="min-h-11 w-full min-w-0 rounded-none border border-bone/30 bg-void py-3 pl-10 pr-3 text-sm text-bone placeholder:text-bone-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"

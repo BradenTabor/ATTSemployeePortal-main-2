@@ -76,8 +76,6 @@ function AnnouncementDetailModalComponent({
             </div>
 
             <div className="relative min-h-0 flex-1 overflow-y-auto border-y border-line-light bg-paper px-5 py-6 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ember sm:px-8 sm:py-8" tabIndex={0} aria-label="Announcement message">
-              <span aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-2 w-2 border-l border-t border-ink" />
-              <span aria-hidden="true" className="pointer-events-none absolute right-0 top-0 h-2 w-2 border-r border-t border-ink" />
               <div className="max-w-[68ch] whitespace-pre-wrap break-words text-base leading-relaxed [overflow-wrap:anywhere]">
                 {announcement.message}
               </div>
@@ -106,7 +104,7 @@ function AnnouncementDetailModalComponent({
                 <button
                   type="button"
                   onClick={onClose}
-                  className={`${focusRing} min-h-11 w-full border border-ember bg-ember px-5 py-2.5 text-sm font-semibold text-void transition-colors hover:bg-ember/90 disabled:cursor-not-allowed disabled:border-line-dark disabled:bg-surface-3 disabled:text-bone-2 motion-reduce:transition-none sm:ml-auto sm:w-auto`}
+                  className={`${focusRing} cta-paper cta-shape-tab min-h-11 w-full border px-5 py-2.5 text-sm font-semibold motion-reduce:transition-none sm:ml-auto sm:w-auto`}
                 >
                   Close message
                 </button>
