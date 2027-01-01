@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
-import { HardHat, TreeDeciduous, X } from "lucide-react";
+import { ArrowRight, HardHat, TreeDeciduous, X } from "lucide-react";
 import { useModalOverlay } from "../../hooks/useModalOverlay";
 
 interface JsaTypePickerProps {
@@ -38,9 +38,8 @@ export function JsaTypePicker({ open, onClose }: JsaTypePickerProps) {
 
   const content = (
     <div
-      className="fixed inset-0 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 flex items-center justify-center bg-[rgba(4,6,5,0.72)] p-4"
       style={{ zIndex }}
-      aria-hidden
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
@@ -48,39 +47,53 @@ export function JsaTypePicker({ open, onClose }: JsaTypePickerProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="jsa-picker-title"
-        className="w-full max-w-md rounded-xl border border-white/10 bg-neutral-900 p-4 shadow-xl"
+        aria-describedby="jsa-picker-description"
+        tabIndex={-1}
+        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-none border border-line-dark bg-surface-1 p-5 text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between mb-4">
-          <h2 id="jsa-picker-title" className="text-base font-semibold text-white">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 text-bone-2">
+          <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+          <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+          <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+          <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+        </span>
+        <p className="type-instrument mb-4 pr-12 text-bone-2">Daily operations / JSA</p>
+        <div className="mb-4 flex items-start justify-between gap-3 border-b border-line-dark pb-4">
+          <h2 id="jsa-picker-title" className="font-display text-3xl font-semibold leading-tight tracking-[-0.03em]">
             Choose JSA type
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-gray-400 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-900"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line-dark text-bone-2 hover:border-ember hover:text-bone active:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
             aria-label="Close JSA type picker"
           >
             <X className="h-5 w-5" aria-hidden />
           </button>
         </div>
-        <div className="space-y-2">
-          {OPTIONS.map((opt) => {
+        <p id="jsa-picker-description" className="mb-5 text-[13px] leading-relaxed text-bone-2">Select the analysis that matches your work today.</p>
+        <div className="space-y-3">
+          {OPTIONS.map((opt, index) => {
             const Icon = opt.icon;
             return (
               <button
                 key={opt.id}
                 type="button"
                 onClick={() => handleSelect(opt.to)}
-                className="flex w-full items-center gap-3 rounded-lg border border-white/10 bg-white/5 p-3 text-left transition hover:bg-white/10 hover:border-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-900"
+                className="group flex min-h-11 w-full items-start gap-3 rounded-none border border-line-dark bg-surface-2 p-4 text-left transition-colors duration-150 ease-[var(--ease-swift)] hover:border-ember hover:bg-surface-3 active:bg-void focus-visible:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
                 aria-label={`Open ${opt.title}: ${opt.description}`}
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/20" aria-hidden>
-                  <Icon className="h-5 w-5 text-emerald-400" />
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-line-dark text-bone-2" aria-hidden>
+                  <Icon className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium text-white">{opt.title}</p>
-                  <p className="text-xs text-gray-400">{opt.description}</p>
+                  <p className="type-instrument mb-2 text-bone-2">0{index + 1} / Analysis</p>
+                  <p className="font-display text-xl font-semibold tracking-[-0.03em]">{opt.title}</p>
+                  <p className="mt-2 text-[13px] leading-relaxed text-bone-2">{opt.description}</p>
+                  <span className="mt-4 inline-flex min-h-11 items-center gap-2 bg-ember px-3 text-[13px] font-semibold text-void">
+                    Open form <ArrowRight className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-reduce:transition-none" aria-hidden="true" />
+                  </span>
                 </div>
               </button>
             );
