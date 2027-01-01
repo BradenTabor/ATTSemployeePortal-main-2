@@ -103,9 +103,10 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 15 private capture (`.swarm/private-review/round15`, 77 files incl. keyboard focus + forms empty) + both graders: **Opus 4.25 PASS (D1=5, D2=5)**, **Astra 3.88 fail** (only F3 workflow + F6 route loading/interaction evidence = 3; F4/F5/F8 = 4/4/5). Feedback `docs/design/review/round15-feedback.md`.
 - Round 17 `1798788370099-ceec5d06` (5 jobs) → complete + integrated checks green.
 - Round 16 private capture (76 files) + both graders: **Opus 3.88 FAIL (D6=3: sign-in loading washed out)**, **Astra 3.38 fail** (F2/F3/F4/F5/F6=3; form-open capture hit external Google sign-in). Feedback `docs/design/review/round16-feedback.md`. Capture now only opens internal /forms/ links.
-- Round 18 (`coordination/design-round18.json`: session-r18, auth-r18, announcements-profile-r18, admin-r18, offline-r18) → RUNNING; watcher `proc_d660639cefa7` notifies on completion.
-- Build dispatch count: 65 jobs across 32 runs.
-- Next action: integrate round 18 → capture private round17 → grade both → expand Settings, Safety Briefing (field-role login needed), form-fill pages, admin subpages, role dashboards; F3 still needs safe non-prod submission path; repeat until both graders pass, then push final + deploy.
+- Round 18 `1798789616373-3df00a69`: session-r18, auth-r18, announcements-profile-r18, admin-r18 complete + integrated checks green; offline-r18 blocked needing Forms.tsx in context.
+- Round 18b (`coordination/design-round18b.json`: offline-r18b) → RUNNING; watcher `proc_6006b2cfc8ec` notifies on completion.
+- Build dispatch count: 70 jobs across 34 runs.
+- Next action: integrate round 18b → capture private round17 → grade both → expand Settings, Safety Briefing (field-role login needed), form-fill pages, admin subpages, role dashboards; F3 still needs safe non-prod submission path; repeat until both graders pass, then push final + deploy.
 
 ## Actual checks, mutations, cost, remaining unknowns
 - Baseline gates green; every integrated round green: typecheck, lint, unit 976 pass / 43 skipped, build + bundle check.
