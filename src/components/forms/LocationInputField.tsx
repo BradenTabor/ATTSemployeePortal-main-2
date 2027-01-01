@@ -1,6 +1,6 @@
 /**
  * LocationInputField Component
- * 
+ *
  * Enhanced input field with map picker button for selecting
  * hospitals and clinics from Google Maps.
  */
@@ -53,15 +53,15 @@ export function LocationInputField({
 
   return (
     <>
-      <div className={className}>
-        <label className="block text-[11px] font-medium text-white/70 mb-1 uppercase font-mono font-medium tracking-[0.14em]">
+      <div className={cn("min-w-0 bg-paper text-ink [--canopy-disabled-text:var(--ink-2)]", className)}>
+        <label className="block text-xs font-medium text-ink mb-1 uppercase font-mono tracking-[0.14em]">
           {label}
-          {required && <span className="text-emerald-400 ml-0.5">*</span>}
+          {required && <span className="text-ember ml-0.5">*</span>}
         </label>
         <div className="relative flex gap-2">
           {/* Input field */}
-          <div className="relative flex-1">
-            <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-500/50" />
+          <div className="relative min-w-0 flex-1">
+            <MapPin aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
             <input
               type="text"
               value={value}
@@ -69,9 +69,9 @@ export function LocationInputField({
               placeholder={placeholder}
               required={required}
               className={cn(
-                "w-full rounded-lg border border-white/10 bg-black/50 px-3 py-2.5 text-base sm:text-sm text-white",
-                "placeholder:text-gray-500 focus-visible:outline-none focus-visible:ring-1",
-                "focus-visible:ring-emerald-500/50 focus-visible:border-emerald-500/30 transition-all",
+                "w-full min-h-11 min-w-0 rounded-none border border-line-light bg-paper px-3 py-2.5 text-base sm:text-sm text-ink",
+                "placeholder:text-ink-2 focus-visible:outline-none focus-visible:ring-1",
+                "focus-visible:ring-ember focus-visible:border-ember transition-colors motion-reduce:transition-none",
                 "pl-9"
               )}
             />
@@ -84,19 +84,19 @@ export function LocationInputField({
             className={cn(
               "flex items-center justify-center",
               "w-11 h-11 min-w-[44px] min-h-[44px]", // 44x44px touch target
-              "rounded-lg border border-white/10 bg-black/50",
-              "text-emerald-500/70 hover:text-emerald-400",
-              "hover:bg-emerald-500/10 hover:border-emerald-500/30",
-              "transition-all duration-200",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
+              "rounded-none border border-line-light bg-paper",
+              "text-ink-2 hover:text-ink",
+              "hover:bg-paper-3 hover:border-ink",
+              "transition-colors motion-reduce:transition-none duration-200",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
             )}
             aria-label={`Open map to select ${locationType}`}
             title={`Search for ${locationType} on map`}
           >
-            <Map className="h-5 w-5" />
+            <Map aria-hidden="true" className="h-5 w-5" />
           </button>
         </div>
-        <p className="mt-1 text-[10px] text-gray-500">
+        <p className="mt-1 text-sm leading-relaxed text-ink-2">
           Type manually or click the map icon to search
         </p>
       </div>

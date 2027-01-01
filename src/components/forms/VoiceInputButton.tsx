@@ -1,9 +1,9 @@
 /**
  * VoiceInputButton Component
- * 
+ *
  * Provides voice-to-text input functionality using the Web Speech API.
  * Includes graceful degradation for unsupported browsers (renders nothing).
- * 
+ *
  * @see directives/smart_form_defaults.md
  */
 
@@ -55,35 +55,35 @@ export interface VoiceInputButtonProps {
    * @param text - The transcribed text
    */
   onTranscript: (text: string) => void;
-  
+
   /**
    * Optional: Current value to append to (when appendMode is true)
    */
   currentValue?: string;
-  
+
   /**
    * Whether the button should be disabled
    */
   disabled?: boolean;
-  
+
   /**
    * If true, appends transcription to existing text with a space separator.
    * If false, replaces existing text entirely.
    * @default true
    */
   appendMode?: boolean;
-  
+
   /**
    * Language for speech recognition (BCP 47 format)
    * @default 'en-US'
    */
   language?: string;
-  
+
   /**
    * Optional class name for button styling customization
    */
   className?: string;
-  
+
   /**
    * Size variant for the button
    * @default 'md'
@@ -93,13 +93,13 @@ export interface VoiceInputButtonProps {
 
 /**
  * Voice input button that uses Web Speech API for speech-to-text.
- * 
+ *
  * Features:
  * - Graceful degradation (hides completely if browser doesn't support speech recognition)
  * - Append or replace mode for text handling
  * - Visual feedback during recording
  * - Error handling with user-friendly messages
- * 
+ *
  * @example
  * ```tsx
  * <VoiceInputButton
@@ -145,7 +145,7 @@ export function VoiceInputButton({
 
   const startListening = useCallback(() => {
     const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
-    
+
     if (!SpeechRecognitionCtor) {
       toast.error('Voice input is not supported in this browser');
       return;
@@ -164,7 +164,7 @@ export function VoiceInputButton({
 
       recognition.onresult = (event: SpeechRecognitionEvent) => {
         const transcript = event.results[0][0].transcript;
-        
+
         if (appendMode && currentValue) {
           // Append with space separator, but avoid double spaces
           const separator = currentValue.endsWith(' ') ? '' : ' ';
@@ -172,7 +172,7 @@ export function VoiceInputButton({
         } else {
           onTranscript(transcript);
         }
-        
+
         setIsListening(false);
       };
 
@@ -252,14 +252,14 @@ export function VoiceInputButton({
       onClick={handleClick}
       disabled={disabled}
       className={`
-        rounded-lg transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1
+        rounded-none border transition-colors motion-reduce:transition-none duration-150 focus-visible:ring-2 focus-visible:ring-ember motion-reduce:transition-none
         ${sizeClasses[size]}
-        ${isListening 
-          ? 'bg-red-500/20 ring-2 ring-red-400/50 animate-pulse' 
-          : 'bg-amber-500/10 hover:bg-amber-500/20 focus-visible:ring-amber-500/40'
+        ${isListening
+          ? 'border-ember bg-ember/10'
+          : 'border-line-light bg-paper text-ink hover:border-ink-2 hover:bg-paper-2'
         }
-        ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
-        min-w-[44px] min-h-[44px] flex items-center justify-center
+        ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}
+        min-w-[44px] min-h-[44px] flex shrink-0 items-center justify-center
         ${className}
       `}
       title={isListening ? 'Stop recording' : 'Voice input (click to speak)'}
@@ -267,9 +267,9 @@ export function VoiceInputButton({
       aria-pressed={isListening}
     >
       {isListening ? (
-        <MicOff className={`${iconSizes[size]} text-red-400`} />
+        <MicOff aria-hidden="true" className={`${iconSizes[size]} text-ember`} />
       ) : (
-        <Mic className={`${iconSizes[size]} text-amber-400`} />
+        <Mic aria-hidden="true" className={`${iconSizes[size]} text-ink-2`} />
       )}
     </button>
   );
@@ -291,8 +291,8 @@ export function VoiceInputButtonWithLoading({
 
   if (isProcessing) {
     return (
-      <div className={`p-2 rounded-lg bg-amber-500/10 ${props.className || ''}`}>
-        <Loader2 className={`${sizeClasses[props.size || 'md']} text-amber-400 animate-spin`} />
+      <div className={`flex min-h-11 min-w-11 items-center justify-center border border-line-light p-2 rounded-none bg-paper ${props.className || ''}`}>
+        <Loader2 className={`${sizeClasses[props.size || 'md']} text-ink-2 animate-spin motion-reduce:animate-none`} />
       </div>
     );
   }

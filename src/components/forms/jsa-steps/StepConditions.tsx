@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { cn } from "../../../lib/utils";
 import { VoiceInputButton } from "../VoiceInputButton";
 
@@ -43,7 +44,7 @@ function ToggleButtonGroup({
 }: ToggleButtonGroupProps) {
   return (
     <div>
-      <p className="text-xs font-medium text-white/50 uppercase mb-2 font-mono font-medium tracking-[0.14em]">
+      <p className="text-xs font-medium text-ink-2 uppercase mb-2 font-mono tracking-[0.14em]">
         {title}
       </p>
       <div className="grid gap-2 grid-cols-2">
@@ -54,14 +55,16 @@ function ToggleButtonGroup({
               type="button"
               key={item.key}
               onClick={() => onToggle(item.key)}
+              aria-pressed={!!active}
               className={cn(
-                "rounded-lg border px-3 py-2.5 text-left text-sm transition-all touch-manipulation",
+                "flex min-h-11 items-center justify-between gap-2 rounded-none border px-3 py-2.5 text-left text-sm transition-colors motion-reduce:transition-none touch-manipulation",
                 active
-                  ? "border-emerald-500/40 bg-emerald-500/15 text-white font-medium"
-                  : "border-white/10 bg-black/30 text-gray-400 active:bg-white/10"
+                  ? "border-ember bg-ember/10 text-ink font-medium"
+                  : "border-line-light bg-paper text-ink-2 hover:border-ink-2 hover:bg-paper-2 active:bg-paper-3"
               )}
             >
-              {item.label}
+              <span>{item.label}</span>
+              <Check aria-hidden="true" className={cn("h-4 w-4 shrink-0", active ? "text-ember" : "invisible")} />
             </button>
           );
         })}
@@ -76,7 +79,13 @@ export function StepConditions({
   onInputChange,
 }: StepConditionsProps) {
   return (
-    <div className="space-y-5">
+    <div className="relative flex flex-col gap-5 border border-line-light bg-paper p-4 text-ink sm:p-5">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-ink">
+        <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+        <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+        <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+        <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+      </div>
       {/* Weather */}
       <div className="grid gap-4 sm:grid-cols-2">
         <ToggleButtonGroup
@@ -95,8 +104,8 @@ export function StepConditions({
 
       {/* Hazards & Mitigation */}
       <div className="space-y-2 pt-2">
-        <div className="flex items-center justify-between">
-          <p className="text-xs font-medium text-white/50 uppercase font-mono font-medium tracking-[0.14em]">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xs font-medium text-ink-2 uppercase font-mono tracking-[0.14em]">
             Weather Hazards & Mitigation
           </p>
           <VoiceInputButton
@@ -107,10 +116,11 @@ export function StepConditions({
           />
         </div>
         <textarea
+          aria-label="Weather Hazards & Mitigation"
           rows={3}
           value={form.weatherHazards}
           onChange={(e) => onInputChange("weatherHazards", e.target.value)}
-          className="w-full rounded-lg border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/50"
+          className="w-full min-h-11 rounded-none border border-line-light bg-paper px-3 py-2.5 text-base sm:text-sm text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-ember"
           placeholder="Describe any weather-related hazards and mitigation..."
         />
       </div>

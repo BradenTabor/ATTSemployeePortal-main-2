@@ -82,6 +82,21 @@ const SECONDARY = "cta-ink cta-shape-tab inline-flex min-h-11 min-w-11 items-cen
 const PAPER_SECONDARY = "cta-shape-tab inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border border-line-light bg-paper px-3 py-2.5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-paper-3 active:bg-paper-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
 const FIELD = "min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-sm text-ink placeholder:text-ink-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
 
+// Keep shared tab behavior; paint selection on the tab, never its inner layers.
+const OPERATIONS_TABS =
+  "[&_*]:!rounded-none [&_*]:!shadow-none [&_*]:!backdrop-blur-none [&_*]:!bg-none [&_*]:!bg-transparent " +
+  "max-sm:[&_[role='tablist']]:!grid max-sm:[&_[role='tablist']]:!w-full max-sm:[&_[role='tablist']]:!min-w-0 " +
+  "max-sm:[&_[role='tablist']]:!grid-cols-3 max-sm:[&_[role='tablist']]:!gap-1 max-sm:[&_[role='tablist']]:!p-0 " +
+  "[&_[role='tab']]:!min-h-11 [&_[role='tab']]:!min-w-0 [&_[role='tab']]:!justify-center " +
+  "max-sm:[&_[role='tab']]:!gap-1 [&_[role='tab']]:!whitespace-nowrap [&_[role='tab']]:!border " +
+  "[&_[role='tab']]:!border-line-dark max-sm:[&_[role='tab']]:!px-1 [&_[role='tab']]:!py-2.5 " +
+  "[&_[role='tab']]:!text-sm [&_[role='tab']]:!text-bone-2 " +
+  "[&_[role='tab']:hover]:!bg-surface-3 [&_[role='tab']:hover]:!text-bone " +
+  "[&_[role='tab'][aria-selected='true']]:!border-ember [&_[role='tab'][aria-selected='true']]:!bg-ember/10 " +
+  "[&_[role='tab'][aria-selected='true']]:!text-ember [&_[role='tab']_*]:!text-inherit " +
+  "[&_[role='tab']_*]:!border-0 [&_[role='tab']_svg]:!shrink-0 [&_[role='tab']]:focus-visible:!outline-ember " +
+  "[&_*]:motion-reduce:!transform-none [&_*]:motion-reduce:!animate-none [&_*]:motion-reduce:!transition-none";
+
 // Scope shared job and crew presentation to this page, preserving their behavior.
 const EMBEDDED_SURFACE =
   "[&_*]:!shadow-none [&_*]:!backdrop-blur-none [&_*]:!bg-none [&_*]:!rounded-none " +
@@ -1158,19 +1173,19 @@ function AdminOperationsHub() {
           <p className="mt-3 max-w-xl text-sm leading-6 text-bone-2 sm:text-base">Manage work sites, crews, and job assignments</p>
           <div className="mt-5 grid grid-cols-3 divide-x divide-line-dark border-y border-line-dark py-3 sm:py-4">
             <div className="min-w-0 pr-3">
-              <p className="font-numeric text-[clamp(1.25rem,4vw,2.25rem)] leading-tight tabular-nums [overflow-wrap:anywhere]">{sitesCount}</p>
+              <p className="type-numeric text-[clamp(1.25rem,4vw,2.25rem)] leading-tight [overflow-wrap:anywhere]">{sitesCount}</p>
               <p className="type-instrument mt-2 flex items-center gap-1.5 text-bone-2"><MapPin className="h-3 w-3 shrink-0" aria-hidden />sites</p>
             </div>
             <div className="min-w-0 px-3 sm:px-5">
-              <p className="font-numeric text-[clamp(1.25rem,4vw,2.25rem)] leading-tight tabular-nums [overflow-wrap:anywhere]">{activeCrewsCount}</p>
+              <p className="type-numeric text-[clamp(1.25rem,4vw,2.25rem)] leading-tight [overflow-wrap:anywhere]">{activeCrewsCount}</p>
               <p className="type-instrument mt-2 flex items-center gap-1.5 text-bone-2"><Users className="h-3 w-3 shrink-0" aria-hidden />crews</p>
             </div>
             <div className="min-w-0 pl-3 sm:pl-5">
-              <p className="font-numeric text-[clamp(1.25rem,4vw,2.25rem)] leading-tight tabular-nums [overflow-wrap:anywhere]">{activeJobsCount}</p>
+              <p className="type-numeric text-[clamp(1.25rem,4vw,2.25rem)] leading-tight [overflow-wrap:anywhere]">{activeJobsCount}</p>
               <p className="type-instrument mt-2 flex items-center gap-1.5 text-bone-2"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" aria-hidden />jobs</p>
             </div>
           </div>
-          <div className={`mt-4 min-w-0 ${EMBEDDED_SURFACE}`}>
+          <div className={`mt-4 min-w-0 ${OPERATIONS_TABS}`}>
             <AdminSegmentedControl tabs={TABS} activeTab={activeTab} onChange={handleTabChange} />
           </div>
         </header>
