@@ -16,6 +16,17 @@ interface GradeState {
   };
 }
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 function ReviewCard({ review }: { review: PendingReview }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [grades, setGrades] = useState<GradeState>(() => {
@@ -105,50 +116,52 @@ function ReviewCard({ review }: { review: PendingReview }) {
   };
 
   const cardBase =
-    "relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-gray-900 via-gray-900/95 to-gray-950 shadow-lg shadow-black/25 before:content-[''] before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:pointer-events-none";
+    "relative min-w-0 rounded-none border border-line-dark bg-surface-1";
 
   return (
     <div className={cardBase}>
+      <FrameTicks />
       {/* Header - always visible */}
       <button
         type="button"
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full px-4 py-3 flex items-center justify-between hover:bg-white/[0.04] transition"
+        aria-expanded={isExpanded}
+        className="flex min-h-11 w-full min-w-0 flex-col items-stretch justify-between gap-4 px-5 py-5 text-left transition-colors duration-150 hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none lg:flex-row lg:items-center"
       >
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <User className="h-4 w-4 text-gray-400" />
-            <span className="font-medium text-white">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <User className="h-4 w-4 shrink-0 text-bone-2" aria-hidden />
+            <span className="break-words font-medium text-bone [overflow-wrap:anywhere]">
               {review.user_name ?? "Unknown User"}
             </span>
           </div>
-          <div className="flex items-center gap-2 text-sm text-gray-400">
-            <FileText className="h-4 w-4" />
-            <span>{review.certification_name}</span>
+          <div className="flex min-w-0 items-center gap-2 text-sm text-bone-2">
+            <FileText className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="break-words [overflow-wrap:anywhere]">{review.certification_name}</span>
           </div>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 text-sm">
-            <Clock className="h-4 w-4 text-blue-400" />
-            <span className="text-blue-400">
+        <div className="flex shrink-0 flex-wrap items-center gap-3">
+          <div className="flex min-h-8 items-center gap-2 border border-line-dark px-2 font-mono text-[11px] tabular-nums">
+            <Clock className="h-4 w-4 text-blueprint" aria-hidden />
+            <span className="text-bone">
               {review.pending_count} pending
             </span>
           </div>
-          <div className="text-sm text-gray-400">
+          <div className="font-mono text-[11px] tabular-nums text-bone-2">
             Auto: {autoGradedCorrect}/{autoGradedTotal}
           </div>
           {isExpanded ? (
-            <ChevronUp className="h-5 w-5 text-gray-400" />
+            <ChevronUp className="ml-auto h-5 w-5 text-bone-2" aria-hidden />
           ) : (
-            <ChevronDown className="h-5 w-5 text-gray-400" />
+            <ChevronDown className="ml-auto h-5 w-5 text-bone-2" aria-hidden />
           )}
         </div>
       </button>
 
       {/* Expanded content */}
       {isExpanded && (
-        <div className="border-t border-white/10 p-4 space-y-4">
-          <p className="text-xs text-gray-400">
+        <div className="space-y-5 border-t border-line-dark bg-paper p-4 text-ink sm:p-6">
+          <p className="font-mono text-[11px] leading-relaxed text-ink-2">
             Submitted: {new Date(review.submitted_at).toLocaleString()}
           </p>
 
@@ -157,53 +170,55 @@ function ReviewCard({ review }: { review: PendingReview }) {
             {pendingAnswers.map((answer, idx) => (
               <div
                 key={answer.question_id}
-                className="rounded-lg border border-white/10 bg-gray-800/80 p-4"
+                className="min-w-0 rounded-none border border-line-light bg-paper p-4 sm:p-5"
               >
                 <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1">
-                    <p className="text-xs text-gray-400 mb-1">
+                  <div className="min-w-0 flex-1">
+                    <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">
                       Written Response #{idx + 1}
                     </p>
-                    <p className="text-sm text-white font-medium mb-2">
+                    <p className="mb-2 text-sm font-medium text-ink">
                       Expected answer reference:
                     </p>
-                    <p className="text-xs text-emerald-400/80 bg-emerald-500/10 rounded px-2 py-1 mb-3">
+                    <p className="mb-4 whitespace-pre-wrap break-words border-l border-ink/40 bg-ink/5 px-3 py-3 text-sm leading-relaxed text-ink [overflow-wrap:anywhere]">
                       {answer.correct_answer}
                     </p>
-                    <p className="text-sm text-white font-medium mb-1">
+                    <p className="mb-2 text-sm font-medium text-ink">
                       Employee's answer:
                     </p>
-                    <p className="text-sm text-gray-300 bg-gray-800 rounded px-3 py-2 whitespace-pre-wrap">
-                      {answer.user_answer || <em className="text-gray-500">No answer provided</em>}
+                    <p className="whitespace-pre-wrap break-words border border-line-light px-3 py-3 text-sm leading-relaxed text-ink [overflow-wrap:anywhere]">
+                      {answer.user_answer || <em className="text-ink-2">No answer provided</em>}
                     </p>
                   </div>
                 </div>
 
                 {/* Grading buttons */}
-                <div className="mt-4 flex items-center gap-3">
-                  <span className="text-xs text-gray-400">Grade:</span>
+                <div className="mt-4 flex flex-wrap items-center gap-2 border border-line-dark bg-surface-1 p-3">
+                  <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">Grade:</span>
                   <button
                     type="button"
                     onClick={() => handleGrade(answer.question_id, true)}
-                    className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                    aria-pressed={grades[answer.question_id]?.is_correct === true}
+                    className={`flex min-h-11 items-center justify-center gap-1.5 rounded-none border px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none ${
                       grades[answer.question_id]?.is_correct === true
-                        ? "bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/50"
-                        : "bg-gray-800 text-gray-400 hover:bg-emerald-500/10 hover:text-emerald-400"
+                        ? "border-ember bg-ember/10 text-ember"
+                        : "border-line-dark bg-surface-1 text-bone-2 hover:border-bone/40 hover:bg-surface-2 hover:text-bone"
                     }`}
                   >
-                    <CheckCircle className="h-4 w-4" />
+                    <CheckCircle className="h-4 w-4" aria-hidden />
                     Correct
                   </button>
                   <button
                     type="button"
                     onClick={() => handleGrade(answer.question_id, false)}
-                    className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                    aria-pressed={grades[answer.question_id]?.is_correct === false}
+                    className={`flex min-h-11 items-center justify-center gap-1.5 rounded-none border px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none ${
                       grades[answer.question_id]?.is_correct === false
-                        ? "bg-red-500/20 text-red-400 ring-1 ring-red-500/50"
-                        : "bg-gray-800 text-gray-400 hover:bg-red-500/10 hover:text-red-400"
+                        ? "border-ember bg-ember/10 text-ember"
+                        : "border-line-dark bg-surface-1 text-bone-2 hover:border-bone/40 hover:bg-surface-2 hover:text-bone"
                     }`}
                   >
-                    <XCircle className="h-4 w-4" />
+                    <XCircle className="h-4 w-4" aria-hidden />
                     Incorrect
                   </button>
                 </div>
@@ -213,9 +228,10 @@ function ReviewCard({ review }: { review: PendingReview }) {
                   <input
                     type="text"
                     placeholder="Optional notes..."
+                    aria-label={`Optional notes for written response ${idx + 1}`}
                     value={grades[answer.question_id]?.admin_notes ?? ""}
                     onChange={(e) => handleNotes(answer.question_id, e.target.value)}
-                    className="w-full rounded-lg border border-white/10 bg-gray-800 px-3 py-1.5 text-sm text-white placeholder-gray-500 focus-visible:border-amber-500/50 focus:outline-none"
+                    className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper px-3 py-3 text-base text-ink placeholder:text-ink-2 focus:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                   />
                 </div>
               </div>
@@ -223,12 +239,12 @@ function ReviewCard({ review }: { review: PendingReview }) {
           </div>
 
           {/* Submit button */}
-          <div className="flex justify-end pt-2">
+          <div className="flex justify-end border-t border-line-light pt-5">
             <button
               type="button"
               onClick={handleSubmit}
               disabled={!allGraded || gradeShortAnswers.isPending}
-              className="rounded-lg bg-amber-500/20 px-4 py-2 text-sm font-medium text-amber-400 hover:bg-amber-500/30 disabled:opacity-50 disabled:cursor-not-allowed transition"
+              className="cta-ember cta-shape-leaf min-h-11 w-full border px-5 py-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:border-dashed disabled:[--line-dark:var(--line-light)] disabled:[--canopy-disabled-text:var(--ink-2)] motion-reduce:transition-none sm:w-auto"
             >
               {gradeShortAnswers.isPending ? "Submitting..." : "Submit Grades"}
             </button>
@@ -243,34 +259,45 @@ export default function AdminGradeTests() {
   const { data: pendingReviews, isLoading, isError } = usePendingCertificationReviews();
 
   return (
-    <DashboardLayout title="Grade Certification Tests">
-      <div className="mx-auto max-w-3xl space-y-6">
-        <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-gray-900 via-gray-900/95 to-gray-950 p-4 shadow-lg shadow-black/25 before:content-[''] before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:pointer-events-none">
-          <h2 className="text-lg font-semibold text-white mb-1">
-            Pending Reviews
-          </h2>
-          <p className="text-sm text-gray-400">
+    <DashboardLayout title="Grade Certification Tests" pageHeading>
+      <div className="min-h-screen min-w-0 bg-void text-bone">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 px-5 py-6 pb-24 sm:px-8 sm:py-8 sm:pb-24">
+        <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
+          <FrameTicks />
+          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">01 / Pending Reviews</p>
+          <h1 className="type-novel break-words text-[clamp(2rem,5vw,4rem)] text-bone">
+            Grade Certification <span className="type-editorial italic">Tests</span>
+          </h1>
+          <p className="mt-4 max-w-[68ch] text-sm text-bone-2">
             Review and grade written response questions from certification tests.
           </p>
-        </div>
+        </header>
 
         {isLoading && (
-          <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-gray-900 to-gray-950 p-6 text-center shadow-md shadow-black/20 before:content-[''] before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:pointer-events-none">
-            <p className="text-gray-400">Loading pending reviews...</p>
+          <div role="status" className="relative space-y-5 border border-line-dark bg-surface-1 p-5 sm:p-6">
+            <FrameTicks />
+            <p className="text-sm text-bone-2">Loading pending reviews...</p>
+            <div aria-hidden="true" className="space-y-3">
+              <div className="h-14 bg-bone/15" />
+              <div className="h-14 bg-bone/10" />
+              <div className="h-14 bg-bone/10" />
+            </div>
           </div>
         )}
 
         {isError && (
-          <div className="relative overflow-hidden rounded-xl border border-red-500/30 bg-gradient-to-br from-red-950/90 to-red-950/70 p-6 text-center shadow-lg shadow-black/25 before:content-[''] before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-red-400/10 before:to-transparent before:pointer-events-none">
-            <p className="text-red-400">Failed to load pending reviews.</p>
+          <div role="alert" className="relative border border-danger/50 bg-surface-1 p-6">
+            <FrameTicks />
+            <p className="text-sm text-danger">Failed to load pending reviews.</p>
           </div>
         )}
 
         {!isLoading && !isError && pendingReviews?.length === 0 && (
-          <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-gray-900 to-gray-950 p-6 text-center shadow-md shadow-black/20 before:content-[''] before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:pointer-events-none">
-            <CheckCircle className="mx-auto h-10 w-10 text-emerald-400 mb-2" />
-            <p className="text-white font-medium">All caught up!</p>
-            <p className="text-sm text-gray-400">
+          <div className="relative border border-line-dark bg-surface-1 p-6 sm:p-8">
+            <FrameTicks />
+            <CheckCircle className="mb-4 h-8 w-8 text-bone-2" aria-hidden />
+            <p className="type-novel text-2xl text-bone">All caught up!</p>
+            <p className="mt-2 text-sm text-bone-2">
               No certification tests pending review.
             </p>
           </div>
@@ -283,6 +310,7 @@ export default function AdminGradeTests() {
             ))}
           </div>
         )}
+      </div>
       </div>
     </DashboardLayout>
   );

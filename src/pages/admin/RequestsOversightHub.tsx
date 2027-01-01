@@ -25,9 +25,26 @@ const SECTION_JSA = "jsa";
 const SECTION_PARTS = "parts-fixes";
 type SectionId = typeof SECTION_RTO | typeof SECTION_JSA | typeof SECTION_PARTS;
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 const SECTION_FALLBACK = (
-  <div className="flex items-center justify-center min-h-[280px] rounded-xl border border-white/10 bg-white/[0.02]">
-    <div className="w-8 h-8 border-2 border-amber-400/50 border-t-amber-400 rounded-full animate-spin" aria-hidden />
+  <div role="status" className="relative min-h-[280px] space-y-4 rounded-none border border-line-dark bg-surface-1 p-5 sm:p-8">
+    <FrameTicks />
+    <div aria-hidden="true" className="space-y-4">
+      <div className="h-4 w-2/5 bg-bone/20" />
+      <div className="h-11 w-full bg-bone/10" />
+      <div className="h-11 w-full bg-bone/10" />
+      <div className="h-11 w-3/4 bg-bone/10" />
+    </div>
     <span className="sr-only">Loading section…</span>
   </div>
 );
@@ -95,21 +112,16 @@ export default function RequestsOversightHub() {
 
   return (
     <DashboardLayout title="Requests & Oversight" pageHeading>
-      <div className="min-h-screen rounded-[25px] bg-gradient-to-b from-stone-950 via-stone-900 to-stone-950 text-white px-3 py-4 sm:px-4 sm:py-6 pb-20 sm:pb-24 w-full min-w-0">
-        <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6 w-full min-w-0">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-            <div className="flex items-center gap-2 sm:gap-3">
-              <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-amber-500/10 border border-amber-500/20">
-                <Calendar className="w-6 h-6 sm:w-8 sm:h-8 text-amber-400" aria-hidden />
-              </div>
-              <div>
-                <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">Requests & Oversight</h1>
-                <p className="text-xs sm:text-sm text-white/60">
-                  RTO · JSA oversight · Parts & Fixes
-                </p>
-              </div>
-            </div>
-          </div>
+      <div className="min-h-screen w-full min-w-0 bg-void text-bone">
+        <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 px-5 py-6 pb-24 sm:px-8 sm:py-8 sm:pb-24">
+          <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
+            <FrameTicks />
+            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">01 / Requests &amp; Oversight</p>
+            <h1 className="type-novel break-words text-[clamp(2rem,5vw,4rem)] text-bone">Requests &amp; <span className="type-editorial italic">Oversight</span></h1>
+            <p className="mt-4 max-w-[68ch] text-sm text-bone-2">
+              RTO · JSA oversight · Parts &amp; Fixes
+            </p>
+          </header>
 
           <AdminSegmentedControl
             tabs={tabs}
