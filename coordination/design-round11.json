@@ -155,7 +155,8 @@
         "src/components/dashboard/ExpandableSection.tsx",
         "src/components/dashboard/DashboardAvatar.tsx",
         "src/layouts/DashboardLayout.tsx",
-        "tests/vitest.config.ts"
+        "tests/vitest.config.ts",
+        "tests/unit/components/PaginationControls.test.tsx"
       ],
       "outputs": [
         "src/pages/Announcements.tsx",
