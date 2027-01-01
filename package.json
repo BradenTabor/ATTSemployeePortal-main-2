@@ -55,6 +55,9 @@
     "test:pwa": "npm run verify:ios && npm run build && npm run preview"
   },
   "dependencies": {
+    "@fontsource-variable/syne": "^5.3.1",
+    "@fontsource-variable/unbounded": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
     "@hookform/resolvers": "^5.2.2",
     "@react-google-maps/api": "^2.20.8",
     "@react-pdf/renderer": "^4.3.2",

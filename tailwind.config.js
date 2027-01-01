@@ -116,6 +116,9 @@ export default {
         editorial: ['Fraunces', 'Georgia', 'serif'],
         body: ['"Bricolage Grotesque"', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"Martian Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        novel: ['"Syne"', '"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+        numeric: ['"Unbounded"', '"Syne"', 'system-ui', 'sans-serif'],
+        editorialAlt: ['"Instrument Serif"', 'Fraunces', 'Georgia', 'serif'],
       },
       screens: {
         xs: '375px',

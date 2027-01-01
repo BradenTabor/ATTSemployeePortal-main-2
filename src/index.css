@@ -43,6 +43,41 @@
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 
+/* Round 26 novelty faces: Syne (display), Unbounded (stat numerals),
+ * Instrument Serif (editorial accent). Self-hosted, latin subset, not preloaded. */
+@font-face {
+  font-family: 'Syne';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 800;
+  src: url(/fonts/syne-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Unbounded';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(/fonts/unbounded-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(/fonts/instrument-serif-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(/fonts/instrument-serif-latin-400-italic.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
 /* ============================================================================
  * CANOPY — design tokens
  * Paper · ink · ember. Verdant is reserved for live/success indicators.
@@ -76,6 +111,9 @@
   --font-body: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
   --font-sans: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
   --font-mono: 'Martian Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-novel: 'Syne', 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-numeric: 'Unbounded', 'Syne', 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-editorial-alt: 'Instrument Serif', 'Fraunces', Georgia, serif;
 
   --ease-canopy: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-canopy-in: cubic-bezier(0.7, 0, 0.84, 0);
@@ -393,6 +431,49 @@ input[type="datetime-local"] {
     letter-spacing: -0.01em;
   }
 
+  /* Novelty display (Syne) — hero + page titles, used with Bricolage for UI chrome */
+  .type-novel {
+    font-family: var(--font-novel);
+    font-optical-sizing: auto;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+  }
+
+  /* Oversized stat numerals (Unbounded) — KPI values, big counts */
+  .type-numeric {
+    font-family: var(--font-numeric);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  /* High-contrast editorial accent (Instrument Serif italic) — one word per hero */
+  .type-editorial-alt {
+    font-family: var(--font-editorial-alt);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  /* CTA colour family — ember stays the primary; blueprint/verdant/paper/ink
+   * are deliberate secondary/secondary-confirm/utility variants, never random. */
+  .cta-ember { background: var(--ember); color: #0b0502; border-color: var(--ember); }
+  .cta-blueprint { background: #00a1ff; color: #04121c; border-color: #00a1ff; }
+  .cta-verdant { background: #3ddc84; color: #04130a; border-color: #3ddc84; }
+  .cta-paper { background: var(--paper); color: var(--ink); border-color: var(--line-light); }
+  .cta-ink { background: var(--ink-900); color: var(--bone); border-color: var(--line-dark); }
+  .cta-ember:hover, .cta-blueprint:hover, .cta-verdant:hover { filter: brightness(1.07); }
+  .cta-paper:hover { filter: brightness(0.97); }
+  .cta-ink:hover { background: var(--ember); color: #0b0502; border-color: var(--ember); }
+
+  /* CTA shapes — square remains default; these variants make key actions stand
+   * out while keeping the global square ember focus ring visible (no clip-path). */
+  .cta-shape-tab { border-radius: 0 14px 0 0; }
+  .cta-shape-leaf { border-radius: 16px 4px 16px 4px; }
+  .cta-shape-pill { border-radius: 999px; }
+
   /* Monospace instrument label: eyebrows, axis labels, IDs */
   .type-instrument {
     font-family: var(--font-mono);
@@ -445,6 +526,27 @@ input[type="datetime-local"] {
     animation: shimmer-sweep 4s ease-in-out infinite;
   }
 
+  /* Round 26 motion vocabulary — transform/filter only, no entrance from opacity 0 */
+  .anim-ink-in { animation: canopy-ink-in 0.55s var(--ease-canopy) both; }
+  .anim-stagger > * { animation: canopy-ink-in 0.5s var(--ease-canopy) both; }
+  .anim-stagger > *:nth-child(2) { animation-delay: 0.06s; }
+  .anim-stagger > *:nth-child(3) { animation-delay: 0.12s; }
+  .anim-stagger > *:nth-child(4) { animation-delay: 0.18s; }
+  .anim-stagger > *:nth-child(5) { animation-delay: 0.24s; }
+  .anim-stagger > *:nth-child(6) { animation-delay: 0.30s; }
+  .anim-float-slow { animation: canopy-float 22s ease-in-out infinite; }
+  .anim-orbit-slow { animation: canopy-spin 44s linear infinite; }
+  .anim-orbit-rev { animation: canopy-spin-rev 36s linear infinite; }
+  .anim-lift { transition: transform 0.24s var(--ease-canopy), border-color 0.2s ease, background-color 0.2s ease; }
+  .anim-lift:hover { transform: translateY(-2px); }
+  .anim-glint { position: relative; overflow: hidden; }
+  .anim-glint::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.26) 50%, transparent 70%); transform: translateX(-120%); transition: transform 0.7s var(--ease-canopy); }
+  .anim-glint:hover::after, .anim-glint:focus-visible::after { transform: translateX(120%); }
+  .anim-underline-draw { position: relative; }
+  .anim-underline-draw::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: var(--ember); transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease-canopy); }
+  .anim-underline-draw:hover::after, .anim-underline-draw:focus-visible::after { transform: scaleX(1); }
+  .anim-tick-draw { stroke-dasharray: 1; stroke-dashoffset: 0; animation: canopy-tick-draw 1.4s var(--ease-canopy) both; }
+  .anim-float-slow, .anim-orbit-slow, .anim-orbit-rev, .anim-ink-in, .anim-stagger > * { will-change: transform; }
   .text-balance { text-wrap: balance; }
   .text-pretty { text-wrap: pretty; }
   .break-keep { word-break: keep-all; overflow-wrap: normal; }
@@ -509,6 +611,7 @@ input[type="datetime-local"] {
     .animate-grain,
     .animate-pulse-ring,
     .animate-marquee,
+    .anim-ink-in, .anim-stagger > *, .anim-float-slow, .anim-orbit-slow, .anim-orbit-rev, .anim-glint::after, .anim-underline-draw::after, .anim-tick-draw,
     .vein,
     .gradient-animated {
       animation: none !important;
@@ -614,3 +717,20 @@ input[type="datetime-local"] {
 *::-webkit-scrollbar { width: 8px; height: 8px; }
 *::-webkit-scrollbar-thumb { background: var(--bone-3); border-radius: 0; }
 *::-webkit-scrollbar-track { background: transparent; }
+
+
+/* Round 26 novelty motion keyframes */
+@keyframes canopy-ink-in {
+  from { opacity: 0.84; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes canopy-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+@keyframes canopy-spin { to { transform: rotate(360deg); } }
+@keyframes canopy-spin-rev { to { transform: rotate(-360deg); } }
+@keyframes canopy-tick-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}

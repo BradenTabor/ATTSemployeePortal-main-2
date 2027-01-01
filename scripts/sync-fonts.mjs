@@ -29,13 +29,22 @@ const FONTS = [
   ["bricolage-grotesque", "bricolage-grotesque-latin-wght-normal.woff2", "bricolage-grotesque-latin-wght-normal.woff2"],
   // Martian Mono — instrument labels (no optical axis in the family).
   ["martian-mono", "martian-mono-latin-wght-normal.woff2", "martian-mono-latin-wght-normal.woff2"],
+  // Novelty display faces (round 26): Syne for hero/display headings, Unbounded
+  // for oversized stat numerals, Instrument Serif for one editorial accent word.
+  // Latin wght-only builds keep the payload small; these are not preloaded so
+  // the critical Bricolage/Fraunces/Martian faces still win the first paint.
+  ["syne", "syne-latin-wght-normal.woff2", "syne-latin-wght-normal.woff2"],
+  ["unbounded", "unbounded-latin-wght-normal.woff2", "unbounded-latin-wght-normal.woff2"],
+  ["instrument-serif", "instrument-serif-latin-400-normal.woff2", "instrument-serif-latin-400-normal.woff2"],
+  ["instrument-serif", "instrument-serif-latin-400-italic.woff2", "instrument-serif-latin-400-italic.woff2"],
 ];
 
 mkdirSync(OUT_DIR, { recursive: true });
 
 let total = 0;
 for (const [pkg, src, dest] of FONTS) {
-  const from = path.join(ROOT, "node_modules", "@fontsource-variable", pkg, "files", src);
+  const scope = pkg.startsWith("instrument-serif") ? "@fontsource" : "@fontsource-variable";
+  const from = path.join(ROOT, "node_modules", scope, pkg, "files", src);
   const to = path.join(OUT_DIR, dest);
   copyFileSync(from, to);
   const bytes = statSync(to).size;
