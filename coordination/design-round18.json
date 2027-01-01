@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r18.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "session-r18",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 18 loading-shell fix for ATTS CANOPY/ORBITAL (round-16 feedback docs/design/review/round16-feedback.md \u2014 Opus 3.88 FAIL D6=3; Astra 3.38). Read coordination/design-contract-r18.md, docs/design/review/round16-feedback.md, src/components/SessionOverlay.tsx, src/components/LoadingScreen.tsx, src/routes/index.tsx, src/layouts/DashboardLayout.tsx and src/index.css first.\n\nEdit ONLY src/components/SessionOverlay.tsx, src/components/LoadingScreen.tsx, src/routes/index.tsx.\n\nProblem: loading captures at ~180ms on /admin, /forms, /announcements show an identical full-screen 'Opening your portal...' card. That is the session-restore overlay (SessionOverlay) rendered outside Routes; route Suspense fallbacks also need to preserve the shell. Graders want route-shaped skeletons that keep header/nav visible.\n\n1) SessionOverlay: for an authenticated session restore, never render a full-screen centered card. Instead render a lightweight shell-shaped skeleton: void background with a hairline top bar (brand mark + mono 'RESTORING SESSION' + thin ember indeterminate sweep), and below it route-shaped skeleton blocks roughly matching the current pathname (e.g. admin: hero lines + 4 KPI cards + panel; forms: title + search + filter chips + 2-col cards; profile/announcements: header + list rows) using square hairline surface blocks (no text 'Opening your portal...' full-screen takeover, no blocking overlay). Keep it non-blocking (pointer-events-none) and short; if restoration is fast it should be subtle. For signed-out/first boot keep a minimal branded boot screen (no green; ember/blueprint). Keep aria status with aria-live polite + role=status (text like 'Restoring your session').\n2) Route Suspense fallback in routes/index.tsx: ensure lazy route loads render a shell-preserving fallback that keeps the InstrumentBar/DashboardLayout chrome visible (or the RouteFallback skeleton with header) for authenticated routes \u2014 do NOT swap the whole app for the full-screen LoadingScreen during navigation; keep LoadingScreen only for public/boot or as a content skeleton. Verify by navigating between routes with network throttling mentally: header should stay.\n3) LoadingScreen: square hairline skeleton style, ember/blueprint sweep (no green), subtle; keep reduced-motion static.\n4) Preserve all guards, lazy imports, AnimatePresence/AppErrorBoundary, redirects, PageWrapper. Run bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r18.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round16-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/SessionOverlay.tsx",
+        "src/components/LoadingScreen.tsx",
+        "src/routes/index.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/canopy/InstrumentBar.tsx",
+        "src/components/SessionOverlay.tsx"
+      ],
+      "outputs": [
+        "src/components/SessionOverlay.tsx",
+        "src/components/LoadingScreen.tsx",
+        "src/routes/index.tsx"
+      ]
+    },
+    {
+      "id": "auth-r18",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 18 sign-in loading-state fix for ATTS CANOPY/ORBITAL (round-16 feedback docs/design/review/round16-feedback.md \u2014 D6=3/F2=3: the signing-in state washes out tabs, fields and the 'Signing in...' button until they nearly vanish). Read coordination/design-contract-r18.md, docs/design/review/round16-feedback.md, src/pages/home/AuthForm.tsx, src/pages/home/useAuthForm.ts, src/pages/home/AuthShell.tsx and src/index.css first.\n\nEdit ONLY src/pages/home/AuthForm.tsx and src/pages/home/useAuthForm.ts.\n\n1) While submitting/loading: KEEP field borders, entered values and the sign-in/sign-up tabs fully legible (do not apply opacity-50 / disabled ghost styling to inputs/tabs; use readOnly/aria-busy instead of visual fade). Show the submit button as a SOLID ember (or ink) button with a visible spinner and readable 'Signing in...' label (contrast >=4.5:1); never ghost the loading button. Add aria-busy on the form and keep aria-live status.\n2) Offline (not loading): use the unified visible disabled style \u2014 transparent/void background, dashed 1px visible hairline border, readable muted text (~0.72 opacity), cursor-not-allowed; keep one offline sentence and muted 'Forgot your password?' link. Ensure the class used is not a global ghost class that also affects loading.\n3) When idle online: normal ember primary button; hover/focus rings square ember.\n4) Keep all labels/ids/aria/handlers/validation/error/motion/reduced-motion; no rounded pills.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r18.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round16-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/useAuthForm.ts",
+        "src/pages/home/AuthShell.tsx"
+      ],
+      "outputs": [
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/useAuthForm.ts"
+      ]
+    },
+    {
+      "id": "announcements-profile-r18",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 18 Announcements + Profile fixes for ATTS CANOPY/ORBITAL (round-16 feedback docs/design/review/round16-feedback.md \u2014 Opus 3.88 FAIL; D2: small meta text slightly weak; D4: profile header dead centre, duplicated Safety Briefing title on announcements). Read coordination/design-contract-r18.md, docs/design/review/round16-feedback.md, src/pages/Announcements.tsx, src/pages/Profile.tsx and src/index.css first.\n\nEdit ONLY src/pages/Announcements.tsx and src/pages/Profile.tsx.\n\nANNOUNCEMENTS:\n1) Duplicate title: the header panel/summary and the card below both show 'Safety Briefing' in one viewport. Make the header panel a compact summary (counts/newest/CTA) without repeating the first card's title, or use a different featured item; remove duplication.\n2) Re-verify one-row/compact toolbar, hero tree depth, active label contrast (>=4.5:1), paper token/ink ticks, mobile wrap/placeholder, single ember offline notice.\n3) Raise small nav/meta text slightly where it reads weak (min 12px mono meta; body/helper >=13-14px).\n\nPROFILE:\n4) Desktop header leaves a large dead centre: fill or reduce it \u2014 e.g. tighten the paper header into a full-width band with the illustration larger and richer (depth/glow/dot texture), identity + meta + single photo action balanced across the row; no empty centre. Keep mobile clean.\n5) Keep flattened structure (no card-within-card), unified paper/ink ticks, dashed visible disabled style for offline actions, freshness timestamp, name casing 'Braden Tabor'.\n6) Keep all hooks/ids/aria/handlers/labels.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r18.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round16-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/Announcements.tsx",
+        "src/pages/Profile.tsx",
+        "src/components/profile/AvatarUpload.tsx"
+      ],
+      "outputs": [
+        "src/pages/Announcements.tsx",
+        "src/pages/Profile.tsx"
+      ]
+    },
+    {
+      "id": "admin-r18",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 18 mobile admin chrome fix for ATTS CANOPY/ORBITAL (round-16 feedback docs/design/review/round16-feedback.md \u2014 Opus D7: stacked sticky bars consume much of the admin viewport and the bottom bar cuts through the second stat row). Read coordination/design-contract-r18.md, docs/design/review/round16-feedback.md, src/pages/admin/AdminDashboard.tsx, src/components/canopy/SectionRail.tsx, src/layouts/DashboardLayout.tsx, src/components/canopy/InstrumentBar.tsx and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminDashboard.tsx and src/components/canopy/SectionRail.tsx.\n\n1) Reduce sticky chrome on mobile admin: keep the compact InstrumentBar sticky at top, but make the mobile section navigation (Sections button / tabs) NON-sticky on mobile (scrolls away with content) OR collapse it to a single compact non-sticky bar \u2014 avoid two stacked sticky rows eating the 844px viewport. Keep the accessible 'Sections' menu button (all sections reachable, aria-expanded, Escape close). Desktop rail unchanged.\n2) Ensure the top view (390x844) shows the 2x2 stat cards fully ABOVE the bottom dock bar \u2014 shorten mobile hero/tree further (or move tree behind heading smaller) and/or reduce intro spacing; the second stat row must not be cut by the bottom bar. Verify with math: header ~56px + hero + stats band <= viewport - bottom bar (~64px).\n3) Add adequate bottom scroll padding/fade above the bottom bar so cards scrolling under it are not abruptly sliced (per-page padding if needed).\n4) Keep hooks/guards/SECTION_IDS/aria/copy/handlers; reduced-motion; square hairline design.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r18.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round16-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/canopy/SectionRail.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/canopy/InstrumentBar.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/canopy/SectionRail.tsx"
+      ]
+    },
+    {
+      "id": "offline-r18",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 18 offline style/guidance fix for ATTS CANOPY/ORBITAL (round-16 feedback docs/design/review/round16-feedback.md \u2014 Opus D3/D6: offline 'Sync Feed' ghosted/illegible vs dashed profile buttons; Astra F4: offline forms/dashboard need explicit availability guidance). Read coordination/design-contract-r18.md, docs/design/review/round16-feedback.md, src/components/OfflineModeBanner.tsx, src/components/OfflineFormIndicator.tsx, src/components/OfflineSyncIndicator.tsx, src/index.css and src/pages/forms/Forms.tsx (for guidance placement) first.\n\nEdit ONLY src/components/OfflineModeBanner.tsx, src/components/OfflineFormIndicator.tsx, src/components/OfflineSyncIndicator.tsx.\n\n1) Unified disabled style for offline actions (Sync Feed / Sync now / Retry while offline): transparent/void fill, VISIBLE dashed 1px hairline border (line-dark or bone-2 at 40%), readable muted label >=0.72 opacity (not near-invisible), cursor-not-allowed, disabled attr + aria; visible on both paper and dark contexts. When online/idle, normal square ember-hairline action.\n2) Offline guidance: OfflineFormIndicator should clearly explain what still works offline (editable/submitted later & synced) vs what needs connectivity (e.g. external links, file uploads, sign-in); OfflineModeBanner should state data may be cached/synced pending and show last-synced/freshness note if a timestamp exists (do not invent one if none). Keep single ember square marker, one message per page (global floating toast hidden offline).\n3) Ensure offline dashboard metrics banner (if rendered via OfflineModeBanner) explains cached freshness/availability without fake data; keep retry/sync handlers intact.\n4) Keep all aria/live regions/hooks/handlers; contrast >=4.5:1 for small text.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r18.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round16-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/OfflineModeBanner.tsx",
+        "src/components/OfflineFormIndicator.tsx",
+        "src/components/OfflineSyncIndicator.tsx",
+        "tests/unit/components/offline/OfflineFormIndicator.test.tsx",
+        "tests/unit/components/offline/OfflineModeBanner.test.tsx"
+      ],
+      "outputs": [
+        "src/components/OfflineModeBanner.tsx",
+        "src/components/OfflineFormIndicator.tsx",
+        "src/components/OfflineSyncIndicator.tsx"
+      ]
+    }
+  ]
+}

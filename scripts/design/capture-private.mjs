@@ -152,7 +152,7 @@ async function capture(page, route, label, prefix, tiles) {
   // Open the first available form from the Forms hub and capture it without submitting (desktop)
   if (prefix === 'desktop' && route === '/forms') {
     try {
-      const href = await page.locator('a[href]').evaluateAll((as) => { const list = as.map((a) => a.getAttribute('href')); return list.find((h) => h && /\/forms\//i.test(h)) || list.find((h) => h && /(jsa|dvir|google\.com\/forms)/i.test(h)); });
+      const href = await page.locator('a[href]').evaluateAll((as) => { const list = as.map((a) => a.getAttribute('href')); return list.find((h) => h && /\/forms\//i.test(h)) || null; });
       if (href) {
         await page.goto(new URL(href, BASE).toString(), { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
         await sleep(2200);
