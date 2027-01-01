@@ -70,6 +70,23 @@ const SEGMENT =
   "text-bone transition-colors duration-150 ease-canopy hover:bg-surface-3 hover:text-ember active:bg-surface-2 " +
   "motion-reduce:transition-none";
 
+// Mounted once with the router-root dock, even on routes where it is hidden.
+// Keep every consumer (shell, document spacer and reward shortcuts) on the
+// same responsive geometry, including the mobile home-indicator inset.
+const DOCK_GEOMETRY = `
+  :root {
+    --canopy-dock-height: calc(52px + env(safe-area-inset-bottom, 0px));
+    --canopy-dock-inset: calc(4px + env(safe-area-inset-bottom, 0px));
+    --canopy-dock-clearance: calc(var(--canopy-dock-height) + 48px);
+  }
+  @media (min-width: 1024px) {
+    :root {
+      --canopy-dock-height: calc(44px + env(safe-area-inset-bottom, 0px));
+      --canopy-dock-inset: env(safe-area-inset-bottom, 0px);
+    }
+  }
+`;
+
 function ReturnButtonComponent() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -97,12 +114,13 @@ function ReturnButtonComponent() {
 
   return (
     <>
+      <style>{DOCK_GEOMETRY}</style>
       {/* DashboardLayout reserves space inside its own scroll viewport. Other
           pages need an in-flow spacer so their final controls clear the dock. */}
       {plan && (
         <div
           aria-hidden="true"
-          className="h-[calc(var(--canopy-dock-height)+40px)] shrink-0 [body:has([data-scroll-container])_&]:hidden"
+          className="h-[var(--canopy-dock-clearance)] shrink-0 [body:has([data-scroll-container])_&]:hidden"
         />
       )}
       <AnimatePresence>
@@ -112,12 +130,16 @@ function ReturnButtonComponent() {
             aria-label="Return navigation"
             data-testid="return-dock"
             className="canopy-return-dock fixed inset-x-0 bottom-0 z-40 flex h-[var(--canopy-dock-height)] items-center bg-void pb-[env(safe-area-inset-bottom,0px)] pl-[max(12px,env(safe-area-inset-left,0px))] pr-[calc(116px+env(safe-area-inset-right,0px))]"
-            initial={reduce ? false : { opacity: 0, y: 12 }}
+            initial={reduce ? false : { opacity: 1, y: 12 }}
             animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
             transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
           >
-            <div className="relative flex items-stretch rounded-none border border-line-dark bg-void">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-[calc(100%+1px)] h-3 bg-[linear-gradient(to_bottom,transparent,var(--void))]"
+            />
+            <div className="relative flex items-stretch rounded-none border-x border-line-dark bg-void">
               <span aria-hidden="true" className="pointer-events-none absolute -left-px -top-px h-2 w-2 border-l border-t border-bone-2" />
               <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -right-px h-2 w-2 border-b border-r border-bone-2" />
 

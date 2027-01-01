@@ -165,7 +165,7 @@ const CATEGORY_OPTIONS: CategoryFilterOption[] = [
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
 const eyebrowStyle = "type-instrument text-[11px] tracking-[0.18em] uppercase";
-const chipClass = "text-sm font-medium text-ink/90";
+const chipClass = "text-sm font-medium text-ink";
 
 function CornerTicks({ paper = false }: { paper?: boolean }) {
   return (
@@ -191,7 +191,7 @@ const FormCard = ({ form, index, isOnline, horizontal = false, onJsaPickerOpen, 
   const Icon = form.icon;
   const isExternal = form.type === "external";
   const isUnavailable = isExternal && !isOnline;
-  const secondaryText = isUnavailable ? "text-bone-2" : "text-ink/90";
+  const secondaryText = isUnavailable ? "text-bone-2" : "text-ink";
   const dividerClass = isUnavailable ? "border-line-dark" : "border-line-light";
   const externalNoticeId = `form-${form.id}-external-notice`;
   const useJsaPicker = form.id === "daily-jsa" && onJsaPickerOpen;
@@ -211,7 +211,7 @@ const FormCard = ({ form, index, isOnline, horizontal = false, onJsaPickerOpen, 
     <>
       <CornerTicks paper={!isUnavailable} />
       <div className={cn("mb-4 flex items-center justify-between gap-3", horizontal && "sm:col-span-2")}>
-        <span className={cn(eyebrowStyle, isUnavailable ? "text-bone-2/70" : "text-ink/90")}>{String(index + 1).padStart(2, "0")} / FORM</span>
+        <span className={cn(eyebrowStyle, isUnavailable ? "text-bone-2/70" : "text-ink")}>{String(index + 1).padStart(2, "0")} / FORM</span>
         <span className={cn(chipClass, secondaryText)}>{isExternal ? "Ext" : "Int"}</span>
       </div>
       <div className="mb-4 flex items-start gap-3">
@@ -260,7 +260,7 @@ const FormCard = ({ form, index, isOnline, horizontal = false, onJsaPickerOpen, 
   );
 
   return (
-    <AdaptiveCardWrapper className="h-full" revealDelay={Math.min(index * 0.04, 0.16)}>
+    <AdaptiveCardWrapper className="h-full" enablePulse={false}>
       {isExternal ? (
         <a
           href={isUnavailable ? undefined : form.url}
@@ -373,21 +373,27 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
   useEffect(() => {
     const rail = railRef.current;
     if (!rail) return;
+    let frame: number | null = null;
     const updateEdges = () => {
-      const left = rail.scrollLeft > 1;
-      const right = rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 1;
+      frame = null;
+      const left = rail.scrollLeft > 2;
+      const right = rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 2;
       setEdges((previous) => previous.left === left && previous.right === right ? previous : { left, right });
     };
+    const scheduleUpdate = () => {
+      if (frame === null) frame = window.requestAnimationFrame(updateEdges);
+    };
     updateEdges();
-    rail.addEventListener("scroll", updateEdges, { passive: true });
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateEdges);
+    rail.addEventListener("scroll", scheduleUpdate, { passive: true });
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(scheduleUpdate);
     observer?.observe(rail);
     Array.from(rail.children).forEach((chip) => observer?.observe(chip));
-    window.addEventListener("resize", updateEdges);
+    window.addEventListener("resize", scheduleUpdate);
     return () => {
-      rail.removeEventListener("scroll", updateEdges);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      rail.removeEventListener("scroll", scheduleUpdate);
       observer?.disconnect();
-      window.removeEventListener("resize", updateEdges);
+      window.removeEventListener("resize", scheduleUpdate);
     };
   }, []);
 
@@ -404,13 +410,9 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
   return (
   <div className="min-w-0">
   <div className="relative min-w-0">
-  <div id="forms-category-rail" ref={railRef} className="relative flex min-w-0 snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Form categories" aria-describedby="forms-category-help">
+  <div id="forms-category-rail" ref={railRef} className="relative flex min-w-0 flex-wrap gap-2 py-1 sm:flex-nowrap sm:snap-x sm:snap-mandatory sm:overflow-x-auto sm:overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Form categories" aria-describedby="forms-category-help">
     {CATEGORY_OPTIONS.map((category) => {
       const isActive = category === activeCategory;
-      const mobileLabel = category === "Finance & Procurement" ? "Finance"
-        : category === "Maintenance & Repairs" ? "Maintenance"
-        : category === "Daily Operations" ? "Daily Ops"
-        : category;
       const count = category === "All" ? formsCatalog.length : formsCatalog.filter((form) => form.category === category).length;
       return (
         <button
@@ -420,15 +422,14 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
           aria-label={category === "All" ? "Show all forms" : `Filter by ${category}`}
           aria-pressed={isActive}
           className={cn(
-            "flex min-h-11 min-w-max basis-[44%] shrink-0 snap-start snap-always items-center justify-center gap-2 rounded-none border px-2 py-2 text-sm font-medium transition-colors duration-150 ease-[var(--ease-swift)] active:bg-surface-3 motion-reduce:transition-none sm:basis-auto sm:gap-3 sm:px-3",
+            "flex min-h-11 min-w-0 basis-[calc(50%-0.25rem)] grow items-center justify-center gap-2 rounded-none border px-2 py-2 text-sm font-medium transition-colors duration-150 ease-[var(--ease-swift)] active:bg-surface-3 motion-reduce:transition-none sm:min-w-max sm:basis-auto sm:grow-0 sm:shrink-0 sm:snap-start sm:snap-always sm:gap-3 sm:px-3",
             focusRing,
             isActive ? "border-ember bg-ember/10 text-ember active:bg-ember/10" : "border-line-dark bg-surface-1 text-bone-2 hover:border-ember hover:text-bone"
           )}
         >
           <span className={cn("h-1.5 w-1.5 shrink-0", isActive ? "bg-ember" : "border border-bone-2")} aria-hidden="true" />
-          <span className="whitespace-nowrap sm:hidden">{mobileLabel}</span>
-          <span className="hidden sm:inline">{category === "All" ? "All Forms" : category}</span>
-          <span className={cn("tabular-nums", !isActive && "text-bone-2")}>{count}</span>
+          <span className="min-w-0 [overflow-wrap:anywhere] sm:whitespace-nowrap">{category === "All" ? "All Forms" : category}</span>
+          <span className={cn("shrink-0 tabular-nums", !isActive && "text-bone-2")}>{count}</span>
         </button>
       );
     })}
@@ -437,7 +438,7 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
   {edges.right && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-5 bg-gradient-to-l from-void to-transparent" />}
   </div>
   <p id="forms-category-help" className="sr-only">
-    Swipe or scroll for more categories. Use Tab to reach each filter.
+    Use Tab to reach each category filter. On wider screens, swipe or scroll for more categories.
   </p>
   </div>
   );
@@ -598,18 +599,18 @@ export default function Forms() {
             </p>
           </div>
         )}
-        <header className="relative isolate grid rounded-none border border-line-dark bg-surface-1 motion-safe:animate-reveal-rise">
+        <header className="relative isolate grid rounded-none border border-line-dark bg-surface-1">
           <CornerTicks />
           <div className="relative isolate grid min-w-0 items-center gap-4 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_12rem] sm:px-6 lg:grid-cols-[minmax(0,1fr)_15rem] lg:px-8">
             <div className="min-w-0">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-bone-2">
+              <div className="mb-3 text-bone-2">
                 <p className={cn(eyebrowStyle, "text-bone-2/70")}>Company Forms</p>
-                <span className={cn(eyebrowStyle, "text-bone-2/70")} role="status">{filteredForms.length} of {formsCatalog.length} forms</span>
               </div>
               <h1 className="type-display text-[clamp(1.75rem,5vw,3rem)] text-bone">
                 <span className="inline-block sm:block">Pick the <em className="type-editorial">Form</em></span>{" "}
                 <span className="inline-block whitespace-nowrap sm:block">you need</span>
               </h1>
+              <p className={cn(eyebrowStyle, "mt-3 text-bone-2")} role="status">{filteredForms.length} of {formsCatalog.length} forms</p>
               <p className="mt-3 hidden max-w-xl text-[15px] leading-relaxed text-bone-2 sm:block">Organized categories, instant search, and easy access</p>
             </div>
           <figure aria-hidden="true" className="pointer-events-none hidden w-full justify-self-end sm:block">
@@ -662,7 +663,7 @@ export default function Forms() {
           <CategoryFilter activeCategory={activeCategory} onChange={setActiveCategory} />
         </div>
 
-        <div className={cn("relative mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-none border bg-paper px-4 py-3 text-sm leading-relaxed text-ink/90", error ? "border-danger" : "border-line-light")} aria-busy={isLoading}>
+        <div className={cn("relative mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-none border bg-paper px-4 py-3 text-sm leading-relaxed text-ink", error ? "border-danger" : "border-line-light")} aria-busy={isLoading}>
           <CornerTicks paper />
           {isLoading ? (
             <div role="status" className="w-full">

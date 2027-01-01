@@ -15,9 +15,9 @@ const focusStyles = "focus-visible:outline focus-visible:outline-2 focus-visible
 const inputStyles = `block h-12 min-h-[48px] w-full min-w-0 appearance-none rounded-none border border-[color-mix(in_srgb,var(--ink)_28%,transparent)] bg-transparent px-3 py-2 text-base text-[var(--ink,#272625)] placeholder:text-[var(--ink-2,#6A6966)] transition-colors duration-150 enabled:hover:border-[color-mix(in_srgb,var(--ink)_45%,transparent)] aria-[invalid=true]:border-[var(--danger,#E5484D)] aria-[invalid=true]:bg-[color-mix(in_srgb,var(--danger)_4%,var(--paper))] motion-reduce:transition-none ${focusStyles}`;
 const labelStyles = "block [font-family:'Martian_Mono',monospace] text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--ink-2,#6A6966)] sm:text-sm";
 // Only offline actions use disabled styling; pending authentication stays solid.
-const offlineActionStyles = "cursor-not-allowed border border-dashed bg-transparent text-[rgba(39,38,37,0.72)] [--canopy-disabled-text:rgba(39,38,37,0.72)] disabled:!border-[rgba(39,38,37,0.35)]";
+const offlineActionStyles = "cursor-not-allowed border border-dashed bg-transparent text-[var(--ink-2,#3A3835)] [--canopy-disabled-text:var(--ink-2,#3A3835)] disabled:!border-[rgba(39,38,37,0.35)]";
 // Keep disabled links unboxed despite the global aria-disabled border rule.
-const offlineLinkStyles = "pointer-events-none cursor-not-allowed text-[rgba(39,38,37,0.72)] [--canopy-disabled-text:rgba(39,38,37,0.72)] [&[aria-disabled=true]]:!border-0";
+const offlineLinkStyles = "pointer-events-none cursor-not-allowed text-[var(--ink-2,#3A3835)] [--canopy-disabled-text:var(--ink-2,#3A3835)] [&[aria-disabled=true]]:!border-0";
 
 const MODES: AuthMode[] = ["login", "signup"];
 
@@ -69,10 +69,10 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
 
   return (
     <motion.div
-      initial={reduce ? false : { opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={reduce ? false : { y: 16 }}
+      animate={{ y: 0 }}
       transition={{ duration: reduce ? 0 : 0.45, ease: [0.2, 0.7, 0.2, 1], delay: reduce ? 0 : 0.35 }}
-      className="relative w-full border border-[var(--line-light,rgba(39,38,37,.16))] text-[var(--ink,#272625)]"
+      className="relative w-full border border-[var(--line-light,rgba(39,38,37,.16))] text-[var(--ink,#272625)] [--ink-2:#3A3835]"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-px">
         <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-[var(--ink,#272625)]" />
@@ -211,8 +211,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
 
           {isSignup && (
             <motion.div
-              initial={reduce ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={reduce ? false : { y: 16 }}
+              animate={{ y: 0 }}
               transition={{ duration: reduce ? 0 : 0.45, ease: [0.2, 0.7, 0.2, 1] }}
               className="space-y-3 text-left"
             >
@@ -391,7 +391,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
               onClick={(event) => {
                 if (!isDeviceOnline || !navigator.onLine) event.preventDefault();
               }}
-              className={`flex min-h-[44px] items-center justify-center rounded-none text-center text-sm underline decoration-[var(--line-light,rgba(39,38,37,.16))] underline-offset-4 transition-colors motion-reduce:transition-none ${focusStyles} ${!isDeviceOnline ? offlineLinkStyles : "text-ink-2 hover:text-ink"}`}
+              className={`flex min-h-[44px] items-center justify-center rounded-none text-center text-sm underline decoration-[var(--line-light,rgba(39,38,37,.16))] underline-offset-4 transition-colors motion-reduce:transition-none ${focusStyles} ${!isDeviceOnline ? offlineLinkStyles : "text-[var(--ink-2,#3A3835)] hover:text-ink"}`}
             >
               {AUTH_INTERFACE.forgotPassword}
             </Link>

@@ -16,8 +16,8 @@ import { formToast } from "../lib/formToast";
 import { logger } from "../lib/logger";
 
 const FOCUS_RING = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
-const FRAME = "relative border border-line-dark bg-surface-2 text-bone";
-const EYEBROW = "type-instrument text-[11px] tracking-[0.18em] text-bone-2";
+const FRAME = "relative rounded-none border border-bone/25 border-t-bone/35 bg-[#1a221d] text-bone";
+const EYEBROW = "type-instrument text-bone-2";
 const DISABLED_CONTROL = "disabled:cursor-not-allowed disabled:!border-dashed disabled:!border-line-dark disabled:!bg-transparent disabled:!text-bone-2";
 const LOADING_CONTROL = "disabled:!cursor-wait disabled:!border-solid disabled:!border-ink disabled:!bg-ink disabled:!text-paper";
 const CONTROL = cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-sm text-bone transition-colors enabled:hover:border-ember enabled:hover:bg-ember/5 motion-reduce:transition-none", DISABLED_CONTROL);
@@ -161,7 +161,7 @@ const FeaturedAnnouncementCard = ({ announcement, formatDate, isOnline, onClick 
       role="button"
       data-testid="announcement-item"
       aria-label={`Read announcement: ${announcement.title}`}
-      className={cn(FRAME, FOCUS_RING, "group/featured cursor-pointer bg-surface-2 p-5 transition-colors hover:border-ember sm:p-8 motion-reduce:transition-none")}
+      className={cn(FRAME, FOCUS_RING, "group/featured cursor-pointer bg-surface-3 p-5 transition-colors hover:border-ember sm:p-8 motion-reduce:transition-none")}
     >
       <FrameTicks />
       <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,0.38fr)] lg:gap-8">
@@ -296,13 +296,13 @@ const SearchBar = ({ value, onChange, onClear, visibleCount, totalCount, loading
   <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 lg:grid-cols-[minmax(0,1fr)_auto_auto]">
     <div className="col-span-2 flex min-w-0 items-center gap-2 lg:col-span-1">
       <div className="relative min-w-0 flex-1">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/80" aria-hidden />
         <input
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder="Search the brief…"
           aria-label="Search announcements"
-          className={cn(FOCUS_RING, "min-h-11 w-full min-w-0 rounded-none border border-line-light bg-transparent py-2.5 pl-10 pr-4 text-sm text-ink placeholder:text-ink-2 hover:border-ink/40 focus-visible:border-ember")}
+          className={cn(FOCUS_RING, "min-h-11 w-full min-w-0 rounded-none border border-line-light bg-transparent py-2.5 pl-10 pr-4 text-sm text-ink placeholder:text-ink/80 hover:border-ink/40 focus-visible:border-ember")}
         />
       </div>
       {value && (
@@ -319,20 +319,20 @@ const SearchBar = ({ value, onChange, onClear, visibleCount, totalCount, loading
             className={cn(
               FOCUS_RING,
               "min-h-11 rounded-none border px-3 py-2 text-sm font-medium transition-colors duration-150 ease-[var(--ease-swift)] active:bg-ink/10 motion-reduce:transition-none",
-              value === filter.query ? "border-ember bg-ember/5 text-ember active:bg-ember/5" : "border-line-light text-ink-2 hover:border-ink hover:bg-ink/5 hover:text-ink"
+              value === filter.query ? "border-ember bg-ember/5 text-ember active:bg-ember/5" : "border-line-light text-ink/80 hover:border-ink hover:bg-ink/5 hover:text-ink"
             )}
           >{filter.label}</button>
         </span>
       ))}
     </div>
     <div className="col-start-2 row-start-3 justify-self-end lg:col-start-3 lg:row-start-1">{syncControl}</div>
-    <div className="col-start-1 row-start-3 flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-2 lg:col-span-3 lg:row-start-2 lg:border-t lg:border-line-light lg:pt-2">
+    <div className="col-start-1 row-start-3 flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink/80 lg:col-span-3 lg:row-start-2 lg:border-t lg:border-line-light lg:pt-2">
       <div className="tabular-nums" aria-live="polite" aria-label={loading ? "Loading announcement counts" : `Showing ${visibleCount} of ${totalCount} announcements`}>
         <span className="text-ink">{loading ? "—" : visibleCount}</span> of {loading ? "—" : totalCount}{loading ? " broadcasts" : " loaded"}
       </div>
       {syncStatus}
     </div>
-    {value && <p className="col-span-2 min-w-0 break-words border-t border-line-light pt-2 text-sm text-ink-2 lg:col-span-3">Searching loaded broadcasts. Clear the filter to browse the archive.</p>}
+    {value && <p className="col-span-2 min-w-0 break-words border-t border-line-light pt-2 text-sm text-ink/80 lg:col-span-3">Searching loaded broadcasts. Clear the filter to browse the archive.</p>}
   </div>
 );
 
@@ -428,7 +428,7 @@ export default function Announcements() {
   return (
     <DashboardLayout title="Announcements" pageHeading>
       <div className="mx-auto w-full max-w-[1320px] min-w-0 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] pt-4 sm:pt-6" data-testid="announcements">
-        <header className={cn(FRAME, "mb-5 overflow-hidden p-5 sm:px-8 sm:py-5")}>
+        <header className={cn(FRAME, "mb-5 overflow-hidden bg-surface-3 p-5 sm:px-8 sm:py-5")}>
           <FrameTicks />
           <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_180px] md:items-center lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_180px] lg:gap-6">
             <div className="min-w-0">

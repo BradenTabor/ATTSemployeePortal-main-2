@@ -24,10 +24,10 @@ import AdminQuickAccess from "../../components/dashboard/AdminQuickAccess";
 import AdminMonitorAccess from "../../components/dashboard/AdminMonitorAccess";
 import { SectionRail } from "../../components/canopy/SectionRail";
 import { useActiveSection } from "../../components/canopy/useActiveSection";
-import { EASE_CANOPY, reducedMotionFade } from "../../motion/presets";
+import { EASE_CANOPY } from "../../motion/presets";
 
 const PANEL =
-  "relative rounded-none border border-bone/20 bg-[#18221c] " +
+  "relative rounded-none border border-bone/25 border-t-bone/35 bg-[#1a221d] " +
   "before:pointer-events-none before:absolute before:left-0 before:top-0 before:h-2 before:w-2 before:border-l before:border-t before:border-bone-2 " +
   "after:pointer-events-none after:absolute after:bottom-0 after:right-0 after:h-2 after:w-2 after:border-b after:border-r after:border-bone-2";
 const PRIMARY_BUTTON =
@@ -51,7 +51,7 @@ const EMBEDDED_SURFACE =
   "[&_*]:motion-reduce:!transform-none [&_*]:motion-reduce:!animate-none";
 
 const orbitalItem: Variants = {
-  hidden: { opacity: 0, y: 16 },
+  hidden: { opacity: 1, y: 16 },
   visible: (staggerIndex: number = 0) => ({
     opacity: 1,
     y: 0,
@@ -317,7 +317,7 @@ function SectionShell({
       id={id}
       className={`scroll-mt-[calc(var(--app-header-h)_+_24px)] last:pb-6 sm:space-y-4 sm:last:pb-8 ${index === 1 ? "space-y-0" : "space-y-3"}`}
       aria-label={label}
-      variants={reduce ? reducedMotionFade : orbitalItem}
+      variants={reduce ? undefined : orbitalItem}
       initial={reduce ? false : "hidden"}
       whileInView="visible"
       viewport={{ once: true, amount: 0.05 }}
@@ -579,6 +579,15 @@ export default function AdminDashboard() {
                   />
                 </div>
               </div>
+              <nav aria-label="Field resources" className="mt-6 hidden border border-bone/25 border-t-bone/35 bg-[#121814] p-3 lg:block">
+                <p className="type-instrument mb-2 text-bone-2">Field resources</p>
+                <Link to="/forms" className="flex min-h-11 items-center justify-between gap-2 border-b border-line-dark text-sm text-bone-2 transition-colors hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none">
+                  Forms <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden />
+                </Link>
+                <Link to="/announcements" className="flex min-h-11 items-center justify-between gap-2 text-sm text-bone-2 transition-colors hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none">
+                  Announcements <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden />
+                </Link>
+              </nav>
             </aside>
 
             <div className="min-w-0 space-y-16 md:space-y-20">
@@ -587,8 +596,8 @@ export default function AdminDashboard() {
               {/* ------------------------------------------------------------ */}
               <SectionShell id={SECTION_IDS.glance} index={1} label="At a glance" reduce={reduce}>
                 <motion.div
-                  className={`${PANEL} isolate overflow-hidden !bg-surface-2 bg-[radial-gradient(ellipse_at_85%_15%,rgba(0,161,255,0.09),transparent_65%)] p-3 sm:p-8 lg:p-10`}
-                  initial={reduce ? false : { opacity: 0, y: 16 }}
+                  className={`${PANEL} isolate overflow-hidden !bg-surface-3 bg-[radial-gradient(ellipse_at_85%_15%,rgba(0,161,255,0.09),transparent_65%)] p-3 sm:p-8 lg:p-10`}
+                  initial={reduce ? false : { opacity: 1, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
                 >
@@ -650,13 +659,13 @@ export default function AdminDashboard() {
               <SectionShell id={SECTION_IDS.navigate} index={3} label="Navigate the app" reduce={reduce}>
                 <motion.div
                   className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0 lg:grid-cols-5 [&::-webkit-scrollbar]:hidden"
-                  variants={reduce ? reducedMotionFade : orbitalContainer}
-                  initial="hidden"
+                  variants={reduce ? undefined : orbitalContainer}
+                  initial={reduce ? false : "hidden"}
                   whileInView="visible"
                   viewport={{ once: true, amount: 0.2 }}
                 >
                   {ADMIN_ROLE_DASHBOARDS_NAV_CARDS.map((card) => (
-                    <motion.div key={card.to} variants={reduce ? reducedMotionFade : orbitalItem} className="w-[68%] flex-none snap-center sm:w-auto">
+                    <motion.div key={card.to} variants={reduce ? undefined : orbitalItem} className="w-[68%] flex-none snap-center sm:w-auto">
                       <DashboardNavCard
                         title={card.title.replace(/ Dashboard$/, "")}
                         description={card.description}
@@ -693,8 +702,8 @@ export default function AdminDashboard() {
               >
                 <motion.div
                   className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
-                  variants={reduce ? reducedMotionFade : orbitalContainer}
-                  initial="hidden"
+                  variants={reduce ? undefined : orbitalContainer}
+                  initial={reduce ? false : "hidden"}
                   whileInView="visible"
                   viewport={{ once: true, amount: 0.1 }}
                 >
@@ -707,9 +716,9 @@ export default function AdminDashboard() {
                       return (
                         <motion.div
                           key={card.to}
-                          variants={reduce ? reducedMotionFade : revealedLater ? revealedNavCard : orbitalItem}
+                          variants={reduce ? undefined : revealedLater ? revealedNavCard : orbitalItem}
                           {...(revealedLater
-                            ? { initial: "hidden", animate: "visible", custom: index - VISIBLE_NAV_CARD_COUNT }
+                            ? { initial: reduce ? false : "hidden", animate: "visible", custom: index - VISIBLE_NAV_CARD_COUNT }
                             : {})}
                           layout={!reduce}
                           exit={{ opacity: 0, transition: { duration: 0.15 } }}
@@ -759,7 +768,7 @@ export default function AdminDashboard() {
                       {composerOpen ? (
                         <motion.div
                           key="composer"
-                          initial={reduce ? false : { opacity: 0 }}
+                          initial={false}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
                           transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
@@ -848,7 +857,7 @@ export default function AdminDashboard() {
                           </div>
                         </motion.div>
                       ) : (
-                        <motion.p key="closed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }} className="mt-5 border-t border-line-dark pt-5 text-sm leading-relaxed text-bone-2">
+                        <motion.p key="closed" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }} className="mt-5 border-t border-line-dark pt-5 text-sm leading-relaxed text-bone-2">
                           Open the composer to publish an update.
                         </motion.p>
                       )}
@@ -900,7 +909,7 @@ export default function AdminDashboard() {
                                 <div className="min-w-0 flex-1">
                                   <p className={briefing ? "type-display break-words text-xl text-bone" : "line-clamp-2 break-words text-sm font-medium text-bone-50"}>{briefing?.headline ?? announcement.title}</p>
                                   {briefing && <p className="type-instrument mt-1 leading-relaxed text-bone-2">{briefing.meta}</p>}
-                                  <p className="mt-1 flex min-w-0 flex-wrap gap-x-1 font-mono text-xs text-bone-2">
+                                  <p className="mt-1 flex min-w-0 flex-wrap gap-x-1 font-mono text-sm text-bone-2">
                                     {!briefing && <span className="shrink-0">{announcement.date}</span>}
                                     <span className="min-w-0 truncate">{!briefing && "· "}{authorDisplay}</span>
                                   </p>
@@ -979,8 +988,8 @@ export default function AdminDashboard() {
                           )}
                         </div>
                       </div>
-                      {filterEdges.left && <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-[#18221c] to-transparent" />}
-                      {filterEdges.right && <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-[#18221c] to-transparent" />}
+                      {filterEdges.left && <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-[#1a221d] to-transparent" />}
+                      {filterEdges.right && <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-[#1a221d] to-transparent" />}
                     </div>
                   )}
 
@@ -1003,7 +1012,7 @@ export default function AdminDashboard() {
                       {filteredContactRequests.map((request, index) => (
                         <motion.article
                           key={request.id}
-                          initial={reduce ? false : { opacity: 0, y: 14 }}
+                          initial={reduce ? false : { opacity: 1, y: 14 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: reduce ? 0.15 : 0.55, ease: [0.2, 0.7, 0.2, 1], delay: reduce ? 0 : index * 0.07 }}
                           whileTap={reduce ? undefined : { scale: 0.985 }}
@@ -1022,7 +1031,7 @@ export default function AdminDashboard() {
                             </span>
                           </div>
                           <p className="line-clamp-2 text-sm leading-relaxed text-bone-2">{request.message}</p>
-                          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-sm">
                             <span className="text-bone-2">{new Date(request.submitted_at).toLocaleString()}</span>
                             <span className="text-bone-2 transition-colors duration-150 group-hover:text-ember motion-reduce:transition-none">Open ↗</span>
                           </div>

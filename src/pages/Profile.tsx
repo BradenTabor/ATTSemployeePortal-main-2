@@ -66,13 +66,14 @@ const savingStyle = '[&:disabled[aria-busy=true]]:!border-solid [&:disabled[aria
 // Keep embedded photo and notification controls on the same page-level contract.
 const embeddedControlStyle = '[&_button:disabled]:cursor-not-allowed [&_button:disabled]:rounded-none [&_button:disabled]:border [&_button:disabled]:!border-dashed [&_button:disabled]:!border-line-dark [&_button:disabled]:!bg-transparent [&_button:disabled]:!text-bone-2 [&_button:disabled]:!opacity-100 [&_button:focus-visible]:ring-0 [&_button:focus-visible]:outline [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-ember';
 const actionStyle = `inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-sm font-medium text-bone transition-colors duration-150 enabled:hover:border-ember enabled:hover:bg-surface-3 motion-reduce:transition-none ${focusStyle} ${disabledStyle}`;
+// Keep the entire page legible before the entrance transition starts.
 const revealVariants: Variants = {
-  hidden: { opacity: 0, y: 12 },
+  hidden: { opacity: 1, y: 6 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.2, 0.7, 0.2, 1] } },
 };
 const containerVariants: Variants = {
   hidden: { opacity: 1 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.07 } },
+  visible: { opacity: 1 },
 };
 
 function CornerTicks({ paper = false }: { paper?: boolean }) {
@@ -200,7 +201,7 @@ function ProfileSection({ id, number, title, subtitle, icon, children, paper = f
     >
       <CornerTicks paper={paper} />
       <div className={`mb-5 border-b pb-5 ${paper ? 'border-line-light' : 'border-line-dark'}`}>
-        <p className={`${eyebrowStyle} mb-3 ${paper ? 'text-ink/90' : 'text-bone-2/70'}`}>{number} / {title}</p>
+        <p className={`${eyebrowStyle} mb-3 ${paper ? 'text-ink' : 'text-bone-2/70'}`}>{number} / {title}</p>
         <div className="flex items-start gap-3">
           <span aria-hidden="true" className="mt-1 shrink-0">{icon}</span>
           <div className="min-w-0">
@@ -226,13 +227,13 @@ function QuickActionButton({ href, icon, title, subtitle }: QuickActionProps) {
     <a href={href} className={`group relative flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-none border border-line-light bg-paper p-4 text-ink transition-colors duration-150 hover:border-ember hover:bg-ink/5 active:bg-ink/10 motion-reduce:transition-none ${focusStyle}`}>
       <CornerTicks paper />
       <div className="flex min-w-0 items-center gap-3">
-        <span aria-hidden="true" className="shrink-0 text-ink/90">{icon}</span>
+        <span aria-hidden="true" className="shrink-0 text-ink">{icon}</span>
         <div className="min-w-0">
           <p className="text-sm font-semibold">{title}</p>
-          <p className="mt-1 text-sm leading-relaxed text-ink/90">{subtitle}</p>
+          <p className="mt-1 text-sm leading-relaxed text-ink">{subtitle}</p>
         </div>
       </div>
-      <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-ink/90 group-hover:text-ember" />
+      <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-ink group-hover:text-ember" />
     </a>
   );
 }
@@ -266,7 +267,7 @@ export default function Profile() {
   // Device capabilities for animation decisions
   const caps = useMemo(() => getDeviceCapabilities(), []);
   const reduceMotion = useReducedMotion();
-  const enableAnimations = !reduceMotion && !caps.prefersReducedMotion && !caps.isLowEnd;
+  const enableAnimations = reduceMotion === false && !caps.prefersReducedMotion && !caps.isLowEnd;
 
   const { data: certificationRecords } = useMyCertificationRecords(user?.id);
   const { data: externalCerts } = useMyExternalCertifications();
@@ -354,21 +355,24 @@ export default function Profile() {
   if (loading) {
     return (
       <DashboardLayout title="My Profile" pageHeading>
-        <div className="mx-auto w-full max-w-5xl bg-void pb-28 pt-5 sm:pt-6">
+        <div className="mx-auto w-full min-w-0 max-w-5xl bg-void pb-28 pt-5 font-body sm:pt-6">
           <h1 className="sr-only">My Profile</h1>
-          <div role="status" aria-busy="true" aria-live="polite" className="relative min-h-72 rounded-none border border-line-dark bg-surface-2 p-5 text-bone sm:p-8">
-            <CornerTicks />
-            <p className={`${eyebrowStyle} text-bone-2/70`}>01 / My Profile</p>
+          <div role="status" aria-busy="true" aria-live="polite" className="relative min-h-72 min-w-0 rounded-none border border-line-light bg-paper p-5 text-ink sm:p-6">
+            <CornerTicks paper />
+            <p className={`${eyebrowStyle} text-ink`}>01 / My Profile</p>
+            <h2 className="mt-3 font-display text-[clamp(1.75rem,4.5vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{displayName}</h2>
+            <p className="mt-3 text-sm leading-relaxed text-ink [overflow-wrap:anywhere]">{user?.email || profile?.email || 'Loading account details…'}</p>
             <div aria-hidden="true" className="mt-6 flex flex-wrap items-center gap-6">
-              <div className="h-28 w-28 rounded-none border border-line-dark bg-surface-3" />
+              <div className="h-28 w-28 rounded-none border border-line-light bg-ink/5" />
               <div className="min-w-0 flex-1 space-y-4">
-                <div className="h-8 w-3/4 rounded-none border border-line-dark bg-surface-3" />
-                <div className="h-4 w-1/2 rounded-none border border-line-dark bg-surface-3" />
+                <div className="h-8 w-3/4 rounded-none border border-line-light bg-ink/5" />
+                <div className="h-4 w-1/2 rounded-none border border-line-light bg-ink/5" />
               </div>
             </div>
-            <p className="mt-6 flex items-center gap-2 text-sm text-bone-2"><Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />Loading your profile...</p>
+            <p className="mt-6 flex items-center gap-2 text-sm text-ink"><Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />Loading your profile...</p>
           </div>
-          <div aria-hidden="true" className="relative mt-6 space-y-5 rounded-none border border-line-dark bg-surface-2 p-5 sm:p-8">
+          <p className={`${eyebrowStyle} mb-3 mt-6 text-bone-2/70`}>02 / Certifications</p>
+          <div aria-hidden="true" className="relative space-y-5 rounded-none border border-line-dark bg-surface-2 p-5 sm:p-6">
             <CornerTicks />
             <div className="h-5 w-1/3 border border-line-dark bg-surface-3" />
             <div className="grid gap-4 sm:grid-cols-2">
@@ -405,7 +409,7 @@ export default function Profile() {
         >
           <CornerTicks paper />
           <div className="min-w-0 p-5 sm:p-6">
-            <p className={`${eyebrowStyle} mb-3 text-ink/90`}>01 / My Profile</p>
+            <p className={`${eyebrowStyle} mb-3 text-ink`}>01 / My Profile</p>
             <h1 className="font-display text-[clamp(1.75rem,4.5vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{displayName}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 border border-line-light px-3 py-2 text-sm text-ink">
@@ -420,11 +424,11 @@ export default function Profile() {
                 )}
               </AnimatePresence>
             </div>
-            <p className="mt-3 flex min-w-0 items-start gap-2 text-sm leading-relaxed text-ink/90">
+            <p className="mt-3 flex min-w-0 items-start gap-2 text-sm leading-relaxed text-ink">
               <Mail aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" /><span className="min-w-0 [overflow-wrap:anywhere]">{user?.email || profile?.email || 'Not set'}</span>
             </p>
-            <p className="mt-3 text-sm leading-relaxed text-ink/90">Member since / {profile?.created_at ? formatDate(profile.created_at) : 'Unknown'}</p>
-            <div className="mt-3 space-y-1 border-t border-line-light pt-3 text-sm leading-relaxed text-ink/90">
+            <p className="mt-3 text-sm leading-relaxed text-ink">Member since / {profile?.created_at ? formatDate(profile.created_at) : 'Unknown'}</p>
+            <div className="mt-3 space-y-1 border-t border-line-light pt-3 text-sm leading-relaxed text-ink">
               {lastSyncedAt ? <p>Last synced <time dateTime={lastSyncedAt}>{formatTimestamp(lastSyncedAt)}</time>.</p> : <p>Sync time unavailable. Refresh your profile when connected.</p>}
               {profile?.updated_at && <p>Profile updated <time dateTime={profile.updated_at}>{formatTimestamp(profile.updated_at)}</time>.</p>}
             </div>
@@ -526,7 +530,7 @@ export default function Profile() {
                 { label: 'Last Updated', value: profile?.updated_at ? formatTimestamp(profile.updated_at) : 'Never', icon: RefreshCw },
               ].map((item) => (
                 <div key={item.label} className="min-w-0 border-b border-line-light py-4">
-                  <dt className={`${eyebrowStyle} flex items-center gap-2 text-ink/90`}><item.icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />{item.label}</dt>
+                  <dt className={`${eyebrowStyle} flex items-center gap-2 text-ink`}><item.icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />{item.label}</dt>
                   <dd className="mt-2 text-base font-medium tabular-nums [overflow-wrap:anywhere]">{item.value}</dd>
                 </div>
               ))}
