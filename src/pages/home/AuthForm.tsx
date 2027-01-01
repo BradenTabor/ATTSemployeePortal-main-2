@@ -11,7 +11,7 @@ interface AuthFormProps {
   hasSession: boolean;
 }
 
-const focusStyles = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ember,#FF3D00)]";
+const focusStyles = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink,#272625)]";
 const inputStyles = `block h-12 min-h-[48px] w-full min-w-0 appearance-none rounded-none border border-[color-mix(in_srgb,var(--ink)_28%,transparent)] bg-transparent px-3 py-2 text-base text-[var(--ink,#272625)] placeholder:text-[var(--ink-2,#6A6966)] transition-colors duration-150 hover:border-[color-mix(in_srgb,var(--ink)_45%,transparent)] aria-[invalid=true]:border-[var(--danger,#E5484D)] aria-[invalid=true]:bg-[color-mix(in_srgb,var(--danger)_4%,var(--paper))] disabled:cursor-not-allowed disabled:bg-[var(--paper-2)] disabled:opacity-60 motion-reduce:transition-none ${focusStyles}`;
 const labelStyles = "block [font-family:'Martian_Mono',monospace] text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--ink-2,#6A6966)]";
 
