@@ -11,6 +11,10 @@ criterion ≥4 and overall ≥4.0 from **both** graders).
 | round2 | Auth: motion, splash restyle, validation/loading/error states, custom select/date | **3.88 — fail** (D5=3) | blocked — OpenRouter 402 | D6/D8 improved to 4 |
 | round3 | Auth: staged entrance, luminous tree, traveling nodes, text masks, friendly errors | **3.88 — fail** (D4=3) | blocked — OpenRouter 402 | D5 improved to 4; masks read as black boxes |
 | round4 | Auth: soft artwork mask, composition fixes, illustration depth, distinct focus ring | **4.00 — pass** (all D1–D8 = 4) | **3.50 — fail** (F3=2; F1/F4/F6=3; auth-only capture) | Design approved; Astra (via Codex/ChatGPT account lane) correctly asked for authenticated flows, success/empty/offline states and mobile registration |
+| round5 | App shell + admin dashboard (authenticated) | **3.38 — fail** (D3/D4/D5/D6/D7=3) | **3.00 — fail** | First authenticated private capture |
+| round6 | Admin fixes + forms/profile/certs restyle | **3.63 — fail** (D4/D5/D7=3) | **3.13 — fail** (F2/F4=2) | Motion/reduced/mobile capture selection fixed |
+| round7 | Shell dock/top bar + admin/form/profile fixes | **3.75 — fail** (D4/D5=3) | **3.13 — fail** (F4=1) | Admin motion + sticky fixes; states capture added |
+| round8 | Count-ups/orbit + forms/profile layout + shell strip | **3.75 — fail** (D4/D7=3) | **3.25 — fail** (F7 count-up honesty) | Opus motion = 4 |
 
 ## Grader lanes
 
