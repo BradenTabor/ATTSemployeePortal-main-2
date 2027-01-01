@@ -74,11 +74,12 @@ function pickCandidateImages() {
   const topRank = (p) => {
     const b = path.basename(p);
     if (/^(desktop|mobile)-(home|admin|forms|profile|announcements)\.jpg$/.test(b)) return (b.startsWith('desktop') ? 0 : 1);
-    if (/empty/.test(b)) return 2;
-    if (/home-(error|validation|focus|hover|signup|loading)/.test(b)) return 3;
-    if (/offline/.test(b)) return 4;
+    if (/keyboard/.test(b)) return 2;
+    if (/empty/.test(b)) return 3;
+    if (/home-(error|validation|focus|hover|signup|loading)/.test(b)) return 4;
     if (/loading/.test(b)) return 5;
-    return 6;
+    if (/offline/.test(b)) return 6;
+    return 7;
   };
   tops.sort((a, b) => topRank(a) - topRank(b) || a.localeCompare(b));
   const picked = [];
@@ -87,7 +88,7 @@ function pickCandidateImages() {
   if (motion.length) picked.push(...spread(motion, Math.min(3, Math.max(1, Math.floor(MAX_CANDIDATE * 0.2)))));
   // Then cover every screen/state top shot, then fill remaining slots with scroll tiles evenly.
   const cap = (n) => Math.max(0, Math.min(n, MAX_CANDIDATE - picked.length));
-  picked.push(...spread(tops, cap(tops.length)));
+  picked.push(...tops.slice(0, cap(tops.length)));
   picked.push(...spread(scroll, cap(MAX_CANDIDATE - picked.length)));
   if (picked.length < MAX_CANDIDATE) {
     picked.push(...spread(all.filter((p) => !picked.includes(p)), MAX_CANDIDATE - picked.length));

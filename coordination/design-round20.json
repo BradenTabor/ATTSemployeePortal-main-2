@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r20.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "boot-r20",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 20 loading-skeleton contrast fix for ATTS CANOPY/ORBITAL (round-18 feedback docs/design/review/round18-feedback.md \u2014 Opus 4.00 PASS; Astra F4/F6: admin and profile loading captures are near-black/illegible). Read coordination/design-contract-r20.md, docs/design/review/round18-feedback.md, index.html, src/components/SessionOverlay.tsx, src/components/LoadingScreen.tsx and src/index.css first.\n\nEdit ONLY index.html and src/components/SessionOverlay.tsx.\n\n1) The pre-hydration boot skeleton (index.html) and the SessionOverlay skeleton must be clearly VISIBLE during loading, not near-black. Raise contrast: page base void (#070B0A-ish), skeleton blocks surface-2 (#161D19 / similar) with 1px border rgba(224,222,215,0.16-0.20), brand wordmark in bone, 'LOADING' / 'RESTORING SESSION' label in bone-2 11px mono, ember #FF3D00 hairline sweep/label accent. Skeleton shapes: top bar (56-64px) + content blocks (title line, 4 KPI blocks, 2 panel rows) \u2014 clearly readable blocks, no centered full-screen card.\n2) Ensure both index.html static splash and SessionOverlay use the same visual skeleton language so the 180ms loading capture shows a lit structured shell (not a black frame). Add subtle static fallback under prefers-reduced-motion.\n3) Keep it lightweight, no external requests, accessible role=status/aria-live; disappears on React mount; keep index meta/scripts/manifest intact.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r20.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round18-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "index.html",
+        "src/components/SessionOverlay.tsx",
+        "src/components/LoadingScreen.tsx"
+      ],
+      "outputs": [
+        "index.html",
+        "src/components/SessionOverlay.tsx"
+      ]
+    },
+    {
+      "id": "auth-r20",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 20 disabled-style fix for sign-in (round-18 feedback docs/design/review/round18-feedback.md \u2014 Opus D3/D6: offline 'Sign In' and 'Forgot your password?' render as solid black blocks on paper). Root cause: offlineActionStyles includes bg-void + disabled:!bg-void which outranks the global .canopy-disabled/:disabled transparent rule. Read coordination/design-contract-r20.md, docs/design/review/round18-feedback.md, src/pages/home/AuthForm.tsx, src/pages/home/useAuthForm.ts and src/index.css first.\n\nEdit ONLY src/pages/home/AuthForm.tsx and src/pages/home/useAuthForm.ts.\n\n1) Offline Sign In button: remove bg-void and disabled:!bg-void from offlineActionStyles; result must be transparent background (paper shows through), dashed 1px border (rgba(39,38,37,0.35) visible on paper), readable muted ink text (~0.62-0.72 opacity but still contrast >=4.5:1 on paper), cursor-not-allowed, disabled attr \u2014 NOT solid black/void. Keep loading state solid ember with spinner + 'Signing in...' readable.\n2) Forgot your password offline: keep as a normal muted UNDERLINED LINK (no border box/padding block, no dashed block, no fill) with aria-disabled and pointer-events none; it must not look like a button/block. Same for any other link-style action.\n3) Ensure enabling logic untouched; keep single offline sentence, validation/error/loading behavior, labels/ids/aria/motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r20.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round18-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/useAuthForm.ts",
+        "src/pages/home/AuthShell.tsx"
+      ],
+      "outputs": [
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/useAuthForm.ts"
+      ]
+    },
+    {
+      "id": "offline-r20",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 20 Sync Feed disabled fix for ATTS CANOPY/ORBITAL (round-18 feedback docs/design/review/round18-feedback.md \u2014 Opus D3/D6: offline disabled 'Sync Feed' renders solid black / outweighs enabled). Read coordination/design-contract-r20.md, docs/design/review/round18-feedback.md, src/components/OfflineModeBanner.tsx, src/components/OfflineFormIndicator.tsx and src/index.css first.\n\nEdit ONLY src/components/OfflineModeBanner.tsx and src/components/OfflineFormIndicator.tsx.\n\n1) Find the Sync Feed/retry button class chain and eliminate every solid background that applies while disabled (bg-void/base bg classes without enabled:, disabled:bg-* overrides, inline styles). While offline/disabled it MUST compute to transparent background, visible dashed 1px border (rgba(224,222,215,0.35) on dark; ink-35% on paper), readable muted label (>=0.72 opacity / >=4.5:1), cursor-not-allowed \u2014 and clearly quieter than the enabled ember-hairline state. Prefer explicit `enabled:` prefixes for enabled-only styling + `.canopy-disabled`/disabled utilities that don't fight index.css specificity.\n2) Verify in both dark banner and paper contexts (if banner can sit on paper). Keep guidance copy, single ember square marker, aria-live, retry/sync handlers/hooks.\n3) OfflineFormIndicator: ensure any inline action follows same disabled token and guidance remains readable.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r20.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round18-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/OfflineModeBanner.tsx",
+        "src/components/OfflineFormIndicator.tsx",
+        "src/components/OfflineSyncIndicator.tsx",
+        "tests/unit/components/offline/OfflineFormIndicator.test.tsx",
+        "tests/unit/components/offline/OfflineModeBanner.test.tsx"
+      ],
+      "outputs": [
+        "src/components/OfflineModeBanner.tsx",
+        "src/components/OfflineFormIndicator.tsx"
+      ]
+    },
+    {
+      "id": "announcements-r20",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 20 Announcements polish for ATTS CANOPY/ORBITAL (round-18 feedback docs/design/review/round18-feedback.md \u2014 Opus 4.00 PASS; Astra F7=3: loading shows 'LIVE SYNCED' + '0 of 0 loaded'). Read coordination/design-contract-r20.md, docs/design/review/round18-feedback.md, src/pages/Announcements.tsx and src/index.css first.\n\nEdit ONLY src/pages/Announcements.tsx.\n\n1) Loading state bug: while announcements are loading, do NOT show 'LIVE SYNCED' or '0 of 0 loaded'. Show explicit loading status (e.g., 'LOADING BROADCASTS' / 'SYNCING' with ember square) and placeholder counts ('\u2014 of \u2014' or skeleton) until data is confirmed; only show 'LIVE SYNCED' once loaded && online; show 'CACHED/OFFLINE' when offline cached. Ensure loading skeleton is visibly lit (surface-2 blocks + hairlines), not near-black.\n2) 'Latest signal' card: its right half is empty on desktop \u2014 fill with metadata/actions (date, audience, link/read action) or widen the text measure/restructure card so no dead half.\n3) Standardize mono eyebrow typography in this file to match admin/profile/forms (single size/tracking, e.g. 11px tracking 0.18em uppercase, bone-2 at 70%); announcements labels currently larger than others.\n4) Keep unified paper, ink ticks, one-row toolbar, tree depth, mobile wrap/placeholder, single ember offline notice, all hooks/handlers/ids/aria.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r20.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round18-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/Announcements.tsx",
+        "src/components/AnnouncementDetailModal.tsx"
+      ],
+      "outputs": [
+        "src/pages/Announcements.tsx"
+      ]
+    },
+    {
+      "id": "forms-profile-r20",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 20 Profile/Forms polish for ATTS CANOPY/ORBITAL (round-18 feedback docs/design/review/round18-feedback.md \u2014 Opus 4.00 PASS; D4: profile art butts against black photo card, 'PROFILE PHOTO' label runs past button column; D2 mono sizes drift). Read coordination/design-contract-r20.md, docs/design/review/round18-feedback.md, src/pages/forms/Forms.tsx, src/pages/Profile.tsx, src/components/profile/AvatarUpload.tsx and src/index.css first.\n\nEdit ONLY src/pages/forms/Forms.tsx and src/pages/Profile.tsx.\n\n1) Profile desktop header: add clear gutter (16-24px) between the terrain/tree illustration and the black photo card; keep 'PROFILE PHOTO' label inside the card's inner padding (no overflow past button column; wrap/left-align or place label above card). Re-balance the header row; reduce empty space.\n2) Standardize mono eyebrow size/tracking in Forms + Profile to one token (11px, tracking 0.18em, uppercase, bone-2/70) matching admin/announcements; reduce size drift.\n3) Ensure forms external Google Forms notice + offline guidance remain clear, cards aligned; darken paper secondary text for >=4.5:1 small-text contrast.\n4) Verify disabled styling on profile uses dashed visible border + transparent bg (not solid); keep illustration depth, flattened paper header, freshness timestamp, single photo action, all hooks/ids/aria/handlers.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r20.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round18-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx",
+        "src/components/profile/AvatarUpload.tsx"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx"
+      ]
+    },
+    {
+      "id": "admin-chrome-r20",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 20 admin/offline freshness + bottom clearance for ATTS CANOPY/ORBITAL (round-18 feedback docs/design/review/round18-feedback.md \u2014 Opus 4.00 PASS; D7 bottom bar slices headings/'02 / CERTIFICATIONS'; Astra F7 offline dashboard metrics need freshness). Read coordination/design-contract-r20.md, docs/design/review/round18-feedback.md, src/pages/admin/AdminDashboard.tsx, src/layouts/DashboardLayout.tsx, src/components/ReturnButton.tsx and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminDashboard.tsx, src/layouts/DashboardLayout.tsx, src/components/ReturnButton.tsx.\n\n1) Bottom bar clearance: increase scroll container bottom padding + scroll-padding-bottom (e.g., dock height + 40px) so headings/list rows never sit sliced under the fixed dock during scrolling; if any fade band remains, ensure it's only a subtle hairline gradient at the bar top (no hard band across cards). Keep solid dock bar on mobile.\n2) Admin offline freshness: when the app is offline (use navigator.onLine or offline context) show a small square hairline meta chip beside the stats/hero e.g. 'OFFLINE \u00b7 cached values' (only if values are cached; honest wording, no fake timestamps; if a last-updated value exists use it). Hide when online. Keep aria-live/status.\n3) Ensure admin surface separation remains (panel vs page bg) and duplicate mobile header stays removed.\n4) Keep hooks/guards/SECTION_IDS/aria/copy/handlers; authoritative counts; reduced-motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r20.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round18-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/ReturnButton.tsx",
+        "src/components/canopy/InstrumentBar.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/ReturnButton.tsx"
+      ]
+    }
+  ]
+}
