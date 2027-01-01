@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +20,8 @@ interface SectionRailProps {
 /**
  * SectionRail — the instrument index for a long page.
  * Desktop: a hairline numbered index with an ember selection bar.
- * Mobile: a masked horizontal strip that keeps the selected chip in view.
+ * Phone: an active label and a disclosure listing every section in full.
+ * Tablet: a masked horizontal strip that keeps the selected chip in view.
  * Sticky hosts use top-[var(--app-header-h)] on mobile and
  * lg:top-[calc(var(--app-header-h)+16px)] on desktop. DashboardLayout also
  * exposes --app-section-rail-top and --app-section-rail-desktop-top aliases.
@@ -28,7 +30,11 @@ interface SectionRailProps {
 export function SectionRail({ sections, active, onJump, className }: SectionRailProps) {
   const activeTabRef = useRef<HTMLButtonElement>(null);
   const mobileStripRef = useRef<HTMLDivElement>(null);
+  const sectionsButtonRef = useRef<HTMLButtonElement>(null);
+  const [sectionsOpen, setSectionsOpen] = useState(false);
+  const sectionsMenuId = useId();
   const reducedMotion = useReducedMotion();
+  const activeIndex = sections.findIndex((section) => section.id === active);
 
   useEffect(() => {
     const el = activeTabRef.current;
@@ -79,10 +85,84 @@ export function SectionRail({ sections, active, onJump, className }: SectionRail
         })}
       </ul>
 
-      {/* mobile horizontal */}
+      {/* Phone disclosure: full titles remain reachable without horizontal clipping. */}
+      <div
+        className="px-6 py-1 sm:hidden"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setSectionsOpen(false);
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || !sectionsOpen) return;
+          event.preventDefault();
+          event.stopPropagation();
+          setSectionsOpen(false);
+          sectionsButtonRef.current?.focus({ preventScroll: true });
+        }}
+      >
+        <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+          <p className="min-w-0 break-words text-sm leading-snug text-bone">
+            {activeIndex >= 0 ? <><span className="font-mono text-ember">{String(activeIndex + 1).padStart(2, "0")} / </span>{sections[activeIndex].label}</> : "Page sections"}
+          </p>
+          <button
+            ref={sectionsButtonRef}
+            type="button"
+            aria-expanded={sectionsOpen}
+            aria-controls={sectionsMenuId}
+            onClick={() => setSectionsOpen((open) => !open)}
+            className="flex min-h-11 items-center gap-2 rounded-none border border-ember bg-void px-3 py-2 text-sm text-ember transition-colors duration-150 hover:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
+          >
+            Sections
+            <ChevronDown aria-hidden="true" className={cn("h-4 w-4 motion-reduce:transform-none", sectionsOpen && "rotate-180")} />
+          </button>
+          <ul
+            id={sectionsMenuId}
+            hidden={!sectionsOpen}
+            className="absolute inset-x-0 top-full z-10 mt-2 max-h-[min(50vh,24rem)] overflow-y-auto overscroll-contain rounded-none border border-line-dark bg-void p-1"
+            onKeyDown={(event) => {
+              if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+              const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button"));
+              if (!buttons.length) return;
+              const index = buttons.findIndex((button) => button === document.activeElement);
+              const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 :
+                (index + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
+              event.preventDefault();
+              buttons[next].focus();
+            }}
+          >
+            {sections.map((section, index) => {
+              const isActive = section.id === active;
+              return (
+                <li key={section.id}>
+                  <button
+                    type="button"
+                    aria-current={isActive ? "true" : undefined}
+                    onClick={() => {
+                      setSectionsOpen(false);
+                      sectionsButtonRef.current?.focus({ preventScroll: true });
+                      onJump(section.id);
+                    }}
+                    className={cn(
+                      "flex min-h-11 w-full items-center gap-3 rounded-none border px-3 py-2 text-left text-sm transition-colors duration-150 focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none",
+                      isActive ? "border-ember bg-ember/10 text-ember" : "border-transparent text-bone-2 hover:border-line-dark hover:bg-surface-2 hover:text-bone"
+                    )}
+                  >
+                    <span className="shrink-0 font-mono">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="min-w-0 flex-1 break-words">{section.label}</span>
+                    {section.count !== undefined && section.count > 0 && (
+                      <span className={cn("shrink-0 border px-1.5 py-0.5 font-mono", isActive ? "border-ember" : "border-line-dark")}>{section.count}</span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+
+      {/* tablet horizontal */}
       <div
         ref={mobileStripRef}
-        className="flex max-w-full scroll-px-6 gap-2 overflow-x-auto px-6 py-1 lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="hidden max-w-full scroll-px-6 gap-2 overflow-x-auto px-6 py-1 sm:flex lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         style={{
           maskImage: "linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent)",
           WebkitMaskImage: "linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent)",

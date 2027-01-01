@@ -152,7 +152,7 @@ function briefingDisplay(title: string) {
   };
 }
 
-/** Compact mobile backdrop; desktop reserves the full trunk/base in flow. */
+/** Desktop illustration reserves the full trunk/base in flow. */
 function CanopyBlueprint({ reduce }: { reduce: boolean }) {
   return (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 440 340" fill="none"
@@ -618,7 +618,7 @@ export default function AdminDashboard() {
                           Every instrument of the operation on one surface — people, broadcasts, requests and safety.
                         </p>
                       </div>
-                      <div className="pointer-events-none absolute -bottom-5 -right-8 w-[38%] max-w-[128px] opacity-[0.14] [mask-image:linear-gradient(to_right,transparent,black_65%)] md:static md:w-full md:max-w-none md:pb-4 md:opacity-100 md:[mask-image:none]">
+                      <div className="pointer-events-none hidden md:block md:w-full md:pb-4">
                         <CanopyBlueprint reduce={reduce} />
                       </div>
                     </div>

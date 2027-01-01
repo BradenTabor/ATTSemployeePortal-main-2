@@ -163,7 +163,7 @@ const CATEGORY_OPTIONS: CategoryFilterOption[] = [
   ...(Object.keys(CATEGORY_META) as FormCategory[]),
 ];
 
-const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ember";
+const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
 const chipClass = "text-sm font-medium text-ink/80";
 
 function CornerTicks({ paper = false }: { paper?: boolean }) {
@@ -204,7 +204,7 @@ const FormCard = ({ form, index, horizontal = false, onJsaPickerOpen, compliance
     <>
       <CornerTicks paper />
       <div className={cn("mb-4 flex items-center justify-between gap-3", horizontal && "sm:col-span-2")}>
-        <span className="type-instrument text-ink/80">{String(index + 1).padStart(2, "0")} / FORM</span>
+        <span className="type-instrument sm:text-sm text-ink/80">{String(index + 1).padStart(2, "0")} / FORM</span>
         <span className={chipClass}>{isExternal ? "Ext" : "Int"}</span>
       </div>
       <div className="mb-4 flex items-start gap-3">
@@ -279,7 +279,7 @@ const FormCategorySection = ({ category, forms, onJsaPickerOpen, complianceStatu
         </h2>
         <p className="mt-2 hidden text-sm leading-relaxed text-bone-2 sm:block">{CATEGORY_META[category].description}</p>
       </div>
-      <span className="type-instrument shrink-0 py-1 text-bone-2">{forms.length} form{forms.length !== 1 ? "s" : ""}</span>
+      <span className="type-instrument sm:text-sm shrink-0 py-1 text-bone-2">{forms.length} form{forms.length !== 1 ? "s" : ""}</span>
     </div>
     <div className={cn("grid grid-cols-1 gap-4", forms.length === 2 ? "sm:grid-cols-2" : forms.length > 2 && "sm:grid-cols-2 xl:grid-cols-3")}>
       {forms.map((form) => (
@@ -305,7 +305,7 @@ const searchInputId = "forms-search";
 
 const SearchBar = ({ value, onChange }: SearchBarProps) => (
   <div className="min-w-0">
-    <label htmlFor={searchInputId} className="type-instrument mb-2 block text-bone-2">01 / Find a form</label>
+    <label htmlFor={searchInputId} className="type-instrument sm:text-sm mb-2 block text-bone-2">01 / Find a form</label>
     <div className="relative">
       <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-2" aria-hidden="true" />
       <input
@@ -377,7 +377,7 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
   return (
   <div className="min-w-0">
   <div className="relative min-w-0">
-  <div id="forms-category-rail" ref={railRef} className="relative flex min-w-0 snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Form categories" aria-describedby="forms-category-help">
+  <div id="forms-category-rail" ref={railRef} className="relative flex min-w-0 snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Form categories" aria-describedby="forms-category-help">
     {CATEGORY_OPTIONS.map((category) => {
       const isActive = category === activeCategory;
       const mobileLabel = category === "Finance & Procurement" ? "Finance"
@@ -395,7 +395,6 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
           className={cn(
             "flex min-h-11 min-w-max basis-[44%] shrink-0 snap-start snap-always items-center justify-center gap-2 rounded-none border px-2 py-2 text-sm font-medium transition-colors duration-150 ease-[var(--ease-swift)] active:bg-surface-3 motion-reduce:transition-none sm:basis-auto sm:gap-3 sm:px-3",
             focusRing,
-            "focus-visible:outline-offset-[-3px]",
             isActive ? "border-ember bg-ember/10 text-ember active:bg-ember/10" : "border-line-dark bg-surface-1 text-bone-2 hover:border-ember hover:text-bone"
           )}
         >
@@ -434,7 +433,7 @@ const EmptyState = ({ query, onReset, onJsaPickerOpen }: { query: string; onRese
       </button>
     </div>
     <nav aria-label="Suggested forms" className="min-w-0 border-t border-line-dark pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-      <p className="type-instrument mb-3 text-bone-2">Suggested forms</p>
+      <p className="type-instrument sm:text-sm mb-3 text-bone-2">Suggested forms</p>
       <p className="mb-4 text-sm leading-relaxed text-bone-2">Start with a common field or employee form.</p>
       {formsCatalog.filter((form) => ["daily-jsa", "dvir", "request-time-off"].includes(form.id)).map((form) => {
         const Icon = form.icon;
@@ -565,8 +564,8 @@ export default function Forms() {
           <div className="relative isolate grid min-w-0 items-center gap-4 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_12rem] sm:px-6 lg:grid-cols-[minmax(0,1fr)_15rem] lg:px-8">
             <div className="min-w-0">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-bone-2">
-                <p className="type-instrument">Company Forms</p>
-                <span className="type-instrument" role="status">{filteredForms.length} of {formsCatalog.length} forms</span>
+                <p className="type-instrument sm:text-sm">Company Forms</p>
+                <span className="type-instrument sm:text-sm" role="status">{filteredForms.length} of {formsCatalog.length} forms</span>
               </div>
               <h1 className="type-display text-[clamp(1.75rem,5vw,3rem)] text-bone">
                 <span className="inline-block sm:block">Pick the <em className="type-editorial">Form</em></span>{" "}
@@ -575,8 +574,12 @@ export default function Forms() {
               <p className="mt-3 hidden max-w-xl text-[15px] leading-relaxed text-bone-2 sm:block">Organized categories, instant search, and easy access</p>
             </div>
           <figure aria-hidden="true" className="pointer-events-none hidden w-full justify-self-end sm:block">
-          <svg focusable="false" viewBox="0 0 320 280" className="h-36 w-full text-blueprint lg:h-40" fill="none">
+          <svg focusable="false" viewBox="0 0 320 280" className="h-44 w-full text-blueprint lg:h-52" fill="none">
             <defs>
+              <radialGradient id="forms-blueprint-halo">
+                <stop stopColor="var(--blueprint)" stopOpacity="0.18" />
+                <stop offset="1" stopColor="var(--blueprint)" stopOpacity="0" />
+              </radialGradient>
               <pattern id="forms-orbital-grid" width="24" height="24" patternUnits="userSpaceOnUse">
                 <circle cx="1" cy="1" r="1" fill="currentColor" fillOpacity="0.25" />
               </pattern>
@@ -585,13 +588,19 @@ export default function Forms() {
               </pattern>
               <path id="forms-canopy-outline" d="M80 158C51 149 56 112 82 103C75 76 104 54 129 64C140 33 181 32 196 60C228 49 253 73 247 100C279 112 273 149 246 158C225 184 192 170 163 181C134 168 101 185 80 158Z" />
             </defs>
+            <ellipse cx="164" cy="130" rx="154" ry="132" fill="url(#forms-blueprint-halo)" />
             <path d="M0 0H320V280H0Z" fill="url(#forms-orbital-grid)" />
             <g stroke="currentColor" strokeWidth="1">
               <path d="M40 24H280V232H40ZM40 80H280M40 184H280M88 24V232M232 24V232" strokeOpacity="0.3" />
               <use href="#forms-canopy-outline" x="9" y="10" strokeOpacity="0.3" strokeWidth="0.75" />
-              <use href="#forms-canopy-outline" fill="var(--surface-2)" strokeWidth="1.8" strokeOpacity="0.95" />
+              <use href="#forms-canopy-outline" fill="var(--surface-2)" strokeWidth="2.4" strokeOpacity="0.95" />
               <use href="#forms-canopy-outline" fill="url(#forms-canopy-depth)" stroke="none" />
               <path d="M83 143C69 123 91 107 108 110C96 86 125 73 142 86C147 58 182 57 189 84C215 70 238 94 223 115C248 119 250 144 229 151C209 167 186 150 162 165C139 151 108 168 95 149" strokeWidth="0.75" strokeOpacity="0.6" />
+              <g fill="currentColor" stroke="none">
+                {Array.from({ length: 48 }, (_, index) => (
+                  <circle key={index} cx={86 + (index * 37) % 154} cy={74 + (index * 23) % 78} r={index % 4 === 0 ? 1.7 : 0.8} opacity={index % 4 === 0 ? 0.75 : 0.35} />
+                ))}
+              </g>
               <path d="M148 218L152 147L131 125M172 218L168 145L195 117M160 170V101M152 150L107 135M168 148L219 132M160 122L143 104M160 113L179 96" strokeWidth="1.8" strokeOpacity="0.85" />
               <path d="M72 220H248M96 228H224" strokeOpacity="0.6" />
               <path d="M88 96H232M72 144H248M160 24V232M56 48V192M50 48H62M50 192H62" strokeDasharray="2 5" strokeOpacity="0.4" />
@@ -601,7 +610,7 @@ export default function Forms() {
               </g>
             </g>
           </svg>
-          <figcaption className="type-instrument text-right text-bone-2">Field / 01</figcaption>
+          <figcaption className="type-instrument sm:text-sm text-right text-bone-2">Field / 01</figcaption>
           </figure>
           </div>
           <div className="relative min-w-0 border-t border-line-dark bg-surface-1 px-4 py-4 sm:px-6 lg:px-8">

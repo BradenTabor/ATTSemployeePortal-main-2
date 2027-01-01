@@ -59,8 +59,11 @@ interface UserProfile {
 }
 
 
-const focusStyle = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-void';
-const actionStyle = `inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-sm font-medium text-bone transition-colors duration-150 hover:border-ember hover:bg-surface-3 disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-dark disabled:bg-surface-1 disabled:text-bone-2 motion-reduce:transition-none ${focusStyle}`;
+const focusStyle = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember';
+const disabledStyle = 'disabled:cursor-not-allowed disabled:border disabled:border-dashed disabled:border-line-dark disabled:bg-void disabled:text-[color-mix(in_srgb,var(--bone-2)_80%,transparent)]';
+// Keep embedded photo and notification controls on the same page-level contract.
+const embeddedControlStyle = '[&_button:disabled]:cursor-not-allowed [&_button:disabled]:rounded-none [&_button:disabled]:border [&_button:disabled]:border-dashed [&_button:disabled]:border-line-dark [&_button:disabled]:bg-void [&_button:disabled]:text-[color-mix(in_srgb,var(--bone-2)_80%,transparent)] [&_button:disabled]:opacity-100 [&_button:focus-visible]:ring-0 [&_button:focus-visible]:outline [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-ember';
+const actionStyle = `inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-sm font-medium text-bone transition-colors duration-150 enabled:hover:border-ember enabled:hover:bg-surface-3 motion-reduce:transition-none ${focusStyle} ${disabledStyle}`;
 const revealVariants: Variants = {
   hidden: { opacity: 0, y: 12 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.2, 0.7, 0.2, 1] } },
@@ -159,12 +162,12 @@ function CertNotificationToggleCard({
           disabled={loading || disabled}
           aria-describedby={disabled ? 'profile-offline-notice' : undefined}
           onClick={onToggle}
-          className={`group flex min-h-11 w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-none bg-transparent py-1 ${loading ? 'disabled:cursor-wait' : 'disabled:cursor-not-allowed'} ${focusStyle}`}
+          className={`group flex min-h-11 w-20 shrink-0 flex-col items-center justify-center gap-1 rounded-none border border-transparent bg-transparent py-1 text-bone-2 ${disabledStyle} ${focusStyle}`}
         >
-          <span aria-hidden="true" className={`relative block h-7 w-14 rounded-none border transition-colors duration-150 motion-reduce:transition-none ${disabled ? 'border-dashed border-line-dark bg-surface-1' : enabled ? 'border-ember bg-ember/10 group-hover:border-ember' : 'border-line-dark bg-void group-hover:border-ember'} ${loading ? 'border-dashed' : ''}`}>
-            <span className={`absolute top-1 h-[18px] w-[18px] rounded-none border transition-[left,background-color,border-color] duration-150 motion-reduce:transition-none ${enabled ? 'left-8' : 'left-1'} ${enabled && !disabled ? 'border-ember bg-ink' : 'border-bone-2 bg-bone-2'}`} />
+          <span aria-hidden="true" className={`relative block h-7 w-14 rounded-none border transition-colors duration-150 motion-reduce:transition-none ${disabled || loading ? 'border-transparent bg-transparent' : enabled ? 'border-ember bg-ember/10 group-hover:border-ember' : 'border-line-dark bg-void group-hover:border-ember'}`}>
+            <span className={`absolute top-1 h-[18px] w-[18px] rounded-none border transition-[left,background-color,border-color] duration-150 motion-reduce:transition-none ${enabled ? 'left-8' : 'left-1'} ${disabled || loading ? 'border-current bg-transparent' : enabled ? 'border-ember bg-ink' : 'border-bone-2 bg-bone-2'}`} />
           </span>
-          <span className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-bone-2">{loading ? 'Saving…' : disabled ? 'Offline' : enabled ? 'On' : 'Off'}</span>
+          <span className="font-mono text-sm uppercase leading-relaxed tracking-[0.08em] text-current">{loading ? 'Saving…' : disabled ? 'Offline' : enabled ? 'On' : 'Off'}</span>
         </button>
       </div>
     </div>
@@ -192,7 +195,7 @@ function ProfileSection({ id, number, title, subtitle, icon, children, paper = f
     >
       <CornerTicks paper={paper} />
       <div className={`mb-5 border-b pb-5 ${paper ? 'border-line-light' : 'border-line-dark'}`}>
-        <p className={`type-instrument mb-3 ${paper ? 'text-ink' : 'text-bone-2'}`}>{number} / {title}</p>
+        <p className={`type-instrument sm:text-sm mb-3 ${paper ? 'text-ink' : 'text-bone-2'}`}>{number} / {title}</p>
         <div className="flex items-start gap-3">
           <span aria-hidden="true" className="mt-1 shrink-0">{icon}</span>
           <div className="min-w-0">
@@ -350,7 +353,7 @@ export default function Profile() {
           <h1 className="sr-only">My Profile</h1>
           <div role="status" aria-busy="true" aria-live="polite" className="relative min-h-72 rounded-none border border-line-dark bg-surface-2 p-5 text-bone sm:p-8">
             <CornerTicks />
-            <p className="type-instrument text-bone-2">01 / Profile</p>
+            <p className="type-instrument sm:text-sm text-bone-2">01 / Profile</p>
             <div aria-hidden="true" className="mt-6 flex flex-wrap items-center gap-6">
               <div className="h-28 w-28 rounded-none border border-line-dark bg-surface-3" />
               <div className="min-w-0 flex-1 space-y-4">
@@ -393,33 +396,70 @@ export default function Profile() {
           variants={revealVariants}
           initial={enableAnimations ? 'hidden' : false}
           animate="visible"
-          className="relative isolate min-w-0 rounded-none border border-line-dark bg-surface-2 p-5 sm:p-8"
+          className="relative isolate min-w-0 rounded-none border border-line-dark bg-surface-2"
         >
-          <CornerTicks />
-          <div className="relative mb-6 flex flex-wrap items-end justify-between gap-4 border border-line-light bg-paper p-4 text-ink sm:p-5">
+          <div className="relative grid min-w-0 gap-4 border-b border-line-light bg-paper p-5 text-ink sm:grid-cols-[minmax(0,1fr)_11rem] sm:p-8">
             <CornerTicks paper />
-            <div>
-              <p className="type-instrument mb-3 text-ink/80">01 / Profile</p>
-              <p className="font-display text-[clamp(2rem,5vw,3rem)] font-semibold leading-none tracking-[-0.03em]">My <span className="type-editorial">Profile</span></p>
+            <div className="relative z-10 min-w-0">
+              <p className="type-instrument sm:text-sm mb-3 text-ink/80">01 / Profile</p>
+              <p className="pr-20 font-display text-[clamp(2rem,5vw,3rem)] font-semibold leading-none tracking-[-0.03em] sm:pr-0">My <span className="type-editorial">Profile</span></p>
+              <a href="/contact" className={`mt-5 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-4 py-2 text-sm font-semibold text-void transition-colors duration-150 hover:bg-paper hover:text-ink motion-reduce:transition-none ${focusStyle}`}>
+                <User aria-hidden="true" className="h-4 w-4 shrink-0" />Update personal info
+              </a>
             </div>
-            <a href="/contact" className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-4 py-2 text-sm font-semibold text-void transition-colors duration-150 hover:bg-paper hover:text-ink motion-reduce:transition-none ${focusStyle}`}>
-              <User aria-hidden="true" className="h-4 w-4" />Update personal info
-            </a>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 240 240" className="pointer-events-none absolute right-1 top-1 h-28 w-28 text-blueprint sm:static sm:h-44 sm:w-44 sm:self-center sm:justify-self-end" fill="none" stroke="currentColor" strokeWidth="1">
+            <defs>
+              <radialGradient id="profile-blueprint-halo">
+                <stop stopColor="var(--blueprint)" stopOpacity="0.18" />
+                <stop offset="1" stopColor="var(--blueprint)" stopOpacity="0" />
+              </radialGradient>
+              <pattern id="profile-orbital-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="1" cy="1" r="1" fill="currentColor" fillOpacity="0.25" stroke="none" />
+              </pattern>
+              <pattern id="profile-canopy-depth" width="7" height="7" patternUnits="userSpaceOnUse">
+                <path d="M0 7L7 0" strokeWidth="0.5" strokeOpacity="0.25" />
+              </pattern>
+              <path id="profile-canopy-outline" d="M158 42L140 74H148L126 110H139L114 148H202L177 110H190L168 74H176ZM158 148V174" />
+            </defs>
+            <ellipse cx="148" cy="118" rx="116" ry="112" fill="url(#profile-blueprint-halo)" stroke="none" />
+            <path d="M8 8H232V232H8Z" fill="url(#profile-orbital-grid)" stroke="none" />
+            <path d="M16 32H224M16 112H224M16 192H224M64 16V224M176 16V224" strokeWidth="0.75" strokeOpacity="0.18" />
+            <path d="M16 131L65 82L104 113L136 91L224 139M16 143L66 99L104 128L139 110L224 151" strokeWidth="0.75" strokeOpacity="0.5" />
+            <path d="M16 170C56 140 86 179 124 159S191 148 224 169V216H16Z" fill="var(--paper)" stroke="none" />
+            <path d="M16 170C56 140 86 179 124 159S191 148 224 169" strokeWidth="1.8" strokeOpacity="0.85" />
+            <path d="M16 183C54 151 89 191 127 173S189 159 224 182M16 197C53 165 92 205 130 187S189 173 224 195M16 211C55 181 94 219 134 201S190 188 224 209" strokeWidth="0.75" strokeOpacity="0.65" />
+            <path d="M24 215C59 193 97 226 135 212S193 199 216 215" strokeDasharray="1 4" strokeOpacity="0.5" />
+            <use href="#profile-canopy-outline" x="6" y="5" strokeOpacity="0.3" strokeWidth="0.75" />
+            <use href="#profile-canopy-outline" fill="var(--paper)" strokeWidth="2.4" strokeOpacity="0.95" />
+            <use href="#profile-canopy-outline" fill="url(#profile-canopy-depth)" stroke="none" />
+            <path d="M158 63V148M158 91L146 104M158 116L174 132" strokeOpacity="0.65" />
+            <path d="M62 119L50 141H56L39 166H85L68 141H74ZM62 166V180" strokeWidth="1.25" fill="var(--paper)" strokeOpacity="0.75" />
+            <g fill="currentColor" stroke="none">
+              {Array.from({ length: 32 }, (_, index) => (
+                <circle key={index} cx={114 + (index * 31) % 92} cy={38 + (index * 17) % 104} r={index % 3 === 0 ? 1.6 : 0.8} opacity={index % 3 === 0 ? 0.7 : 0.35} />
+              ))}
+            </g>
+            <path d="M28 40V128M22 40H34M22 128H34M158 24V180M104 44H208" strokeDasharray="2 5" strokeOpacity="0.4" />
+            <path d="M192 110H216V88M8 16H24M16 8V24M216 224H232M224 216V232M28 224H192" strokeOpacity="0.65" />
+            <g fill="var(--paper)" strokeWidth="1.25">
+              <circle cx="65" cy="82" r="3" /><circle cx="136" cy="91" r="3" /><circle cx="158" cy="42" r="3" />
+            </g>
+          </svg>
           </div>
+          <div className="min-w-0 p-5 sm:p-8">
           {!isOnline && (
             <div id="profile-offline-notice" role="status" className="mb-6 border border-line-dark bg-surface-1 p-4">
-              <p className="type-instrument flex items-center gap-2 text-bone-2">
+              <p className="type-instrument sm:text-sm flex items-center gap-2 text-bone-2">
                 <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-bone-2" />
                 Offline / {profile ? 'Last loaded profile' : 'Saved account details'}
               </p>
               <p className="mt-2 text-sm leading-relaxed text-bone-2">Photo changes, profile refresh, and notification preferences need a connection. Reconnect to enable these actions; your profile will refresh automatically.</p>
             </div>
           )}
-          <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_12rem]">
           <div className="flex min-w-0 flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
             <div className="w-full shrink-0 sm:w-60">
               {/* AvatarUpload owns the photo preview, change action, and removal. */}
-              <fieldset disabled={!isOnline} aria-describedby={!isOnline ? 'profile-offline-notice' : undefined} className="min-w-0 [&_button:disabled]:cursor-not-allowed [&_button:disabled]:border-dashed [&_button:disabled]:bg-surface-1 [&_button:disabled]:text-bone-2">
+              <fieldset disabled={!isOnline} aria-describedby={!isOnline ? 'profile-offline-notice' : undefined} className={`min-w-0 ${embeddedControlStyle}`}>
                 {/* Reset any open crop dialog when connectivity changes. */}
                 <AvatarUpload key={isOnline ? 'photo-online' : 'photo-offline'} currentAvatarUrl={avatarUrl} name={displayName} />
               </fieldset>
@@ -427,12 +467,12 @@ export default function Profile() {
             <div className="min-w-0 flex-1">
               <h1 className="font-display text-[clamp(1.75rem,4.5vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{displayName}</h1>
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                <span className="type-instrument inline-flex items-center gap-2 border border-line-dark bg-surface-2 px-3 py-2 text-bone-2">
+                <span className="type-instrument sm:text-sm inline-flex items-center gap-2 border border-line-dark bg-surface-2 px-3 py-2 text-bone-2">
                   <Shield aria-hidden="true" className="h-3.5 w-3.5" />{formatRoleName(role || 'employee')}
                 </span>
                 <AnimatePresence>
                   {certificationAlerts.total > 0 && (
-                    <motion.span key="certification-alert" initial={enableAnimations ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: enableAnimations ? 0.15 : 0 }} className="type-instrument inline-flex items-center gap-2 border border-danger bg-surface-2 px-3 py-2 text-bone">
+                    <motion.span key="certification-alert" initial={enableAnimations ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: enableAnimations ? 0.15 : 0 }} className="type-instrument sm:text-sm inline-flex items-center gap-2 border border-danger bg-surface-2 px-3 py-2 text-bone">
                       <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0 text-danger" />
                       {certificationAlerts.expired > 0 ? `${certificationAlerts.expired} Expired` : `${certificationAlerts.expiring} Expiring`}
                     </motion.span>
@@ -442,47 +482,19 @@ export default function Profile() {
               <p className="mt-4 flex min-w-0 items-start gap-2 text-sm leading-relaxed text-bone-2">
                 <Mail aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" /><span className="min-w-0 [overflow-wrap:anywhere]">{user?.email || profile?.email || 'Not set'}</span>
               </p>
-              <p className="type-instrument mt-4 text-bone-2">Member Since / {profile?.created_at ? formatDate(profile.created_at) : 'Unknown'}</p>
+              <p className="type-instrument sm:text-sm mt-4 text-bone-2">Member Since / {profile?.created_at ? formatDate(profile.created_at) : 'Unknown'}</p>
               <div className="mt-4 space-y-1 border-t border-line-dark pt-3 text-sm leading-relaxed text-bone-2">
                 {lastSyncedAt ? <p>Last synced <time dateTime={lastSyncedAt}>{formatTimestamp(lastSyncedAt)}</time>.</p> : <p>Sync time unavailable. Refresh your profile when connected.</p>}
                 {profile?.updated_at && <p>Profile updated <time dateTime={profile.updated_at}>{formatTimestamp(profile.updated_at)}</time>.</p>}
               </div>
             </div>
           </div>
-          <svg aria-hidden="true" focusable="false" viewBox="0 0 240 240" className="pointer-events-none h-36 w-full self-center border-t border-line-dark pt-4 text-blueprint lg:h-56 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0" fill="none" stroke="currentColor" strokeWidth="1">
-            <defs>
-              <pattern id="profile-orbital-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                <circle cx="1" cy="1" r="1" fill="currentColor" fillOpacity="0.25" stroke="none" />
-              </pattern>
-              <pattern id="profile-canopy-depth" width="7" height="7" patternUnits="userSpaceOnUse">
-                <path d="M0 7L7 0" strokeWidth="0.5" strokeOpacity="0.25" />
-              </pattern>
-              <path id="profile-canopy-outline" d="M158 42L140 74H148L126 110H139L114 148H202L177 110H190L168 74H176ZM158 148V174" />
-            </defs>
-            <path d="M8 8H232V232H8Z" fill="url(#profile-orbital-grid)" stroke="none" />
-            <path d="M16 32H224M16 112H224M16 192H224M64 16V224M176 16V224" strokeWidth="0.75" strokeOpacity="0.18" />
-            <path d="M16 131L65 82L104 113L136 91L224 139M16 143L66 99L104 128L139 110L224 151" strokeWidth="0.75" strokeOpacity="0.5" />
-            <path d="M16 170C56 140 86 179 124 159S191 148 224 169V216H16Z" fill="var(--surface-2)" stroke="none" />
-            <path d="M16 170C56 140 86 179 124 159S191 148 224 169" strokeWidth="1.8" strokeOpacity="0.85" />
-            <path d="M16 183C54 151 89 191 127 173S189 159 224 182M16 197C53 165 92 205 130 187S189 173 224 195M16 211C55 181 94 219 134 201S190 188 224 209" strokeWidth="0.75" strokeOpacity="0.65" />
-            <path d="M24 215C59 193 97 226 135 212S193 199 216 215" strokeDasharray="1 4" strokeOpacity="0.5" />
-            <use href="#profile-canopy-outline" x="6" y="5" strokeOpacity="0.3" strokeWidth="0.75" />
-            <use href="#profile-canopy-outline" fill="var(--surface-2)" strokeWidth="1.8" strokeOpacity="0.95" />
-            <use href="#profile-canopy-outline" fill="url(#profile-canopy-depth)" stroke="none" />
-            <path d="M158 63V148M158 91L146 104M158 116L174 132" strokeOpacity="0.65" />
-            <path d="M62 119L50 141H56L39 166H85L68 141H74ZM62 166V180" strokeWidth="1.25" fill="var(--surface-2)" strokeOpacity="0.75" />
-            <path d="M28 40V128M22 40H34M22 128H34M158 24V180M104 44H208" strokeDasharray="2 5" strokeOpacity="0.4" />
-            <path d="M192 110H216V88M8 16H24M16 8V24M216 224H232M224 216V232M28 224H192" strokeOpacity="0.65" />
-            <g fill="var(--surface-2)" strokeWidth="1.25">
-              <circle cx="65" cy="82" r="3" /><circle cx="136" cy="91" r="3" /><circle cx="158" cy="42" r="3" />
-            </g>
-          </svg>
           </div>
         </motion.header>
 
         <motion.div variants={containerVariants} initial={enableAnimations ? 'hidden' : false} animate="visible" className="min-w-0 space-y-6">
           <motion.div variants={enableAnimations ? revealVariants : undefined} className="min-w-0">
-            <p className="type-instrument mb-3 text-bone-2">02 / Certifications</p>
+            <p className="type-instrument sm:text-sm mb-3 text-bone-2">02 / Certifications</p>
             <MyCertificationsSection
               userId={user?.id}
               driversLicenseNumber={profile?.drivers_license_number ?? null}
@@ -493,7 +505,7 @@ export default function Profile() {
           </motion.div>
 
           <ProfileSection number="03" title="Notifications" subtitle="Manage how you receive updates" icon={<Bell className="h-5 w-5" />}>
-            <fieldset disabled={!isOnline} aria-describedby={!isOnline ? 'profile-offline-notice' : undefined} className="min-w-0 [&_button:disabled]:cursor-not-allowed [&_button:disabled]:border-dashed [&_button:disabled]:border-line-dark [&_button:disabled]:bg-surface-1 [&_button:disabled]:text-bone-2">
+            <fieldset disabled={!isOnline} aria-describedby={!isOnline ? 'profile-offline-notice' : undefined} className={`min-w-0 ${embeddedControlStyle}`}>
             <div className="grid min-w-0 gap-x-8 lg:grid-cols-2">
               <div className="min-w-0 border-b border-line-dark pb-5 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-8">
                 <p className="text-sm font-semibold">Push Notifications</p>
@@ -517,7 +529,7 @@ export default function Profile() {
                 { label: 'Last Updated', value: profile?.updated_at ? formatTimestamp(profile.updated_at) : 'Never', icon: RefreshCw },
               ].map((item) => (
                 <div key={item.label} className="min-w-0 border-b border-line-light py-4">
-                  <dt className="type-instrument flex items-center gap-2 text-ink"><item.icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />{item.label}</dt>
+                  <dt className="type-instrument sm:text-sm flex items-center gap-2 text-ink"><item.icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />{item.label}</dt>
                   <dd className="mt-2 text-base font-medium tabular-nums [overflow-wrap:anywhere]">{item.value}</dd>
                 </div>
               ))}

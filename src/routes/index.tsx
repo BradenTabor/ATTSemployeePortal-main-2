@@ -10,6 +10,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import ReturnButton from "@/components/ReturnButton";
 import SessionOverlay from "@/components/SessionOverlay";
 import LoadingScreen from "@/components/LoadingScreen";
+import DashboardLayout from "@/layouts/DashboardLayout";
 import { AppErrorBoundary } from "@/components/layout/ErrorBoundary";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageWrapper } from "@/motion";
@@ -84,6 +85,85 @@ import {
   SafetyBriefingGuard,
 } from "@/routes/lazyImports";
 
+/** Static placeholders only: navigation stays interactive while a route chunk loads. */
+function RouteFallback({ pathname }: { pathname: string }) {
+  const sections: Record<string, string> = {
+    admin: "Administration",
+    dashboard: "Dashboard",
+    forms: "Forms",
+    "forms-history": "Form history",
+    announcements: "Announcements",
+    profile: "Profile",
+    settings: "Settings",
+    resources: "Resources",
+    "safety-briefing": "Safety briefing",
+  };
+  const segments = pathname.split("/").filter(Boolean);
+  const isForm = pathname.startsWith("/dashboard/forms/") || pathname.startsWith("/forms/");
+  const isFields = isForm || segments[0] === "profile" || segments[0] === "settings";
+  const isDashboard = pathname === "/admin" || pathname.endsWith("dashboard");
+  const isGrid = pathname === "/forms" || pathname === "/resources";
+  // Use fixed section names rather than URL parameters (which can contain IDs).
+  const title = isForm ? "Safety & employee forms" : sections[segments[0]] || "Employee portal";
+
+  return (
+    <DashboardLayout title={title} pageHeading>
+      <section className="w-full min-w-0 space-y-6 py-6 sm:py-10" aria-label={`${title} loading`} aria-busy="true">
+        <div className="border-b border-line-dark pb-6">
+          <p className="mb-3 font-mono text-sm uppercase tracking-[0.12em] text-bone-2">ATTS / {title}</p>
+          <h1 className="font-display text-[clamp(2rem,5vw,4rem)] leading-none tracking-tight text-bone">{title}</h1>
+          <p className="mt-4 text-sm text-bone-2" role="status" aria-live="polite">Loading {title.toLowerCase()}… Navigation is available.</p>
+        </div>
+
+        <div aria-hidden="true" className="space-y-6">
+          {isDashboard && (
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {[0, 1, 2, 3].map((item) => (
+                <div key={item} className="space-y-5 rounded-none border border-line-dark bg-surface-1 p-5">
+                  <div className="h-3 w-2/3 bg-surface-3" />
+                  <div className="h-10 w-1/2 bg-surface-3" />
+                  <div className="h-3 w-3/4 bg-surface-2" />
+                </div>
+              ))}
+            </div>
+          )}
+          {isFields ? (
+            <div className="grid gap-6 rounded-none border border-line-dark bg-surface-1 p-5 sm:grid-cols-2 sm:p-8">
+              {[0, 1, 2, 3, 4, 5].map((item) => (
+                <div key={item} className="space-y-3">
+                  <div className="h-3 w-1/3 bg-surface-3" />
+                  <div className="h-12 rounded-none border border-line-dark bg-void" />
+                </div>
+              ))}
+            </div>
+          ) : isGrid ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[0, 1, 2, 3, 4, 5].map((item) => (
+                <div key={item} className="space-y-5 rounded-none border border-line-dark bg-surface-1 p-6">
+                  <div className="h-10 w-10 border border-line-dark bg-surface-2" />
+                  <div className="h-5 w-2/3 bg-surface-3" />
+                  <div className="h-3 w-full bg-surface-2" />
+                  <div className="h-3 w-3/4 bg-surface-2" />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="divide-y divide-line-dark rounded-none border border-line-dark bg-surface-1">
+              {[0, 1, 2, 3].map((item) => (
+                <div key={item} className="space-y-4 p-5 sm:p-6">
+                  <div className="h-4 w-1/2 bg-surface-3 sm:w-1/3" />
+                  <div className="h-3 w-full bg-surface-2" />
+                  <div className="h-3 w-2/3 bg-surface-2" />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </DashboardLayout>
+  );
+}
+
 /** Redirects to Safety & Compliance hub with section (and optional auditTab), merging existing query params. */
 function SafetyComplianceRedirect({
   section,
@@ -106,6 +186,8 @@ function SafetyComplianceRedirect({
 export function AnimatedRoutes() {
   const location = useLocation();
   const { loading, session } = useAuth();
+  const isPublicRoute = location.pathname === "/" || location.pathname === "/reset-password" ||
+    location.pathname.startsWith("/verify/") || location.pathname === "/emergency-action-plan";
 
   return (
     <>
@@ -121,7 +203,7 @@ export function AnimatedRoutes() {
       {/* Main App Content — error boundary catches lazy-load and render failures so app shell stays usable */}
       <AnimatePresence mode="popLayout">
         <AppErrorBoundary>
-          <Suspense fallback={<LoadingScreen />}>
+          <Suspense fallback={session && !loading && !isPublicRoute ? <RouteFallback pathname={location.pathname} /> : <LoadingScreen />}>
             <Routes location={location} key={location.pathname}>
             {/* Public Home Page */}
             <Route

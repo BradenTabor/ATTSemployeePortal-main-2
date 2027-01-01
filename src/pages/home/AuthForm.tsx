@@ -11,15 +11,16 @@ interface AuthFormProps {
   hasSession: boolean;
 }
 
-const focusStyles = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink,#272625)]";
-const inputStyles = `block h-12 min-h-[48px] w-full min-w-0 appearance-none rounded-none border border-[color-mix(in_srgb,var(--ink)_28%,transparent)] bg-transparent px-3 py-2 text-base text-[var(--ink,#272625)] placeholder:text-[var(--ink-2,#6A6966)] transition-colors duration-150 hover:border-[color-mix(in_srgb,var(--ink)_45%,transparent)] aria-[invalid=true]:border-[var(--danger,#E5484D)] aria-[invalid=true]:bg-[color-mix(in_srgb,var(--danger)_4%,var(--paper))] disabled:cursor-not-allowed disabled:bg-[var(--paper-2)] disabled:opacity-60 motion-reduce:transition-none ${focusStyles}`;
-const labelStyles = "block [font-family:'Martian_Mono',monospace] text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--ink-2,#6A6966)]";
-const offlineActionStyles = "cursor-not-allowed border-dashed border-[var(--line-dark)] bg-[var(--void)] text-[color-mix(in_srgb,var(--bone-2)_80%,transparent)]";
+const focusStyles = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
+const disabledStyles = "disabled:cursor-not-allowed disabled:border disabled:border-dashed disabled:border-line-dark disabled:bg-void disabled:text-[color-mix(in_srgb,var(--bone-2)_80%,transparent)]";
+const inputStyles = `block h-12 min-h-[48px] w-full min-w-0 appearance-none rounded-none border border-[color-mix(in_srgb,var(--ink)_28%,transparent)] bg-transparent px-3 py-2 text-base text-[var(--ink,#272625)] placeholder:text-[var(--ink-2,#6A6966)] transition-colors duration-150 enabled:hover:border-[color-mix(in_srgb,var(--ink)_45%,transparent)] aria-[invalid=true]:border-[var(--danger,#E5484D)] aria-[invalid=true]:bg-[color-mix(in_srgb,var(--danger)_4%,var(--paper))] motion-reduce:transition-none ${focusStyles} ${disabledStyles}`;
+const labelStyles = "block [font-family:'Martian_Mono',monospace] text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--ink-2,#6A6966)] sm:text-sm";
+const offlineActionStyles = "cursor-not-allowed border border-dashed border-line-dark bg-void text-[color-mix(in_srgb,var(--bone-2)_80%,transparent)] no-underline";
 
 const MODES: AuthMode[] = ["login", "signup"];
 
 function FieldError({ id, message }: { id: string; message?: string }) {
-  return message ? <p id={`${id}-error`} className="flex items-start gap-1.5 text-xs leading-relaxed text-[var(--danger,#E5484D)]" aria-live="polite"><AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span>{message}</span></p> : null;
+  return message ? <p id={`${id}-error`} className="flex items-start gap-1.5 text-sm leading-relaxed text-ink" aria-live="polite"><AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-danger" aria-hidden="true" /><span>{message}</span></p> : null;
 }
 
 function validExpiration(value: string) {
@@ -70,13 +71,13 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
       transition={{ duration: reduce ? 0 : 0.45, ease: [0.2, 0.7, 0.2, 1], delay: reduce ? 0 : 0.35 }}
       className="relative w-full border border-[var(--line-light,rgba(39,38,37,.16))] text-[var(--ink,#272625)]"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute -inset-px">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-px">
         <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-[var(--ink,#272625)]" />
         <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-[var(--ink,#272625)]" />
         <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-[var(--ink,#272625)]" />
         <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-[var(--ink,#272625)]" />
       </div>
-      <div className="flex items-center justify-between border-b border-[var(--line-light,rgba(39,38,37,.16))] px-5 py-3 [font-family:'Martian_Mono',monospace] text-[11px] uppercase tracking-[0.12em] sm:px-6">
+      <div className="flex items-center justify-between border-b border-[var(--line-light,rgba(39,38,37,.16))] px-5 py-3 [font-family:'Martian_Mono',monospace] text-[11px] uppercase tracking-[0.12em] sm:px-6 sm:text-sm">
         <span>{AUTH_INTERFACE.accessLabel}</span>
         <Lock className="h-3.5 w-3.5" aria-hidden="true" />
       </div>
@@ -115,9 +116,9 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
                     setSubmitted(false);
                     auth.handleModeSwitch(option);
                   }}
-                  className={`relative min-h-[48px] flex-1 border-b-2 border-transparent px-3 py-3 [font-family:'Martian_Mono',monospace] text-[11px] font-medium uppercase tracking-[0.12em] transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none ${focusStyles} ${active ? "text-[var(--ink,#272625)]" : "text-[var(--ink-2,#6A6966)] hover:border-[var(--ink-3,#A6A39D)] hover:text-[var(--ink,#272625)]"}`}
+                  className={`relative min-h-[48px] flex-1 border-b-2 border-transparent px-3 py-3 [font-family:'Martian_Mono',monospace] text-[11px] font-medium uppercase tracking-[0.12em] transition-colors duration-150 motion-reduce:transition-none sm:text-sm ${focusStyles} ${disabledStyles} ${active ? "text-[var(--ink,#272625)]" : "text-[var(--ink-2,#6A6966)] enabled:hover:border-[var(--ink-3,#A6A39D)] enabled:hover:text-[var(--ink,#272625)]"}`}
                 >
-                  {active && (
+                  {active && !loading && (
                     <motion.span
                       aria-hidden="true"
                       initial={reduce ? false : { scaleX: 0 }}
@@ -171,7 +172,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
                 {AUTH_INTERFACE.password}
               </label>
               {isSignup && (
-                <span className="flex items-center gap-1 text-xs text-[var(--ink-2,#6A6966)]">
+                <span className="flex items-center gap-1 text-sm text-[var(--ink-2,#6A6966)]">
                   <Lock className="h-3 w-3" aria-hidden="true" />
                   {AUTH_INTERFACE.passwordMinimum}
                 </span>
@@ -194,7 +195,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
                 type="button"
                 disabled={loading}
                 onClick={() => auth.setShowPassword((prev) => !prev)}
-                className={`absolute right-0.5 top-0.5 flex min-h-[44px] min-w-[56px] items-center justify-center text-xs font-medium text-[var(--ink-2,#6A6966)] transition-colors hover:bg-[var(--paper-2,#E6E4DF)] hover:text-[var(--ink,#272625)] disabled:cursor-not-allowed disabled:opacity-60 ${focusStyles}`}
+                className={`absolute right-0.5 top-0.5 flex min-h-[44px] min-w-[56px] items-center justify-center rounded-none border border-transparent text-sm font-medium text-[var(--ink-2,#6A6966)] transition-colors enabled:hover:bg-[var(--paper-2,#E6E4DF)] enabled:hover:text-[var(--ink,#272625)] motion-reduce:transition-none ${disabledStyles} ${focusStyles}`}
                 aria-label={auth.showPassword ? "Hide password" : "Show password"}
               >
                 {auth.showPassword ? AUTH_INTERFACE.hide : AUTH_INTERFACE.show}
@@ -332,7 +333,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
           {success && (
             <div role="status" className="border-l-2 border-[var(--verdant,#3DDC84)] bg-[var(--paper-2,#E6E4DF)] px-4 py-3 text-sm text-[var(--ink,#272625)]">
               <p className="font-medium">{success}</p>
-              {isSignup && <p className="mt-1 text-xs text-[var(--ink-2,#6A6966)]">{AUTH_INTERFACE.confirmAccount}</p>}
+              {isSignup && <p className="mt-1 text-sm text-[var(--ink-2,#6A6966)]">{AUTH_INTERFACE.confirmAccount}</p>}
             </div>
           )}
 
@@ -342,7 +343,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
             aria-busy={loading}
             aria-label={loading ? copy.pending : copy.submit}
             aria-describedby={!isDeviceOnline ? "auth-offline-notice" : undefined}
-            className={`group flex min-h-[52px] w-full items-center justify-between gap-3 rounded-none border px-4 py-3 text-base font-semibold transition-colors duration-150 motion-reduce:transition-none ${focusStyles} ${!isDeviceOnline ? offlineActionStyles : "border-[var(--ember,#FF3D00)] bg-[var(--ember,#FF3D00)] text-[var(--void,#040605)] enabled:hover:border-[var(--ink,#272625)] enabled:hover:bg-[var(--ink,#272625)] enabled:hover:text-[var(--paper,#EFEEEA)] enabled:active:bg-[var(--void,#040605)] disabled:cursor-wait disabled:justify-center disabled:border-[var(--ink)] disabled:bg-[var(--ink)] disabled:text-[var(--paper)]"}`}
+            className={`group flex min-h-[52px] w-full items-center justify-between gap-3 rounded-none border border-ember bg-ember px-4 py-3 text-base font-semibold text-void transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-ink enabled:hover:text-paper enabled:active:bg-void disabled:justify-center motion-reduce:transition-none ${focusStyles} ${disabledStyles}`}
           >
             {loading ? (
               <span role="status" className="flex items-center gap-2">
@@ -373,13 +374,13 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
               onClick={(event) => {
                 if (!isDeviceOnline || !navigator.onLine) event.preventDefault();
               }}
-              className={`flex min-h-[44px] items-center justify-center text-center text-sm text-[var(--ink-2,#6A6966)] underline decoration-[var(--line-light,rgba(39,38,37,.16))] underline-offset-4 transition-colors motion-reduce:transition-none ${focusStyles} ${!isDeviceOnline ? "cursor-not-allowed decoration-dashed" : "hover:text-[var(--ink,#272625)]"}`}
+              className={`flex min-h-[44px] items-center justify-center rounded-none text-center text-sm underline decoration-[var(--line-light,rgba(39,38,37,.16))] underline-offset-4 transition-colors motion-reduce:transition-none ${focusStyles} ${!isDeviceOnline ? offlineActionStyles : "text-ink-2 hover:text-ink"}`}
             >
               {AUTH_INTERFACE.forgotPassword}
             </Link>
           )}
 
-          <p className="pt-1 text-center text-xs leading-relaxed text-[var(--ink-2,#6A6966)]">
+          <p className="pt-1 text-center text-sm leading-relaxed text-[var(--ink-2,#6A6966)]">
             {copy.switchHint}
           </p>
         </form>

@@ -66,7 +66,7 @@ function CollectPointsButtonComponent({
       className={cn(
         // The award shortcut owns the rightmost 44px slot; leave an 8px gap
         // only while it is mounted (including after permission changes).
-        'fixed bottom-[calc(12px+env(safe-area-inset-bottom,0px))] right-[max(12px,env(safe-area-inset-right,0px))] z-[41] lg:bottom-[calc(8px+env(safe-area-inset-bottom,0px))] [body:has([data-canopy-award-shortcut])_&]:right-[calc(max(12px,env(safe-area-inset-right,0px))+52px)]',
+        'fixed bottom-[var(--canopy-dock-inset)] right-[max(12px,env(safe-area-inset-right,0px))] z-[41] [body:has([data-canopy-award-shortcut])_&]:right-[calc(max(12px,env(safe-area-inset-right,0px))+52px)]',
         className,
       )}
     >
@@ -80,9 +80,7 @@ function CollectPointsButtonComponent({
         className={cn(
           'relative flex h-11 w-11 items-center justify-center rounded-none border border-line-dark bg-void text-ember',
           'transition-colors duration-150 ease-canopy enabled:hover:border-ember enabled:hover:bg-surface-2 enabled:active:bg-surface-3 motion-reduce:transition-none',
-          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-default',
-          hasClaimed && 'text-bone-2',
-          !hasClaimed && disabled && 'text-bone-2',
+          disabled && 'canopy-disabled',
         )}
       >
         <span aria-hidden="true" className="pointer-events-none absolute -left-px -top-px h-2 w-2 border-l border-t border-bone-2" />

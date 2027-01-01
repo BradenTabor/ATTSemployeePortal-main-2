@@ -66,9 +66,9 @@ function planDock(role: string | null | undefined, path: string): DockPlan | nul
 }
 
 const SEGMENT =
-  "relative flex h-11 min-w-[44px] items-center gap-2 rounded-none font-mono text-[11px] uppercase tracking-[0.12em] " +
+  "relative flex h-11 min-w-[44px] items-center gap-2 rounded-none font-mono text-[11px] lg:text-sm uppercase tracking-[0.12em] " +
   "text-bone transition-colors duration-150 ease-canopy hover:bg-surface-3 hover:text-ember active:bg-surface-2 " +
-  "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
+  "motion-reduce:transition-none";
 
 function ReturnButtonComponent() {
   const { pathname } = useLocation();
@@ -102,7 +102,7 @@ function ReturnButtonComponent() {
       {plan && (
         <div
           aria-hidden="true"
-          className="h-[calc(92px+env(safe-area-inset-bottom,0px))] shrink-0 lg:h-[calc(88px+env(safe-area-inset-bottom,0px))] [body:has([data-scroll-container])_&]:hidden"
+          className="h-[var(--canopy-dock-clearance)] shrink-0 [body:has([data-scroll-container])_&]:hidden"
         />
       )}
       <AnimatePresence>
@@ -111,7 +111,7 @@ function ReturnButtonComponent() {
             key="return-dock"
             aria-label="Return navigation"
             data-testid="return-dock"
-            className="fixed inset-x-0 bottom-0 z-40 flex min-h-[calc(68px+env(safe-area-inset-bottom,0px))] items-start border-t border-line-dark bg-void pb-[calc(12px+env(safe-area-inset-bottom,0px))] pl-[max(12px,env(safe-area-inset-left,0px))] pr-[calc(116px+env(safe-area-inset-right,0px))] pt-3 lg:min-h-[calc(64px+env(safe-area-inset-bottom,0px))] lg:pb-[calc(8px+env(safe-area-inset-bottom,0px))] lg:pt-2"
+            className="canopy-return-dock fixed inset-x-0 bottom-0 z-40 flex h-[var(--canopy-dock-height)] items-center bg-void pb-[env(safe-area-inset-bottom,0px)] pl-[max(12px,env(safe-area-inset-left,0px))] pr-[calc(116px+env(safe-area-inset-right,0px))]"
             initial={reduce ? false : { opacity: 0, y: 12 }}
             animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: 12 }}

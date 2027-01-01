@@ -45,7 +45,7 @@
 
 /* ============================================================================
  * CANOPY — design tokens
- * green · white · black.  Botanical brutalism meets bioluminescent instruments.
+ * Paper · ink · ember. Verdant is reserved for live/success indicators.
  * ========================================================================== */
 :root {
   --ink-950: #040605;
@@ -82,8 +82,8 @@
 
   /* ORBITAL — paper (light) surfaces */
   --paper: #efeeea;
-  --paper-2: #e6e4df;
-  --paper-3: #ddd9d3;
+  --paper-2: var(--paper);
+  --paper-3: var(--paper);
   --ink: #272625;
   --ink-2: #6a6966;
   --ink-3: #a6a39d;
@@ -108,6 +108,12 @@
   --amber: #fcb900;
   --danger: #e5484d;
 
+  /* Shared chrome geometry; 44px controls fit inside both dock sizes. */
+  --canopy-dock-height: calc(68px + env(safe-area-inset-bottom, 0px));
+  --canopy-dock-inset: calc(12px + env(safe-area-inset-bottom, 0px));
+  --canopy-dock-clearance: calc(var(--canopy-dock-height) + 24px);
+  --canopy-disabled-text: rgba(224, 222, 215, 0.65);
+
   /* ORBITAL — motion */
   --dur-micro: 150ms;
   --dur-base: 250ms;
@@ -127,6 +133,53 @@
   --radius-leaf-sm: 18px 6px 18px 6px;
 
   color-scheme: dark;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --canopy-dock-height: calc(48px + env(safe-area-inset-bottom, 0px));
+    --canopy-dock-inset: calc(2px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Keep these unlayered so existing Tailwind ring/disabled utilities cannot
+ * create a second treatment. The same ember outline works on paper and ink. */
+:focus-visible {
+  outline: 2px solid var(--ember) !important;
+  outline-offset: 2px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.canopy-disabled,
+:is(button, input, select, textarea):disabled,
+:is(button, input, select, textarea, a, [role="button"])[aria-disabled="true"] {
+  background: transparent !important;
+  border: 1px dashed var(--line-dark) !important;
+  border-radius: 0 !important;
+  color: var(--canopy-disabled-text) !important;
+  opacity: 1 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* A quiet extra hairline sits entirely above the opaque dock. It does not
+ * lay a translucent wash over paper cards as they scroll underneath. */
+.canopy-return-dock::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: 1px;
+  background: var(--line-dark);
+  pointer-events: none;
+}
+
+/* Normal document routes use the dock spacer; shell routes reserve the dock
+ * outside their own scroll viewport and need only the 24px breathing room. */
+html:has([data-testid="return-dock"]) {
+  scroll-padding-bottom: var(--canopy-dock-clearance);
 }
 
 /* ----------------------------------------------------------------------------
@@ -199,8 +252,8 @@
 
 /* Canopy: LoadingScreen leaf pulse */
 @keyframes leaf-pulse {
-  0%, 100% { transform: scale(1) rotate(-8deg); filter: drop-shadow(0 0 12px rgba(61, 220, 132, 0.35)); }
-  50% { transform: scale(1.04) rotate(-6deg); filter: drop-shadow(0 0 28px rgba(61, 220, 132, 0.65)); }
+  0%, 100% { transform: scale(1) rotate(-8deg); }
+  50% { transform: scale(1.04) rotate(-6deg); }
 }
 @keyframes loading-sweep {
   0% { transform: translateX(-100%); }
@@ -217,8 +270,8 @@
   to { transform: scaleX(1); }
 }
 @keyframes signal-pulse {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.45); }
-  50% { opacity: 0.65; box-shadow: 0 0 0 6px rgba(61, 220, 132, 0); }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
 }
 @keyframes scan-line {
   from { transform: translateY(-100%); }
@@ -263,7 +316,7 @@
   }
 
   ::selection {
-    background: rgba(61, 220, 132, 0.28);
+    background: rgba(255, 61, 0, 0.28);
     color: var(--ink-50);
   }
 
@@ -353,13 +406,11 @@ input[type="datetime-local"] {
 
   .text-balance-safe { text-wrap: balance; overflow-wrap: break-word; }
 
-  /* Hairline with a slowly travelling vein of light */
+  /* Legacy hook retained as a neutral instrument hairline. */
   .vein {
     position: relative;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(184, 255, 122, 0.55) 30%, rgba(61, 220, 132, 0.9) 50%, rgba(184, 255, 122, 0.55) 70%, transparent);
-    background-size: 200% 100%;
-    animation: vein 6s linear infinite;
+    background: var(--line-dark);
   }
 
   /* Static film grain overlay for atmosphere */
@@ -374,9 +425,9 @@ input[type="datetime-local"] {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  /* Bioluminescent text */
+  /* Preserve the legacy hook without introducing a second signal or glow. */
   .text-glow {
-    text-shadow: 0 0 24px rgba(61, 220, 132, 0.45), 0 0 2px rgba(200, 255, 212, 0.6);
+    text-shadow: none;
   }
 }
 
@@ -506,7 +557,6 @@ input[type="datetime-local"] {
     position: static; width: auto; height: auto; padding: inherit; margin: inherit;
     overflow: visible; clip: auto; white-space: normal;
   }
-  .focus-visible-ring:focus-visible { outline: 2px solid rgba(61, 220, 132, 0.9); outline-offset: 2px; }
   .focus-visible-only:focus:not(:focus-visible) { outline: none; }
   .skip-link {
     position: absolute; top: -40px; left: 0; background: var(--ink-950); color: var(--ink-50);
@@ -541,26 +591,14 @@ input[type="datetime-local"] {
   animation: pulse-gradient 10s ease infinite;
 }
 
-/* Legacy hook kept for compatibility: the "gold" title is now a platinum-mint slab. */
-.title-gradient-gold {
-  background-image: linear-gradient(
-    100deg,
-    #f4f7f2 0%,
-    #c8ffd4 30%,
-    #8df5a8 55%,
-    #e4eae1 80%,
-    #f4f7f2 100%
-  );
-}
-
+/* Legacy title hooks share a neutral bone treatment. */
+.title-gradient-gold,
 .title-gradient-green {
   background-image: linear-gradient(
-    105deg,
-    #c8ffd4 0%,
-    #8df5a8 25%,
-    #5ee898 50%,
-    #3ddc84 75%,
-    #8df5a8 100%
+    100deg,
+    var(--bone) 0%,
+    var(--bone-2) 50%,
+    var(--bone) 100%
   );
 }
 
@@ -571,8 +609,8 @@ input[type="datetime-local"] {
 /* Native scrollbars tuned to the ink palette */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(61, 220, 132, 0.25) transparent;
+  scrollbar-color: var(--bone-3) transparent;
 }
 *::-webkit-scrollbar { width: 8px; height: 8px; }
-*::-webkit-scrollbar-thumb { background: rgba(61, 220, 132, 0.22); border-radius: 999px; }
+*::-webkit-scrollbar-thumb { background: var(--bone-3); border-radius: 0; }
 *::-webkit-scrollbar-track { background: transparent; }
