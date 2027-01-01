@@ -11,11 +11,10 @@ Done:
   - run 1798760438554-30fb0ca3 integrated, 6 files
   - run 1798759691993-8797215e integrated, 8 files
   - run 1798758320619-c880e9a6 integrated, 13 files
-Running:
-  - 1798775851128-5d570038 running (queued 0, running 1, complete 0, failed 0, timeout 0, cancelled 0, skipped 0)
+Running: none
 Needs the owner: none
 Next 3 actions:
-  1. swarm monitor 1798775851128-5d570038 --watch
+  1. swarm integrate 1798775851128-5d570038 --queue
   2. swarm inspect 1798775357314-62e02e27 --results
   3. swarm "describe the goal in one sentence"
 Rules:
@@ -28,4 +27,4 @@ Rules:
 
 Pending approvals: none
 
-Generated at: 2027-01-01T04:02:15.144Z
+Generated at: 2027-01-01T04:08:23.271Z

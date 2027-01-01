@@ -6,6 +6,7 @@
 Project Swarm brief
 Goal: none
 Done:
+  - run 1798775851128-5d570038 integrated, 4 files
   - run 1798775357314-62e02e27 integrated, 5 files
   - run 1798761192980-067306f5 integrated, 2 files
   - run 1798760438554-30fb0ca3 integrated, 6 files
@@ -14,9 +15,9 @@ Done:
 Running: none
 Needs the owner: none
 Next 3 actions:
-  1. swarm integrate 1798775851128-5d570038 --queue
-  2. swarm inspect 1798775357314-62e02e27 --results
-  3. swarm "describe the goal in one sentence"
+  1. swarm inspect 1798775357314-62e02e27 --results
+  2. swarm "describe the goal in one sentence"
+  3. swarm status
 Rules:
   - Route cheapest first: Haiku (anthropic), Cursor, Codex; Claude only after two failures; Hermes only for research; OpenRouter only for non-sensitive bookkeeping.
   - Never merge to main, deploy, raise a spend cap or add a paid service without the owner's explicit OK.
@@ -27,4 +28,4 @@ Rules:
 
 Pending approvals: none
 
-Generated at: 2027-01-01T04:08:23.271Z
+Generated at: 2027-01-01T04:09:40.216Z
