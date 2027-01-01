@@ -1,0 +1,5 @@
+# Design contract — round 11 (polish + Announcements expansion)
+
+Spec: docs/design/design-system.md + docs/design/tokens.json. Feedback: docs/design/review/round9-feedback.md.
+Ownership: admin-r11 = AdminDashboard.tsx; forms-profile-r11 = Forms.tsx, Profile.tsx; auth-r11 = AuthBrandPanel.tsx; announcements-r11 = Announcements.tsx, AnnouncementDetailModal.tsx, PaginationControls.tsx, ExpandableSection.tsx, DashboardAvatar.tsx.
+Invariants: CANOPY/ORBITAL tokens; square corners (dots/avatar circles only); hairline frames + ticks (ink ticks on paper, bone on dark); ember #FF3D00 single signal for selected/active/focus/primary; selected chips = consistent ember 1px border + ember text + ember/10 tint (NOT solid fill except primary CTA); verdant live dots only; blueprint linework; danger errors; no glass/glow/lime/pills; desktop secondary/body >=14px, meta mono >=11px, dark secondary >= rgba(224,222,215,0.72); preserve hooks/ids/aria/handlers/routes; prefers-reduced-motion; authoritative metrics shown immediately (no count-up intermediate values); gates = bash scripts/design/check.sh typecheck|lint|unit|build.

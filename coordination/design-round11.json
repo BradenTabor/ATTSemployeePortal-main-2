@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r11.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "admin-r11",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 11 admin polish for ATTS CANOPY/ORBITAL (round-9 feedback docs/design/review/round9-feedback.md \u2014 Opus 4.00 PASS, Astra 3.50). Read coordination/design-contract-r11.md, docs/design/design-system.md, docs/design/review/round9-feedback.md, src/pages/admin/AdminDashboard.tsx and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminDashboard.tsx.\n\n1) Unify selected chip style: inbox filter chips currently solid ember while forms filters use outline. Use the contract's consistent selected treatment: ember 1px border + ember text + ember/10 tint (no solid fill; keep solid ember only for the primary CTA).\n2) Mobile filter row edge fade: add left/right gradient edge fade to the inbox filter row so clipped chips are discoverable (like SectionRail). Ensure horizontal scroll works.\n3) Broadcast titles: let titles wrap to two lines (line-clamp-2) so the date/meta remains readable; avoid single-line truncation that hides the date.\n4) Mechanic Work Order / wide single card: the full-width single card leaves a large dead area \u2014 restructure it (e.g. constrain width in a 2-col row with a complementary info/stat card or use a horizontal layout with icon left + content + action right) so no large void remains.\n5) Raise desktop secondary text (card descriptions, sidebar items, helper copy) to at least 14px where below; reduce excess mono-caps labels per card (keep eyebrows/section labels mono). Keep contrast >=0.72.\n6) Keep all hooks/guards/SECTION_IDS/aria/copy/handlers; authoritative counts immediate; no count-up.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r11.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round9-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminDashboard.tsx"
+      ]
+    },
+    {
+      "id": "forms-profile-r11",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 11 Forms + Profile polish for ATTS CANOPY/ORBITAL (round-9 feedback docs/design/review/round9-feedback.md \u2014 Opus 4.00 PASS, Astra 3.50). Read coordination/design-contract-r11.md, docs/design/design-system.md, docs/design/review/round9-feedback.md, src/pages/forms/Forms.tsx, src/pages/Profile.tsx and src/index.css first.\n\nEdit ONLY src/pages/forms/Forms.tsx and src/pages/Profile.tsx.\n\nFORMS:\n1) Unify selected chip style with admin: ember 1px border + ember text + ember/10 tint (not solid fill, not orange outline only) for category filters; same for other selected chips.\n2) Add left/right gradient edge fade to the horizontal category chip row so clipped chips are discoverable; keep scroll + 44px targets.\n3) 'No forms found' empty state: use the wide panel well \u2014 add a restrained line illustration/blueprint motif and suggested forms or quick links (from existing catalog) plus Reset; keep square hairline panel and 13-14px copy.\n4) Forms hero annotations: keep illustration clear of search, contrast raised; fix orphan 'need' if still present.\n5) Raise desktop secondary text (card descriptions/helper) to >=14px; reduce mono capsules per card (keep eyebrow/section mono).\n\nPROFILE:\n6) Replace the generic orbit graphic in the profile header with a tree/field-specific blueprint motif (conifer/canopy contour or ridge linework, blueprint #00A1FF with sparse accents), consistent with admin/auth; keep it non-overlapping on mobile.\n7) Raise desktop secondary/helper text to >=14px; keep contrast >=0.72; ink ticks on paper rows/bone ticks on dark.\n\nKeep all hooks/ids/aria/handlers/labels intact; no count-up. Run bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r11.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round9-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "tests/vitest.config.ts"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx"
+      ]
+    },
+    {
+      "id": "auth-r11",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 11 sign-in hero annotation polish for ATTS CANOPY/ORBITAL (round-9 feedback docs/design/review/round9-feedback.md \u2014 Opus 4.00 PASS). Read coordination/design-contract-r11.md, docs/design/design-system.md, docs/design/review/round9-feedback.md, src/pages/home/AuthBrandPanel.tsx and src/index.css first.\n\nEdit ONLY src/pages/home/AuthBrandPanel.tsx.\n\n1) The leader line crosses the 'UTILITY SPAN / 02' label \u2014 reroute/shorten the vertical/leader line so no line crosses any HUD label text (FIELD GRID / 01, CANOPY LAYER / 05, UTILITY SPAN / 02). Move labels clear of or above lines.\n2) Large orbit arcs run behind body copy and feature list \u2014 strengthen the soft artwork mask/fade on the left text column so orbits fade out cleanly behind text with NO hard edge/box; keep text fully legible.\n3) Raise small desktop secondary text where appropriate (helper/footer >= 12-13px, body >= 14px); keep hierarchy.\n4) Keep all auth behavior/selectors/staged entrance/ambient motion/reduced motion intact; do not touch other auth files.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r11.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round9-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/home/AuthBrandPanel.tsx",
+        "src/pages/home/AuthShell.tsx"
+      ],
+      "outputs": [
+        "src/pages/home/AuthBrandPanel.tsx"
+      ]
+    },
+    {
+      "id": "announcements-r11",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Restyle the Announcements page and its supporting components to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r11.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round9-feedback.md, src/pages/Announcements.tsx, src/components/AnnouncementDetailModal.tsx, src/components/PaginationControls.tsx, src/components/dashboard/ExpandableSection.tsx, src/components/dashboard/DashboardAvatar.tsx and src/index.css first.\n\nEdit ONLY: src/pages/Announcements.tsx, src/components/AnnouncementDetailModal.tsx, src/components/PaginationControls.tsx, src/components/dashboard/ExpandableSection.tsx, src/components/dashboard/DashboardAvatar.tsx.\n\nRequirements:\n1) Replace legacy green/glass/rounded styling in these files with CANOPY/ORBITAL: square corners (dots/avatar circles only), 1px hairlines, 8px corner ticks (ink on paper, bone on dark), dark void/surface panels with clear page/card separation, warm paper panel allowed for reading content; Bricolage display headings with one Fraunces italic accent, Martian Mono numbered eyebrows >=11px, body/helper >=13-14px, dark secondary >= rgba(224,222,215,0.72), placeholders >=0.55. No rounded-xl/leaf/full pills, no backdrop blur, no emerald/white legacy palette, no glow shadows, no lime.\n2) Accent discipline: ember #FF3D00 single signal for active/selected/primary/focus; selected chips = ember border + ember text + ember/10 tint (not solid); verdant only live/success dots; blueprint only illustration/data; danger red errors only.\n3) Announcements page: restyle hero/header (eyebrow 'ANNOUNCEMENTS', display heading + italic accent, meta counts, subtle blueprint conifer/orbit motif low-opacity), filter chips, search/empty states, announcement cards/list (square hairline cards with index/mono meta, title/body typography, priority/date meta readable, focus-visible ember, hover states), pagination controls (square hairline buttons). Ensure states: loading skeleton square hairline, error/retry, empty (no announcements), offline indicator if existing \u2014 styled and legible. Broadcast/announcement titles wrap to two lines so dates remain readable. Keep CollectPointsButton integration untouched.\n4) AnnouncementDetailModal: square hairline modal w/ corner ticks, dark surface (or paper reading panel), mono eyebrow, Bricolage title, readable body >=14px, ember primary action, visible disabled container, focus rings, danger red errors; keep open/close/focus/aria and all data handlers.\n5) ExpandableSection: square hairline header/section frame, ember open/active indicator, 14px header text, no nested borders, keep toggle logic/aria. DashboardAvatar: square/hairline where it is a control (avatar image may stay round) \u2014 keep dropdown behavior.\n6) Keep all hooks/queries/ids/aria/labels/handlers/routes intact; respect prefers-reduced-motion; avoid heavy blur/shadow for performance.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 5 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r11.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round9-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/Announcements.tsx",
+        "src/components/AnnouncementDetailModal.tsx",
+        "src/components/PaginationControls.tsx",
+        "src/components/dashboard/ExpandableSection.tsx",
+        "src/components/dashboard/DashboardAvatar.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "tests/vitest.config.ts"
+      ],
+      "outputs": [
+        "src/pages/Announcements.tsx",
+        "src/components/AnnouncementDetailModal.tsx",
+        "src/components/PaginationControls.tsx",
+        "src/components/dashboard/ExpandableSection.tsx",
+        "src/components/dashboard/DashboardAvatar.tsx"
+      ]
+    }
+  ]
+}
