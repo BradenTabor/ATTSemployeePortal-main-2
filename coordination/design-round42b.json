@@ -66,8 +66,7 @@
         "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
         "tests/unit/pages/MyPointsPage.test.tsx",
         "src/components/admin/reward-catalog/AdminCatalogTable.tsx",
-        "src/components/admin/reward-catalog/CatalogItemFormModal.tsx",
-        "src/components/admin/reward-catalog/index.ts"
+        "src/components/admin/reward-catalog/CatalogItemFormModal.tsx"
       ],
       "outputs": [
         "src/pages/admin/AdminRewardCatalog.tsx",
