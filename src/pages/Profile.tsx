@@ -191,15 +191,16 @@ interface QuickActionProps {
 
 function QuickActionButton({ href, icon, title, subtitle }: QuickActionProps) {
   return (
-    <a href={href} className={`group flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-none border border-line-dark bg-surface-2 p-4 text-bone transition-colors duration-150 hover:border-ember hover:bg-surface-3 motion-reduce:transition-none ${focusStyle}`}>
+    <a href={href} className={`group relative flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-none border border-line-light bg-paper p-4 text-ink transition-colors duration-150 hover:border-ember hover:bg-paper-2 active:bg-paper-3 motion-reduce:transition-none ${focusStyle}`}>
+      <CornerTicks paper />
       <div className="flex min-w-0 items-center gap-3">
-        <span aria-hidden="true" className="shrink-0 text-bone-2">{icon}</span>
+        <span aria-hidden="true" className="shrink-0 text-ink/80">{icon}</span>
         <div className="min-w-0">
           <p className="text-sm font-semibold">{title}</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-bone-2">{subtitle}</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-ink/80">{subtitle}</p>
         </div>
       </div>
-      <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-bone-2 group-hover:text-ember" />
+      <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-ink/80 group-hover:text-ember" />
     </a>
   );
 }
@@ -417,7 +418,7 @@ export default function Profile() {
 
           <ProfileSection number="03" title="Notifications" subtitle="Manage how you receive updates" icon={<Bell className="h-5 w-5" />}>
             <div className="grid min-w-0 gap-x-8 lg:grid-cols-2">
-              <div className="min-w-0 pb-5 lg:pb-0">
+              <div className="min-w-0 border-b border-line-dark pb-5 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-8">
                 <p className="text-sm font-semibold">Push Notifications</p>
                 <p className="mb-5 mt-1 text-[13px] leading-relaxed text-bone-2">Receive alerts for announcements, job updates, and safety notices</p>
                 <EnableNotificationsButton variant="green" />

@@ -124,11 +124,11 @@ const FIELD =
   "min-h-[44px] w-full rounded-none border border-line-dark bg-void px-3.5 py-3 text-sm text-bone placeholder:text-bone-2 " +
   "outline-none transition-colors duration-150 focus:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
 
-/** In-flow artwork reserves the full trunk/base; reduced motion is a complete frame. */
+/** Compact mobile backdrop; desktop reserves the full trunk/base in flow. */
 function CanopyBlueprint({ reduce }: { reduce: boolean }) {
   return (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 440 340" fill="none"
-      className="pointer-events-none mx-auto block h-[180px] w-full max-w-[320px] text-blueprint md:h-auto">
+      className="pointer-events-none mx-auto block h-auto w-full max-w-[320px] text-blueprint">
       <defs>
         <pattern id="admin-canopy-grid" width="24" height="24" patternUnits="userSpaceOnUse">
           <circle cx="1" cy="1" r="0.8" fill="currentColor" opacity="0.4" />
@@ -264,7 +264,7 @@ function SectionShell({
   return (
     <motion.section
       id={id}
-      className="scroll-mt-6 space-y-4 last:pb-6 sm:last:pb-8"
+      className="scroll-mt-[calc(var(--app-header-h)_+_96px)] space-y-4 last:pb-6 sm:last:pb-8 lg:scroll-mt-[calc(var(--app-header-h)_+_24px)]"
       aria-label={label}
       variants={reduce ? reducedMotionFade : orbitalItem}
       initial={reduce ? false : "hidden"}
@@ -495,8 +495,8 @@ export default function AdminDashboard() {
         <div data-admin-orbital className="relative mx-auto w-full max-w-[1400px] bg-void pb-[calc(7rem+env(safe-area-inset-bottom))]">
           <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8">
             {/* Section rail */}
-            <aside className="sticky top-0 z-20 -mx-4 mb-6 border-y border-line-dark bg-void px-4 py-3 lg:static lg:mx-0 lg:mb-0 lg:border-y-0 lg:border-r lg:pl-0 lg:pr-5 lg:pt-0">
-              <div className="lg:sticky lg:top-2">
+            <aside className="sticky top-[var(--app-header-h)] z-40 -ml-[max(1.25rem,env(safe-area-inset-left))] -mr-[max(1.25rem,env(safe-area-inset-right))] mb-4 border-y border-line-dark bg-void pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] py-2 lg:top-[calc(var(--app-header-h)_+_16px)] lg:mx-0 lg:mb-0 lg:self-start lg:border-y-0 lg:border-r lg:pl-0 lg:pr-5 lg:pt-0">
+              <div>
                 <p className="type-instrument mb-5 hidden text-bone-2 lg:block">Command Canopy</p>
                 <SectionRail sections={railSections} active={activeSection} onJump={jumpTo} />
               </div>
@@ -508,7 +508,7 @@ export default function AdminDashboard() {
               {/* ------------------------------------------------------------ */}
               <SectionShell id={SECTION_IDS.glance} index={1} label="At a glance" reduce={reduce}>
                 <motion.div
-                  className={`${PANEL} isolate overflow-hidden !bg-surface-1 p-5 sm:p-8 lg:p-10`}
+                  className={`${PANEL} isolate overflow-hidden !bg-surface-1 p-4 sm:p-8 lg:p-10`}
                   initial={reduce ? false : { opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
@@ -532,22 +532,24 @@ export default function AdminDashboard() {
                         />
                       </div>
                     </div>
-                    <div className="mt-7 grid items-center gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-6">
-                      <div className="min-w-0">
-                        <h1 className="type-display text-[clamp(2.5rem,5vw,4rem)] text-bone">
+                    <div className="relative mt-4 grid items-center md:mt-7 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-6">
+                      <div className="relative z-10 min-w-0">
+                        <h1 className="type-display text-[clamp(2.25rem,5vw,4rem)] text-bone">
                           Welcome back,<br />
                           <span className="type-editorial block break-words">{displayName}</span>
                         </h1>
-                        <p className="mt-5 max-w-lg text-pretty text-base leading-relaxed text-bone-2">
+                        <p className="mt-3 max-w-lg text-pretty text-sm leading-relaxed text-bone-2 md:mt-5 md:text-base">
                           Every instrument of the operation on one surface — people, broadcasts, requests and safety.
                         </p>
                       </div>
-                      <CanopyBlueprint reduce={reduce} />
+                      <div className="pointer-events-none absolute -right-3 -top-3 w-[42%] max-w-[160px] opacity-25 md:static md:w-full md:max-w-none md:pb-4 md:opacity-100">
+                        <CanopyBlueprint reduce={reduce} />
+                      </div>
                     </div>
                   </div>
 
-                  <div className="relative mt-6 border-t border-line-dark pt-6 md:mt-8 md:pt-8">
-                    <AdminKpiBand pendingRequests={contactRequests.length} onShowRequests={() => jumpTo(SECTION_IDS.inbox)} />
+                  <div className="relative mt-4 border-t border-line-dark pt-4 md:mt-8 md:pt-8">
+                    <AdminKpiBand pendingRequests={contactRequests.length} pendingRequestsLoading={contactLoading} onShowRequests={() => jumpTo(SECTION_IDS.inbox)} />
                   </div>
                 </motion.div>
               </SectionShell>

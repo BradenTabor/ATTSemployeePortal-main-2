@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from "react";
+import { forwardRef, memo, useEffect, useState, type ForwardedRef } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
@@ -49,7 +49,7 @@ interface InstrumentBarProps {
  * status, role) set in the mono face. Back/return navigation is the sticky
  * <ReturnButton> dock, not the header, so it never scrolls out of reach.
  */
-function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarProps) {
+function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarProps, ref: ForwardedRef<HTMLElement>) {
   const { role, fullName } = useAuth();
   const reduceMotion = useReducedMotion();
   const { time, date } = useCentralClock();
@@ -63,8 +63,8 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
     .join("");
 
   return (
-    <header className={cn("sticky top-0 z-40 w-full bg-void", className)}>
-      <div className="flex items-center justify-between gap-2 sm:gap-4">
+    <header ref={ref} className={cn("sticky top-0 z-50 w-full border-b border-line-dark bg-void", className)}>
+      <div className="mx-auto flex min-h-[55px] max-w-[1320px] items-center justify-between gap-2 sm:min-h-[63px] sm:gap-4">
         <div className="flex min-w-0 items-center">
           <Link
             to={home}
@@ -85,7 +85,7 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
           </Link>
         </div>
 
-        <div className="flex min-w-0 items-center justify-end gap-3 sm:gap-2">
+        <div className="flex min-w-0 items-center justify-end gap-2">
           <div className="type-instrument flex shrink-0 flex-col gap-1 text-bone-2" role="group" aria-label={`${time} Central time, ${date}`}>
             <span className="flex items-baseline gap-2"><span className="text-bone">{time}</span><span>CT</span></span>
             <span className="sr-only sm:not-sr-only">{date}</span>
@@ -99,7 +99,7 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
             aria-atomic="true"
           >
             <span aria-hidden="true" className={cn("h-1.5 w-1.5 rounded-full", online ? "bg-verdant-500" : "bg-ember")} />
-            <span className={online ? "sr-only sm:not-sr-only" : undefined}>{online ? "Link" : "Offline"}</span>
+            <span className="sr-only sm:not-sr-only">{online ? "Link" : "Offline"}</span>
           </span>
 
           <span role="group" aria-label={`${fullName || initials || "User"}, ${(role && ROLE_LABEL[role]) ?? role ?? "Guest"}`} className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-none border border-line-dark bg-surface-2 px-2 py-1 sm:pl-1 sm:pr-3">
@@ -111,18 +111,10 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
         </div>
       </div>
 
-      <motion.div
-        className="mt-1 h-px origin-left bg-line-dark sm:mt-3"
-        initial={reduceMotion ? false : { scaleX: 0 }}
-        animate={{ scaleX: 1 }}
-        transition={{ duration: reduceMotion ? 0 : 0.6, ease: EASE_CANOPY }}
-        aria-hidden
-      />
-
       {title && !hideTitle && (
         <motion.p
           aria-hidden="true"
-          className="type-display mt-2 break-words pb-2 text-[clamp(2rem,4.5vw,3rem)] text-bone sm:mt-3"
+          className="type-display sr-only text-bone sm:not-sr-only sm:mx-auto sm:max-w-[1320px] sm:break-words sm:pb-3 sm:text-[clamp(2rem,4.5vw,3rem)]"
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduceMotion ? 0 : 0.45, ease: EASE_CANOPY }}
@@ -134,5 +126,5 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
   );
 }
 
-export const InstrumentBar = memo(InstrumentBarComponent);
+export const InstrumentBar = memo(forwardRef(InstrumentBarComponent));
 export default InstrumentBar;

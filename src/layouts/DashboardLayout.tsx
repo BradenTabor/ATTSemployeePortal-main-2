@@ -1,4 +1,4 @@
-import { lazy, ReactNode, Suspense } from "react";
+import { lazy, ReactNode, Suspense, useLayoutEffect, useRef } from "react";
 import { InstrumentBar } from "../components/canopy/InstrumentBar";
 
 // Only renders when a graded test result is waiting; keep its hooks/UI out of the startup bundle.
@@ -42,26 +42,48 @@ export default function DashboardLayout({
   hideHeader = false,
   pageHeading = false,
 }: DashboardLayoutProps) {
+  const layoutRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const layout = layoutRef.current;
+    const header = headerRef.current;
+    if (!layout || !header || hideHeader) return;
+
+    // Include the border, optional desktop title and iOS safe area in every
+    // sticky consumer's offset. CSS provides the first-paint fallback.
+    const measureHeader = () => {
+      layout.style.setProperty("--app-header-h", `${Math.ceil(header.getBoundingClientRect().height)}px`);
+    };
+    measureHeader();
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measureHeader);
+    observer?.observe(header);
+    window.addEventListener("resize", measureHeader);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measureHeader);
+      layout.style.removeProperty("--app-header-h");
+    };
+  }, [hideHeader]);
+
   return (
-    <div className="relative isolate h-dvh-safe w-full overflow-hidden pb-[calc(68px+env(safe-area-inset-bottom,0px))] font-body text-bone">
+    <div
+      ref={layoutRef}
+      className={`relative isolate h-dvh-safe w-full overflow-hidden pb-[calc(68px+env(safe-area-inset-bottom,0px))] font-body text-bone [--app-section-rail-top:var(--app-header-h)] [--app-section-rail-desktop-top:calc(var(--app-header-h)+16px)] ${hideHeader ? "[--app-header-h:0px]" : "[--app-header-h:calc(56px+env(safe-area-inset-top,0px))] sm:[--app-header-h:calc(64px+env(safe-area-inset-top,0px))]"}`}
+    >
       <div
         data-scroll-container
         // The viewport ends above the 68px dock strip, so controls never cover
         // scrolling content. Extra end padding also clears focused last rows.
-        // Padding is floored by the iOS safe-area insets (viewport-fit=cover) so
-        // the InstrumentBar clears the status bar / Dynamic Island in standalone
-        // mode and content never sits under the notch in landscape.
-        className={`relative z-10 h-full overflow-y-auto overflow-x-hidden scroll-container scroll-smooth-touch scroll-pb-[calc(92px+env(safe-area-inset-bottom,0px))] motion-reduce:scroll-auto pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] lg:pl-[max(3rem,env(safe-area-inset-left))] lg:pr-[max(3rem,env(safe-area-inset-right))] ${
-          hideHeader
-            ? "pt-[env(safe-area-inset-top)]"
-            : "pt-[max(0.25rem,env(safe-area-inset-top))] sm:pt-[max(1rem,env(safe-area-inset-top))]"
-        } pb-[calc(92px+env(safe-area-inset-bottom,0px))]`}
+        // Safe-area top padding belongs inside the opaque header so its
+        // background always paints from y=0, including in standalone mode.
+        className="relative z-10 h-full overflow-y-auto overflow-x-hidden scroll-container scroll-smooth-touch scroll-pb-[calc(92px+env(safe-area-inset-bottom,0px))] motion-reduce:scroll-auto pb-[calc(92px+env(safe-area-inset-bottom,0px))]"
       >
         {!hideHeader && (
-          <InstrumentBar title={title} hideTitle={pageHeading} className="mx-auto mb-2 w-full max-w-[1320px] sm:mb-6" />
+          <InstrumentBar ref={headerRef} title={title} hideTitle={pageHeading} className="pl-[max(1.25rem,env(safe-area-inset-left,0px))] pr-[max(1.25rem,env(safe-area-inset-right,0px))] pt-[env(safe-area-inset-top,0px)] lg:pl-[max(3rem,env(safe-area-inset-left,0px))] lg:pr-[max(3rem,env(safe-area-inset-right,0px))]" />
         )}
 
-        <main className="relative mx-auto flex w-full min-w-0 max-w-[1320px] flex-col items-center justify-start pb-8">
+        <main className={`relative z-0 mx-auto flex w-full min-w-0 max-w-[calc(1320px+2.5rem)] flex-col items-center justify-start pl-[max(1.25rem,env(safe-area-inset-left,0px))] pr-[max(1.25rem,env(safe-area-inset-right,0px))] pb-8 lg:max-w-[calc(1320px+6rem)] lg:pl-[max(3rem,env(safe-area-inset-left,0px))] lg:pr-[max(3rem,env(safe-area-inset-right,0px))] ${hideHeader ? "pt-[env(safe-area-inset-top,0px)]" : "pt-2 sm:pt-6"}`}>
           {title && !pageHeading && <h1 className="sr-only">{title}</h1>}
           {children}
         </main>

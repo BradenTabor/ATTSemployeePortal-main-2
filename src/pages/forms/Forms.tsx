@@ -164,11 +164,11 @@ const CATEGORY_OPTIONS: CategoryFilterOption[] = [
 ];
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ember";
-const chipClass = "border border-line-dark px-2 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-bone-2";
+const chipClass = "border border-line-light px-2 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink/80";
 
-function CornerTicks() {
+function CornerTicks({ paper = false }: { paper?: boolean }) {
   return (
-    <span aria-hidden="true" className="pointer-events-none absolute inset-0 text-bone-2">
+    <span aria-hidden="true" className={cn("pointer-events-none absolute inset-0", paper ? "text-ink" : "text-bone-2")}>
       <span className="absolute -left-px -top-px h-2 w-2 border-l border-t border-current" />
       <span className="absolute -right-px -top-px h-2 w-2 border-r border-t border-current" />
       <span className="absolute -bottom-px -left-px h-2 w-2 border-b border-l border-current" />
@@ -196,27 +196,27 @@ const FormCard = ({ form, index, horizontal = false, onJsaPickerOpen, compliance
     (form.id === "daily-jsa" && complianceStatus.jsa)
   );
   const cardClass = cn(
-    "group relative flex h-full min-h-[240px] w-full flex-col rounded-none border border-line-dark bg-surface-2 p-4 text-left text-bone transition-colors duration-150 ease-[var(--ease-swift)] hover:border-ember hover:bg-surface-3 focus-visible:border-ember active:bg-surface-1 motion-reduce:transition-none sm:min-h-[264px] sm:p-5",
+    "group relative flex h-full min-h-[240px] w-full scroll-mb-4 flex-col rounded-none border border-line-light bg-paper p-4 text-left text-ink transition-colors duration-150 ease-[var(--ease-swift)] hover:border-ember hover:bg-paper-2 focus-visible:border-ember active:bg-paper-3 motion-reduce:transition-none sm:min-h-[264px] sm:p-5",
     horizontal && "sm:grid sm:min-h-[180px] sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6",
     focusRing
   );
   const cardContent = (
     <>
-      <CornerTicks />
+      <CornerTicks paper />
       <div className={cn("mb-4 flex items-center justify-between gap-3", horizontal && "sm:col-span-2")}>
-        <span className="type-instrument text-bone-2">{String(index + 1).padStart(2, "0")} / FORM</span>
+        <span className="type-instrument text-ink/80">{String(index + 1).padStart(2, "0")} / FORM</span>
         <span className={chipClass}>{isExternal ? "Ext" : "Int"}</span>
       </div>
       <div className="mb-4 flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center border border-line-dark bg-surface-1 text-bone-2" aria-hidden="true">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center border border-line-light bg-paper-2 text-ink" aria-hidden="true">
           <Icon className="h-5 w-5" />
         </span>
         <div className="min-w-0">
           <h3 className="font-display text-[22px] font-semibold leading-tight tracking-[-0.03em]">{form.title}</h3>
-          <p className="mt-2 font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-bone-2">{form.category}</p>
+          <p className="mt-2 font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-ink/80">{form.category}</p>
         </div>
       </div>
-      <p className={cn("mb-5 flex-1 text-[13px] leading-relaxed text-bone-2", horizontal && "sm:col-start-1 sm:ml-14")}>{form.description}</p>
+      <p className={cn("mb-5 flex-1 text-[13px] leading-relaxed text-ink/80", horizontal && "sm:col-start-1 sm:ml-14")}>{form.description}</p>
       <div className={cn("mb-4 flex min-h-7 flex-wrap items-center gap-2", horizontal && "sm:col-start-1 sm:mb-0 sm:ml-14")}>
         {form.tag && <span className={chipClass}>{form.tag}</span>}
         {complianceStatus && requiresCompliance && (
@@ -230,12 +230,12 @@ const FormCard = ({ form, index, horizontal = false, onJsaPickerOpen, compliance
           </span>
         )}
       </div>
-      <div className={cn("flex items-center justify-between gap-3 border-t border-line-dark pt-4 text-[13px] text-bone-2", horizontal && "sm:col-start-2 sm:row-start-2 sm:row-span-3 sm:flex-col sm:items-end sm:justify-center sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0")}>
+      <div className={cn("flex items-center justify-between gap-3 border-t border-line-light pt-4 text-[13px] text-ink/80", horizontal && "sm:col-start-2 sm:row-start-2 sm:row-span-3 sm:flex-col sm:items-end sm:justify-center sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0")}>
         <span className="inline-flex items-center gap-2">
           {isExternal && <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />}
           {isExternal ? "New tab" : "In-portal"}
         </span>
-        <span className="inline-flex items-center gap-2 font-semibold text-bone transition-colors duration-150 group-hover:text-ember group-focus-visible:text-ember motion-reduce:transition-none">
+        <span className="inline-flex items-center gap-2 font-semibold text-ink">
           Open
           <ArrowRight className="h-4 w-4 text-ember transition-transform duration-150 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-reduce:transition-none" aria-hidden="true" />
         </span>
@@ -307,7 +307,7 @@ const searchInputId = "forms-search";
 
 const SearchBar = ({ value, onChange, totalCount, filteredCount }: SearchBarProps) => (
   <div className="min-w-0">
-    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+    <div className="mb-1 flex flex-wrap items-center justify-between gap-2 sm:mb-2">
       <label htmlFor={searchInputId} className="type-instrument text-bone-2">01 / Find a form</label>
       <span className="type-instrument text-bone-2" role="status">{filteredCount} of {totalCount} forms</span>
     </div>
@@ -320,7 +320,7 @@ const SearchBar = ({ value, onChange, totalCount, filteredCount }: SearchBarProp
         onChange={(event) => onChange(event.target.value)}
         placeholder="Search forms..."
         aria-label="Search forms"
-        className={cn("min-h-11 w-full min-w-0 rounded-none border border-line-dark bg-void py-2 pl-11 pr-14 text-base text-bone placeholder:text-bone-3 sm:min-h-12 sm:py-3", focusRing)}
+        className={cn("min-h-11 w-full min-w-0 rounded-none border border-line-dark bg-void py-2 pl-11 pr-14 text-base text-bone placeholder:text-bone-2 sm:min-h-12 sm:py-3", focusRing)}
       />
       {value && (
         <button
@@ -427,12 +427,13 @@ export default function Forms() {
     if (!filterBar || !scrollArea) return;
     const previousPadding = scrollArea.style.scrollPaddingTop;
     const updatePadding = () => {
-      const top = Number.parseFloat(getComputedStyle(filterBar).top) || 0;
-      scrollArea.style.scrollPaddingTop = `${top + filterBar.getBoundingClientRect().height + 16}px`;
+      scrollArea.style.scrollPaddingTop = `calc(var(--app-header-h, 0px) + ${filterBar.getBoundingClientRect().height + 16}px)`;
     };
     updatePadding();
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updatePadding);
     observer?.observe(filterBar);
+    const header = scrollArea.querySelector("header");
+    if (header) observer?.observe(header);
     window.addEventListener("resize", updatePadding);
     return () => {
       observer?.disconnect();
@@ -511,8 +512,10 @@ export default function Forms() {
             </p>
           </div>
         )}
-        <header className="relative isolate grid gap-2 rounded-none border border-line-dark bg-surface-1 p-2 motion-safe:animate-reveal-rise sm:gap-6 sm:p-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-end lg:p-8">
-          <svg aria-hidden="true" focusable="false" viewBox="0 0 480 320" className="pointer-events-none absolute inset-y-0 right-0 z-0 h-full w-full max-w-lg text-blueprint opacity-30" fill="none">
+        <header className="relative isolate grid gap-2 rounded-none border border-line-dark bg-surface-1 p-2 motion-safe:animate-reveal-rise sm:gap-0 sm:p-0">
+          <CornerTicks />
+          <div className="relative isolate min-w-0 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 480 320" className="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-[clamp(10rem,45vw,32rem)] max-w-full text-blueprint opacity-40" fill="none">
             <defs>
               <pattern id="forms-orbital-grid" width="24" height="24" patternUnits="userSpaceOnUse">
                 <circle cx="1" cy="1" r="1" fill="currentColor" />
@@ -528,22 +531,20 @@ export default function Forms() {
               <path d="M244 156H260M444 156H460M352 24V40M352 272V288" />
             </g>
           </svg>
-          <CornerTicks />
-          <div className="relative z-10 min-w-0">
             <p className="type-instrument mb-4 hidden text-bone-2 sm:block">Company Forms</p>
-            <h1 className="type-display max-w-3xl text-[clamp(1.5rem,6vw,4rem)] text-bone">
-              Pick the <em className="type-editorial">Form</em> you need
+            <h1 className="type-display max-w-3xl text-[clamp(1.5rem,5.5vw,4rem)] text-bone">
+              <span className="inline-block sm:block">Pick the <em className="type-editorial">Form</em></span>{" "}
+              <span className="inline-block sm:block">you need</span>
             </h1>
             <p className="mt-4 hidden max-w-xl text-[15px] leading-relaxed text-bone-2 sm:block">Organized categories, instant search, and easy access</p>
           </div>
-          <div className="relative z-10 min-w-0 bg-surface-1">
+          <div className="relative min-w-0 bg-surface-1 sm:border-t sm:border-line-dark sm:px-6 sm:py-5 lg:px-8">
             <SearchBar value={searchQuery} onChange={setSearchQuery} totalCount={formsCatalog.length} filteredCount={filteredForms.length} />
           </div>
         </header>
 
-        {/* InstrumentBar is in normal flow in DashboardLayout: the sticky
-            offset is zero once it scrolls away, with no reserved top band. */}
-        <div ref={filterBarRef} className="sticky top-0 z-40 isolate mt-2 min-w-0 border-y border-line-dark bg-void sm:mt-6 sm:py-2">
+        {/* The shell measures InstrumentBar, including safe-area padding. */}
+        <div ref={filterBarRef} className="sticky top-[var(--app-header-h)] z-40 isolate mt-2 min-w-0 border-y border-line-dark bg-void sm:mt-6 sm:py-2">
           <CategoryFilter activeCategory={activeCategory} onChange={setActiveCategory} />
           <p className="sr-only lg:hidden">Scroll categories to see more <span aria-hidden="true">→</span></p>
         </div>

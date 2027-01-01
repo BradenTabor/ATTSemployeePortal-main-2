@@ -20,23 +20,32 @@ interface SectionRailProps {
  * SectionRail — the instrument index for a long page.
  * Desktop: a hairline numbered index with an ember selection bar.
  * Mobile: a masked horizontal strip that keeps the selected chip in view.
+ * Sticky hosts use top-[var(--app-header-h)] on mobile and
+ * lg:top-[calc(var(--app-header-h)+16px)] on desktop. DashboardLayout also
+ * exposes --app-section-rail-top and --app-section-rail-desktop-top aliases.
+ * Apply offsets to the tall page-owned host, rather than nesting sticky rails.
  */
 export function SectionRail({ sections, active, onJump, className }: SectionRailProps) {
   const activeTabRef = useRef<HTMLButtonElement>(null);
+  const mobileStripRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const el = activeTabRef.current;
-    if (!el || el.getClientRects().length === 0) return;
-    el.scrollIntoView({
-      inline: "center",
-      block: "nearest",
+    const strip = mobileStripRef.current;
+    if (!el || !strip || el.getClientRects().length === 0) return;
+    const tabRect = el.getBoundingClientRect();
+    const stripRect = strip.getBoundingClientRect();
+    // Scroll only the chip strip: scrollIntoView can also move the page's
+    // vertical scroll container and pull the sticky navigation under its header.
+    strip.scrollTo({
+      left: strip.scrollLeft + tabRect.left - stripRect.left - (strip.clientWidth - tabRect.width) / 2,
       behavior: reducedMotion ? "auto" : "smooth",
     });
   }, [active, reducedMotion]);
 
   return (
-    <nav aria-label="Page sections" className={cn("relative", className)}>
+    <nav aria-label="Page sections" className={cn("relative isolate bg-void", className)}>
       {/* desktop vertical */}
       <ul className="hidden border-t border-line-dark lg:flex lg:flex-col">
         {sections.map((s, i) => {
@@ -72,6 +81,7 @@ export function SectionRail({ sections, active, onJump, className }: SectionRail
 
       {/* mobile horizontal */}
       <div
+        ref={mobileStripRef}
         className="flex max-w-full scroll-px-6 gap-2 overflow-x-auto px-6 py-1 lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         style={{
           maskImage: "linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent)",
