@@ -93,22 +93,30 @@ function CanopyDiagram() {
 }
 
 const AnnouncementsSkeleton = () => (
-  <div role="status" aria-label="Loading announcements" className="space-y-6">
+  <div role="status" aria-label="Loading announcements" aria-live="polite" aria-busy="true" className="min-h-dvh-safe space-y-6 bg-void">
     <span className="sr-only">Loading announcements</span>
-    {[0, 1, 2].map((item) => (
-      <div key={item} aria-hidden="true" className={cn(FRAME, "space-y-5 p-5 sm:p-8")}>
-        <FrameTicks />
-        <p className={cn(EYEBROW, "flex items-center gap-2")}>
-          <span className="h-1.5 w-1.5 shrink-0 bg-ember" /> Loading broadcast
-        </p>
-        <div className="h-8 w-3/4 border border-line-dark bg-bone/10" />
-        <div className="space-y-3 border-y border-line-dark py-5">
-          <div className="h-4 w-full border border-line-dark bg-bone/10" />
-          <div className="h-4 w-2/3 border border-line-dark bg-bone/10" />
-        </div>
-        <div className="h-4 w-32 border border-line-dark bg-bone/10" />
+    <div aria-hidden="true" className="space-y-6">
+      <div className="space-y-4 border-b border-line-dark py-6 sm:py-8">
+        <div className="h-3 w-32 bg-surface-2" />
+        <div className="h-12 w-3/4 max-w-lg bg-surface-2" />
+        <div className="h-4 w-1/2 max-w-sm bg-surface-2" />
       </div>
-    ))}
+      <div className="flex min-w-0 items-center gap-3 border border-line-dark p-3 sm:p-4">
+        <div className="h-11 min-w-0 flex-1 bg-surface-2" />
+        <div className="h-11 w-20 shrink-0 bg-surface-2 sm:w-28" />
+        <div className="hidden h-11 w-28 shrink-0 bg-surface-2 sm:block" />
+      </div>
+      <div className="divide-y divide-line-dark border border-line-dark">
+        {[0, 1, 2, 3].map((item) => (
+          <div key={item} className="space-y-4 p-5 sm:p-6">
+            <div className="h-3 w-24 bg-surface-2" />
+            <div className="h-6 w-3/4 max-w-lg bg-surface-2" />
+            <div className="h-4 w-full bg-surface-2" />
+            <div className="h-4 w-2/3 bg-surface-2" />
+          </div>
+        ))}
+      </div>
+    </div>
   </div>
 );
 
@@ -427,7 +435,8 @@ export default function Announcements() {
 
   return (
     <DashboardLayout title="Announcements" pageHeading>
-      <div className="mx-auto w-full max-w-[1320px] min-w-0 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] pt-4 sm:pt-6" data-testid="announcements">
+      <div className="mx-auto w-full max-w-[1320px] min-w-0 bg-void pb-[calc(6rem+env(safe-area-inset-bottom,0px))] pt-4 sm:pt-6" data-testid="announcements" aria-busy={loading}>
+        {loading ? <AnnouncementsSkeleton /> : <>
         <header className={cn(FRAME, "mb-5 overflow-hidden bg-surface-3 p-5 sm:px-8 sm:py-5")}>
           <FrameTicks />
           <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_180px] md:items-center lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_180px] lg:gap-6">
@@ -518,7 +527,7 @@ export default function Announcements() {
         </div>
 
         <div className="w-full space-y-6">
-          {loading ? <AnnouncementsSkeleton /> : visibleAnnouncements === 0 ? (
+          {visibleAnnouncements === 0 ? (
             <EmptyState searchTerm={searchTerm} onClearFilter={() => { setSearchTerm(""); setCurrentPage(1); }} />
           ) : (
             <>
@@ -558,6 +567,7 @@ export default function Announcements() {
             </>
           )}
         </div>
+        </>}
       </div>
       <AnnouncementDetailModal announcement={selectedAnnouncement} isOpen={selectedAnnouncement !== null} onClose={() => setSelectedAnnouncement(null)} formatDate={formatDate} />
     </DashboardLayout>

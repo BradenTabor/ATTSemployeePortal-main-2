@@ -103,6 +103,19 @@ function RouteFallback({ pathname }: { pathname: string }) {
   // Use fixed section names rather than URL parameters (which can contain IDs).
   const title = isForm ? "Safety & employee forms" : sections[segments[0]] || "Employee portal";
 
+  // Announcements owns its complete loading layout after the lazy chunk mounts.
+  // Keep the chunk fallback minimal and swap it out without a page crossfade.
+  if (pathname === "/announcements" || pathname === "/announcements/") {
+    return (
+      <DashboardLayout title={title} pageHeading>
+        <section className="min-h-dvh-safe w-full min-w-0 space-y-6 bg-void py-6 sm:py-10" aria-label="Announcements loading" aria-busy="true">
+          <p className="text-sm text-bone-2" role="status" aria-live="polite">Loading announcements… Navigation is available.</p>
+          <LoadingRail />
+        </section>
+      </DashboardLayout>
+    );
+  }
+
   return (
     <DashboardLayout title={title} pageHeading>
       <section className="w-full min-w-0 space-y-6 py-6 sm:py-10" aria-label={`${title} loading`} aria-busy="true">
@@ -401,11 +414,11 @@ export function AnimatedRoutes() {
             <Route
               path="/announcements"
               element={
-                <PageWrapper>
+                <div className="min-h-dvh-safe bg-void">
                   <ProtectedRoute>
                     <Announcements />
                   </ProtectedRoute>
-                </PageWrapper>
+                </div>
               }
             />
 

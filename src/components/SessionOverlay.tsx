@@ -1,6 +1,4 @@
 import { useEffect } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { EASE_CANOPY_IN } from "@/motion/presets";
 
 interface SessionOverlayProps {
   isLoading: boolean;
@@ -16,8 +14,6 @@ interface SessionOverlayProps {
  * Shares the static boot shell's styles from index.html for a seamless handoff.
  */
 export default function SessionOverlay({ isLoading, restoring = false, pathname = "/", playSound = false }: SessionOverlayProps) {
-  const reduceMotion = useReducedMotion();
-
   useEffect(() => {
     if (!isLoading || !playSound) return;
     const audio = new Audio("/assets/login-chime.mp3");
@@ -27,66 +23,62 @@ export default function SessionOverlay({ isLoading, restoring = false, pathname 
     });
   }, [isLoading, playSound]);
 
+  // Release the restoration shell in the same commit that mounts route content.
+  // An exit animation would leave its header and cards over the next skeleton.
+  if (!isLoading) return null;
+
   return (
-    <AnimatePresence mode="popLayout">
-      {isLoading && (
-        <motion.div
-          key="session-overlay"
-          initial={{ opacity: 1 }}
-          animate={{ opacity: 1 }}
-          exit="exit"
-          variants={{ exit: { opacity: 0, transition: { duration: reduceMotion ? 0 : 0.15, ease: EASE_CANOPY_IN } } }}
-          className="boot-shell pointer-events-none w-full"
-          data-loading-route={pathname}
-        >
-          <p className="boot-sr" role="status" aria-live="polite">
-            {restoring ? "Restoring your session" : "Loading employee portal…"}
-          </p>
-          <div aria-busy="true" aria-hidden="true">
-            <div className="boot-header">
-              <div className="boot-container boot-header-inner">
-                <div className="boot-brand">
-                  <span className="boot-mark">ATTS</span>
-                  <span className="boot-wordmark">All Terrain</span>
-                </div>
-                <div className="boot-loading">
-                  <p className="boot-label">{restoring ? "RESTORING SESSION" : "LOADING"}</p>
-                  <div className="boot-track" />
-                </div>
-              </div>
+    <div
+      className="boot-shell pointer-events-none w-full bg-void"
+      data-loading-route={pathname}
+      aria-busy="true"
+    >
+      <p className="boot-sr" role="status" aria-live="polite">
+        {restoring ? "Restoring your session" : "Loading employee portal…"}
+      </p>
+      <div aria-busy="true" aria-hidden="true">
+        <div className="boot-header">
+          <div className="boot-container boot-header-inner">
+            <div className="boot-brand">
+              <span className="boot-mark">ATTS</span>
+              <span className="boot-wordmark">All Terrain</span>
             </div>
-            <div className="boot-container boot-main">
-              <div className="boot-heading">
+            <div className="boot-loading">
+              <p className="boot-label">{restoring ? "RESTORING SESSION" : "LOADING"}</p>
+              <div className="boot-track" />
+            </div>
+          </div>
+        </div>
+        <div className="boot-container boot-main">
+          <div className="boot-heading">
+            <div className="boot-line boot-line-label" />
+            <div className="boot-line boot-line-title" />
+            <div className="boot-line boot-line-short" />
+          </div>
+          <div className="boot-stats">
+            {[0, 1, 2, 3].map((item) => (
+              <div key={item} className="boot-stat">
                 <div className="boot-line boot-line-label" />
-                <div className="boot-line boot-line-title" />
+                <div className="boot-line boot-line-value" />
                 <div className="boot-line boot-line-short" />
               </div>
-              <div className="boot-stats">
-                {[0, 1, 2, 3].map((item) => (
-                  <div key={item} className="boot-stat">
+            ))}
+          </div>
+          <div className="boot-panels">
+            {[0, 1].map((panel) => (
+              <div key={panel} className="boot-panel">
+                {[0, 1, 2].map((row) => (
+                  <div key={row} className="boot-row">
                     <div className="boot-line boot-line-label" />
-                    <div className="boot-line boot-line-value" />
+                    <div className="boot-line" />
                     <div className="boot-line boot-line-short" />
                   </div>
                 ))}
               </div>
-              <div className="boot-panels">
-                {[0, 1].map((panel) => (
-                  <div key={panel} className="boot-panel">
-                    {[0, 1, 2].map((row) => (
-                      <div key={row} className="boot-row">
-                        <div className="boot-line boot-line-label" />
-                        <div className="boot-line" />
-                        <div className="boot-line boot-line-short" />
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
+            ))}
           </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        </div>
+      </div>
+    </div>
   );
 }
