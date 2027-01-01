@@ -597,8 +597,13 @@ export default function Forms() {
   }, [activeCategory, filteredForms]);
 
   const trimmedQuery = searchQuery.trim();
+  const requiredForms = [
+    { id: "daily-jsa", label: "Daily JSA", completed: compliance?.jsa },
+    { id: "dvir", label: "DVIR", completed: compliance?.dvir },
+    { id: "equipment-inspection", label: "Equipment inspection", completed: compliance?.equipment },
+  ];
   const completedRequiredCount = compliance
-    ? [compliance.jsa, compliance.dvir, compliance.equipment].filter(Boolean).length
+    ? requiredForms.filter((form) => form.completed).length
     : null;
   const resetFilters = () => {
     setSearchQuery("");
@@ -635,7 +640,7 @@ export default function Forms() {
               <p className={cn(eyebrowStyle, "tabular-nums")} role="status">{filteredForms.length} of {formsCatalog.length} forms</p>
               <span className={cn(eyebrowStyle, "shrink-0 whitespace-nowrap xl:hidden")}>Field / 01</span>
             </div>
-            <div className={cn("relative flex min-h-16 min-w-0 items-center justify-between gap-2 rounded-none border px-3 py-2 text-[13px] leading-tight sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:flex-col sm:items-start sm:self-stretch sm:gap-4 sm:p-4 sm:text-sm sm:leading-relaxed xl:col-span-4 xl:col-start-9", isLoading ? "border-bone/25 bg-surface-1 text-bone" : "bg-paper text-ink", error ? "border-danger" : !isLoading && "border-line-light")} aria-busy={isLoading}>
+            <div className={cn("relative flex min-h-16 min-w-0 items-center justify-between gap-2 rounded-none border px-3 py-2 text-[13px] leading-tight sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:flex-col sm:items-start sm:self-stretch sm:gap-2 sm:p-4 sm:text-sm sm:leading-relaxed xl:col-span-4 xl:col-start-9", isLoading ? "border-bone/25 bg-surface-1 text-bone" : "bg-paper text-ink", error ? "border-danger" : !isLoading && "border-line-light")} aria-busy={isLoading}>
               <CornerTicks paper={!isLoading} />
               {isLoading ? (
                 <div role="status" aria-live="polite" className="w-full">
@@ -662,9 +667,36 @@ export default function Forms() {
                     <span className="block font-semibold text-ink">Today’s required forms</span>
                     <span className="sr-only" aria-hidden="true">/</span>
                     {completedRequiredCount === null ? 'Completion status unavailable' : (
-                      <><span className="font-medium tabular-nums text-ink">{completedRequiredCount} / 3</span><span className="hidden sm:inline"> completed</span> · {completedRequiredCount === 3 ? 'All complete' : `${3 - completedRequiredCount} remaining`}</>
+                      <><span className="font-medium tabular-nums text-ink">{completedRequiredCount} / {requiredForms.length}</span><span className="hidden sm:inline"> completed</span> · {completedRequiredCount === requiredForms.length ? 'All complete' : `${requiredForms.length - completedRequiredCount} remaining`}</>
                     )}
                   </p>
+                  {completedRequiredCount !== null && (
+                    <div className="hidden w-full sm:block">
+                      <div
+                        role="progressbar"
+                        aria-label="Today's required forms completed"
+                        aria-valuemin={0}
+                        aria-valuemax={requiredForms.length}
+                        aria-valuenow={completedRequiredCount}
+                        className="mb-2 h-0.5 w-full bg-ink/15"
+                      >
+                        <div aria-hidden="true" className="h-full bg-ink" style={{ width: `${(completedRequiredCount / requiredForms.length) * 100}%` }} />
+                      </div>
+                      <ul aria-label="Required form completion" className="divide-y divide-line-light">
+                        {requiredForms.map((form) => (
+                          <li key={form.id} className="flex min-w-0 items-center justify-between gap-3 py-0.5 text-sm leading-5">
+                            <span className="min-w-0">{form.label}</span>
+                            <span className="flex shrink-0 items-center gap-1.5 font-medium">
+                              {form.completed
+                                ? <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
+                                : <span aria-hidden="true" className="h-3.5 w-3.5 border border-ink/40" />}
+                              {form.completed ? "Done" : "Pending"}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   <button type="button" onClick={() => { setSearchQuery(""); setActiveCategory("Daily Operations"); }} className={cn("cta-blueprint cta-shape-tab anim-glint inline-flex min-h-11 shrink-0 items-center justify-center gap-1 border px-2 text-[13px] font-semibold sm:gap-2 sm:px-3 sm:text-sm", focusRing)}>
                     View daily forms <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
                   </button>

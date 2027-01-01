@@ -67,7 +67,6 @@ function planDock(role: string | null | undefined, path: string): DockPlan | nul
 
 const SEGMENT =
   "relative flex h-11 min-w-[44px] shrink-0 items-center justify-center gap-2 border font-mono text-[13px] uppercase tracking-[0.08em] " +
-  "transition-colors duration-150 ease-canopy active:brightness-95 " +
   "motion-reduce:transition-none";
 
 function ReturnButtonComponent() {

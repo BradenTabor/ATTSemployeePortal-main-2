@@ -116,6 +116,15 @@ const RAIL_IDS = [
   SECTION_IDS.incidents,
 ];
 
+const MOBILE_FIELD_RESOURCES = [
+  { label: "Forms", to: "/forms" },
+  { label: "Announcements", to: "/announcements" },
+  { label: "Settings", to: "/settings" },
+  { label: "Profile", to: "/profile" },
+  { label: "Contact", to: "/contact" },
+  { label: "Team Contacts", to: "/team-contacts" },
+];
+
 type ContactRequest = {
   id: string;
   name: string;
@@ -596,6 +605,7 @@ export default function AdminDashboard() {
                     sections={railSections}
                     active={activeSection}
                     onJump={jumpTo}
+                    mobileResources={MOBILE_FIELD_RESOURCES}
                     className="[&>div]:scroll-px-5 [&>div]:overscroll-x-contain [&>div]:pl-[max(1.25rem,env(safe-area-inset-left))] [&>div]:pr-[max(1.25rem,env(safe-area-inset-right))] [&>div>button]:px-2.5 [&_button[aria-current=true]]:border-ember [&_button[aria-current=true]]:bg-ember/10 [&_button[aria-current=true]]:text-ember"
                   />
                 </div>

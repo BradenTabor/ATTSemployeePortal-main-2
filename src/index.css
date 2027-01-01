@@ -149,7 +149,7 @@
   /* Shared chrome geometry; controls retain their 44px hit areas. */
   --canopy-dock-height: calc(48px + env(safe-area-inset-bottom, 0px));
   --canopy-dock-inset: calc(2px + env(safe-area-inset-bottom, 0px));
-  --canopy-dock-clearance: calc(var(--canopy-dock-height) + 44px);
+  --canopy-dock-clearance: calc(var(--canopy-dock-height) + 52px);
   --canopy-disabled-text: rgba(224, 222, 215, 0.65);
 
   /* ORBITAL — motion */
@@ -213,7 +213,7 @@
   pointer-events: none;
 }
 
-/* Document and shell routes share the dock clearance and 44px breathing room. */
+/* Document and shell routes share the dock clearance and 52px breathing room. */
 html:has([data-testid="return-dock"]) {
   scroll-padding-bottom: var(--canopy-dock-clearance);
 }
@@ -455,16 +455,30 @@ input[type="datetime-local"] {
     letter-spacing: 0;
   }
 
-  /* CTA colour family — ember stays the primary; blueprint/verdant/paper/ink
-   * are deliberate secondary/secondary-confirm/utility variants, never random. */
+  /* Ember is the solid primary. Outline CTAs inherit ink on paper and bone on
+   * dark surfaces so their text keeps its contrast through the blue tint. */
+  .cta-ember, .cta-blueprint, .cta-verdant, .cta-paper, .cta-ink {
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+  }
   .cta-ember { background: var(--ember); color: #0b0502; border-color: var(--ember); }
-  .cta-blueprint { background: #00a1ff; color: #04121c; border-color: #00a1ff; }
-  .cta-verdant { background: #3ddc84; color: #04130a; border-color: #3ddc84; }
+  .cta-blueprint { background: transparent; color: inherit; border-color: #00a1ff; }
+  .cta-verdant { background: transparent; color: inherit; border-color: var(--line-dark); }
   .cta-paper { background: var(--paper); color: var(--ink); border-color: var(--line-light); }
   .cta-ink { background: var(--ink-900); color: var(--bone); border-color: var(--line-dark); }
-  .cta-ember:hover, .cta-blueprint:hover, .cta-verdant:hover { filter: brightness(1.07); }
-  .cta-paper:hover { filter: brightness(0.97); }
-  .cta-ink:hover { background: var(--ember); color: #0b0502; border-color: var(--ember); }
+  .cta-ember:hover { background: #ff5a1f; border-color: #ff5a1f; transform: translateY(-1px); }
+  .cta-ember:active { transform: translateY(1px); filter: brightness(0.96); }
+  .cta-blueprint:hover { background: rgba(0, 161, 255, 0.12); border-color: #52bfff; }
+  .cta-blueprint:active { background: rgba(0, 161, 255, 0.2); }
+  .cta-paper:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .cta-ink:hover, .cta-verdant:hover { background: var(--surface-3); color: var(--bone); border-color: rgba(224, 222, 215, 0.28); }
+  .cta-paper:active, .cta-ink:active { filter: brightness(0.96); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cta-ember, .cta-blueprint, .cta-verdant, .cta-paper, .cta-ink {
+      transition: none;
+    }
+    .cta-ember:hover, .cta-ember:active { transform: none; }
+  }
 
   /* CTA shapes — square remains default; these variants make key actions stand
    * out while keeping the global square ember focus ring visible (no clip-path). */
@@ -535,7 +549,7 @@ input[type="datetime-local"] {
   .anim-orbit-slow { animation: canopy-spin 44s linear infinite; }
   .anim-orbit-rev { animation: canopy-spin-rev 36s linear infinite; }
   .anim-lift { transition: transform 0.24s var(--ease-canopy), border-color 0.2s ease, background-color 0.2s ease; }
-  .anim-lift:hover { transform: translateY(-2px); }
+  .anim-lift:hover { transform: translateY(-2px); border-color: rgba(224, 222, 215, 0.28); }
   .anim-glint { position: relative; overflow: hidden; }
   .anim-glint::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.26) 50%, transparent 70%); transform: translateX(-120%); transition: transform 0.7s var(--ease-canopy); }
   .anim-glint:hover::after, .anim-glint:focus-visible::after { transform: translateX(120%); }
@@ -593,6 +607,7 @@ input[type="datetime-local"] {
   .mask-fade-x { mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent); }
 
   @media (prefers-reduced-motion: reduce) {
+    .anim-lift, .anim-lift:hover { transform: none; transition: none; }
     .motion-safe\:animate-none,
     .animate-aurora,
     .animate-incident-pulse,

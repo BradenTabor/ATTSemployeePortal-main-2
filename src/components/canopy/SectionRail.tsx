@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +15,7 @@ interface SectionRailProps {
   sections: RailSection[];
   active: string;
   onJump: (id: string) => void;
+  mobileResources?: readonly { label: string; to: string }[];
   className?: string;
 }
 
@@ -27,7 +29,7 @@ interface SectionRailProps {
  * exposes --app-section-rail-top and --app-section-rail-desktop-top aliases.
  * Apply offsets to the tall page-owned host, rather than nesting sticky rails.
  */
-export function SectionRail({ sections, active, onJump, className }: SectionRailProps) {
+export function SectionRail({ sections, active, onJump, mobileResources, className }: SectionRailProps) {
   const activeTabRef = useRef<HTMLButtonElement>(null);
   const mobileStripRef = useRef<HTMLDivElement>(null);
   const sectionsButtonRef = useRef<HTMLButtonElement>(null);
@@ -120,13 +122,13 @@ export function SectionRail({ sections, active, onJump, className }: SectionRail
             className="absolute inset-x-0 top-full z-10 mt-2 max-h-[min(50vh,24rem)] overflow-y-auto overscroll-contain rounded-none border border-line-dark bg-void p-1"
             onKeyDown={(event) => {
               if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
-              const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button"));
-              if (!buttons.length) return;
-              const index = buttons.findIndex((button) => button === document.activeElement);
-              const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 :
-                (index + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
+              const items = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement | HTMLAnchorElement>("button, a[href]"));
+              if (!items.length) return;
+              const index = items.findIndex((item) => item === document.activeElement);
+              const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 :
+                (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
               event.preventDefault();
-              buttons[next].focus();
+              items[next].focus();
             }}
           >
             {sections.map((section, index) => {
@@ -155,6 +157,28 @@ export function SectionRail({ sections, active, onJump, className }: SectionRail
                 </li>
               );
             })}
+            {mobileResources && mobileResources.length > 0 && (
+              <li className="mt-1 border-t border-line-dark pt-2">
+                <p id={`${sectionsMenuId}-resources`} className="px-3 pb-1 text-xs font-medium text-bone-2">Field resources</p>
+                <ul aria-labelledby={`${sectionsMenuId}-resources`}>
+                  {mobileResources.map((resource) => (
+                    <li key={resource.to}>
+                      <Link
+                        to={resource.to}
+                        onClick={() => {
+                          setSectionsOpen(false);
+                          sectionsButtonRef.current?.focus({ preventScroll: true });
+                        }}
+                        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-none border border-transparent px-3 py-2 text-sm text-bone-2 transition-colors duration-150 hover:border-blueprint hover:bg-blueprint/10 hover:text-bone active:border-blueprint active:bg-blueprint/10 focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
+                      >
+                        <span className="min-w-0 break-words">{resource.label}</span>
+                        <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            )}
           </ul>
         </div>
       </div>
