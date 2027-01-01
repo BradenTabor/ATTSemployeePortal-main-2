@@ -94,7 +94,13 @@
         "src/layouts/DashboardLayout.tsx",
         "src/components/ReturnButton.tsx",
         "src/components/canopy/InstrumentBar.tsx",
-        "src/components/canopy/Understory.tsx"
+        "src/components/canopy/Understory.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
       ],
       "outputs": [
         "src/layouts/DashboardLayout.tsx",
@@ -126,7 +132,13 @@
         "tests/vitest.config.ts",
         "src/pages/admin/AdminDashboard.tsx",
         "src/components/canopy/SectionRail.tsx",
-        "src/components/dashboard/AdminKpiBand.tsx"
+        "src/components/dashboard/AdminKpiBand.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
       ],
       "outputs": [
         "src/pages/admin/AdminDashboard.tsx"
