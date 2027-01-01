@@ -104,9 +104,11 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 17 `1798788370099-ceec5d06` (5 jobs) → complete + integrated checks green.
 - Round 16 private capture (76 files) + both graders: **Opus 3.88 FAIL (D6=3: sign-in loading washed out)**, **Astra 3.38 fail** (F2/F3/F4/F5/F6=3; form-open capture hit external Google sign-in). Feedback `docs/design/review/round16-feedback.md`. Capture now only opens internal /forms/ links.
 - Round 18 `1798789616373-3df00a69`: session-r18, auth-r18, announcements-profile-r18, admin-r18 complete + integrated checks green; offline-r18 blocked needing Forms.tsx in context.
-- Round 18b (`coordination/design-round18b.json`: offline-r18b) → RUNNING; watcher `proc_6006b2cfc8ec` notifies on completion.
-- Build dispatch count: 70 jobs across 34 runs.
-- Next action: integrate round 18b → capture private round17 → grade both → expand Settings, Safety Briefing (field-role login needed), form-fill pages, admin subpages, role dashboards; F3 still needs safe non-prod submission path; repeat until both graders pass, then push final + deploy.
+- Round 18b `1798790117213-c598781a` integrated checks green.
+- Round 17 private capture + both graders: **Opus 4.00 PASS**, **Astra 3.75 fail** (F2=5; F3/F5/F6=3). Root cause of lingering full-screen loader = static index.html pre-hydration splash. Feedback `docs/design/review/round17-feedback.md`. Found app forms are external Google Forms.
+- Round 19 (`coordination/design-round19.json`: boot-r19, chrome-r19, admin-r19, offline-r19, forms-profile-r19) → RUNNING; watcher `proc_3c95f5dcdb31` notifies on completion.
+- Build dispatch count: 75 jobs across 36 runs.
+- Next action: integrate round 19 → capture private round18 → grade both → expand Settings, Safety Briefing (field-role login needed), admin subpages, role dashboards; performance/a11y pass; final both-grader pass then deploy.
 
 ## Actual checks, mutations, cost, remaining unknowns
 - Baseline gates green; every integrated round green: typecheck, lint, unit 976 pass / 43 skipped, build + bundle check.
