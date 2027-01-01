@@ -116,9 +116,10 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 22 `1798793934439-c5bba542`: forms-r22 + admin-r22 complete + integrated checks green; announcements-r22 blocked needing routes/index.tsx in outputs.
 - Round 22b `1798794351966-824911e6` integrated checks green.
 - Round 21 private capture + both graders: **Opus 4.13 PASS (D1=5)**, **Astra 4.13 overall FAIL (only F3=3; F8=5)**. Expanded states existed but were cut by selection at 30; fixed (priority open/expanded, max 32 next). Redaction race on profile loading fixed (double redact). Feedback `docs/design/review/round21-feedback.md`.
-- Round 23 (`coordination/design-round23.json`: forms-r23, announcements-r23, admin-r23, profile-r23) → RUNNING; watcher `proc_096f591d9587` notifies on completion.
-- Build dispatch count: 97 jobs across 44 runs.
-- Next action: integrate round 23 → capture private round22 (max 32, includes open/return shots for desktop+mobile announcements) → grade both → F3 needs non-admin role dashboard + completed form (blocked on test login/safe write path); expand JSA/DVIR, Settings, Safety Briefing, admin subpages, role dashboards; final pass then deploy.
+- Round 23 `1798794823283-0cee9ebd` (4 jobs) complete + integrated checks green.
+- Round 22 private capture (75 files, max-candidate 32 incl. desktop-announcements-open + mobile-admin-sections-open) + both graders: **Opus 4.00 PASS (all D1-D8=4)**, **Astra 4.25 PASS (all F>=4; F2/F8=5)**. ✅ Both graders pass current scope. Feedback `docs/design/review/round22-feedback.md`.
+- Build dispatch count: 101 jobs across 46 runs.
+- Next action: expand remaining screens (Settings, Safety Briefing, JSA/DVIR wizards, admin subpages, role dashboards) with fresh manifests; keep capturing/grading each batch; then full-app final capture + deploy.
 
 ## Actual checks, mutations, cost, remaining unknowns
 - Baseline gates green; every integrated round green: typecheck, lint, unit 976 pass / 43 skipped, build + bundle check.
