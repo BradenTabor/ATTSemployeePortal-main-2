@@ -21,6 +21,7 @@ criterion ≥4 and overall ≥4.0 from **both** graders).
 | round12 | Offline states + announcements + dock polish | 4.00 overall — FAIL (D4=3) | **3.50 — fail** | Floating desktop dock/toast + bottom fade regressions |
 | round13 | Desktop dock bar, offline overlay/colours, announcements, forms/profile states | **4.00 — PASS** (all D1–D8 = 4) | **3.50 — fail** (F3/F4/F5/F6=3) | Paper token/ticks, offline sign-in, mobile chip nav queued |
 | round14 | Paper/tick unification, filters, offline sign-in, chrome | **4.13 — PASS** (D1 = 5) | **3.50 — fail** (F3/F4/F5/F6=3) | Offline sign-in polishing + mobile rail/rhythm queued |
+| round15 | Offline sign-in polish, forms rhythm, admin rail/headline, announcements hero | **4.25 — PASS** (D1 5, D2 5) | **3.88 — fail** (only F3/F6 = 3) | Near pass; route loading + workflow evidence next |
 
 ## Grader lanes
 

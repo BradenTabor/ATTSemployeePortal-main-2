@@ -99,9 +99,11 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 13 private capture (`.swarm/private-review/round13`, 75 files) + both graders: **Opus 4.00 PASS (all D1-D8=4)**, **Astra 3.50 fail** (F3/F4/F5/F6=3). Feedback `docs/design/review/round13-feedback.md`.
 - Round 15 `1798785980001-cd75afb8` (5 jobs) → all complete + integrated checks green.
 - Round 14 private capture + both graders: **Opus 4.13 PASS (D1=5, D2-D8=4)**, **Astra 3.50 fail**. Feedback `docs/design/review/round14-feedback.md`. Grader selection now prioritises canonical desktop/mobile screens before states; capture adds keyboard-focus shot.
-- Round 16 (`coordination/design-round16.json`: auth-r16, forms-profile-r16, admin-r16, announcements-r16) → RUNNING; watcher `proc_d5c130a19920` notifies on completion.
-- Build dispatch count: 55 jobs across 29 runs.
-- Next action: integrate round 16 → capture private round15 (max-candidate 26) → grade both → expand to Settings, Safety Briefing, form-fill pages, admin subpages, role dashboards (non-admin login/E2E schema), workflow/a11y/perf evidence; repeat until every screen passes both graders, then push final + deploy.
+- Round 16 `1798787117433-3b20540b` (4 jobs) → complete + integrated checks green.
+- Round 15 private capture (`.swarm/private-review/round15`, 77 files incl. keyboard focus + forms empty) + both graders: **Opus 4.25 PASS (D1=5, D2=5)**, **Astra 3.88 fail** (only F3 workflow + F6 route loading/interaction evidence = 3; F4/F5/F8 = 4/4/5). Feedback `docs/design/review/round15-feedback.md`.
+- Round 17 (`coordination/design-round17.json`: routes-r17, chrome-r17, admin-r17, announcements-r17, forms-profile-r17) → RUNNING; watcher `proc_e06bb4fcf704` notifies on completion. Capture-private now opens first internal form (no submit) for evidence.
+- Build dispatch count: 60 jobs across 30 runs.
+- Next action: integrate round 17 → capture private round16 (max-candidate 26, includes desktop-form-open) → grade both → F3 needs safe non-prod form submission path (ask user / E2E seed) → expand Settings, Safety Briefing (needs field-role login), form-fill pages, admin subpages, role dashboards; repeat until both graders pass every screen, then push final + deploy.
 
 ## Actual checks, mutations, cost, remaining unknowns
 - Baseline gates green; every integrated round green: typecheck, lint, unit 976 pass / 43 skipped, build + bundle check.
