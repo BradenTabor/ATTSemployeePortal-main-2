@@ -11,7 +11,7 @@ interface AuthBrandPanelProps {
 }
 
 const revealEase = [0.2, 0.7, 0.2, 1] as const;
-const mono = "[font-family:'Martian_Mono',monospace] text-[11px] font-medium uppercase tracking-[0.12em] xl:text-xs";
+const mono = "[font-family:'Martian_Mono',monospace] text-[13px] font-medium uppercase tracking-[0.08em]";
 const treeOutline = "M350 222 286 312h30l-72 94h43l-68 88h104v90h54v-90h104l-68-88h43l-72-94h30Z";
 
 /** CSS-only ambient layers keep React out of the animation loop. */
@@ -29,7 +29,6 @@ function OrbitalField({ entered }: { entered: boolean }) {
         .auth-orbit-node { offset-path: path('M460 136 A204 264 0 1 1 460 664 A204 264 0 1 1 460 136'); offset-distance: 12%; animation: auth-orbit-node 18s linear infinite; }
         .auth-orbit-node-secondary { offset-distance: 62%; animation-name: auth-orbit-node-secondary; animation-direction: reverse; animation-duration: 24s; }
         .auth-node-pulse { transform-box: fill-box; transform-origin: center; animation: auth-node-pulse 1.8s ease-in-out infinite alternate; }
-        .auth-orbit-glow { background: radial-gradient(ellipse at 83% 42%, color-mix(in srgb, var(--blueprint) 20%, transparent), transparent 58%); }
         .auth-tree-draw { stroke-dasharray: 1; stroke-dashoffset: 0; animation: auth-tree-draw 900ms 120ms var(--ease-cinematic) both; }
         .auth-tree-detail { animation-delay: 240ms; }
         .auth-hud { animation: auth-hud-enter 450ms var(--ease-reveal) both; }
@@ -40,9 +39,9 @@ function OrbitalField({ entered }: { entered: boolean }) {
         .auth-tree-depth-far { animation: auth-depth-far 14s ease-in-out infinite alternate; }
         .auth-tree-depth-near { animation: auth-depth-near 18s ease-in-out infinite alternate; }
         .auth-scan { animation: auth-scan 3.6s 650ms linear infinite; }
-        @keyframes auth-field-enter { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes auth-field-enter { from { opacity: .84; } to { opacity: 1; } }
         @keyframes auth-tree-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-        @keyframes auth-hud-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes auth-hud-enter { from { opacity: .84; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes auth-orbit-turn { to { transform: rotate(360deg); } }
         @keyframes auth-orbit-node { to { offset-distance: 112%; } }
         @keyframes auth-orbit-node-secondary { to { offset-distance: 162%; } }
@@ -54,8 +53,8 @@ function OrbitalField({ entered }: { entered: boolean }) {
           .auth-diagram { right: -40px; width: 350px; }
         }
         @media (max-width: 639px) {
-          .auth-orbital-field { opacity: .32; -webkit-mask-image: linear-gradient(90deg, transparent 68%, var(--void) 94%); mask-image: linear-gradient(90deg, transparent 68%, var(--void) 94%); }
-          .auth-diagram { right: -92px; top: -24px; width: 300px; height: 344px; -webkit-mask-image: linear-gradient(180deg, transparent, var(--void) 25%, var(--void) 50%, transparent 72%); mask-image: linear-gradient(180deg, transparent, var(--void) 25%, var(--void) 50%, transparent 72%); }
+          .auth-orbital-field { inset: auto 4px 8px auto; width: 100px; height: 110px; opacity: .6; -webkit-mask-image: linear-gradient(90deg, transparent, var(--void) 24%); mask-image: linear-gradient(90deg, transparent, var(--void) 24%); }
+          .auth-diagram { right: -30px; top: -62px; width: 200px; height: 229px; }
         }
         @media (prefers-reduced-motion: reduce) {
           .auth-orbital-field *, .auth-orbital-field[data-entered="false"] * { animation: none !important; }
@@ -63,22 +62,13 @@ function OrbitalField({ entered }: { entered: boolean }) {
           .auth-scan { display: none; }
         }
       `}</style>
-      <div className="auth-orbit-glow absolute inset-0" />
-      <svg className="absolute inset-0 h-full w-full text-[var(--bone)] opacity-40" preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 1000" fill="currentColor">
+      <svg className="anim-float-slow absolute inset-0 h-full w-full text-[var(--bone)] opacity-40" preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 1000" fill="currentColor">
         {Array.from({ length: 52 }, (_, i) => (
           <circle key={i} cx={(i * 137 + 37) % 800} cy={(i * 211 + 71) % 1000} r={i % 7 === 0 ? 1.25 : 0.65} opacity={i % 3 === 0 ? 0.8 : 0.35} />
         ))}
       </svg>
-      <svg className="auth-diagram text-[var(--blueprint)]" viewBox="0 0 700 800" fill="none">
+      <svg className="auth-diagram anim-float-slow text-[var(--blueprint)]" viewBox="0 0 700 800" fill="none">
         <defs>
-          <filter id="auth-blueprint-glow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="4" result="glow" />
-            <feMerge><feMergeNode in="glow" /><feMergeNode in="SourceGraphic" /></feMerge>
-          </filter>
-          <radialGradient id="auth-core-light">
-            <stop stopColor="var(--blueprint)" stopOpacity=".22" />
-            <stop offset="1" stopColor="var(--blueprint)" stopOpacity="0" />
-          </radialGradient>
           <linearGradient id="auth-canopy-depth" x1="225" y1="270" x2="470" y2="510" gradientUnits="userSpaceOnUse">
             <stop stopColor="var(--blueprint)" stopOpacity="0" />
             <stop offset=".65" stopColor="var(--blueprint)" stopOpacity=".12" />
@@ -90,7 +80,6 @@ function OrbitalField({ entered }: { entered: boolean }) {
           </pattern>
           <clipPath id="auth-scan-clip"><path d={treeOutline} transform="translate(110)" /></clipPath>
         </defs>
-        <ellipse className="auth-point-cloud" cx="460" cy="405" rx="170" ry="240" fill="url(#auth-core-light)" />
         <g className="auth-orbits" stroke="currentColor">
           <g className="auth-orbit-turn">
             <ellipse cx="460" cy="400" rx="204" ry="264" strokeWidth="1.3" opacity=".85" />
@@ -122,17 +111,16 @@ function OrbitalField({ entered }: { entered: boolean }) {
               <path d="M320 294q30 20 60 0m-80 57q50 27 100 0m-114 29q64 34 128 0m-145 57q81 37 162 0m-177 29q96 42 192 0m-112 33 10 77m14-77-10 77" strokeWidth=".7" opacity=".55" />
             </g>
           </g>
-          <path className="auth-tree-draw" pathLength="1" d={treeOutline} strokeWidth="2" filter="url(#auth-blueprint-glow)" />
+          <path className="auth-tree-draw" pathLength="1" d={treeOutline} strokeWidth="2" />
           <path className="auth-tree-draw auth-tree-detail" pathLength="1" d="m350 257-47 67h31l-65 85h43l-49 65h81v95m6-266v166m0-83 41-48m-41 99-52-54m52 35 54-37" strokeWidth="1" opacity=".8" />
           <path className="auth-tree-draw auth-tree-detail" pathLength="1" d="M120 580q170-42 340 0t180 0M120 594q170-42 340 0t180 0M120 608q170-42 340 0t180 0M130 406v190m-17-172h34m-30 12h26m270-30v158m-17-140h34m-30 12h26M130 424q140 50 283 0" strokeWidth=".7" opacity=".4" />
         </g>
         <g clipPath="url(#auth-scan-clip)">
           <g className="auth-scan">
-            <rect x="315" y="-24" width="290" height="24" fill="url(#auth-core-light)" />
-            <path d="M315 0h290" stroke="var(--bone)" strokeWidth="1.5" filter="url(#auth-blueprint-glow)" />
+            <path d="M315 0h290" stroke="var(--bone)" strokeWidth="1.5" />
           </g>
         </g>
-        <g filter="url(#auth-blueprint-glow)" fill="var(--bone)">
+        <g fill="var(--bone)">
           <g className="auth-orbit-node"><circle className="auth-node-pulse" r="4" /><circle r="1.5" /></g>
           <g className="auth-orbit-node auth-orbit-node-secondary"><circle className="auth-node-pulse" r="3" /><circle r="1" /></g>
           <circle className="auth-node-pulse" cx="460" cy="405" r="3" />
@@ -157,7 +145,7 @@ export const AuthBrandPanel: React.FC<AuthBrandPanelProps> = ({ title, subtitle,
   const words = title.split(" ");
   const accent = words.pop();
   const item: Variants = {
-    hidden: reduce ? { opacity: 1 } : { opacity: 0, y: 26 },
+    hidden: reduce ? { opacity: 1 } : { opacity: 0.84, y: 8 },
     visible: (delay: number = 0) => ({ opacity: 1, y: 0, transition: { delay: reduce ? 0 : delay, duration: reduce ? 0 : 0.45, ease: revealEase } }),
   };
 
@@ -165,7 +153,7 @@ export const AuthBrandPanel: React.FC<AuthBrandPanelProps> = ({ title, subtitle,
     <>
       <OrbitalField entered={entered} />
       <motion.div initial={reduce ? false : "hidden"} animate={entered || reduce ? "visible" : "hidden"} className="relative z-10 flex flex-1 flex-col">
-        <header className="flex items-center justify-between gap-4 border-b border-[var(--line-dark,rgba(224,222,215,.14))] pb-3 xl:pb-5">
+        <header className="flex items-center justify-between gap-4 border-b border-[var(--line-dark,rgba(224,222,215,.14))] pb-2 sm:pb-3 xl:pb-5">
           <div className="flex min-w-0 items-center gap-3">
             <BrandMark size={44} className="[&>span]:!rounded-none [&>span]:!bg-[var(--paper,#EFEEEA)] [&>span]:!bg-none [&>span]:!shadow-none [&>span>span]:hidden" />
             <div className="min-w-0">
@@ -176,16 +164,16 @@ export const AuthBrandPanel: React.FC<AuthBrandPanelProps> = ({ title, subtitle,
           <span className={`${mono} hidden text-[var(--bone-2,rgba(224,222,215,.82))] sm:block`}>{AUTH_INTERFACE.portalCode}</span>
         </header>
 
-        <div className="py-4 sm:py-6 xl:my-auto xl:py-10">
-          <motion.p variants={item} custom={0} className={`${mono} mb-2 flex items-center gap-3 text-[var(--bone-2,rgba(224,222,215,.82))] xl:mb-8`}>
+        <div className="py-3 pr-[88px] sm:py-6 sm:pr-0 xl:my-auto xl:py-10">
+          <motion.p variants={item} custom={0} className={`${mono} mb-2 hidden items-center gap-3 text-[var(--bone-2,rgba(224,222,215,.82))] sm:flex xl:mb-8`}>
             <span aria-hidden="true" className="h-1.5 w-1.5 bg-[var(--blueprint,#00A1FF)]" />
             {AUTH_INTERFACE.fieldOperations}
           </motion.p>
-          <h1 className="max-w-[8ch] text-[clamp(2.75rem,7vw,3.25rem)] font-semibold leading-[0.9] tracking-[-0.055em] xl:text-[clamp(3.25rem,8vw,7.5rem)]">
+          <h1 className="type-novel max-w-[14ch] text-[clamp(1.75rem,7.5vw,2rem)] leading-none sm:max-w-[8ch] sm:text-[clamp(2.75rem,7vw,3.25rem)] sm:leading-[0.9] xl:text-[clamp(3.25rem,8vw,7.5rem)]">
             <motion.span variants={item} custom={0.12} className="block">{words.join(" ")}</motion.span>{" "}
-            <motion.em variants={item} custom={0.3} className="block [font-family:'Fraunces',Georgia,serif] font-normal tracking-[-0.055em]">{accent}</motion.em>
+            <motion.em variants={item} custom={0.3} className="type-editorial-alt block">{accent}</motion.em>
           </h1>
-          <motion.p variants={item} custom={0.48} className="mt-3 max-w-[34ch] text-pretty text-sm leading-relaxed text-[var(--bone-2,rgba(224,222,215,.82))] xl:mt-7 xl:text-lg">{subtitle}</motion.p>
+          <motion.p variants={item} custom={0.48} className="mt-2 max-w-[34ch] text-pretty text-[13px] leading-snug text-[var(--bone-2,rgba(224,222,215,.82))] sm:mt-3 sm:text-sm sm:leading-relaxed xl:mt-7 xl:text-lg">{subtitle}</motion.p>
 
           {showTrust && (
             <ul className="mt-8 hidden max-w-[26rem] border-b border-[var(--line-dark,rgba(224,222,215,.14))] sm:block xl:mt-10">

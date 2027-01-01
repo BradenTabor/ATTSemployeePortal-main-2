@@ -13,7 +13,7 @@ interface AuthFormProps {
 
 const focusStyles = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
 const inputStyles = `block h-12 min-h-[48px] w-full min-w-0 appearance-none rounded-none border border-[color-mix(in_srgb,var(--ink)_28%,transparent)] bg-transparent px-3 py-2 text-base text-[var(--ink,#272625)] placeholder:text-[var(--ink-2,#6A6966)] transition-colors duration-150 enabled:hover:border-[color-mix(in_srgb,var(--ink)_45%,transparent)] aria-[invalid=true]:border-[var(--danger,#E5484D)] aria-[invalid=true]:bg-[color-mix(in_srgb,var(--danger)_4%,var(--paper))] motion-reduce:transition-none ${focusStyles}`;
-const labelStyles = "block [font-family:'Martian_Mono',monospace] text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--ink-2,#6A6966)] sm:text-sm";
+const labelStyles = "block [font-family:'Martian_Mono',monospace] text-[13px] font-medium uppercase tracking-[0.12em] text-[var(--ink-2,#6A6966)] sm:text-sm";
 // Only offline actions use disabled styling; pending authentication stays solid.
 const offlineActionStyles = "cursor-not-allowed border border-dashed bg-transparent text-[var(--ink-2,#3A3835)] [--canopy-disabled-text:var(--ink-2,#3A3835)] disabled:!border-[rgba(39,38,37,0.35)]";
 // Keep disabled links unboxed despite the global aria-disabled border rule.
@@ -35,6 +35,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
   const reduce = useReducedMotion();
   const { isSignup, loading, error, success } = auth;
   const copy = AUTH_FORM_COPY[auth.mode];
+  const titleWords = copy.title.split(" ");
+  const titleAccent = titleWords.pop();
   const isOfflineIdle = !isDeviceOnline && !loading;
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -80,7 +82,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
         <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-[var(--ink,#272625)]" />
         <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-[var(--ink,#272625)]" />
       </div>
-      <div className="flex items-center justify-between border-b border-[var(--line-light,rgba(39,38,37,.16))] px-5 py-3 [font-family:'Martian_Mono',monospace] text-[11px] uppercase tracking-[0.12em] sm:px-6 sm:text-sm">
+      <div className="flex items-center justify-between border-b border-[var(--line-light,rgba(39,38,37,.16))] px-4 py-2 [font-family:'Martian_Mono',monospace] text-[13px] uppercase tracking-[0.12em] sm:px-6 sm:py-3 sm:text-sm">
         <span>{AUTH_INTERFACE.accessLabel}</span>
         <Lock className="h-3.5 w-3.5" aria-hidden="true" />
       </div>
@@ -120,7 +122,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
                     setSubmitted(false);
                     auth.handleModeSwitch(option);
                   }}
-                  className={`relative min-h-[48px] flex-1 border-b-2 border-transparent px-3 py-3 [font-family:'Martian_Mono',monospace] text-[11px] font-medium uppercase tracking-[0.12em] transition-colors duration-150 motion-reduce:transition-none sm:text-sm ${focusStyles} ${active ? "text-[var(--ink,#272625)]" : "text-[var(--ink-2,#6A6966)] enabled:hover:border-[var(--ink-3,#A6A39D)] enabled:hover:text-[var(--ink,#272625)]"}`}
+                  className={`anim-underline-draw relative min-h-[44px] flex-1 border-b-2 border-transparent px-2 py-2 [font-family:'Martian_Mono',monospace] text-[13px] font-medium uppercase tracking-[0.08em] transition-colors duration-150 motion-reduce:transition-none sm:text-sm ${focusStyles} ${active ? "text-[var(--ink,#272625)]" : "text-[var(--ink-2,#6A6966)] enabled:hover:border-[var(--ink-3,#A6A39D)] enabled:hover:text-[var(--ink,#272625)]"}`}
                 >
                   {active && (
                     <motion.span
@@ -138,8 +140,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
           </div>
         </div>
 
-        <div className="mt-6">
-          <h2 className="text-[clamp(1.625rem,2.2vw,2rem)] font-semibold leading-[1.05] tracking-[-0.03em]">{copy.title}</h2>
+        <div className="mt-4 sm:mt-6">
+          <h2 className="type-novel anim-ink-in text-[clamp(1.75rem,7.5vw,2rem)] leading-[1.05]">{titleWords.join(" ")}{" "}<em className="type-editorial-alt">{titleAccent}</em></h2>
           <p className="mt-2 text-sm leading-relaxed text-[var(--ink-2,#6A6966)]">{copy.description}</p>
         </div>
 
@@ -361,7 +363,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
             aria-busy={loading}
             aria-label={loading ? copy.pending : copy.submit}
             aria-describedby={!isDeviceOnline ? "auth-offline-notice" : undefined}
-            className={`group flex min-h-[52px] w-full items-center gap-3 rounded-none border px-4 py-3 text-base font-semibold transition-colors duration-150 motion-reduce:transition-none ${focusStyles} ${loading ? "cursor-wait justify-center border-ember bg-ember text-void" : isOfflineIdle ? `justify-center ${offlineActionStyles}` : "justify-between border-ember bg-ember text-void hover:border-ink hover:bg-ink hover:text-paper active:bg-void"}`}
+            className={`group flex min-h-[48px] w-full items-center gap-3 border px-4 py-3 text-base font-semibold transition-colors duration-150 motion-reduce:transition-none ${focusStyles} ${loading ? "cta-ember cta-shape-leaf cursor-wait justify-center" : isOfflineIdle ? `rounded-none justify-center ${offlineActionStyles}` : "cta-ember cta-shape-leaf anim-glint justify-between active:brightness-95"}`}
           >
             {loading ? (
               <span role="status" aria-live="polite" className="flex items-center gap-2">
@@ -391,7 +393,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ auth, isDeviceOnline }) => {
               onClick={(event) => {
                 if (!isDeviceOnline || !navigator.onLine) event.preventDefault();
               }}
-              className={`flex min-h-[44px] items-center justify-center rounded-none text-center text-sm underline decoration-[var(--line-light,rgba(39,38,37,.16))] underline-offset-4 transition-colors motion-reduce:transition-none ${focusStyles} ${!isDeviceOnline ? offlineLinkStyles : "text-[var(--ink-2,#3A3835)] hover:text-ink"}`}
+              className={`anim-underline-draw flex min-h-[44px] items-center justify-center rounded-none text-center text-sm underline decoration-[var(--line-light,rgba(39,38,37,.16))] underline-offset-4 transition-colors motion-reduce:transition-none ${focusStyles} ${!isDeviceOnline ? offlineLinkStyles : "text-[var(--ink-2,#3A3835)] hover:text-ink"}`}
             >
               {AUTH_INTERFACE.forgotPassword}
             </Link>

@@ -2,7 +2,7 @@
  * ReturnButton — the CANOPY return dock.
  *
  * One dock for "get me out of here": a solid bottom bar at every viewport,
- * with square navigation controls left and reward shortcuts right —
+ * with utility navigation left and reward shortcuts right —
  * Back (in-app history, else the role home) and the role dashboard.
  *
  * It is mounted once at the router root (outside <Routes>) so it survives
@@ -66,8 +66,8 @@ function planDock(role: string | null | undefined, path: string): DockPlan | nul
 }
 
 const SEGMENT =
-  "relative flex h-11 min-w-[44px] items-center gap-2 rounded-none font-mono text-[11px] lg:text-sm uppercase tracking-[0.12em] " +
-  "text-bone transition-colors duration-150 ease-canopy hover:bg-surface-3 hover:text-ember active:bg-surface-2 " +
+  "relative flex h-11 min-w-[44px] shrink-0 items-center justify-center gap-2 border font-mono text-[13px] uppercase tracking-[0.08em] " +
+  "transition-colors duration-150 ease-canopy active:brightness-95 " +
   "motion-reduce:transition-none";
 
 // Mounted once with the router-root dock, even on routes where it is hidden.
@@ -75,13 +75,13 @@ const SEGMENT =
 // same responsive geometry, including the mobile home-indicator inset.
 const DOCK_GEOMETRY = `
   :root {
-    --canopy-dock-height: calc(52px + env(safe-area-inset-bottom, 0px));
-    --canopy-dock-inset: calc(4px + env(safe-area-inset-bottom, 0px));
-    --canopy-dock-clearance: calc(var(--canopy-dock-height) + 48px);
+    --canopy-dock-height: calc(48px + env(safe-area-inset-bottom, 0px));
+    --canopy-dock-inset: calc(2px + env(safe-area-inset-bottom, 0px));
+    --canopy-dock-clearance: calc(var(--canopy-dock-height) + 44px);
   }
   @media (min-width: 1024px) {
     :root {
-      --canopy-dock-height: calc(44px + env(safe-area-inset-bottom, 0px));
+      --canopy-dock-height: calc(42px + env(safe-area-inset-bottom, 0px));
       --canopy-dock-inset: env(safe-area-inset-bottom, 0px);
     }
   }
@@ -134,18 +134,13 @@ function ReturnButtonComponent() {
             key="return-dock"
             aria-label="Return navigation"
             data-testid="return-dock"
-            className="canopy-return-dock fixed inset-x-0 bottom-0 z-40 flex h-[var(--canopy-dock-height)] items-center bg-void pb-[env(safe-area-inset-bottom,0px)] pl-[max(12px,env(safe-area-inset-left,0px))] pr-[calc(116px+env(safe-area-inset-right,0px))]"
+            className="canopy-return-dock fixed inset-x-0 bottom-0 z-40 flex h-[var(--canopy-dock-height)] items-center bg-void pb-[env(safe-area-inset-bottom,0px)] pl-[max(12px,env(safe-area-inset-left,0px))] pr-[calc(116px+env(safe-area-inset-right,0px))] lg:items-end"
             initial={reduce ? false : { opacity: 1, y: 12 }}
             animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
             transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
           >
-            <div className="relative flex items-stretch rounded-none border-x border-line-dark bg-void">
-              <span aria-hidden="true" className="pointer-events-none absolute -left-px -top-px h-2 w-2 border-l border-t border-bone-2" />
-              <span aria-hidden="true" className="pointer-events-none absolute -right-px -top-px h-2 w-2 border-r border-t border-bone-2" />
-              <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -left-px h-2 w-2 border-b border-l border-bone-2" />
-              <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -right-px h-2 w-2 border-b border-r border-bone-2" />
-
+            <div className="relative flex shrink-0 items-center gap-2 bg-void">
               {plan.showBack && (
                 <>
                   <button
@@ -153,15 +148,14 @@ function ReturnButtonComponent() {
                     onClick={goBack}
                     aria-label="Go back"
                     data-testid="return-dock-back"
-                    className={cn(SEGMENT, "group/back pl-3.5 pr-4")}
+                    className={cn(SEGMENT, "cta-paper cta-shape-tab group/back px-3")}
                   >
                     <ArrowLeft
-                      className="h-4 w-4 text-bone-2 transition-transform duration-150 ease-canopy motion-safe:group-hover/back:-translate-x-0.5"
+                      className="h-4 w-4 transition-transform duration-150 ease-canopy motion-safe:group-hover/back:-translate-x-0.5 motion-reduce:transition-none"
                       aria-hidden
                     />
                     Back
                   </button>
-                  <span aria-hidden className="my-2.5 w-px bg-line-dark" />
                 </>
               )}
 
@@ -171,9 +165,9 @@ function ReturnButtonComponent() {
                 aria-label={`Return to ${plan.homeLabel}`}
                 title={`Return to ${plan.homeLabel}`}
                 data-testid="return-dock-home"
-                className={cn(SEGMENT, plan.showBack ? "px-3.5 lg:pr-4" : "pl-3.5 pr-4")}
+                className={cn(SEGMENT, "cta-ember cta-shape-pill px-3")}
               >
-                <Home className="h-4 w-4 text-bone-2" aria-hidden />
+                <Home className="h-4 w-4" aria-hidden />
                 <span className={plan.showBack ? "hidden lg:inline" : undefined}>{plan.homeShort}</span>
               </button>
             </div>

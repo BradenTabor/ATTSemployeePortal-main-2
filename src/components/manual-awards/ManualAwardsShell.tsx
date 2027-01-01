@@ -20,14 +20,12 @@ export function ManualAwardsGlobalEntry() {
         type="button"
         onClick={() => openAwardModal()}
         data-canopy-award-shortcut
-        className="group fixed bottom-[var(--canopy-dock-inset)] right-[max(12px,env(safe-area-inset-right,0px))] flex h-11 w-11 items-center justify-center rounded-none border border-line-dark bg-void text-ember transition-colors duration-150 hover:border-ember hover:bg-surface-2 active:bg-surface-3 motion-reduce:transition-none"
+        className="cta-blueprint cta-shape-pill anim-glint group !fixed bottom-[var(--canopy-dock-inset)] right-[max(12px,env(safe-area-inset-right,0px))] flex h-11 w-11 items-center justify-center border transition-colors duration-150 active:brightness-95 motion-reduce:transition-none"
         style={{ zIndex: Math.max(Z.nav, 41) }}
         aria-label="Award points to a teammate"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
       >
-        <span aria-hidden="true" className="pointer-events-none absolute -left-px -top-px h-2 w-2 border-l border-t border-bone-2" />
-        <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -right-px h-2 w-2 border-b border-r border-bone-2" />
         <Gift className="h-5 w-5 shrink-0" aria-hidden />
         <span aria-hidden className="sr-only">Award</span>
       </button>

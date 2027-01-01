@@ -14,7 +14,7 @@ interface CollectPointsButtonProps {
   isClaimable?: boolean;
 }
 
-/** Square reward control sharing the return dock's safe-area baseline. */
+/** Reward shortcut sharing the return dock's safe-area baseline. */
 function CollectPointsButtonComponent({
   announcementId,
   author,
@@ -78,13 +78,12 @@ function CollectPointsButtonComponent({
         aria-busy={isCheckingClaim || isClaiming}
         title={label}
         className={cn(
-          'relative flex h-11 w-11 items-center justify-center rounded-none border border-line-dark bg-void text-ember',
-          'transition-colors duration-150 ease-canopy enabled:hover:border-ember enabled:hover:bg-surface-2 enabled:active:bg-surface-3 motion-reduce:transition-none',
+          'cta-blueprint cta-shape-pill relative flex h-11 w-11 items-center justify-center border',
+          'transition-colors duration-150 ease-canopy enabled:active:brightness-95 motion-reduce:transition-none',
+          !disabled && 'anim-glint',
           disabled && 'canopy-disabled',
         )}
       >
-        <span aria-hidden="true" className="pointer-events-none absolute -left-px -top-px h-2 w-2 border-l border-t border-bone-2" />
-        <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -right-px h-2 w-2 border-b border-r border-bone-2" />
         {isCheckingClaim || isClaiming ? (
           <Loader2 aria-hidden="true" className={cn(iconClass, 'motion-safe:animate-spin')} />
         ) : hasClaimed ? (
