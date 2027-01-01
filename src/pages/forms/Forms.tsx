@@ -16,6 +16,7 @@ import {
   Wrench,
   CheckCircle2,
   AlertCircle,
+  Loader2,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
@@ -354,7 +355,7 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
   }, [activeCategory]);
 
   return (
-  <div ref={railRef} className="relative flex min-w-0 gap-2 overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Form categories">
+  <div ref={railRef} className="relative flex min-w-0 gap-2 overflow-x-auto overscroll-x-contain p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Form categories">
     {CATEGORY_OPTIONS.map((category) => {
       const isActive = category === activeCategory;
       const mobileLabel = category === "Finance & Procurement" ? "Finance"
@@ -391,7 +392,7 @@ const EmptyState = ({ query, onReset }: { query: string; onReset: () => void }) 
     <CornerTicks />
     <FileText className="h-8 w-8 text-bone-2" aria-hidden="true" />
     <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-bone">No forms found</h2>
-    <p className="max-w-xl break-words text-[13px] leading-relaxed text-bone-2">
+    <p className="max-w-full text-[13px] leading-relaxed text-bone-2 [overflow-wrap:anywhere] sm:max-w-xl">
       {query ? `No results for "${query}". Try a different search.` : "Try a different category or clear filters."}
     </p>
     <button type="button" onClick={onReset} className={cn("min-h-11 rounded-none border border-ember bg-ember px-5 py-3 text-[13px] font-semibold text-void hover:bg-paper active:bg-paper-2", focusRing)}>
@@ -474,7 +475,7 @@ export default function Forms() {
 
   return (
     <DashboardLayout title="Company Forms" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 bg-void px-5 pb-8 pt-5 text-bone sm:space-y-8 sm:px-8 sm:pt-8">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 bg-void pb-28 pt-5 text-bone sm:space-y-8 sm:pt-8">
         {openCriticalTrucks.length > 0 && (
           <div className="flex items-start gap-3 rounded-none border border-danger bg-surface-1 px-4 py-4" role="alert">
             <AlertCircle className="h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
@@ -483,7 +484,21 @@ export default function Forms() {
             </p>
           </div>
         )}
-        <header className="relative rounded-none border border-line-dark bg-surface-1 p-6 motion-safe:animate-reveal-rise sm:p-8 lg:p-10">
+        <header className="relative isolate rounded-none border border-line-dark bg-surface-1 p-6 motion-safe:animate-reveal-rise sm:p-8 lg:p-10 [&>div]:relative [&>div]:z-10 [&>h1]:relative [&>p]:relative">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 480 320" className="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-full max-w-lg text-blueprint opacity-20" fill="none">
+            <defs>
+              <pattern id="forms-orbital-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="1" cy="1" r="1" fill="currentColor" />
+              </pattern>
+            </defs>
+            <path d="M0 0H480V320H0Z" fill="url(#forms-orbital-grid)" />
+            <g stroke="currentColor" strokeWidth="1">
+              <ellipse cx="352" cy="156" rx="112" ry="40" />
+              <ellipse cx="352" cy="156" rx="64" ry="124" transform="rotate(35 352 156)" />
+              <path d="M352 36V276M264 228H440M352 64L318 120H334L296 180H324L280 228H424L380 180H408L370 120H386Z" />
+              <path d="M244 156H260M444 156H460M352 24V40M352 272V288" />
+            </g>
+          </svg>
           <CornerTicks />
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line-dark pb-4">
             <p className="type-instrument text-bone-2">Company Forms</p>
@@ -500,14 +515,17 @@ export default function Forms() {
           <SearchBar value={searchQuery} onChange={setSearchQuery} totalCount={formsCatalog.length} filteredCount={filteredForms.length} />
         </div>
 
-        <div className="sticky top-0 z-20 min-w-0 border-y border-line-dark bg-void py-3">
+        {/* InstrumentBar is in normal flow in DashboardLayout: the sticky
+            offset is zero once it scrolls away, with no reserved top band. */}
+        <div className="sticky top-0 z-30 isolate min-w-0 border-y border-line-dark bg-void px-1 py-4">
           <CategoryFilter activeCategory={activeCategory} onChange={setActiveCategory} />
           <p className="mt-2 px-1 text-[13px] text-bone-2 lg:hidden">Scroll categories to see more <span aria-hidden="true">→</span></p>
         </div>
 
-        <div className="flex min-h-[104px] items-center justify-between gap-3 border-y border-line-dark py-3 text-[13px] text-bone-2 [&>p]:min-w-0 [&>p]:flex-1 sm:min-h-[72px]" aria-busy={isLoading}>
+        <div className={cn("relative flex min-h-[104px] flex-wrap items-center justify-between gap-4 rounded-none border bg-surface-1 px-5 py-4 text-[13px] leading-relaxed text-bone-2 [&>p]:min-w-0 [&>p]:flex-1 [&>p]:basis-48 sm:min-h-[72px]", error ? "border-danger" : "border-line-dark")} aria-busy={isLoading}>
+          <CornerTicks />
           {isLoading ? (
-            <p role="status">Checking today’s required forms…</p>
+            <p role="status" className="flex items-center gap-3"><Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />Checking today’s required forms…</p>
           ) : error ? (
             <>
               <p role="alert" className="flex items-center gap-2"><AlertCircle className="h-4 w-4 shrink-0 text-danger" aria-hidden="true" />Compliance status unavailable. Forms are still accessible.</p>
@@ -518,7 +536,7 @@ export default function Forms() {
           )}
         </div>
 
-        <div className="min-h-[360px] space-y-10">
+        <div className="min-h-[360px] min-w-0 space-y-10 pt-2">
           {sections.length > 0 ? sections.map(({ category, forms }) => (
             <FormCategorySection
               key={category}

@@ -135,11 +135,12 @@ function CertNotificationToggleCard({
           aria-busy={loading}
           disabled={loading}
           onClick={onToggle}
-          className={`flex min-h-11 w-16 shrink-0 items-center justify-center rounded-none border font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-150 disabled:cursor-wait disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none ${focusStyle} ${
-            enabled ? 'border-ember bg-ember text-void hover:bg-paper' : 'border-line-dark bg-surface-2 text-bone-2 hover:border-ember hover:text-bone'
-          }`}
+          className={`group flex min-h-11 w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-none bg-transparent py-1 disabled:cursor-wait ${focusStyle}`}
         >
-          {loading ? 'Saving…' : enabled ? 'On' : 'Off'}
+          <span aria-hidden="true" className={`relative block h-7 w-14 rounded-none border transition-colors duration-150 group-hover:border-ember motion-reduce:transition-none ${enabled ? 'border-ember bg-ember/15' : 'border-line-dark bg-void'} ${loading ? 'border-dashed' : ''}`}>
+            <span className={`absolute top-1 h-[18px] w-[18px] rounded-none border transition-[left,background-color,border-color] duration-150 motion-reduce:transition-none ${enabled ? 'left-8 border-ember bg-ink' : 'left-1 border-bone-2 bg-bone-2'}`} />
+          </span>
+          <span className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-bone-2">{loading ? 'Saving…' : enabled ? 'On' : 'Off'}</span>
         </button>
       </div>
     </div>
@@ -301,7 +302,7 @@ export default function Profile() {
   if (loading) {
     return (
       <DashboardLayout title="My Profile" pageHeading>
-        <div className="mx-auto w-full max-w-5xl px-5 py-6 sm:px-6">
+        <div className="mx-auto w-full max-w-5xl pb-28 pt-6">
           <div role="status" aria-busy="true" className="relative min-h-72 border border-line-dark bg-surface-1 p-5 text-bone sm:p-8">
             <CornerTicks />
             <p className="type-instrument text-bone-2">01 / Profile</p>
@@ -322,13 +323,20 @@ export default function Profile() {
 
   return (
     <DashboardLayout title="My Profile" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-5xl space-y-6 bg-void px-5 pb-8 pt-5 font-body text-bone sm:px-6 sm:pt-6">
+      <div className="mx-auto w-full min-w-0 max-w-5xl space-y-6 bg-void pb-28 pt-5 font-body text-bone sm:pt-6">
         <motion.header
           variants={revealVariants}
           initial={enableAnimations ? 'hidden' : false}
           animate="visible"
-          className="relative min-w-0 rounded-none border border-line-dark bg-surface-1 p-5 sm:p-8"
+          className="relative isolate min-w-0 rounded-none border border-line-dark bg-surface-1 p-5 sm:p-8 [&>div]:relative [&>div]:z-10"
         >
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 480 480" className="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-full max-w-lg text-blueprint opacity-20" fill="none" stroke="currentColor" strokeWidth="1">
+            <circle cx="336" cy="240" r="132" />
+            <circle cx="336" cy="240" r="104" strokeDasharray="2 10" />
+            <ellipse cx="336" cy="240" rx="68" ry="192" transform="rotate(35 336 240)" />
+            <ellipse cx="336" cy="240" rx="140" ry="48" transform="rotate(-20 336 240)" />
+            <path d="M184 240H216M456 240H480M336 88V120M336 360V392M0 432H480M48 416V448M96 424V440M144 424V440M192 416V448M240 424V440M288 424V440M336 416V448M384 424V440M432 424V440" />
+          </svg>
           <CornerTicks />
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line-dark pb-5">
             <div>
