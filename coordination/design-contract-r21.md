@@ -1,0 +1,5 @@
+# Design contract — round 21 (visible profile entrance, scroll-aware chip fade + category selector, dock softness, surface separation, paper text contrast)
+
+Spec: docs/design/design-system.md + docs/design/tokens.json. Feedback: docs/design/review/round19-feedback.md.
+Ownership: profile-r21 = Profile.tsx; forms-r21 = Forms.tsx; chrome-r21 = ReturnButton.tsx, DashboardLayout.tsx; surface-r21 = AdminDashboard.tsx, Announcements.tsx; auth-r21 = home/AuthForm.tsx.
+Invariants: CANOPY/ORBITAL; pages must be legible on first paint (no initial opacity 0 animations on main content — animate translate/underline only, reduced-motion static); square corners; hairline; ember #FF3D00 single signal; unified dashed transparent disabled; one paper token; ink ticks; selected chips ember border+text+tint; desktop body/secondary >=14px, paper secondary darkened to >=4.5:1 small-text contrast; preserve hooks/ids/aria/handlers/routes; prefers-reduced-motion; gates = bash scripts/design/check.sh typecheck|lint|unit|build.
