@@ -47,7 +47,7 @@ Functionality grader: GPT Astra 6.3 (`openai/gpt-6.3-astra`, OpenRouter).
 - [x] Anthropic `claude-opus-5-6` — design grader working (rounds 1–4; round 4 = 4.00 pass).
 - [x] GPT Astra 6.3 (functionality) — working via the owner's ChatGPT plan: `codex exec -m gpt-6.3-astra -i <images> --output-schema <json> -o <out>`. Grader harness: `--astra-lane codex` (auto-falls back on OpenRouter 402). Round 4 auth-only = 3.50; round 5 admin = 3.00. OpenRouter key itself is still out of credits (1730 / 1730.18 used).
 - [x] Builder lanes — Claude `sonnet` (foundation) + Codex `gpt-6.1-sol` (all auth/admin rounds) verified; every integrated round passes typecheck/lint/unit/build.
-- [x] Authenticated capture — owner authorized use of the admin account; credentials live only in an out-of-repo chmod-600 file referenced by `ATTS_CAPTURE_CRED_FILE`; `scripts/design/capture-private.mjs` logs in on a local preview build against production Supabase, dismisses onboarding, redacts emails/phones/long tokens, captures desktop/mobile tiles + motion + reduced-motion into gitignored `.swarm/private-review/<round>/`. Authenticated screenshots are never committed.
+- [x] Authenticated capture — owner authorized use of the admin account; credentials live only in an out-of-repo chmod-600 file referenced by `ATTS_CAPTURE_CRED_FILE` (`~/.hermes/profiles/atts-agent/.atts-capture-cred.json`); `scripts/design/capture-private.mjs` logs in on a local preview build against production Supabase, dismisses onboarding, redacts emails/phones/long tokens, captures desktop/mobile tiles + motion + reduced-motion into gitignored `.swarm/private-review/<round>/`. Authenticated screenshots are never committed.
 
 ## Standing directive (owner, active)
 Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen and flow of the app (app shell, admin, forms, profile, safety briefing, role dashboards, etc.), capture each round (public + authenticated private), grade with both Opus 5.6 and GPT Astra 6.3, turn the lowest criteria/top fixes into the next swarm builder round, and also improve UX, animation/motion, performance/responsiveness and individual features. Keep going until every screen passes both graders and the branch is complete and ready to push live (do not deploy partial redesigns; final deploy only when everything is complete/approved).
@@ -75,9 +75,13 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 5b `1798775851128-5d570038` (admin-dashboard-restyle-r5b) → integrated checks green, commit 8b0c5f5 (approx; see git log).
 - Round 5 private capture + both graders: Opus 3.38 fail, Astra 3.00 fail (feedback in `docs/design/review/round5-admin-feedback.md`).
 - Round 6 `1798776822261-8afd5dbf` (shell-r6) → integrated checks green (docked controls, ember rail, auto-scroll tabs).
-- Round 6b `design-round6b.json` (admin-r6b + incidents-r6) → RUNNING at time of writing.
-- Build dispatch count: 9 jobs across 6 runs + 6b.
-- Next action: integrate round 6b outputs, capture private round6 (with motion/reduced-motion/mobile login), grade both, then round 7 = Forms + Profile (+ shared form primitives), then Safety Briefing / role dashboards, then performance & a11y pass, then final full capture set + both-grader pass + deploy.
+- Round 6b/6c `1798777327546-2b8a6b01` / `1798778210507-2b752e86` (admin-r6b, incidents-r6c) → integrated checks green; commits `e...`/see git log.
+- Round 7 `1798777501836-93eaf17b` (forms-r7, certs-r7) + Round 7b `1798778375564-56b0c97f` (profile-r7b) → integrated checks green.
+- Round 6 private capture (`.swarm/private-review/round6`, 47 images across /admin,/forms,/profile, desktop+mobile+motion+reduced-motion) + both graders: **Opus 3.63 fail** (D4/D5/D7=3), **Astra 3.13 fail** (F2/F4=2). Sanitized feedback: `docs/design/review/round6-feedback.md`. Grader selection fixed to always include each screen top + motion frames + reduced-motion still.
+- Round 8 `1798779443168-2a06ee93` (shell-r8 + admin-r8 done, forms-profile-r8 blocked needing shell context) → integrated shell/admin checks green; round 8b manifest adds shell context for forms/profile.
+- Round 8b (`coordination/design-round8b.json`, forms-profile-r8b) → RUNNING; watcher `proc_5dd1abfda7fd` notifies on completion.
+- Build dispatch count: 16 jobs across 10 runs.
+- Next action: when round 8b completes → integrate, capture private round7 (admin/forms/profile + add /safety-briefing,/announcements,/dashboard routes as they get restyled), grade both, write round7 feedback, then round 9 = Safety Briefing + role dashboards + announcements + non-admin flows + loading/error/offline/success states + a11y/keyboard + performance pass, repeating until every screen passes both graders, then push final and deploy.
 
 ## Actual checks, mutations, cost, remaining unknowns
 - Baseline gates green; every integrated round green: typecheck, lint, unit 976 pass / 43 skipped, build + bundle check.
