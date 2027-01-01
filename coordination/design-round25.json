@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r25.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "forms-profile-r25",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 25 Forms + Profile polish for ATTS CANOPY/ORBITAL (round-23 feedback docs/design/review/round23-feedback.md \u2014 Opus 4.13 PASS). Read coordination/design-contract-r25.md, docs/design/review/round23-feedback.md, src/pages/forms/Forms.tsx, src/pages/Profile.tsx, src/pages/Announcements.tsx (skeleton reference) and src/index.css first.\n\nEdit ONLY src/pages/forms/Forms.tsx and src/pages/Profile.tsx.\n\n1) Unify paper token: ensure paper surfaces here use the SAME neutral paper token/classes as canonical (inspect Announcements/Contact/Forms current tokens and standardize \u2014 choose one neutral warm paper, e.g. --paper / bg-paper, across Forms and Profile; remove creamier/cooler variants).\n2) Profile eyebrow: '01 / My Profile' should follow the mono eyebrow convention (11px tracking .18em uppercase mono, e.g. '01 / PROFILE') without italic-sans mismatch; keep Fraunces accent on title.\n3) Mobile Forms: stop 'FIELD / 01' from wrapping (whitespace-nowrap or hide at narrow width); reduce doubled hairlines around filter row; keep category select/row.\n4) Loading treatment: give Forms and Profile a visibly lit loading skeleton matching layout (surface-2 blocks + hairline, like announcements) \u2014 ensure the 180ms loading capture shows skeleton/content, not blank/near-black. (Profile must keep content visible first paint once data ready; show skeleton only while data loading.)\n5) Corner ticks: consistent 4-corner ink ticks inside paper edges / bone ticks on dark across cards in both files.\n6) Keep hooks/ids/aria/handlers/labels; external Google Forms notice; all states.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r25.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round23-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx",
+        "src/pages/Announcements.tsx",
+        "src/components/profile/AvatarUpload.tsx"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx"
+      ]
+    },
+    {
+      "id": "contact-settings-r25",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 25 Contact/Team/Settings polish for ATTS CANOPY/ORBITAL (round-23 feedback docs/design/review/round23-feedback.md \u2014 Opus 4.13 PASS). Read coordination/design-contract-r25.md, docs/design/review/round23-feedback.md, src/pages/Contact.tsx, src/pages/TeamContacts.tsx, src/pages/Settings.tsx and src/index.css first.\n\nEdit ONLY src/pages/Contact.tsx, src/pages/TeamContacts.tsx, src/pages/Settings.tsx.\n\n1) Contact + Team Contacts heroes: compact them (reduce height) and/or fill the empty right half with purposeful blueprint linework/quick stats (e.g. contact counts, office hours) so contact cards appear higher on desktop and mobile; keep hero tree/contour motif depth.\n2) Team Contacts avatars: replace glowing green/emerald initials avatars (C12) with flat system-styled square (or simple circle, no glow) avatar tiles using surface-2/paper + ink/bone monogram, hairline border \u2014 no glow/emerald.\n3) Unify the paper token across Contact, Team, Settings with the canonical neutral paper (inspect Forms/Announcements for the token; one paper everywhere).\n4) Corner ticks: consistent 4-corner ticks inside paper/bone on dark across cards in these files.\n5) Settings: verify switches look like switches (not solid ember buttons), section eyebrows mono; add restrained blueprint motif to Settings hero/section heads if absent.\n6) Keep all hooks/handlers/ids/aria/labels; mobile no overflow; 44px targets.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r25.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round23-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/Contact.tsx",
+        "src/pages/TeamContacts.tsx",
+        "src/pages/Settings.tsx",
+        "src/pages/forms/Forms.tsx"
+      ],
+      "outputs": [
+        "src/pages/Contact.tsx",
+        "src/pages/TeamContacts.tsx",
+        "src/pages/Settings.tsx"
+      ]
+    },
+    {
+      "id": "admin-announcements-r25",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 25 admin + announcements polish for ATTS CANOPY/ORBITAL (round-23 feedback docs/design/review/round23-feedback.md \u2014 Opus 4.13 PASS). Read coordination/design-contract-r25.md, docs/design/review/round23-feedback.md, src/pages/admin/AdminDashboard.tsx, src/pages/Announcements.tsx and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminDashboard.tsx and src/pages/Announcements.tsx.\n\n1) Mobile tree overlap: on mobile admin and announcements, the blue wireframe tree lines run behind heading/body copy (C13/C14). Reposition to a deliberate crop on the right edge below/behind only non-text area, or fade it to very low opacity in the text zone with a mask so lines never cross letters; keep an intentional visible silhouette (no smudge).\n2) Announcements skeleton: refine so it mirrors final layout more closely (header lines + toolbar + first card shape exactly like loaded; 4-corner ticks notched?) and keep single clean skeleton (no ghost overlap).\n3) Standardize corner ticks: one rule = 4-corner ticks (ink inside paper edges, bone on dark) applied consistently to cards/panels in both files.\n4) Clarify count scope: dashboard '33 team members' vs directory '31 members' \u2014 add short scope label/tooltip text (from existing data meaning; e.g. 'active app users' vs 'directory entries') without changing numbers.\n5) Keep hooks/guards/SECTION_IDS/aria/copy/handlers; authoritative counts; reduced-motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r25.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round23-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/pages/Announcements.tsx",
+        "src/components/canopy/SectionRail.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/pages/Announcements.tsx"
+      ]
+    },
+    {
+      "id": "chrome-r25",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 25 dock fade fix for ATTS CANOPY/ORBITAL (round-23 feedback docs/design/review/round23-feedback.md \u2014 Opus 4.13 PASS; D4: the black gradient above the bottom dock crosses paper cards creating a muddy band and half-cut text). Read coordination/design-contract-r25.md, docs/design/review/round23-feedback.md, src/layouts/DashboardLayout.tsx, src/components/ReturnButton.tsx, src/pages/admin/AdminDashboard.tsx (mobile admin bright strip ref) and src/index.css first.\n\nEdit ONLY src/layouts/DashboardLayout.tsx and src/components/ReturnButton.tsx.\n\n1) Remove/soften the gradient above the bottom dock so it does NOT create a dark muddy wash over paper cards or a bright strip where paper meets the bar: simplest = no gradient band at all; solid bar (bg-void + 1px top hairline) only, with content scrolling cleanly under it. If any fade remains, keep it <=8px and only over the void area (not overlapping paper cards).\n2) Ensure sufficient bottom padding/scroll-padding (dock height + 48px) so headings/list rows are never left half-cut at fold/end; check mobile admin shows no bright gradient strip above the bar.\n3) Keep dock height slim (44px desktop / 52px mobile + safe area), square hairline ember controls, all handlers/routes/aria/data-testids; reduced-motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r25.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round23-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/ReturnButton.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/canopy/InstrumentBar.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/ReturnButton.tsx"
+      ]
+    },
+    {
+      "id": "jsa-chrome-r25",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 25 shared JSA/DVIR form-chrome restyle for ATTS CANOPY/ORBITAL. Read coordination/design-contract-r25.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round23-feedback.md, src/components/forms/JsaWizard.tsx, FormViewport.tsx, ValidationSummary.tsx, DraftRecoveryModal.tsx, FormSuccessCelebration.tsx, SmartDefaultsPanel.tsx and src/index.css first.\n\nEdit ONLY src/components/forms/JsaWizard.tsx, FormViewport.tsx, ValidationSummary.tsx, DraftRecoveryModal.tsx, FormSuccessCelebration.tsx, SmartDefaultsPanel.tsx.\n\nThese shared components render the internal Daily JSA / Tree Felling / DVIR form experiences. Restyle them to CANOPY/ORBITAL:\n1) Replace legacy emerald/green/white/glass/rounded-xl/pill/glow styling with: near-black void/surface-1/2 header+footer chrome with hairline borders; warm paper form content where appropriate with ink ticks; Bricolage headings + Fraunces italic accent; mono eyebrows 11px; ember #FF3D00 active/progress/primary; square buttons; square focus rings (global); disabled = transparent dashed muted; secondary text contrast >=4.5:1 on paper, >=0.72 on dark.\n2) JsaWizard: square step/progress indicators (ember active, bone-2 pending), clean step header, back/save/next footer square hairline ember primary; no rounded pills or green glows; preserve step logic, save modes, validation, aria labels/testids.\n3) ValidationSummary: paper/void alert panel with danger red left rule + ticks, 13-14px text, inline error list, square icon; preserve error focus/handlers.\n4) DraftRecoveryModal: square hairline modal, ticks, dark surface, ember primary, focus ring; keep focus trap/aria/handlers.\n5) FormSuccessCelebration: remove green/emerald confetti/glow/pills \u2014 use restrained CANOPY success: paper/dark panel with 4-corner ticks, ember/blueprint accent line, check mark in ember/verdant dot (single), Bricolage heading + italic serif; preserve aria/close/next actions and reduced motion.\n6) SmartDefaultsPanel: square hairline panel, ember/blueprint accents (no emerald dots/smart glow), readable text; keep logic.\n7) FormViewport: plain container respecting safe areas/dvh, no style conflicts. No behavior/logic/query changes; keep all ids/aria/handlers.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r25.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round23-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/forms/JsaWizard.tsx",
+        "src/components/forms/FormViewport.tsx",
+        "src/components/forms/ValidationSummary.tsx",
+        "src/components/forms/DraftRecoveryModal.tsx",
+        "src/components/forms/FormSuccessCelebration.tsx",
+        "src/components/forms/SmartDefaultsPanel.tsx"
+      ],
+      "outputs": [
+        "src/components/forms/JsaWizard.tsx",
+        "src/components/forms/FormViewport.tsx",
+        "src/components/forms/ValidationSummary.tsx",
+        "src/components/forms/DraftRecoveryModal.tsx",
+        "src/components/forms/FormSuccessCelebration.tsx",
+        "src/components/forms/SmartDefaultsPanel.tsx"
+      ]
+    }
+  ]
+}
