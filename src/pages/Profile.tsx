@@ -113,12 +113,14 @@ function CertNotificationToggleCard({
   enabled,
   onToggle,
   loading,
+  disabled = false,
 }: {
   title: string;
   description: string;
   enabled: boolean;
   onToggle: () => void;
   loading: boolean;
+  disabled?: boolean;
 }) {
   return (
     <div className="min-w-0 border-t border-line-dark py-4">
@@ -133,14 +135,15 @@ function CertNotificationToggleCard({
           aria-label={title}
           aria-checked={enabled}
           aria-busy={loading}
-          disabled={loading}
+          disabled={loading || disabled}
+          aria-describedby={disabled ? 'profile-offline-notice' : undefined}
           onClick={onToggle}
-          className={`group flex min-h-11 w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-none bg-transparent py-1 disabled:cursor-wait ${focusStyle}`}
+          className={`group flex min-h-11 w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-none bg-transparent py-1 ${loading ? 'disabled:cursor-wait' : 'disabled:cursor-not-allowed'} ${focusStyle}`}
         >
-          <span aria-hidden="true" className={`relative block h-7 w-14 rounded-none border transition-colors duration-150 group-hover:border-ember motion-reduce:transition-none ${enabled ? 'border-ember bg-ember/10' : 'border-line-dark bg-void'} ${loading ? 'border-dashed' : ''}`}>
-            <span className={`absolute top-1 h-[18px] w-[18px] rounded-none border transition-[left,background-color,border-color] duration-150 motion-reduce:transition-none ${enabled ? 'left-8 border-ember bg-ink' : 'left-1 border-bone-2 bg-bone-2'}`} />
+          <span aria-hidden="true" className={`relative block h-7 w-14 rounded-none border transition-colors duration-150 motion-reduce:transition-none ${disabled ? 'border-dashed border-line-dark bg-surface-1' : enabled ? 'border-ember bg-ember/10 group-hover:border-ember' : 'border-line-dark bg-void group-hover:border-ember'} ${loading ? 'border-dashed' : ''}`}>
+            <span className={`absolute top-1 h-[18px] w-[18px] rounded-none border transition-[left,background-color,border-color] duration-150 motion-reduce:transition-none ${enabled ? 'left-8' : 'left-1'} ${enabled && !disabled ? 'border-ember bg-ink' : 'border-bone-2 bg-bone-2'}`} />
           </span>
-          <span className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-bone-2">{loading ? 'Saving…' : enabled ? 'On' : 'Off'}</span>
+          <span className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-bone-2">{loading ? 'Saving…' : disabled ? 'Offline' : enabled ? 'On' : 'Off'}</span>
         </button>
       </div>
     </div>
@@ -217,6 +220,18 @@ export default function Profile() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isOnline, setIsOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine);
+
+  useEffect(() => {
+    const updateConnection = () => setIsOnline(navigator.onLine);
+    window.addEventListener('online', updateConnection);
+    window.addEventListener('offline', updateConnection);
+    updateConnection();
+    return () => {
+      window.removeEventListener('online', updateConnection);
+      window.removeEventListener('offline', updateConnection);
+    };
+  }, []);
 
   // Device capabilities for animation decisions
   const caps = useMemo(() => getDeviceCapabilities(), []);
@@ -342,7 +357,7 @@ export default function Profile() {
                 <h2 id="profile-load-error" className="text-base font-semibold text-bone">{error}</h2>
                 <p className="mt-1 text-sm leading-relaxed text-bone-2">Your saved details could not be retrieved. Check your connection and retry.</p>
               </div>
-              <button type="button" onClick={fetchProfile} className={actionStyle}><RefreshCw aria-hidden="true" className="h-4 w-4" />Retry</button>
+              <button type="button" onClick={fetchProfile} disabled={!isOnline} aria-describedby={!isOnline ? 'profile-offline-notice' : undefined} className={actionStyle}><RefreshCw aria-hidden="true" className="h-4 w-4" />Retry</button>
             </motion.div>
           )}
         </AnimatePresence>
@@ -353,20 +368,36 @@ export default function Profile() {
           className="relative isolate min-w-0 rounded-none border border-line-dark bg-surface-2 p-5 sm:p-8"
         >
           <CornerTicks />
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line-dark pb-5">
+          <div className="relative mb-6 flex flex-wrap items-end justify-between gap-4 border border-line-light bg-paper p-4 text-ink sm:p-5">
+            <CornerTicks paper />
             <div>
-              <p className="type-instrument mb-3 text-bone-2">01 / Profile</p>
+              <p className="type-instrument mb-3 text-ink/80">01 / Profile</p>
               <p className="font-display text-[clamp(2rem,5vw,3rem)] font-semibold leading-none tracking-[-0.03em]">My <span className="type-editorial">Profile</span></p>
             </div>
             <a href="/contact" className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-4 py-2 text-sm font-semibold text-void transition-colors duration-150 hover:bg-paper hover:text-ink motion-reduce:transition-none ${focusStyle}`}>
               <User aria-hidden="true" className="h-4 w-4" />Update personal info
             </a>
           </div>
+          {!isOnline && (
+            <div id="profile-offline-notice" role="status" className="mb-6 border border-line-dark bg-surface-1 p-4">
+              <p className="type-instrument flex items-center gap-2 text-bone-2">
+                <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-amber" />
+                Offline / {profile ? 'Last loaded profile' : 'Saved account details'}
+              </p>
+              <p className="mt-2 text-[13px] leading-relaxed text-bone-2 sm:text-sm">Connect to change or remove your photo and save notification preferences.</p>
+              {profile?.updated_at && (
+                <p className="mt-2 text-[13px] leading-relaxed text-bone-2 sm:text-sm">Profile last updated {formatDate(profile.updated_at)}.</p>
+              )}
+            </div>
+          )}
           <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_12rem]">
           <div className="flex min-w-0 flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
             <div className="w-full shrink-0 sm:w-60">
               {/* AvatarUpload owns the photo preview, change action, and removal. */}
-              <AvatarUpload currentAvatarUrl={avatarUrl} name={fullName || profile?.full_name} />
+              <fieldset disabled={!isOnline} aria-describedby={!isOnline ? 'profile-offline-notice' : undefined} className="min-w-0 [&_button:disabled]:cursor-not-allowed [&_button:disabled]:border-dashed [&_button:disabled]:bg-surface-1 [&_button:disabled]:text-bone-2">
+                {/* Reset any open crop dialog when connectivity changes. */}
+                <AvatarUpload key={isOnline ? 'photo-online' : 'photo-offline'} currentAvatarUrl={avatarUrl} name={fullName || profile?.full_name} />
+              </fieldset>
             </div>
             <div className="min-w-0 flex-1">
               <h1 className="font-display text-[clamp(1.75rem,4.5vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{fullName || profile?.full_name || 'Employee'}</h1>
@@ -431,6 +462,7 @@ export default function Profile() {
           </motion.div>
 
           <ProfileSection number="03" title="Notifications" subtitle="Manage how you receive updates" icon={<Bell className="h-5 w-5" />}>
+            <fieldset disabled={!isOnline} aria-describedby={!isOnline ? 'profile-offline-notice' : undefined} className="min-w-0 [&_button:disabled]:cursor-not-allowed [&_button:disabled]:border-dashed [&_button:disabled]:border-line-dark [&_button:disabled]:bg-surface-1 [&_button:disabled]:text-bone-2">
             <div className="grid min-w-0 gap-x-8 lg:grid-cols-2">
               <div className="min-w-0 border-b border-line-dark pb-5 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-8">
                 <p className="text-sm font-semibold">Push Notifications</p>
@@ -438,10 +470,11 @@ export default function Profile() {
                 <EnableNotificationsButton variant="green" />
               </div>
               <div className="min-w-0">
-                <CertNotificationToggleCard title="New Certification Alerts" description="Get notified when certifications are added or revoked" enabled={certPrefs.grantEnabled} onToggle={certPrefs.toggleGrant} loading={certPrefs.isLoading} />
-                <CertNotificationToggleCard title="Expiry Reminders" description="Get reminded before your certifications expire" enabled={certPrefs.expiryEnabled} onToggle={certPrefs.toggleExpiry} loading={certPrefs.isLoading} />
+                <CertNotificationToggleCard title="New Certification Alerts" description="Get notified when certifications are added or revoked" enabled={certPrefs.grantEnabled} onToggle={certPrefs.toggleGrant} loading={certPrefs.isLoading} disabled={!isOnline} />
+                <CertNotificationToggleCard title="Expiry Reminders" description="Get reminded before your certifications expire" enabled={certPrefs.expiryEnabled} onToggle={certPrefs.toggleExpiry} loading={certPrefs.isLoading} disabled={!isOnline} />
               </div>
             </div>
+            </fieldset>
           </ProfileSection>
 
           <ProfileSection number="04" title="Account Information" subtitle="Your account details" icon={<User className="h-5 w-5" />} paper>

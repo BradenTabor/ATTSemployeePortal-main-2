@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo, forwardRef } from "react";
+import { useEffect, useState, useMemo, useId, forwardRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { PaginationControls } from "../components/PaginationControls";
 import { RefreshCcw, ChevronRight, Megaphone, Search, Calendar, Expand, WifiOff } from "lucide-react";
@@ -18,6 +18,7 @@ import { logger } from "../lib/logger";
 const FOCUS_RING = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
 const FRAME = "relative border border-line-dark bg-surface-1 text-bone";
 const CONTROL = "inline-flex min-h-11 items-center justify-center gap-2 border border-line-dark bg-surface-2 px-4 py-2 text-sm text-bone transition-colors hover:border-ember hover:bg-ember/10 hover:text-ember disabled:cursor-not-allowed disabled:border-line-dark disabled:bg-surface-1 disabled:text-bone-2 disabled:opacity-60 motion-reduce:transition-none";
+const PAPER_CONTROL = "inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-light bg-transparent px-4 py-2 text-sm text-ink transition-colors hover:border-ink hover:bg-ink/5 active:bg-ink/10 disabled:cursor-not-allowed disabled:border-line-light disabled:bg-ink/5 disabled:text-ink-2 motion-reduce:transition-none";
 
 function FrameTicks() {
   return (
@@ -31,11 +32,26 @@ function FrameTicks() {
 }
 
 function CanopyDiagram() {
+  const dotsId = useId();
+
   return (
-    <svg viewBox="0 0 240 180" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true" className="h-full w-full text-blueprint">
-      <ellipse cx="120" cy="95" rx="105" ry="36" transform="rotate(-24 120 95)" />
-      <path d="M120 12v156M20 145h200M120 26 94 68h14L80 109h27l-20 30h66l-20-30h27l-28-41h14L120 26Z" />
-      <path d="M20 38h45M42 16v45M174 151h45M196 129v45M16 95h20m168 0h20" strokeDasharray="3 5" />
+    <svg viewBox="0 0 240 180" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true" focusable="false" className="h-full w-full text-blueprint">
+      <defs>
+        <pattern id={dotsId} width="12" height="12" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="0.7" fill="currentColor" stroke="none" opacity="0.3" />
+        </pattern>
+      </defs>
+      <rect x="8" y="8" width="224" height="164" fill={`url(#${dotsId})`} stroke="none" />
+      <g strokeWidth="1" opacity="0.6">
+        <path d="M120 12v156M20 145h200" />
+        <path d="M20 38h45M42 16v45M174 151h45M196 129v45M16 95h20m168 0h20" strokeDasharray="2 5" />
+        <path d="M8 24V8h16m192 0h16v16M8 156v16h16m192 0h16v-16" />
+      </g>
+      <g style={{ filter: "drop-shadow(0 0 5px rgba(0,161,255,0.5))" }}>
+        <ellipse cx="120" cy="95" rx="105" ry="36" transform="rotate(-24 120 95)" opacity="0.75" />
+        <path d="M120 26 94 68h14L80 109h27l-20 30h66l-20-30h27l-28-41h14L120 26Z" strokeWidth="1.8" />
+        <path d="m120 68-12 17m12 6 16 19m-16 11-11 13" strokeWidth="1" />
+      </g>
     </svg>
   );
 }
@@ -72,7 +88,7 @@ const EmptyState = ({ searchTerm, onClearFilter }: { searchTerm: string; onClear
         </button>
       )}
     </div>
-    <div className="hidden h-40 opacity-30 sm:block"><CanopyDiagram /></div>
+    <div className="pointer-events-none hidden h-40 sm:block"><CanopyDiagram /></div>
   </section>
 );
 
@@ -231,17 +247,17 @@ const SearchBar = ({ value, onChange, onClear, visibleCount, totalCount }: Searc
   <div className="space-y-4">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
       <div className="relative min-w-0 flex-1">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-2" aria-hidden />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden />
         <input
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder="Search the brief…"
           aria-label="Search announcements"
-          className={cn(FOCUS_RING, "min-h-11 w-full min-w-0 rounded-none border border-line-dark bg-void py-3 pl-10 pr-4 text-sm text-bone placeholder:text-bone-2 focus-visible:border-ember")}
+          className={cn(FOCUS_RING, "min-h-11 w-full min-w-0 rounded-none border border-line-light bg-transparent py-3 pl-10 pr-4 text-sm text-ink placeholder:text-ink-2 hover:border-ink/40 focus-visible:border-ember")}
         />
       </div>
       {value && (
-        <button type="button" onClick={onClear} aria-label="Clear search" className={cn(CONTROL, FOCUS_RING)}>Clear</button>
+        <button type="button" onClick={onClear} aria-label="Clear search" className={cn(PAPER_CONTROL, FOCUS_RING)}>Clear</button>
       )}
     </div>
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -254,17 +270,17 @@ const SearchBar = ({ value, onChange, onClear, visibleCount, totalCount }: Searc
             onClick={() => onChange(filter.query)}
             className={cn(
               FOCUS_RING,
-              "min-h-11 border px-3 py-2 text-sm transition-colors motion-reduce:transition-none",
-              value === filter.query ? "border-ember bg-ember/10 text-ember" : "border-line-dark bg-surface-1 text-bone-2 hover:border-ember hover:text-ember"
+              "min-h-11 rounded-none border px-3 py-2 text-sm transition-colors active:bg-ink/10 motion-reduce:transition-none",
+              value === filter.query ? "border-ember bg-ember/10 text-ink" : "border-line-light text-ink-2 hover:border-ink hover:bg-ink/5 hover:text-ink"
             )}
           >{filter.label}</button>
         ))}
       </div>
-      <div className="text-sm tabular-nums text-bone-2" aria-live="polite" aria-label={`Showing ${visibleCount} of ${totalCount} announcements`}>
-        <span className="text-bone">{visibleCount}</span> of {totalCount} loaded
+      <div className="text-sm tabular-nums text-ink-2" aria-live="polite" aria-label={`Showing ${visibleCount} of ${totalCount} announcements`}>
+        <span className="text-ink">{visibleCount}</span> of {totalCount} loaded
       </div>
     </div>
-    {value && <p className="text-sm text-bone-2">Searching loaded broadcasts. Clear the filter to browse the archive.</p>}
+    {value && <p className="text-sm text-ink-2">Searching loaded broadcasts. Clear the filter to browse the archive.</p>}
   </div>
 );
 
@@ -359,7 +375,7 @@ export default function Announcements() {
 
   return (
     <DashboardLayout title="Announcements" pageHeading>
-      <div className="mx-auto w-full max-w-[1320px] min-w-0 pb-4 pt-4 sm:pt-6" data-testid="announcements">
+      <div className="mx-auto w-full max-w-[1320px] min-w-0 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] pt-4 sm:pt-6" data-testid="announcements">
         <header className={cn(FRAME, "mb-6 overflow-hidden bg-surface-2 p-5 sm:p-8 md:mb-8")}>
           <FrameTicks />
           <div className="grid gap-6 md:grid-cols-[1fr_220px] md:items-center">
@@ -374,13 +390,15 @@ export default function Announcements() {
                 {latestAnnouncement && <span aria-label={`Last updated ${latestDateInfo.date}`}>Updated {latestDateInfo.date}</span>}
               </div>
             </div>
-            <div className="hidden h-44 opacity-25 md:block"><CanopyDiagram /></div>
+            <div className="pointer-events-none hidden h-48 md:block"><CanopyDiagram /></div>
           </div>
         </header>
 
         {(isOfflineData || !isOnline) && (
           <div role="status" className={cn(FRAME, "mb-6 flex items-start gap-3 px-4 py-4 text-sm leading-relaxed text-bone-2")}>
-            <WifiOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span aria-hidden="true" className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-none border border-ember bg-ember/10 text-ember">
+              <WifiOff className="h-4 w-4" aria-hidden="true" />
+            </span>
             <span>
               {isOfflineData ? "Showing cached announcements" : "Only loaded announcements are available"}
               {isOfflineData && fetchedAt ? ` from ${new Date(fetchedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : ''}.
@@ -389,7 +407,8 @@ export default function Announcements() {
           </div>
         )}
 
-        <div className={cn(FRAME, "mb-6 space-y-4 p-4 sm:p-6")}>
+        <div className="relative mb-6 space-y-4 rounded-none border border-line-light bg-[#F4F0E6] p-4 text-ink sm:p-6">
+          <FrameTicks />
           <SearchBar
             value={searchTerm}
             onChange={(value) => { setSearchTerm(value); setCurrentPage(1); }}
@@ -397,9 +416,9 @@ export default function Announcements() {
             visibleCount={searchTerm ? filteredAnnouncements.length : announcements.length}
             totalCount={totalCount}
           />
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-dark pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-light pt-4">
             {isOnline && (
-              <div role="status" className={cn("type-instrument inline-flex items-center gap-2", newAnnouncementIndicator ? "text-ember" : "text-bone-2")}>
+              <div role="status" className="type-instrument inline-flex items-center gap-2 text-ink">
                 <span className="h-1.5 w-1.5 rounded-full bg-verdant-500" />
                 {newAnnouncementIndicator ? "New Broadcast!" : "Live Synced"}
               </div>
@@ -409,16 +428,16 @@ export default function Announcements() {
               onClick={handleManualRefresh}
               disabled={refreshing || !isOnline}
               aria-label={refreshing ? "Syncing announcements" : "Refresh announcements"}
-              className={cn(CONTROL, FOCUS_RING)}
+              className={cn(PAPER_CONTROL, FOCUS_RING)}
             >
               <RefreshCcw className={cn("h-4 w-4", refreshing && "motion-safe:animate-spin")} aria-hidden />
               {refreshing ? "Syncing..." : "Sync Feed"}
             </button>
           </div>
           {refreshError && (
-            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border border-danger bg-danger/10 px-4 py-3 text-sm text-danger">
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border border-ember bg-ember/5 px-4 py-3 text-sm text-ink">
               <p>Unable to refresh announcements. Please try again.</p>
-              <button type="button" onClick={handleManualRefresh} disabled={refreshing || !isOnline} className={cn(CONTROL, FOCUS_RING)}>
+              <button type="button" onClick={handleManualRefresh} disabled={refreshing || !isOnline} className={cn(PAPER_CONTROL, FOCUS_RING)}>
                 {refreshing ? "Retrying..." : "Retry"}
               </button>
             </div>

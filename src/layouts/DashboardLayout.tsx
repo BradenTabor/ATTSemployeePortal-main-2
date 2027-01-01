@@ -69,16 +69,16 @@ export default function DashboardLayout({
   return (
     <div
       ref={layoutRef}
-      className={`relative isolate h-dvh-safe w-full overflow-hidden pb-[calc(68px+env(safe-area-inset-bottom,0px))] font-body text-bone lg:pb-0 [--app-section-rail-top:var(--app-header-h)] [--app-section-rail-desktop-top:calc(var(--app-header-h)+16px)] ${hideHeader ? "[--app-header-h:0px]" : "[--app-header-h:calc(56px+env(safe-area-inset-top,0px))] sm:[--app-header-h:calc(64px+env(safe-area-inset-top,0px))]"}`}
+      className={`relative isolate h-dvh-safe w-full overflow-hidden pb-[calc(68px+env(safe-area-inset-bottom,0px))] font-body text-bone lg:pb-[calc(64px+env(safe-area-inset-bottom,0px))] [--app-section-rail-top:var(--app-header-h)] [--app-section-rail-desktop-top:calc(var(--app-header-h)+16px)] ${hideHeader ? "[--app-header-h:0px]" : "[--app-header-h:calc(56px+env(safe-area-inset-top,0px))] sm:[--app-header-h:calc(64px+env(safe-area-inset-top,0px))]"}`}
     >
       <div
         data-scroll-container
-        // Mobile ends above the solid dock. Desktop uses the full viewport;
-        // end padding lets final rows scroll well above the corner controls,
-        // and scroll padding keeps keyboard-focused fields clear of them.
+        // Every viewport ends above the solid dock. End padding and scroll
+        // padding match ReturnButton's spacer: dock height + 24px + safe area,
+        // keeping final rows and keyboard-focused fields clear of controls.
         // Safe-area top padding belongs inside the opaque header so its
         // background always paints from y=0, including in standalone mode.
-        className="relative z-10 h-full overflow-y-auto overflow-x-hidden scroll-container scroll-smooth-touch scroll-pb-[calc(92px+env(safe-area-inset-bottom,0px))] motion-reduce:scroll-auto pb-[calc(92px+env(safe-area-inset-bottom,0px))] lg:scroll-pb-[calc(128px+env(safe-area-inset-bottom,0px))] lg:pb-[calc(128px+env(safe-area-inset-bottom,0px))]"
+        className="relative z-10 h-full overflow-y-auto overflow-x-hidden scroll-container scroll-smooth-touch scroll-pb-[calc(92px+env(safe-area-inset-bottom,0px))] motion-reduce:scroll-auto pb-[calc(92px+env(safe-area-inset-bottom,0px))] lg:scroll-pb-[calc(88px+env(safe-area-inset-bottom,0px))] lg:pb-[calc(88px+env(safe-area-inset-bottom,0px))]"
       >
         {!hideHeader && (
           <InstrumentBar ref={headerRef} title={title} hideTitle={pageHeading} className="pl-[max(1.25rem,env(safe-area-inset-left,0px))] pr-[max(1.25rem,env(safe-area-inset-right,0px))] pt-[env(safe-area-inset-top,0px)] lg:pl-[max(3rem,env(safe-area-inset-left,0px))] lg:pr-[max(3rem,env(safe-area-inset-right,0px))]" />
@@ -89,8 +89,6 @@ export default function DashboardLayout({
           {children}
         </main>
       </div>
-
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(68px+env(safe-area-inset-bottom,0px))] border-t border-line-dark bg-void lg:z-20 lg:h-[calc(80px+env(safe-area-inset-bottom,0px))] lg:border-0 lg:bg-transparent lg:bg-gradient-to-t lg:from-void lg:to-transparent" />
 
       <Suspense fallback={null}>
         <CertificationResultOverlay />

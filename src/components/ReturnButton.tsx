@@ -1,8 +1,8 @@
 /**
  * ReturnButton — the CANOPY return dock.
  *
- * One dock for "get me out of here": a solid mobile bottom bar, with square
- * controls in the desktop gutter and reward shortcuts to the right —
+ * One dock for "get me out of here": a solid bottom bar at every viewport,
+ * with square navigation controls left and reward shortcuts right —
  * Back (in-app history, else the role home) and the role dashboard.
  *
  * It is mounted once at the router root (outside <Routes>) so it survives
@@ -68,8 +68,7 @@ function planDock(role: string | null | undefined, path: string): DockPlan | nul
 const SEGMENT =
   "relative flex h-11 min-w-[44px] items-center gap-2 rounded-none font-mono text-[11px] uppercase tracking-[0.12em] " +
   "text-bone transition-colors duration-150 ease-canopy hover:bg-surface-3 hover:text-ember active:bg-surface-2 " +
-  "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none " +
-  "lg:border lg:border-line-dark lg:bg-void lg:hover:border-ember lg:hover:bg-surface-3 lg:active:bg-surface-2";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
 
 function ReturnButtonComponent() {
   const { pathname } = useLocation();
@@ -103,7 +102,7 @@ function ReturnButtonComponent() {
       {plan && (
         <div
           aria-hidden="true"
-          className="h-[calc(92px+env(safe-area-inset-bottom,0px))] shrink-0 lg:h-[calc(128px+env(safe-area-inset-bottom,0px))] [body:has([data-scroll-container])_&]:hidden"
+          className="h-[calc(92px+env(safe-area-inset-bottom,0px))] shrink-0 lg:h-[calc(88px+env(safe-area-inset-bottom,0px))] [body:has([data-scroll-container])_&]:hidden"
         />
       )}
       <AnimatePresence>
@@ -112,13 +111,13 @@ function ReturnButtonComponent() {
             key="return-dock"
             aria-label="Return navigation"
             data-testid="return-dock"
-            className="fixed inset-x-0 bottom-0 z-40 flex min-h-[calc(68px+env(safe-area-inset-bottom,0px))] items-start border-t border-line-dark bg-void pb-[calc(12px+env(safe-area-inset-bottom,0px))] pl-[max(12px,env(safe-area-inset-left,0px))] pr-[calc(116px+env(safe-area-inset-right,0px))] pt-3 lg:inset-x-auto lg:bottom-[calc(12px+env(safe-area-inset-bottom,0px))] lg:left-[max(12px,env(safe-area-inset-left,0px))] lg:min-h-0 lg:border-t-0 lg:bg-transparent lg:p-0"
+            className="fixed inset-x-0 bottom-0 z-40 flex min-h-[calc(68px+env(safe-area-inset-bottom,0px))] items-start border-t border-line-dark bg-void pb-[calc(12px+env(safe-area-inset-bottom,0px))] pl-[max(12px,env(safe-area-inset-left,0px))] pr-[calc(116px+env(safe-area-inset-right,0px))] pt-3 lg:min-h-[calc(64px+env(safe-area-inset-bottom,0px))] lg:pb-[calc(8px+env(safe-area-inset-bottom,0px))] lg:pt-2"
             initial={reduce ? false : { opacity: 0, y: 12 }}
             animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
             transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
           >
-            <div className="relative flex items-stretch rounded-none border border-line-dark bg-void lg:gap-2 lg:border-0 lg:bg-transparent">
+            <div className="relative flex items-stretch rounded-none border border-line-dark bg-void">
               <span aria-hidden="true" className="pointer-events-none absolute -left-px -top-px h-2 w-2 border-l border-t border-bone-2" />
               <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -right-px h-2 w-2 border-b border-r border-bone-2" />
 
@@ -137,7 +136,7 @@ function ReturnButtonComponent() {
                     />
                     Back
                   </button>
-                  <span aria-hidden className="my-2.5 w-px bg-line-dark lg:hidden" />
+                  <span aria-hidden className="my-2.5 w-px bg-line-dark" />
                 </>
               )}
 

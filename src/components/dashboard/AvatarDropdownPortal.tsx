@@ -72,12 +72,24 @@ function AvatarDropdownPortalComponent({
 }: AvatarDropdownPortalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [imageError, setImageError] = useState(false);
+  const [isOnline, setIsOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine);
   const [menuPosition, setMenuPosition] = useState<{ top: number; right?: number; left?: number }>({ top: 0 });
   const buttonRef = useRef<HTMLButtonElement>(null);
   const caps = useMemo(() => getDeviceCapabilities(), []);
   
   const initials = getInitials(fullName, email);
   const hasAvatar = avatarUrl && !imageError;
+
+  useEffect(() => {
+    const updateConnectivity = () => setIsOnline(navigator.onLine);
+    window.addEventListener('online', updateConnectivity);
+    window.addEventListener('offline', updateConnectivity);
+    updateConnectivity();
+    return () => {
+      window.removeEventListener('online', updateConnectivity);
+      window.removeEventListener('offline', updateConnectivity);
+    };
+  }, []);
 
   // Calculate menu position when opening - handles all screen sizes
   useEffect(() => {
@@ -165,8 +177,13 @@ function AvatarDropdownPortalComponent({
               initials
             )}
           </div>
-          {/* Online indicator */}
-          <div className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-void bg-verdant-500" />
+          {/* Connectivity indicator */}
+          <div
+            className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 border-2 border-void ${isOnline ? 'rounded-full bg-verdant-500' : 'rounded-none bg-ember'}`}
+            role="status"
+            aria-label={isOnline ? 'Online' : 'Offline'}
+            aria-live="polite"
+          />
         </div>
         
         {/* Dropdown indicator - always visible on mobile for clarity */}
@@ -220,7 +237,7 @@ function AvatarDropdownPortalComponent({
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="truncate text-sm font-semibold text-bone">{fullName || email}</p>
-                      <p className="mt-1 text-[13px] capitalize text-bone-2">{role?.replace(/_/g, ' ')}</p>
+                      <p className="mt-1 text-[13px] capitalize text-bone-2 sm:text-sm">{role?.replace(/_/g, ' ')}</p>
                     </div>
                   </div>
                   
@@ -228,7 +245,7 @@ function AvatarDropdownPortalComponent({
                   {rewardPoints > 0 && (
                     <div className="mt-3 flex items-center gap-2 border-t border-line-dark pt-3">
                       <Trophy className="h-4 w-4 text-bone-2" />
-                      <span className="text-[13px] font-medium text-bone-2">{rewardPoints} reward points</span>
+                      <span className="text-[13px] font-medium text-bone-2 sm:text-sm">{rewardPoints} reward points</span>
                     </div>
                   )}
                 </div>

@@ -7,7 +7,7 @@ import { AwardPointsModal } from '../admin/manual-awards/AwardPointsModal';
 import { useManualAwardsModal } from '../../hooks/useManualAwardsModal';
 import { Z } from '../../lib/zIndex';
 
-/** Floating entry for granted non-admins (and admins outside /admin/rewards). */
+/** Dock entry for granted non-admins (and admins outside /admin/rewards). */
 export function ManualAwardsGlobalEntry() {
   const { canAward, isOpen, initialRecipient, openAwardModal, closeAwardModal } =
     useManualAwardsModal();
@@ -20,7 +20,7 @@ export function ManualAwardsGlobalEntry() {
         type="button"
         onClick={() => openAwardModal()}
         data-canopy-award-shortcut
-        className="group fixed bottom-[calc(12px+env(safe-area-inset-bottom,0px))] right-[max(12px,env(safe-area-inset-right,0px))] flex h-11 w-11 items-center justify-center rounded-none border border-line-dark bg-void text-ember transition-colors duration-150 hover:border-ember hover:bg-surface-2 active:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
+        className="group fixed bottom-[calc(12px+env(safe-area-inset-bottom,0px))] right-[max(12px,env(safe-area-inset-right,0px))] flex h-11 w-11 items-center justify-center rounded-none border border-line-dark bg-void text-ember transition-colors duration-150 hover:border-ember hover:bg-surface-2 active:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none lg:bottom-[calc(8px+env(safe-area-inset-bottom,0px))]"
         style={{ zIndex: Math.max(Z.nav, 41) }}
         aria-label="Award points to a teammate"
         aria-haspopup="dialog"
