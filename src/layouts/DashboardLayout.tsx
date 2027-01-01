@@ -25,7 +25,7 @@ interface DashboardLayoutProps {
  *   │ shader survives route changes.            │
  *   │  ┌─────────────────────────────────────┐  │
  *   │  │ InstrumentBar                       │  │
- *   │  │ ───────── vein ─────────            │  │
+ *   │  │ ───────── hairline ─────────        │  │
  *   │  │ <main>                              │  │
  *   │  └─────────────────────────────────────┘  │
  *   │  ◐ Return dock (mounted at router root)   │
@@ -43,23 +43,23 @@ export default function DashboardLayout({
   pageHeading = false,
 }: DashboardLayoutProps) {
   return (
-    <div className="relative h-dvh-safe w-full overflow-hidden text-bone-100">
+    <div className="relative isolate h-dvh-safe w-full overflow-hidden font-body text-bone">
       <div
         data-scroll-container
         // Padding is floored by the iOS safe-area insets (viewport-fit=cover) so
         // the InstrumentBar clears the status bar / Dynamic Island in standalone
         // mode and content never sits under the notch in landscape.
-        className={`relative z-10 h-full overflow-y-auto overflow-x-hidden scroll-container scroll-smooth-touch px-[max(1rem,env(safe-area-inset-left))] sm:px-[max(2rem,env(safe-area-inset-left))] lg:px-[max(3rem,env(safe-area-inset-left))] ${
+        className={`relative z-10 h-full overflow-y-auto overflow-x-hidden scroll-container scroll-smooth-touch motion-reduce:scroll-auto pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] lg:pl-[max(3rem,env(safe-area-inset-left))] lg:pr-[max(3rem,env(safe-area-inset-right))] ${
           hideHeader
             ? "pt-[env(safe-area-inset-top)]"
-            : "pt-[max(1.25rem,env(safe-area-inset-top))] sm:pt-[max(1.75rem,env(safe-area-inset-top))]"
+            : "pt-[max(1.25rem,env(safe-area-inset-top))] lg:pt-[max(2rem,env(safe-area-inset-top))]"
         } pb-[calc(6rem+env(safe-area-inset-bottom,0px))]`}
       >
         {!hideHeader && (
-          <InstrumentBar title={title} hideTitle={pageHeading} className="mx-auto mb-8 w-full max-w-[1400px]" />
+          <InstrumentBar title={title} hideTitle={pageHeading} className="mx-auto mb-8 w-full max-w-[1320px] lg:mb-12" />
         )}
 
-        <main className="flex w-full flex-col items-center justify-start pb-8">
+        <main className="relative mx-auto flex w-full min-w-0 max-w-[1320px] flex-col items-center justify-start pb-8">
           {title && !pageHeading && <h1 className="sr-only">{title}</h1>}
           {children}
         </main>

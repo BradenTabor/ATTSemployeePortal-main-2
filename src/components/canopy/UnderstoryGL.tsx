@@ -1,13 +1,13 @@
 import { useEffect, useRef } from "react";
+import { motion } from "framer-motion";
 import { getDeviceCapabilities } from "@/lib/mobilePerf";
 
 /**
  * UnderstoryGL — the WebGL2 half of the CANOPY atmosphere. Lazy-loaded by
  * `Understory` so the shader source never lands in the main bundle.
  *
- * Domain-warped fbm paints bioluminescent light filtering through a dark
- * canopy; god-rays fall from a gap at the top-left; the whole field leans
- * gently toward the pointer. Renders at reduced resolution (noise is smooth,
+ * The existing domain-warped field paints near-black depth with restrained
+ * blueprint and verdant light. Renders at reduced resolution (noise is smooth,
  * upscaling is invisible), is frame-capped on mobile, and pauses when hidden.
  */
 
@@ -58,15 +58,15 @@ void main() {
                 fbm(p * 1.6 + 3.0 * q + vec2(8.3, 2.8) + 0.126 * t));
   float f = fbm(p * 1.6 + 3.2 * r);
 
-  vec3 ink     = vec3(0.016, 0.024, 0.020);
-  vec3 moss    = vec3(0.039, 0.165, 0.098);
-  vec3 verdant = vec3(0.239, 0.863, 0.518);
-  vec3 lime    = vec3(0.722, 1.000, 0.478);
+  vec3 ink       = vec3(0.016, 0.024, 0.020);
+  vec3 surface   = vec3(0.043, 0.063, 0.051);
+  vec3 blueprint = vec3(0.000, 0.631, 1.000);
+  vec3 verdant   = vec3(0.239, 0.863, 0.518);
 
   float depth = smoothstep(0.15, 0.95, f);
-  vec3 col = mix(ink, moss, depth * 0.9);
-  col = mix(col, verdant, pow(depth, 3.2) * 0.42);
-  col = mix(col, lime, pow(clamp(length(r) * 0.9, 0.0, 1.0), 9.0) * 0.16);
+  vec3 col = mix(ink, surface, depth * 0.35 * u_intensity);
+  col = mix(col, blueprint, pow(depth, 3.2) * 0.018 * u_intensity);
+  col = mix(col, verdant, pow(clamp(length(r) * 0.9, 0.0, 1.0), 9.0) * 0.012 * u_intensity);
 
   vec2 light = vec2(-0.15, 1.25) + (u_mouse - 0.5) * 0.25;
   vec2 d = p - light;
@@ -74,7 +74,7 @@ void main() {
   float rays = pow(max(0.0, sin(ang * 14.0 + t * 2.0) * 0.5 + sin(ang * 23.0 - t * 1.3) * 0.5), 6.0);
   float dist = length(d);
   float rayMask = smoothstep(2.4, 0.2, dist) * smoothstep(0.0, 0.6, uv.y);
-  col += verdant * rays * rayMask * 0.14 * u_intensity;
+  col += blueprint * rays * rayMask * 0.006 * u_intensity;
 
   col *= mix(0.55, 1.0, smoothstep(0.0, 0.7, uv.y));
   vec2 vg = uv * (1.0 - uv);
@@ -232,5 +232,13 @@ export default function UnderstoryGL({ intensity, onUnsupported }: UnderstoryGLP
     };
   }, [intensity, onUnsupported]);
 
-  return <canvas ref={canvasRef} className="h-full w-full animate-[fadeIn_1.4s_ease-out_both]" />;
+  return (
+    <motion.canvas
+      ref={canvasRef}
+      className="h-full w-full"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: intensity }}
+      transition={{ duration: 0.6, ease: [0.2, 0.7, 0.2, 1] }}
+    />
+  );
 }
