@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "concurrency": 3,
+  "contract": "coordination/design-contract-r22.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "announcements-r22",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 22 announcements loading-ghost fix for ATTS CANOPY/ORBITAL (round-20 feedback docs/design/review/round20-feedback.md \u2014 Opus 4.13 PASS; D5/D6: announcements loading frame shows ghosted double-exposed header text/card outlines from old shell skeleton overlapping the new page skeleton). Read coordination/design-contract-r22.md, docs/design/review/round20-feedback.md, src/pages/Announcements.tsx, src/components/SessionOverlay.tsx, src/components/LoadingScreen.tsx, src/routes/index.tsx and src/index.css first.\n\nEdit ONLY src/pages/Announcements.tsx and src/components/SessionOverlay.tsx.\n\n1) Trace the loading layers when /announcements loads: static index.html splash \u2192 React SessionOverlay skeleton \u2192 route Suspense fallback skeleton \u2192 page-level skeleton. Make sure only ONE skeleton is visible at a time with no crossfade/ghost overlap: when SessionOverlay hides, unmount immediately (no opacity fade lingering); suppress/omit the route fallback skeleton on Announcements once the page component mounts (page renders its own skeleton); ensure the page skeleton has an opaque background so nothing shows through it (bg-void). If AnimatePresence/opacity transitions crossfade whole pages, remove the fade for the loading swap.\n2) Ensure the announcements loading skeleton is a single clean lit layout: header skeleton (eyebrow/title lines), toolbar row, 3-4 card rows \u2014 surface-2 blocks + hairline, no duplicated ghost header. Keep aria-busy/status.\n3) Keep live-synced/loaded-count logic (only show loaded status after data), one-row toolbar, paper/ink ticks, tree glow, mobile wrap, all hooks/ids/aria/handlers.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r22.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round20-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/Announcements.tsx",
+        "src/components/SessionOverlay.tsx",
+        "src/components/LoadingScreen.tsx",
+        "src/routes/index.tsx"
+      ],
+      "outputs": [
+        "src/pages/Announcements.tsx",
+        "src/components/SessionOverlay.tsx"
+      ]
+    },
+    {
+      "id": "forms-r22",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 22 Forms mobile-filter/hero fix for ATTS CANOPY/ORBITAL (round-20 feedback docs/design/review/round20-feedback.md \u2014 Opus 4.13 PASS; D4/D7: mobile filters stack into uneven 3 rows pushing list to fold; bottom dock slices first form cards; forms hero has wide dead zone on desktop). Read coordination/design-contract-r22.md, docs/design/review/round20-feedback.md, src/pages/forms/Forms.tsx and src/index.css first.\n\nEdit ONLY src/pages/forms/Forms.tsx.\n\n1) Mobile filters: condense into a SINGLE horizontal scrolling chip row (scroll-aware fades, accessible Categories selector retained) \u2014 do NOT wrap into 2-3 stacked rows; OR replace chip row on mobile with the accessible Categories select/menu. Required-forms banner and first form card must sit higher (within/near first viewport).\n2) Desktop forms hero dead zone: use the empty centre/right space meaningfully \u2014 move today's required-form progress (counts/status/CTA) into the hero centre instead of a separate full-width banner below, or reduce the hero width/height so search+chips+first cards rise; ensure first row of form cards is readable at 1440x900 above the fold and not cut by the fixed bottom dock (tighten hero paddings/illustration area; ensure bottom spacing).\n3) Reserve enough bottom padding so the first form cards / any headings are not obscured by the dock; keep 10 OF 10 label anchored to heading/search row; keep external Google Forms notice + offline guidance, empty state, table/skeleton, all hooks/ids/aria/handlers.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r22.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round20-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/forms/Forms.tsx",
+        "src/components/AdaptiveCardWrapper.tsx",
+        "src/layouts/DashboardLayout.tsx"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx"
+      ]
+    },
+    {
+      "id": "admin-r22",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 22 admin hero surface fix for ATTS CANOPY/ORBITAL (round-20 feedback docs/design/review/round20-feedback.md \u2014 Opus 4.13 PASS; D3: admin hero's muddy green-to-teal gradient is less refined than references). Read coordination/design-contract-r22.md, docs/design/review/round20-feedback.md, src/pages/admin/AdminDashboard.tsx and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminDashboard.tsx.\n\n1) Replace the muddy green-to-teal hero gradient with the near-black deep-space treatment used on sign-in: void/near-black green base + subtle blueprint blue radial glow around the wireframe tree + fine grid/starfield/dotted texture; no teal wash or murky mid-greens; keep contrast and ember CTA.\n2) Add depth to the wireframe tree illustration: varied stroke weights (far branches fainter), soft glow, subtle point-cloud/dots and horizon ridge \u2014 closer to reference dimensionality while staying light (SVG/CSS, no heavy filters).\n3) Keep mobile compact (stats above fold), desktop base visible, motion/reduced-motion, authoritative counts, hooks/guards/SECTION_IDS/aria/copy/handlers.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r22.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round20-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx",
+        "src/components/canopy/SectionRail.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminDashboard.tsx"
+      ]
+    }
+  ]
+}

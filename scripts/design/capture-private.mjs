@@ -174,6 +174,43 @@ async function capture(page, route, label, prefix, tiles) {
       await shot(page, kf); files.push(path.basename(kf));
     } catch { /* ignore */ }
   }
+  // Expanded mobile admin Sections menu
+  if (prefix === 'mobile' && route === '/admin') {
+    try {
+      const btn = page.locator('button').filter({ hasText: /sections/i }).first();
+      if (await btn.count() && await btn.isVisible().catch(() => false)) {
+        await btn.click({ timeout: 2000 }).catch(() => {});
+        await sleep(600);
+        const sf = path.join(OUT, 'mobile-admin-sections-open.jpg');
+        await shot(page, sf); files.push(path.basename(sf));
+        await page.keyboard.press('Escape').catch(() => {});
+      }
+    } catch { /* ignore */ }
+  }
+  // Expanded admin disclosure + opened announcement detail modal (desktop)
+  if (prefix === 'desktop' && route === '/admin') {
+    try {
+      const dis = page.locator('[aria-expanded="false"]').first();
+      if (await dis.count() && await dis.isVisible().catch(() => false)) {
+        await dis.click({ timeout: 2000 }).catch(() => {});
+        await sleep(700);
+        const df = path.join(OUT, 'desktop-admin-expanded.jpg');
+        await shot(page, df); files.push(path.basename(df));
+      }
+    } catch { /* ignore */ }
+  }
+  if (prefix === 'desktop' && route === '/announcements') {
+    try {
+      const opener = page.locator('button, [role="button"], a').filter({ hasText: /read|open|view/i }).first();
+      if (await opener.count() && await opener.isVisible().catch(() => false)) {
+        await opener.click({ timeout: 2000 }).catch(() => {});
+        await sleep(800);
+        const af = path.join(OUT, 'desktop-announcements-open.jpg');
+        await shot(page, af); files.push(path.basename(af));
+        await page.keyboard.press('Escape').catch(() => {});
+      }
+    } catch { /* ignore */ }
+  }
   // Forms hub empty-search state (desktop)
   if (route === '/forms' && prefix === 'desktop') {
     try {
