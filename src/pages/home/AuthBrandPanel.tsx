@@ -158,7 +158,7 @@ export const AuthBrandPanel: React.FC<AuthBrandPanelProps> = ({ title, subtitle,
             <BrandMark size={40} />
             <div className="min-w-0">
               <p className="type-novel text-[15px] uppercase leading-none tracking-[-0.015em] text-bone sm:text-[17px]">{AUTH_INTERFACE.brand}</p>
-              <p className={`${mono} mt-1.5 leading-relaxed text-[var(--bone-2,rgba(224,222,215,.82))]`}>{AUTH_INTERFACE.brandDetail}</p>
+              <p className={`${mono} mt-1.5 hidden leading-relaxed text-[var(--bone-2,rgba(224,222,215,.82))] sm:block`}>{AUTH_INTERFACE.brandDetail}</p>
             </div>
           </div>
           <span className={`${mono} hidden text-[var(--bone-2,rgba(224,222,215,.82))] sm:block`}>{AUTH_INTERFACE.portalCode}</span>

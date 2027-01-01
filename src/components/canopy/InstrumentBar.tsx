@@ -65,24 +65,24 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
 
   return (
     <header ref={ref} className={cn("sticky top-0 z-50 w-full border-b border-line-dark bg-void", className)}>
-      <div className="mx-auto flex min-h-[55px] max-w-[1320px] items-center justify-between gap-2 sm:min-h-[63px] sm:gap-4">
+      <div className="mx-auto flex min-h-[55px] max-w-[1320px] items-center justify-between gap-2 px-5 sm:min-h-[63px] sm:gap-4 sm:px-8">
         <div className="flex min-w-0 items-center">
           <Link
             to={home}
-            className="group relative flex min-h-11 min-w-11 items-center justify-center gap-3 rounded-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ember sm:justify-start"
+            className="group relative flex min-h-11 min-w-11 items-center gap-2 rounded-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ember sm:gap-3 sm:justify-start"
             aria-label="Go to dashboard"
           >
             <BrandMark size={36} />
             <span className="flex min-w-0 flex-col leading-none">
-              <span className="type-novel text-[clamp(1.15rem,2vw,1.35rem)] uppercase tracking-[-0.01em] text-bone transition-colors duration-150 group-hover:text-paper motion-reduce:transition-none">
+              <span className="type-novel text-[13px] uppercase tracking-[-0.01em] text-bone transition-colors duration-150 group-hover:text-paper motion-reduce:transition-none sm:text-[clamp(1.15rem,2vw,1.35rem)]">
                 ATTS
               </span>
-              <span className="type-instrument mt-1 text-bone-2">All Terrain Tree Service</span>
+              <span className="type-instrument mt-1 hidden text-bone-2 sm:block">All Terrain Tree Service</span>
             </span>
           </Link>
         </div>
 
-        <div className="flex min-w-0 items-center justify-end gap-2">
+        <div className="flex shrink-0 items-center justify-end gap-2">
           <div className="type-instrument flex shrink-0 flex-col gap-1 text-bone-2" role="group" aria-label={`${time} Central time, ${date}`}>
             <span className="flex items-baseline gap-2"><span className="text-bone">{time}</span><span>CT</span></span>
             <span className="sr-only sm:not-sr-only">{date}</span>
@@ -99,11 +99,11 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
             <span className="sr-only sm:not-sr-only">{online ? "Link" : "Offline"}</span>
           </span>
 
-          <span role="group" aria-label={`${fullName || initials || "User"}, ${(role && ROLE_LABEL[role]) ?? role ?? "Guest"}`} className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-none border border-line-dark bg-surface-2 px-2 py-1 sm:pl-1 sm:pr-3">
+          <span role="group" aria-label={`${fullName || initials || "User"}, ${(role && ROLE_LABEL[role]) ?? role ?? "Guest"}`} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-none border border-line-dark bg-surface-2 px-2 py-1 sm:pl-1 sm:pr-3">
             <span aria-hidden="true" className="type-instrument hidden h-8 w-8 shrink-0 items-center justify-center border border-line-dark bg-surface-3 text-bone sm:flex">
               {initials || "—"}
             </span>
-            <span className="type-instrument max-w-[7em] text-bone-2">{(role && ROLE_LABEL[role]) ?? role ?? "Guest"}</span>
+            <span className="type-instrument max-w-[6.5em] truncate whitespace-nowrap text-bone-2 sm:max-w-[9em]">{(role && ROLE_LABEL[role]) ?? role ?? "Guest"}</span>
           </span>
         </div>
       </div>

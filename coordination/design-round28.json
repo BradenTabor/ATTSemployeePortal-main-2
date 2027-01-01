@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "concurrency": 3,
+  "contract": "coordination/design-contract-r28.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "forms-r28",
+      "agent": "codex",
+      "model": "gpt-5.3-codex",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 28 Forms polish for ATTS CANOPY/ORBITAL (round-26 feedback docs/design/review/round26-feedback.md \u2014 Opus 3.75 FAIL D4=3; Forms desktop summary card dead area). Read coordination/design-contract-r28.md, docs/design/review/round26-feedback.md, src/pages/forms/Forms.tsx and src/index.css first.\n\nEdit ONLY src/pages/forms/Forms.tsx.\n\n1) Desktop 'Today's required forms' summary card has a large dead area (C8). Fill it meaningfully using existing required-form data: e.g., show the 0/3 or 3/3 required forms as compact inline rows/chips with status (done/pending) and a progress bar/hairline meter, or reduce the card to a compact strip aligned to the grid if the data isn't available in the component. No fabricated numbers \u2014 derive from existing state or reduce height.\n2) Keep the mobile fold gains: first form card visible above the dock at 390x844; hero compact; category select; keep '10 OF 10 FORMS' anchored; no new vertical bloat on mobile.\n3) Keep desktop hero headline size (Syne ~56-64px) and alignment; 'View daily forms' stays blueprint info CTA (now outline/tint via CSS); do not reintroduce solid blue fills or pill shapes.\n4) Keep all hooks/ids/aria/handlers/labels; external Google Forms notice; states.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r28.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round26-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/forms/Forms.tsx",
+        "src/components/AdaptiveCardWrapper.tsx"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx"
+      ]
+    },
+    {
+      "id": "chrome-r28",
+      "agent": "codex",
+      "model": "gpt-5.3-codex",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 28 CTA accent demotion + hover + dock polish for ATTS CANOPY/ORBITAL (round-26 feedback docs/design/review/round26-feedback.md \u2014 Opus D3/D4/D6: blue competes as dual primary; hover barely visible; dock slices content). Read coordination/design-contract-r28.md, docs/design/review/round26-feedback.md, src/index.css, src/components/ReturnButton.tsx and src/layouts/DashboardLayout.tsx first.\n\nEdit ONLY src/index.css, src/components/ReturnButton.tsx, src/layouts/DashboardLayout.tsx.\n\n1) Demote `.cta-blueprint` from solid blue fill to a secondary outline/tint treatment that works on both dark and paper surfaces: background transparent, border-color #00a1ff, color inherit (parent ink/bone), with hover background rgba(0,161,255,0.12) and border brighten; keep text contrast >=4.5:1 in both contexts. Remove filter brightness hover from blueprint. Ember stays the ONLY solid primary fill; `.cta-verdant` keep as class but no solid use; fine.\n2) Stronger hover/active states: `.cta-ember:hover` shift background to #ff5a1f and translateY(-1px); `.cta-ember:active` translateY(1px) brightness .96; add smooth transitions (background-color, border-color, color, transform 0.18s ease) to .cta-* classes; `.cta-paper:hover`/`.cta-ink:hover` clear changes; also strengthen `.anim-lift:hover` (translateY(-2px) + border-color rgba(224,222,215,.28)) so card hover is visible. Respect prefers-reduced-motion (no transform transitions).\n3) Dock clearance: keep dock 42px desktop / 48px mobile + safe area, solid bg-void + hairline, no gradient band over content; ensure scroll-container bottom padding + scroll-padding-bottom = dock height + 52px; verify no content left hidden at end. Do not add dark gradient wash over paper cards.\n4) Keep all handlers/routes/aria/data-testids; no pill shapes; reduced motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r28.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round26-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/index.css",
+        "src/components/ReturnButton.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/index.css",
+        "src/components/ReturnButton.tsx",
+        "src/layouts/DashboardLayout.tsx"
+      ]
+    },
+    {
+      "id": "mobilemenu-r28",
+      "agent": "codex",
+      "model": "gpt-5.3-codex",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 28 mobile admin menu parity for ATTS CANOPY/ORBITAL (round-26 feedback docs/design/review/round26-feedback.md \u2014 Astra F3: mobile Sections menu omits desktop Field Resources shortcuts). Read coordination/design-contract-r28.md, docs/design/review/round26-feedback.md, src/components/canopy/SectionRail.tsx and src/pages/admin/AdminDashboard.tsx first.\n\nEdit ONLY src/components/canopy/SectionRail.tsx and src/pages/admin/AdminDashboard.tsx.\n\n1) In the mobile Sections menu (the accessible dropdown/panel opened from the Sections button), add a compact 'Field resources' group listing the same key destinations as desktop (Forms, Announcements, Settings, Profile, Contact, Team Contacts \u2014 use existing routes/Link components, preserving quick-access labels/icons where available), in addition to all page sections. Keep section items with active state; menu closes on selection, Escape closes, focus returns; aria-expanded/role/menu/labels intact; 44px touch targets.\n2) Keep mobile header/tab strip unchanged otherwise; ensure the menu has solid surface bg + hairline + max-height scroll if long; no overflow off-screen at 390px.\n3) Keep all hooks/guards/SECTION_IDS/aria/copy/handlers; authoritative counts; reduced motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r28.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round26-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/canopy/SectionRail.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/components/canopy/SectionRail.tsx",
+        "src/pages/admin/AdminDashboard.tsx"
+      ]
+    }
+  ]
+}
