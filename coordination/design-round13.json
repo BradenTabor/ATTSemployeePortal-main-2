@@ -61,7 +61,9 @@
         "package.json",
         "src/components/OfflineSyncIndicator.tsx",
         "src/components/OfflineModeBanner.tsx",
-        "src/components/OfflineFormIndicator.tsx"
+        "src/components/OfflineFormIndicator.tsx",
+        "tests/unit/components/offline/OfflineFormIndicator.test.tsx",
+        "tests/unit/components/offline/OfflineModeBanner.test.tsx"
       ],
       "outputs": [
         "src/components/OfflineSyncIndicator.tsx",
