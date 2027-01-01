@@ -83,9 +83,11 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 7 private capture (`.swarm/private-review/round7`, 48 images) + both graders: **Opus 3.75 fail** (D4/D5=3), **Astra 3.13 fail** (F4=1, F2/F3/F5/F6=3). Feedback: `docs/design/review/round7-feedback.md`. Capture-private now also captures auth states (hover/focus/validation/loading/error/signup) and Forms empty-search state.
 - Round 9 `1798780360574-ce349ea5` (admin-r9, forms-profile-r9, shell-r9) → integrated checks green; commit 7482d97-ish (see git log).
 - Round 8 private capture (`.swarm/private-review/round8`, 54 files incl. auth states + forms empty) + both graders: **Opus 3.75 fail** (D4/D7=3; D5 motion now 4), **Astra 3.25 fail** (F7 flagged count-up intermediate values as dishonest). Feedback: `docs/design/review/round8-feedback.md`.
-- Round 10 (`coordination/design-round10.json`: shell-r10, admin-r10, forms-profile-r10) → RUNNING; watcher `proc_ffd45276bf3e` notifies on completion.
-- Build dispatch count: 22 jobs across 14 runs.
-- Next action: integrate round 10 → capture private round9 (max-candidate 20) → grade both → then expand coverage to Safety Briefing, announcements, form-fill pages, settings, admin subpages, role dashboards (needs non-admin login/E2E schema), plus offline/retry/success states, keyboard/a11y and performance. Repeat until every screen passes both graders, then push final and deploy.
+- Round 10 `1798781317607-254e80cd` (shell-r10, admin-r10, forms-profile-r10) → integrated checks green.
+- Round 9 private capture (`.swarm/private-review/round9`, 54 files; max-candidate 20) + both graders: **Opus 4.00 PASS (all D1-D8=4)**, **Astra 3.50 fail** (F3/F4/F5/F6=3; F1/F2/F7/F8=4). Feedback `docs/design/review/round9-feedback.md`.
+- Round 11 (`coordination/design-round11.json`: admin-r11, forms-profile-r11, auth-r11, announcements-r11) → RUNNING; watcher `proc_ad54292d5b58` notifies on completion.
+- Build dispatch count: 26 jobs across 15 runs.
+- Next action: integrate round 11 → capture private round10 with routes `/admin,/forms,/profile,/announcements` (auth states included) → grade both → then restyle Safety Briefing, Settings, form-fill pages, admin subpages, role dashboards (needs non-admin login/E2E schema), plus loading/offline/success states, keyboard/a11y, performance. Repeat until every screen passes both graders, then push final + deploy.
 
 ## Actual checks, mutations, cost, remaining unknowns
 - Baseline gates green; every integrated round green: typecheck, lint, unit 976 pass / 43 skipped, build + bundle check.

@@ -15,6 +15,7 @@ criterion ≥4 and overall ≥4.0 from **both** graders).
 | round6 | Admin fixes + forms/profile/certs restyle | **3.63 — fail** (D4/D5/D7=3) | **3.13 — fail** (F2/F4=2) | Motion/reduced/mobile capture selection fixed |
 | round7 | Shell dock/top bar + admin/form/profile fixes | **3.75 — fail** (D4/D5=3) | **3.13 — fail** (F4=1) | Admin motion + sticky fixes; states capture added |
 | round8 | Count-ups/orbit + forms/profile layout + shell strip | **3.75 — fail** (D4/D7=3) | **3.25 — fail** (F7 count-up honesty) | Opus motion = 4 |
+| round9 | Sticky offsets, honest counts, mobile hero, forms hero/ticks | **4.00 — PASS** (all D1–D8 = 4) | **3.50 — fail** (F3/F4/F5/F6=3) | Admin + forms + profile + auth states approved by Opus |
 
 ## Grader lanes
 
