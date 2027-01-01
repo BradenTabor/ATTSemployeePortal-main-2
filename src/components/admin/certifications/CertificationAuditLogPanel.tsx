@@ -68,22 +68,28 @@ export function CertificationAuditLogPanel() {
 
   return (
     <section
-      className="rounded-xl border border-white/10 bg-white/[0.03] overflow-hidden"
+      className="relative min-w-0 border border-line-dark bg-surface-1"
       data-testid="certification-audit-log-panel"
     >
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 text-bone-2">
+        <span className="absolute -left-px -top-px h-2 w-2 border-l border-t border-current" />
+        <span className="absolute -right-px -top-px h-2 w-2 border-r border-t border-current" />
+        <span className="absolute -bottom-px -left-px h-2 w-2 border-b border-l border-current" />
+        <span className="absolute -bottom-px -right-px h-2 w-2 border-b border-r border-current" />
+      </span>
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-medium text-white hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400/50"
+        className={`flex min-h-11 w-full items-center gap-2 border px-4 py-3 text-left font-mono text-[11px] font-medium uppercase tracking-[0.12em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-safe:transition-colors ${open ? "border-ember bg-ember/10 text-ember" : "border-transparent text-bone hover:bg-surface-2"}`}
         aria-expanded={open}
         aria-controls="certification-audit-log-content"
       >
         {open ? (
-          <ChevronDown className="h-4 w-4 shrink-0 text-white/70" aria-hidden />
+          <ChevronDown className="h-4 w-4 shrink-0" aria-hidden />
         ) : (
-          <ChevronRight className="h-4 w-4 shrink-0 text-white/70" aria-hidden />
+          <ChevronRight className="h-4 w-4 shrink-0" aria-hidden />
         )}
-        <History className="h-4 w-4 shrink-0 text-white/60" aria-hidden />
+        <History className="h-4 w-4 shrink-0" aria-hidden />
         <span>Audit log</span>
       </button>
       <div
@@ -91,27 +97,31 @@ export function CertificationAuditLogPanel() {
         role="region"
         aria-label="Certification audit log"
         hidden={!open}
-        className="border-t border-white/10"
+        className="border-t border-line-dark"
       >
         {open && (
-          <div className="max-h-[320px] overflow-y-auto px-4 py-3">
+          <div className="max-h-[320px] min-w-0 overflow-y-auto p-4">
             {isLoading && (
-              <p className="text-sm text-white/50">Loading audit log…</p>
+              <div role="status" className="space-y-3 border border-line-light bg-paper p-4 text-ink">
+                <p className="font-mono text-[11px] uppercase tracking-[0.12em]">Loading audit log…</p>
+                <div aria-hidden="true" className="h-3 w-2/3 bg-ink/15" />
+                <div aria-hidden="true" className="h-3 w-1/2 bg-ink/10" />
+              </div>
             )}
             {error && (
-              <p className="text-sm text-red-400" role="alert">
+              <p className="border border-danger/50 bg-void p-4 text-sm text-danger" role="alert">
                 {(error as Error)?.message ?? "Failed to load audit log."}
               </p>
             )}
             {!isLoading && !error && (!entries || entries.length === 0) && (
-              <p className="text-sm text-white/50">No audit events yet.</p>
+              <p className="border border-line-light bg-paper p-4 text-sm text-ink-2">No audit events yet.</p>
             )}
             {!isLoading && !error && entries && entries.length > 0 && (
-              <ul className="space-y-1.5 text-sm text-white/80">
+              <ul className="space-y-2 text-sm text-ink">
                 {entries.map((entry) => (
                   <li
                     key={entry.id}
-                    className="rounded border border-white/5 bg-black/20 px-2 py-1.5 font-mono text-xs"
+                    className="min-w-0 border border-line-light bg-paper px-3 py-3 font-mono text-[11px] leading-relaxed [overflow-wrap:anywhere]"
                   >
                     {formatAuditLine(entry)}
                   </li>

@@ -1,4 +1,4 @@
-import { useMemo, useCallback, useEffect } from "react";
+import { useMemo, useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import {
@@ -24,22 +24,37 @@ import {
   Download,
 } from "lucide-react";
 import type { CertificationType } from "../../../types/certifications";
-import { BrandMark } from "@/components/canopy/BrandMark";
 import { getDeviceCapabilities } from "../../../lib/mobilePerf";
 import { toast } from "../../../lib/toast";
 import { downloadCertificatePDF } from "../../certifications/certificatePDFDownload";
 import { supabase } from "../../../lib/supabaseClient";
 import { ExternalCertTypesManager } from "./ExternalCertTypesManager";
-import { glass } from "../../../lib/glass";
 import { Z } from "@/lib/zIndex";
 
-const SECTION_TITLE_STYLE = {
-  backgroundImage:
-    "linear-gradient(105deg, rgba(141,245,168, 1) 0%, rgba(94,232,152, 1) 25%, rgba(61,220,132, 1) 50%, rgba(47,164,90, 1) 75%, rgba(94,232,152, 1) 100%)",
-  WebkitBackgroundClip: "text",
-  backgroundClip: "text",
-  textShadow: "0 0 10px rgba(61,220,132, 0.35)",
-} as const;
+const panelClass = "relative min-w-0 border border-line-dark bg-surface-1 text-bone";
+const documentClass = "min-w-0 border border-line-light bg-paper text-ink [--canopy-disabled-text:var(--ink-2)] [--line-dark:var(--line-light)]";
+const buttonClass = "inline-flex min-h-11 items-center justify-center gap-2 border border-line-light bg-transparent px-3 py-2 text-sm font-medium text-ink hover:bg-ink/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:cursor-not-allowed motion-safe:transition-colors";
+
+function CornerTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 text-bone-2">
+      <span className="absolute -left-px -top-px h-2 w-2 border-l border-t border-current" />
+      <span className="absolute -right-px -top-px h-2 w-2 border-r border-t border-current" />
+      <span className="absolute -bottom-px -left-px h-2 w-2 border-b border-l border-current" />
+      <span className="absolute -bottom-px -right-px h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
+function LoadingDocument() {
+  return (
+    <div role="status" className={`${documentClass} space-y-3 p-4`}>
+      <p className="font-mono text-[11px] uppercase tracking-[0.12em]">Loading…</p>
+      <div aria-hidden="true" className="h-3 w-2/3 bg-ink/15" />
+      <div aria-hidden="true" className="h-3 w-1/2 bg-ink/10" />
+    </div>
+  );
+}
 
 function SectionHeader({
   title,
@@ -49,19 +64,18 @@ function SectionHeader({
   prefersReducedMotion: boolean;
 }) {
   return (
-    <div className="mb-2 flex items-center gap-2 sm:mb-3 sm:gap-4">
+    <div className="mb-4 flex items-center gap-3 border-b border-line-dark pb-3">
       <motion.div
-        className="flex shrink-0 items-center justify-center"
+        className="flex h-8 w-8 shrink-0 items-center justify-center border border-line-dark text-bone-2"
         aria-hidden
-        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+        initial={prefersReducedMotion ? false : { opacity: 0.8 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: prefersReducedMotion ? 0 : 0.15 }}
       >
-        <BrandMark size={52} />
+        <Award className="h-4 w-4" />
       </motion.div>
       <h2
-        className="text-base font-semibold tracking-tight text-transparent bg-clip-text sm:text-lg"
-        style={SECTION_TITLE_STYLE}
+        className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone"
       >
         {title}
       </h2>
@@ -98,6 +112,7 @@ function ManageAccessModal({
   onSetAllowAllUsers: (allow: boolean) => void;
   setAllowAllPending: boolean;
 }) {
+  const modalRef = useRef<HTMLDivElement>(null);
   const grantedIds = useMemo(
     () => new Set(grantsForCert.map((g) => g.user_id)),
     [grantsForCert]
@@ -123,16 +138,38 @@ function ManageAccessModal({
   );
 
   useEffect(() => {
+    const previousFocus = document.activeElement;
+    modalRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    return () => {
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    };
+  }, []);
+
+  useEffect(() => {
+    const modal = modalRef.current;
     const f = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+      if (e.key !== "Tab" || !modal) return;
+      const controls = Array.from(modal.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), input:not(:disabled), [tabindex="0"]'
+      ));
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+        e.preventDefault();
+        first?.focus();
+      }
     };
-    window.addEventListener("keydown", f);
-    return () => window.removeEventListener("keydown", f);
+    window.addEventListener("keydown", f, true);
+    return () => window.removeEventListener("keydown", f, true);
   }, [onClose]);
 
   return (
     <div style={{ zIndex: Z.modal }}
-      className="fixed inset-0 flex items-center justify-center p-4 bg-black/60"
+      className="fixed inset-0 flex items-center justify-center p-4 bg-void/80"
       role="dialog"
       aria-modal="true"
       aria-labelledby="manage-access-title"
@@ -140,42 +177,44 @@ function ManageAccessModal({
       onKeyDown={handleKeyDown}
     >
       <div
-        className={`${glass.elevated} w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden`}
+        ref={modalRef}
+        className={`${panelClass} w-full max-w-md max-h-[90dvh] flex flex-col`}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3 sm:px-6">
+        <CornerTicks />
+        <div className="flex items-center justify-between gap-2 border-b border-line-dark px-4 py-3 sm:px-6">
           <h3
             id="manage-access-title"
-            className="text-base font-semibold text-white"
+            className="min-w-0 break-words text-base font-semibold text-bone"
           >
             Manage access: {cert.name}
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-gray-400 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-line-dark text-bone-2 hover:bg-surface-2 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
             aria-label="Close"
           >
             <X className="h-5 w-5" aria-hidden />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 space-y-4">
-          <p className="text-sm text-emerald-100/90">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 space-y-4">
+          <p className="text-sm text-bone-2">
             By default only admins have access. Grant access to all users, or
             add individual users below.
           </p>
 
-          <div className={`rounded-xl p-3 ${glass.subtle}`}>
-            <h4 className="mb-2 text-sm font-medium text-white">
+          <div className={`p-3 ${documentClass}`}>
+            <h4 className="mb-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink">
               Access for all users
             </h4>
             {allowAllUsers ? (
-              <p className="text-sm text-emerald-100/80 mb-2">
+              <p className="text-sm text-ink-2 mb-2">
                 All authenticated users can access this certification.
               </p>
             ) : (
-              <p className="text-sm text-emerald-100/80 mb-2">
+              <p className="text-sm text-ink-2 mb-2">
                 Only admins and individually granted users can access.
               </p>
             )}
@@ -183,7 +222,7 @@ function ManageAccessModal({
               type="button"
               disabled={setAllowAllPending}
               onClick={() => onSetAllowAllUsers(!allowAllUsers)}
-              className="min-h-[44px] rounded-lg px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:opacity-60 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30"
+              className={`${buttonClass} w-full break-words text-left`}
             >
               {allowAllUsers
                 ? "Revoke access from all users (except admins)"
@@ -192,11 +231,11 @@ function ManageAccessModal({
           </div>
 
           <div>
-            <h4 className="mb-2 text-sm font-medium text-white">
+            <h4 className="mb-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone">
               Individual grantees
             </h4>
             {grantsForCert.length === 0 ? (
-              <p className="text-sm text-emerald-100/80">
+              <p className="text-sm text-bone-2">
                 No individual grants. Use &quot;Grant access to all users&quot;
                 or add users below.
               </p>
@@ -209,12 +248,12 @@ function ManageAccessModal({
                   return (
                     <li
                       key={g.user_id}
-                      className={`flex min-h-[44px] items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm ${glass.subtle}`}
+                      className={`flex min-h-[44px] items-center justify-between gap-2 px-3 py-2 text-sm ${documentClass}`}
                     >
-                      <div>
-                        <p className="font-medium text-white">{name}</p>
+                      <div className="min-w-0 break-words [overflow-wrap:anywhere]">
+                        <p className="font-medium text-ink">{name}</p>
                         {user?.email && (
-                          <p className="text-xs text-emerald-100/80">
+                          <p className="text-xs text-ink-2">
                             {user.email}
                           </p>
                         )}
@@ -223,7 +262,7 @@ function ManageAccessModal({
                         type="button"
                         onClick={() => handleRevoke(g.user_id)}
                         disabled={revokePending}
-                        className="min-h-[44px] rounded-lg px-3 py-2 text-xs font-medium text-amber-300 hover:bg-amber-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+                        className={`${buttonClass} shrink-0`}
                       >
                         Revoke
                       </button>
@@ -235,7 +274,7 @@ function ManageAccessModal({
           </div>
 
           <div>
-            <h4 className="mb-2 text-sm font-medium text-white">
+            <h4 className="mb-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone">
               Grant access
             </h4>
             <input
@@ -244,29 +283,29 @@ function ManageAccessModal({
               onChange={(e) => onUserSearchChange(e.target.value)}
               placeholder="Search by name or email..."
               aria-label="Search users to grant access"
-              className="mb-2 w-full min-h-[44px] rounded-lg border border-white/20 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-gray-500 focus-visible:border-emerald-500/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30"
+              className="mb-2 min-h-11 w-full min-w-0 appearance-none rounded-none border border-line-light bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
             />
-            <ul className={`max-h-48 overflow-y-auto space-y-1 rounded-xl p-2 ${glass.subtle}`}>
+            <ul className={`max-h-48 overflow-y-auto space-y-1 p-2 ${documentClass}`}>
               {usersToShow.slice(0, 20).map((u) => (
                 <li key={u.user_id}>
                   <button
                     type="button"
                     onClick={() => onGrant(u.user_id)}
                     disabled={grantPending}
-                    className="flex w-full min-h-[44px] items-center justify-between gap-2 rounded px-3 py-2 text-left text-sm text-white hover:bg-emerald-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+                    className={`${buttonClass} w-full justify-between text-left`}
                   >
                     <span className="truncate">
                       {u.full_name ?? u.email ?? u.user_id.slice(0, 8)}
                     </span>
                     <UserPlus
-                      className="h-4 w-4 shrink-0 text-emerald-300"
+                      className="h-4 w-4 shrink-0 text-ink-2"
                       aria-hidden
                     />
                   </button>
                 </li>
               ))}
               {usersToShow.length === 0 && (
-                <li className="px-3 py-2 text-sm text-emerald-100/80">
+                <li className="px-3 py-2 text-sm text-ink-2">
                   {userSearch.trim()
                     ? "No matching users"
                     : "All users already granted or no users."}
@@ -298,8 +337,8 @@ export function CertificationsManagementSection({
   expiringSoon: expiringSoonProp,
   matrixLoading: matrixLoadingProp,
 }: CertificationsManagementSectionProps) {
-  const { data: types, isLoading: typesLoading } = useCertificationTypes();
-  const { data: stats, isLoading: statsLoading } =
+  const { data: types, isLoading: typesLoading, error: typesError } = useCertificationTypes();
+  const { data: stats, isLoading: statsLoading, error: statsError } =
     useCertificationCompletionStats();
   const matrixQuery = useUserCertificationMatrix(
     { compliance_status: "expiring_soon" },
@@ -395,14 +434,26 @@ export function CertificationsManagementSection({
   );
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 px-3 sm:space-y-8 sm:px-4">
-      <p className="text-sm text-emerald-100/90">
+    <div className="mx-auto w-full min-w-0 max-w-5xl space-y-6 sm:space-y-8">
+      <p className="text-sm text-bone-2">
         Track certifications, run practical evaluations, and manage who can
         access tests and study guides.
       </p>
 
-      {statsLoading ? null : stats?.length ? (
-        <section className={`${glass.card} p-4 sm:p-6`}>
+      {statsError && (
+        <p role="alert" className="border border-danger/50 bg-void p-4 text-sm text-danger">
+          {statsError.message}
+        </p>
+      )}
+      {expiringSoonProp === undefined && matrixQuery.error && (
+        <p role="alert" className="border border-danger/50 bg-void p-4 text-sm text-danger">
+          {matrixQuery.error.message}
+        </p>
+      )}
+
+      {statsLoading ? <LoadingDocument /> : stats?.length ? (
+        <section className={`${panelClass} p-4 sm:p-6`}>
+          <CornerTicks />
           <SectionHeader
             title="Completion stats"
             prefersReducedMotion={prefersReducedMotion}
@@ -411,10 +462,10 @@ export function CertificationsManagementSection({
             {stats.map((s) => (
               <div
                 key={s.certification_type_id}
-                className={`rounded-xl p-3 ${glass.subtle}`}
+                className={`p-3 ${documentClass}`}
               >
-                <p className="font-medium text-white">{s.certification_name}</p>
-                <p className="mt-1 text-xs text-emerald-100/80">
+                <p className="font-medium text-ink">{s.certification_name}</p>
+                <p className="mt-1 text-xs text-ink-2">
                   {s.passed_users} passed / {s.total_attempts} attempts
                   {s.avg_passing_score != null &&
                     ` · avg ${s.avg_passing_score}%`}
@@ -425,11 +476,12 @@ export function CertificationsManagementSection({
         </section>
       ) : null}
 
-      {matrixLoading ? null : (expiring?.length ?? 0) > 0 ? (
-        <section className={`rounded-leaf-sm border border-amber-500/25 p-4 sm:p-6 ${glass.card}`}>
+      {matrixLoading ? <LoadingDocument /> : (expiring?.length ?? 0) > 0 ? (
+        <section className={`${panelClass} p-4 sm:p-6`}>
+          <CornerTicks />
           <div className="mb-2 flex items-center gap-2 sm:mb-3">
-            <AlertTriangle className="h-5 w-5 text-amber-400" aria-hidden />
-            <h2 className="text-base font-semibold text-amber-400 sm:text-lg">
+            <AlertTriangle className="h-5 w-5 text-ember" aria-hidden />
+            <h2 className="text-base font-semibold text-ember sm:text-lg">
               Expiring within 30 days
             </h2>
           </div>
@@ -437,20 +489,20 @@ export function CertificationsManagementSection({
             {expiring!.slice(0, 15).map((r, i) => (
               <li
                 key={`${r.user_id}-${r.certification_type_id}-${i}`}
-                className={`flex min-h-[44px] flex-col justify-center gap-1 rounded-xl px-3 py-2 text-sm ${glass.subtle}`}
+                className={`flex min-h-[44px] flex-col justify-center gap-1 px-3 py-2 text-sm ${documentClass}`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-white">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <span className="text-ink">
                     {r.full_name ?? "Unknown"} · {r.certification_name}
                   </span>
                   {r.expires_at && (
-                    <span className="text-xs text-amber-400">
+                    <span className="shrink-0 font-mono text-[11px] text-ink-2">
                       {new Date(r.expires_at).toLocaleDateString()}
                     </span>
                   )}
                 </div>
                 {r.reviewed_by != null && r.reviewed_by_name != null && r.reviewed_at && (
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-ink-2">
                     Graded by {r.reviewed_by_name} on{" "}
                     {new Date(r.reviewed_at).toLocaleDateString()}
                   </p>
@@ -483,7 +535,7 @@ export function CertificationsManagementSection({
                       toast.error(e instanceof Error ? e.message : "Download failed.");
                     }
                   }}
-                  className="mt-1 self-start inline-flex items-center gap-1.5 rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+                  className={`${buttonClass} mt-1 self-start`}
                 >
                   <Download className="h-3 w-3" aria-hidden />
                   Download Certificate
@@ -492,25 +544,28 @@ export function CertificationsManagementSection({
             ))}
           </ul>
           {(expiring?.length ?? 0) > 15 && (
-            <p className="mt-2 text-xs text-emerald-100/70">
+            <p className="mt-2 text-xs text-bone-2">
               +{(expiring?.length ?? 0) - 15} more
             </p>
           )}
         </section>
       ) : null}
 
-      <section>
+      <section className={`${panelClass} p-4 sm:p-6`}>
+        <CornerTicks />
         <SectionHeader
           title="Certifications"
           prefersReducedMotion={prefersReducedMotion}
         />
-        <p className="mb-3 text-sm text-emerald-100/90">
+        <p className="mb-3 text-sm text-bone-2">
           Manage who can access each certification test and study guide.
         </p>
         {typesLoading ? (
-          <div className={`${glass.subtle} p-6 text-center text-white/70`}>
-            Loading…
-          </div>
+          <LoadingDocument />
+        ) : typesError ? (
+          <p role="alert" className="border border-danger/50 bg-void p-4 text-sm text-danger">
+            {typesError.message}
+          </p>
         ) : types?.length ? (
           <div className="space-y-2 sm:space-y-3">
             {types.map((cert) => {
@@ -538,19 +593,19 @@ export function CertificationsManagementSection({
               return (
                 <div
                   key={cert.id}
-                  className={`${glass.card} flex min-h-[44px] flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4`}
+                  className={`${documentClass} flex min-h-11 flex-col gap-4 p-4`}
                 >
                   <div className="flex min-w-0 flex-1 flex-col gap-2">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/20">
-                        <Award className="h-5 w-5 text-amber-400" aria-hidden />
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-line-light">
+                        <Award className="h-5 w-5 text-ember" aria-hidden />
                       </div>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="font-medium text-white">{cert.name}</p>
+                          <p className="font-medium text-ink">{cert.name}</p>
                           {allowAll ? (
                             <span
-                              className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-medium text-emerald-300"
+                              className="inline-flex items-center gap-1 border border-line-light px-2 py-1 font-mono text-[11px] text-ink"
                               title="All users can access"
                             >
                               <Unlock className="h-3 w-3" aria-hidden />
@@ -558,7 +613,7 @@ export function CertificationsManagementSection({
                             </span>
                           ) : (
                             <span
-                              className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-medium text-amber-300"
+                              className="inline-flex items-center gap-1 border border-line-light px-2 py-1 font-mono text-[11px] text-ink"
                               title="Only admins and granted users"
                             >
                               <Lock className="h-3 w-3" aria-hidden />
@@ -567,28 +622,28 @@ export function CertificationsManagementSection({
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-emerald-100/80">
+                        <p className="text-xs text-ink-2">
                           {cert.question_count ?? "—"} questions ·{" "}
                           {cert.passing_score}% pass
                         </p>
                       </div>
                     </div>
-                    <div className={`flex flex-wrap items-center gap-3 rounded-xl px-3 py-2 ${glass.subtle}`}>
-                      <span className="flex items-center gap-1.5 text-xs font-medium text-white/90">
-                        <Bell className="h-3.5 w-3.5 text-emerald-400/80" aria-hidden />
+                    <div className={`flex flex-wrap items-center gap-3 px-3 py-2 ${documentClass}`}>
+                      <span className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                        <Bell className="h-3.5 w-3.5 text-ink-2" aria-hidden />
                         Reminder schedule
                       </span>
                       {[30, 14, 7].map((day) => (
                         <label
                           key={day}
-                          className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm text-emerald-100/90"
+                          className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink has-[:checked]:text-ember"
                         >
                           <input
                             type="checkbox"
                             checked={reminderDays.includes(day)}
                             onChange={() => toggleReminder(day)}
                             disabled={updateReminderDays.isPending}
-                            className="h-4 w-4 rounded border-white/30 bg-white/10 text-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+                            className="h-5 w-5 appearance-none rounded-none border border-ink-2 bg-transparent checked:border-ember checked:bg-ember/10 checked:before:block checked:before:text-center checked:before:text-sm checked:before:leading-[18px] checked:before:text-ember checked:before:content-['✓'] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember disabled:border-dashed"
                             aria-label={`${day} days before expiry`}
                           />
                           <span>{day}d</span>
@@ -602,7 +657,7 @@ export function CertificationsManagementSection({
                       onManageCertChange(cert);
                       onUserSearchChange("");
                     }}
-                    className="flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-200 hover:bg-emerald-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+                    className={`${buttonClass} w-full sm:w-auto sm:self-end`}
                   >
                     Manage access
                   </button>
@@ -611,7 +666,7 @@ export function CertificationsManagementSection({
             })}
           </div>
         ) : (
-          <div className={`${glass.subtle} p-6 text-center text-white/70`}>
+          <div className={`${documentClass} p-6 text-center text-ink-2`}>
             No certifications configured.
           </div>
         )}
