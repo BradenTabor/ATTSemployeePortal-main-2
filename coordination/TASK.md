@@ -141,5 +141,7 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 27 `$(git log -1 --format=%h --grep='round 28' 2>/dev/null || echo see-git)` capture + grade: Opus 4.00 PASS (all D1-D8=4); Astra 4.00 overall FAIL (F3=3, F6=3; F2/F8=5). Feedback `docs/design/review/round27-feedback.md`.
 - Round 29 `1798823419453-25967315` (4 jobs) complete + integrated checks green (menu/skeleton fixes + JSA steps B/SectionRail/Announcements changed).
 - Round 28 capture + grade: **Opus 4.00 PASS (all D1-D8=4)**, **Astra 4.25 PASS (all F>=4; F2/F8=5, F3=4)** ✅ BOTH PASS again. Feedback `docs/design/review/round28-feedback.md`. Privacy redaction hardened (70ms interval + attributes).
-- Round 30 (`coordination/design-round30.json`: jsa-page-r30, treefelling-r30, dvir-r30, adminhub-r30) → RUNNING; watcher `proc_7791bac4dab8` notifies on completion.
-- Next action: integrate round 30 → capture round 29 (add /forms/jsa route + internal form screenshot) → grade both → restyle remaining admin subpages + role dashboards; final full capture + deploy.
+- Round 30 `1798824540190-c22f40ad` (4 jobs) complete + integrated checks green.
+- Round 29 new-screens capture (`/admin/operations,/admin/rewards,/forms/jsa`) — Operations Hub + Rewards look consistent; Daily JSA page shell restyled, but JSA step-A fields (StepJobInfo/GladssyPickers etc.) remain legacy emerald/rounded → fixed in round 31. Internal `/forms/jsa` captures (no submit).
+- Round 31 (`coordination/design-round31.json`: jsa-steps-a-r31, adminops-r31, adminjsa-r31, adminsafety-r31) → RUNNING; watcher `proc_c243c9196acc` notifies on completion.
+- Next action: integrate round 31 → capture round 30 (10 routes incl. admin ops/rewards + forms/jsa) → grade both → remaining admin subpages + role dashboards; final full capture + deploy.
