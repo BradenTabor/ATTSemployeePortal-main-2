@@ -130,6 +130,8 @@ const formatDuration = (startStr: string, endStr?: string | null): string => {
   const start = new Date(startStr);
   const end = endStr ? new Date(endStr) : new Date();
   const diffMs = end.getTime() - start.getTime();
+  const diffSecs = Math.floor(diffMs / 1000);
+  if (diffSecs < 30) return "Just now";
   const diffMins = Math.floor(diffMs / 60000);
   const diffHours = Math.floor(diffMins / 60);
   const mins = diffMins % 60;

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useCallback, useRef, memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { createPortal } from "react-dom";
+import { fromZonedTime } from "date-fns-tz";
 import {
   Calendar,
   Search,
@@ -36,6 +37,9 @@ interface RTORequest {
   start_time?: string;
   end_time?: string;
   total_duration?: string;
+  unpaid_break_minutes?: number | string | null;
+  break_minutes?: number | string | null;
+  unpaid_break_hours?: number | string | null;
   // PII: phone_number visible only to admins (enforced by RLS admin-only SELECT policy)
   phone_number?: string;
   reason: string;
@@ -44,6 +48,40 @@ interface RTORequest {
   email: string;
   full_name: string;
   admin_notes?: string;
+}
+
+// Presentation only: older stored totals can double-count the end date.
+function formatRequestDuration(request: RTORequest, calendarDays: number | null): string {
+  const { start_date, end_date, start_time, end_time } = request;
+  const daysLabel = calendarDays ? `${calendarDays} day${calendarDays === 1 ? "" : "s"}` : "—";
+
+  if (!start_date || !end_date) return request.total_duration || "—";
+  if (!start_time && !end_time) return daysLabel;
+  if (!start_time || !end_time) return request.total_duration || daysLabel;
+
+  // Interpret the form's wall-clock values in the business timezone, including DST.
+  const startDate = start_date.split("T")[0];
+  const endDate = end_date.split("T")[0];
+  const start = fromZonedTime(`${startDate}T${start_time}`, "America/Chicago").getTime();
+  let end = fromZonedTime(`${endDate}T${end_time}`, "America/Chicago").getTime();
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return "—";
+
+  if (end <= start) {
+    const nextDay = new Date(`${endDate}T00:00:00Z`);
+    nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+    end = fromZonedTime(`${nextDay.toISOString().slice(0, 10)}T${end_time}`, "America/Chicago").getTime();
+  }
+  if (end <= start || !Number.isFinite(end)) return "—";
+
+  // Minute fields are aliases; prefer the explicitly unpaid value and never
+  // subtract both representations of the same break.
+  const breakMinutes = Number(request.unpaid_break_minutes ?? request.break_minutes ??
+    Number(request.unpaid_break_hours ?? 0) * 60);
+  const unpaidMinutes = Number.isFinite(breakMinutes) ? Math.max(0, breakMinutes) : 0;
+  const minutes = Math.max(0, Math.round((end - start) / 60000 - unpaidMinutes));
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  return hours > 0 ? `${hours}h${remainder ? ` ${remainder}m` : ""}` : `${minutes}m`;
 }
 
 interface StatusConfig {
@@ -293,7 +331,7 @@ const CompactRequestRow = memo(function CompactRequestRow({
               </p>
             )}
             <p className="text-[11px] text-ink-2">
-              {request.total_duration || (days ? `${days} day${days !== 1 ? "s" : ""}` : "")}
+              {formatRequestDuration(request, days)}
             </p>
           </div>
         </div>
@@ -446,7 +484,7 @@ const CompactMobileCard = memo(function CompactMobileCard({
               </p>
             )}
             <p className="text-[11px] text-ink-2 mt-0.5">
-              {request.total_duration || (days ? `${days} day${days !== 1 ? "s" : ""}` : "")}
+              {formatRequestDuration(request, days)}
             </p>
           </div>
         </div>
@@ -803,13 +841,14 @@ export function AdminRTOContent() {
   };
 
   const calculateInclusiveDays = (startDate: string, endDate: string): number | null => {
-    // Split-and-construct to avoid UTC midnight off-by-one
-    const [sy, sm, sd] = startDate.split("-").map(Number);
-    const [ey, em, ed] = endDate.split("-").map(Number);
+    if (!startDate || !endDate) return null;
+    const [sy, sm, sd] = startDate.split("T")[0].split("-").map(Number);
+    const [ey, em, ed] = endDate.split("T")[0].split("-").map(Number);
     if ([sy, sm, sd, ey, em, ed].some((v) => Number.isNaN(v))) return null;
 
-    const start = new Date(sy, sm - 1, sd);
-    const end = new Date(ey, em - 1, ed);
+    // Calendar days must not lose an hour when Central time enters DST.
+    const start = new Date(Date.UTC(sy, sm - 1, sd));
+    const end = new Date(Date.UTC(ey, em - 1, ed));
     if (end.getTime() < start.getTime()) return null;
 
     const diffInDays =

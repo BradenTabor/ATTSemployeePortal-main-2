@@ -340,7 +340,7 @@ export function StepReview({
 
   const requiredPpe = Object.entries(form.ppe)
     .filter(([, state]) => state.required)
-    .map(([key]) => key.replace(/_/g, " "));
+    .map(([key, state]) => `${key.replace(/_/g, " ")} · ${state.condition === "good" ? "Good" : "Replace"}`);
 
   const handleStatusChange = (nextStatus: "draft" | "completed") => {
     if (nextStatus === form.status) return;
@@ -383,7 +383,7 @@ export function StepReview({
     const hazardsCount = Object.values(form.hazardsPresent).filter(Boolean).length +
       Object.values(form.trafficHazards).filter(Boolean).length;
     const trafficSetupCount = Object.values(form.trafficSetup).filter(Boolean).length;
-    const ppeCount = Object.values(form.ppe).filter(p => p.required).length;
+    const ppeCount = requiredPpe.length;
     const jobsCount = form.jobsPerformed.length + (form.jobsOther.trim() ? 1 : 0);
     
     // Calculate overall completion percentage
@@ -409,7 +409,7 @@ export function StepReview({
       completionPercent,
       isComplete: completedSections >= 5 && (form.employeeSignature.trim() || !!form.employeeSignaturePath),
     };
-  }, [form, weatherLabels, filledSpans, progress]);
+  }, [form, weatherLabels, filledSpans, progress, requiredPpe.length]);
 
   return (
     <div className="min-w-0 space-y-4 text-bone">
@@ -743,7 +743,7 @@ export function StepReview({
       <div className="relative space-y-4 rounded-none border border-line-light bg-paper p-3 text-ink [color-scheme:light] sm:p-4">
         <CornerTicks />
         <div>
-          <label htmlFor="jsa-review-notes" className="mb-1 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2">
+          <label htmlFor="jsa-review-notes" className="mb-1 block font-mono text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
             Notes
           </label>
           <textarea
@@ -752,13 +752,13 @@ export function StepReview({
             value={form.notes}
             onChange={(e) => onInputChange("notes", e.target.value)}
             placeholder="Additional observations..."
-            className="min-h-11 w-full min-w-0 resize-y rounded-none border border-line-light bg-paper-2 px-3 py-2 text-base text-ink placeholder:text-ink focus:outline-none focus-visible:border-ember"
+            className="min-h-11 w-full min-w-0 resize-y rounded-none border border-ink/35 bg-paper-2 px-3 py-2 text-base text-ink placeholder:text-ink-2/75 focus:outline-none focus-visible:border-ember"
           />
         </div>
 
         {/* Type your name signature */}
         <div className="space-y-3">
-          <label htmlFor="employeeSignature" className="mb-1 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2">
+          <label htmlFor="employeeSignature" className="mb-1 block font-mono text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
             Employee Signature <span className="text-danger">*</span>
           </label>
           <p className="text-sm text-ink-2">Type your name below</p>
@@ -777,12 +777,12 @@ export function StepReview({
               onBlur={() => onFieldBlur?.("employeeSignature")}
               placeholder="Type your full name"
               className={cn(
-                "min-h-11 w-full min-w-0 rounded-none border bg-paper-2 pl-10 pr-10 py-3 text-base text-ink placeholder:text-ink focus:outline-none transition-colors motion-reduce:transition-none",
+                "min-h-11 w-full min-w-0 rounded-none border bg-paper-2 pl-10 pr-10 py-3 text-base text-ink placeholder:text-ink-2/75 focus:outline-none transition-colors motion-reduce:transition-none",
                 errors?.employeeSignature
                   ? "border-danger focus-visible:border-danger"
                   : form.employeeSignature.trim()
                   ? "border-ember focus-visible:border-ember"
-                  : "border-line-light focus-visible:border-ember"
+                  : "border-ink/35 focus-visible:border-ember"
               )}
               style={{ fontFamily: "var(--font-editorial)" }}
               aria-invalid={!!errors?.employeeSignature}
@@ -857,14 +857,14 @@ export function StepReview({
                 className={cn(
                   "flex min-h-11 items-center justify-center gap-1.5 rounded-none border px-3 py-2 text-sm font-semibold transition-colors touch-manipulation motion-reduce:transition-none",
                   active
-                    ? "border-ember bg-ember/10 text-ink"
-                    : "border-line-light bg-paper-2 text-ink hover:border-ink hover:bg-paper-3"
+                    ? "border-ember bg-ember/10 text-ember"
+                    : "border-ink/35 bg-paper text-ink hover:border-ink hover:bg-paper-3"
                 )}
               >
                 <CheckCircle2
                   className={cn(
                     "w-3.5 h-3.5",
-                    active ? "text-ink" : "text-ink-2"
+                    active ? "text-ember" : "text-ink-2"
                   )}
                 />
                 {option.label}

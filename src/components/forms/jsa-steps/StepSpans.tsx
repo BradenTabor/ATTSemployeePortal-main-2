@@ -89,9 +89,9 @@ function QuickChip({
       onClick={onClick}
       className={cn(
         "inline-flex min-h-11 items-center rounded-none border px-3 py-2 text-sm font-medium transition-colors touch-manipulation motion-reduce:transition-none",
-        variant === "hazard" && "border-line-light bg-transparent text-ink hover:border-ember hover:bg-ember/10",
-        variant === "mitigation" && "border-line-light bg-transparent text-ink hover:border-ember hover:bg-ember/10",
-        variant === "default" && "border-line-light bg-transparent text-ink hover:border-ink hover:bg-paper-3"
+        variant === "hazard" && "border-ink/35 bg-paper text-ink hover:border-ember hover:bg-ember/10",
+        variant === "mitigation" && "border-ink/35 bg-paper text-ink hover:border-ember hover:bg-ember/10",
+        variant === "default" && "border-ink/35 bg-paper text-ink hover:border-ink hover:bg-paper-3"
       )}
     >
       {label}
@@ -230,8 +230,8 @@ export function StepSpans({
   return (
     <div className="min-w-0 space-y-4 text-bone">
       {/* Header with Stats & View Toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center justify-between gap-3 sm:justify-start">
           <p className="text-sm text-bone-2">
             <span className="font-mono font-semibold tabular-nums text-bone">{filledCount}</span> / {spans.length} spans documented
           </p>
@@ -248,7 +248,7 @@ export function StepSpans({
         </div>
         
         {/* View Toggle */}
-        <div className="flex shrink-0 items-center gap-1 rounded-none border border-line-dark bg-surface-1 p-1">
+        <div className="grid w-full shrink-0 grid-cols-2 gap-1 rounded-none border border-line-dark bg-surface-1 p-1 sm:flex sm:w-auto sm:items-center">
           <button
             type="button"
             onClick={() => setViewMode("cards")}
@@ -362,7 +362,7 @@ export function StepSpans({
                     {/* Location & Initials Row */}
                     <div className="grid grid-cols-[minmax(0,1fr)_minmax(5.5rem,0.4fr)] gap-2">
                       <div className="min-w-0">
-                        <label htmlFor={`span-${span.spanNumber}-location`} className="mb-1 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2">
+                        <label htmlFor={`span-${span.spanNumber}-location`} className="mb-1 block font-mono text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
                           Location / Pole #
                         </label>
                         <input
@@ -371,11 +371,11 @@ export function StepSpans({
                           value={span.location}
                           onChange={(e) => onSpanChange(globalIndex, "location", e.target.value)}
                           placeholder="e.g., Pole 42, Main St & 5th"
-                          className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-base text-ink placeholder:text-ink-2/50 focus:outline-none focus-visible:border-ember"
+                          className="min-h-11 w-full min-w-0 rounded-none border border-ink/35 bg-paper-2 px-3 py-2.5 text-base text-ink placeholder:text-ink-2/75 focus:outline-none focus-visible:border-ember"
                         />
                       </div>
                       <div>
-                        <label htmlFor={`span-${span.spanNumber}-initials`} className="mb-1 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2">
+                        <label htmlFor={`span-${span.spanNumber}-initials`} className="mb-1 block font-mono text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
                           Initials
                         </label>
                         <div className="relative">
@@ -386,7 +386,7 @@ export function StepSpans({
                             onChange={(e) => onSpanChange(globalIndex, "initials", e.target.value.toUpperCase())}
                             placeholder="ABC"
                             maxLength={4}
-                            className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-base text-ink placeholder:text-ink-2/50 focus:outline-none focus-visible:border-ember uppercase"
+                            className="min-h-11 w-full min-w-0 rounded-none border border-ink/35 bg-paper-2 px-3 py-2.5 text-base text-ink placeholder:text-ink-2/75 focus:outline-none focus-visible:border-ember uppercase"
                           />
                           {userInitials && !span.initials && (
                             <button
@@ -404,7 +404,7 @@ export function StepSpans({
                     {/* Hazards Section */}
                     <div>
                       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                        <label htmlFor={`span-${span.spanNumber}-hazards`} className="flex items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2">
+                        <label htmlFor={`span-${span.spanNumber}-hazards`} className="flex items-center gap-1 font-mono text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
                           <AlertTriangle className="w-3 h-3 text-ink-2" />
                           Hazards
                         </label>
@@ -445,14 +445,14 @@ export function StepSpans({
                         value={span.hazards}
                         onChange={(e) => onSpanChange(globalIndex, "hazards", e.target.value)}
                         placeholder="Describe hazards for this span..."
-                        className="min-h-11 w-full min-w-0 resize-y rounded-none border border-line-light bg-paper-2 px-3 py-2 text-base text-ink placeholder:text-ink-2/50 focus:outline-none focus-visible:border-ember"
+                        className="min-h-11 w-full min-w-0 resize-y rounded-none border border-ink/35 bg-paper-2 px-3 py-2 text-base text-ink placeholder:text-ink-2/75 focus:outline-none focus-visible:border-ember"
                       />
                     </div>
 
                     {/* Mitigation Section */}
                     <div>
                       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                        <label htmlFor={`span-${span.spanNumber}-mitigation`} className="flex items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2">
+                        <label htmlFor={`span-${span.spanNumber}-mitigation`} className="flex items-center gap-1 font-mono text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
                           <Shield className="w-3 h-3 text-ink-2" />
                           Mitigation
                         </label>
@@ -493,7 +493,7 @@ export function StepSpans({
                         value={span.mitigation}
                         onChange={(e) => onSpanChange(globalIndex, "mitigation", e.target.value)}
                         placeholder="Describe mitigation steps..."
-                        className="min-h-11 w-full min-w-0 resize-y rounded-none border border-line-light bg-paper-2 px-3 py-2 text-base text-ink placeholder:text-ink-2/50 focus:outline-none focus-visible:border-ember"
+                        className="min-h-11 w-full min-w-0 resize-y rounded-none border border-ink/35 bg-paper-2 px-3 py-2 text-base text-ink placeholder:text-ink-2/75 focus:outline-none focus-visible:border-ember"
                       />
                     </div>
                   </div>
@@ -506,14 +506,14 @@ export function StepSpans({
 
       {/* Pagination (Card View Only) */}
       {viewMode === "cards" && totalPages > 1 && (
-        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+        <div className="grid w-full grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-2 pt-2 sm:flex sm:justify-center">
           <button
             type="button"
             onClick={() => setSpanPage(Math.max(1, spanPage - 1))}
             aria-label="Previous span page"
             disabled={spanPage === 1}
             className={cn(
-              "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-none border transition-colors touch-manipulation motion-reduce:transition-none",
+              "col-start-1 row-start-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-none border transition-colors touch-manipulation motion-reduce:transition-none",
               spanPage === 1
                 ? "cursor-not-allowed border-dashed border-line-dark bg-transparent text-bone-2"
                 : "border-line-dark text-bone hover:border-bone-2 hover:bg-surface-2"
@@ -522,8 +522,11 @@ export function StepSpans({
             <ChevronLeft className="w-4 h-4" />
           </button>
           
-          {/* Page controls wrap below the arrows on narrow screens. */}
-          <div className="order-last flex w-full flex-wrap items-center justify-center gap-1.5 sm:order-none sm:w-auto">
+          <p className="col-start-2 row-start-1 text-center font-mono text-[13px] tabular-nums text-bone-2 sm:hidden">
+            {spanPage} / {totalPages}
+          </p>
+          {/* Full-width page grid below the navigation row on mobile. */}
+          <div className="col-span-3 row-start-2 grid w-full grid-cols-4 gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:justify-center">
             {Array.from({ length: totalPages }, (_, i) => (
               <button
                 key={i}
@@ -532,7 +535,7 @@ export function StepSpans({
                 aria-label={`Span page ${i + 1}`}
                 aria-current={spanPage === i + 1 ? "page" : undefined}
                 className={cn(
-                  "flex h-11 w-11 items-center justify-center rounded-none border font-mono text-[11px] tabular-nums transition-colors touch-manipulation motion-reduce:transition-none",
+                  "flex h-11 min-w-11 items-center justify-center rounded-none border font-mono text-[13px] tabular-nums transition-colors touch-manipulation motion-reduce:transition-none sm:w-11",
                   spanPage === i + 1
                     ? "border-ember bg-ember/10 text-ember"
                     : "border-line-dark bg-transparent text-bone-2 hover:border-bone-2 hover:text-bone"
@@ -549,7 +552,7 @@ export function StepSpans({
             aria-label="Next span page"
             disabled={spanPage === totalPages}
             className={cn(
-              "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-none border transition-colors touch-manipulation motion-reduce:transition-none",
+              "col-start-3 row-start-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-none border transition-colors touch-manipulation motion-reduce:transition-none",
               spanPage === totalPages
                 ? "cursor-not-allowed border-dashed border-line-dark bg-transparent text-bone-2"
                 : "border-line-dark text-bone hover:border-bone-2 hover:bg-surface-2"

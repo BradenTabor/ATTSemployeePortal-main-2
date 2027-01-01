@@ -27,21 +27,21 @@ export function WorkerCertsSummaryCell({
 
   return (
     <div
-      className="flex flex-col gap-1 min-h-[32px] justify-center"
+      className="relative flex min-w-0 flex-col items-start gap-2 justify-center border border-line-light bg-paper p-2 text-ink"
       data-testid="worker-certs-summary-cell"
     >
       {hasInternal && (
         <button
           type="button"
           onClick={onExpandClick}
-          className="text-left text-xs text-white/80 hover:text-white focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50 rounded px-0.5 -mx-0.5"
+          className="inline-flex min-h-11 max-w-full items-center gap-1 whitespace-nowrap border border-line-light bg-paper px-2 py-2 text-left text-xs text-ink hover:bg-paper-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
         >
-          <span className="text-emerald-400/90">{internalLabel}</span>
-          <span className="text-white/50 ml-1">internal</span>
+          <span className="font-mono tabular-nums text-ink">{internalLabel}</span>
+          <span className="text-ink-2 ml-1">internal</span>
         </button>
       )}
       {!hasInternal && (
-        <span className="text-xs text-gray-500 italic">No internal certs</span>
+        <span className="text-xs text-ink-2">No internal certs</span>
       )}
       <WorkerExternalCertsBadge
         activeCount={externalActiveCount}

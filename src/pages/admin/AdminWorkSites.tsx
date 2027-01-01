@@ -982,16 +982,18 @@ export default function AdminWorkSites() {
               </p>
             </div>
 
-            <button
-              onClick={() => {
-                setEditingSite(null);
-                setShowModal(true);
-              }}
-              className={`${PRIMARY_BUTTON} shrink-0 self-start`}
-            >
-              <Plus aria-hidden="true" className="w-4 h-4" />
-              Add Site
-            </button>
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
+              <button
+                onClick={() => {
+                  setEditingSite(null);
+                  setShowModal(true);
+                }}
+                className={`${PRIMARY_BUTTON} w-full whitespace-nowrap sm:w-auto`}
+              >
+                <Plus aria-hidden="true" className="w-4 h-4" />
+                Add Site
+              </button>
+            </div>
           </div>
           <dl className="anim-stagger mt-4 grid grid-cols-2 border-t border-line-dark pt-4 sm:mt-6 sm:pt-5">
             <div className="min-w-0 border-r border-line-dark pr-4">

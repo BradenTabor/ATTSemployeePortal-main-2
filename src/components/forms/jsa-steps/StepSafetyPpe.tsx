@@ -56,7 +56,7 @@ export function StepSafetyPpe({
       </div>
       {/* Jobs Being Performed */}
       <div className="space-y-3">
-        <p className="text-xs font-medium text-ink-2 uppercase font-mono tracking-[0.14em]">
+        <p className="text-[13px] font-medium text-ink uppercase font-mono tracking-[0.14em]">
           Jobs Being Performed
         </p>
         <div className="grid gap-2 grid-cols-2 sm:grid-cols-3">
@@ -71,14 +71,14 @@ export function StepSafetyPpe({
                 className={cn(
                   "min-h-11 rounded-none border px-3 py-2.5 flex items-center gap-2 text-left text-sm transition-colors motion-reduce:transition-none touch-manipulation",
                   active
-                    ? "border-ember bg-ember/10 text-ink"
-                    : "border-line-light bg-paper text-ink-2 hover:border-ink-2 hover:bg-paper-2 active:bg-paper-3"
+                    ? "border-ember bg-ember/10 text-ember"
+                    : "border-ink/35 bg-paper text-ink hover:border-ink-2 hover:bg-paper-2 active:bg-paper-3"
                 )}
               >
                 {active ? (
                   <Check aria-hidden="true" className="w-4 h-4 flex-shrink-0 text-ember" />
                 ) : (
-                  <span aria-hidden="true" className="block h-4 w-4 flex-shrink-0 border border-line-light" />
+                  <span aria-hidden="true" className="block h-4 w-4 flex-shrink-0 border border-ink/35" />
                 )}
                 <span className="min-w-0 font-medium leading-snug">{job.label}</span>
               </button>
@@ -92,14 +92,17 @@ export function StepSafetyPpe({
           value={form.jobsOther}
           onChange={(e) => onInputChange("jobsOther", e.target.value)}
           placeholder="Other job type..."
-          className="w-full min-h-11 rounded-none border border-line-light bg-paper px-3 py-2.5 text-base sm:text-sm text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-ember"
+          className="w-full min-h-11 rounded-none border border-ink/35 bg-paper px-3 py-2.5 text-base sm:text-sm text-ink placeholder:text-ink-2/75 focus:outline-none focus-visible:ring-1 focus-visible:ring-ember"
         />
       </div>
 
       {/* PPE Checklist */}
       <div className="space-y-3 pt-2">
-        <p className="text-xs font-medium text-ink-2 uppercase font-mono tracking-[0.14em]">
+        <p className="text-[13px] font-medium text-ink uppercase font-mono tracking-[0.14em]">
           PPE Checklist
+        </p>
+        <p className="text-sm text-ink">
+          Choose Good or Replace to include PPE. Set it to Opt to remove it.
         </p>
         <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">
           {PPE_ITEMS.map((item) => {
@@ -109,7 +112,7 @@ export function StepSafetyPpe({
                 key={item.key}
                 className={cn(
                   "rounded-none border p-3",
-                  state?.required ? "border-ember bg-ember/5" : "border-line-light bg-paper-2"
+                  state?.required ? "border-ember bg-ember/10" : "border-ink/35 bg-paper"
                 )}
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
@@ -121,8 +124,8 @@ export function StepSafetyPpe({
                     className={cn(
                       "relative min-h-11 min-w-11 px-2.5 py-2 rounded-none text-sm font-semibold border transition-colors motion-reduce:transition-none touch-manipulation",
                       state?.required
-                        ? "bg-ember/10 border-ember text-ink"
-                        : "bg-paper-2 border-line-light text-ink-2"
+                        ? "bg-ember/10 border-ember text-ember"
+                        : "bg-paper border-ink/35 text-ink hover:border-ink"
                     )}
                   >
                     <span className="flex items-center gap-1">
@@ -137,16 +140,19 @@ export function StepSafetyPpe({
                       <button
                         type="button"
                         key={condition}
-                        onClick={() => onPpeCondition(item.key, condition)}
-                        aria-pressed={state?.condition === condition}
+                        onClick={() => {
+                          if (!state?.required) onPpeToggle(item.key);
+                          onPpeCondition(item.key, condition);
+                        }}
+                        aria-pressed={!!state?.required && state.condition === condition}
                         className={cn(
                           "flex min-h-11 flex-1 items-center justify-center gap-1.5 text-sm font-medium rounded-none border px-2 py-1.5 transition-colors motion-reduce:transition-none touch-manipulation",
-                          state?.condition === condition
-                            ? "bg-ember/10 border-ember text-ink"
-                            : "border-line-light bg-paper-2 text-ink-2"
+                          state?.required && state.condition === condition
+                            ? "bg-ember/10 border-ember text-ember"
+                            : "border-ink/35 bg-paper text-ink hover:border-ink"
                         )}
                       >
-                        {state?.condition === condition && <Check aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-ember" />}
+                        {state?.required && state.condition === condition && <Check aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-ember" />}
                         {condition === "good" ? "Good" : "Replace"}
                       </button>
                     )

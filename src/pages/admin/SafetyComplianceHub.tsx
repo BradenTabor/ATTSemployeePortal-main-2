@@ -61,12 +61,12 @@ export default function SafetyComplianceHub() {
 
   const tabs: SegmentTab[] = useMemo(() => {
     const base = [
-      { id: SECTION_ANALYTICS, label: "Analytics", shortLabel: "Analytics", icon: <BarChart3 className="w-4 h-4" /> },
+      { id: SECTION_ANALYTICS, label: "Analytics", shortLabel: "Stats", icon: <BarChart3 className="w-4 h-4" /> },
       ...(showRiskCalibration
         ? [{ id: SECTION_RISK, label: "Risk Calibration", shortLabel: "Risk", icon: <Activity className="w-4 h-4" /> }]
         : []),
       { id: SECTION_AUDIT, label: "Compliance Audit", shortLabel: "Audit", icon: <FileCheck className="w-4 h-4" /> },
-      { id: SECTION_BRIEFING, label: "Briefing Compliance", shortLabel: "Briefing", icon: <ClipboardList className="w-4 h-4" /> },
+      { id: SECTION_BRIEFING, label: "Briefing Compliance", shortLabel: "Brief", icon: <ClipboardList className="w-4 h-4" /> },
     ];
     return base as SegmentTab[];
   }, [showRiskCalibration]);
