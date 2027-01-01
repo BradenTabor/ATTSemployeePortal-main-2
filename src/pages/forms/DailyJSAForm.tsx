@@ -1373,6 +1373,7 @@ export default function DailyJSAForm() {
             onStatusChange={handleStatusChange}
             onGoToStep={handleGoToStep}
             isEditMode={isEditMode}
+            progress={formProgress}
             errors={{
               employeeSignature: shouldShowError('employeeSignature') ? getFieldError('employeeSignature') : undefined,
               spans: shouldShowError('spans') ? allErrors.spans : undefined,

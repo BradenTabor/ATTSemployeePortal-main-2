@@ -84,6 +84,8 @@ interface StepReviewProps {
   onStatusChange: (status: "draft" | "completed") => void;
   onGoToStep: (step: number) => void;
   isEditMode: boolean;
+  /** Shared progress (0-100) computed by DailyJSAForm so header and review always agree */
+  progress?: number;
   errors?: {
     employeeSignature?: string;
     spans?: string;
@@ -113,7 +115,12 @@ const WEATHER_LABELS: Record<string, string> = {
 
 function formatDate(value?: string | null) {
   if (!value) return "—";
-  const d = new Date(value);
+  // Parse YYYY-MM-DD as a LOCAL calendar date so the displayed day matches the picker
+  // (new Date('YYYY-MM-DD') parses as UTC midnight and shows the previous day in CST).
+  const ymd = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  const d = ymd
+    ? new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]))
+    : new Date(value);
   if (Number.isNaN(d.getTime())) return value;
   return d.toLocaleDateString(undefined, {
     weekday: "short",
@@ -309,6 +316,7 @@ export function StepReview({
   onStatusChange,
   onGoToStep,
   isEditMode,
+  progress,
   errors,
   onFieldBlur,
 }: StepReviewProps) {
@@ -387,7 +395,10 @@ export function StepReview({
     if (filledSpans.length > 0) completedSections++;
     if (form.employeeSignature.trim() || form.employeeSignaturePath) completedSections++;
     
-    const completionPercent = Math.round((completedSections / 6) * 100);
+    const completionPercent =
+      typeof progress === "number" && Number.isFinite(progress)
+        ? Math.round(progress)
+        : Math.round((completedSections / 6) * 100);
     
     return {
       hazardsCount,
@@ -398,7 +409,7 @@ export function StepReview({
       completionPercent,
       isComplete: completedSections >= 5 && (form.employeeSignature.trim() || !!form.employeeSignaturePath),
     };
-  }, [form, weatherLabels, filledSpans]);
+  }, [form, weatherLabels, filledSpans, progress]);
 
   return (
     <div className="min-w-0 space-y-4 text-bone">

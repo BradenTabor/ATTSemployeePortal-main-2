@@ -215,9 +215,10 @@ export const createBlankSpan = (spanNumber: number): JsaSpan => ({
 });
 
 export const createInitialFormState = (): DailyJsaFormState => {
-  const nowIso = new Date().toISOString();
+  const now = new Date();
+  const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   return {
-    jobDate: nowIso.split("T")[0],
+    jobDate: localToday,
     callInTime: "",
     callOutTime: "",
     workLocation: "",

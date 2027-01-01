@@ -60,7 +60,6 @@ interface JsaWizardProps {
 export function JsaWizard({
   currentStep,
   setCurrentStep,
-  completedSteps,
   children,
   onSave,
   onComplete,
@@ -244,9 +243,9 @@ export function JsaWizard({
             <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto sm:gap-2">
               {JSA_STEPS.map((step) => {
                 const isActive = step.id === currentStep;
-                const isComplete = completedSteps.has(step.id) || step.id < currentStep;
                 const stepKey = `step${step.id}` as keyof typeof stepCompletionStatus;
                 const isStepComplete = stepCompletionStatus?.[stepKey] ?? false;
+                const isComplete = isStepComplete;
                 return (
                   <motion.button key={step.id} type="button" onClick={() => goToStep(step.id)}
                     whileTap={reduceMotion ? undefined : { scale: 0.98 }}
@@ -258,7 +257,7 @@ export function JsaWizard({
                       isActive ? "active-step border-ember bg-ember/10 text-ember" : isComplete ? "border-line-dark bg-surface-2 text-bone-2 hover:border-bone-2" : "border-line-dark bg-transparent text-bone-2 hover:border-bone-2 hover:bg-surface-2"
                     )}>
                     <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-none border font-mono text-[11px]", isActive ? "border-ember bg-ember text-void" : isComplete || isStepComplete ? "border-bone-2 text-bone" : "border-line-dark text-bone-2")}>
-                      {(isComplete || isStepComplete) && !isActive ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : step.id}
+                      {isStepComplete && !isActive ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : step.id}
                     </span>
                     <span className="hidden sm:inline">{step.shortTitle}</span>
                     {isStepComplete && !isActive && <span aria-hidden="true" className="absolute right-0.5 top-0.5 h-1 w-1 bg-ember" />}
