@@ -19,14 +19,17 @@ export function ManualAwardsGlobalEntry() {
       <button
         type="button"
         onClick={() => openAwardModal()}
-        className="group fixed bottom-safe-4 right-4 sm:bottom-safe-6 sm:right-6 flex h-11 min-w-11 items-center justify-center rounded-full border border-verdant-400/25 bg-ink-900 px-3 text-verdant-300 shadow-md transition-colors duration-150 hover:border-verdant-400/50 hover:bg-ink-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdant-400 motion-reduce:transition-none"
-        style={{ zIndex: Z.nav }}
+        data-canopy-award-shortcut
+        className="group fixed bottom-[calc(12px+env(safe-area-inset-bottom,0px))] right-[max(12px,env(safe-area-inset-right,0px))] flex h-11 w-11 items-center justify-center rounded-none border border-line-dark bg-void text-ember transition-colors duration-150 hover:border-ember hover:bg-surface-2 active:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
+        style={{ zIndex: Math.max(Z.nav, 41) }}
         aria-label="Award points to a teammate"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
       >
+        <span aria-hidden="true" className="pointer-events-none absolute -left-px -top-px h-2 w-2 border-l border-t border-bone-2" />
+        <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -right-px h-2 w-2 border-b border-r border-bone-2" />
         <Gift className="h-5 w-5 shrink-0" aria-hidden />
-        <span aria-hidden className="max-w-0 overflow-hidden whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.18em] opacity-0 transition-[max-width,margin,opacity] duration-150 group-focus-visible:ml-2 group-focus-visible:max-w-20 group-focus-visible:opacity-100 [@media(hover:hover)]:group-hover:ml-2 [@media(hover:hover)]:group-hover:max-w-20 [@media(hover:hover)]:group-hover:opacity-100 motion-reduce:transition-none">Award</span>
+        <span aria-hidden className="sr-only">Award</span>
       </button>
       <AwardPointsModal
         isOpen={isOpen}

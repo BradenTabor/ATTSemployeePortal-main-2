@@ -64,7 +64,9 @@ function CollectPointsButtonComponent({
   return createPortal(
     <div
       className={cn(
-        'fixed bottom-[max(12px,env(safe-area-inset-bottom,0px))] right-[max(12px,env(safe-area-inset-right,0px))] z-30 sm:right-[max(24px,env(safe-area-inset-right,0px))]',
+        // The award shortcut owns the rightmost 44px slot; leave an 8px gap
+        // only while it is mounted (including after permission changes).
+        'fixed bottom-[calc(12px+env(safe-area-inset-bottom,0px))] right-[max(12px,env(safe-area-inset-right,0px))] z-[41] [body:has([data-canopy-award-shortcut])_&]:right-[calc(max(12px,env(safe-area-inset-right,0px))+52px)]',
         className,
       )}
     >
@@ -79,7 +81,7 @@ function CollectPointsButtonComponent({
           'relative flex h-11 w-11 items-center justify-center rounded-none border border-line-dark bg-void text-ember',
           'transition-colors duration-150 ease-canopy enabled:hover:border-ember enabled:hover:bg-surface-2 enabled:active:bg-surface-3 motion-reduce:transition-none',
           'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-default',
-          hasClaimed && 'text-verdant-500',
+          hasClaimed && 'text-bone-2',
           !hasClaimed && disabled && 'text-bone-2',
         )}
       >

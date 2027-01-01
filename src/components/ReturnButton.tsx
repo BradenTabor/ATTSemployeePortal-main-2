@@ -1,8 +1,8 @@
 /**
  * ReturnButton — the CANOPY return dock.
  *
- * One dock for "get me out of here": a square control fixed bottom-left
- * (thumb reach; the action FAB owns bottom-right) with two segments —
+ * One dock for "get me out of here": a solid mobile bottom bar, with square
+ * controls in the desktop gutter and reward shortcuts to the right —
  * Back (in-app history, else the role home) and the role dashboard.
  *
  * It is mounted once at the router root (outside <Routes>) so it survives
@@ -96,16 +96,13 @@ function ReturnButtonComponent() {
   }, [navigate, plan]);
 
   return (
-    <>
-    {/* Mounted after the route, this reserves the dock row at the end of the page. */}
-    {plan && <div aria-hidden="true" className="h-[calc(70px+max(12px,env(safe-area-inset-bottom,0px)))] shrink-0" />}
     <AnimatePresence>
       {plan && (
         <motion.nav
           key="return-dock"
           aria-label="Return navigation"
           data-testid="return-dock"
-          className="fixed bottom-[max(12px,env(safe-area-inset-bottom,0px))] left-[max(12px,env(safe-area-inset-left,0px))] z-30 sm:left-[max(24px,env(safe-area-inset-left,0px))]"
+          className="fixed inset-x-0 bottom-0 z-40 flex min-h-[calc(68px+env(safe-area-inset-bottom,0px))] items-start border-t border-line-dark bg-void pb-[calc(12px+env(safe-area-inset-bottom,0px))] pl-[max(12px,env(safe-area-inset-left,0px))] pr-[calc(116px+env(safe-area-inset-right,0px))] pt-3 sm:inset-x-auto sm:bottom-[calc(12px+env(safe-area-inset-bottom,0px))] sm:left-[max(12px,env(safe-area-inset-left,0px))] sm:min-h-0 sm:border-t-0 sm:p-0"
           initial={reduce ? false : { opacity: 0, y: 12 }}
           animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
           exit={reduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
@@ -149,7 +146,6 @@ function ReturnButtonComponent() {
         </motion.nav>
       )}
     </AnimatePresence>
-    </>
   );
 }
 

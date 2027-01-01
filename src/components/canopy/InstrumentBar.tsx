@@ -64,7 +64,7 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
 
   return (
     <header className={cn("relative w-full bg-void", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 items-center">
           <Link
             to={home}
@@ -80,12 +80,12 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
               <span className="type-display text-[clamp(1.25rem,2vw,1.5rem)] text-bone transition-colors duration-150 group-hover:text-paper motion-reduce:transition-none">
                 All Terrain
               </span>
-              <span className="type-instrument mt-2 text-bone-2">Tree Service · Portal</span>
+              <span className="type-instrument mt-1 text-bone-2">Tree Service · Portal</span>
             </span>
           </Link>
         </div>
 
-        <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto sm:justify-end">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
           <div className="type-instrument flex shrink-0 flex-col gap-1 text-bone-2">
             <span className="flex items-baseline gap-2"><span className="text-bone">{time}</span><span>CT</span></span>
             <span>{date}</span>
@@ -110,7 +110,7 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
       </div>
 
       <motion.div
-        className="mt-4 h-px origin-left bg-line-dark"
+        className="mt-3 h-px origin-left bg-line-dark"
         initial={reduceMotion ? false : { scaleX: 0 }}
         animate={{ scaleX: 1 }}
         transition={{ duration: reduceMotion ? 0 : 0.6, ease: EASE_CANOPY }}
@@ -120,7 +120,7 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
       {title && !hideTitle && (
         <motion.p
           aria-hidden="true"
-          className="type-display mt-6 break-words text-[clamp(2rem,4.5vw,3rem)] text-bone"
+          className="type-display mt-3 break-words text-[clamp(2rem,4.5vw,3rem)] text-bone"
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduceMotion ? 0 : 0.45, ease: EASE_CANOPY }}

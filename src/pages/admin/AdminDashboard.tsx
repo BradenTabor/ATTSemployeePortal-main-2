@@ -148,7 +148,7 @@ function CanopyBlueprint() {
         <circle cx="326" cy="266" r="2" /><circle cx="46" cy="220" r="2" />
       </g>
       <path d="M349 259h5v5h-5z" fill="#00A1FF" />
-      <path d="M174 108h4v4h-4z" fill="#FF3D00" />
+      <path d="M174 108h4v4h-4z" fill="currentColor" />
     </svg>
   );
 }
@@ -197,7 +197,7 @@ function ContactRequestModalContent({ request, onClose }: { request: ContactRequ
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p id="contact-request-title" className="type-instrument text-ember">
+              <p id="contact-request-title" className="type-instrument text-bone-2">
                 Contact message
               </p>
               <p className="type-display mt-1 text-2xl text-bone-50">{request.name}</p>
@@ -476,7 +476,7 @@ export default function AdminDashboard() {
   return (
     <DashboardLayout title="Admin Panel" pageHeading>
       <>
-        <div data-admin-orbital className="relative mx-auto w-full max-w-[1400px] bg-void pb-[calc(6rem+env(safe-area-inset-bottom))] sm:pb-[calc(5rem+env(safe-area-inset-bottom))]">
+        <div data-admin-orbital className="relative mx-auto w-full max-w-[1400px] bg-void pb-[calc(7rem+env(safe-area-inset-bottom))]">
           <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8">
             {/* Section rail */}
             <aside className="sticky top-0 z-20 -mx-4 mb-6 border-y border-line-dark bg-void px-4 py-3 lg:static lg:mx-0 lg:mb-0 lg:border-y-0 lg:border-r lg:pl-0 lg:pr-5 lg:pt-0">
@@ -504,7 +504,7 @@ export default function AdminDashboard() {
                   <div className="relative">
                     <div className="flex items-start justify-between gap-4">
                       <p className="type-instrument flex max-w-[70%] items-start gap-2.5 leading-relaxed text-bone-2">
-                        <span aria-hidden className="mt-1 h-2 w-2 shrink-0 bg-ember" />
+                        <span aria-hidden className="mt-1 h-2 w-2 shrink-0 bg-bone-2" />
                         Command Canopy / {role}
                       </p>
                       <div className="shrink-0">
@@ -637,12 +637,12 @@ export default function AdminDashboard() {
                   </button>
                 }
               >
-                <div className="grid items-stretch gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+                <div className="grid items-start gap-4 lg:grid-cols-[1.1fr_0.9fr]">
                   {/* Composer */}
-                  <div className={`${PANEL} flex h-full min-w-0 flex-col p-5 sm:p-6`}>
+                  <div className={`${PANEL} flex h-auto min-w-0 flex-col self-start p-5 sm:p-6`}>
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="type-instrument text-ember">{isEditMode ? "Edit" : "Publish"}</p>
+                        <p className={`type-instrument ${isEditMode ? "text-ember" : "text-bone-2"}`}>{isEditMode ? "Edit" : "Publish"}</p>
                         <h3 className="type-display mt-1 text-2xl text-bone-50 sm:text-3xl">{isEditMode ? "Edit announcement" : "Create announcement"}</h3>
                         <p className="mt-2 max-w-md text-sm text-bone-2">
                           {isEditMode ? "Update the details below and save your changes." : "Publish news that appears instantly on the announcements page."}
@@ -654,13 +654,13 @@ export default function AdminDashboard() {
                       {composerOpen ? (
                         <motion.div
                           key="composer"
-                          initial={reduce ? false : { opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                          initial={reduce ? false : { opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
                           transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
-                          className="flex flex-1 flex-col overflow-hidden"
+                          className="flex flex-col"
                         >
-                          <div className="mt-5 flex flex-1 flex-col gap-4">
+                          <div className="mt-5 flex flex-col gap-4">
                             {feedback && (
                               <div
                                 role={feedback.type === "error" ? "alert" : "status"}
@@ -674,7 +674,7 @@ export default function AdminDashboard() {
                               </div>
                             )}
 
-                            <form aria-label={isEditMode ? "Edit announcement form" : "Create announcement form"} className="flex flex-1 flex-col gap-4" onSubmit={handleCreateAnnouncement}>
+                            <form aria-label={isEditMode ? "Edit announcement form" : "Create announcement form"} className="flex flex-col gap-4" onSubmit={handleCreateAnnouncement}>
                               {isEditMode && editingAnnouncement && (
                                 <div className="flex items-center gap-2 border-b border-line-dark pb-2 font-mono text-[11px] text-ember">
                                   <Pencil className="h-3 w-3" aria-hidden />
@@ -689,7 +689,7 @@ export default function AdminDashboard() {
                                 </label>
                                 <input id="ann-title" type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. New safety protocols" className={FIELD} />
                               </div>
-                              <div className="flex flex-1 flex-col gap-2">
+                              <div className="flex flex-col gap-2">
                                 <label htmlFor="ann-message" className="type-instrument block text-bone-2">
                                   Message
                                 </label>
@@ -699,7 +699,7 @@ export default function AdminDashboard() {
                                   onChange={(e) => setMessage(e.target.value)}
                                   placeholder="Share the details your team should know..."
                                   rows={4}
-                                  className={`${FIELD} min-h-[160px] flex-1 resize-y`}
+                                  className={`${FIELD} min-h-[160px] resize-y`}
                                 />
                               </div>
 
@@ -743,7 +743,7 @@ export default function AdminDashboard() {
                           </div>
                         </motion.div>
                       ) : (
-                        <motion.p key="closed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-auto border-t border-line-dark pt-5 text-[13px] leading-relaxed text-bone-2">
+                        <motion.p key="closed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }} className="mt-5 border-t border-line-dark pt-5 text-[13px] leading-relaxed text-bone-2">
                           Open the composer to publish an update.
                         </motion.p>
                       )}
@@ -761,15 +761,15 @@ export default function AdminDashboard() {
                   </div>
 
                   {/* Recent */}
-                  <div className={`${PANEL} flex h-full min-w-0 flex-col p-5 sm:p-6`}>
+                  <div className={`${PANEL} flex h-auto min-w-0 flex-col self-start p-5 sm:p-6`}>
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="type-instrument text-bone-2">Recent</p>
                         <h3 className="type-display mt-1 text-2xl text-bone-50">Broadcast log</h3>
                       </div>
-                      <Megaphone className="h-4 w-4 text-ember" aria-hidden />
+                      <Megaphone className="h-4 w-4 text-bone-2" aria-hidden />
                     </div>
-                    <div className="mt-4 flex flex-1 flex-col">
+                    <div className="mt-4">
                       {announcementsLoading ? (
                         <div className="space-y-2">
                           {Array.from({ length: 4 }).map((_, i) => (
@@ -779,14 +779,14 @@ export default function AdminDashboard() {
                       ) : !announcements || announcements.length === 0 ? (
                         <p className="text-[13px] text-bone-2">No announcements yet.</p>
                       ) : (
-                        <ul className="grid flex-1 auto-rows-fr gap-1.5 pb-4">
+                        <ul className="grid gap-1.5">
                           {announcements.map((announcement, i) => {
                             const isEditing = editingAnnouncement?.id === announcement.id;
                             const authorDisplay = announcement.author.includes("@") ? announcement.author.split("@")[0] : announcement.author;
                             return (
                               <li
                                 key={announcement.id}
-                                className={`group relative flex items-center gap-3 rounded-none border px-3 py-2.5 transition-colors duration-300 ${
+                                className={`group relative flex items-center gap-3 rounded-none border px-3 py-2.5 transition-colors duration-150 motion-reduce:transition-none ${
                                   isEditing ? "border-ember/50 bg-ember/10" : "border-line-dark bg-void hover:border-ember/30"
                                 }`}
                               >
@@ -833,11 +833,11 @@ export default function AdminDashboard() {
                 <div className={`${PANEL} space-y-4 p-5 sm:p-6`}>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="type-instrument text-ember">Contact requests</p>
+                      <p className="type-instrument text-bone-2">Contact requests</p>
                       <h3 className="type-display mt-1 text-2xl text-bone-50 sm:text-3xl">Messages from the field</h3>
                       <p className="mt-2 max-w-lg text-sm text-bone-2">Routed here from the Contact page for follow-up.</p>
                     </div>
-                    <Inbox className="hidden h-5 w-5 text-ember sm:block" aria-hidden />
+                    <Inbox className="hidden h-5 w-5 text-bone-2 sm:block" aria-hidden />
                   </div>
 
                   {contactRequests.length > 0 && (
@@ -910,7 +910,7 @@ export default function AdminDashboard() {
                           <p className="line-clamp-2 text-[13px] leading-relaxed text-bone-2">{request.message}</p>
                           <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
                             <span className="text-bone-2">{new Date(request.submitted_at).toLocaleString()}</span>
-                            <span className="text-ember">Open ↗</span>
+                            <span className="text-bone-2 transition-colors duration-150 group-hover:text-ember motion-reduce:transition-none">Open ↗</span>
                           </div>
                         </motion.article>
                       ))}
@@ -924,11 +924,11 @@ export default function AdminDashboard() {
                 <div className={`${PANEL} space-y-5 p-5 sm:p-6`}>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="type-instrument text-ember">Push</p>
+                      <p className="type-instrument text-bone-2">Push</p>
                       <h3 className="type-display mt-1 text-2xl text-bone-50 sm:text-3xl">Send a push notification</h3>
                       <p className="mt-2 max-w-lg text-sm text-bone-2">Broadcast directly to users' devices. Target everyone, specific roles, or job crews.</p>
                     </div>
-                    <Bell className="hidden h-5 w-5 text-ember sm:block" aria-hidden />
+                    <Bell className="hidden h-5 w-5 text-bone-2 sm:block" aria-hidden />
                   </div>
                   <div className="border-t border-line-dark pt-5">
                     <AdminManualNotifications />

@@ -43,20 +43,22 @@ export default function DashboardLayout({
   pageHeading = false,
 }: DashboardLayoutProps) {
   return (
-    <div className="relative isolate h-dvh-safe w-full overflow-hidden font-body text-bone">
+    <div className="relative isolate h-dvh-safe w-full overflow-hidden pb-[calc(68px+env(safe-area-inset-bottom,0px))] font-body text-bone">
       <div
         data-scroll-container
+        // The viewport ends above the 68px dock strip, so controls never cover
+        // scrolling content. Extra end padding also clears focused last rows.
         // Padding is floored by the iOS safe-area insets (viewport-fit=cover) so
         // the InstrumentBar clears the status bar / Dynamic Island in standalone
         // mode and content never sits under the notch in landscape.
-        className={`relative z-10 h-full overflow-y-auto overflow-x-hidden scroll-container scroll-smooth-touch motion-reduce:scroll-auto pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] lg:pl-[max(3rem,env(safe-area-inset-left))] lg:pr-[max(3rem,env(safe-area-inset-right))] ${
+        className={`relative z-10 h-full overflow-y-auto overflow-x-hidden scroll-container scroll-smooth-touch scroll-pb-[calc(92px+env(safe-area-inset-bottom,0px))] motion-reduce:scroll-auto pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] lg:pl-[max(3rem,env(safe-area-inset-left))] lg:pr-[max(3rem,env(safe-area-inset-right))] ${
           hideHeader
             ? "pt-[env(safe-area-inset-top)]"
-            : "pt-[max(1.25rem,env(safe-area-inset-top))] lg:pt-[max(2rem,env(safe-area-inset-top))]"
-        } pb-[calc(6rem+env(safe-area-inset-bottom,0px))]`}
+            : "pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-[max(1rem,env(safe-area-inset-top))]"
+        } pb-[calc(92px+env(safe-area-inset-bottom,0px))]`}
       >
         {!hideHeader && (
-          <InstrumentBar title={title} hideTitle={pageHeading} className="mx-auto mb-8 w-full max-w-[1320px] lg:mb-12" />
+          <InstrumentBar title={title} hideTitle={pageHeading} className="mx-auto mb-4 w-full max-w-[1320px] sm:mb-6" />
         )}
 
         <main className="relative mx-auto flex w-full min-w-0 max-w-[1320px] flex-col items-center justify-start pb-8">
@@ -64,6 +66,8 @@ export default function DashboardLayout({
           {children}
         </main>
       </div>
+
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(68px+env(safe-area-inset-bottom,0px))] border-t border-line-dark bg-void" />
 
       <Suspense fallback={null}>
         <CertificationResultOverlay />
