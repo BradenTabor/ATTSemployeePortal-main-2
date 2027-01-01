@@ -63,7 +63,13 @@
         "coordination/ORCHESTRATOR.md",
         "coordination/HANDOFF.md",
         "coordination/TASK.md",
-        "package.json"
+        "package.json",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
       ],
       "outputs": [
         "src/components/canopy/InstrumentBar.tsx",
