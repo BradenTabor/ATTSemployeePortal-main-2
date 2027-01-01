@@ -60,7 +60,7 @@ interface UserProfile {
 
 
 const focusStyle = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-void';
-const actionStyle = `inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-[13px] font-medium text-bone transition-colors duration-150 hover:border-ember hover:bg-surface-3 disabled:cursor-not-allowed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none ${focusStyle}`;
+const actionStyle = `inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-sm font-medium text-bone transition-colors duration-150 hover:border-ember hover:bg-surface-3 disabled:cursor-not-allowed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none ${focusStyle}`;
 const revealVariants: Variants = {
   hidden: { opacity: 0, y: 12 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.2, 0.7, 0.2, 1] } },
@@ -125,7 +125,7 @@ function CertNotificationToggleCard({
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-bone">{title}</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-bone-2">{description}</p>
+          <p className="mt-1 text-sm leading-relaxed text-bone-2">{description}</p>
         </div>
         <button
           type="button"
@@ -137,7 +137,7 @@ function CertNotificationToggleCard({
           onClick={onToggle}
           className={`group flex min-h-11 w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-none bg-transparent py-1 disabled:cursor-wait ${focusStyle}`}
         >
-          <span aria-hidden="true" className={`relative block h-7 w-14 rounded-none border transition-colors duration-150 group-hover:border-ember motion-reduce:transition-none ${enabled ? 'border-ember bg-ember/15' : 'border-line-dark bg-void'} ${loading ? 'border-dashed' : ''}`}>
+          <span aria-hidden="true" className={`relative block h-7 w-14 rounded-none border transition-colors duration-150 group-hover:border-ember motion-reduce:transition-none ${enabled ? 'border-ember bg-ember/10' : 'border-line-dark bg-void'} ${loading ? 'border-dashed' : ''}`}>
             <span className={`absolute top-1 h-[18px] w-[18px] rounded-none border transition-[left,background-color,border-color] duration-150 motion-reduce:transition-none ${enabled ? 'left-8 border-ember bg-ink' : 'left-1 border-bone-2 bg-bone-2'}`} />
           </span>
           <span className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-bone-2">{loading ? 'Saving…' : enabled ? 'On' : 'Off'}</span>
@@ -173,7 +173,7 @@ function ProfileSection({ id, number, title, subtitle, icon, children, paper = f
           <span aria-hidden="true" className="mt-1 shrink-0">{icon}</span>
           <div className="min-w-0">
             <h2 id={`profile-section-${number}`} className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em]">{title}</h2>
-            {subtitle && <p className={`mt-1 text-[13px] leading-relaxed ${paper ? 'text-ink' : 'text-bone-2'}`}>{subtitle}</p>}
+            {subtitle && <p className={`mt-1 text-sm leading-relaxed ${paper ? 'text-ink' : 'text-bone-2'}`}>{subtitle}</p>}
           </div>
         </div>
       </div>
@@ -197,7 +197,7 @@ function QuickActionButton({ href, icon, title, subtitle }: QuickActionProps) {
         <span aria-hidden="true" className="shrink-0 text-ink/80">{icon}</span>
         <div className="min-w-0">
           <p className="text-sm font-semibold">{title}</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-ink/80">{subtitle}</p>
+          <p className="mt-1 text-sm leading-relaxed text-ink/80">{subtitle}</p>
         </div>
       </div>
       <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-ink/80 group-hover:text-ember" />
@@ -340,7 +340,7 @@ export default function Profile() {
               <AlertTriangle aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-danger" />
               <div className="min-w-0 flex-1 basis-48">
                 <h2 id="profile-load-error" className="text-base font-semibold text-bone">{error}</h2>
-                <p className="mt-1 text-[13px] leading-relaxed text-bone-2">Your saved details could not be retrieved. Check your connection and retry.</p>
+                <p className="mt-1 text-sm leading-relaxed text-bone-2">Your saved details could not be retrieved. Check your connection and retry.</p>
               </div>
               <button type="button" onClick={fetchProfile} className={actionStyle}><RefreshCw aria-hidden="true" className="h-4 w-4" />Retry</button>
             </motion.div>
@@ -350,32 +350,19 @@ export default function Profile() {
           variants={revealVariants}
           initial={enableAnimations ? 'hidden' : false}
           animate="visible"
-          className="relative isolate min-w-0 rounded-none border border-line-dark bg-surface-2 p-5 sm:p-8 [&>div]:relative [&>div]:z-10"
+          className="relative isolate min-w-0 rounded-none border border-line-dark bg-surface-2 p-5 sm:p-8"
         >
-          <svg aria-hidden="true" focusable="false" viewBox="0 0 480 480" className="pointer-events-none absolute inset-y-0 right-0 z-0 h-full w-full max-w-lg text-blueprint opacity-25" fill="none" stroke="currentColor" strokeWidth="1">
-            <defs>
-              <pattern id="profile-orbital-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                <circle cx="1" cy="1" r="1" fill="currentColor" stroke="none" />
-              </pattern>
-            </defs>
-            <path d="M0 0H480V480H0Z" fill="url(#profile-orbital-grid)" stroke="none" />
-            <circle cx="336" cy="240" r="160" strokeOpacity="0.5" />
-            <circle cx="336" cy="240" r="132" />
-            <circle cx="336" cy="240" r="104" strokeDasharray="2 10" />
-            <ellipse cx="336" cy="240" rx="68" ry="192" transform="rotate(35 336 240)" />
-            <ellipse cx="336" cy="240" rx="140" ry="48" transform="rotate(-20 336 240)" />
-            <path d="M184 240H216M456 240H480M336 88V120M336 360V392M0 432H480M48 416V448M96 424V440M144 424V440M192 416V448M240 424V440M288 424V440M336 416V448M384 424V440M432 424V440" />
-          </svg>
           <CornerTicks />
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line-dark pb-5">
             <div>
               <p className="type-instrument mb-3 text-bone-2">01 / Profile</p>
               <p className="font-display text-[clamp(2rem,5vw,3rem)] font-semibold leading-none tracking-[-0.03em]">My <span className="type-editorial">Profile</span></p>
             </div>
-            <a href="/contact" className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-4 py-2 text-[13px] font-semibold text-void transition-colors duration-150 hover:bg-paper hover:text-ink motion-reduce:transition-none ${focusStyle}`}>
+            <a href="/contact" className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-4 py-2 text-sm font-semibold text-void transition-colors duration-150 hover:bg-paper hover:text-ink motion-reduce:transition-none ${focusStyle}`}>
               <User aria-hidden="true" className="h-4 w-4" />Update personal info
             </a>
           </div>
+          <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_12rem]">
           <div className="flex min-w-0 flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
             <div className="w-full shrink-0 sm:w-60">
               {/* AvatarUpload owns the single Change Photo / Remove control. */}
@@ -402,6 +389,19 @@ export default function Profile() {
               <p className="type-instrument mt-4 text-bone-2">Member Since / {profile?.created_at ? formatDate(profile.created_at) : 'Unknown'}</p>
             </div>
           </div>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 240 240" className="pointer-events-none h-32 w-full self-center border-t border-line-dark pt-4 text-blueprint lg:h-56 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0" fill="none" stroke="currentColor" strokeWidth="1">
+            <defs>
+              <pattern id="profile-orbital-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="1" cy="1" r="1" fill="currentColor" fillOpacity="0.25" stroke="none" />
+              </pattern>
+            </defs>
+            <path d="M8 8H232V232H8Z" fill="url(#profile-orbital-grid)" stroke="none" />
+            <path d="M120 16L96 56H106L76 100H94L58 152H84L44 196H196L156 152H182L146 100H164L134 56H144ZM120 196V220M28 220H212" strokeOpacity="0.85" />
+            <path d="M120 24V196M120 80L100 100M120 112L148 140M120 152L92 180M28 40V196M22 40H34M22 196H34" strokeDasharray="3 5" strokeOpacity="0.5" />
+            <path d="M8 208L38 188L64 200M176 204L202 182L232 194M168 100H204V76M8 16H24M16 8V24M216 224H232M224 216V232" strokeOpacity="0.65" />
+            <path d="M114 16H126M120 10V22" className="stroke-bone-2" />
+          </svg>
+          </div>
         </motion.header>
 
         <motion.div variants={containerVariants} initial={enableAnimations ? 'hidden' : false} animate="visible" className="min-w-0 space-y-6">
@@ -420,7 +420,7 @@ export default function Profile() {
             <div className="grid min-w-0 gap-x-8 lg:grid-cols-2">
               <div className="min-w-0 border-b border-line-dark pb-5 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-8">
                 <p className="text-sm font-semibold">Push Notifications</p>
-                <p className="mb-5 mt-1 text-[13px] leading-relaxed text-bone-2">Receive alerts for announcements, job updates, and safety notices</p>
+                <p className="mb-5 mt-1 text-sm leading-relaxed text-bone-2">Receive alerts for announcements, job updates, and safety notices</p>
                 <EnableNotificationsButton variant="green" />
               </div>
               <div className="min-w-0">

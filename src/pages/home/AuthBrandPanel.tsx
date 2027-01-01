@@ -11,7 +11,7 @@ interface AuthBrandPanelProps {
 }
 
 const revealEase = [0.2, 0.7, 0.2, 1] as const;
-const mono = "[font-family:'Martian_Mono',monospace] text-[11px] font-medium uppercase tracking-[0.12em]";
+const mono = "[font-family:'Martian_Mono',monospace] text-[11px] font-medium uppercase tracking-[0.12em] xl:text-xs";
 const treeOutline = "M350 222 286 312h30l-72 94h43l-68 88h104v90h54v-90h104l-68-88h43l-72-94h30Z";
 
 /** CSS-only ambient layers keep React out of the animation loop. */
@@ -20,10 +20,10 @@ function OrbitalField({ entered }: { entered: boolean }) {
     <div aria-hidden="true" data-entered={entered} className="auth-orbital-field pointer-events-none absolute inset-0 overflow-hidden">
       <style>{`
         .auth-orbital-field[data-entered="false"] * { animation-play-state: paused !important; }
-        /* Fade the artwork, never paint a backing rectangle behind the copy. */
-        .auth-orbital-field { -webkit-mask-image: linear-gradient(90deg, transparent 40%, var(--void) 75%); mask-image: linear-gradient(90deg, transparent 40%, var(--void) 75%); }
+        /* Clear the full feature column plus its gutter, then softly reveal the artwork. */
+        .auth-orbital-field { --auth-copy-clearance: max(60%, calc(clamp(2rem, 4vw, 5rem) + 26rem)); -webkit-mask-image: linear-gradient(90deg, transparent var(--auth-copy-clearance), var(--void) 96%); mask-image: linear-gradient(90deg, transparent var(--auth-copy-clearance), var(--void) 96%); }
         .auth-diagram { position: absolute; right: clamp(2rem, 4vw, 5rem); top: 0; width: min(calc(100% - 4rem), 580px); height: 100%; overflow: visible; }
-        .auth-orbits { mask-image: linear-gradient(90deg, transparent 4%, var(--void) 66%); }
+        .auth-orbits { -webkit-mask-image: linear-gradient(90deg, transparent 34%, var(--void) 88%); mask-image: linear-gradient(90deg, transparent 34%, var(--void) 88%); }
         .auth-orbit-turn { transform-origin: 460px 400px; animation: auth-orbit-turn 24s linear infinite; }
         .auth-orbit-reverse { transform-origin: 460px 400px; animation: auth-orbit-turn 30s linear infinite reverse; }
         .auth-orbit-node { offset-path: path('M460 136 A204 264 0 1 1 460 664 A204 264 0 1 1 460 136'); offset-distance: 12%; animation: auth-orbit-node 18s linear infinite; }
@@ -139,10 +139,10 @@ function OrbitalField({ entered }: { entered: boolean }) {
         </g>
         <g stroke="currentColor" strokeWidth=".8" className="hidden xl:block">
           <path className="auth-hud auth-hud-one" d="M460 222v-54h210v-10" />
-          <path className="auth-hud auth-hud-two" d="m591 494 41 40h38v164" />
+          <path className="auth-hud auth-hud-two" d="m591 494 41 40h68v164h-20" />
           <path className="auth-hud auth-hud-three" d="M487 584h183v45" />
         </g>
-        <g fill="var(--bone-2)" className="hidden font-mono text-[12px] tracking-[0.08em] xl:block">
+        <g fill="var(--bone-2)" className="hidden font-mono text-[14px] tracking-[0.08em] xl:block">
           <text className="auth-hud auth-hud-one" x="680" y="143" textAnchor="end">{AUTH_INTERFACE.fieldGrid}</text>
           <text className="auth-hud auth-hud-two" x="680" y="720" textAnchor="end">{AUTH_INTERFACE.canopyLayer}</text>
           <text className="auth-hud auth-hud-three" x="680" y="650" textAnchor="end">{AUTH_INTERFACE.utilitySpan}</text>
@@ -205,7 +205,7 @@ export const AuthBrandPanel: React.FC<AuthBrandPanelProps> = ({ title, subtitle,
             <span><span className="mr-2 text-[var(--bone,#E4EAE1)]">{String(AUTH_TRUST_SIGNALS.length).padStart(2, "0")}</span>{AUTH_INTERFACE.safeguards}</span>
             <span>{AUTH_INTERFACE.accessType}</span>
           </div>
-          <p className="mt-4 max-w-sm text-xs leading-relaxed text-[var(--bone-2,rgba(224,222,215,.82))]">{AUTH_VALUE_PROP}</p>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-[var(--bone-2,rgba(224,222,215,.82))]">{AUTH_VALUE_PROP}</p>
         </motion.footer>
         {showTrust && <p className="sr-only sm:hidden">{AUTH_VALUE_PROP} {AUTH_TRUST_SIGNALS.map(({ label }) => label).join(". ")}</p>}
       </motion.div>
