@@ -101,7 +101,8 @@
         "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
         "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
         "tests/unit/pages/AdminRewardCatalog.test.tsx",
-        "tests/unit/pages/MyPointsPage.test.tsx"
+        "tests/unit/pages/MyPointsPage.test.tsx",
+        "tests/vitest.config.ts"
       ],
       "outputs": [
         "src/index.css",
@@ -135,7 +136,8 @@
         "package.json",
         "src/pages/admin/AdminDashboard.tsx",
         "src/components/canopy/SectionRail.tsx",
-        "src/components/dashboard/AdminKpiBand.tsx"
+        "src/components/dashboard/AdminKpiBand.tsx",
+        "tests/vitest.config.ts"
       ],
       "outputs": [
         "src/pages/admin/AdminDashboard.tsx",
@@ -165,7 +167,8 @@
         "coordination/TASK.md",
         "package.json",
         "src/pages/Announcements.tsx",
-        "src/components/AnnouncementDetailModal.tsx"
+        "src/components/AnnouncementDetailModal.tsx",
+        "tests/vitest.config.ts"
       ],
       "outputs": [
         "src/pages/Announcements.tsx"
