@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "concurrency": 3,
+  "contract": "coordination/design-contract-r10.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "shell-r10",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 10 sticky-layer fixes for the ATTS CANOPY/ORBITAL shell (round-8 grader feedback in docs/design/review/round8-feedback.md \u2014 Opus 3.75, Astra 3.25). Read coordination/design-contract-r10.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round8-feedback.md, src/components/canopy/InstrumentBar.tsx, src/layouts/DashboardLayout.tsx, src/components/canopy/SectionRail.tsx, src/index.css first.\n\nEdit ONLY: src/components/canopy/InstrumentBar.tsx, src/layouts/DashboardLayout.tsx, src/components/canopy/SectionRail.tsx.\n\nProblems graders saw: scrolled content (stat cards / paper panels) shows ABOVE the sticky header on desktop and mobile; on mobile the sticky admin section nav sits UNDER the header and its chip labels are hidden; on desktop the sticky SectionRail ('Command Canopy' / '01 At a glance') is jammed against the header rule; mobile header takes two rows and eats height.\n\nFix:\n1) Make the InstrumentBar a true opaque sticky header flush to the top of the scroll viewport (inside the scroll container: `sticky top-0 z-50 bg-void border-b border-line-dark`), with solid background so scrolled content never shows above it. Remove top padding above it in DashboardLayout (or apply padding inside a child below the header) so the header is the very first painted element at y=0 when scrolled. Keep the compact single-row mobile layout and all readouts/aria.\n2) Compute/propagate the header height as a CSS variable on the layout root (e.g. `--app-header-h: 56px` mobile / 64px desktop; measure actual via getBoundingClientRect + ResizeObserver in DashboardLayout if practical) and use it to offset: (a) the sticky SectionRail/aside in AdminDashboard via a shared class or CSS var: expose `--app-header-h` globally from DashboardLayout so consumers can use `top-[var(--app-header-h)]`; in SectionRail mobile horizontal strip provide className support and sticky inside AdminDashboard? SectionRail itself is used in DashboardLayout pages via AdminDashboard's aside; ensure the mobile section rail can sit sticky below the header (`top-[calc(var(--app-header-h)+0px)]`, opaque bg-void, z-40, hairline). Since AdminDashboard owns its aside wrapper, also export a small helper class string or CSS var so admin job can apply `top-[var(--app-header-h)]`. Keep auto-scroll active chip behavior + edge fade.\n3) Desktop SectionRail: sticky top offset = header height + 16px (`top-[calc(var(--app-header-h)+16px)]`) so 'Command Canopy' and active row clear the header.\n4) Mobile header: keep one compact row; reduce vertical padding/margins; hide secondary meta; keep brand/clock/status/role accessible.\n5) Verify: after scrolling 400px, screenshot should show header solid at top with no card slivers above it, and section chips fully below header.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r10.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round8-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/components/canopy/InstrumentBar.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/canopy/SectionRail.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/components/canopy/InstrumentBar.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/canopy/SectionRail.tsx"
+      ]
+    },
+    {
+      "id": "admin-r10",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 10 admin dashboard fixes for ATTS CANOPY/ORBITAL (round-8 grader feedback in docs/design/review/round8-feedback.md \u2014 Opus 3.75, Astra 3.25). Read coordination/design-contract-r10.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round8-feedback.md, src/pages/admin/AdminDashboard.tsx, src/components/dashboard/AdminKpiBand.tsx, src/layouts/DashboardLayout.tsx, src/components/canopy/SectionRail.tsx, src/motion/presets.ts first.\n\nEdit ONLY src/pages/admin/AdminDashboard.tsx and src/components/dashboard/AdminKpiBand.tsx.\n\n1) HONEST COUNTS (Astra F7): the count-up animation shows intermediate values (team briefly reads 20 then 33) \u2014 graders treat that as misleading data. Remove the numeric count-up for real metrics: display the authoritative values immediately (no animated intermediate numerals). If you want motion, animate a decorative underline/progress bar/opacity only, never the displayed number. Keep aria-live sensible (avoid announcing intermediate values).\n2) MOBILE HERO HEIGHT (Opus D7/Astra F3): shorten the mobile admin hero so KPI stat values are visible within the first 844px viewport \u2014 e.g. on mobile place the blueprint tree behind/right of the heading at reduced scale/opacity (or hide it behind a compact backdrop), reduce hero paddings, reduce heading size slightly; ensure stat cards start well above the fold. Desktop: keep tree full and ensure the trunk/base is NOT cut off by the stat cards (reserve clear space/raise illustration).\n3) STICKY OFFSETS (Opus D4/D7): the page shell job is making InstrumentBar sticky with a `--app-header-h` CSS var. Update your aside wrapper for the SectionRail: on desktop make aside sticky with `top-[calc(var(--app-header-h)+16px)]`; on mobile make the section rail sticky directly below the header (`top-[var(--app-header-h)]`), opaque `bg-void`, z-40, hairline bottom border, horizontal auto-scroll chips fully visible (no chips under header). If AdminDashboard wraps the rail in a sticky container, ensure its background is solid (void) and full-bleed.\n4) SURFACES/GLOW: keep clear page-vs-card surface separation and the blueprint/verdant glow in the hero; ensure the hero illustration glow is visible on mobile too (non-overlapping).\n5) Preserve all hooks, guards, SECTION_IDS, aria, copy and handlers. Run bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r10.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round8-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/canopy/SectionRail.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx"
+      ]
+    },
+    {
+      "id": "forms-profile-r10",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 10 fixes for Forms hub + Profile in ATTS CANOPY/ORBITAL (round-8 grader feedback in docs/design/review/round8-feedback.md \u2014 Opus 3.75, Astra 3.25). Read coordination/design-contract-r10.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round8-feedback.md, src/pages/forms/Forms.tsx, src/pages/Profile.tsx, src/layouts/DashboardLayout.tsx, src/components/canopy/InstrumentBar.tsx, src/index.css first.\n\nEdit ONLY src/pages/forms/Forms.tsx and src/pages/Profile.tsx.\n\nFORMS:\n1) HERO RECOMPOSITION: the hero tree/line illustration is cut by the search field and the '10 of 10 forms' label; raise its contrast (still subtle, blueprint glow) and position it so it sits behind the heading area only, fully clear of the search/filter panel. Widen/rebalance the headline so 'need' is not orphaned on its own line (e.g. max-width/two-line break 'Pick the Form / you need' or adjust size).\n2) STICKY FILTER BAR: re-verify with the new sticky InstrumentBar (`--app-header-h` CSS var from shell-r10): filter bar sticky must sit directly below the header (`top-[var(--app-header-h)]`), fully opaque bg-void, z-40, hairline borders, and scroll-padding so no cards slice above/below. Make sure the search panel does not collide with it.\n3) MOBILE HEIGHT: reduce mobile intro so the first actionable form appears sooner; keep '10 OF 10 FORMS' shown once; balanced paddings.\n4) STATES: ensure empty-search state (square hairline panel + Reset button) and a visible loading skeleton + error/retry state are implemented for form/compliance loads; keep contrast.\n5) PAPER TICKS: corners on warm paper cards currently read as notched corners \u2014 use ink-coloured 8px ticks (border-[var(--ink)] / rgba(39,38,37,.6)) on paper surfaces so they read as ticks, consistent with the sign-in panel.\n\nPROFILE:\n6) Apply matching ink-coloured corner ticks/hairline rows to profile link rows/sections; ensure cards on dark use bone ticks.\n7) Keep duplicate photo action removed; ensure all secondary text contrast >=0.72 and 13px; cosmic motif in header.\n\nKeep all hooks/ids/aria/handlers/labels intact. Run bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r10.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round8-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/canopy/InstrumentBar.tsx",
+        "tests/vitest.config.ts"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx"
+      ]
+    }
+  ]
+}
