@@ -30,5 +30,9 @@ export default function SafetyAnalyticsSection() {
     );
   };
 
-  return <SafetyAnalyticsView period={period} onPeriodChange={onPeriodChange} />;
+  return (
+    <div className="min-w-0 w-full">
+      <SafetyAnalyticsView period={period} onPeriodChange={onPeriodChange} />
+    </div>
+  );
 }

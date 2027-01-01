@@ -15,6 +15,7 @@ import {
   X,
   AlertTriangle,
   Calendar,
+  ChevronDown,
   Users,
   FileText,
   Check,
@@ -293,7 +294,7 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                   <AlertCircle aria-hidden="true" className="w-5 h-5 text-danger" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 id="osha-warning-title" className="font-display text-2xl font-semibold text-bone tracking-[-0.03em] mb-2">
+                  <h3 id="osha-warning-title" className="type-novel text-2xl font-semibold text-bone tracking-[-0.03em] mb-2">
                     OSHA Reporting Required
                   </h3>
                   <p className="text-sm text-bone-2 mb-3 leading-relaxed">
@@ -304,18 +305,18 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                   <p className="text-[13px] text-bone-2 mb-5 break-words font-mono tabular-nums [overflow-wrap:anywhere]">
                     1-800-321-OSHA (6742) &middot; osha.gov/opa/electronic-reporting
                   </p>
-                  <div className="flex gap-3">
+                  <div className="flex flex-col gap-3 sm:flex-row">
                     <button
                       type="button"
                       onClick={() => setShowOshaWarning(false)}
-                      className="flex-1 px-4 py-2.5 rounded-none text-sm font-medium bg-white/[0.06] text-bone-2 hover:bg-white/[0.1] border border-line-dark transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+                      className="flex-1 px-4 py-2.5 rounded-none text-sm font-medium bg-surface-2 text-bone-2 hover:bg-surface-3 border border-line-dark transition-colors motion-reduce:transition-none duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
                     >
                       Go Back
                     </button>
                     <button
                       type="button"
                       onClick={handleSubmit}
-                      className="flex-1 px-3 py-2.5 rounded-none text-sm font-semibold bg-ember text-void hover:bg-ember/90 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+                      className="cta-ember cta-shape-leaf flex-1 px-3 py-2.5 text-sm font-semibold bg-ember text-void hover:bg-ember/90 transition-colors motion-reduce:transition-none duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
                     >
                       I Understand, Submit
                     </button>
@@ -364,7 +365,7 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                     <AlertTriangle aria-hidden="true" className="w-4 h-4 text-bone-2" />
                   </div>
                   <div className="flex min-w-0 flex-col gap-1.5">
-                    <h2 id="incident-modal-title" className="font-display text-[clamp(1.5rem,5vw,2rem)] font-semibold text-bone leading-tight tracking-[-0.03em]">Log Incident</h2>
+                    <h2 id="incident-modal-title" className="type-novel text-[clamp(1.5rem,5vw,2rem)] font-semibold text-bone leading-tight tracking-[-0.03em]">Log <span className="type-editorial-alt">Incident</span></h2>
                     <p className="order-first font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">OSHA 300/301 Compliant</p>
                   </div>
                 </div>
@@ -376,7 +377,7 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                   )}
                   <button
                     onClick={onClose}
-                    className="min-w-11 p-2 rounded-none hover:bg-white/[0.08] text-bone-2 hover:text-bone transition-all duration-200"
+                    className="min-w-11 p-2 rounded-none hover:bg-surface-3 text-bone-2 hover:text-bone transition-colors motion-reduce:transition-none duration-200"
                     aria-label="Close incident form"
                   >
                     <X aria-hidden="true" className="w-4 h-4" />
@@ -414,46 +415,52 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                     onToggle={() => toggleSection('basic')}
                     required
                   >
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid min-w-0 grid-cols-1 gap-3 xs:grid-cols-2">
                       {/* Date */}
                       <div>
-                        <label className="text-[13px] font-medium text-bone-2 mb-1 block">Date *</label>
-                        <input
+                        <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">Date *</label>
+                        <div className="relative min-w-0"><input
                           type="date"
                           value={formData.incident_date}
                           onChange={(e) => setFormData(prev => ({ ...prev, incident_date: e.target.value }))}
                           max={new Date().toISOString().split('T')[0]}
                           required
-                          className="min-h-11 min-w-0 w-full px-2.5 py-2 rounded-none bg-surface-2 border border-line-dark text-bone text-[13px] focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200"
+                          className="!pr-9 [color-scheme:light] [&::-webkit-calendar-picker-indicator]:opacity-0 min-h-11 min-w-0 w-full px-2.5 py-2 rounded-none bg-paper border border-line-light text-ink text-base sm:text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200"
                         />
+<Calendar aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+</div>
                       </div>
                       {/* Time */}
                       <div>
-                        <label className="text-[13px] font-medium text-bone-2 mb-1 block">Time {isOshaRecordable && '*'}</label>
-                        <input
+                        <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">Time {isOshaRecordable && '*'}</label>
+                        <div className="relative min-w-0"><input
                           type="time"
                           value={formData.incident_time || ''}
                           onChange={(e) => setFormData(prev => ({ ...prev, incident_time: e.target.value || null }))}
                           required={isOshaRecordable}
-                          className="min-h-11 min-w-0 w-full px-2.5 py-2 rounded-none bg-surface-2 border border-line-dark text-bone text-[13px] focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200"
+                          className="!pr-9 [color-scheme:light] [&::-webkit-calendar-picker-indicator]:opacity-0 min-h-11 min-w-0 w-full px-2.5 py-2 rounded-none bg-paper border border-line-light text-ink text-base sm:text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200"
                         />
+<Clock aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+</div>
                       </div>
                       {/* Work Site - Full Width */}
-                      <div className="col-span-2">
-                        <label className="text-[13px] font-medium text-bone-2 mb-1 block">
+                      <div className="xs:col-span-2">
+                        <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">
                           Work Site {isOshaRecordable && '*'}
                         </label>
-                        <select
+                        <div className="relative min-w-0"><select
                           value={formData.work_site_id || ""}
                           onChange={(e) => handleWorkSiteChange(e.target.value)}
                           required={isOshaRecordable}
-                          className="min-h-11 min-w-0 w-full px-2.5 py-2 rounded-none bg-surface-2 border border-line-dark text-bone text-[13px] focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200"
+                          className="appearance-none !pr-9 [color-scheme:light] min-h-11 min-w-0 w-full px-2.5 py-2 rounded-none bg-paper border border-line-light text-ink text-base sm:text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200"
                         >
                           <option value="">Select site</option>
                           {workSites.map((site) => (
                             <option key={site.id} value={site.id}>{site.name}</option>
                           ))}
                         </select>
+<ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+</div>
                       </div>
                     </div>
                   </CollapsibleSection>
@@ -470,8 +477,8 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                     </p>
                     <div className="grid grid-cols-1 gap-2">
                       <div>
-                        <label className="text-[13px] font-medium text-bone-2 mb-1 block">Job</label>
-                        <select
+                        <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">Job</label>
+                        <div className="relative min-w-0"><select
                           value={formData.job_id || ""}
                           onChange={(e) => {
                             const jobId = e.target.value || null;
@@ -482,7 +489,7 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                               crew_id: job?.crew_id ?? prev.crew_id,
                             }));
                           }}
-                          className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-surface-2 border border-line-dark text-bone text-[13px] focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200"
+                          className="appearance-none !pr-9 [color-scheme:light] min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-paper border border-line-light text-ink text-base sm:text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200"
                         >
                           <option value="">None</option>
                           {jobs.map((job) => (
@@ -492,30 +499,34 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                             </option>
                           ))}
                         </select>
+<ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+</div>
                       </div>
                       <div>
-                        <label className="text-[13px] font-medium text-bone-2 mb-1 block">Crew</label>
-                        <select
+                        <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">Crew</label>
+                        <div className="relative min-w-0"><select
                           value={formData.crew_id || ""}
                           onChange={(e) =>
                             setFormData((prev) => ({ ...prev, crew_id: e.target.value || null }))
                           }
-                          className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-surface-2 border border-line-dark text-bone text-[13px] focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200"
+                          className="appearance-none !pr-9 [color-scheme:light] min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-paper border border-line-light text-ink text-base sm:text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200"
                         >
                           <option value="">None</option>
                           {crews.map((crew) => (
                             <option key={crew.id} value={crew.id}>{crew.name}</option>
                           ))}
                         </select>
+<ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+</div>
                       </div>
                       <div>
-                        <label className="text-[13px] font-medium text-bone-2 mb-1 block">Supervisor</label>
-                        <select
+                        <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">Supervisor</label>
+                        <div className="relative min-w-0"><select
                           value={formData.supervisor_id || ""}
                           onChange={(e) =>
                             setFormData((prev) => ({ ...prev, supervisor_id: e.target.value || null }))
                           }
-                          className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-surface-2 border border-line-dark text-bone text-[13px] focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200"
+                          className="appearance-none !pr-9 [color-scheme:light] min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-paper border border-line-light text-ink text-base sm:text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200"
                         >
                           <option value="">None</option>
                           {employees
@@ -531,6 +542,8 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                               </option>
                             ))}
                         </select>
+<ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+</div>
                       </div>
                     </div>
                   </CollapsibleSection>
@@ -545,9 +558,9 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                     badge={isOshaRecordable ? "OSHA" : undefined}
                     badgeColor="amber"
                   >
-                    {/* Severity - Compact Pills */}
+                    {/* Severity - Selection chips */}
                     <div>
-                      <label className="text-[13px] font-medium text-bone-2 mb-1.5 block">Severity *</label>
+                      <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1.5 block">Severity *</label>
                       <div className="flex flex-wrap gap-1.5">
                         {SEVERITY_OPTIONS.map((option) => (
                           <button
@@ -556,10 +569,10 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                             onClick={() => setFormData(prev => ({ ...prev, severity: option.value }))}
                             aria-pressed={formData.severity === option.value}
                             className={cn(
-                              "px-2 py-1 rounded-none text-[13px] font-medium border transition-all",
+                              "px-2 py-1 rounded-none text-[13px] font-medium border transition-colors motion-reduce:transition-none",
                               formData.severity === option.value
-                                ? "bg-ember/10 border-ember text-bone"
-                                : "bg-white/5 border-line-dark text-bone-2 hover:border-line-dark"
+                                ? "bg-ember/10 border-ember text-ember"
+                                : "bg-surface-2 border-line-dark text-bone-2 hover:border-line-dark"
                             )}
                           >
                             {option.label}
@@ -570,7 +583,7 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
 
                     {/* Incident Type - Compact */}
                     <div>
-                      <label className="text-[13px] font-medium text-bone-2 mb-1.5 block">Type *</label>
+                      <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1.5 block">Type *</label>
                       <div className="flex flex-wrap gap-1.5">
                         {INCIDENT_TYPES.map((type) => (
                           <button
@@ -579,10 +592,10 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                             onClick={() => setFormData(prev => ({ ...prev, incident_type: type.value }))}
                             aria-pressed={formData.incident_type === type.value}
                             className={cn(
-                              "px-2 py-1 rounded-none text-[13px] font-medium border transition-all",
+                              "px-2 py-1 rounded-none text-[13px] font-medium border transition-colors motion-reduce:transition-none",
                               formData.incident_type === type.value
-                                ? "bg-ember/10 border-ember text-bone"
-                                : "bg-white/5 border-line-dark text-bone-2 hover:border-line-dark"
+                                ? "bg-ember/10 border-ember text-ember"
+                                : "bg-surface-2 border-line-dark text-bone-2 hover:border-line-dark"
                             )}
                           >
                             {type.label}
@@ -594,7 +607,7 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                     {/* Injury/Illness Type - Show only for recordable */}
                     {isOshaRecordable && (
                       <div>
-                        <label className="text-[13px] font-medium text-bone-2 mb-1.5 block">Injury/Illness *</label>
+                        <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1.5 block">Injury/Illness *</label>
                         <div className="flex flex-wrap gap-1.5">
                           {INJURY_ILLNESS_TYPES.map((type) => (
                             <button
@@ -603,10 +616,10 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                               onClick={() => setFormData(prev => ({ ...prev, injury_illness_type: type.value }))}
                             aria-pressed={formData.injury_illness_type === type.value}
                               className={cn(
-                                "px-2 py-1 rounded-none text-[13px] font-medium border transition-all",
+                                "px-2 py-1 rounded-none text-[13px] font-medium border transition-colors motion-reduce:transition-none",
                                 formData.injury_illness_type === type.value
-                                  ? "bg-ember/10 border-ember text-bone"
-                                  : "bg-white/5 border-line-dark text-bone-2 hover:border-line-dark"
+                                  ? "bg-ember/10 border-ember text-ember"
+                                  : "bg-surface-2 border-line-dark text-bone-2 hover:border-line-dark"
                               )}
                             >
                               {type.label}
@@ -627,7 +640,7 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                   >
                     {/* Description */}
                     <div>
-                      <label className="text-[13px] font-medium text-bone-2 mb-1 block">Description *</label>
+                      <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">Description *</label>
                       <div className="relative">
                         <textarea
                           value={formData.description}
@@ -635,7 +648,7 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                           placeholder="What happened?"
                           rows={2}
                           required
-                          className="min-h-11 min-w-0 w-full px-2 py-1.5 pr-14 rounded-none bg-surface-2 border border-line-dark text-bone text-[13px] focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200 resize-none placeholder:text-bone/60"
+                          className="min-h-11 min-w-0 w-full px-2 py-1.5 pr-14 rounded-none bg-paper border border-line-light text-ink text-base sm:text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200 resize-none placeholder:text-ink-2"
                         />
                         <div className="absolute right-1.5 top-1.5">
                           <VoiceInputButton
@@ -643,7 +656,7 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                             currentValue={formData.description}
                             appendMode={true}
                             size="sm"
-                            className="!min-h-11 !min-w-11 !rounded-none !bg-surface-3 !p-2 !text-bone focus-visible:!ring-ember"
+                            className="!min-h-11 !min-w-11 !rounded-none !bg-paper-2 !p-2 !text-ink focus-visible:!ring-ember"
                           />
                         </div>
                       </div>
@@ -653,25 +666,25 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                     {isOshaRecordable && (
                       <>
                         <div>
-                          <label className="text-[13px] font-medium text-bone-2 mb-1 block">Activity before incident *</label>
+                          <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">Activity before incident *</label>
                           <input
                             type="text"
                             value={formData.what_doing_before}
                             onChange={(e) => setFormData(prev => ({ ...prev, what_doing_before: e.target.value }))}
                             placeholder="e.g., Climbing ladder"
                             required={isOshaRecordable}
-                            className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-surface-2 border border-line-dark text-bone text-[13px] focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200 placeholder:text-bone/60"
+                            className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-paper border border-line-light text-ink text-base sm:text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200 placeholder:text-ink-2"
                           />
                         </div>
                         <div>
-                          <label className="text-[13px] font-medium text-bone-2 mb-1 block">Object/substance that caused harm *</label>
+                          <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">Object/substance that caused harm *</label>
                           <input
                             type="text"
                             value={formData.object_substance_harmed}
                             onChange={(e) => setFormData(prev => ({ ...prev, object_substance_harmed: e.target.value }))}
                             placeholder="e.g., Chainsaw, branch, floor"
                             required={isOshaRecordable}
-                            className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-surface-2 border border-line-dark text-bone text-[13px] focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200 placeholder:text-bone/60"
+                            className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-paper border border-line-light text-ink text-base sm:text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200 placeholder:text-ink-2"
                           />
                         </div>
                       </>
@@ -679,7 +692,7 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
 
                     {/* Body Parts - Compact */}
                     <div>
-                      <label className="text-[13px] font-medium text-bone-2 mb-1 block">
+                      <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">
                         Body part(s) {isOshaRecordable && '*'}
                       </label>
                       <div className="flex flex-wrap gap-1 max-h-48 overflow-y-auto">
@@ -690,10 +703,10 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                             onClick={() => toggleBodyPart(part.value)}
                             aria-pressed={formData.body_parts_affected.includes(part.value)}
                             className={cn(
-                              "px-1.5 py-0.5 rounded-none text-[13px] font-medium border transition-all",
+                              "px-1.5 py-0.5 rounded-none text-[13px] font-medium border transition-colors motion-reduce:transition-none",
                               formData.body_parts_affected.includes(part.value)
-                                ? "bg-ember/10 border-ember text-bone"
-                                : "bg-white/5 border-line-dark text-bone-2 hover:border-line-dark"
+                                ? "bg-ember/10 border-ember text-ember"
+                                : "bg-surface-2 border-line-dark text-bone-2 hover:border-line-dark"
                             )}
                           >
                             {part.label}
@@ -719,10 +732,10 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                         onClick={() => setFormData(prev => ({ ...prev, emergency_room_treatment: !prev.emergency_room_treatment }))}
                             aria-pressed={formData.emergency_room_treatment}
                         className={cn(
-                          "flex-1 px-2 py-2 rounded-none text-[13px] font-medium border transition-all text-center",
+                          "flex-1 px-2 py-2 rounded-none text-[13px] font-medium border transition-colors motion-reduce:transition-none text-center",
                           formData.emergency_room_treatment
-                            ? "bg-ember/10 border-ember text-bone"
-                            : "bg-white/5 border-line-dark text-bone-2"
+                            ? "bg-ember/10 border-ember text-ember"
+                            : "bg-surface-2 border-line-dark text-bone-2"
                         )}
                       >
                         {formData.emergency_room_treatment && <Check aria-hidden="true" className="w-3 h-3 inline mr-1" />}
@@ -733,10 +746,10 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                         onClick={() => setFormData(prev => ({ ...prev, hospitalized_overnight: !prev.hospitalized_overnight }))}
                             aria-pressed={formData.hospitalized_overnight}
                         className={cn(
-                          "flex-1 px-2 py-2 rounded-none text-[13px] font-medium border transition-all text-center",
+                          "flex-1 px-2 py-2 rounded-none text-[13px] font-medium border transition-colors motion-reduce:transition-none text-center",
                           formData.hospitalized_overnight
-                            ? "bg-ember/10 border-ember text-bone"
-                            : "bg-white/5 border-line-dark text-bone-2"
+                            ? "bg-ember/10 border-ember text-ember"
+                            : "bg-surface-2 border-line-dark text-bone-2"
                         )}
                       >
                         {formData.hospitalized_overnight && <Check aria-hidden="true" className="w-3 h-3 inline mr-1" />}
@@ -746,25 +759,25 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
 
                     {/* Provider fields - Compact */}
                     {(formData.emergency_room_treatment || formData.hospitalized_overnight) && (
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid min-w-0 grid-cols-1 gap-3 xs:grid-cols-2">
                         <div>
-                          <label className="text-[13px] font-medium text-bone-2 mb-1 block">Physician</label>
+                          <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">Physician</label>
                           <input
                             type="text"
                             value={formData.physician_name || ''}
                             onChange={(e) => setFormData(prev => ({ ...prev, physician_name: e.target.value || null }))}
                             placeholder="Dr. Name"
-                            className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-surface-2 border border-line-dark text-bone text-[13px] focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200 placeholder:text-bone/60"
+                            className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-paper border border-line-light text-ink text-base sm:text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200 placeholder:text-ink-2"
                           />
                         </div>
                         <div>
-                          <label className="text-[13px] font-medium text-bone-2 mb-1 block">Facility</label>
+                          <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">Facility</label>
                           <input
                             type="text"
                             value={formData.treatment_facility || ''}
                             onChange={(e) => setFormData(prev => ({ ...prev, treatment_facility: e.target.value || null }))}
                             placeholder="Hospital"
-                            className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-surface-2 border border-line-dark text-bone text-[13px] focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200 placeholder:text-bone/60"
+                            className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-paper border border-line-light text-ink text-base sm:text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200 placeholder:text-ink-2"
                           />
                         </div>
                       </div>
@@ -783,7 +796,7 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                     >
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="text-[13px] font-medium text-bone-2 mb-1.5 block">
+                          <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1.5 block">
                             Days Away From Work
                           </label>
                           <input
@@ -795,12 +808,12 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                               days_away_from_work: e.target.value ? parseInt(e.target.value) : null
                             }))}
                             placeholder="0"
-                            className="min-h-11 min-w-0 w-full px-3 py-2.5 rounded-none bg-surface-2 border border-line-dark text-bone text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200 placeholder:text-bone/60"
+                            className="min-h-11 min-w-0 w-full px-3 py-2.5 rounded-none bg-paper border border-line-light text-ink text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200 placeholder:text-ink-2"
                           />
                           <p className="mt-1 text-[13px] text-bone-2">Calendar days (exclude day of injury)</p>
                         </div>
                         <div>
-                          <label className="text-[13px] font-medium text-bone-2 mb-1.5 block">
+                          <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1.5 block">
                             Days of Restricted Duty
                           </label>
                           <input
@@ -812,7 +825,7 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                               days_restricted_duty: e.target.value ? parseInt(e.target.value) : null
                             }))}
                             placeholder="0"
-                            className="min-h-11 min-w-0 w-full px-3 py-2.5 rounded-none bg-surface-2 border border-line-dark text-bone text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200 placeholder:text-bone/60"
+                            className="min-h-11 min-w-0 w-full px-3 py-2.5 rounded-none bg-paper border border-line-light text-ink text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200 placeholder:text-ink-2"
                           />
                           <p className="mt-1 text-[13px] text-bone-2">Days on light/modified duty</p>
                         </div>
@@ -832,7 +845,7 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                     {isOshaRecordable && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                         <div>
-                          <label className="text-[13px] font-medium text-bone-2 mb-1.5 block">
+                          <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1.5 block">
                             Employee Job Title *
                           </label>
                           <input
@@ -841,35 +854,37 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                             onChange={(e) => setFormData(prev => ({ ...prev, employee_job_title: e.target.value || null }))}
                             placeholder="e.g., Tree Trimmer, Equipment Operator"
                             required={isOshaRecordable}
-                            className="min-h-11 min-w-0 w-full px-3 py-2.5 rounded-none bg-surface-2 border border-line-dark text-bone text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200 placeholder:text-bone/60"
+                            className="min-h-11 min-w-0 w-full px-3 py-2.5 rounded-none bg-paper border border-line-light text-ink text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200 placeholder:text-ink-2"
                           />
                         </div>
                         <div>
-                          <label className="text-[13px] font-medium text-bone-2 mb-1.5 block">
+                          <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1.5 block">
                             Time Began Work That Day
                           </label>
-                          <input
+                          <div className="relative min-w-0"><input
                             type="time"
                             value={formData.time_began_work || ''}
                             onChange={(e) => setFormData(prev => ({ ...prev, time_began_work: e.target.value || null }))}
-                            className="min-h-11 min-w-0 w-full px-3 py-2.5 rounded-none bg-surface-2 border border-line-dark text-bone text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200"
+                            className="!pr-9 [color-scheme:light] [&::-webkit-calendar-picker-indicator]:opacity-0 min-h-11 min-w-0 w-full px-3 py-2.5 rounded-none bg-paper border border-line-light text-ink text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200"
                           />
+<Clock aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+</div>
                         </div>
                       </div>
                     )}
 
                     {/* Involved Employees */}
                     <div>
-                      <label className="text-[13px] font-medium text-bone-2 mb-2 block">
+                      <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-2 block">
                         Involved Employees
                       </label>
                       {isLoadingOptions ? (
-                        <div className="flex items-center justify-center py-4 text-bone-2 rounded-none bg-white/5 border border-line-dark">
-                          <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin mr-2" />
+                        <div className="flex items-center justify-center py-4 text-bone-2 rounded-none bg-surface-2 border border-line-dark">
+                          <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin motion-reduce:animate-none mr-2" />
                           Loading employees...
                         </div>
                       ) : employees.length === 0 ? (
-                        <div className="flex items-center justify-center py-4 text-bone-2 rounded-none bg-white/5 border border-line-dark">
+                        <div className="flex items-center justify-center py-4 text-bone-2 rounded-none bg-surface-2 border border-line-dark">
                           <Users aria-hidden="true" className="w-4 h-4 mr-2" />
                           No employees found
                         </div>
@@ -882,7 +897,7 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                               value={employeeSearch}
                               onChange={(e) => setEmployeeSearch(e.target.value)}
                               placeholder="Search employees..."
-                              className="min-h-11 min-w-0 w-full pl-9 pr-3 py-2 bg-surface-2 text-bone text-[13px] placeholder:text-bone/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ember"
+                              className="min-h-11 min-w-0 w-full pl-9 pr-3 py-2 bg-paper text-ink text-base sm:text-sm placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ember"
                             />
                           </div>
                           <div className="max-h-40 overflow-y-auto p-2">
@@ -899,10 +914,10 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                                     onClick={() => toggleInvolvedUser(emp.user_id)}
                             aria-pressed={formData.involved_user_ids.includes(emp.user_id)}
                                     className={cn(
-                                      "px-2 py-1.5 rounded-none text-[13px] text-left transition-all truncate flex items-center gap-1",
+                                      "px-2 py-1.5 rounded-none text-[13px] text-left transition-colors motion-reduce:transition-none truncate flex items-center gap-1",
                                       formData.involved_user_ids.includes(emp.user_id)
-                                        ? "bg-ember/10 text-bone border border-ember"
-                                        : "hover:bg-white/5 text-bone-2 border border-transparent"
+                                        ? "bg-ember/10 text-ember border border-ember"
+                                        : "hover:bg-surface-3 text-bone-2 border border-transparent"
                                     )}
                                   >
                                     {formData.involved_user_ids.includes(emp.user_id) && (
@@ -920,70 +935,74 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                       {/* OSHA 301: Employee Demographics (recordable only) */}
                       {isOshaRecordable && (
                         <div className="space-y-3 pt-3 border-t border-line-dark">
-                          <p className="text-[13px] font-medium text-bone-2">Employee Demographics (OSHA 301)</p>
+                          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">Employee Demographics (OSHA 301)</p>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div className="sm:col-span-2">
-                              <label className="text-[13px] font-medium text-bone-2 mb-1 block">Street Address</label>
+                              <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">Street Address</label>
                               <input
                                 type="text"
                                 autoComplete="street-address"
                                 value={demographics.employee_street_address}
                                 onChange={(e) => setDemographics((p) => ({ ...p, employee_street_address: e.target.value }))}
                                 placeholder="123 Main St"
-                                className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-surface-2 border border-line-dark text-bone text-[13px] focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200 placeholder:text-bone/60"
+                                className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-paper border border-line-light text-ink text-base sm:text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200 placeholder:text-ink-2"
                               />
                             </div>
                             <div>
-                              <label className="text-[13px] font-medium text-bone-2 mb-1 block">City</label>
+                              <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">City</label>
                               <input
                                 type="text"
                                 autoComplete="address-level2"
                                 value={demographics.employee_city}
                                 onChange={(e) => setDemographics((p) => ({ ...p, employee_city: e.target.value }))}
                                 placeholder="City"
-                                className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-surface-2 border border-line-dark text-bone text-[13px] focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200 placeholder:text-bone/60"
+                                className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-paper border border-line-light text-ink text-base sm:text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200 placeholder:text-ink-2"
                               />
                             </div>
                             <div>
-                              <label className="text-[13px] font-medium text-bone-2 mb-1 block">State</label>
-                              <select
+                              <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">State</label>
+                              <div className="relative min-w-0"><select
                                 autoComplete="address-level1"
                                 value={demographics.employee_state}
                                 onChange={(e) => setDemographics((p) => ({ ...p, employee_state: e.target.value }))}
-                                className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-surface-2 border border-line-dark text-bone text-[13px] focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200"
+                                className="appearance-none !pr-9 [color-scheme:light] min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-paper border border-line-light text-ink text-base sm:text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200"
                               >
                                 <option value="">Select</option>
                                 {US_STATES.map((s) => (
                                   <option key={s} value={s}>{s}</option>
                                 ))}
                               </select>
+<ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+</div>
                             </div>
                             <div>
-                              <label className="text-[13px] font-medium text-bone-2 mb-1 block">ZIP</label>
+                              <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">ZIP</label>
                               <input
                                 type="text"
                                 autoComplete="postal-code"
                                 value={demographics.employee_zip}
                                 onChange={(e) => setDemographics((p) => ({ ...p, employee_zip: e.target.value }))}
                                 placeholder="ZIP"
-                                className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-surface-2 border border-line-dark text-bone text-[13px] focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200 placeholder:text-bone/60"
+                                className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-paper border border-line-light text-ink text-base sm:text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200 placeholder:text-ink-2"
                               />
                             </div>
                             <div>
-                              <label className="text-[13px] font-medium text-bone-2 mb-1 block">Date of Birth</label>
-                              <input
+                              <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">Date of Birth</label>
+                              <div className="relative min-w-0"><input
                                 type="date"
                                 autoComplete="bday"
                                 value={demographics.employee_date_of_birth}
                                 onChange={(e) => setDemographics((p) => ({ ...p, employee_date_of_birth: e.target.value }))}
-                                className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-surface-2 border border-line-dark text-bone text-[13px] focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200"
+                                className="!pr-9 [color-scheme:light] [&::-webkit-calendar-picker-indicator]:opacity-0 min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-paper border border-line-light text-ink text-base sm:text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200"
                               />
+<Calendar aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+</div>
                             </div>
                             <div>
-                              <label className="text-[13px] font-medium text-bone-2 mb-1 block">Sex</label>
+                              <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">Sex</label>
                               <div className="flex flex-wrap gap-2">
                                 {SEX_OPTIONS.map((opt) => (
-                                  <label key={opt.value} className="flex items-center gap-1 text-[13px] text-bone-2 cursor-pointer">
+                                  <label key={opt.value} className="flex min-h-11 items-center gap-2 text-sm text-bone-2 cursor-pointer">
                                     <input
                                       type="radio"
                                       name="employee_sex"
@@ -1000,13 +1019,15 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                           </div>
                           {formData.severity === 'fatality' && (
                             <div>
-                              <label className="text-[13px] font-medium text-bone-2 mb-1 block">Date of Death</label>
-                              <input
+                              <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-1 block">Date of Death</label>
+                              <div className="relative min-w-0"><input
                                 type="date"
                                 value={demographics.date_of_death}
                                 onChange={(e) => setDemographics((p) => ({ ...p, date_of_death: e.target.value }))}
-                                className="min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-surface-2 border border-line-dark text-bone text-[13px] focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-surface-3 transition-all duration-200"
+                                className="!pr-9 [color-scheme:light] [&::-webkit-calendar-picker-indicator]:opacity-0 min-h-11 min-w-0 w-full px-2 py-1.5 rounded-none bg-paper border border-line-light text-ink text-base sm:text-sm focus:outline-none focus-visible:border-ember focus-visible:ring-2 focus-visible:ring-ember focus:bg-paper-2 transition-colors motion-reduce:transition-none duration-200"
                               />
+<Calendar aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+</div>
                             </div>
                           )}
                           <div className="flex items-center gap-2">
@@ -1017,7 +1038,7 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                               onChange={(e) => setDemographics((p) => ({ ...p, privacy_case: e.target.checked }))}
                               className="rounded-none border-line-dark"
                             />
-                            <label htmlFor="privacy_case" className="text-[13px] text-bone-2">
+                            <label htmlFor="privacy_case" className="flex min-h-11 items-center text-[13px] text-bone-2">
                               Privacy concern case — do not enter employee name on OSHA 300 Log (29 CFR 1904.12)
                             </label>
                           </div>
@@ -1035,7 +1056,7 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                   >
                     {/* Contributing Factors */}
                     <div>
-                      <label className="text-[13px] font-medium text-bone-2 mb-2 block">Contributing Factors</label>
+                      <label className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 mb-2 block">Contributing Factors</label>
                       <div className="flex flex-wrap gap-2">
                         {CONTRIBUTING_FACTORS.map((factor) => (
                           <button
@@ -1044,10 +1065,10 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                             onClick={() => toggleContributingFactor(factor.value)}
                             aria-pressed={formData.contributing_factors.includes(factor.value)}
                             className={cn(
-                              "px-3 py-1.5 rounded-none text-[13px] font-medium border transition-all",
+                              "px-3 py-1.5 rounded-none text-[13px] font-medium border transition-colors motion-reduce:transition-none",
                               formData.contributing_factors.includes(factor.value)
-                                ? "bg-ember/10 border-ember text-bone"
-                                : "bg-white/5 border-line-dark text-bone-2 hover:border-line-dark"
+                                ? "bg-ember/10 border-ember text-ember"
+                                : "bg-surface-2 border-line-dark text-bone-2 hover:border-line-dark"
                             )}
                           >
                             {formData.contributing_factors.includes(factor.value) && (
@@ -1073,12 +1094,12 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                         aria-label="Preventable Incident"
                         className={cn(
                           "w-12 h-11 shrink-0 rounded-none border border-line-dark transition-colors relative",
-                          formData.preventable ? "bg-ember" : "bg-white/20"
+                          formData.preventable ? "border-ember bg-ember/10 text-ember" : "bg-surface-2 text-bone-2"
                         )}
                       >
                         <div
                           className={cn(
-                            "absolute top-3 w-4 h-4 rounded-none bg-bone transition-transform motion-reduce:transition-none",
+                            "absolute top-3 w-4 h-4 rounded-none bg-current transition-transform motion-reduce:transition-none",
                             formData.preventable ? "left-7" : "left-1"
                           )}
                         />
@@ -1098,11 +1119,11 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex w-full flex-wrap items-center justify-end gap-3 sm:w-auto">
                     <button
                       type="button"
                       onClick={onClose}
-                      className="px-4 py-2.5 rounded-none text-sm font-medium text-bone-2 hover:text-bone hover:bg-white/[0.06] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+                      className="px-4 py-2.5 rounded-none text-sm font-medium text-bone-2 hover:text-bone hover:bg-surface-3 transition-colors motion-reduce:transition-none duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
                     >
                       Cancel
                     </button>
@@ -1111,17 +1132,17 @@ export default function IncidentLoggingModal({ isOpen, onClose }: IncidentLoggin
                       data-testid="incident-logging-submit"
                       disabled={logIncidentMutation.isPending || !formData.description.trim()}
                       className={cn(
-                        "px-6 py-2.5 rounded-none text-sm font-semibold transition-all duration-200 ",
+                        "cta-ember cta-shape-leaf min-h-11 px-6 py-2.5 text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none ",
                         "bg-ember text-void border border-ember",
                         "hover:bg-ember/90 hover:border-ember",
-                        "disabled:bg-surface-3 disabled:text-bone-2 disabled:border-line-dark disabled:cursor-not-allowed disabled:shadow-none",
+                        "disabled:bg-surface-3 disabled:text-bone-2 disabled:border-line-dark disabled:cursor-not-allowed disabled:shadow-none disabled:border-dashed",
                         "flex items-center gap-2",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
                       )}
                     >
                       {logIncidentMutation.isPending ? (
                         <>
-                          <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin" />
+                          <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin motion-reduce:animate-none" />
                           Saving...
                         </>
                       ) : (

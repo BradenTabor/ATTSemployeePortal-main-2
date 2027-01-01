@@ -14,6 +14,17 @@ import {
 } from "recharts";
 import { format, parseISO } from "date-fns";
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 export interface DailyCompliancePoint {
   date: string;
   percentage: number;
@@ -38,24 +49,26 @@ export default function ComplianceRateTrend({
 }: ComplianceRateTrendProps) {
   if (isLoading) {
     return (
-      <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-        <h3 className="text-sm font-semibold text-white mb-3">Completion rate (30 days)</h3>
-        <div className="h-64 w-full animate-pulse rounded-lg bg-white/[0.05]" aria-hidden />
+      <div className="relative min-w-0 rounded-none border border-line-light bg-paper p-4 text-ink sm:p-5">
+        <FrameTicks />
+      <h3 className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink mb-3">Completion rate (30 days)</h3>
+        <div className="h-64 w-full animate-pulse motion-reduce:animate-none rounded-none bg-ink/10" aria-hidden />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-4">
-        <h3 className="text-sm font-semibold text-white mb-2">Completion rate (30 days)</h3>
-        <p className="text-sm text-red-300" role="alert">
+      <div className="relative rounded-none border border-danger/40 bg-surface-1 p-4 text-bone">
+        <FrameTicks />
+      <h3 className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone mb-2">Completion rate (30 days)</h3>
+        <p className="text-sm text-danger" role="alert">
           {error.message}
         </p>
         <button
           type="button"
           onClick={() => refetch()}
-          className="mt-2 text-sm font-medium text-amber-400 hover:text-amber-300 focus-visible:outline focus-visible:ring-2 focus-visible:ring-amber-400/50 rounded px-2 py-1"
+          className="min-h-11 mt-2 border border-line-dark bg-surface-2 text-sm font-medium text-bone-2 hover:text-bone focus-visible:outline focus-visible:ring-2 focus-visible:ring-ember rounded-none px-2 py-1"
         >
           Retry
         </button>
@@ -65,8 +78,9 @@ export default function ComplianceRateTrend({
 
   if (!data.length) {
     return (
-      <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 flex flex-col items-center justify-center min-h-[200px]">
-        <p className="text-sm text-white/50">No briefing data for this period.</p>
+      <div className="relative rounded-none border border-line-light bg-paper p-4 text-ink sm:p-5 flex flex-col items-center justify-center min-h-[200px]">
+        <FrameTicks />
+        <p className="text-sm text-ink-2">No briefing data for this period.</p>
       </div>
     );
   }
@@ -76,8 +90,9 @@ export default function ComplianceRateTrend({
   );
 
   return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-      <h3 className="text-sm font-semibold text-white mb-3">
+    <div className="relative min-w-0 rounded-none border border-line-light bg-paper p-4 text-ink sm:p-5">
+      <FrameTicks />
+      <h3 className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink mb-3">
         Completion rate (30 days) — target {targetPercent}%
       </h3>
       <div className="h-64 w-full min-w-0">
@@ -88,24 +103,25 @@ export default function ComplianceRateTrend({
           >
             <XAxis
               dataKey="date"
-              tick={{ fill: "rgba(255,255,255,0.6)", fontSize: 11 }}
-              tickLine={{ stroke: "rgba(255,255,255,0.1)" }}
+              tick={{ fill: "#6A6966", fontSize: 11 }}
+              tickLine={{ stroke: "rgba(39,38,37,0.16)" }}
               tickFormatter={(v) => format(parseISO(v), "M/d")}
             />
             <YAxis
               domain={[0, 100]}
-              tick={{ fill: "rgba(255,255,255,0.6)", fontSize: 11 }}
-              tickLine={{ stroke: "rgba(255,255,255,0.1)" }}
-              axisLine={{ stroke: "rgba(255,255,255,0.1)" }}
+              tick={{ fill: "#6A6966", fontSize: 11 }}
+              tickLine={{ stroke: "rgba(39,38,37,0.16)" }}
+              axisLine={{ stroke: "rgba(39,38,37,0.16)" }}
               tickFormatter={(v) => `${v}%`}
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "rgba(18,26,21,0.95)",
-                border: "1px solid rgba(255,255,255,0.1)",
-                borderRadius: "8px",
+                backgroundColor: "#EFEEEA",
+                border: "1px solid rgba(39,38,37,0.16)",
+                borderRadius: 0,
               }}
-              labelStyle={{ color: "rgba(255,255,255,0.9)" }}
+              labelStyle={{ color: "#272625" }}
+              itemStyle={{ color: "#272625" }}
               labelFormatter={(v) => format(parseISO(v), "MMM d, yyyy")}
               formatter={(value, _name, props) => [
                 `${value ?? 0}% (${props?.payload?.completed ?? 0}/${props?.payload?.total ?? 0})`,
@@ -114,16 +130,17 @@ export default function ComplianceRateTrend({
             />
             <ReferenceLine
               y={targetPercent}
-              stroke="rgba(174,219,63,0.6)"
+              stroke="#6A6966"
               strokeDasharray="4 4"
               strokeWidth={1}
             />
             <Line
               type="monotone"
               dataKey="percentage"
-              stroke="#3DDC84"
+              stroke="#00A1FF"
               strokeWidth={2}
-              dot={{ fill: "#3DDC84", r: 3 }}
+              dot={{ fill: "#00A1FF", r: 3 }}
+              isAnimationActive={false}
               name="Completed %"
             />
           </LineChart>
