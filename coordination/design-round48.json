@@ -71,7 +71,11 @@
         "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
         "tests/unit/pages/AdminRewardCatalog.test.tsx",
         "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
-        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx"
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/HistoryEmptyState.test.tsx",
+        "tests/unit/components/HistoryErrorState.test.tsx",
+        "tests/unit/components/HistoryPageShell.test.tsx",
+        "tests/unit/components/HistoryPagination.test.tsx"
       ],
       "outputs": [
         "src/pages/forms/FormHistory.tsx",
