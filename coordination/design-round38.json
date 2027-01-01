@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r38.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "telemetry-r38",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 38 AdminTelemetry DEEP restyle (round-37 graders: Telemetry still has lime rounded cards, pill tags, native select/date inputs, rounded 'Refresh metrics' button, tiny low-contrast grey helper text on near-black, large void under 'Seasons'). Read coordination/design-contract-r38.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/pages/admin/AdminTelemetry.tsx and AdminDashboard.tsx first.\n\nEdit ONLY src/pages/admin/AdminTelemetry.tsx.\n\n1) Eliminate ALL lime/emerald/green accent styling (keep verdant ONLY as tiny live/success status dots): the Gamification section's lime-tinted rounded panels, lime text/icons/bars, pill tags, rounded-xl/2xl cards \u2192 rebuild as square hairline CANOPY void/surface panels with 4-corner ticks, mono uppercase labels, bone/bone-2 readable text (>=13-14px body, 4.5:1 contrast), ember #FF3D00 for active/selected/primary, blueprint only info/illustration.\n2) Replace every native/unstyled control: selects and date inputs styled square hairline on surface-2/paper with custom ChevronDown icon inset right (pr-9) and 44px min-height; 'Refresh metrics' becomes a square neutral secondary button (or ember leaf primary if it is the page's single primary action) \u2014 no rounded pills; all filter rows wrap cleanly at 390px (no orphan '90d' or stretched button next to it; use grid/flex-wrap with min-w-0).\n3) Fix layout balance: fill or tighten the empty right/void under 'Seasons' with useful data or equal-height card grid; tab strip use shared AdminSegmentedControl or unified ember outline+tint; KPI numbers .type-numeric; single editorial page header (.type-novel + italic accent).\n4) Loading skeletons lit matching loaded geometry; empty/error states; mobile 390x844 compact cards/tables, no horizontal overflow; first content visible early.\n5) Keep EVERY hook/query/handler/id/aria/testid/logic exactly. No data changes.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r38.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminTelemetry.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminTelemetry.tsx"
+      ]
+    },
+    {
+      "id": "headers-r38",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 38 admin header/tab unification + Activity data clarity (round-37 graders: Users & Activity and Safety & Compliance stack TWO page titles before content; Compliance uses two different tab styles and lime shield/underline; Users select chevron hugs edge + uneven filter padding; active user shows 'Unknown'; duration '47h 58m' unexplained). Read coordination/design-contract-r38.md, docs/design/design-system.md, src/index.css, src/pages/admin/AdminUsers.tsx, AdminUserActivity.tsx, AdminComplianceAudit.tsx, AdminOperationsHub.tsx and src/components/admin/AdminSegmentedControl.tsx first.\n\nEdit ONLY AdminUsers.tsx, AdminUserActivity.tsx, AdminComplianceAudit.tsx.\n\n1) ONE header per page: remove/merge the duplicate inner page-title row (e.g., outer 'Users & Activity' + inner 'Users & Activity' title/tabs) so there is a single editorial display title (Syne .type-novel + Instrument italic accent where present) and the tabs/actions sit beside or under it; content starts higher; keep breadcrumbs/aria if present.\n2) Unify tabs: primary and secondary tabs on these pages must use the same selected treatment (ember border + ember text + ember/10 tint, square, 44px) \u2014 prefer AdminSegmentedControl for segmented groups; remove boxed-orange vs underlined-lime mixes; remove lime/emerald shield/tab underline/icons (verdant status dots only).\n3) Form controls: custom select chevron inset right (pr-9) with square hairline surface, 44px min-height; even filter-panel padding; date inputs styled.\n4) Activity clarity: replace 'Unknown' active-user label with a meaningful fallback ('Team member' or the session's available name/email fallback, never raw 'Unknown'); clarify the 47h 58m duration with an explicit label/tooltip (e.g., 'Total recorded time in range') and ensure it is derived from the same filtered range shown; no fabricated values.\n5) Container width aligned to the shared 1320px grid with consistent gutters; mobile 390x844 single-column, no overflow.\n6) Keep EVERY hook/query/handler/id/aria/testid/table semantics/logic exactly. No data changes.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r38.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminUsers.tsx",
+        "src/pages/admin/AdminUserActivity.tsx",
+        "src/pages/admin/AdminComplianceAudit.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/pages/admin/AdminOperationsHub.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminUsers.tsx",
+        "src/pages/admin/AdminUserActivity.tsx",
+        "src/pages/admin/AdminComplianceAudit.tsx"
+      ]
+    },
+    {
+      "id": "safetyrewards-r38",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 38 AdminSafetyRewardsPage polish (round-37 graders: glossy emoji-like trophy beside line icons; tabs/buttons consistency; mobile action wrapping). Read coordination/design-contract-r38.md, src/index.css, src/pages/admin/AdminSafetyRewardsPage.tsx and AdminDashboard.tsx first.\n\nEdit ONLY src/pages/admin/AdminSafetyRewardsPage.tsx.\n\n1) Replace ANY emoji/glossy trophy glyph with a lucide-react line icon (Trophy/Award/Medal) sized h-5 w-5 strokeWidth 1.6 in ember/bone on a square hairline tile \u2014 consistent with other icons; audit the file for any other emoji.\n2) Ensure all tab/filter selected states use ember border + ember text + ember/10 tint (no solid green/lime, no solid ember except primary CTA leaf); square corners + ticks; neutral secondary buttons; mobile 390x844: action buttons don't wrap mid-label (whitespace-nowrap; allow row wrap/full-width stacking), 44px targets, no overflow.\n3) Keep every hook/query/handler/id/aria/testid/logic exactly.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 2 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r38.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminSafetyRewardsPage.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminSafetyRewardsPage.tsx"
+      ]
+    },
+    {
+      "id": "certs-r38",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 38 expansion: restyle AdminCertifications to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r38.md, docs/design/design-system.md, src/index.css, src/pages/admin/AdminCertifications.tsx, AdminDashboard.tsx and src/components/admin/certifications/CertificationsManagementSection.tsx (read-only reference; do not edit it) first.\n\nEdit ONLY src/pages/admin/AdminCertifications.tsx.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface panels + hairlines, warm paper for certification document/table areas, 4-corner ticks, .type-novel title + italic accent, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection), neutral secondary buttons, blueprint illustration/info only, verdant status dots only, danger errors, square corners, no pill/glow/lime.\n2) Header/hero (single header, no duplicates), KPI/stat cards (.type-numeric), filters/search/selects (styled square, chevron inset), certification list/table (paper rows, square hairline status chips), modals/drawers inside file, loading skeleton (lit), empty/error states, mobile 390x844 single-column card reflow 44px targets no overflow.\n3) Keep every hook/query/handler/id/aria/testid/logic exactly; no data changes; reduced motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r38.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminCertifications.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/admin/certifications/CertificationsManagementSection.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminCertifications.tsx"
+      ]
+    }
+  ]
+}
