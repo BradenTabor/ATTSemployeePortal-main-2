@@ -119,9 +119,10 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 23 `1798794823283-0cee9ebd` (4 jobs) complete + integrated checks green.
 - Round 22 private capture (75 files, max-candidate 32 incl. desktop-announcements-open + mobile-admin-sections-open) + both graders: **Opus 4.00 PASS (all D1-D8=4)**, **Astra 4.25 PASS (all F>=4; F2/F8=5)**. ✅ Both graders pass current scope. Feedback `docs/design/review/round22-feedback.md`.
 - Build dispatch count: 101 jobs across 46 runs.
-- Round 24 (`coordination/design-round24.json`: settings-r24, safety-r24, contact-r24, dashboard-r24) → RUNNING; watcher `proc_ab405cd22014` notifies on completion. PR #10 commented with the round-22 both-grader pass.
-- Build dispatch count: 105 jobs across 47 runs.
-- Next action: integrate round 24 → capture round 23 with routes /admin,/forms,/profile,/announcements,/settings,/contact,/team-contacts (test /dashboard redirect for admin before adding) → grade both → expand admin subpages + JSA/DVIR + role dashboards; then full-app final capture + deploy.
+- Round 24 `1798812863361-5d1c82a7`: settings-r24 + contact-r24 complete + integrated checks green; safety-r24 blocked needing briefing components; dashboard-r24 blocked needing WelcomeHeader output.
+- Round 24b (`coordination/design-round24b.json`: safety-r24b, dashboard-r24b) → RUNNING; watcher `proc_b8e1725156d5` notifies on completion.
+- Build dispatch count: 109 jobs across 49 runs.
+- Next action: integrate round 24b → capture round 23 with routes /admin,/forms,/profile,/announcements,/settings,/contact,/team-contacts (test /dashboard) → grade both → expand admin subpages + JSA/DVIR + role dashboards; final capture + deploy.
 
 ## Actual checks, mutations, cost, remaining unknowns
 - Baseline gates green; every integrated round green: typecheck, lint, unit 976 pass / 43 skipped, build + bundle check.
