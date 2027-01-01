@@ -10,6 +10,36 @@ import { QUALIFICATION_LABELS } from "../../../types/electricalQualification";
 import { toast } from "../../../lib/toast";
 import { Z } from "@/lib/zIndex";
 
+function containDialogFocus(event: React.KeyboardEvent<HTMLDivElement>) {
+  if (event.key !== 'Tab') return;
+  const controls = Array.from(
+    event.currentTarget.querySelectorAll<HTMLElement>(
+      'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]',
+    ),
+  ).filter((control) => control.getClientRects().length > 0);
+  const first = controls[0];
+  const last = controls[controls.length - 1];
+  if (!first || !last) return;
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+function CornerTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 text-ember/70">
+      <span className="absolute -left-px -top-px h-2 w-2 border-l border-t border-current" />
+      <span className="absolute -right-px -top-px h-2 w-2 border-r border-t border-current" />
+      <span className="absolute -bottom-px -left-px h-2 w-2 border-b border-l border-current" />
+      <span className="absolute -bottom-px -right-px h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 const LEVELS: ElectricalQualificationLevel[] = [
   "unqualified",
   "line_clearance_tree_trimmer",
@@ -174,42 +204,48 @@ export function WorkerQualificationsImportModal({
 
   const content = (
     <div style={{ zIndex: Z.modal }}
-      className="fixed inset-0 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 flex items-center justify-center bg-void/80 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="import-csv-title"
       onClick={handleClose}
     >
       <div
-        className="relative w-full max-w-lg rounded-xl border border-white/10 bg-gray-900 shadow-xl"
+        className="relative flex max-h-[calc(100dvh-2rem)] w-full min-w-0 max-w-lg flex-col border border-line-light bg-paper text-ink [--canopy-disabled-text:#6A6966]"
+        onKeyDownCapture={containDialogFocus}
+        onKeyUp={(event) => {
+          if (event.key === "Escape") handleClose();
+        }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-          <h2 id="import-csv-title" className="text-lg font-semibold text-white">
+        <CornerTicks />
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line-dark bg-surface-1 px-5 py-4 text-bone sm:px-6">
+          <h2 id="import-csv-title" className="font-display text-2xl font-semibold tracking-tight text-bone">
             Import CSV
           </h2>
           <button
             type="button"
+            autoFocus
             onClick={handleClose}
-            className="rounded-lg p-2 text-white/60 hover:bg-white/10 hover:text-white"
+            className="flex min-h-11 min-w-11 items-center justify-center border border-line-dark text-bone-2 hover:bg-surface-2 hover:text-bone focus-visible:outline focus-visible:outline-ember"
             aria-label="Close"
           >
             <X className="h-5 w-5" aria-hidden />
           </button>
         </div>
 
-        <div className="max-h-[70vh] overflow-y-auto px-4 py-4 space-y-4">
+        <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
           {step === "file" && (
             <>
-              <p className="text-sm text-white/80">
-                Expected format: <code className="rounded bg-white/10 px-1">worker_id</code>,{" "}
-                <code className="rounded bg-white/10 px-1">new_level</code>
+              <p className="text-sm text-ink">
+                Expected format: <code className="rounded-none bg-paper-3 px-1">worker_id</code>,{" "}
+                <code className="rounded-none bg-paper-3 px-1">new_level</code>
               </p>
-              <p className="text-sm text-white/60">
+              <p className="text-sm text-ink-2">
                 <button
                   type="button"
                   onClick={downloadTemplate}
-                  className="text-emerald-400 hover:underline"
+                  className="min-h-11 border border-line-light px-3 py-2 font-medium text-ink hover:bg-paper-3 focus-visible:outline focus-visible:outline-ember"
                 >
                   Download template
                 </button>
@@ -220,7 +256,7 @@ export function WorkerQualificationsImportModal({
                   type="file"
                   accept=".csv"
                   onChange={handleFileChange}
-                  className="block w-full text-sm text-white/80 file:mr-3 file:rounded file:border-0 file:bg-emerald-500/20 file:px-3 file:py-1.5 file:text-emerald-300"
+                  className="block min-h-11 w-full min-w-0 max-w-full border border-dashed border-line-light p-2 text-sm text-ink file:mr-3 file:min-h-11 file:rounded-none file:border file:border-solid file:border-line-light file:bg-paper-2 file:px-3 file:py-2 file:text-ink hover:file:bg-paper-3 focus-visible:outline focus-visible:outline-ember"
                 />
               </label>
             </>
@@ -228,24 +264,24 @@ export function WorkerQualificationsImportModal({
 
           {step === "validation" && (
             <>
-              <p className="text-sm text-red-300 font-medium">
+              <p className="border-l-2 border-danger pl-3 text-sm font-medium text-[#A51D28]" role="alert">
                 Please fix the following errors:
               </p>
-              <ul className="list-disc list-inside space-y-1 text-sm text-red-200/90">
+              <ul className="list-inside list-disc space-y-2 break-words text-sm text-[#A51D28]">
                 {validationErrors.map((err, i) => (
                   <li key={i}>
                     Row {err.rowIndex}: {err.message}
                   </li>
                 ))}
               </ul>
-              <p className="text-sm text-white/60">
+              <p className="text-sm text-ink-2">
                 {validRows.length > 0 ? (
                   <>
                     {validRows.length} row(s) are valid. Fix errors and re-upload, or{" "}
                     <button
                       type="button"
                       onClick={() => setStep("preview")}
-                      className="text-emerald-400 hover:underline"
+                      className="inline-flex min-h-11 items-center border border-line-light px-3 py-2 font-medium text-ink hover:bg-paper-3 focus-visible:outline focus-visible:outline-ember"
                     >
                       continue with valid rows only
                     </button>
@@ -258,7 +294,7 @@ export function WorkerQualificationsImportModal({
               <button
                 type="button"
                 onClick={() => setStep("file")}
-                className="rounded-lg border border-white/20 px-3 py-1.5 text-sm text-white"
+                className="min-h-11 border border-line-light px-3 py-2 text-sm text-ink hover:bg-paper-3 focus-visible:outline focus-visible:outline-ember"
               >
                 Choose another file
               </button>
@@ -267,32 +303,35 @@ export function WorkerQualificationsImportModal({
 
           {step === "preview" && (
             <>
-              <p className="text-sm text-white/80">
+              <p className="text-sm text-ink">
                 {validRows.length} row(s) will be updated:
               </p>
-              <div className="overflow-x-auto rounded-lg border border-white/10">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-white/10 text-white/60">
+              <div className="min-w-0 border border-line-light bg-paper p-3 sm:p-0">
+                <table className="block w-full text-left text-xs sm:table">
+                  <thead className="hidden font-mono text-[11px] uppercase tracking-wide sm:table-header-group">
+                    <tr className="border-b border-line-light text-ink-2">
                       <th className="px-3 py-2 font-medium">Worker ID</th>
                       <th className="px-3 py-2 font-medium">Current level</th>
                       <th className="px-3 py-2 font-medium">New level</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="grid gap-3 sm:table-row-group">
                     {validRows.map((r, i) => {
                       const worker = workersById[r.worker_id];
                       return (
-                        <tr key={i} className="border-b border-white/5">
-                          <td className="px-3 py-2 text-white/80 font-mono">
+                        <tr key={i} className="grid border-b border-line-light pb-3 last:border-0 sm:table-row sm:pb-0">
+                          <td className="px-3 py-2 font-mono text-[11px] text-ink">
+                            <span className="mb-1 block uppercase tracking-wide text-ink-2 sm:hidden">Worker ID</span>
                             {r.worker_id.slice(0, 8)}…
                           </td>
-                          <td className="px-3 py-2 text-white/70">
+                          <td className="px-3 py-2 text-ink-2">
+                            <span className="mb-1 block font-mono text-[11px] uppercase tracking-wide sm:hidden">Current level</span>
                             {worker
                               ? getLevelLabel(worker.electrical_qualification_level)
                               : "—"}
                           </td>
-                          <td className="px-3 py-2 text-white/70">
+                          <td className="px-3 py-2 text-ink-2">
+                            <span className="mb-1 block font-mono text-[11px] uppercase tracking-wide sm:hidden">New level</span>
                             {getLevelLabel(r.new_level)}
                           </td>
                         </tr>
@@ -301,18 +340,18 @@ export function WorkerQualificationsImportModal({
                   </tbody>
                 </table>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-3 border-t border-line-light pt-4">
                 <button
                   type="button"
                   onClick={handleConfirmImport}
-                  className="rounded-lg bg-emerald-500/20 px-3 py-1.5 text-sm font-medium text-emerald-300 ring-1 ring-emerald-500/40 hover:bg-emerald-500/30"
+                  className="min-h-11 cta-shape-leaf border border-ember bg-ember px-4 py-2 text-sm font-semibold text-void hover:bg-[#E63700] focus-visible:outline focus-visible:outline-ember"
                 >
                   Confirm import
                 </button>
                 <button
                   type="button"
                   onClick={() => setStep("file")}
-                  className="rounded-lg border border-white/20 px-3 py-1.5 text-sm text-white"
+                  className="min-h-11 border border-line-light px-4 py-2 text-sm text-ink hover:bg-paper-3 focus-visible:outline focus-visible:outline-ember"
                 >
                   Cancel
                 </button>
@@ -320,15 +359,22 @@ export function WorkerQualificationsImportModal({
             </>
           )}
 
+          {step === "results" && results === null && (
+            <div role="status" className="space-y-3 border border-line-light bg-paper-2 p-4 text-sm text-ink-2">
+              <p>Importing qualifications…</p>
+              <div aria-hidden className="h-12 bg-ink/15 motion-safe:animate-pulse" />
+            </div>
+          )}
+
           {step === "results" && results !== null && (
             <>
-              <p className="text-sm font-medium text-white">
+              <p className="text-sm font-medium text-ink">
                 {successCount} updated successfully, {failCount} failed.
               </p>
               {failedWithReason.length > 0 && (
                 <>
-                  <p className="text-sm text-red-300">Failed rows:</p>
-                  <ul className="list-disc list-inside text-sm text-red-200/90">
+                  <p className="text-sm text-[#A51D28]">Failed rows:</p>
+                  <ul className="list-inside list-disc space-y-2 break-words text-sm text-[#A51D28]" role="alert">
                     {failedWithReason.map(({ row: r, result }, i) => {
                       const reason =
                         result?.status === "rejected"
@@ -347,7 +393,7 @@ export function WorkerQualificationsImportModal({
               <button
                 type="button"
                 onClick={handleClose}
-                className="rounded-lg bg-emerald-500/20 px-3 py-1.5 text-sm font-medium text-emerald-300 ring-1 ring-emerald-500/40 hover:bg-emerald-500/30"
+                className="min-h-11 cta-shape-leaf border border-ember bg-ember px-4 py-2 text-sm font-semibold text-void hover:bg-[#E63700] focus-visible:outline focus-visible:outline-ember"
               >
                 Done
               </button>

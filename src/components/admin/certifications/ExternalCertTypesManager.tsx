@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, Pencil, Archive, Award, X } from 'lucide-react';
+import { Plus, Pencil, Archive, Award, X, ChevronDown } from 'lucide-react';
 import {
   useExternalCertificationTypes,
   useCreateExternalCertificationType,
@@ -15,6 +15,43 @@ import { EXTERNAL_CERT_CATEGORY_LABELS } from '../../../types/externalCertificat
 import { glass } from '../../../lib/glass';
 import { toast } from '../../../lib/toast';
 import { Z } from "@/lib/zIndex";
+
+const surfaces: Record<keyof Pick<typeof glass, 'card' | 'subtle' | 'elevated' | 'danger'>, string> = {
+  card: 'relative border border-line-light bg-paper text-ink [--canopy-disabled-text:#6A6966]',
+  subtle: 'relative border border-line-dark bg-surface-1 text-bone',
+  elevated: 'relative border border-line-light bg-paper text-ink [--canopy-disabled-text:#6A6966]',
+  danger: 'relative border border-danger bg-surface-1 text-danger',
+};
+
+function containDialogFocus(event: React.KeyboardEvent<HTMLDivElement>) {
+  if (event.key !== 'Tab') return;
+  const controls = Array.from(
+    event.currentTarget.querySelectorAll<HTMLElement>(
+      'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]',
+    ),
+  ).filter((control) => control.getClientRects().length > 0);
+  const first = controls[0];
+  const last = controls[controls.length - 1];
+  if (!first || !last) return;
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+function CornerTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 text-ember/70">
+      <span className="absolute -left-px -top-px h-2 w-2 border-l border-t border-current" />
+      <span className="absolute -right-px -top-px h-2 w-2 border-r border-t border-current" />
+      <span className="absolute -bottom-px -left-px h-2 w-2 border-b border-l border-current" />
+      <span className="absolute -bottom-px -right-px h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 interface FormState {
   name: string;
@@ -73,7 +110,7 @@ function TypeFormModal({
 
   return (
     <div style={{ zIndex: Z.modal }}
-      className="fixed inset-0 flex items-center justify-center p-4 bg-black/60"
+      className="fixed inset-0 flex items-center justify-center p-4 bg-void/80"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ext-cert-type-modal-title"
@@ -81,23 +118,26 @@ function TypeFormModal({
       data-testid="ext-cert-type-modal"
     >
       <div
-        className={`${glass.elevated} w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden`}
+        className={`${surfaces.elevated} flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col`}
+        onKeyDownCapture={containDialogFocus}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
           if (e.key === 'Escape') onClose();
         }}
       >
-        <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3 sm:px-6">
+        <CornerTicks />
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line-dark bg-surface-1 px-5 py-4 text-bone sm:px-6">
           <h3
             id="ext-cert-type-modal-title"
-            className="text-base font-semibold text-white"
+            className="min-w-0 font-display text-xl font-semibold leading-tight tracking-tight text-bone"
           >
             {editing ? 'Edit Certification Type' : 'Add Certification Type'}
           </h3>
           <button
             type="button"
+            autoFocus
             onClick={onClose}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-gray-400 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+            className="flex min-h-11 min-w-11 shrink-0 items-center justify-center border border-line-dark text-bone-2 hover:bg-surface-2 hover:text-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
             aria-label="Close"
           >
             <X className="h-5 w-5" aria-hidden />
@@ -105,7 +145,7 @@ function TypeFormModal({
         </div>
 
         <form
-          className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 space-y-4"
+          className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6"
           onSubmit={(e) => {
             e.preventDefault();
             onSubmit();
@@ -114,7 +154,7 @@ function TypeFormModal({
           <div>
             <label
               htmlFor="ect-name"
-              className="mb-1 block text-sm font-medium text-white/80"
+              className="mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2"
             >
               Name
             </label>
@@ -127,7 +167,7 @@ function TypeFormModal({
               onBlur={() => {
                 if (!editing) onChange({ slug: slugify(form.name) });
               }}
-              className="w-full min-h-[44px] rounded-lg border border-white/20 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-gray-500 focus-visible:border-emerald-500/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+              className="w-full min-w-0 min-h-[44px] rounded-none border border-line-light bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-2 focus-visible:border-ember focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
               placeholder="e.g. CDL Class A"
             />
           </div>
@@ -136,7 +176,7 @@ function TypeFormModal({
             <div>
               <label
                 htmlFor="ect-slug"
-                className="mb-1 block text-sm font-medium text-white/80"
+                className="mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2"
               >
                 Slug
               </label>
@@ -146,7 +186,7 @@ function TypeFormModal({
                 required
                 value={form.slug}
                 onChange={(e) => onChange({ slug: slugify(e.target.value) })}
-                className="w-full min-h-[44px] rounded-lg border border-white/20 bg-black/30 px-3 py-2 text-sm text-white/60 placeholder:text-gray-500 focus-visible:border-emerald-500/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+                className="w-full min-w-0 min-h-[44px] rounded-none border border-line-light bg-paper px-3 py-2 text-sm text-ink-2 placeholder:text-ink-2 focus-visible:border-ember focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
                 placeholder="auto-generated-from-name"
               />
             </div>
@@ -155,7 +195,7 @@ function TypeFormModal({
           <div>
             <label
               htmlFor="ect-description"
-              className="mb-1 block text-sm font-medium text-white/80"
+              className="mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2"
             >
               Description
             </label>
@@ -164,7 +204,7 @@ function TypeFormModal({
               rows={3}
               value={form.description}
               onChange={(e) => onChange({ description: e.target.value })}
-              className="w-full rounded-lg border border-white/20 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-gray-500 focus-visible:border-emerald-500/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+              className="min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-2 focus-visible:border-ember focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
               placeholder="Optional description…"
             />
           </div>
@@ -172,30 +212,33 @@ function TypeFormModal({
           <div>
             <label
               htmlFor="ect-category"
-              className="mb-1 block text-sm font-medium text-white/80"
+              className="mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2"
             >
               Category
             </label>
-            <select
-              id="ect-category"
-              value={form.category}
-              onChange={(e) =>
-                onChange({ category: e.target.value as ExternalCertCategory })
-              }
-              className="w-full min-h-[44px] rounded-lg border border-white/20 bg-black/30 px-3 py-2 text-sm text-white focus-visible:border-emerald-500/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
-            >
-              {CATEGORY_ENTRIES.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                id="ect-category"
+                value={form.category}
+                onChange={(e) =>
+                  onChange({ category: e.target.value as ExternalCertCategory })
+                }
+                className="min-h-11 w-full min-w-0 appearance-none rounded-none border border-line-light bg-paper py-2 pl-3 pr-9 text-sm text-ink focus-visible:border-ember focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+              >
+                {CATEGORY_ENTRIES.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden />
+            </div>
           </div>
 
           <div>
             <label
               htmlFor="ect-validity"
-              className="mb-1 block text-sm font-medium text-white/80"
+              className="mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2"
             >
               Validity (months)
             </label>
@@ -205,35 +248,38 @@ function TypeFormModal({
               min={1}
               value={form.validity_months}
               onChange={(e) => onChange({ validity_months: e.target.value })}
-              className="w-full min-h-[44px] rounded-lg border border-white/20 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-gray-500 focus-visible:border-emerald-500/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+              className="w-full min-w-0 min-h-[44px] rounded-none border border-line-light bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-2 focus-visible:border-ember focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
               placeholder="Leave blank for no expiry"
             />
           </div>
 
           <label className="flex min-h-[44px] cursor-pointer items-center gap-3">
-            <input
-              type="checkbox"
-              checked={form.is_required}
-              onChange={(e) => onChange({ is_required: e.target.checked })}
-              className="h-4 w-4 rounded border-white/30 bg-white/10 text-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
-            />
-            <span className="text-sm text-white/80">
+            <span className="relative inline-flex h-5 w-5 shrink-0">
+              <input
+                type="checkbox"
+                checked={form.is_required}
+                onChange={(e) => onChange({ is_required: e.target.checked })}
+                className="h-5 w-5 appearance-none rounded-none border border-ink/30 bg-paper checked:border-ember checked:bg-ember/10 focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+              />
+              {form.is_required && <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm leading-none text-ember">✓</span>}
+            </span>
+            <span className="text-sm text-ink">
               Required for all workers
             </span>
           </label>
 
-          <div className="flex items-center justify-end gap-3 border-t border-white/10 pt-4">
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line-light pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] rounded-lg px-4 py-2 text-sm font-medium text-white/60 hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+              className="min-h-[44px] rounded-none border border-line-light px-4 py-2 text-sm font-medium text-ink-2 hover:text-ink hover:bg-paper-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isPending || !form.name.trim() || (!editing && !form.slug.trim())}
-              className="min-h-[44px] rounded-lg bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-500 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+              className="min-h-11 cta-shape-leaf border border-ember bg-ember px-5 py-2 text-sm font-semibold text-void hover:bg-[#E63700] disabled:border-dashed disabled:[--line-dark:rgba(39,38,37,0.32)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
             >
               {isPending ? 'Saving…' : editing ? 'Save Changes' : 'Create'}
             </button>
@@ -369,25 +415,27 @@ export function ExternalCertTypesManager() {
   if (error) {
     return (
       <div
-        className={`${glass.card} p-6 text-center text-red-400`}
+        className={`${surfaces.danger} p-6 text-sm`}
         role="alert"
       >
+        <CornerTicks />
         Failed to load certification types.
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="text-base font-semibold text-white sm:text-lg">
+    <div className="min-w-0 space-y-4">
+      <div className="relative flex flex-col items-start justify-between gap-4 border border-line-dark bg-surface-1 p-5 text-bone sm:flex-row sm:items-center sm:p-6">
+        <CornerTicks />
+        <h3 className="font-display text-xl font-semibold leading-tight tracking-tight text-bone sm:text-2xl">
           External Certification Types
         </h3>
         <button
           type="button"
           onClick={openCreate}
           data-testid="ext-cert-types-add"
-          className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 cta-shape-leaf border border-ember bg-ember px-4 py-2 text-sm font-semibold text-void hover:bg-[#E63700] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember sm:w-auto"
         >
           <Plus className="h-4 w-4" aria-hidden />
           Add Certification Type
@@ -395,11 +443,14 @@ export function ExternalCertTypesManager() {
       </div>
 
       {isLoading ? (
-        <div className={`${glass.subtle} p-6 text-center text-white/70`}>
+        <div className={`${surfaces.subtle} space-y-3 p-6 text-bone-2`} role="status">
+          <CornerTicks />
           Loading…
+          {[0, 1, 2].map((row) => <div key={row} aria-hidden className="h-16 border border-line-dark bg-paper/20 motion-safe:animate-pulse" />)}
         </div>
       ) : activeTypes.length === 0 ? (
-        <div className={`${glass.subtle} p-6 text-center text-white/70`}>
+        <div className={`${surfaces.subtle} p-6 text-sm text-bone-2`}>
+          <CornerTicks />
           No external certification types configured yet.
         </div>
       ) : (
@@ -409,30 +460,32 @@ export function ExternalCertTypesManager() {
             return (
               <li
                 key={t.id}
-                className={`${glass.card} flex min-h-[44px] flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4`}
+                className={`${surfaces.card} flex min-h-[44px] flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4`}
               >
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/20">
-                    <Award className="h-5 w-5 text-amber-400" aria-hidden />
+                <CornerTicks />
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-line-light">
+                    <Award className="h-5 w-5 text-ink-2" aria-hidden />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-medium text-white">{t.name}</p>
-                      <span className="inline-flex items-center rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-medium text-amber-300">
+                      <p className="break-words font-medium text-ink">{t.name}</p>
+                      <span className="inline-flex items-center border border-line-light px-2 py-1 font-mono text-[11px] uppercase tracking-wide text-ink-2">
                         {EXTERNAL_CERT_CATEGORY_LABELS[t.category]}
                       </span>
                       {t.is_required && (
-                        <span className="inline-flex items-center rounded-full bg-red-500/20 px-2 py-0.5 text-xs font-medium text-red-300">
+                        <span className="inline-flex items-center border border-line-light px-2 py-1 font-mono text-[11px] uppercase tracking-wide text-ink">
                           Required
                         </span>
                       )}
                       {holders > 0 && (
-                        <span className="inline-flex items-center rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-medium text-emerald-300">
+                        <span className="inline-flex items-center border border-line-light px-2 py-1 font-mono text-[11px] tabular-nums text-ink-2">
+                          <span aria-hidden className="mr-1.5 h-1.5 w-1.5 bg-verdant-500" />
                           {holders} holder{holders !== 1 ? 's' : ''}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-white/60">
+                    <p className="text-xs text-ink-2">
                       {t.validity_months
                         ? `Valid for ${t.validity_months} month${t.validity_months !== 1 ? 's' : ''}`
                         : 'No expiry'}
@@ -444,7 +497,7 @@ export function ExternalCertTypesManager() {
                   <button
                     type="button"
                     onClick={() => openEdit(t)}
-                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg border border-white/10 text-white/60 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-none border border-line-light text-ink-2 hover:bg-paper-3 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
                     aria-label={`Edit ${t.name}`}
                   >
                     <Pencil className="h-4 w-4" aria-hidden />
@@ -453,7 +506,7 @@ export function ExternalCertTypesManager() {
                     type="button"
                     onClick={() => handleArchive(t)}
                     disabled={updateType.isPending}
-                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg border border-white/10 text-white/60 hover:bg-amber-500/20 hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 disabled:opacity-50"
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center border border-line-light text-ink-2 hover:bg-paper-3 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember disabled:border-dashed disabled:[--line-dark:rgba(39,38,37,0.32)]"
                     aria-label={`Archive ${t.name}`}
                   >
                     <Archive className="h-4 w-4" aria-hidden />
@@ -470,26 +523,26 @@ export function ExternalCertTypesManager() {
           <button
             type="button"
             onClick={() => setShowArchived((p) => !p)}
-            className="min-h-[44px] text-sm font-medium text-white/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+            className="min-h-11 border border-line-dark px-3 py-2 text-sm font-medium text-bone-2 hover:bg-surface-2 hover:text-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
           >
             {showArchived ? 'Hide' : 'Show'} archived ({archivedTypes.length})
           </button>
           {showArchived && (
-            <ul className="mt-2 space-y-2 opacity-60">
+            <ul className="mt-2 space-y-2">
               {archivedTypes.map((t) => (
                 <li
                   key={t.id}
-                  className={`${glass.subtle} flex min-h-[44px] items-center gap-3 p-3`}
+                  className={`${surfaces.card} flex min-h-[44px] items-center gap-3 p-4`}
                 >
                   <Award
-                    className="h-4 w-4 shrink-0 text-white/40"
+                    className="h-4 w-4 shrink-0 text-ink-2"
                     aria-hidden
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm text-white/80 line-through">
+                    <p className="text-sm text-ink line-through">
                       {t.name}
                     </p>
-                    <p className="text-xs text-white/40">
+                    <p className="text-xs text-ink-2">
                       {EXTERNAL_CERT_CATEGORY_LABELS[t.category]}
                     </p>
                   </div>

@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Upload, Loader2 } from 'lucide-react';
+import { X, Upload, Loader2, ChevronDown } from 'lucide-react';
 import { addMonths, format } from 'date-fns';
 import { glass } from '../../../lib/glass';
 import { toast } from '../../../lib/toast';
@@ -16,6 +16,43 @@ import type {
 } from '../../../types/externalCertification';
 import { Z } from "@/lib/zIndex";
 
+const surfaces: Record<keyof Pick<typeof glass, 'card' | 'subtle' | 'elevated' | 'danger'>, string> = {
+  card: 'relative border border-line-light bg-paper text-ink [--canopy-disabled-text:#6A6966]',
+  subtle: 'relative border border-line-dark bg-surface-1 text-bone',
+  elevated: 'relative border border-line-light bg-paper text-ink [--canopy-disabled-text:#6A6966]',
+  danger: 'relative border border-danger bg-surface-1 text-danger',
+};
+
+function containDialogFocus(event: React.KeyboardEvent<HTMLDivElement>) {
+  if (event.key !== 'Tab') return;
+  const controls = Array.from(
+    event.currentTarget.querySelectorAll<HTMLElement>(
+      'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]',
+    ),
+  ).filter((control) => control.getClientRects().length > 0);
+  const first = controls[0];
+  const last = controls[controls.length - 1];
+  if (!first || !last) return;
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+function CornerTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 text-ember/70">
+      <span className="absolute -left-px -top-px h-2 w-2 border-l border-t border-current" />
+      <span className="absolute -right-px -top-px h-2 w-2 border-r border-t border-current" />
+      <span className="absolute -bottom-px -left-px h-2 w-2 border-b border-l border-current" />
+      <span className="absolute -bottom-px -right-px h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 interface ExternalCertModalProps {
   mode: 'assign' | 'edit';
   workerId: string;
@@ -25,10 +62,10 @@ interface ExternalCertModalProps {
 }
 
 const inputClass =
-  'w-full rounded-lg border border-white/10 bg-gray-800 px-3 py-2 text-sm text-white ' +
-  'placeholder:text-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50';
+  'min-h-11 min-w-0 w-full max-w-full rounded-none border border-line-light bg-paper px-3 py-2 text-sm text-ink ' +
+  'placeholder:text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember disabled:[--line-dark:rgba(39,38,37,0.32)]';
 
-const labelClass = 'block text-sm font-medium text-white/80 mb-1';
+const labelClass = 'mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2';
 
 export function ExternalCertModal({
   mode,
@@ -140,28 +177,31 @@ export function ExternalCertModal({
 
   const modal = (
     <div style={{ zIndex: Z.modal }}
-      className="fixed inset-0 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 flex items-center justify-center bg-void/80 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className={`${glass.elevated} w-full max-w-md p-6`}>
-        <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-white">
+      <div className={`${surfaces.elevated} max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain p-5 sm:p-6`} onKeyDownCapture={containDialogFocus} role="dialog" aria-modal="true" aria-labelledby="external-cert-modal-title">
+        <CornerTicks />
+        <div className="mb-5 flex items-start justify-between gap-3 border-b border-line-light pb-4">
+          <h2 id="external-cert-modal-title" className="min-w-0 font-display text-2xl font-semibold leading-tight tracking-tight text-ink">
             {mode === 'assign' ? 'Assign Certification' : 'Edit Certification'}
           </h2>
           <button
             type="button"
+            autoFocus
             onClick={onClose}
-            className="rounded-lg p-1.5 text-white/50 transition-colors hover:bg-white/10 hover:text-white"
+            aria-label="Close"
+            className="flex min-h-11 min-w-11 shrink-0 items-center justify-center border border-line-light text-ink-2 transition-colors duration-150 motion-reduce:transition-none hover:bg-paper-3 hover:text-ink focus-visible:outline focus-visible:outline-ember"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" aria-hidden />
           </button>
         </div>
 
-        <p className="mb-4 text-sm text-white/50">
+        <p className="mb-4 text-sm text-ink-2">
           {mode === 'assign' ? 'Assign to' : 'Editing for'}{' '}
-          <span className="font-medium text-white/80">{workerName}</span>
+          <span className="font-medium text-ink">{workerName}</span>
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -169,24 +209,27 @@ export function ExternalCertModal({
           <div>
             <label className={labelClass}>Certification Type</label>
             {mode === 'assign' ? (
-              <select
-                value={certTypeId}
-                onChange={(e) => {
-                  setCertTypeId(e.target.value);
-                  autoFillExpiration(issuedDate, e.target.value);
-                }}
-                className={inputClass}
-                required
-              >
-                <option value="">Select type…</option>
-                {certTypes
-                  .filter((t) => t.is_active)
-                  .map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
-              </select>
+              <div className="relative">
+                <select
+                  value={certTypeId}
+                  onChange={(e) => {
+                    setCertTypeId(e.target.value);
+                    autoFillExpiration(issuedDate, e.target.value);
+                  }}
+                  className={`${inputClass} appearance-none pr-9`}
+                  required
+                >
+                  <option value="">Select type…</option>
+                  {certTypes
+                    .filter((t) => t.is_active)
+                    .map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden />
+              </div>
             ) : (
               <input
                 type="text"
@@ -200,15 +243,18 @@ export function ExternalCertModal({
           {/* Issued date */}
           <div>
             <label className={labelClass}>Issued Date</label>
-            <input
-              type="date"
-              value={issuedDate}
-              onChange={(e) => {
-                setIssuedDate(e.target.value);
-                autoFillExpiration(e.target.value, certTypeId);
-              }}
-              className={inputClass}
-            />
+            <div className="relative">
+              <input
+                type="date"
+                value={issuedDate}
+                onChange={(e) => {
+                  setIssuedDate(e.target.value);
+                  autoFillExpiration(e.target.value, certTypeId);
+                }}
+                className={`${inputClass} pr-9 [color-scheme:light] [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-y-0 [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-11 [&::-webkit-calendar-picker-indicator]:opacity-0`}
+              />
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden />
+            </div>
           </div>
 
           {/* Expiration date */}
@@ -216,17 +262,20 @@ export function ExternalCertModal({
             <label className={labelClass}>
               Expiration Date
               {selectedType?.validity_months && mode === 'assign' && (
-                <span className="ml-1 text-xs text-white/40">
+                <span className="ml-1 text-xs text-ink-2">
                   (auto: {selectedType.validity_months} months)
                 </span>
               )}
             </label>
-            <input
-              type="date"
-              value={expirationDate}
-              onChange={(e) => setExpirationDate(e.target.value)}
-              className={inputClass}
-            />
+            <div className="relative">
+              <input
+                type="date"
+                value={expirationDate}
+                onChange={(e) => setExpirationDate(e.target.value)}
+                className={`${inputClass} pr-9 [color-scheme:light] [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-y-0 [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-11 [&::-webkit-calendar-picker-indicator]:opacity-0`}
+              />
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden />
+            </div>
           </div>
 
           {/* Issuing authority */}
@@ -269,13 +318,13 @@ export function ExternalCertModal({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               className={
-                'flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-dashed ' +
-                'border-white/20 bg-white/[0.03] px-3 py-2 text-sm text-white/60 transition-colors ' +
-                'hover:border-white/30 hover:text-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50'
+                'flex min-h-[44px] min-w-0 w-full items-center justify-center gap-2 rounded-none border border-dashed ' +
+                'border-line-light bg-paper px-3 py-2 text-sm text-ink-2 transition-colors duration-150 motion-reduce:transition-none ' +
+                'hover:border-ink/30 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember'
               }
             >
-              <Upload className="h-4 w-4" />
-              {file ? file.name : 'Choose file (image or PDF)'}
+              <Upload className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="min-w-0 break-all">{file ? file.name : 'Choose file (image or PDF)'}</span>
             </button>
           </div>
 
@@ -292,15 +341,15 @@ export function ExternalCertModal({
           </div>
 
           {/* Actions */}
-          <div className="flex items-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-3 border-t border-line-light pt-4">
             <button
               type="button"
               onClick={onClose}
               disabled={isPending}
               className={
-                'min-h-[44px] flex-1 rounded-lg border border-white/20 px-4 py-2 text-sm font-medium text-white ' +
-                'transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 ' +
-                'disabled:opacity-50'
+                'min-h-[44px] flex-1 rounded-none border border-line-light px-4 py-2 text-sm font-medium text-ink ' +
+                'transition-colors duration-150 motion-reduce:transition-none hover:bg-paper-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember ' +
+                'disabled:border-dashed disabled:[--line-dark:rgba(39,38,37,0.32)]'
               }
             >
               Cancel
@@ -309,13 +358,13 @@ export function ExternalCertModal({
               type="submit"
               disabled={isPending}
               className={
-                'flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg ' +
-                'bg-emerald-500/20 px-4 py-2 text-sm font-medium text-emerald-300 ring-1 ring-emerald-500/40 ' +
-                'transition-colors hover:bg-emerald-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 ' +
-                'disabled:opacity-50'
+                'flex min-h-[44px] flex-1 items-center justify-center gap-2 ' +
+                'cta-shape-leaf border border-ember bg-ember px-4 py-2 text-sm font-semibold text-void ' +
+                'transition-colors duration-150 motion-reduce:transition-none hover:bg-[#E63700] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember ' +
+                'disabled:border-dashed disabled:[--line-dark:rgba(39,38,37,0.32)]'
               }
             >
-              {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isPending && <Loader2 className="h-4 w-4 motion-safe:animate-spin" />}
               {mode === 'assign' ? 'Assign' : 'Save Changes'}
             </button>
           </div>
