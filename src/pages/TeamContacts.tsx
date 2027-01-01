@@ -1,12 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Phone, Mail, Search, Users, RefreshCw, ChevronDown } from "lucide-react";
 import DashboardLayout from "../layouts/DashboardLayout";
 import { useTeamContactsQuery, type TeamContact } from "../hooks/queries/useTeamContactsQuery";
 import { UserAvatar } from "../components/ui/UserAvatar";
-import { HistoryEmptyState } from "../components/history/HistoryEmptyState";
-import { TextEffect } from "../components/ui/TextEffect";
-import { glass } from "../lib/glass";
 import { getDeviceCapabilities } from "../lib/mobilePerf";
 
 const ALL_ROLES = [
@@ -19,18 +16,6 @@ const ALL_ROLES = [
   { value: "general_foreman", label: "General Foreman" },
   { value: "safety_officer", label: "Safety Officer" },
 ] as const;
-
-const ROLE_COLORS: Record<string, { bg: string; text: string; border: string }> = {
-  admin:           { bg: "bg-[#F4F7F2]/15", text: "text-[#E4EAE1]",    border: "border-[#F4F7F2]/30" },
-  manager:         { bg: "bg-[#F4F7F2]/15", text: "text-[#E4EAE1]",    border: "border-[#F4F7F2]/30" },
-  mechanic:        { bg: "bg-orange-500/15", text: "text-orange-200",   border: "border-orange-500/30" },
-  foreman:         { bg: "bg-blue-500/15",   text: "text-blue-200",     border: "border-blue-500/30" },
-  general_foreman: { bg: "bg-purple-500/15", text: "text-purple-200",   border: "border-purple-500/30" },
-  safety_officer:  { bg: "bg-red-500/15",    text: "text-red-200",      border: "border-red-500/30" },
-  employee:        { bg: "bg-emerald-500/15", text: "text-emerald-200", border: "border-emerald-500/30" },
-};
-
-const STAGGER_CAP = 12;
 
 function formatRoleLabel(role: string): string {
   return role
@@ -53,6 +38,20 @@ function formatPhoneDisplay(phone: string): string {
   return phone;
 }
 
+const eyebrow = "font-mono text-[11px] uppercase tracking-[0.18em]";
+const action = "flex min-h-11 min-w-0 items-center gap-3 border border-ink/25 px-3 py-3 text-sm font-medium text-ink transition-colors hover:border-ember hover:bg-ember/10 motion-reduce:transition-none";
+
+function CornerTicks({ paper = false }: { paper?: boolean }) {
+  return (
+    <span aria-hidden="true" className={"pointer-events-none absolute inset-[2px] " + (paper ? "text-ink/70" : "text-bone/80")}>
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 export default function TeamContacts() {
   const { data: contacts, isLoading, isError, refetch } = useTeamContactsQuery();
   const [search, setSearch] = useState("");
@@ -60,6 +59,17 @@ export default function TeamContacts() {
 
   const caps = useMemo(() => getDeviceCapabilities(), []);
   const enableAnimations = !caps.prefersReducedMotion && !caps.isMobile;
+  const [isOffline, setIsOffline] = useState(() => !navigator.onLine);
+
+  useEffect(() => {
+    const updateConnection = () => setIsOffline(!navigator.onLine);
+    window.addEventListener("online", updateConnection);
+    window.addEventListener("offline", updateConnection);
+    return () => {
+      window.removeEventListener("online", updateConnection);
+      window.removeEventListener("offline", updateConnection);
+    };
+  }, []);
 
   const filtered = useMemo(() => {
     if (!contacts) return [];
@@ -84,296 +94,159 @@ export default function TeamContacts() {
 
   return (
     <DashboardLayout title="Team Contacts" pageHeading>
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pb-4 pt-4 sm:pt-6">
-        {/* Glass Header */}
-        <div className="mb-5 md:mb-6">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="relative"
-          >
-            <div
-              className="relative overflow-hidden rounded-leaf-sm md:rounded-leaf border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
-              style={{
-                backdropFilter: "blur(24px) saturate(180%)",
-                WebkitBackdropFilter: "blur(24px) saturate(180%)",
-                background:
-                  "linear-gradient(145deg, rgba(11,16,13, 0.6) 0%, rgba(4,6,5, 0.5) 50%, rgba(4,6,5, 0.4) 100%)",
-                boxShadow:
-                  "inset 0 0 15px rgba(94,232,152, 0.05), 0 8px 32px rgba(0,0,0,0.4)",
-              }}
-            >
-              <div
-                className="absolute inset-0 opacity-70 pointer-events-none"
-                style={{
-                  background:
-                    "linear-gradient(125deg, rgba(255,255,255,0.15) 0%, transparent 30%, transparent 70%, rgba(255,255,255,0.05) 100%)",
-                }}
-              />
-              <div
-                className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-white/[0.15] to-transparent"
-              />
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 bg-void pb-8 pt-4 text-bone sm:space-y-8 sm:pt-6">
+        <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
+          <CornerTicks />
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 text-bone-2">
+            <p className={eyebrow + " flex items-center gap-2"}>
+              <Users className="h-4 w-4" aria-hidden />01 / Team Directory
+            </p>
+            {contacts && (
+              <p className="font-mono text-sm tabular-nums">
+                {contacts.length} {contacts.length === 1 ? "member" : "members"}
+              </p>
+            )}
+          </div>
+          <h1 className="type-display text-[clamp(2.5rem,5.5vw,4.5rem)]">
+            ATTS Team <span className="type-editorial">Contacts</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-sm leading-relaxed text-bone-2">Tap a phone number or email to connect instantly</p>
+          <div className="mt-8 h-px w-24 bg-blueprint" aria-hidden="true" />
+        </header>
 
-              <div className="relative px-5 py-4 md:px-7 md:py-5">
-                <div className="flex items-center gap-3 mb-3">
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.4, delay: 0.2 }}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30"
-                  >
-                    <Users className="w-3.5 h-3.5 text-emerald-400" aria-hidden />
-                    <span className="text-[10px] uppercase text-emerald-200 font-mono font-medium tracking-[0.14em]">
-                      Team Directory
-                    </span>
-                  </motion.div>
-                  {contacts && (
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.4, delay: 0.3 }}
-                      className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0B100D]/60 border border-emerald-500/20"
-                    >
-                      <span className="text-[9px] uppercase text-emerald-200/70 font-mono font-medium tracking-[0.14em]">
-                        {contacts.length} {contacts.length === 1 ? "member" : "members"}
-                      </span>
-                    </motion.div>
-                  )}
-                </div>
+        {isOffline && (
+          <aside role="status" className="flex items-start gap-3 border border-line-dark bg-surface-2 p-4 text-sm leading-relaxed text-bone-2">
+            <span className="mt-1.5 h-2 w-2 shrink-0 bg-ember" aria-hidden="true" />
+            <p><strong className="text-bone">You’re offline.</strong> You can search and filter any contacts already loaded. Calls may work with cellular service; directory updates and email delivery need an internet connection.</p>
+          </aside>
+        )}
 
-                <div className="flex items-center gap-4">
-                  <motion.div
-                    initial={{ scaleY: 0, opacity: 0 }}
-                    animate={{ scaleY: 1, opacity: 1 }}
-                    transition={{
-                      duration: 0.6,
-                      delay: 0.3,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className="w-1 h-14 md:h-16 rounded-full bg-gradient-to-b from-emerald-400 via-emerald-500 to-emerald-600 origin-top flex-shrink-0"
-                    style={{
-                      boxShadow:
-                        "0 0 20px rgba(47,164,90, 0.4), 0 0 40px rgba(47,164,90, 0.2)",
-                    }}
-                  />
-                  <div className="flex-1 min-w-0">
-                    {enableAnimations ? (
-                      <TextEffect
-                        as="h1"
-                        preset="blurSlide"
-                        per="char"
-                        delay={0.15}
-                        className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]"
-                        segmentWrapperClassName="text-glow"
-                      >
-                        ATTS Team Contacts
-                      </TextEffect>
-                    ) : (
-                      <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">
-                        ATTS Team Contacts
-                      </h1>
-                    )}
-                    <motion.p
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.5, delay: 0.7 }}
-                      className="mt-1.5 md:mt-2 text-xs sm:text-sm text-emerald-200/50 font-medium leading-relaxed max-w-xl"
-                    >
-                      Tap a phone number or email to connect instantly
-                    </motion.p>
-                  </div>
-                </div>
+        <section aria-label="Search and filter team contacts" className="border border-line-dark bg-surface-2 p-4 sm:p-5">
+          <p className={eyebrow + " mb-4 text-bone-2"}>02 / Find your teammate</p>
+          <div className="flex flex-col gap-4 md:flex-row md:items-end">
+            <div className="min-w-0 flex-1">
+              <label htmlFor="team-contact-search" className="mb-2 block text-sm font-medium text-bone-2">Search contacts</label>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-2" aria-hidden />
+                <input
+                  id="team-contact-search"
+                  type="text"
+                  placeholder="Search by name, email, or phone..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="min-h-12 w-full min-w-0 rounded-none border border-line-dark bg-surface-1 py-3 pl-10 pr-3 text-sm text-bone placeholder:text-bone/65"
+                />
               </div>
             </div>
-          </motion.div>
-        </div>
-
-        {/* Search / Filter Bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.15 }}
-          className={`${glass.subtle} p-3 sm:p-4 mb-5 flex flex-col sm:flex-row gap-3`}
-        >
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 pointer-events-none" aria-hidden />
-            <input
-              type="text"
-              placeholder="Search by name, email, or phone..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-xl border border-white/[0.06] bg-black/30 pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
-            />
+            <div className="min-w-0 md:w-56">
+              <label htmlFor="team-contact-role" className="mb-2 block text-sm font-medium text-bone-2">Role</label>
+              <div className="relative">
+                <select
+                  id="team-contact-role"
+                  value={roleFilter}
+                  onChange={(e) => setRoleFilter(e.target.value)}
+                  className={"min-h-12 w-full appearance-none rounded-none border py-3 pl-3 pr-10 text-sm " + (roleFilter ? "border-ember bg-ember/10 text-ember" : "border-line-dark bg-surface-1 text-bone")}
+                >
+                  {ALL_ROLES.map((r) => (
+                    <option key={r.value} value={r.value} className="bg-surface-1 text-bone">{r.label}</option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-2" aria-hidden />
+              </div>
+            </div>
           </div>
-
-          <div className="relative shrink-0 sm:w-48">
-            <select
-              value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value)}
-              className="w-full appearance-none rounded-xl border border-white/[0.06] bg-black/30 px-4 py-2.5 pr-9 text-sm text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
-            >
-              {ALL_ROLES.map((r) => (
-                <option key={r.value} value={r.value}>
-                  {r.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 pointer-events-none" aria-hidden />
-          </div>
-
           {(search || roleFilter) && (
-            <div className="flex items-center gap-2 text-xs text-white/50 shrink-0 self-center">
-              <span>
-                {filtered.length} result{filtered.length !== 1 ? "s" : ""}
-              </span>
-              <button
-                type="button"
-                onClick={() => { setSearch(""); setRoleFilter(""); }}
-                className="text-emerald-400 hover:text-emerald-300 font-medium transition-colors"
-              >
-                Clear
-              </button>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line-dark pt-3 text-sm text-bone-2">
+              <span role="status">{filtered.length} result{filtered.length !== 1 ? "s" : ""}</span>
+              <button type="button" onClick={() => { setSearch(""); setRoleFilter(""); }} className="min-h-11 border border-ember bg-ember/10 px-4 text-sm font-medium text-ember transition-colors hover:bg-ember/20 motion-reduce:transition-none">Clear</button>
             </div>
           )}
-        </motion.div>
+        </section>
 
-        {/* Content States */}
         {isLoading && <SkeletonGrid />}
 
         {isError && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={`${glass.card} border-rose-500/20 px-6 py-10 flex flex-col items-center text-center`}
-          >
-            <div className={`w-14 h-14 rounded-leaf-sm ${glass.subtle} flex items-center justify-center mb-4`}>
-              <RefreshCw className="w-7 h-7 text-rose-400/60" aria-hidden />
-            </div>
-            <h3 className="text-lg font-semibold text-white mb-2">
-              Unable to load contacts
-            </h3>
-            <p className="text-sm text-white/50 max-w-sm mx-auto leading-relaxed mb-6">
-              Something went wrong while fetching the team directory. Please check your connection and try again.
-            </p>
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-5 py-2.5 text-sm font-semibold text-emerald-200 hover:bg-emerald-500/25 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
-            >
-              <RefreshCw className="w-4 h-4" aria-hidden />
-              Retry
+          <div role="alert" className="relative flex flex-col items-start border border-danger bg-surface-1 p-5 sm:p-8">
+            <CornerTicks />
+            <RefreshCw className="mb-5 h-6 w-6 text-danger" aria-hidden />
+            <h3 className="font-display text-2xl font-semibold tracking-tight">Unable to load contacts</h3>
+            <p className="mb-5 mt-3 max-w-xl text-[13px] leading-relaxed text-bone-2 sm:text-sm">Something went wrong while fetching the team directory. Please check your connection and try again.</p>
+            <button type="button" onClick={() => refetch()} className="inline-flex min-h-11 items-center gap-2 border border-ember bg-ember/10 px-5 py-3 text-sm font-semibold text-ember transition-colors hover:bg-ember/20 motion-reduce:transition-none">
+              <RefreshCw className="h-4 w-4" aria-hidden />Retry
             </button>
-          </motion.div>
+          </div>
         )}
 
         {!isLoading && !isError && filtered.length === 0 && (
-          <HistoryEmptyState
-            title="No teammates found"
-            description={
-              search || roleFilter
-                ? "Try adjusting your search or filter to find who you're looking for."
-                : "No active team members are available right now."
-            }
-            icon={
-              <div className={`w-14 h-14 rounded-leaf-sm ${glass.subtle} flex items-center justify-center`}>
-                <Users className="w-7 h-7 text-white/40" aria-hidden />
-              </div>
-            }
-          />
+          <section role="status" className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
+            <CornerTicks />
+            <div className="mb-5 flex h-12 w-12 items-center justify-center border border-line-dark bg-surface-2">
+              <Users className="h-6 w-6 text-bone-2" aria-hidden />
+            </div>
+            <h3 className="font-display text-2xl font-semibold tracking-tight">No teammates found</h3>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone-2">
+              {search || roleFilter ? "Try adjusting your search or filter to find who you're looking for." : "No active team members are available right now."}
+            </p>
+            {search || roleFilter ? (
+              <button type="button" onClick={() => { setSearch(""); setRoleFilter(""); }} className="mt-5 min-h-11 border border-ember bg-ember/10 px-4 py-3 text-sm font-semibold text-ember transition-colors hover:bg-ember/20 motion-reduce:transition-none">Clear search and filters</button>
+            ) : (
+              <button type="button" onClick={() => refetch()} className="mt-5 inline-flex min-h-11 items-center gap-2 border border-line-dark px-4 py-3 text-sm font-semibold transition-colors hover:border-ember hover:text-ember motion-reduce:transition-none"><RefreshCw className="h-4 w-4" aria-hidden />Refresh directory</button>
+            )}
+          </section>
         )}
 
         {!isLoading && !isError && filtered.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-            {filtered.map((contact, i) => (
-              <ContactCard
-                key={contact.id}
-                contact={contact}
-                index={i}
-                animate={enableAnimations}
-              />
-            ))}
-          </div>
+          <section aria-label="Team contact directory">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-line-dark pb-4">
+              <h2 className="font-display text-2xl font-semibold tracking-tight">People in the field</h2>
+              <p className={eyebrow + " text-bone-2"}>03 / Contacts</p>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {filtered.map((contact, i) => (
+                <ContactCard key={contact.id} contact={contact} index={i} animate={enableAnimations} />
+              ))}
+            </div>
+          </section>
         )}
       </div>
     </DashboardLayout>
   );
 }
 
-function ContactCard({
-  contact,
-  index,
-  animate,
-}: {
-  contact: TeamContact;
-  index: number;
-  animate: boolean;
-}) {
-  const roleStyle = ROLE_COLORS[contact.role] ?? ROLE_COLORS.employee;
-  const shouldStagger = animate && index < STAGGER_CAP;
-
+function ContactCard({ contact, index, animate }: { contact: TeamContact; index: number; animate: boolean }) {
   return (
     <motion.article
-      initial={shouldStagger ? { opacity: 0, y: 12 } : false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={
-        shouldStagger
-          ? { duration: 0.3, delay: index * 0.03, ease: [0.22, 1, 0.36, 1] }
-          : { duration: 0 }
-      }
-      className={`${glass.card} p-4 sm:p-5 hover:border-emerald-500/20 transition-colors group`}
+      initial={false}
+      whileHover={animate ? { borderColor: "rgba(39,38,37,0.6)" } : undefined}
+      transition={{ duration: animate ? 0.15 : 0 }}
+      className="relative min-w-0 border border-ink/25 bg-[#F4F0E6] p-5 text-ink sm:p-6"
     >
-      {/* Top Row: Avatar + Name + Role */}
-      <div className="flex items-center gap-3 mb-4">
-        <UserAvatar
-          avatarUrl={contact.avatar_url}
-          name={contact.full_name}
-          email={contact.email}
-          size="md"
-        />
-        <div className="flex-1 min-w-0">
-          <p className="text-sm sm:text-base font-semibold text-white truncate">
-            {contact.full_name || "Unnamed User"}
-          </p>
-          <span
-            className={`inline-flex items-center mt-1 px-2 py-0.5 rounded-md text-[10px] uppercase tracking-[0.12em] font-bold ${roleStyle.bg} ${roleStyle.text} border ${roleStyle.border}`}
-          >
-            {formatRoleLabel(contact.role)}
-          </span>
+      <CornerTicks paper />
+      <p className={eyebrow + " mb-5 border-b border-ink/20 pb-4 text-[#585650]"}>Team / {String(index + 1).padStart(2, "0")}</p>
+      <div className="mb-5 flex items-start gap-3">
+        <UserAvatar avatarUrl={contact.avatar_url} name={contact.full_name} email={contact.email} size="md" />
+        <div className="min-w-0 flex-1">
+          <h3 className="break-words font-display text-xl font-semibold leading-tight tracking-tight">{contact.full_name || "Unnamed User"}</h3>
+          <span className="mt-2 inline-flex max-w-full border border-ink/25 px-2 py-1 text-sm leading-relaxed text-[#585650]">{formatRoleLabel(contact.role)}</span>
         </div>
       </div>
-
-      {/* Contact Actions */}
-      <div className="space-y-2.5">
+      <div className="space-y-3">
         {contact.phone_number ? (
-          <a
-            href={`tel:${contact.phone_number}`}
-            className="flex items-center gap-3 rounded-xl bg-emerald-500/[0.06] border border-emerald-500/15 px-3.5 py-2.5 text-sm text-emerald-200 hover:bg-emerald-500/[0.12] hover:border-emerald-500/30 transition-colors min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
-          >
-            <Phone className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden />
-            <span className="font-medium truncate">
-              {formatPhoneDisplay(contact.phone_number)}
-            </span>
+          <a href={"tel:" + contact.phone_number} className={action}>
+            <Phone className="h-4 w-4 shrink-0" aria-hidden /><span className="min-w-0 break-all">{formatPhoneDisplay(contact.phone_number)}</span>
           </a>
         ) : (
-          <div className="flex items-center gap-3 rounded-xl bg-white/[0.02] border border-white/[0.04] px-3.5 py-2.5 text-sm text-white/30 min-h-[44px]">
-            <Phone className="w-4 h-4 shrink-0" aria-hidden />
-            <span className="italic">Phone not available</span>
+          <div className="flex min-h-11 items-center gap-3 border border-dashed border-ink/30 px-3 py-3 text-sm text-[#585650]">
+            <Phone className="h-4 w-4 shrink-0" aria-hidden /><span>Phone not available</span>
           </div>
         )}
-
         {contact.email ? (
-          <a
-            href={`mailto:${contact.email}`}
-            className="flex items-center gap-3 rounded-xl bg-emerald-500/[0.06] border border-emerald-500/15 px-3.5 py-2.5 text-sm text-emerald-200 hover:bg-emerald-500/[0.12] hover:border-emerald-500/30 transition-colors min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
-          >
-            <Mail className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden />
-            <span className="font-medium truncate">{contact.email}</span>
+          <a href={"mailto:" + contact.email} className={action}>
+            <Mail className="h-4 w-4 shrink-0" aria-hidden /><span className="min-w-0 break-all">{contact.email}</span>
           </a>
         ) : (
-          <div className="flex items-center gap-3 rounded-xl bg-white/[0.02] border border-white/[0.04] px-3.5 py-2.5 text-sm text-white/30 min-h-[44px]">
-            <Mail className="w-4 h-4 shrink-0" aria-hidden />
-            <span className="italic">Email not available</span>
+          <div className="flex min-h-11 items-center gap-3 border border-dashed border-ink/30 px-3 py-3 text-sm text-[#585650]">
+            <Mail className="h-4 w-4 shrink-0" aria-hidden /><span>Email not available</span>
           </div>
         )}
       </div>
@@ -383,22 +256,27 @@ function ContactCard({
 
 function SkeletonGrid() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-      {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className={`${glass.card} p-4 sm:p-5 animate-pulse`}>
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-full bg-emerald-500/10" />
-            <div className="flex-1 space-y-2">
-              <div className="h-4 w-32 rounded bg-white/[0.06]" />
-              <div className="h-3 w-20 rounded bg-white/[0.04]" />
+    <div role="status" aria-busy="true">
+      <p className={eyebrow + " mb-4 text-bone-2"}>03 / Loading team contacts</p>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="relative border border-line-dark bg-surface-1 p-5 sm:p-6">
+            <CornerTicks />
+            <div className="mb-5 h-8 w-full border-b border-line-dark"><div className="h-3 w-24 bg-bone/20" /></div>
+            <div className="mb-5 flex items-center gap-3">
+              <div className="h-10 w-10 shrink-0 rounded-full border border-line-dark bg-surface-2" />
+              <div className="min-w-0 flex-1 space-y-3">
+                <div className="h-5 w-3/4 bg-bone/20" />
+                <div className="h-6 w-1/2 border border-line-dark bg-surface-2" />
+              </div>
+            </div>
+            <div className="space-y-3">
+              <div className="flex h-12 items-center gap-3 border border-line-dark bg-surface-2 px-3"><div className="h-4 w-4 bg-bone/20" /><div className="h-3 w-1/2 bg-bone/20" /></div>
+              <div className="flex h-12 items-center gap-3 border border-line-dark bg-surface-2 px-3"><div className="h-4 w-4 bg-bone/20" /><div className="h-3 w-2/3 bg-bone/20" /></div>
             </div>
           </div>
-          <div className="space-y-2.5">
-            <div className="h-[44px] rounded-xl bg-white/[0.03]" />
-            <div className="h-[44px] rounded-xl bg-white/[0.03]" />
-          </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
