@@ -1,0 +1,61 @@
+{
+  "grader": "astra",
+  "criteria": [
+    {
+      "id": "F1",
+      "score": 3,
+      "reason": "The entry screen renders real content on desktop and mobile, and the form appears in the first motion frame, but subsequent routes, load speed and console health remain unverified."
+    },
+    {
+      "id": "F2",
+      "score": 5,
+      "reason": "The branded authentication experience combines clear tabs, prominent orange actions, password visibility controls, inline validation, a signing-in indicator and an actionable connection error."
+    },
+    {
+      "id": "F3",
+      "score": 2,
+      "reason": "Sign-in and registration have obvious next actions, but no dashboard, authenticated navigation or completed field-worker task is shown, and the mobile registration capture ends before submission."
+    },
+    {
+      "id": "F4",
+      "score": 3,
+      "reason": "Desktop captures demonstrate loading, visually disabled controls, validation and connection failure, but success, empty-data states and equivalent mobile feedback are missing."
+    },
+    {
+      "id": "F5",
+      "score": 4,
+      "reason": "Persistent field labels, prominent focus outlines, icon-supported validation and a complete reduced-motion layout provide strong visual evidence, although keyboard traversal, semantics and assistive-technology behavior remain unverified."
+    },
+    {
+      "id": "F6",
+      "score": 3,
+      "reason": "The authentication form remains visible throughout the sampled hero animation and loading is confined to the submit button, but frame smoothness, input responsiveness and transition timing cannot be established."
+    },
+    {
+      "id": "F7",
+      "score": 4,
+      "reason": "Example credentials are recognizable as placeholders and the connection failure is explicit, although the unchanged 'Your crew is connected.' heading creates ambiguity during that failure and no authenticated data states are shown."
+    },
+    {
+      "id": "F8",
+      "score": 4,
+      "reason": "Desktop and mobile authentication screens consistently use the same typography, framed surfaces, orange actions and field styling, but consistency across authenticated screens and role views is unverified."
+    }
+  ],
+  "overall": 3.5,
+  "verdict": "fail",
+  "strengths": [
+    "Distinctive, cohesive authentication experience with clear primary actions.",
+    "Strong desktop feedback for focus, validation, submission and connection failure.",
+    "Mobile sign-in preserves readable hierarchy and generously sized primary controls.",
+    "The reduced-motion capture retains the complete composition and visible form."
+  ],
+  "top_fixes": [
+    "Capture successful authentication through the dashboard, primary navigation and completion of a representative field-worker task on desktop and mobile.",
+    "Show the complete mobile registration flow, including remaining fields, submission, validation and successful account creation.",
+    "Provide success, empty-data, offline and recovery states across both viewport sizes, including password recovery and retry behavior.",
+    "Capture keyboard navigation through tabs, password visibility, recovery links and submission, and strengthen the contrast of small secondary text and validation messages.",
+    "Keep connection-related copy accurate during failures and provide motion evidence demonstrating responsive input and stable form placement throughout loading and transitions."
+  ],
+  "raw_model": "gpt-6.3-astra (Codex/ChatGPT account)"
+}

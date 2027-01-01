@@ -25,3 +25,25 @@
 - Separate error red more clearly from the signal orange, dim the secondary links during loading, and design a success state
 - Show the headline earlier in the entrance sequence so the first frame does not leave the left side of the hero empty
 
+## GPT Astra 6.3 — Functionality (F1–F8)
+
+**Overall: 3.5/5 — FAIL** (model: gpt-6.3-astra (Codex/ChatGPT account))
+
+| Criterion | Score | Reason |
+|---|---|---|
+| F1 | 3 | The entry screen renders real content on desktop and mobile, and the form appears in the first motion frame, but subsequent routes, load speed and console health remain unverified. |
+| F2 | 5 | The branded authentication experience combines clear tabs, prominent orange actions, password visibility controls, inline validation, a signing-in indicator and an actionable connection error. |
+| F3 | 2 | Sign-in and registration have obvious next actions, but no dashboard, authenticated navigation or completed field-worker task is shown, and the mobile registration capture ends before submission. |
+| F4 | 3 | Desktop captures demonstrate loading, visually disabled controls, validation and connection failure, but success, empty-data states and equivalent mobile feedback are missing. |
+| F5 | 4 | Persistent field labels, prominent focus outlines, icon-supported validation and a complete reduced-motion layout provide strong visual evidence, although keyboard traversal, semantics and assistive-technology behavior remain unverified. |
+| F6 | 3 | The authentication form remains visible throughout the sampled hero animation and loading is confined to the submit button, but frame smoothness, input responsiveness and transition timing cannot be established. |
+| F7 | 4 | Example credentials are recognizable as placeholders and the connection failure is explicit, although the unchanged 'Your crew is connected.' heading creates ambiguity during that failure and no authenticated data states are shown. |
+| F8 | 4 | Desktop and mobile authentication screens consistently use the same typography, framed surfaces, orange actions and field styling, but consistency across authenticated screens and role views is unverified. |
+
+**Top fixes**
+- Capture successful authentication through the dashboard, primary navigation and completion of a representative field-worker task on desktop and mobile.
+- Show the complete mobile registration flow, including remaining fields, submission, validation and successful account creation.
+- Provide success, empty-data, offline and recovery states across both viewport sizes, including password recovery and retry behavior.
+- Capture keyboard navigation through tabs, password visibility, recovery links and submission, and strengthen the contrast of small secondary text and validation messages.
+- Keep connection-related copy accurate during failures and provide motion evidence demonstrating responsive input and stable form placement throughout loading and transitions.
+

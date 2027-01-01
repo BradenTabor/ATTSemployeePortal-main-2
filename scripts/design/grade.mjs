@@ -16,6 +16,7 @@
  * anthropic.api_key / openrouter.api_key). Keys never print.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -29,6 +30,9 @@ const flag = (name) => argv.includes('--' + name);
 
 const ROUND = path.resolve(REPO, arg('round', 'docs/design/review/round1'));
 const GRADER = arg('grader', 'both');
+// Astra lane: 'auto' tries OpenRouter then falls back to the Codex/ChatGPT account lane;
+// 'codex' forces `codex exec -m gpt-6.3-astra`; 'openrouter' forces the API key path.
+const ASTRA_LANE = arg('astra-lane', process.env.GRADER_ASTRA_LANE || 'auto');
 const MAX_CANDIDATE = Number(arg('max-candidate', '10'));
 const MAX_REF = Number(arg('max-ref', '8'));
 const DRY = flag('dry-run');
@@ -181,6 +185,39 @@ async function callOpenRouter({ prompt, images, rubric }) {
   return parsed;
 }
 
+/**
+ * GPT Astra 6.3 on the user's ChatGPT plan via the Codex CLI (no OpenRouter credits needed).
+ * Writes the JSON schema to disk, attaches screenshots with -i, reads the last message.
+ */
+function callCodexAstra({ prompt, images, rubric }) {
+  const model = process.env.GRADER_ASTRA_MODEL || 'gpt-6.3-astra';
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'atts-astra-'));
+  const schemaFile = path.join(tmp, 'schema.json');
+  const outFile = path.join(tmp, 'out.json');
+  fs.writeFileSync(schemaFile, JSON.stringify({
+    type: 'object', additionalProperties: false,
+    properties: {
+      grader: { type: 'string' },
+      criteria: { type: 'array', items: { type: 'object', additionalProperties: false, properties: { id: { type: 'string' }, score: { type: 'number' }, reason: { type: 'string' } }, required: ['id', 'score', 'reason'] } },
+      overall: { type: 'number' }, verdict: { type: 'string' },
+      strengths: { type: 'array', items: { type: 'string' } },
+      top_fixes: { type: 'array', items: { type: 'string' } },
+    },
+    required: ['grader', 'criteria', 'overall', 'verdict', 'strengths', 'top_fixes'],
+  }));
+  const combined = `You are the INDEPENDENT FUNCTIONALITY GRADER (GPT Astra 6.3) for the ATTS Employee Portal redesign. You see only screenshots and the rubric — never source code or the builder's claims. Score every functionality criterion on the 1–5 scale from visible evidence. Do not use tools; just inspect the attached images and answer.\n\nRubric:\n\n${rubric}\n\n${prompt}`;
+  const args = ['exec', '-m', model, '--skip-git-repo-check', '-s', 'read-only', '--output-schema', schemaFile, '-o', outFile];
+  for (const im of images) args.push('-i', im.file);
+  args.push('-');
+  const r = spawnSync('codex', args, { cwd: tmp, input: combined, encoding: 'utf8', timeout: 900000, maxBuffer: 64 * 1024 * 1024 });
+  if (r.status !== 0) throw new Error(`codex lane failed (${r.status}): ${(r.stderr || r.stdout || '').slice(-400)}`);
+  if (!fs.existsSync(outFile)) throw new Error('codex lane produced no output file');
+  const parsed = parseJsonLoose(fs.readFileSync(outFile, 'utf8'));
+  parsed.grader = 'astra';
+  parsed.model = `${model} (Codex/ChatGPT account)`;
+  return parsed;
+}
+
 function writeScores(grader, graded) {
   const file = path.join(ROUND, grader === 'opus' ? 'opus-scores.json' : 'astra-scores.json');
   fs.writeFileSync(file, JSON.stringify(graded, null, 2) + '\n');
@@ -248,8 +285,21 @@ async function main() {
     const ids = g === 'opus' ? ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8'] : ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8'];
     const prompt = buildPrompt(g, ids, candidates, refs);
     const images = [...candidates, ...refs];
-    console.log(`\n=== grading with ${g} (${g === 'opus' ? 'claude-opus-5-6' : 'openai/gpt-6.3-astra'}) — ${images.length} images ===`);
-    const raw = g === 'opus' ? await callAnthropic({ prompt, images, rubric }) : await callOpenRouter({ prompt, images, rubric });
+    console.log(`\n=== grading with ${g} (${g === 'opus' ? 'claude-opus-5-6' : `gpt-6.3-astra via ${ASTRA_LANE}`}) — ${images.length} images ===`);
+    let raw;
+    if (g === 'opus') {
+      raw = await callAnthropic({ prompt, images, rubric });
+    } else if (ASTRA_LANE === 'codex') {
+      raw = callCodexAstra({ prompt, images, rubric });
+    } else {
+      try {
+        raw = await callOpenRouter({ prompt, images, rubric });
+      } catch (e) {
+        if (ASTRA_LANE !== 'auto') throw e;
+        console.warn(`OpenRouter lane failed (${String(e.message).slice(0, 120)}); falling back to Codex/ChatGPT account lane`);
+        raw = callCodexAstra({ prompt, images, rubric });
+      }
+    }
     const graded = computeVerdict(raw, ids);
     const file = writeScores(g, graded);
     console.log(`saved ${path.relative(REPO, file)}`);
