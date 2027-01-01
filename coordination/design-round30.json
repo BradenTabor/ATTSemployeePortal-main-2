@@ -68,7 +68,12 @@
         "src/components/forms/DraftRecoveryModal.tsx",
         "src/components/forms/ValidationSummary.tsx",
         "src/components/OfflineFormIndicator.tsx",
-        "src/components/forms/FormViewport.tsx"
+        "src/components/forms/FormViewport.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/DVIRFormValidation.integration.test.tsx",
+        "tests/unit/components/DVIRSubmission.integration.test.tsx",
+        "tests/unit/components/DVIRTemplatePrecedence.integration.test.tsx"
       ],
       "outputs": [
         "src/pages/forms/DailyJSAForm.tsx"
@@ -104,7 +109,12 @@
         "src/components/forms/FormSuccessCelebration.tsx",
         "src/components/forms/DraftRecoveryModal.tsx",
         "src/components/forms/ValidationSummary.tsx",
-        "src/components/OfflineFormIndicator.tsx"
+        "src/components/OfflineFormIndicator.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/DVIRFormValidation.integration.test.tsx",
+        "tests/unit/components/DVIRSubmission.integration.test.tsx",
+        "tests/unit/components/DVIRTemplatePrecedence.integration.test.tsx"
       ],
       "outputs": [
         "src/pages/forms/TreeFellingJSAForm.tsx"
@@ -141,7 +151,12 @@
         "src/components/forms/FormSuccessCelebration.tsx",
         "src/components/forms/DraftRecoveryModal.tsx",
         "src/components/forms/ValidationSummary.tsx",
-        "src/components/OfflineFormIndicator.tsx"
+        "src/components/OfflineFormIndicator.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/DVIRFormValidation.integration.test.tsx",
+        "tests/unit/components/DVIRSubmission.integration.test.tsx",
+        "tests/unit/components/DVIRTemplatePrecedence.integration.test.tsx"
       ],
       "outputs": [
         "src/pages/forms/DVIRForm.tsx",
