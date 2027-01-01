@@ -94,6 +94,8 @@ async function dismissOverlays(page) {
 
 async function shot(page, file) {
   await redact(page).catch(() => {});
+  await sleep(140);
+  await redact(page).catch(() => {});
   await page.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 45000 }).catch((e) => console.warn('shot fail', path.basename(file), e.message.slice(0, 100)));
 }
 
@@ -199,15 +201,18 @@ async function capture(page, route, label, prefix, tiles) {
       }
     } catch { /* ignore */ }
   }
-  if (prefix === 'desktop' && route === '/announcements') {
+  if ((prefix === 'desktop' || prefix === 'mobile') && route === '/announcements') {
     try {
       const opener = page.locator('button, [role="button"], a').filter({ hasText: /read|open|view/i }).first();
       if (await opener.count() && await opener.isVisible().catch(() => false)) {
         await opener.click({ timeout: 2000 }).catch(() => {});
         await sleep(800);
-        const af = path.join(OUT, 'desktop-announcements-open.jpg');
+        const af = path.join(OUT, `${prefix}-announcements-open.jpg`);
         await shot(page, af); files.push(path.basename(af));
         await page.keyboard.press('Escape').catch(() => {});
+        await sleep(600);
+        const rf = path.join(OUT, `${prefix}-announcements-return.jpg`);
+        await shot(page, rf); files.push(path.basename(rf));
       }
     } catch { /* ignore */ }
   }

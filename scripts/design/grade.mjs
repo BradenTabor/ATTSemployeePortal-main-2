@@ -75,11 +75,12 @@ function pickCandidateImages() {
     const b = path.basename(p);
     if (/^(desktop|mobile)-(home|admin|forms|profile|announcements)\.jpg$/.test(b)) return (b.startsWith('desktop') ? 0 : 1);
     if (/keyboard/.test(b)) return 2;
-    if (/empty/.test(b)) return 3;
-    if (/home-(error|validation|focus|hover|signup|loading)/.test(b)) return 4;
-    if (/loading/.test(b)) return 5;
-    if (/offline/.test(b)) return 6;
-    return 7;
+    if (/-open\.|-sections|expanded|modal/.test(b)) return 3;
+    if (/empty/.test(b)) return 4;
+    if (/home-(error|validation|focus|hover|signup|loading)/.test(b)) return 5;
+    if (/loading/.test(b)) return 6;
+    if (/offline/.test(b)) return 7;
+    return 8;
   };
   tops.sort((a, b) => topRank(a) - topRank(b) || a.localeCompare(b));
   const picked = [];

@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r23.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "forms-r23",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 23 Forms polish for ATTS CANOPY/ORBITAL (round-21 feedback docs/design/review/round21-feedback.md \u2014 Opus 4.13 PASS; D4/D6/D7). Read coordination/design-contract-r23.md, docs/design/review/round21-feedback.md, src/pages/forms/Forms.tsx and src/index.css first.\n\nEdit ONLY src/pages/forms/Forms.tsx.\n\n1) Desktop header: clearer separation between title, form count and required-forms card (use spacing/hairlines; avoid crowding into one band). Either enlarge/brighten the faint tree illustration (visible glow/contrast) or remove it \u2014 do not leave a barely visible ghost.\n2) Reduce form-card metadata repetition so more cards fit (especially mobile): currently category subtitle + tag + 'Ext' + 'New tab' + Google Forms note repeat; consolidate into one compact meta row (e.g. category \u00b7 external) and keep a single clear external-link icon/note; keep card title/description/action prominent and readable; preserve link rel/aria.\n3) Mobile category select: replace the native-looking chevron jammed against the right edge with the system square chevron icon (inline SVG) and proper right padding (pr-10) inside the bordered control; ensure 44px height.\n4) Offline 'Unavailable' cards: remove the forward arrow (disabled state should not look actionable); keep muted dashed style and explanation. Ensure forms loading state is a readable skeleton (surface-2 blocks + hairlines) when compliance/form data is loading.\n5) Keep hero spacing/required progress placement, chip row/selector, external notice, all hooks/ids/aria/handlers.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r23.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round21-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/forms/Forms.tsx",
+        "src/components/AdaptiveCardWrapper.tsx"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx"
+      ]
+    },
+    {
+      "id": "announcements-r23",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 23 Announcements surface/depth polish for ATTS CANOPY/ORBITAL (round-21 feedback docs/design/review/round21-feedback.md \u2014 Opus 4.13 PASS; D3: grey-green panels look flatter/muddier than near-black admin surfaces; D8: add signature visual/motion moment). Read coordination/design-contract-r23.md, docs/design/review/round21-feedback.md, src/pages/Announcements.tsx, src/pages/admin/AdminDashboard.tsx (read-only for surface reference) and src/index.css first.\n\nEdit ONLY src/pages/Announcements.tsx.\n\n1) Bring announcement dark panels closer to the admin screen's near-black deep-space surface family: darker surface-1/2 values, crisper hairline border + subtle top highlight, near-black page background around them; remove grey-green muddiness while keeping readability.\n2) Add a restrained signature visual/motion moment to the hero (e.g. slow blueprint orbit/node drift or line-draw on the conifer, subtle starfield dots) respecting reduced-motion; keep it light and behind heading; deepen tree contrast (dark skeleton/illustration barely visible).\n3) Dark skeletons: raise contrast of loading skeleton blocks (surface-2 + hairlines + bone-2 labels) so loading is legible; keep single-skeleton loading handoff.\n4) Keep one-row toolbar, filled Latest signal card, paper token/ticks, mobile wrap/placeholder, ember offline notice, all hooks/ids/aria/handlers.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r23.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round21-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/Announcements.tsx",
+        "src/pages/admin/AdminDashboard.tsx"
+      ],
+      "outputs": [
+        "src/pages/Announcements.tsx"
+      ]
+    },
+    {
+      "id": "admin-r23",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 23 admin polish for ATTS CANOPY/ORBITAL (round-21 feedback docs/design/review/round21-feedback.md \u2014 Opus 4.13 PASS; D4/D7: stat cards carry uneven dead space; mobile admin hero loses the tree entirely). Read coordination/design-contract-r23.md, docs/design/review/round21-feedback.md, src/pages/admin/AdminDashboard.tsx and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminDashboard.tsx.\n\n1) Mobile hero tree: restore a deliberate cropped/visible tree silhouette in the mobile admin hero (e.g. right-edge crop peeking behind the heading at visible opacity, or compact tree block above/beside stats) \u2014 not absent and not a smudge; keep stats in first viewport above dock.\n2) Stat cards: reduce uneven dead space below labels \u2014 balance each KPI card's content/height (consistent min-height, tight vertical padding, align label/value/trend; no empty lower half on shorter cards).\n3) Ensure deep-space hero surface stays near-black (no green-teal wash), tree depth/point-cloud visible; darker head meta/small text contrast >=0.72; mono eyebrow consistent.\n4) Keep hooks/guards/SECTION_IDS/aria/copy/handlers; authoritative counts; reduced-motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r23.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round21-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx",
+        "src/components/canopy/SectionRail.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminDashboard.tsx"
+      ]
+    },
+    {
+      "id": "profile-r23",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 23 profile typography polish for ATTS CANOPY/ORBITAL (round-21 feedback docs/design/review/round21-feedback.md \u2014 Opus 4.13 PASS; D2: profile title drops the serif pairing; small meta text flat). Read coordination/design-contract-r23.md, docs/design/review/round21-feedback.md, src/pages/Profile.tsx and src/index.css first.\n\nEdit ONLY src/pages/Profile.tsx.\n\n1) Add the Fraunces italic accent to the profile title area consistent with other screens ('Welcome back', 'The crew brief.'): e.g. keep 'Braden Tabor' in Bricolage display + add an italic serif secondary line or italicize one word/eyebrow (e.g. 'My Profile' as italic serif eyebrow or 'Profile' display + italic accent) so the editorial pairing is present without competing hierarchy. Keep name primary and readable.\n2) Raise small sidebar/form-card metadata/helper text hierarchy slightly (>=13px, contrast >=0.72 on dark / >=4.5:1 on paper); keep desktop body >=14px.\n3) Keep visible first paint (no opacity 0), flattened paper header/gutter/label fix, single photo action, dashed disabled, freshness timestamp, all hooks/ids/aria/handlers.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r23.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round21-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/Profile.tsx",
+        "src/components/profile/AvatarUpload.tsx"
+      ],
+      "outputs": [
+        "src/pages/Profile.tsx"
+      ]
+    }
+  ]
+}
