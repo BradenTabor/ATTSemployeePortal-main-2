@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { getRoleDashboard } from "@/lib/navigation";
 import { useNetworkStore } from "@/lib/networkStatus";
 import { cn } from "@/lib/utils";
+import { BrandMark } from "@/components/canopy/BrandMark";
 import { EASE_CANOPY } from "@/motion/presets";
 
 const ROLE_LABEL: Record<string, string> = {
@@ -71,13 +72,9 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
             className="group relative flex min-h-11 min-w-11 items-center justify-center gap-3 rounded-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ember sm:justify-start"
             aria-label="Go to dashboard"
           >
-            <span aria-hidden="true" className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-none border border-line-dark bg-surface-2 font-display text-[13px] font-extrabold tracking-[-0.06em] text-bone sm:h-10 sm:w-10 sm:text-[15px]">
-              <span className="pointer-events-none absolute -left-px -top-px h-2 w-2 border-l border-t border-bone-2" />
-              ATTS
-              <span className="pointer-events-none absolute -bottom-px -right-px h-2 w-2 border-b border-r border-bone-2" />
-            </span>
+            <BrandMark size={36} />
             <span className="hidden min-w-0 flex-col leading-none sm:flex">
-              <span className="type-display text-[clamp(1.25rem,2vw,1.5rem)] text-bone transition-colors duration-150 group-hover:text-paper motion-reduce:transition-none">
+              <span className="type-novel text-[clamp(1.2rem,2vw,1.42rem)] uppercase tracking-[-0.015em] text-bone transition-colors duration-150 group-hover:text-paper motion-reduce:transition-none">
                 All Terrain
               </span>
               <span className="type-instrument mt-1 text-bone-2">Tree Service · Portal</span>

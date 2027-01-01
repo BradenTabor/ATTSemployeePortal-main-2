@@ -155,10 +155,10 @@ export const AuthBrandPanel: React.FC<AuthBrandPanelProps> = ({ title, subtitle,
       <motion.div initial={reduce ? false : "hidden"} animate={entered || reduce ? "visible" : "hidden"} className="relative z-10 flex flex-1 flex-col">
         <header className="flex items-center justify-between gap-4 border-b border-[var(--line-dark,rgba(224,222,215,.14))] pb-2 sm:pb-3 xl:pb-5">
           <div className="flex min-w-0 items-center gap-3">
-            <BrandMark size={44} className="[&>span]:!rounded-none [&>span]:!bg-[var(--paper,#EFEEEA)] [&>span]:!bg-none [&>span]:!shadow-none [&>span>span]:hidden" />
+            <BrandMark size={40} />
             <div className="min-w-0">
-              <p className="text-base font-semibold uppercase leading-tight tracking-[-0.03em]">{AUTH_INTERFACE.brand}</p>
-              <p className={`${mono} mt-1 leading-relaxed text-[var(--bone-2,rgba(224,222,215,.82))]`}>{AUTH_INTERFACE.brandDetail}</p>
+              <p className="type-novel text-[15px] uppercase leading-none tracking-[-0.015em] text-bone sm:text-[17px]">{AUTH_INTERFACE.brand}</p>
+              <p className={`${mono} mt-1.5 leading-relaxed text-[var(--bone-2,rgba(224,222,215,.82))]`}>{AUTH_INTERFACE.brandDetail}</p>
             </div>
           </div>
           <span className={`${mono} hidden text-[var(--bone-2,rgba(224,222,215,.82))] sm:block`}>{AUTH_INTERFACE.portalCode}</span>
