@@ -86,13 +86,13 @@ function CanopyDiagram({ signature = false }: { signature?: boolean }) {
       <ellipse cx="120" cy="154" rx="47" ry="7" strokeWidth="0.5" opacity="0.65" />
       <g className="anim-orbit-slow [transform-box:fill-box] [transform-origin:center]">
         <motion.ellipse
-          cx="120" cy="95" rx="105" ry="36" transform="rotate(-24 120 95)" strokeWidth="1.2" opacity="0.8"
+          cx="120" cy="95" rx="80" ry="28" transform="rotate(-24 120 95)" strokeWidth="1.2" opacity="0.8"
           initial={signature && reduceMotion === false ? { pathLength: 0.12 } : false}
           whileInView={{ pathLength: 1 }}
           viewport={{ once: true }}
           transition={{ duration: reduceMotion ? 0 : 0.8, ease: [0.76, 0, 0.24, 1] }}
         />
-        <ellipse cx="120" cy="95" rx="90" ry="29" transform="rotate(24 120 95)" strokeDasharray="1 5" opacity="0.5" />
+        <ellipse cx="120" cy="95" rx="68" ry="22" transform="rotate(24 120 95)" strokeDasharray="1 5" opacity="0.5" />
       </g>
       <g strokeWidth="0.6" opacity="0.45">
         <path d="m64 58-16 27h9l-18 28h16l-14 21h46m-25 0v17h5v-17M176 46l18 30h-10l21 32h-18l16 26h-41m15 0v17h-5v-17" />

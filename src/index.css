@@ -469,7 +469,8 @@ input[type="datetime-local"] {
     transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
   }
   .cta-ember { background: var(--ember); color: #0b0502; border-color: var(--ember); }
-  .cta-blueprint { background: transparent; color: inherit; border-color: #00a1ff; }
+  .cta-blueprint { background: transparent; color: inherit; border-color: color-mix(in srgb, currentColor 32%, transparent); }
+.cta-blueprint:hover { background: color-mix(in srgb, currentColor 8%, transparent); border-color: color-mix(in srgb, currentColor 55%, transparent); }
   .cta-verdant { background: transparent; color: inherit; border-color: var(--line-dark); }
   .cta-paper { background: var(--paper); color: var(--ink); border-color: var(--line-light); }
   .cta-ink { background: var(--ink-900); color: var(--bone); border-color: var(--line-dark); }

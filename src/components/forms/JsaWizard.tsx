@@ -1,6 +1,7 @@
 import { type ReactNode, useCallback, useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -370,23 +371,38 @@ export function JsaWizard({
           )}
         </div>
         {isLastStep && !isValid && (
-          <div className="-mt-1 max-h-24 space-y-0.5 overflow-y-auto px-3 pb-1 text-center text-sm text-bone-2">
-            <p className="mb-1 font-medium">Please fix the following issues:</p>
+          <div role="alert" className="mx-3 mb-2 max-h-28 overflow-y-auto border-t-2 border-danger/70 bg-danger/5 px-3 py-2 text-left text-sm text-bone">
+            <p className="mb-1 flex items-center gap-1.5 font-semibold text-danger">
+              <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0" />
+              Please fix the following issues:
+            </p>
             <div className="space-y-0.5">
               {(() => {
                 const actualErrors = Object.entries(validationErrors || {})
                   .filter(([, error]) => error && typeof error === 'string' && error.trim())
                   .map(([field, error]) => ({ field, error: error as string }));
                 if (actualErrors.length === 0) {
-                  return <p>Check all required fields: date, location, contacts (with valid phone numbers), jobs, and signature</p>;
+                  return <p className="text-bone-2">Check all required fields: date, location, contacts (with valid phone numbers), jobs, and signature</p>;
                 }
+                const LABELS: Record<string, [string, number]> = {
+                  jobDate: ['Date', 1], workLocation: ['Location', 1], ocContact: ['OC Contact', 1],
+                  docContact: ['DOC Contact', 1], gfContact: ['GF Contact', 1], safetyContact: ['Safety Contact', 1],
+                  jobsPerformed: ['Jobs', 2], jobsOther: ['Other job', 2], ppe: ['PPE', 2],
+                  weatherConditions: ['Weather', 3], weatherModifiers: ['Weather', 3],
+                  hazardsPresent: ['Hazards', 4], trafficHazards: ['Traffic hazards', 4], trafficSetup: ['Traffic setup', 4],
+                  spans: ['Tree spans', 5], employeeSignature: ['Signature', 6], notes: ['Notes', 6],
+                };
                 return actualErrors.map(({ field, error }) => {
-                  const fieldLabel = field === 'jobDate' ? 'Date' :
-                    field === 'workLocation' ? 'Location' : field === 'ocContact' ? 'OC Contact' :
-                    field === 'docContact' ? 'DOC Contact' : field === 'gfContact' ? 'GF Contact' :
-                    field === 'safetyContact' ? 'Safety Contact' : field === 'jobsPerformed' ? 'Jobs' :
-                    field === 'employeeSignature' ? 'Signature' : field;
-                  return <p key={field}>• {fieldLabel}: {error}</p>;
+                  const [label, step] = LABELS[field] ?? [field.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()), 6];
+                  return (
+                    <button key={field} type="button" onClick={() => goToStep(step)}
+                      className="block w-full text-left text-bone-2 transition-colors hover:text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember">
+                      <span className="font-medium text-bone">{label}</span>
+                      <span aria-hidden="true"> — </span>
+                      <span>{error}</span>
+                      <span className="ml-1.5 font-mono text-[11px] text-ember">STEP {step}</span>
+                    </button>
+                  );
                 });
               })()}
             </div>
