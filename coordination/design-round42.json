@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r42.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "catalog-r42",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 42 expansion: restyle AdminRewardCatalog (reward catalog management: rewards list/cards, create/edit modal, active toggles) to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r42.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/components/admin/AdminSegmentedControl.tsx, src/pages/admin/AdminRewardCatalog.tsx and src/pages/admin/AdminDashboard.tsx (reference) first.\n\nEdit ONLY src/pages/admin/AdminRewardCatalog.tsx.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface-1/2 panels + visible hairline separation, warm paper for tables/forms/documents, 4-corner ticks, .type-novel title + Instrument italic accent, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only for primary CTA leaf), neutral paper/ink secondary buttons, blueprint only illustration/info, verdant status dots only, danger red errors, dashed transparent disabled, square corners (dots/avatar circles only); remove ALL lime/emerald/green fills, gradients, glow, backdrop-blur, pill/rounded-xl/full, native unstyled controls.\n2) ONE editorial header (no duplicated stacked titles). Tabs use shared AdminSegmentedControl or ember outline+tint. Selects/dates: square hairline with custom ChevronDown inset right pr-9, 44px. Tables/lists: paper rows, square hairline status chips; modals/drawers in file: opaque paper/void + ticks + hairline; loading skeletons lit matching loaded geometry; empty/error states.\n3) Mobile 390x844: single-column card reflow, 44px targets, no horizontal overflow, first content early; KPI numbers .type-numeric; subtle .anim-stagger/.anim-lift; no opacity-0 mounts; reduced-motion.\n4) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/table semantics/copy intent/filter logic exactly. No data/logic changes.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r42.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminRewardCatalog.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminRewardCatalog.tsx"
+      ]
+    },
+    {
+      "id": "tracker-r42",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 42 expansion: restyle AdminJobTracker (job tracker: job list/table, status chips, filters, detail/actions) to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r42.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/components/admin/AdminSegmentedControl.tsx, src/pages/admin/AdminJobTracker.tsx and src/pages/admin/AdminDashboard.tsx (reference) first.\n\nEdit ONLY src/pages/admin/AdminJobTracker.tsx.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface-1/2 panels + visible hairline separation, warm paper for tables/forms/documents, 4-corner ticks, .type-novel title + Instrument italic accent, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only for primary CTA leaf), neutral paper/ink secondary buttons, blueprint only illustration/info, verdant status dots only, danger red errors, dashed transparent disabled, square corners (dots/avatar circles only); remove ALL lime/emerald/green fills, gradients, glow, backdrop-blur, pill/rounded-xl/full, native unstyled controls.\n2) ONE editorial header (no duplicated stacked titles). Tabs use shared AdminSegmentedControl or ember outline+tint. Selects/dates: square hairline with custom ChevronDown inset right pr-9, 44px. Tables/lists: paper rows, square hairline status chips; modals/drawers in file: opaque paper/void + ticks + hairline; loading skeletons lit matching loaded geometry; empty/error states.\n3) Mobile 390x844: single-column card reflow, 44px targets, no horizontal overflow, first content early; KPI numbers .type-numeric; subtle .anim-stagger/.anim-lift; no opacity-0 mounts; reduced-motion.\n4) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/table semantics/copy intent/filter logic exactly. No data/logic changes.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r42.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminJobTracker.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminJobTracker.tsx"
+      ]
+    },
+    {
+      "id": "sms-r42",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 42 expansion: restyle AdminMassSms (mass SMS composer: recipient selection, message, send actions, history) to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r42.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/components/admin/AdminSegmentedControl.tsx, src/pages/admin/AdminMassSms.tsx and src/pages/admin/AdminDashboard.tsx (reference) first.\n\nEdit ONLY src/pages/admin/AdminMassSms.tsx.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface-1/2 panels + visible hairline separation, warm paper for tables/forms/documents, 4-corner ticks, .type-novel title + Instrument italic accent, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only for primary CTA leaf), neutral paper/ink secondary buttons, blueprint only illustration/info, verdant status dots only, danger red errors, dashed transparent disabled, square corners (dots/avatar circles only); remove ALL lime/emerald/green fills, gradients, glow, backdrop-blur, pill/rounded-xl/full, native unstyled controls.\n2) ONE editorial header (no duplicated stacked titles). Tabs use shared AdminSegmentedControl or ember outline+tint. Selects/dates: square hairline with custom ChevronDown inset right pr-9, 44px. Tables/lists: paper rows, square hairline status chips; modals/drawers in file: opaque paper/void + ticks + hairline; loading skeletons lit matching loaded geometry; empty/error states.\n3) Mobile 390x844: single-column card reflow, 44px targets, no horizontal overflow, first content early; KPI numbers .type-numeric; subtle .anim-stagger/.anim-lift; no opacity-0 mounts; reduced-motion.\n4) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/table semantics/copy intent/filter logic exactly. No data/logic changes.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r42.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminMassSms.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminMassSms.tsx"
+      ]
+    },
+    {
+      "id": "email-r42",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 42 expansion: restyle AdminEmailRecipients (email recipients management: list/table, add/edit forms, toggles) to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r42.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/components/admin/AdminSegmentedControl.tsx, src/pages/admin/AdminEmailRecipients.tsx and src/pages/admin/AdminDashboard.tsx (reference) first.\n\nEdit ONLY src/pages/admin/AdminEmailRecipients.tsx.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface-1/2 panels + visible hairline separation, warm paper for tables/forms/documents, 4-corner ticks, .type-novel title + Instrument italic accent, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only for primary CTA leaf), neutral paper/ink secondary buttons, blueprint only illustration/info, verdant status dots only, danger red errors, dashed transparent disabled, square corners (dots/avatar circles only); remove ALL lime/emerald/green fills, gradients, glow, backdrop-blur, pill/rounded-xl/full, native unstyled controls.\n2) ONE editorial header (no duplicated stacked titles). Tabs use shared AdminSegmentedControl or ember outline+tint. Selects/dates: square hairline with custom ChevronDown inset right pr-9, 44px. Tables/lists: paper rows, square hairline status chips; modals/drawers in file: opaque paper/void + ticks + hairline; loading skeletons lit matching loaded geometry; empty/error states.\n3) Mobile 390x844: single-column card reflow, 44px targets, no horizontal overflow, first content early; KPI numbers .type-numeric; subtle .anim-stagger/.anim-lift; no opacity-0 mounts; reduced-motion.\n4) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/table semantics/copy intent/filter logic exactly. No data/logic changes.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r42.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminEmailRecipients.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminEmailRecipients.tsx"
+      ]
+    }
+  ]
+}
