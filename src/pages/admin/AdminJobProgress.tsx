@@ -7,7 +7,6 @@ import {
   ChevronRight,
   Filter,
   MapPin,
-  Sparkles,
   TrendingDown,
   TrendingUp,
   Users,
@@ -20,7 +19,6 @@ import { supabase } from '../../lib/supabaseClient';
 import { cn } from '../../lib/utils';
 import type { JobProgressUpdate } from '../../types/jobs';
 import { logger } from '../../lib/logger';
-import { TextEffect } from '../../components/ui/TextEffect';
 import { getDeviceCapabilities } from '../../lib/mobilePerf';
 import {
   differenceInDays,
@@ -61,6 +59,39 @@ interface AggregatedRow {
 
 const pageSize = 8;
 
+const CONTROL =
+  "min-h-11 rounded-none border px-3 py-2 text-sm transition-colors duration-150 " +
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember " +
+  "motion-reduce:transition-none";
+
+function FrameTicks({ paper = false, darkHeader = false }: { paper?: boolean; darkHeader?: boolean }) {
+  return (
+    <span aria-hidden="true" className={cn("pointer-events-none absolute inset-px !m-0", paper ? "text-ink/50" : "text-bone/60")}>
+      <span className={cn("absolute left-0 top-0 h-2 w-2 border-l border-t border-current", darkHeader && "text-bone/60")} />
+      <span className={cn("absolute right-0 top-0 h-2 w-2 border-r border-t border-current", darkHeader && "text-bone/60")} />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
+function LoadingRows() {
+  return (
+    <>
+      {Array.from({ length: 4 }, (_, index) => (
+        <tr key={index} aria-hidden="true" className="h-16">
+          <td className="px-2 py-3"><span className="block h-3 w-3 bg-ink/10" /></td>
+          <td className="px-2 py-3"><span className="block h-3 w-4/5 bg-ink/10" /></td>
+          <td className="px-2 py-3"><span className="ml-auto block h-4 w-8 bg-ink/10" /></td>
+          <td className="hidden px-2 py-3 sm:table-cell"><span className="ml-auto block h-3 w-10 bg-ink/10" /></td>
+          <td className="hidden px-2 py-3 md:table-cell"><span className="ml-auto block h-3 w-8 bg-ink/10" /></td>
+          <td className="px-2 py-3"><span className="ml-auto block h-5 w-12 border border-line-light bg-ink/5" /></td>
+        </tr>
+      ))}
+    </>
+  );
+}
+
 // Compact inline pagination component - Mobile optimized
 function CompactPagination({
   currentPage,
@@ -82,27 +113,29 @@ function CompactPagination({
   if (totalPages <= 1) return null;
   
   return (
-    <div className="flex items-center justify-between px-2 sm:px-3 py-2 sm:py-2.5 bg-black/30 border-t border-white/5">
-      <span className="text-[9px] sm:text-[11px] text-white/40">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line-light bg-paper px-3 py-2 text-ink">
+      <span className="font-mono text-[11px] text-ink-2">
         {totalItems} {label}
       </span>
       <div className="flex items-center gap-0.5 sm:gap-1">
         <button
+          aria-label="Previous page"
           disabled={currentPage === 1 || loading}
           onClick={onPrev}
-          className="p-2 sm:p-1.5 rounded-lg bg-white/5 text-white/60 hover:bg-white/10 hover:text-white active:bg-white/15 disabled:opacity-30 disabled:cursor-not-allowed transition-all min-h-[32px] sm:min-h-[28px] min-w-[32px] sm:min-w-[28px] flex items-center justify-center"
+          className={cn(CONTROL, "cta-paper cta-shape-tab flex min-w-11 items-center justify-center disabled:cursor-not-allowed disabled:border-dashed disabled:!bg-transparent disabled:!text-ink-2")}
         >
-          <ChevronLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+          <ChevronLeft aria-hidden="true" className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
         </button>
-        <span className="text-[9px] sm:text-[11px] text-white/50 px-1.5 sm:px-2 min-w-[40px] sm:min-w-[50px] text-center">
+        <span className="min-w-[50px] px-2 text-center font-mono text-[11px] text-ink-2">
           {currentPage} / {totalPages}
         </span>
         <button
+          aria-label="Next page"
           disabled={currentPage >= totalPages || loading}
           onClick={onNext}
-          className="p-2 sm:p-1.5 rounded-lg bg-white/5 text-white/60 hover:bg-white/10 hover:text-white active:bg-white/15 disabled:opacity-30 disabled:cursor-not-allowed transition-all min-h-[32px] sm:min-h-[28px] min-w-[32px] sm:min-w-[28px] flex items-center justify-center"
+          className={cn(CONTROL, "cta-paper cta-shape-tab flex min-w-11 items-center justify-center disabled:cursor-not-allowed disabled:border-dashed disabled:!bg-transparent disabled:!text-ink-2")}
         >
-          <ChevronRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+          <ChevronRight aria-hidden="true" className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
         </button>
       </div>
     </div>
@@ -122,13 +155,14 @@ function FilterChip({
   if (!active) return null;
   return (
     <motion.span
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.9 }}
-      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F4F7F2]/20 text-[#F4F7F2] text-[10px] font-medium"
+      initial={false}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.1 }}
+      className="inline-flex max-w-full items-center gap-1 border border-ember bg-ember/10 pl-3 font-mono text-[11px] text-ember"
     >
-      {label}
-      <button type="button" onClick={onRemove} className="hover:bg-white/10 rounded-full p-0.5 focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 focus-visible:ring-offset-1" aria-label={`Remove ${label} filter`}>
+      <span className="min-w-0 break-words">{label}</span>
+      <button type="button" onClick={onRemove} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center hover:bg-ember/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember" aria-label={`Remove ${label} filter`}>
         <X className="w-2.5 h-2.5" aria-hidden />
       </button>
     </motion.span>
@@ -429,9 +463,10 @@ export default function AdminJobProgress() {
   if (!isAdmin) {
     return (
       <DashboardLayout title="Job Progress Analytics" pageHeading>
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="text-center text-white/80">
-            <AlertTriangle className="w-12 h-12 text-red-400 mx-auto mb-3" />
+        <div className="flex min-h-[240px] items-center justify-center p-5">
+          <div className="relative w-full max-w-md border border-line-dark bg-surface-1 p-8 text-center text-bone">
+            <FrameTicks />
+            <AlertTriangle aria-hidden="true" className="mx-auto mb-3 h-10 w-10 text-danger" />
             <p>Admins only</p>
           </div>
         </div>
@@ -441,8 +476,9 @@ export default function AdminJobProgress() {
 
   const emptyState =
     !loading && jobRows.length === 0 ? (
-      <div className="rounded-leaf-sm border border-white/10 bg-white/5 p-6 text-center text-white/60">
-        <p className="text-base font-semibold text-white">No progress updates yet</p>
+      <div className="relative border border-line-light bg-paper p-6 text-ink-2">
+        <FrameTicks paper />
+        <p className="type-novel text-xl text-ink">No progress updates yet</p>
         <p className="text-xs mt-1">
           Create a span-based job and start logging updates to see analytics.
         </p>
@@ -451,97 +487,61 @@ export default function AdminJobProgress() {
 
   return (
     <DashboardLayout title="Job Progress Analytics" pageHeading>
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pb-4 pt-4 sm:pt-6">
-        {/* Premium Glass Header - Gold Theme */}
-        <div className="mb-5 md:mb-6">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="relative"
-          >
-            <div 
-              className="relative overflow-hidden rounded-leaf-sm md:rounded-leaf border border-white/[0.12] shadow-[0_8px_32px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.1)]"
-              style={{
-                background: 'linear-gradient(145deg, rgba(221,255,133, 0.1) 0%, rgba(30,42,35, 0.65) 40%, rgba(11,16,13, 0.75) 100%)',
-                backdropFilter: 'blur(24px) saturate(1.6)',
-                WebkitBackdropFilter: 'blur(24px) saturate(1.6)',
-              }}
-            >
-              <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(125deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 25%, transparent 50%)' }} />
-              <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 40%)' }} />
-              <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at 25% 0%, rgba(221,255,133, 0.2) 0%, transparent 45%)' }} />
-              <div className="absolute top-0 left-0 w-32 h-32 pointer-events-none" style={{ background: 'radial-gradient(circle at 20% 20%, rgba(255,255,255,0.12) 0%, transparent 50%)' }} />
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-white/5 via-white/25 to-white/5 rounded-t-[inherit]" />
-              <div className="absolute top-0 left-0 bottom-0 w-[1px] bg-gradient-to-b from-white/20 via-white/5 to-transparent rounded-l-[inherit]" />
-
-              <div className="relative px-5 py-4 md:px-7 md:py-5">
-                <div className="flex items-center gap-3 mb-3">
-                  <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, delay: 0.2 }} className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F4F7F2]/15 border border-[#F4F7F2]/30">
-                    <Sparkles className="w-3.5 h-3.5 text-[#F4F7F2]" />
-                    <span className="text-[10px] uppercase text-[#E4EAE1] font-mono font-medium tracking-[0.14em]">Admin • Analytics</span>
-                  </motion.div>
-                  <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, delay: 0.3 }} className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#121A15]/60 border border-[#F4F7F2]/20">
-                    <Zap className="w-3 h-3 text-[#F4F7F2]" />
-                    <span className="text-[9px] uppercase text-[#E4EAE1]/70 font-mono font-medium tracking-[0.14em]">Live</span>
-                  </motion.div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <motion.div initial={{ scaleY: 0, opacity: 0 }} animate={{ scaleY: 1, opacity: 1 }} transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} className="w-1 h-14 md:h-16 rounded-full bg-gradient-to-b from-[#E4EAE1] via-[#F4F7F2] to-[#8DF5A8] origin-top flex-shrink-0" style={{ boxShadow: '0 0 20px rgba(221,255,133, 0.5), 0 0 40px rgba(221,255,133, 0.25)' }} />
-                  <div className="flex-1 min-w-0">
-                    {enableAnimations ? (
-                      <TextEffect as="h1" preset="blurSlide" per="char" delay={0.15} className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]" segmentWrapperClassName="text-glow">
-                        Job Progress Analytics
-                      </TextEffect>
-                    ) : (
-                      <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">Job Progress Analytics</h1>
-                    )}
-                    <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.7 }} className="mt-1.5 md:mt-2 text-xs sm:text-sm text-[#E4EAE1]/50 font-medium leading-relaxed max-w-xl">
-                      Span-based performance trends with week-over-week deltas
-                    </motion.p>
-                  </div>
-                </div>
-              </div>
-              <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-black/30 to-transparent" />
-              <div className="absolute top-0 right-0 bottom-0 w-[1px] bg-gradient-to-b from-transparent via-black/20 to-transparent" />
-            </div>
-          </motion.div>
-        </div>
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-4 px-4 pb-6 pt-4 text-bone sm:px-6 sm:pt-6 motion-reduce:[&_*]:!transform-none">
+        <header className="relative border border-line-dark bg-surface-1 p-4 sm:p-6">
+          <FrameTicks />
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">
+            <span>Admin • Analytics</span>
+            <span className="inline-flex items-center gap-2 border border-line-dark bg-surface-2 px-2 py-1">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-verdant-500" />
+              Live
+            </span>
+          </div>
+          <h1 className="type-novel max-w-3xl text-[clamp(1.9rem,4.5vw,3.75rem)] text-bone">
+            Job Progress <span className="type-editorial-alt">Analytics</span>
+          </h1>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone-2">
+            Span-based performance trends with week-over-week deltas
+          </p>
+        </header>
 
         <div className="space-y-4">
           {/* Compact Filters */}
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="rounded-leaf-sm border border-[#E4EAE1]/15 bg-gradient-to-br from-[#0B100D]/90 via-[#040605]/90 to-[#040605]/90 backdrop-blur-sm shadow-lg"
+            initial={false}
+            animate={{ opacity: 1 }}
+            className="relative border border-line-dark bg-surface-1"
           >
+            <FrameTicks />
             {/* Filter Header */}
             <button
               type="button"
               onClick={() => setShowFilters(!showFilters)}
               aria-label={showFilters ? "Hide filters" : "Show filters"}
               aria-expanded={showFilters}
-              className="w-full flex min-h-[44px] items-center justify-between px-4 py-2.5 hover:bg-white/5 transition-colors focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D] rounded-lg"
+              className={cn(CONTROL, "flex w-full items-center justify-between border-transparent px-4 text-bone hover:bg-surface-2")}
             >
               <div className="flex items-center gap-2">
-                <Filter className="w-3.5 h-3.5 text-[#F4F7F2]" aria-hidden />
-                <span className="text-[11px] uppercase text-[#F4F7F2]/70 font-medium font-mono font-medium tracking-[0.14em]">Filters</span>
+                <Filter className="h-3.5 w-3.5 text-bone-2" aria-hidden />
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">Filters</span>
                 {hasActiveFilters && (
-                  <span className="ml-1 px-1.5 py-0.5 rounded-full bg-[#F4F7F2]/20 text-[#F4F7F2] text-[9px] font-bold">
+                  <span className="ml-1 border border-ember bg-ember/10 px-1.5 py-0.5 font-mono text-[11px] text-ember">
                     {selectedJobIds.length + selectedUserIds.length}
                   </span>
                 )}
               </div>
-              <ChevronDown className={cn("w-4 h-4 text-white/40 transition-transform", showFilters && "rotate-180")} aria-hidden />
+              <ChevronDown className={cn("h-4 w-4 text-bone-2 transition-transform motion-reduce:transition-none", showFilters && "rotate-180")} aria-hidden />
             </button>
 
             {/* Active Filter Chips */}
             <AnimatePresence>
               {hasActiveFilters && !showFilters && (
                 <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
+                  key="active-filters"
+                  initial={false}
+                  animate={enableAnimations ? { height: 'auto', opacity: 1 } : { opacity: 1 }}
+                  exit={enableAnimations ? { height: 0, opacity: 0 } : { opacity: 0 }}
+                  transition={{ duration: enableAnimations ? 0.25 : 0.1 }}
                   className="px-4 pb-2 flex flex-wrap gap-1"
                 >
                   {selectedJobIds.map(id => {
@@ -568,7 +568,7 @@ export default function AdminJobProgress() {
                   })}
                   <button
                     onClick={clearFilters}
-                    className="text-[10px] text-white/40 hover:text-white/60 px-1"
+                    className={cn(CONTROL, "cta-ink cta-shape-tab font-mono text-[11px]")}
                   >
                     Clear all
                   </button>
@@ -580,16 +580,18 @@ export default function AdminJobProgress() {
             <AnimatePresence>
               {showFilters && (
                 <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
+                  key="filter-panel"
+                  initial={false}
+                  animate={enableAnimations ? { height: 'auto', opacity: 1 } : { opacity: 1 }}
+                  exit={enableAnimations ? { height: 0, opacity: 0 } : { opacity: 0 }}
+                  transition={{ duration: enableAnimations ? 0.25 : 0.1 }}
                 >
                   <div className={cn(
-                    "px-4 pt-1 space-y-3 border-t border-white/5 relative transition-all",
+                    "relative space-y-3 border-t border-line-dark px-4 pt-3",
                     (jobDropdownOpen || userDropdownOpen) ? "pb-48" : "pb-4"
                   )}>
                     {/* Date Range Row */}
-                    <div className="flex flex-wrap gap-2">
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                       {[
                         { value: 'last7', label: '7 Days' },
                         { value: 'last30', label: '30 Days' },
@@ -599,11 +601,12 @@ export default function AdminJobProgress() {
                         <button
                           key={opt.value}
                           onClick={() => setDateRange(opt.value as DateRangeOption)}
+                          aria-pressed={dateRange === opt.value}
                           className={cn(
-                            "px-3 py-1.5 rounded-lg text-xs font-medium transition-all",
+                            CONTROL + " font-mono text-[11px]",
                             dateRange === opt.value
-                              ? "bg-[#F4F7F2]/20 text-[#F4F7F2] border border-[#F4F7F2]/40"
-                              : "bg-white/5 text-white/60 border border-white/10 hover:bg-white/10"
+                              ? "border-ember bg-ember/10 text-ember"
+                              : "border-line-dark bg-surface-2 text-bone-2 hover:bg-surface-3 hover:text-bone"
                           )}
                         >
                           {opt.label}
@@ -618,14 +621,16 @@ export default function AdminJobProgress() {
                           type="date"
                           value={customStart}
                           onChange={(e) => setCustomStart(e.target.value)}
-                          className="flex-1 min-w-[130px] rounded-lg bg-[#040605]/70 border border-[#F4F7F2]/20 px-3 py-1.5 text-xs text-[#F4F7F2] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F7F2]/60 [color-scheme:dark]"
+                          className={cn(CONTROL, "min-w-0 flex-[1_1_140px] border-line-dark bg-void text-base text-bone [color-scheme:dark] focus:border-ember")}
+                          aria-label="Start"
                           placeholder="Start"
                         />
                         <input
                           type="date"
                           value={customEnd}
                           onChange={(e) => setCustomEnd(e.target.value)}
-                          className="flex-1 min-w-[130px] rounded-lg bg-[#040605]/70 border border-[#F4F7F2]/20 px-3 py-1.5 text-xs text-[#F4F7F2] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F7F2]/60 [color-scheme:dark]"
+                          className={cn(CONTROL, "min-w-0 flex-[1_1_140px] border-line-dark bg-void text-base text-bone [color-scheme:dark] focus:border-ember")}
+                          aria-label="End"
                           placeholder="End"
                         />
                       </div>
@@ -637,23 +642,25 @@ export default function AdminJobProgress() {
                       <div className="relative">
                         <button
                           onClick={() => { setJobDropdownOpen(!jobDropdownOpen); setUserDropdownOpen(false); }}
-                          className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-[#040605]/70 border border-[#F4F7F2]/20 text-xs text-[#F4F7F2] hover:bg-white/5 transition-colors"
+                          aria-expanded={jobDropdownOpen}
+                          className={cn(CONTROL, "cta-shape-tab flex w-full items-center justify-between gap-2", selectedJobIds.length || jobDropdownOpen ? "border-ember bg-ember/10 text-ember" : "cta-ink")}
                         >
-                          <span className={selectedJobIds.length ? 'text-[#F4F7F2]' : 'text-white/50'}>
+                          <span className={selectedJobIds.length ? 'text-ember' : 'text-bone-2'}>
                             {selectedJobIds.length ? `${selectedJobIds.length} job${selectedJobIds.length > 1 ? 's' : ''} selected` : 'All Jobs'}
                           </span>
-                          <ChevronDown className={cn("w-3.5 h-3.5 text-white/40 transition-transform", jobDropdownOpen && "rotate-180")} />
+                          <ChevronDown aria-hidden="true" className={cn("h-3.5 w-3.5 shrink-0 text-bone-2 transition-transform motion-reduce:transition-none", jobDropdownOpen && "rotate-180")} />
                         </button>
                         <AnimatePresence>
                           {jobDropdownOpen && (
-                            <motion.div style={{ zIndex: Z.dropdown }}
-                              initial={{ opacity: 0, y: -5 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: -5 }}
-                              className="absolute top-full left-0 right-0 mt-1 rounded-lg bg-[#040605] border border-[#F4F7F2]/30 shadow-2xl max-h-48 overflow-y-auto"
+                            <motion.div key="job-options" style={{ zIndex: Z.dropdown }}
+                              initial={false}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration: 0.1 }}
+                              className="absolute left-0 right-0 top-full mt-1 max-h-48 overflow-y-auto border border-line-dark bg-surface-2"
                             >
                               {jobOptions.length === 0 ? (
-                                <p className="px-3 py-2 text-xs text-white/40">No jobs available</p>
+                                <p className="px-3 py-4 text-sm text-bone-2">No jobs available</p>
                               ) : (
                                 jobOptions.map(([id, label]) => (
                                   <button
@@ -663,13 +670,13 @@ export default function AdminJobProgress() {
                                         prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
                                       );
                                     }}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-xs text-white/80 hover:bg-white/5 transition-colors"
+                                    className={cn(CONTROL, "flex w-full items-center gap-2 text-left", selectedJobIds.includes(id) ? "border-ember bg-ember/10 text-ember" : "border-transparent text-bone-2 hover:bg-surface-3 hover:text-bone")}
                                   >
                                     <span className={cn(
-                                      "w-3.5 h-3.5 rounded border flex items-center justify-center text-[9px]",
+                                      "flex h-4 w-4 shrink-0 items-center justify-center border text-[11px]",
                                       selectedJobIds.includes(id)
-                                        ? "bg-[#F4F7F2] border-[#F4F7F2] text-black"
-                                        : "border-white/30"
+                                        ? "border-ember bg-ember/10 text-ember"
+                                        : "border-bone/40"
                                     )}>
                                       {selectedJobIds.includes(id) && '✓'}
                                     </span>
@@ -686,23 +693,25 @@ export default function AdminJobProgress() {
                       <div className="relative">
                         <button
                           onClick={() => { setUserDropdownOpen(!userDropdownOpen); setJobDropdownOpen(false); }}
-                          className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-[#040605]/70 border border-[#F4F7F2]/20 text-xs text-[#F4F7F2] hover:bg-white/5 transition-colors"
+                          aria-expanded={userDropdownOpen}
+                          className={cn(CONTROL, "cta-shape-tab flex w-full items-center justify-between gap-2", selectedUserIds.length || userDropdownOpen ? "border-ember bg-ember/10 text-ember" : "cta-ink")}
                         >
-                          <span className={selectedUserIds.length ? 'text-[#F4F7F2]' : 'text-white/50'}>
+                          <span className={selectedUserIds.length ? 'text-ember' : 'text-bone-2'}>
                             {selectedUserIds.length ? `${selectedUserIds.length} user${selectedUserIds.length > 1 ? 's' : ''} selected` : 'All Users'}
                           </span>
-                          <ChevronDown className={cn("w-3.5 h-3.5 text-white/40 transition-transform", userDropdownOpen && "rotate-180")} />
+                          <ChevronDown aria-hidden="true" className={cn("h-3.5 w-3.5 shrink-0 text-bone-2 transition-transform motion-reduce:transition-none", userDropdownOpen && "rotate-180")} />
                         </button>
                         <AnimatePresence>
                           {userDropdownOpen && (
-                            <motion.div style={{ zIndex: Z.dropdown }}
-                              initial={{ opacity: 0, y: -5 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: -5 }}
-                              className="absolute top-full left-0 right-0 mt-1 rounded-lg bg-[#040605] border border-[#F4F7F2]/30 shadow-2xl max-h-48 overflow-y-auto"
+                            <motion.div key="user-options" style={{ zIndex: Z.dropdown }}
+                              initial={false}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration: 0.1 }}
+                              className="absolute left-0 right-0 top-full mt-1 max-h-48 overflow-y-auto border border-line-dark bg-surface-2"
                             >
                               {userOptions.length === 0 ? (
-                                <p className="px-3 py-2 text-xs text-white/40">No users available</p>
+                                <p className="px-3 py-4 text-sm text-bone-2">No users available</p>
                               ) : (
                                 userOptions.map(([id, label]) => (
                                   <button
@@ -712,13 +721,13 @@ export default function AdminJobProgress() {
                                         prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
                                       );
                                     }}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-xs text-white/80 hover:bg-white/5 transition-colors"
+                                    className={cn(CONTROL, "flex w-full items-center gap-2 text-left", selectedUserIds.includes(id) ? "border-ember bg-ember/10 text-ember" : "border-transparent text-bone-2 hover:bg-surface-3 hover:text-bone")}
                                   >
                                     <span className={cn(
-                                      "w-3.5 h-3.5 rounded border flex items-center justify-center text-[9px]",
+                                      "flex h-4 w-4 shrink-0 items-center justify-center border text-[11px]",
                                       selectedUserIds.includes(id)
-                                        ? "bg-[#F4F7F2] border-[#F4F7F2] text-black"
-                                        : "border-white/30"
+                                        ? "border-ember bg-ember/10 text-ember"
+                                        : "border-bone/40"
                                     )}>
                                       {selectedUserIds.includes(id) && '✓'}
                                     </span>
@@ -737,7 +746,7 @@ export default function AdminJobProgress() {
                         type="button"
                         onClick={clearFilters}
                         aria-label="Clear all filters"
-                        className="text-[11px] text-white/40 hover:text-[#F4F7F2] transition-colors focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 rounded"
+                        className={cn(CONTROL, "cta-ink cta-shape-tab font-mono text-[11px]")}
                       >
                         Clear all filters
                       </button>
@@ -749,7 +758,7 @@ export default function AdminJobProgress() {
           </motion.div>
 
           {error && (
-            <div className="p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-red-200 text-sm">
+            <div role="alert" className="break-words border border-danger/50 bg-danger/10 p-4 text-sm text-danger">
               {error}
             </div>
           )}
@@ -758,104 +767,103 @@ export default function AdminJobProgress() {
 
           {/* Analytics Tables - Mobile Optimized Stack */}
           {!emptyState && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="anim-stagger grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
               {/* By Job Table */}
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="rounded-leaf-sm border border-white/10 bg-gradient-to-br from-[#0B100D]/90 via-[#040605]/90 to-[#040605]/90 overflow-hidden"
+                initial={false}
+                animate={{ opacity: 1 }}
+                className="anim-lift relative min-w-0 border border-line-light bg-paper text-ink motion-reduce:transform-none motion-reduce:transition-none"
               >
-                <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/5 bg-white/[0.02]">
+                <FrameTicks paper darkHeader />
+                <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-line-dark bg-surface-2 px-4 py-3 text-bone">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg bg-[#F4F7F2]/10">
-                      <TrendingUp className="w-3.5 h-3.5 text-[#F4F7F2]" />
+                    <div className="border border-line-dark p-1.5">
+                      <TrendingUp aria-hidden="true" className="h-3.5 w-3.5 text-bone-2" />
                     </div>
-                    <span className="text-xs font-semibold text-white">By Job</span>
+                    <span className="type-novel text-lg text-bone">By Job</span>
                   </div>
-                  <span className="text-[10px] text-white/40">Top span producers</span>
+                  <span className="font-mono text-[11px] text-bone-2">Top span producers</span>
                 </div>
                 
-                {/* Scrollable Table */}
-                <div className="overflow-x-auto">
-                  <table className="w-full text-xs text-left text-white/80">
-                    <thead className="text-[10px] uppercase text-white/40 bg-black/20 font-mono font-medium tracking-[0.14em]">
+                {/* Fixed table layout keeps each ledger inside the mobile viewport. */}
+                <div className="min-w-0">
+                  <table aria-busy={loading} className="w-full table-fixed text-left text-xs text-ink">
+                    <thead className="border-b border-line-light bg-paper font-mono text-[11px] uppercase tracking-[0.04em] text-ink-2">
                       <tr>
-                        <th className="px-3 py-2 font-medium">#</th>
-                        <th className="px-3 py-2 font-medium">Job</th>
-                        <th className="px-3 py-2 text-right font-medium whitespace-nowrap">Spans</th>
-                        <th className="px-3 py-2 text-right font-medium whitespace-nowrap hidden sm:table-cell">Velocity</th>
-                        <th className="px-3 py-2 text-right font-medium whitespace-nowrap hidden md:table-cell">Feet/Span</th>
-                        <th className="px-3 py-2 text-right font-medium whitespace-nowrap">Trend</th>
+                        <th className="w-[9%] px-2 py-3 font-medium">#</th>
+                        <th className="px-2 py-3 font-medium">Job</th>
+                        <th className="w-[25%] px-2 py-3 text-right font-medium sm:w-[16%]">Spans</th>
+                        <th className="hidden w-[18%] px-2 py-3 text-right font-medium sm:table-cell">Velocity</th>
+                        <th className="hidden w-[18%] px-2 py-3 text-right font-medium md:table-cell">Feet/Span</th>
+                        <th className="w-[25%] px-2 py-3 text-right font-medium sm:w-[18%]">Trend</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/5">
-                      {pagedJobRows.map((row) => (
-                        <tr key={row.id} className="hover:bg-white/[0.02] transition-colors">
-                          <td className="px-3 py-2">
+                    <tbody className="divide-y divide-line-light">
+                      {loading ? <LoadingRows /> : pagedJobRows.map((row) => (
+                        <tr key={row.id} className="h-16 transition-colors hover:bg-ink/5 motion-reduce:transition-none">
+                          <td className="px-2 py-3">
                             <span className={cn(
-                              "text-[10px] font-bold",
-                              row.rank === 1 ? "text-[#F4F7F2]" : 
-                              row.rank === 2 ? "text-gray-300" : 
-                              row.rank === 3 ? "text-amber-600" : "text-white/30"
+                              "font-mono text-[11px] font-medium",
+                              row.rank === 1 ? "text-ink" : "text-ink-2"
                             )}>
                               {row.rank}
                             </span>
                           </td>
-                          <td className="px-3 py-2 max-w-[120px] sm:max-w-[180px]">
+                          <td className="min-w-0 px-2 py-3">
                             <div className="flex flex-col gap-0.5">
-                              <span className="text-white font-medium truncate" title={row.label}>
+                              <span className="truncate font-medium text-ink" title={row.label}>
                                 {row.label}
                               </span>
                               {row.circuit && (
-                                <span className="text-[9px] text-white/40 flex items-center gap-0.5 truncate">
-                                  <MapPin className="w-2.5 h-2.5 flex-shrink-0" />
+                                <span className="flex items-center gap-1 truncate text-[11px] text-ink-2">
+                                  <MapPin aria-hidden="true" className="w-2.5 h-2.5 flex-shrink-0" />
                                   {row.circuit}
                                 </span>
                               )}
                             </div>
                           </td>
-                          <td className="px-3 py-2 text-right">
+                          <td className="px-2 py-3 text-right">
                             <div className="flex flex-col items-end">
-                              <span className="font-semibold text-white">{row.currentSpans}</span>
-                              <span className="text-[9px] text-white/30">
+                              <span className="type-numeric text-sm text-ink">{row.currentSpans}</span>
+                              <span className="text-[11px] leading-relaxed text-ink-2">
                                 {row.contributionPercent.toFixed(0)}% of total
                               </span>
                             </div>
                           </td>
-                          <td className="px-3 py-2 text-right hidden sm:table-cell">
+                          <td className="hidden px-2 py-3 text-right sm:table-cell">
                             <div className="flex flex-col items-end">
-                              <span className="text-white/70">{row.avgSpansPerDay.toFixed(1)}/day</span>
-                              <span className="text-[9px] text-white/30">
+                              <span className="font-mono text-[11px] text-ink">{row.avgSpansPerDay.toFixed(1)}/day</span>
+                              <span className="text-[11px] leading-relaxed text-ink-2">
                                 prev: {row.prevAvgSpansPerDay.toFixed(1)}
                               </span>
                             </div>
                           </td>
-                          <td className="px-3 py-2 text-right text-white/60 hidden md:table-cell">
+                          <td className="hidden px-2 py-3 text-right font-mono text-[11px] text-ink-2 md:table-cell">
                             <div className="flex items-center justify-end gap-1">
-                              <Zap className="w-2.5 h-2.5 text-[#F4F7F2]/60" />
+                              <Zap aria-hidden="true" className="h-3 w-3 text-ink-2" />
                               <span>{row.efficiency.toFixed(0)}</span>
                             </div>
                           </td>
-                          <td className="px-3 py-2 text-right">
+                          <td className="px-2 py-3 text-right">
                             <div className={cn(
-                              "inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium",
+                              "inline-flex max-w-full flex-wrap items-center justify-end gap-1 border px-1 py-1 font-mono text-[11px] font-medium",
                               row.velocityChange >= 0 
-                                ? "bg-emerald-500/10 text-emerald-400" 
-                                : "bg-red-500/10 text-red-400"
+                                ? "border-line-light bg-ink/5 text-ink"
+                                : "border-ink/30 bg-transparent text-ink-2"
                             )}>
                               {row.velocityChange >= 0 ? (
-                                <TrendingUp className="w-2.5 h-2.5" />
+                                <TrendingUp aria-hidden="true" className="h-3 w-3 shrink-0" />
                               ) : (
-                                <TrendingDown className="w-2.5 h-2.5" />
+                                <TrendingDown aria-hidden="true" className="h-3 w-3 shrink-0" />
                               )}
                               {row.velocityChange >= 0 ? '+' : ''}{row.velocityChange.toFixed(0)}%
                             </div>
                           </td>
                         </tr>
                       ))}
-                      {pagedJobRows.length === 0 && (
+                      {!loading && pagedJobRows.length === 0 && (
                         <tr>
-                          <td className="px-3 py-4 text-center text-white/40" colSpan={6}>
+                          <td className="px-4 py-8 text-center text-sm text-ink-2" colSpan={6}>
                             No progress updates in this period
                           </td>
                         </tr>
@@ -876,94 +884,93 @@ export default function AdminJobProgress() {
 
               {/* By User Table */}
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={false}
+                animate={{ opacity: 1 }}
                 transition={{ delay: 0.05 }}
-                className="rounded-leaf-sm border border-white/10 bg-gradient-to-br from-[#0B100D]/90 via-[#040605]/90 to-[#040605]/90 overflow-hidden"
+                className="anim-lift relative min-w-0 border border-line-light bg-paper text-ink motion-reduce:transform-none motion-reduce:transition-none"
               >
-                <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/5 bg-white/[0.02]">
+                <FrameTicks paper darkHeader />
+                <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-line-dark bg-surface-2 px-4 py-3 text-bone">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg bg-[#F4F7F2]/10">
-                      <Users className="w-3.5 h-3.5 text-[#F4F7F2]" />
+                    <div className="border border-line-dark p-1.5">
+                      <Users aria-hidden="true" className="h-3.5 w-3.5 text-bone-2" />
                     </div>
-                    <span className="text-xs font-semibold text-white">By User</span>
+                    <span className="type-novel text-lg text-bone">By User</span>
                   </div>
-                  <span className="text-[10px] text-white/40">Team performers</span>
+                  <span className="font-mono text-[11px] text-bone-2">Team performers</span>
                 </div>
                 
-                {/* Scrollable Table */}
-                <div className="overflow-x-auto">
-                  <table className="w-full text-xs text-left text-white/80">
-                    <thead className="text-[10px] uppercase text-white/40 bg-black/20 font-mono font-medium tracking-[0.14em]">
+                {/* Fixed table layout keeps each ledger inside the mobile viewport. */}
+                <div className="min-w-0">
+                  <table aria-busy={loading} className="w-full table-fixed text-left text-xs text-ink">
+                    <thead className="border-b border-line-light bg-paper font-mono text-[11px] uppercase tracking-[0.04em] text-ink-2">
                       <tr>
-                        <th className="px-3 py-2 font-medium">#</th>
-                        <th className="px-3 py-2 font-medium">User</th>
-                        <th className="px-3 py-2 text-right font-medium whitespace-nowrap">Spans</th>
-                        <th className="px-3 py-2 text-right font-medium whitespace-nowrap hidden sm:table-cell">Velocity</th>
-                        <th className="px-3 py-2 text-right font-medium whitespace-nowrap hidden md:table-cell">Feet/Span</th>
-                        <th className="px-3 py-2 text-right font-medium whitespace-nowrap">Trend</th>
+                        <th className="w-[9%] px-2 py-3 font-medium">#</th>
+                        <th className="px-2 py-3 font-medium">User</th>
+                        <th className="w-[25%] px-2 py-3 text-right font-medium sm:w-[16%]">Spans</th>
+                        <th className="hidden w-[18%] px-2 py-3 text-right font-medium sm:table-cell">Velocity</th>
+                        <th className="hidden w-[18%] px-2 py-3 text-right font-medium md:table-cell">Feet/Span</th>
+                        <th className="w-[25%] px-2 py-3 text-right font-medium sm:w-[18%]">Trend</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/5">
-                      {pagedUserRows.map((row) => (
-                        <tr key={row.id} className="hover:bg-white/[0.02] transition-colors">
-                          <td className="px-3 py-2">
+                    <tbody className="divide-y divide-line-light">
+                      {loading ? <LoadingRows /> : pagedUserRows.map((row) => (
+                        <tr key={row.id} className="h-16 transition-colors hover:bg-ink/5 motion-reduce:transition-none">
+                          <td className="px-2 py-3">
                             <span className={cn(
-                              "text-[10px] font-bold",
-                              row.rank === 1 ? "text-[#F4F7F2]" : 
-                              row.rank === 2 ? "text-gray-300" : 
-                              row.rank === 3 ? "text-amber-600" : "text-white/30"
+                              "font-mono text-[11px] font-medium",
+                              row.rank === 1 ? "text-ink" : "text-ink-2"
                             )}>
                               {row.rank}
                             </span>
                           </td>
-                          <td className="px-3 py-2 max-w-[120px] sm:max-w-[180px]">
-                            <span className="text-white font-medium truncate block" title={row.label}>
+                          <td className="min-w-0 px-2 py-3">
+                            <span className="block truncate font-medium text-ink" title={row.label}>
                               {row.label}
                             </span>
                           </td>
-                          <td className="px-3 py-2 text-right">
+                          <td className="px-2 py-3 text-right">
                             <div className="flex flex-col items-end">
-                              <span className="font-semibold text-white">{row.currentSpans}</span>
-                              <span className="text-[9px] text-white/30">
+                              <span className="type-numeric text-sm text-ink">{row.currentSpans}</span>
+                              <span className="text-[11px] leading-relaxed text-ink-2">
                                 {row.contributionPercent.toFixed(0)}% of total
                               </span>
                             </div>
                           </td>
-                          <td className="px-3 py-2 text-right hidden sm:table-cell">
+                          <td className="hidden px-2 py-3 text-right sm:table-cell">
                             <div className="flex flex-col items-end">
-                              <span className="text-white/70">{row.avgSpansPerDay.toFixed(1)}/day</span>
-                              <span className="text-[9px] text-white/30">
+                              <span className="font-mono text-[11px] text-ink">{row.avgSpansPerDay.toFixed(1)}/day</span>
+                              <span className="text-[11px] leading-relaxed text-ink-2">
                                 prev: {row.prevAvgSpansPerDay.toFixed(1)}
                               </span>
                             </div>
                           </td>
-                          <td className="px-3 py-2 text-right text-white/60 hidden md:table-cell">
+                          <td className="hidden px-2 py-3 text-right font-mono text-[11px] text-ink-2 md:table-cell">
                             <div className="flex items-center justify-end gap-1">
-                              <Zap className="w-2.5 h-2.5 text-[#F4F7F2]/60" />
+                              <Zap aria-hidden="true" className="h-3 w-3 text-ink-2" />
                               <span>{row.efficiency.toFixed(0)}</span>
                             </div>
                           </td>
-                          <td className="px-3 py-2 text-right">
+                          <td className="px-2 py-3 text-right">
                             <div className={cn(
-                              "inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium",
+                              "inline-flex max-w-full flex-wrap items-center justify-end gap-1 border px-1 py-1 font-mono text-[11px] font-medium",
                               row.velocityChange >= 0 
-                                ? "bg-emerald-500/10 text-emerald-400" 
-                                : "bg-red-500/10 text-red-400"
+                                ? "border-line-light bg-ink/5 text-ink"
+                                : "border-ink/30 bg-transparent text-ink-2"
                             )}>
                               {row.velocityChange >= 0 ? (
-                                <TrendingUp className="w-2.5 h-2.5" />
+                                <TrendingUp aria-hidden="true" className="h-3 w-3 shrink-0" />
                               ) : (
-                                <TrendingDown className="w-2.5 h-2.5" />
+                                <TrendingDown aria-hidden="true" className="h-3 w-3 shrink-0" />
                               )}
                               {row.velocityChange >= 0 ? '+' : ''}{row.velocityChange.toFixed(0)}%
                             </div>
                           </td>
                         </tr>
                       ))}
-                      {pagedUserRows.length === 0 && (
+                      {!loading && pagedUserRows.length === 0 && (
                         <tr>
-                          <td className="px-3 py-4 text-center text-white/40" colSpan={6}>
+                          <td className="px-4 py-8 text-center text-sm text-ink-2" colSpan={6}>
                             No progress updates in this period
                           </td>
                         </tr>

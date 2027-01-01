@@ -14,6 +14,24 @@ import {
 } from '../../hooks/safetyRewards';
 import { createPortal } from 'react-dom';
 import { Z } from "@/lib/zIndex";
+import { useModalOverlay } from '../../hooks/useModalOverlay';
+
+const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember';
+const DISABLED = 'disabled:cursor-not-allowed disabled:border-dashed disabled:!bg-transparent disabled:!text-ink-2 disabled:!border-line-light disabled:!transform-none';
+const SECONDARY_BUTTON = `cta-paper cta-shape-tab inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border px-3 py-2 text-sm font-medium transition-colors motion-reduce:transition-none ${FOCUS} ${DISABLED}`;
+const PRIMARY_BUTTON = `cta-ember cta-shape-leaf inline-flex min-h-11 min-w-0 items-center justify-center gap-2 border px-4 py-2 text-sm font-semibold motion-reduce:transition-none ${FOCUS} ${DISABLED}`;
+const FIELD = `min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-2 focus:border-ember ${FOCUS}`;
+
+function FrameTicks({ paperBottom = false }: { paperBottom?: boolean }) {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className={`absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current ${paperBottom ? 'text-ink' : ''}`} />
+      <span className={`absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current ${paperBottom ? 'text-ink' : ''}`} />
+    </span>
+  );
+}
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -36,16 +54,17 @@ function getRewardStatus(
 }
 
 const STATUS_BADGES: Record<RewardStatus, { label: string; cls: string }> = {
-  'not-set': { label: 'Not Set', cls: 'bg-white/5 text-white/40' },
-  active: { label: 'Active', cls: 'bg-emerald-500/20 text-emerald-300' },
-  'drawing-complete': { label: 'Drawing Complete', cls: 'bg-blue-500/20 text-blue-300' },
-  'no-drawing': { label: 'No Drawing', cls: 'bg-amber-500/20 text-amber-300' },
+  'not-set': { label: 'Not Set', cls: 'border-line-dark text-bone-2' },
+  active: { label: 'Active', cls: 'border-line-dark text-bone' },
+  'drawing-complete': { label: 'Drawing Complete', cls: 'border-line-dark text-bone' },
+  'no-drawing': { label: 'No Drawing', cls: 'border-line-dark text-bone-2' },
 };
 
 function StatusBadge({ status }: { status: RewardStatus }) {
   const cfg = STATUS_BADGES[status];
   return (
-    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${cfg.cls}`}>
+    <span className={`type-instrument inline-flex max-w-full items-center gap-1.5 border px-2 py-1 leading-relaxed ${cfg.cls}`}>
+      {status === 'active' && <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" />}
       {cfg.label}
     </span>
   );
@@ -69,19 +88,20 @@ function MonthCard({ year, month, reward, hasDrawing, now, onEdit, onDraw }: Mon
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      className={`bg-gray-900 border rounded-xl p-4 flex flex-col gap-3 ${
-        isCurrent ? 'border-[#E4EAE1]/30 ring-1 ring-[#E4EAE1]/10' : 'border-white/[0.06]'
+      initial={false}
+      animate={{ opacity: 1 }}
+      className={`anim-lift relative flex min-w-0 flex-col border text-bone ${
+        isCurrent ? 'border-ember bg-ember/10 hover:!border-ember' : 'border-line-dark bg-surface-1'
       }`}
     >
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-semibold text-white">
-            {MONTHS[month - 1]} {year}
+      <FrameTicks paperBottom />
+      <div className="flex min-h-[88px] flex-wrap items-center justify-between gap-2 p-4">
+        <div className="min-w-0 flex-1 basis-32">
+          <p className={`type-novel text-lg leading-tight ${isCurrent ? 'text-ember' : 'text-bone'}`}>
+            {MONTHS[month - 1]} <span className="font-mono text-[11px] font-medium tracking-normal">{year}</span>
           </p>
           {reward && (
-            <p className="text-xs text-white/50 mt-0.5 truncate max-w-[180px]">
+            <p className="mt-1 truncate text-sm text-bone-2" title={reward.grand_prize_name}>
               {reward.grand_prize_name}
             </p>
           )}
@@ -90,7 +110,7 @@ function MonthCard({ year, month, reward, hasDrawing, now, onEdit, onDraw }: Mon
       </div>
 
       {reward?.grand_prize_image_url ? (
-        <div className="w-full h-24 rounded-lg overflow-hidden bg-white/[0.03]">
+        <div className="h-24 w-full overflow-hidden border-y border-line-light bg-paper">
           <img
             src={reward.grand_prize_image_url}
             alt={reward.grand_prize_name}
@@ -98,16 +118,16 @@ function MonthCard({ year, month, reward, hasDrawing, now, onEdit, onDraw }: Mon
           />
         </div>
       ) : (
-        <div className="w-full h-24 rounded-lg bg-white/[0.03] border border-white/[0.04] flex items-center justify-center">
-          <Trophy className="w-8 h-8 text-white/10" />
+        <div className="flex h-24 w-full items-center justify-center border-y border-line-light bg-paper">
+          <Trophy aria-hidden="true" className="h-8 w-8 text-ink-2" />
         </div>
       )}
 
-      <div className="flex gap-2 mt-auto">
+      <div className="mt-auto flex gap-2 bg-paper p-3 text-ink">
         {status !== 'drawing-complete' && (
           <button
             onClick={() => onEdit(year, month, reward)}
-            className="flex-1 text-xs py-1.5 rounded-lg bg-[#E4EAE1]/10 text-[#E4EAE1] hover:bg-[#E4EAE1]/20 transition-colors font-medium"
+            className={`${SECONDARY_BUTTON} flex-1`}
           >
             {reward ? 'Edit' : 'Set Up'}
           </button>
@@ -115,7 +135,7 @@ function MonthCard({ year, month, reward, hasDrawing, now, onEdit, onDraw }: Mon
         {status === 'drawing-complete' && (
           <button
             onClick={() => onEdit(year, month, reward)}
-            className="flex-1 text-xs py-1.5 rounded-lg bg-white/5 text-white/50 font-medium cursor-default"
+            className={`${SECONDARY_BUTTON} flex-1`}
             disabled
           >
             View
@@ -124,7 +144,7 @@ function MonthCard({ year, month, reward, hasDrawing, now, onEdit, onDraw }: Mon
         {(status === 'no-drawing' || status === 'active') && reward && (
           <button
             onClick={() => onDraw(year, month)}
-            className="text-xs py-1.5 px-3 rounded-lg bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 transition-colors font-medium"
+            className={SECONDARY_BUTTON}
           >
             Draw
           </button>
@@ -132,7 +152,7 @@ function MonthCard({ year, month, reward, hasDrawing, now, onEdit, onDraw }: Mon
         {status === 'drawing-complete' && (
           <button
             onClick={() => onDraw(year, month)}
-            className="text-xs py-1.5 px-3 rounded-lg bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition-colors font-medium"
+            className={SECONDARY_BUTTON}
           >
             Re-draw
           </button>
@@ -252,25 +272,33 @@ function EditModal({ year, month, existing, onClose }: EditModalProps) {
   }, [form, year, month, existing, upsertMutation, onClose]);
 
   const isSaving = upsertMutation.isPending;
+  const { modalRef } = useModalOverlay({ isOpen: true, onClose, zIndex: Z.modal });
 
   return createPortal(
-    <div style={{ zIndex: Z.modal }} className="fixed inset-0 flex items-center justify-center p-4">
+    <div style={{ zIndex: Z.modal }} className="fixed inset-0 flex items-center justify-center overflow-y-auto bg-void/80 p-4">
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        className="absolute inset-0"
         onClick={onClose}
       />
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        className="relative w-full max-w-lg max-h-[85vh] overflow-y-auto bg-gray-900 border border-white/[0.08] rounded-leaf-sm p-5 shadow-2xl"
+        initial={false}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.15 }}
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reward-edit-title"
+        tabIndex={-1}
+        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-none border border-line-light bg-paper p-5 text-ink shadow-2xl sm:p-6"
       >
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-white">
+        <FrameTicks />
+        <div className="mb-5 flex items-start justify-between gap-3 border-b border-line-light pb-4">
+          <h2 id="reward-edit-title" className="type-novel min-w-0 text-xl leading-tight text-ink">
             {MONTHS[month - 1]} {year} — {existing ? 'Edit' : 'Set Up'} Reward
           </h2>
-          <button onClick={onClose} className="text-white/40 hover:text-white/80">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} aria-label="Close reward editor" className={`${SECONDARY_BUTTON} shrink-0 p-2`}>
+            <X aria-hidden="true" className="w-5 h-5" />
           </button>
         </div>
 
@@ -285,50 +313,50 @@ function EditModal({ year, month, existing, onClose }: EditModalProps) {
         {/* Grand Prize */}
         <div className="space-y-3">
           <label className="block">
-            <span className="text-xs text-white/60 font-medium">Grand Prize Name *</span>
+            <span className="type-instrument text-ink-2">Grand Prize Name *</span>
             <input
               type="text"
               value={form.grand_prize_name}
               onChange={(e) => handleField('grand_prize_name', e.target.value)}
-              className="mt-1 w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus-visible:border-[#E4EAE1]/40"
+              className={`${FIELD} mt-1`}
               placeholder="e.g. $100 Gift Card"
             />
           </label>
 
           <label className="block">
-            <span className="text-xs text-white/60 font-medium">Description</span>
+            <span className="type-instrument text-ink-2">Description</span>
             <textarea
               value={form.grand_prize_description}
               onChange={(e) => handleField('grand_prize_description', e.target.value)}
               rows={2}
-              className="mt-1 w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus-visible:border-[#E4EAE1]/40 resize-none"
+              className={`${FIELD} mt-1 resize-y`}
               placeholder="Optional description"
             />
           </label>
 
           <div>
-            <span className="text-xs text-white/60 font-medium">Prize Image</span>
+            <span className="type-instrument text-ink-2">Prize Image</span>
             <div className="mt-1 flex items-center gap-3">
               {form.grand_prize_image_url ? (
                 <img
                   src={form.grand_prize_image_url}
                   alt="Grand prize"
-                  className="w-16 h-16 rounded-lg object-cover border border-white/10"
+                  className="h-16 w-16 shrink-0 border border-line-light object-cover"
                 />
               ) : (
-                <div className="w-16 h-16 rounded-lg bg-white/[0.03] border border-white/[0.04] flex items-center justify-center">
-                  <ImageIcon className="w-5 h-5 text-white/10" />
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center border border-line-light bg-paper-2">
+                  <ImageIcon aria-hidden="true" className="h-5 w-5 text-ink-2" />
                 </div>
               )}
               <button
                 onClick={() => triggerUpload('grand_prize_image_url')}
                 disabled={!!uploading}
-                className="text-xs px-3 py-1.5 rounded-lg bg-white/5 text-white/70 hover:bg-white/10 transition-colors flex items-center gap-1.5"
+                className={SECONDARY_BUTTON}
               >
                 {uploading === 'grand_prize_image_url' ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 aria-hidden="true" className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <Upload className="w-3.5 h-3.5" />
+                  <Upload aria-hidden="true" className="w-3.5 h-3.5" />
                 )}
                 Upload
               </button>
@@ -337,18 +365,18 @@ function EditModal({ year, month, existing, onClose }: EditModalProps) {
         </div>
 
         {/* Runner-up 1 */}
-        <div className="mt-5 border-t border-white/[0.06] pt-4">
+        <div className="mt-5 border-t border-line-light pt-4">
           {!showRunnerUp1 ? (
             <button
               onClick={() => setShowRunnerUp1(true)}
-              className="text-xs text-[#E4EAE1]/70 hover:text-[#E4EAE1] flex items-center gap-1"
+              className={SECONDARY_BUTTON}
             >
-              <Plus className="w-3.5 h-3.5" /> Add runner-up prize
+              <Plus aria-hidden="true" className="w-3.5 h-3.5" /> Add runner-up prize
             </button>
           ) : (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-white/80">Runner-up Prize 1</span>
+                <span className="type-novel text-lg text-ink">Runner-up Prize 1</span>
                 <button
                   onClick={() => {
                     setShowRunnerUp1(false);
@@ -360,7 +388,7 @@ function EditModal({ year, month, existing, onClose }: EditModalProps) {
                     handleField('runner_up_2_description', '');
                     handleField('runner_up_2_image_url', '');
                   }}
-                  className="text-xs text-white/30 hover:text-red-400"
+                  className={`min-h-11 shrink-0 px-2 text-sm text-ink-2 hover:text-danger ${FOCUS}`}
                 >
                   Remove
                 </button>
@@ -369,25 +397,27 @@ function EditModal({ year, month, existing, onClose }: EditModalProps) {
                 type="text"
                 value={form.runner_up_1_name}
                 onChange={(e) => handleField('runner_up_1_name', e.target.value)}
-                className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus-visible:border-[#E4EAE1]/40"
+                aria-label="Runner-up prize 1 name"
+                className={FIELD}
                 placeholder="Prize name"
               />
               <textarea
                 value={form.runner_up_1_description}
                 onChange={(e) => handleField('runner_up_1_description', e.target.value)}
+                aria-label="Runner-up prize 1 description"
                 rows={2}
-                className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus-visible:border-[#E4EAE1]/40 resize-none"
+                className={`${FIELD} resize-y`}
                 placeholder="Optional description"
               />
               <button
                 onClick={() => triggerUpload('runner_up_1_image_url')}
                 disabled={!!uploading}
-                className="text-xs px-3 py-1.5 rounded-lg bg-white/5 text-white/70 hover:bg-white/10 transition-colors flex items-center gap-1.5"
+                className={SECONDARY_BUTTON}
               >
                 {uploading === 'runner_up_1_image_url' ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 aria-hidden="true" className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <Upload className="w-3.5 h-3.5" />
+                  <Upload aria-hidden="true" className="w-3.5 h-3.5" />
                 )}
                 {form.runner_up_1_image_url ? 'Replace Image' : 'Upload Image'}
               </button>
@@ -397,18 +427,18 @@ function EditModal({ year, month, existing, onClose }: EditModalProps) {
 
         {/* Runner-up 2 */}
         {showRunnerUp1 && (
-          <div className="mt-4 border-t border-white/[0.06] pt-4">
+          <div className="mt-4 border-t border-line-light pt-4">
             {!showRunnerUp2 ? (
               <button
                 onClick={() => setShowRunnerUp2(true)}
-                className="text-xs text-[#E4EAE1]/70 hover:text-[#E4EAE1] flex items-center gap-1"
+                className={SECONDARY_BUTTON}
               >
-                <Plus className="w-3.5 h-3.5" /> Add second runner-up
+                <Plus aria-hidden="true" className="w-3.5 h-3.5" /> Add second runner-up
               </button>
             ) : (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-white/80">Runner-up Prize 2</span>
+                  <span className="type-novel text-lg text-ink">Runner-up Prize 2</span>
                   <button
                     onClick={() => {
                       setShowRunnerUp2(false);
@@ -416,7 +446,7 @@ function EditModal({ year, month, existing, onClose }: EditModalProps) {
                       handleField('runner_up_2_description', '');
                       handleField('runner_up_2_image_url', '');
                     }}
-                    className="text-xs text-white/30 hover:text-red-400"
+                    className={`min-h-11 shrink-0 px-2 text-sm text-ink-2 hover:text-danger ${FOCUS}`}
                   >
                     Remove
                   </button>
@@ -425,25 +455,27 @@ function EditModal({ year, month, existing, onClose }: EditModalProps) {
                   type="text"
                   value={form.runner_up_2_name}
                   onChange={(e) => handleField('runner_up_2_name', e.target.value)}
-                  className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus-visible:border-[#E4EAE1]/40"
+                  aria-label="Runner-up prize 2 name"
+                  className={FIELD}
                   placeholder="Prize name"
                 />
                 <textarea
                   value={form.runner_up_2_description}
                   onChange={(e) => handleField('runner_up_2_description', e.target.value)}
+                  aria-label="Runner-up prize 2 description"
                   rows={2}
-                  className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus-visible:border-[#E4EAE1]/40 resize-none"
+                  className={`${FIELD} resize-y`}
                   placeholder="Optional description"
                 />
                 <button
                   onClick={() => triggerUpload('runner_up_2_image_url')}
                   disabled={!!uploading}
-                  className="text-xs px-3 py-1.5 rounded-lg bg-white/5 text-white/70 hover:bg-white/10 transition-colors flex items-center gap-1.5"
+                  className={SECONDARY_BUTTON}
                 >
                   {uploading === 'runner_up_2_image_url' ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Loader2 aria-hidden="true" className="w-3.5 h-3.5 animate-spin" />
                   ) : (
-                    <Upload className="w-3.5 h-3.5" />
+                    <Upload aria-hidden="true" className="w-3.5 h-3.5" />
                   )}
                   {form.runner_up_2_image_url ? 'Replace Image' : 'Upload Image'}
                 </button>
@@ -453,19 +485,19 @@ function EditModal({ year, month, existing, onClose }: EditModalProps) {
         )}
 
         {/* Actions */}
-        <div className="flex gap-3 mt-6 pt-4 border-t border-white/[0.06]">
+        <div className="flex gap-3 mt-6 pt-4 border-t border-line-light">
           <button
             onClick={onClose}
-            className="flex-1 text-sm py-2 rounded-lg bg-white/5 text-white/60 hover:bg-white/10 transition-colors"
+            className={`${SECONDARY_BUTTON} flex-1`}
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
             disabled={isSaving || !form.grand_prize_name.trim()}
-            className="flex-1 text-sm py-2 rounded-lg bg-[#E4EAE1]/20 text-[#E4EAE1] hover:bg-[#E4EAE1]/30 transition-colors font-semibold disabled:opacity-40 flex items-center justify-center gap-2"
+            className={`${PRIMARY_BUTTON} flex-1`}
           >
-            {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
+            {isSaving && <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin" />}
             Save Reward
           </button>
         </div>
@@ -486,6 +518,7 @@ interface DrawModalProps {
 function DrawModal({ year, month, isRedraw, onClose }: DrawModalProps) {
   const [confirmText, setConfirmText] = useState('');
   const drawMutation = useTriggerDrawing();
+  const { modalRef } = useModalOverlay({ isOpen: true, onClose, zIndex: Z.modal });
 
   const handleDraw = useCallback(async () => {
     if (isRedraw && confirmText !== 'REDRAW') return;
@@ -513,29 +546,36 @@ function DrawModal({ year, month, isRedraw, onClose }: DrawModalProps) {
   }, [year, month, isRedraw, confirmText, drawMutation, onClose]);
 
   return createPortal(
-    <div style={{ zIndex: Z.modal }} className="fixed inset-0 flex items-center justify-center p-4">
+    <div style={{ zIndex: Z.modal }} className="fixed inset-0 flex items-center justify-center overflow-y-auto bg-void/80 p-4">
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        className="absolute inset-0"
         onClick={onClose}
       />
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        className="relative w-full max-w-sm bg-gray-900 border border-white/[0.08] rounded-leaf-sm p-5 shadow-2xl"
+        initial={false}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.15 }}
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reward-draw-title"
+        tabIndex={-1}
+        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto overscroll-contain rounded-none border border-line-light bg-paper p-5 text-ink shadow-2xl sm:p-6"
       >
-        <div className="flex items-center gap-3 mb-4">
+        <FrameTicks />
+        <div className="mb-4 flex items-start gap-3 border-b border-line-light pb-4">
           {isRedraw ? (
-            <RefreshCw className="w-5 h-5 text-amber-400" />
+            <RefreshCw aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-ink-2" />
           ) : (
-            <Trophy className="w-5 h-5 text-emerald-400" />
+            <Trophy aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-ink-2" />
           )}
-          <h2 className="text-lg font-bold text-white">
+          <h2 id="reward-draw-title" className="type-novel min-w-0 text-xl leading-tight text-ink">
             {isRedraw ? 'Re-draw' : 'Run Drawing'} — {MONTHS[month - 1]} {year}
           </h2>
         </div>
 
-        <p className="text-sm text-white/60 mb-4">
+        <p className="mb-4 text-sm leading-relaxed text-ink-2">
           {isRedraw
             ? 'This will replace the existing drawing results. The previous winners will be overwritten.'
             : 'This will randomly select winners from all participants. This action cannot be undone (but you can re-draw if needed).'}
@@ -543,14 +583,15 @@ function DrawModal({ year, month, isRedraw, onClose }: DrawModalProps) {
 
         {isRedraw && (
           <div className="mb-4">
-            <label className="text-xs text-white/50 mb-1 block">
-              Type <span className="font-mono text-amber-300">REDRAW</span> to confirm
+            <label htmlFor="reward-redraw-confirmation" className="type-instrument mb-2 block text-ink-2">
+              Type <span className="font-mono text-ink">REDRAW</span> to confirm
             </label>
             <input
+              id="reward-redraw-confirmation"
               type="text"
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
-              className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus-visible:border-amber-500/40"
+              className={`${FIELD} font-mono`}
               placeholder="REDRAW"
             />
           </div>
@@ -559,7 +600,7 @@ function DrawModal({ year, month, isRedraw, onClose }: DrawModalProps) {
         <div className="flex gap-3">
           <button
             onClick={onClose}
-            className="flex-1 text-sm py-2 rounded-lg bg-white/5 text-white/60 hover:bg-white/10 transition-colors"
+            className={`${SECONDARY_BUTTON} flex-1`}
           >
             Cancel
           </button>
@@ -569,13 +610,9 @@ function DrawModal({ year, month, isRedraw, onClose }: DrawModalProps) {
               drawMutation.isPending ||
               (isRedraw && confirmText !== 'REDRAW')
             }
-            className={`flex-1 text-sm py-2 rounded-lg font-semibold transition-colors disabled:opacity-40 flex items-center justify-center gap-2 ${
-              isRedraw
-                ? 'bg-amber-500/20 text-amber-300 hover:bg-amber-500/30'
-                : 'bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30'
-            }`}
+            className={`${PRIMARY_BUTTON} flex-1`}
           >
-            {drawMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+            {drawMutation.isPending && <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin" />}
             {isRedraw ? 'Re-draw Winners' : 'Draw Winners'}
           </button>
         </div>
@@ -627,52 +664,65 @@ function AdminSafetyRewardsPage() {
 
   return (
     <DashboardLayout title="Safety Rewards Management" pageHeading>
-      <div className="space-y-6 pb-8">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-4 bg-void pb-8 text-bone sm:space-y-6">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-center gap-3"
+          initial={false}
+          animate={{ opacity: 1 }}
+          className="relative flex items-center gap-3 border border-line-dark bg-surface-1 p-4 sm:gap-6 sm:p-6"
         >
-          <img loading="lazy" src="/assets/safety-rewards.webp" alt="" className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 object-contain flex-shrink-0" />
-          <div>
-            <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">Safety Rewards</h1>
-            <p className="text-sm text-white/50">
+          <FrameTicks />
+          <img loading="lazy" src="/assets/safety-rewards.webp" alt="" className="h-14 w-14 shrink-0 object-contain sm:h-24 sm:w-24" />
+          <div className="min-w-0">
+            <h1 className="type-novel text-[clamp(1.6rem,4vw,3rem)] text-bone">Safety <span className="type-editorial-alt">Rewards</span></h1>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-bone-2">
               Manage monthly raffle prizes and run drawings
             </p>
           </div>
         </motion.div>
 
         {/* Year Selector */}
-        <div className="flex items-center justify-center gap-4">
+        <div className="relative flex items-center justify-between gap-3 border border-line-dark bg-surface-2 px-4 py-3 text-bone">
+          <FrameTicks />
           <button
             onClick={() => setSelectedYear((y) => y - 1)}
-            className="p-1.5 rounded-lg bg-white/5 text-white/50 hover:bg-white/10 hover:text-white/80 transition-colors"
+            aria-label="Previous year"
+            className={SECONDARY_BUTTON}
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ChevronLeft aria-hidden="true" className="w-5 h-5" />
           </button>
-          <span className="text-lg font-semibold text-white tabular-nums min-w-[4ch] text-center">
+          <span className="type-numeric min-w-0 text-center text-xl text-bone sm:text-2xl" aria-live="polite">
             {selectedYear}
           </span>
           <button
             onClick={() => setSelectedYear((y) => y + 1)}
-            className="p-1.5 rounded-lg bg-white/5 text-white/50 hover:bg-white/10 hover:text-white/80 transition-colors"
+            aria-label="Next year"
+            className={SECONDARY_BUTTON}
           >
-            <ChevronRight className="w-5 h-5" />
+            <ChevronRight aria-hidden="true" className="w-5 h-5" />
           </button>
         </div>
 
         {/* Loading */}
         {isLoading && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div role="status" aria-label="Loading monthly rewards" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 12 }).map((_, i) => (
               <div
                 key={i}
-                className="bg-gray-900 border border-white/[0.06] rounded-xl p-4 h-52 animate-pulse"
+                aria-hidden="true"
+                className="relative min-w-0 border border-line-dark bg-surface-1 text-bone"
               >
-                <div className="h-4 w-24 bg-white/5 rounded mb-3" />
-                <div className="h-24 bg-white/[0.03] rounded-lg mb-3" />
-                <div className="h-8 bg-white/5 rounded-lg" />
+                <FrameTicks paperBottom />
+                <div className="flex min-h-[88px] items-center justify-between gap-2 p-4">
+                  <div className="h-5 w-28 bg-surface-3" />
+                  <div className="h-6 w-16 border border-line-dark bg-surface-2" />
+                </div>
+                <div className="flex h-24 items-center justify-center border-y border-line-light bg-paper">
+                  <div className="h-8 w-8 bg-ink/10" />
+                </div>
+                <div className="bg-paper p-3">
+                  <div className="h-11 border border-line-light bg-ink/10" />
+                </div>
               </div>
             ))}
           </div>
@@ -680,13 +730,14 @@ function AdminSafetyRewardsPage() {
 
         {/* Error */}
         {error && !isLoading && (
-          <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 flex items-center gap-3">
-            <AlertTriangle className="w-5 h-5 text-red-400 shrink-0" />
-            <div className="flex-1">
-              <p className="text-sm text-red-300 font-medium">
+          <div role="alert" className="relative flex flex-wrap items-center gap-3 border border-danger/50 bg-surface-1 p-4 text-danger">
+            <FrameTicks />
+            <AlertTriangle aria-hidden="true" className="h-5 w-5 shrink-0 text-danger" />
+            <div className="min-w-0 flex-1 basis-40">
+              <p className="text-sm font-medium text-danger">
                 Failed to load rewards
               </p>
-              <p className="text-xs text-red-300/60 mt-0.5">
+              <p className="mt-1 break-words text-sm text-bone-2 [overflow-wrap:anywhere]">
                 {error instanceof Error
                   ? error.message
                   : typeof error === 'object' && error !== null && 'message' in error
@@ -696,7 +747,7 @@ function AdminSafetyRewardsPage() {
             </div>
             <button
               onClick={() => refetch()}
-              className="text-xs px-3 py-1.5 rounded-lg bg-red-500/10 text-red-300 hover:bg-red-500/20 transition-colors"
+              className={SECONDARY_BUTTON}
             >
               Retry
             </button>
@@ -706,29 +757,30 @@ function AdminSafetyRewardsPage() {
         {/* Empty */}
         {!isLoading && !error && rewards?.length === 0 && (
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={false}
             animate={{ opacity: 1 }}
-            className="text-center py-16"
+            className="relative border border-line-light bg-paper px-5 py-6 text-ink sm:py-10"
           >
-            <Gift className="w-12 h-12 text-white/10 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-white/60 mb-2">
+            <FrameTicks />
+            <Gift aria-hidden="true" className="mb-3 h-8 w-8 text-ink-2" />
+            <h3 className="type-novel mb-2 text-2xl text-ink">
               No rewards yet
             </h3>
-            <p className="text-sm text-white/40 mb-6 max-w-xs mx-auto">
+            <p className="mb-4 max-w-md text-sm leading-relaxed text-ink-2">
               Set up your first monthly prize to get started with the safety raffle.
             </p>
             <button
               onClick={() => handleEdit(now.getFullYear(), now.getMonth() + 1)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#E4EAE1]/20 text-[#E4EAE1] hover:bg-[#E4EAE1]/30 transition-colors font-semibold text-sm"
+              className={PRIMARY_BUTTON}
             >
-              <Plus className="w-4 h-4" /> Add Reward
+              <Plus aria-hidden="true" className="w-4 h-4" /> Add Reward
             </button>
           </motion.div>
         )}
 
         {/* Month Grid */}
         {!isLoading && !error && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="anim-stagger grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {monthSlots.map(({ year, month }) => {
               const key = `${year}-${month}`;
               const reward = rewardsMap.get(key);
@@ -759,9 +811,9 @@ function AdminSafetyRewardsPage() {
           <div className="flex justify-center">
             <button
               onClick={() => setSelectedYear((y) => y + 1)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 text-white/50 hover:bg-white/10 hover:text-white/80 transition-colors text-sm"
+              className={SECONDARY_BUTTON}
             >
-              <ChevronRight className="w-4 h-4" /> View {selectedYear + 1}
+              <ChevronRight aria-hidden="true" className="w-4 h-4" /> View {selectedYear + 1}
             </button>
           </div>
         )}
