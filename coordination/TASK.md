@@ -108,9 +108,11 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 17 private capture + both graders: **Opus 4.00 PASS**, **Astra 3.75 fail** (F2=5; F3/F5/F6=3). Root cause of lingering full-screen loader = static index.html pre-hydration splash. Feedback `docs/design/review/round17-feedback.md`. Found app forms are external Google Forms.
 - Round 19 `1798790565201-3b33549f` (5 jobs) complete + integrated checks green.
 - Round 18 private capture + both graders: **Opus 4.00 PASS**, **Astra 3.50 fail** (F2/F3/F4/F6/F7=3). Found disabled CSS overridden by disabled:!bg-void (solid black on paper) + grader spread() skipping states. Selection fixed (slice, priority, max 30). Feedback `docs/design/review/round18-feedback.md`.
-- Round 20 (`coordination/design-round20.json`: boot-r20, auth-r20, offline-r20, announcements-r20, forms-profile-r20, admin-chrome-r20) → RUNNING; watcher `proc_181fc5b1432d` notifies on completion.
-- Build dispatch count: 81 jobs across 38 runs.
-- Next action: integrate round 20 → capture private round19 (max-candidate 30) → grade both → expand Settings, Safety Briefing (field-role login needed), admin subpages, role dashboards; performance/a11y pass; final pass then deploy.
+- Round 20 `1798791712087-1fd61b83` (6 jobs) complete + integrated checks green.
+- Round 19 private capture (74 files, max-candidate 30 includes all tops + states) + both graders: **Opus 4.00 PASS**, **Astra 3.88 fail** (F2=5; F4/F5/F7/F8=4; only F3 external workflow + F6 loading/interaction = 3). Profile 'loading' was page fade-in from opacity 0. Feedback `docs/design/review/round19-feedback.md`.
+- Round 21 (`coordination/design-round21.json`: profile-r21, forms-r21, chrome-r21, surface-r21, auth-r21) → RUNNING; watcher `proc_ba06a9f282ba` notifies on completion.
+- Build dispatch count: 87 jobs across 40 runs.
+- Next action: integrate round 21 → capture private round20 → grade both → expand Settings, Safety Briefing (field-role login needed), admin subpages, role dashboards; performance/a11y pass; final pass then deploy.
 
 ## Actual checks, mutations, cost, remaining unknowns
 - Baseline gates green; every integrated round green: typecheck, lint, unit 976 pass / 43 skipped, build + bundle check.
