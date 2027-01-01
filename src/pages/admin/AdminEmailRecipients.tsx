@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, memo } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Mail, Plus, Trash2, Upload, Send, Shield, History, CheckCircle, XCircle } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { FunctionsHttpError } from "@supabase/supabase-js";
@@ -9,6 +9,22 @@ import { toast } from "../../lib/toast";
 import { logger } from "../../lib/logger";
 
 const MONTHLY_SUMMARY_LIST_KEY = "monthly_compliance_summary" as const;
+
+const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
+const BUTTON = `inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border px-3 py-2 text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-light disabled:bg-transparent disabled:text-ink-2 ${FOCUS}`;
+const PRIMARY = `${BUTTON} cta-ember cta-shape-leaf`;
+const SECONDARY = `${BUTTON} rounded-none border-line-light bg-paper text-ink hover:border-ink hover:bg-paper-2 active:bg-paper-3`;
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px text-current">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 type ListKey =
   | "compliance_summary"
@@ -72,6 +88,7 @@ function normalizeEmail(email: string): string {
 }
 
 function AdminEmailRecipients() {
+  const reduce = useReducedMotion();
   const { role, user } = useAuth();
   const [appUserId, setAppUserId] = useState<string | null>(null);
   const [listKey, setListKey] = useState<ListKey>("compliance_summary");
@@ -338,11 +355,12 @@ function AdminEmailRecipients() {
 
   if (role !== "admin") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-900 via-black to-neutral-900 flex items-center justify-center">
-        <div className="text-center">
-          <Shield className="w-16 h-16 text-red-400 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-white mb-2">Access Denied</h2>
-          <p className="text-gray-400">Admin access required.</p>
+      <div className="flex min-h-screen items-center justify-center bg-void p-5 text-bone">
+        <div className="relative w-full max-w-md border border-line-dark bg-surface-1 p-6">
+          <Shield className="mb-4 h-10 w-10 text-danger" aria-hidden />
+          <h2 className="type-novel mb-2 text-3xl">Access Denied</h2>
+          <p className="text-bone-2">Admin access required.</p>
+          <FrameTicks />
         </div>
       </div>
     );
@@ -354,41 +372,38 @@ function AdminEmailRecipients() {
 
   return (
     <DashboardLayout title="Email Recipients" pageHeading>
-      {/* pb-20: clear space above fixed ReturnButton/FAB on small screens */}
-      <div className="w-full max-w-4xl mx-auto px-3 sm:px-6 pb-20 sm:pb-8 pt-2 sm:pt-6">
-        {/* Page header: match Admin Users / dashboard card feel */}
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
+      <div className="anim-stagger mx-auto w-full min-w-0 max-w-[1320px] space-y-4 bg-void pb-[calc(var(--canopy-dock-clearance)+2rem)] text-bone sm:space-y-6">
+        <motion.header
+          initial={reduce ? false : { opacity: 1, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="relative rounded-leaf-sm sm:rounded-leaf border border-[#E4EAE1]/20 bg-gradient-to-br from-[#121A15] via-[#0B100D] to-[#040605] overflow-hidden mb-4 sm:mb-6 shadow-[0_25px_50px_rgba(0,0,0,0.55)]"
+          transition={{ duration: reduce ? 0 : 0.3 }}
+          className="relative border border-line-dark bg-surface-1 px-4 py-5 sm:p-6"
         >
-          <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse at 25% 0%, rgba(221,255,133, 0.2) 0%, transparent 45%)" }} />
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-white/5 via-white/25 to-white/5 rounded-t-[inherit]" />
-          <div className="relative px-4 py-3 sm:px-6 sm:py-4">
-            <div className="flex items-center gap-3 mb-2 flex-wrap">
-              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F4F7F2]/15 border border-[#F4F7F2]/30">
-                <Mail className="w-3.5 h-3.5 text-[#F4F7F2]" />
-                <span className="text-[10px] uppercase text-[#E4EAE1] font-mono font-medium tracking-[0.14em]">Admin • Email lists</span>
+          <div className="relative">
+            <div className="mb-3 flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-2 text-bone-2">
+                <Mail className="h-4 w-4 shrink-0" aria-hidden />
+                <span className="type-instrument">Admin • Email lists</span>
               </span>
             </div>
-            <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">
-              Email Recipients
+            <h1 className="type-novel text-[clamp(2rem,6vw,3.5rem)] text-bone">
+              Email <span className="type-editorial-alt">Recipients</span>
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-[#B8C4B6] font-medium max-w-xl">
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone-2">
               Manage compliance and safety forecast email lists. Add or remove addresses, bulk import, and send test emails.
             </p>
           </div>
-        </motion.div>
+          <FrameTicks />
+        </motion.header>
 
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
+          initial={reduce ? false : { opacity: 1, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.05 }}
-          className="rounded-leaf-sm sm:rounded-leaf border border-[#E4EAE1]/20 bg-gradient-to-br from-[#121A15] via-[#0B100D] to-[#040605] p-3 sm:p-6 shadow-[0_25px_50px_rgba(0,0,0,0.55)]"
+          transition={{ duration: reduce ? 0 : 0.3, delay: reduce ? 0 : 0.05 }}
+          className="relative min-w-0 border border-line-dark bg-surface-1 p-3 sm:p-6"
         >
-          <h2 className="text-base sm:text-lg font-bold text-white mb-0.5">Automated email lists</h2>
-          <p className="text-xs sm:text-sm text-[#B8C4B6] mb-4">
+          <h2 className="type-instrument mb-2 text-bone">Automated email lists</h2>
+          <p className="mb-4 text-sm text-bone-2">
             Choose a list below, then add addresses or use <strong>Send Test</strong> to verify delivery.
           </p>
 
@@ -396,7 +411,7 @@ function AdminEmailRecipients() {
           <div
             role="tablist"
             aria-label="Email list type"
-            className="flex flex-col sm:flex-row gap-2 mb-4"
+            className="mb-4 grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4"
           >
             {LISTS.map((l) => (
               <button
@@ -407,10 +422,10 @@ function AdminEmailRecipients() {
                 aria-controls={tabPanelId}
                 tabIndex={listKey === l.key ? 0 : -1}
                 onClick={() => setListKey(l.key)}
-                className={`px-3 py-2 rounded-xl sm:rounded-leaf-sm text-xs sm:text-sm font-semibold transition-all flex-1 sm:flex-initial ${
+                className={`min-h-11 min-w-0 rounded-none border px-3 py-2 text-left text-xs font-semibold leading-relaxed transition-colors duration-150 motion-reduce:transition-none ${FOCUS} ${
                   listKey === l.key
-                    ? "bg-[#F4F7F2]/20 border border-[#F4F7F2]/40 text-[#F4F7F2] shadow-[0_0_20px_rgba(221,255,133,0.15)]"
-                    : "border border-[#E4EAE1]/25 text-[#B8C4B6] hover:bg-white/5 hover:border-[#E4EAE1]/40"
+                    ? "border-ember bg-ember/10 text-ember"
+                    : "border-line-dark bg-surface-2 text-bone-2 hover:border-bone-3 hover:bg-surface-3 hover:text-bone"
                 }`}
               >
                 {l.label}
@@ -422,81 +437,84 @@ function AdminEmailRecipients() {
             id={tabPanelId}
             role="tabpanel"
             aria-labelledby={tabId(listKey)}
-            className="outline-none"
+            className="min-w-0 outline-none"
           >
             <div className="mb-3">
-              <p className="text-xs sm:text-sm text-[#B8C4B6] leading-snug">{current.description}</p>
+              <p className="border-t border-line-dark pt-3 text-sm leading-relaxed text-bone-2">{current.description}</p>
             </div>
 
-          {/* Add row: input flex-1 min-w-0 so Add button never truncates */}
-          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 mb-4">
-            <div className="flex gap-2 flex-1 min-w-0">
+          <div className="relative border border-line-light bg-paper p-3 text-ink sm:p-5">
+          <label htmlFor="email-recipient-address" className="type-instrument mb-2 block text-ink-2">Email address</label>
+          <div className="mb-4 flex min-w-0 flex-col gap-3 xl:flex-row">
+            <div className="flex min-w-0 flex-1 gap-2">
               <input
+                id="email-recipient-address"
                 type="email"
                 placeholder="admin@example.com"
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleAdd()}
-                className="flex-1 min-w-0 rounded-xl bg-[#040605]/70 border border-[#F4F7F2]/20 px-3 sm:px-4 py-2 sm:py-2.5 text-sm text-[#F4F7F2] placeholder:text-[#5A6B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60"
+                className={`min-h-11 min-w-0 flex-1 appearance-none rounded-none border border-line-light bg-paper px-3 py-2 text-base text-ink placeholder:text-ink-2 hover:border-ink-2 ${FOCUS}`}
               />
               <button
                 onClick={handleAdd}
                 disabled={addPending}
-                className="flex-shrink-0 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#F4F7F2]/20 border border-[#F4F7F2]/40 text-sm font-semibold text-[#F4F7F2] hover:bg-[#F4F7F2]/30 disabled:opacity-50 flex items-center justify-center gap-1.5"
+                className={bulkOpen ? SECONDARY : PRIMARY}
                 aria-label="Add email"
               >
-                <Plus className="w-4 h-4" />
-                <span className="hidden sm:inline">Add</span>
+                <Plus className="h-4 w-4 shrink-0" aria-hidden />
+                <span>Add</span>
               </button>
             </div>
-            <div className="flex gap-2 flex-wrap">
+            <div className="grid grid-cols-2 gap-2 xl:flex">
               <button
                 onClick={() => setBulkOpen(!bulkOpen)}
-                className="px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-[#E4EAE1]/25 text-xs sm:text-sm font-semibold text-[#F4F7F2] hover:bg-white/5 flex items-center gap-1.5"
+                className={bulkOpen ? `${BUTTON} rounded-none border-ember bg-ember/10 text-ember hover:bg-ember/10` : SECONDARY}
                 aria-label="Bulk import emails"
+                aria-expanded={bulkOpen}
               >
-                <Upload className="w-4 h-4 flex-shrink-0" />
-                <span className="hidden sm:inline">Bulk import</span>
+                <Upload className="h-4 w-4 shrink-0" aria-hidden />
+                <span>Bulk import</span>
               </button>
               <button
                 onClick={handleTest}
                 disabled={testPending || recipients.length === 0}
-                className="px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-emerald-500/30 text-xs sm:text-sm font-semibold text-emerald-300 hover:bg-emerald-500/10 disabled:opacity-50 flex items-center gap-1.5"
+                className={SECONDARY}
                 aria-label={testPending ? "Sending test email…" : "Send test email"}
               >
-                <Send className="w-4 h-4 flex-shrink-0" />
-                <span className="hidden sm:inline">{testPending ? "Sending…" : "Send test"}</span>
+                <Send className="h-4 w-4 shrink-0" aria-hidden />
+                <span>{testPending ? "Sending…" : "Send test"}</span>
               </button>
             </div>
           </div>
 
           {bulkOpen && (
             <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              className="mb-4 p-3 sm:p-4 rounded-xl bg-[#040605]/50 border border-[#E4EAE1]/15"
+              initial={false}
+              className="anim-stagger mb-4 min-w-0 border border-line-light bg-paper-2 p-3 sm:p-4"
             >
-              <label className="block text-xs text-[#F4F7F2]/80 uppercase mb-2 font-mono font-medium tracking-[0.14em]">
+              <label htmlFor="email-recipient-bulk" className="type-instrument mb-2 block leading-relaxed text-ink-2">
                 Paste emails (one per line or comma‑separated)
               </label>
               <textarea
+                id="email-recipient-bulk"
                 value={bulkText}
                 onChange={(e) => setBulkText(e.target.value)}
                 rows={3}
                 placeholder="a@example.com, b@example.com"
-                className="w-full min-w-0 rounded-xl bg-[#040605]/70 border border-[#F4F7F2]/20 px-3 sm:px-4 py-2 sm:py-3 text-sm text-[#F4F7F2] placeholder:text-[#5A6B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60 resize-none"
+                className={`min-h-28 w-full min-w-0 resize-y appearance-none rounded-none border border-line-light bg-paper px-3 py-3 text-base text-ink placeholder:text-ink-2 hover:border-ink-2 ${FOCUS}`}
               />
               <div className="flex gap-2 mt-2 flex-wrap">
                 <button
                   onClick={handleBulk}
                   disabled={bulkPending}
-                  className="px-3 sm:px-4 py-2 rounded-xl bg-[#F4F7F2]/20 border border-[#F4F7F2]/40 text-sm font-semibold text-[#F4F7F2] hover:bg-[#F4F7F2]/30 disabled:opacity-50"
+                  className={PRIMARY}
                 >
                   {bulkPending ? "Importing…" : "Import"}
                 </button>
                 <button
                   onClick={() => { setBulkOpen(false); setBulkText(""); }}
-                  className="px-3 sm:px-4 py-2 rounded-xl border border-[#E4EAE1]/25 text-sm font-semibold text-[#F4F7F2] hover:bg-white/5"
+                  className={SECONDARY}
                 >
                   Cancel
                 </button>
@@ -504,40 +522,48 @@ function AdminEmailRecipients() {
             </motion.div>
           )}
 
-          {/* List: email truncates on small screens; delete always visible */}
-          <div className="mb-6 pb-4 sm:pb-0">
-            <h3 className="text-xs sm:text-sm font-semibold text-[#F4F7F2]/90 mb-2">
-              Current recipients ({recipients.length})
+          <div className="min-w-0 border-t border-line-light pt-4">
+            <h3 className="type-instrument mb-3 text-ink-2">
+              Current recipients (<span className="type-numeric text-sm text-ink">{recipients.length}</span>)
             </h3>
             {loading ? (
-              <p className="text-xs sm:text-sm text-[#B8C4B6]">Loading…</p>
+              <div role="status" className="space-y-2">
+                <p className="sr-only">Loading…</p>
+                {[0, 1, 2].map((row) => (
+                  <div key={row} aria-hidden className="flex min-h-16 items-center gap-3 border border-line-light bg-paper px-3 motion-safe:animate-pulse">
+                    <div className="h-4 w-4 shrink-0 bg-ink/15" />
+                    <div className="h-4 w-2/3 bg-ink/10" />
+                    <div className="ml-auto h-11 w-11 shrink-0 border border-line-light bg-paper-2" />
+                  </div>
+                ))}
+              </div>
             ) : recipients.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-8 px-4 rounded-xl sm:rounded-leaf-sm border border-[#E4EAE1]/15 bg-[#040605]/30 text-center">
-                <Mail className="w-10 h-10 text-[#F4F7F2]/40 mb-3 flex-shrink-0" aria-hidden />
-                <p className="text-sm text-[#B8C4B6] font-medium">No recipients yet</p>
-                <p className="text-xs text-[#5A6B60] mt-1 max-w-xs">Add an address above or use Bulk import to add multiple at once.</p>
+              <div className="flex flex-col items-start border border-dashed border-line-light px-4 py-6">
+                <Mail className="mb-3 h-8 w-8 shrink-0 text-ink-2" aria-hidden />
+                <p className="text-base font-semibold text-ink">No recipients yet</p>
+                <p className="mt-1 max-w-sm text-sm text-ink-2">Add an address above or use Bulk import to add multiple at once.</p>
               </div>
             ) : (
-              <ul className="space-y-1.5 sm:space-y-2" role="list">
+              <ul className="anim-stagger space-y-2" role="list">
                 {recipients.map((r) => (
                   <li
                     key={r.email}
-                    className="flex items-center gap-2 min-w-0 py-2 px-3 sm:px-4 rounded-xl sm:rounded-leaf-sm bg-[#040605]/50 border border-[#E4EAE1]/25 backdrop-blur-sm transition-colors hover:border-[#E4EAE1]/35 hover:bg-[#040605]/60"
+                    className="anim-lift flex min-h-16 min-w-0 items-center gap-2 border border-line-light bg-paper px-3 py-2 hover:bg-paper-2 sm:px-4"
                   >
-                    <span className="flex items-center gap-2 min-w-0 flex-1 text-sm text-[#F4F7F2]">
-                      <Mail className="w-4 h-4 flex-shrink-0 text-[#B8C4B6]" />
-                      <span className="truncate" title={r.email}>{r.email}</span>
+                    <span className="flex min-w-0 flex-1 items-center gap-2 text-sm text-ink">
+                      <Mail className="h-4 w-4 shrink-0 text-ink-2" aria-hidden />
+                      <span className="min-w-0 break-all" title={r.email}>{r.email}</span>
                     </span>
                     <button
                       onClick={() => handleRemove(r.email)}
                       disabled={removePending === r.email || recipients.length <= 1}
-                      className="flex-shrink-0 p-2 rounded-lg text-[#B8C4B6] hover:bg-red-500/10 hover:text-red-300 disabled:opacity-40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400/50"
+                      className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-none border border-line-light bg-transparent p-2 text-ink-2 transition-colors hover:border-danger hover:bg-danger/10 hover:text-danger disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-light disabled:bg-transparent disabled:text-ink-2 motion-reduce:transition-none ${FOCUS}`}
                       aria-label={`Remove ${r.email}`}
                     >
                       {removePending === r.email ? (
                         <span className="text-xs">…</span>
                       ) : (
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="h-4 w-4" aria-hidden />
                       )}
                     </button>
                   </li>
@@ -545,73 +571,92 @@ function AdminEmailRecipients() {
               </ul>
             )}
           </div>
+          <FrameTicks />
+          </div>
 
           {/* Email send log: compact on small screens */}
-          <div className="border-t border-[#E4EAE1]/15 pt-3 sm:pt-4">
+          <div className="mt-4 min-w-0 border-t border-line-dark pt-4 sm:mt-6">
             <button
               onClick={() => setLogOpen(!logOpen)}
-              className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#F4F7F2]/90 hover:text-[#F4F7F2] transition-colors"
+              className={`flex min-h-11 w-full items-center gap-2 rounded-none border px-3 py-2 text-left text-sm font-semibold transition-colors motion-reduce:transition-none ${FOCUS} ${logOpen ? "border-ember bg-ember/10 text-ember" : "border-line-dark bg-surface-2 text-bone-2 hover:border-bone-3 hover:text-bone"}`}
+              aria-expanded={logOpen}
             >
-              <History className="w-4 h-4 flex-shrink-0" />
+              <History className="h-4 w-4 shrink-0" aria-hidden />
               Email send log
-              <span className="text-[#B8C4B6] font-normal">{logOpen ? "−" : "+"}</span>
+              <span className="ml-auto font-mono font-normal">{logOpen ? "−" : "+"}</span>
             </button>
             {logOpen && (
               <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                className="mt-3 sm:mt-4 overflow-x-auto"
+                initial={false}
+                className="anim-stagger mt-3 min-w-0"
               >
                 {logLoading ? (
-                  <p className="text-xs sm:text-sm text-[#B8C4B6]">Loading…</p>
+                  <div role="status" className="border border-line-light bg-paper p-3">
+                    <p className="sr-only">Loading…</p>
+                    {[0, 1, 2].map((row) => (
+                      <div key={row} aria-hidden className="grid min-h-40 grid-cols-2 items-center gap-3 border-b border-line-light py-3 last:border-0 motion-safe:animate-pulse md:min-h-16 md:grid-cols-5">
+                        {[0, 1, 2, 3, 4].map((cell) => <div key={cell} className="h-4 bg-ink/10" />)}
+                      </div>
+                    ))}
+                  </div>
                 ) : logRows.length === 0 ? (
-                  <p className="text-xs sm:text-sm text-[#B8C4B6]">No send log entries yet.</p>
+                  <p className="border border-dashed border-line-dark bg-surface-2 p-4 text-sm text-bone-2">No send log entries yet.</p>
                 ) : (
-                  <div className="rounded-xl border border-[#E4EAE1]/10 overflow-x-auto min-w-0">
-                    <table className="w-full text-xs sm:text-sm min-w-[320px]">
-                      <thead className="bg-[#040605]/70 border-b border-[#E4EAE1]/10">
-                        <tr>
-                          <th className="px-2 sm:px-3 py-1.5 sm:py-2 text-left text-[#F4F7F2]/80 font-semibold">List</th>
-                          <th className="px-2 sm:px-3 py-1.5 sm:py-2 text-left text-[#F4F7F2]/80 font-semibold">#</th>
-                          <th className="px-2 sm:px-3 py-1.5 sm:py-2 text-left text-[#F4F7F2]/80 font-semibold">Sent</th>
-                          <th className="px-2 sm:px-3 py-1.5 sm:py-2 text-left text-[#F4F7F2]/80 font-semibold">Status</th>
-                          <th className="px-2 sm:px-3 py-1.5 sm:py-2 text-left text-[#F4F7F2]/80 font-semibold max-w-[100px] sm:max-w-[200px] truncate" title="Error">Error</th>
+                  <div className="relative min-w-0 border border-line-light bg-paper text-ink">
+                    <table role="table" className="block w-full text-sm md:table md:table-fixed">
+                      <thead role="rowgroup" className="sr-only border-b border-line-light bg-paper-2 md:not-sr-only md:table-header-group">
+                        <tr role="row">
+                          <th role="columnheader" className="type-instrument px-3 py-3 text-left text-ink-2 md:w-[26%]">List</th>
+                          <th role="columnheader" className="type-instrument px-3 py-3 text-left text-ink-2 md:w-[8%]">#</th>
+                          <th role="columnheader" className="type-instrument px-3 py-3 text-left text-ink-2 md:w-[26%]">Sent</th>
+                          <th role="columnheader" className="type-instrument px-3 py-3 text-left text-ink-2 md:w-[16%]">Status</th>
+                          <th role="columnheader" className="type-instrument px-3 py-3 text-left text-ink-2" title="Error">Error</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E4EAE1]/5">
+                      <tbody role="rowgroup" className="block divide-y divide-line-light md:table-row-group">
                         {logRows.map((row, i) => (
-                          <tr key={i} className="hover:bg-white/5">
-                            <td className="px-2 sm:px-3 py-1.5 sm:py-2 text-[#F4F7F2]">{listKeyToLabel(row.list_key)}</td>
-                            <td className="px-2 sm:px-3 py-1.5 sm:py-2 text-[#B8C4B6]">
+                          <tr role="row" key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-3 gap-y-3 bg-paper p-4 hover:bg-paper-2 md:table-row md:p-0">
+                            <td role="cell" className="col-span-2 block min-w-0 break-words font-semibold md:table-cell md:px-3 md:py-4 md:align-top">
+                              <span aria-hidden className="type-instrument mb-1 block text-ink-2 md:hidden">List</span>
+                              {listKeyToLabel(row.list_key)}
+                            </td>
+                            <td role="cell" className="block min-w-0 font-mono tabular-nums text-ink-2 md:table-cell md:px-3 md:py-4 md:align-top">
+                              <span aria-hidden className="type-instrument mb-1 block md:hidden">#</span>
                               {Array.isArray(row.recipients) ? row.recipients.length : 0}
                             </td>
-                            <td className="px-2 sm:px-3 py-1.5 sm:py-2 text-[#B8C4B6] whitespace-nowrap">
+                            <td role="cell" className="block min-w-0 break-words text-ink-2 md:table-cell md:px-3 md:py-4 md:align-top">
+                              <span aria-hidden className="type-instrument mb-1 block md:hidden">Sent</span>
                               {new Date(row.sent_at).toLocaleString()}
                             </td>
-                            <td className="px-2 sm:px-3 py-1.5 sm:py-2">
+                            <td role="cell" className="block min-w-0 md:table-cell md:px-3 md:py-4 md:align-top">
+                              <span aria-hidden className="type-instrument mb-1 block text-ink-2 md:hidden">Status</span>
                               {row.success ? (
-                                <span className="inline-flex items-center gap-1 text-emerald-400">
-                                  <CheckCircle className="w-4 h-4 flex-shrink-0" /> OK
+                                <span className="type-instrument inline-flex items-center gap-2 rounded-none border border-line-light px-2 py-1 text-ink">
+                                  <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" />
+                                  <CheckCircle className="h-4 w-4 shrink-0" aria-hidden /> OK
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 text-red-400">
-                                  <XCircle className="w-4 h-4 flex-shrink-0" /> Failed
+                                <span className="type-instrument inline-flex items-center gap-1 rounded-none border border-danger/40 px-2 py-1 text-danger">
+                                  <XCircle className="h-4 w-4 shrink-0" aria-hidden /> Failed
                                 </span>
                               )}
                             </td>
-                            <td className="px-2 sm:px-3 py-1.5 sm:py-2 text-[#B8C4B6] max-w-[100px] sm:max-w-[200px] truncate" title={row.error_message ?? ""}>
+                            <td role="cell" className="block min-w-0 break-words text-ink-2 [overflow-wrap:anywhere] md:table-cell md:px-3 md:py-4 md:align-top" title={row.error_message ?? ""}>
+                              <span aria-hidden className="type-instrument mb-1 block md:hidden">Error</span>
                               {row.error_message ?? "—"}
                             </td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
+                    <FrameTicks />
                   </div>
                 )}
               </motion.div>
             )}
           </div>
           </div>
+          <FrameTicks />
         </motion.div>
       </div>
     </DashboardLayout>

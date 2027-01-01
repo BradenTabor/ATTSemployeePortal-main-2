@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect, useMemo } from "react";
-import { motion } from "framer-motion";
 import { MessageSquare, Send, Shield, AlertTriangle, X, Users, UserPlus, Search } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { useSendMassSms } from "../../hooks/admin/useSendMassSms";
@@ -9,6 +8,23 @@ import { supabase } from "../../lib/supabaseClient";
 import { Z } from "@/lib/zIndex";
 
 const MAX_MESSAGE_LENGTH = 480;
+
+const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
+const SECONDARY = `anim-lift inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-light bg-paper px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-paper-2 active:bg-paper-3 disabled:border-dashed disabled:bg-transparent motion-reduce:transition-none ${FOCUS}`;
+const PRIMARY = `cta-ember cta-shape-leaf inline-flex min-h-11 items-center justify-center gap-2 border px-5 py-3 text-sm font-semibold disabled:border-dashed disabled:bg-transparent motion-reduce:transition-none ${FOCUS}`;
+const FIELD = `min-h-11 w-full min-w-0 appearance-none rounded-none border border-line-light bg-paper px-3 py-3 text-base text-ink placeholder:text-ink-2 ${FOCUS}`;
+const PAPER = "relative min-w-0 rounded-none border border-line-light bg-paper text-ink [--line-dark:var(--line-light)] [--canopy-disabled-text:var(--ink-2)]";
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px text-current">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 type RecipientMode = "all" | "selected";
 
@@ -145,48 +161,59 @@ function AdminMassSms() {
   const pickerModal = pickerOpen
     ? createPortal(
       <div style={{ zIndex: Z.modal }}
-        className="fixed inset-0 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+        className="fixed inset-0 flex items-center justify-center overflow-y-auto bg-void/80 p-4"
         role="dialog"
         aria-modal="true"
         aria-labelledby="sms-picker-title"
         onClick={(e) => e.target === e.currentTarget && setPickerOpen(false)}
       >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="rounded-leaf-sm border border-[#E4EAE1]/25 bg-[#0B100D] shadow-xl max-w-md w-full max-h-[80vh] flex flex-col overflow-hidden"
+        <div
+          className={`${PAPER} anim-ink-in flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col shadow-xl`}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex items-center justify-between p-4 border-b border-white/10">
-            <h2 id="sms-picker-title" className="text-lg font-bold text-white">
+          <FrameTicks />
+          <div className="flex items-center justify-between gap-3 border-b border-line-light bg-paper-2 p-4">
+            <h2 id="sms-picker-title" className="type-novel text-xl text-ink">
               Select recipients
             </h2>
             <button
               type="button"
               onClick={() => setPickerOpen(false)}
-              className="p-1.5 rounded-lg text-[#B8C4B6] hover:bg-white/10 hover:text-white"
+              className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-none border border-line-light text-ink-2 hover:bg-paper-3 ${FOCUS}`}
               aria-label="Close"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
-          <div className="p-2 border-b border-white/10">
+          <div className="border-b border-line-light p-4">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5A6B60]" />
+              <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
               <input
                 type="search"
+                aria-label="Search by name or email"
                 value={pickerSearch}
                 onChange={(e) => setPickerSearch(e.target.value)}
                 placeholder="Search by name or email…"
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#040605]/70 border border-[#F4F7F2]/20 text-sm text-[#F4F7F2] placeholder:text-[#5A6B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60"
+                className={`${FIELD} pl-9`}
               />
             </div>
           </div>
-          <div className="flex-1 overflow-y-auto p-2 min-h-0">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
             {pickerLoading ? (
-              <p className="text-sm text-[#B8C4B6] py-4 text-center">Loading users…</p>
+              <div role="status" className="space-y-2">
+                <p className="text-sm text-ink-2">Loading users…</p>
+                {[0, 1, 2, 3].map((row) => (
+                  <div key={row} aria-hidden="true" className="min-h-14 border border-line-light bg-paper-2 p-3">
+                    <div className="h-4 w-2/3 bg-paper-3" />
+                  </div>
+                ))}
+              </div>
+            ) : pickerFiltered.length === 0 ? (
+              <div className="border border-dashed border-line-light bg-paper-2 p-5 text-sm text-ink-2" role="status">
+                No users found. Search by name or email.
+              </div>
             ) : (
-              <ul className="space-y-1">
+              <ul className="space-y-2">
                 {pickerFiltered.map((u) => {
                   const isSelected = selectedUsers.some((p) => p.user_id === u.user_id);
                   return (
@@ -195,19 +222,19 @@ function AdminMassSms() {
                         type="button"
                         onClick={() => addSelectedUser(u)}
                         disabled={isSelected}
-                        className={`w-full text-left px-3 py-2 rounded-xl text-sm flex items-center justify-between ${
+                        className={`${FOCUS} flex min-h-14 w-full min-w-0 items-center justify-between gap-3 rounded-none border px-3 py-3 text-left text-sm transition-colors motion-reduce:transition-none ${
                           isSelected
-                            ? "bg-[#F4F7F2]/15 text-[#F4F7F2] cursor-default"
-                            : "text-[#B8C4B6] hover:bg-white/5"
+                            ? "border-ember bg-ember/10 text-ember cursor-default"
+                            : "border-line-light bg-paper text-ink hover:border-ember hover:bg-paper-2"
                         }`}
                       >
-                        <span className="truncate">
+                        <span className="min-w-0 break-words [overflow-wrap:anywhere]">
                           {u.full_name || u.email || "No name"}
                           {u.email && u.full_name && (
-                            <span className="text-[#5A6B60] ml-1 truncate">({u.email})</span>
+                            <span className="ml-1 text-ink-2">({u.email})</span>
                           )}
                         </span>
-                        {isSelected && <span className="text-xs">Added</span>}
+                        {isSelected && <span className="type-instrument shrink-0 border border-ember bg-ember/10 px-2 py-1 text-ember">Added</span>}
                       </button>
                     </li>
                   );
@@ -215,16 +242,16 @@ function AdminMassSms() {
               </ul>
             )}
           </div>
-          <div className="p-4 border-t border-white/10">
+          <div className="border-t border-line-light bg-paper-2 p-4">
             <button
               type="button"
               onClick={() => setPickerOpen(false)}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#F4F7F2]/20 border border-[#F4F7F2]/40 text-sm font-semibold text-[#F4F7F2] hover:bg-[#F4F7F2]/30"
+              className={`${SECONDARY} w-full`}
             >
               Done ({selectedUsers.length} selected)
             </button>
           </div>
-        </motion.div>
+        </div>
       </div>,
       document.body
     )
@@ -232,11 +259,12 @@ function AdminMassSms() {
 
   if (role !== "admin") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-900 via-black to-neutral-900 flex items-center justify-center">
-        <div className="text-center">
-          <Shield className="w-16 h-16 text-red-400 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-white mb-2">Access Denied</h2>
-          <p className="text-gray-400">Admin access required.</p>
+      <div className="flex min-h-screen items-center justify-center bg-void p-5 text-bone">
+        <div className="relative w-full max-w-md border border-line-dark bg-surface-1 p-8 text-center">
+          <FrameTicks />
+          <Shield className="mx-auto mb-4 h-12 w-12 text-danger" aria-hidden="true" />
+          <h2 className="type-novel mb-2 text-3xl text-bone">Access Denied</h2>
+          <p className="text-bone-2">Admin access required.</p>
         </div>
       </div>
     );
@@ -245,38 +273,36 @@ function AdminMassSms() {
   const confirmModal = confirmOpen &&
     createPortal(
       <div style={{ zIndex: Z.modal }}
-        className="fixed inset-0 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+        className="fixed inset-0 flex items-center justify-center overflow-y-auto bg-void/80 p-4"
         role="dialog"
         aria-modal="true"
         aria-labelledby="mass-sms-confirm-title"
         onClick={(e) => e.target === e.currentTarget && handleCloseConfirm()}
       >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.96 }}
-          className="rounded-leaf-sm border border-[#E4EAE1]/25 bg-[#0B100D] shadow-xl max-w-md w-full p-4 sm:p-6"
+        <div
+          className={`${PAPER} anim-ink-in max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto p-4 shadow-xl sm:p-6`}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex items-center justify-between mb-4">
-            <h2 id="mass-sms-confirm-title" className="text-lg font-bold text-white">
+          <FrameTicks />
+          <div className="mb-4 flex items-center justify-between gap-3 border-b border-line-light pb-4">
+            <h2 id="mass-sms-confirm-title" className="type-novel text-xl text-ink">
               Confirm mass SMS
             </h2>
             <button
               type="button"
               onClick={handleCloseConfirm}
               disabled={sendLoading}
-              className="p-1.5 rounded-lg text-[#B8C4B6] hover:bg-white/10 hover:text-white disabled:opacity-50"
+              className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-none border border-line-light text-ink-2 hover:bg-paper-3 disabled:border-dashed ${FOCUS}`}
               aria-label="Close"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
-          <p className="text-sm text-[#B8C4B6] mb-3">
-            This will send the message to <strong className="text-[#F4F7F2]">{countWithPhone}</strong> user
+          <p className="mb-3 text-sm leading-relaxed text-ink-2">
+            This will send the message to <strong className="type-numeric text-ink">{countWithPhone}</strong> user
             {countWithPhone !== 1 ? "s" : ""}. This cannot be undone.
           </p>
-          <p className="text-xs text-[#5A6B60] mb-2">
+          <p className="mb-2 text-sm text-ink-2">
             Type <strong>{countWithPhone}</strong> below to enable Send.
           </p>
           <input
@@ -285,15 +311,15 @@ function AdminMassSms() {
             value={confirmInput}
             onChange={(e) => setConfirmInput(e.target.value)}
             placeholder={String(countWithPhone)}
-            className="w-full rounded-xl bg-[#040605]/70 border border-[#F4F7F2]/20 px-3 py-2.5 text-sm text-[#F4F7F2] placeholder:text-[#5A6B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60 mb-4"
+            className={`${FIELD} mb-4`}
             aria-label="Type recipient count to confirm"
           />
-          <div className="flex gap-2 justify-end">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={handleCloseConfirm}
               disabled={sendLoading}
-              className="px-4 py-2 rounded-xl border border-[#E4EAE1]/25 text-sm font-semibold text-[#F4F7F2] hover:bg-white/5 disabled:opacity-50"
+              className={SECONDARY}
             >
               Cancel
             </button>
@@ -301,87 +327,74 @@ function AdminMassSms() {
               type="button"
               onClick={handleConfirmSend}
               disabled={!confirmMatch || sendLoading}
-              className="px-4 py-2 rounded-xl bg-[#F4F7F2]/20 border border-[#F4F7F2]/40 text-sm font-semibold text-[#F4F7F2] hover:bg-[#F4F7F2]/30 disabled:opacity-50 flex items-center gap-2"
+              className={PRIMARY}
             >
               {sendLoading ? "Sending…" : isSendToAll ? "Send to all" : `Send to ${countWithPhone} user${countWithPhone !== 1 ? "s" : ""}`}
-              <Send className="w-4 h-4" />
+              <Send className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
-        </motion.div>
+        </div>
       </div>,
       document.body
     );
 
   return (
     <DashboardLayout title="Mass SMS" pageHeading>
-      <div className="w-full max-w-2xl mx-auto px-3 sm:px-6 pb-20 sm:pb-8 pt-2 sm:pt-6">
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="relative rounded-leaf-sm sm:rounded-leaf border border-[#E4EAE1]/20 bg-gradient-to-br from-[#121A15] via-[#0B100D] to-[#040605] overflow-hidden mb-4 sm:mb-6 shadow-[0_25px_50px_rgba(0,0,0,0.55)]"
-        >
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{ background: "radial-gradient(ellipse at 25% 0%, rgba(221,255,133, 0.2) 0%, transparent 45%)" }}
-          />
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-white/5 via-white/25 to-white/5 rounded-t-[inherit]" />
-          <div className="relative px-4 py-3 sm:px-6 sm:py-4">
-            <div className="flex items-center gap-3 mb-2 flex-wrap">
-              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F4F7F2]/15 border border-[#F4F7F2]/30">
-                <MessageSquare className="w-3.5 h-3.5 text-[#F4F7F2]" />
-                <span className="text-[10px] uppercase text-[#E4EAE1] font-mono font-medium tracking-[0.14em]">
-                  Admin • Broadcast
-                </span>
-              </span>
-            </div>
-            <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">
-              Mass SMS to All Users
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-[#B8C4B6] font-medium max-w-xl">
-              Send one message to every app user with a phone number who has not opted out. Use for
-              operational or safety-related announcements only.
-            </p>
-          </div>
-        </motion.div>
+      <div className="anim-stagger mx-auto w-full min-w-0 max-w-3xl space-y-4 bg-void pb-20 pt-2 sm:space-y-6 sm:pb-8 sm:pt-6">
+        <header className="relative border border-line-dark bg-surface-1 px-4 py-5 text-bone sm:px-6 sm:py-6">
+          <FrameTicks />
+          <p className="type-instrument mb-3 flex items-center gap-2 text-bone-2">
+            <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Admin • Broadcast
+          </p>
+          <h1 className="type-novel max-w-xl text-[clamp(2rem,6vw,3.5rem)]">
+            Mass <span className="type-editorial-alt">SMS</span> to All Users
+          </h1>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone-2">
+            Send one message to every app user with a phone number who has not opted out. Use for
+            operational or safety-related announcements only.
+          </p>
+        </header>
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.05 }}
-          className="rounded-leaf-sm sm:rounded-leaf border border-[#E4EAE1]/20 bg-gradient-to-br from-[#121A15] via-[#0B100D] to-[#040605] p-3 sm:p-6 shadow-[0_25px_50px_rgba(0,0,0,0.55)]"
+        <div
+          className={`${PAPER} p-4 sm:p-6`}
         >
+          <FrameTicks />
           {previewLoading && (
-            <p className="text-sm text-[#B8C4B6] mb-4">Loading recipient count…</p>
+            <div className="mb-4 space-y-2" role="status">
+              <p className="text-sm text-ink-2">Loading recipient count…</p>
+              <div aria-hidden="true" className="h-7 w-24 bg-paper-3" />
+              <div aria-hidden="true" className="h-4 w-3/4 bg-paper-2" />
+            </div>
           )}
           {previewError && (
-            <div className="flex items-center gap-2 mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm">
-              <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-              <span>{previewError}</span>
+            <div role="alert" className="mb-4 flex flex-wrap items-center gap-2 border border-danger bg-paper p-3 text-sm text-danger">
+              <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{previewError}</span>
               <button
                 type="button"
                 onClick={() => (recipientMode === "all" ? refetchPreview() : refetchPreview(selectedUserIds))}
-                className="ml-auto text-[#F4F7F2] hover:underline text-xs font-semibold"
+                className={`${SECONDARY} ml-auto`}
               >
                 Retry
               </button>
             </div>
           )}
           <div className="mb-4">
-            <p className="text-xs text-[#F4F7F2]/80 uppercase mb-2 font-mono font-medium tracking-[0.14em]">
+            <p className="type-instrument mb-2 text-ink-2">
               Recipients
             </p>
-            <div className="flex flex-wrap gap-2 mb-2">
+            <div className="mb-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => setRecipientMode("all")}
-                className={`px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-2 ${
+                className={`${FOCUS} flex min-h-11 min-w-0 items-center gap-2 rounded-none border px-3 py-3 text-sm font-medium transition-colors motion-reduce:transition-none ${
                   recipientMode === "all"
-                    ? "bg-[#F4F7F2]/20 border border-[#F4F7F2]/40 text-[#F4F7F2]"
-                    : "border border-[#E4EAE1]/25 text-[#B8C4B6] hover:bg-white/5"
+                    ? "border-ember bg-ember/10 text-ember"
+                    : "border-line-light bg-paper text-ink hover:bg-paper-2"
                 }`}
               >
-                <Users className="w-4 h-4" />
+                <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
                 All users with phone
               </button>
               <button
@@ -390,13 +403,13 @@ function AdminMassSms() {
                   setRecipientMode("selected");
                   setPickerOpen(true);
                 }}
-                className={`px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-2 ${
+                className={`${FOCUS} flex min-h-11 min-w-0 items-center gap-2 rounded-none border px-3 py-3 text-sm font-medium transition-colors motion-reduce:transition-none ${
                   recipientMode === "selected"
-                    ? "bg-[#F4F7F2]/20 border border-[#F4F7F2]/40 text-[#F4F7F2]"
-                    : "border border-[#E4EAE1]/25 text-[#B8C4B6] hover:bg-white/5"
+                    ? "border-ember bg-ember/10 text-ember"
+                    : "border-line-light bg-paper text-ink hover:bg-paper-2"
                 }`}
               >
-                <UserPlus className="w-4 h-4" />
+                <UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Select users
               </button>
             </div>
@@ -405,22 +418,22 @@ function AdminMassSms() {
                 <button
                   type="button"
                   onClick={() => setPickerOpen(true)}
-                  className="px-3 py-2 rounded-xl border border-[#F4F7F2]/30 text-sm font-medium text-[#F4F7F2] hover:bg-[#F4F7F2]/10 flex items-center gap-2"
+                  className={SECONDARY}
                   data-testid="mass-sms-choose-users"
                   aria-haspopup="dialog"
                   aria-expanded={pickerOpen}
                 >
-                  <UserPlus className="w-4 h-4" />
+                  <UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {selectedUsers.length === 0
                     ? "Choose users"
                     : `${selectedUsers.length} selected — change`}
                 </button>
                 {selectedUsers.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mt-2">
+                  <div className="mt-3 flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap">
                     {selectedUsers.map((u) => (
                       <span
                         key={u.user_id}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-xs text-[#B8C4B6]"
+                        className="inline-flex min-w-0 max-w-full items-center justify-between gap-2 border border-ember bg-ember/10 pl-3 text-sm text-ember [overflow-wrap:anywhere]"
                       >
                         {u.full_name || u.email || u.user_id.slice(0, 8)}
                         <button
@@ -428,10 +441,10 @@ function AdminMassSms() {
                           onClick={() =>
                             setSelectedUsers((prev) => prev.filter((p) => p.user_id !== u.user_id))
                           }
-                          className="p-0.5 rounded hover:bg-white/10 text-[#5A6B60]"
+                          className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-none border-l border-ember text-ember hover:bg-ember/10 ${FOCUS}`}
                           aria-label={`Remove ${u.full_name || u.email}`}
                         >
-                          <X className="w-3 h-3" />
+                          <X className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </span>
                     ))}
@@ -443,61 +456,62 @@ function AdminMassSms() {
 
           {!previewLoading && !previewError && preview != null && (
             <>
-              <p className="text-sm text-[#B8C4B6] mb-1">
-                <strong className="text-[#F4F7F2]">{countWithPhone}</strong> user
+              <p className="mb-2 text-sm leading-relaxed text-ink-2">
+                <strong className="type-numeric text-ink">{countWithPhone}</strong> user
                 {countWithPhone !== 1 ? "s" : ""} will receive this message
                 {isSendToAll && totalUsers > 0 && (
-                  <span className="text-[#5A6B60]"> (of {totalUsers} total app users)</span>
+                  <span className="text-ink-2"> (of {totalUsers} total app users)</span>
                 )}
                 .
               </p>
               {countWithPhone === 0 && isSendToAll && totalUsers > 0 && (
-                <p className="text-xs text-amber-400/90 mb-2">
+                <p className="mb-3 border-l border-line-light pl-3 text-sm leading-relaxed text-ink-2">
                   No users have a phone number on file. Phone numbers come from sign-up or can be
                   added in User Management. After adding or backfilling phones, refresh this page.
                 </p>
               )}
               {countWithPhone === 0 && recipientMode === "selected" && (
-                <p className="text-xs text-amber-400/90 mb-2">
+                <p className="mb-3 border-l border-line-light pl-3 text-sm leading-relaxed text-ink-2">
                   Select users above, or none of the selected users have a phone on file.
                 </p>
               )}
               {fromNumber && (
-                <p className="text-xs text-[#5A6B60] mb-4">
-                  Recipients will see messages from: <span className="text-[#B8C4B6]">{fromNumber}</span>
+                <p className="mb-4 break-words text-sm leading-relaxed text-ink-2">
+                  Recipients will see messages from: <span className="font-mono text-ink">{fromNumber}</span>
                   . Same number as safety briefing reminders.
                 </p>
               )}
             </>
           )}
 
-          <label className="block text-xs text-[#F4F7F2]/80 uppercase mb-2 font-mono font-medium tracking-[0.14em]">
+          <label htmlFor="mass-sms-message" className="type-instrument mb-2 block text-ink-2">
             Message
           </label>
           <textarea
+            id="mass-sms-message"
             value={message}
             onChange={(e) => setMessage(e.target.value.slice(0, MAX_MESSAGE_LENGTH))}
             placeholder="Enter your message…"
             rows={4}
             maxLength={MAX_MESSAGE_LENGTH}
-            className="w-full min-w-0 rounded-xl bg-[#040605]/70 border border-[#F4F7F2]/20 px-3 sm:px-4 py-2 sm:py-3 text-sm text-[#F4F7F2] placeholder:text-[#5A6B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60 resize-y mb-2"
+            className={`${FIELD} mb-2 min-h-36 resize-y bg-paper-2 sm:px-4`}
             aria-describedby="mass-sms-char-desc"
           />
-          <p id="mass-sms-char-desc" className="text-xs text-[#5A6B60] mb-2">
+          <p id="mass-sms-char-desc" className="mb-4 text-xs leading-relaxed text-ink-2">
             {message.length} / {MAX_MESSAGE_LENGTH} chars. 160 chars = 1 SMS (GSM-7). Non-GSM characters
             (emoji, curly quotes) use 70 chars per segment and are stripped before send.
           </p>
 
           {lastResult && (
-            <div className="mb-4 p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-[#B8C4B6]">
+            <div className="mb-4 border border-line-light bg-paper-2 p-4 text-sm leading-relaxed text-ink-2">
               <p>
-                Last send: <strong className="text-emerald-400">{lastResult.sent}</strong> sent,{" "}
-                <strong className={lastResult.failed > 0 ? "text-amber-400" : "text-[#B8C4B6]"}>
+                Last send: <strong className="type-numeric text-ink">{lastResult.sent}</strong> sent,{" "}
+                <strong className={lastResult.failed > 0 ? "type-numeric text-danger" : "type-numeric text-ink"}>
                   {lastResult.failed}
                 </strong>{" "}
                 failed.
                 {lastResult.batches?.some((b) => b.error) && (
-                  <span className="block mt-1 text-xs text-amber-400">
+                  <span className="mt-2 block text-sm text-danger">
                     Check batches for errors; you can retry after cooldown.
                   </span>
                 )}
@@ -505,7 +519,7 @@ function AdminMassSms() {
             </div>
           )}
 
-          <div className="flex flex-wrap gap-2 items-center">
+          <div className="mt-4 flex flex-col gap-3 border-t border-line-light pt-4 sm:flex-row sm:items-center">
             <button
               type="button"
               onClick={handleOpenConfirm}
@@ -518,18 +532,18 @@ function AdminMassSms() {
                 sendLoading ||
                 (recipientMode === "selected" && selectedUsers.length === 0)
               }
-              className="px-4 py-2.5 rounded-xl bg-[#F4F7F2]/20 border border-[#F4F7F2]/40 text-sm font-semibold text-[#F4F7F2] hover:bg-[#F4F7F2]/30 disabled:opacity-50 flex items-center gap-2"
+              className={PRIMARY}
             >
-              <Send className="w-4 h-4" />
+              <Send className="h-4 w-4 shrink-0" aria-hidden="true" />
               {isSendToAll ? "Send to all" : `Send to ${countWithPhone} user${countWithPhone !== 1 ? "s" : ""}`}
             </button>
             {sendDisabledByCooldown && (
-              <span className="text-xs text-amber-400">
+              <span className="text-sm text-ink-2">
                 You can send to all again in {cooldownRemaining} min.
               </span>
             )}
           </div>
-        </motion.div>
+        </div>
       </div>
 
       {confirmModal}

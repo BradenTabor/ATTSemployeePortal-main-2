@@ -6,6 +6,7 @@
 Project Swarm brief
 Goal: none
 Done:
+  - run 1798834437023-dce598cc integrated, 10 files
   - run 1798833969125-9de6dd3a integrated, 2 files
   - run 1798831803960-f04b696b integrated, 4 files
   - run 1798829999462-ca79abab integrated, 4 files
@@ -13,11 +14,11 @@ Done:
   - run 1798827317604-1f240e1a integrated, 5 files
   - run 1798826452784-daba05a5 integrated, 2 files
   - run 1798825848878-74d357b5 integrated, 10 files
-  - run 1798824540190-c22f40ad integrated, 7 files
-Running: none
+Running:
+  - 1798836847878-16a10bb9 running (queued 0, running 2, complete 0, failed 0, timeout 0, cancelled 0, skipped 0)
 Needs the owner: none
 Next 3 actions:
-  1. swarm integrate 1798834437023-dce598cc --queue
+  1. swarm monitor 1798836847878-16a10bb9 --watch
   2. swarm inspect 1798833969125-9de6dd3a --results
   3. swarm "describe the goal in one sentence"
 Rules:
@@ -30,4 +31,4 @@ Rules:
 
 Pending approvals: none
 
-Generated at: 2027-01-01T20:24:59.185Z
+Generated at: 2027-01-01T20:56:22.161Z
