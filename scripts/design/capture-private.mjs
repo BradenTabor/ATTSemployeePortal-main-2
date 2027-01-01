@@ -107,18 +107,28 @@ async function capture(page, route, label, prefix, tiles) {
   const files = [];
   const top = path.join(OUT, `${prefix}-${label}.jpg`);
   await shot(page, top); files.push(path.basename(top));
-  const h = await page.evaluate(() => document.documentElement.scrollHeight);
-  const vh = await page.evaluate(() => window.innerHeight);
-  if (tiles && h > vh + 120) {
+  // The app scrolls an inner container ([data-scroll-container]) instead of the document.
+  const sc = await page.evaluate(() => {
+    const el = document.querySelector('[data-scroll-container]');
+    if (el && el.scrollHeight > el.clientHeight + 80) return { inner: true, h: el.scrollHeight, vh: el.clientHeight };
+    return { inner: false, h: document.documentElement.scrollHeight, vh: window.innerHeight };
+  });
+  if (tiles && sc.h > sc.vh + 120) {
     let i = 0;
-    for (let y = vh * 0.85; y < h && i < tiles; y += vh * 0.85) {
-      await page.evaluate((yy) => window.scrollTo(0, yy), y);
-      await sleep(650);
+    for (let y = sc.vh * 0.85; y < sc.h && i < tiles; y += sc.vh * 0.85) {
+      await page.evaluate(({ yy, inner }) => {
+        if (inner) { const el = document.querySelector('[data-scroll-container]'); if (el) el.scrollTo(0, yy); }
+        else window.scrollTo(0, yy);
+      }, { yy: y, inner: sc.inner });
+      await sleep(750);
       const f = path.join(OUT, `${prefix}-${label}-scroll-${String(i).padStart(2, '0')}.jpg`);
       await shot(page, f); files.push(path.basename(f));
       i++;
     }
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate((inner) => {
+      if (inner) { const el = document.querySelector('[data-scroll-container]'); if (el) el.scrollTo(0, 0); }
+      else window.scrollTo(0, 0);
+    }, sc.inner);
     await sleep(400);
   }
   return { route, label, prefix, files };
