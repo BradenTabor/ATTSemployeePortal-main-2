@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useModalOverlay } from '@/hooks/useModalOverlay';
 import { Edit2, Package, Power, Trash2 } from 'lucide-react';
 import {
   CATALOG_CATEGORY_LABELS,
@@ -32,9 +34,11 @@ export function AdminCatalogTable({
   if (items.length === 0) {
     return (
       <div
-        className="rounded-xl border border-white/10 bg-white/[0.03] p-8 text-center text-white/50"
+        className="relative border border-line-light bg-paper p-8 text-center text-ink-2"
         data-testid="admin-catalog-empty"
       >
+        <FrameTicks />
+        <Package className="mx-auto mb-3 h-8 w-8 text-ink-2" aria-hidden />
         No catalog items yet. Add your first reward.
       </div>
     );
@@ -42,19 +46,20 @@ export function AdminCatalogTable({
 
   return (
     <>
-      <div className="hidden md:block overflow-x-auto rounded-xl border border-white/10">
-        <table className="w-full text-sm" data-testid="admin-catalog-table">
-          <thead>
-            <tr className="border-b border-white/10 text-left text-white/50">
-              <th className="px-4 py-3 font-medium">Item</th>
+      <div className="relative hidden border border-line-light bg-paper text-ink [color-scheme:light] [--line-dark:var(--line-light)] [--canopy-disabled-text:var(--ink-2)] md:block">
+        <FrameTicks />
+        <table className="w-full table-fixed text-sm" data-testid="admin-catalog-table">
+          <thead className="bg-paper-2">
+            <tr className="type-instrument border-b border-line-light text-left text-ink-2">
+              <th className="w-[30%] px-4 py-3 font-medium">Item</th>
               <th className="px-4 py-3 font-medium">Cost</th>
               <th className="px-4 py-3 font-medium">Stock</th>
               <th className="px-4 py-3 font-medium">Category</th>
               <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium text-right">Actions</th>
+              <th className="w-[164px] px-4 py-3 font-medium text-right">Actions</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="anim-stagger">
             {items.map((item) => {
               const categoryLabel =
                 CATALOG_CATEGORY_LABELS[item.category as CatalogCategory] ?? item.category ?? '—';
@@ -63,12 +68,12 @@ export function AdminCatalogTable({
               return (
                 <tr
                   key={item.id}
-                  className="border-b border-white/5 hover:bg-white/[0.02]"
+                  className="border-b border-line-light last:border-b-0 hover:bg-paper-2"
                   data-testid={`catalog-row-${item.id}`}
                 >
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg border border-white/10 bg-white/[0.03] overflow-hidden flex-shrink-0">
+                      <div className="h-10 w-10 shrink-0 overflow-hidden border border-line-light bg-paper-2">
                         {item.image_url ? (
                           <img
                             src={item.image_url}
@@ -78,14 +83,14 @@ export function AdminCatalogTable({
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center">
-                            <Package className="w-4 h-4 text-white/30" aria-hidden />
+                            <Package className="w-4 h-4 text-ink-2" aria-hidden />
                           </div>
                         )}
                       </div>
-                      <div>
-                        <p className="font-medium text-white">{item.name}</p>
+                      <div className="min-w-0">
+                        <p className="break-words font-medium text-ink">{item.name}</p>
                         {item.redemption_count > 0 ? (
-                          <p className="text-xs text-white/40">
+                          <p className="text-xs text-ink-2">
                             {item.redemption_count} redemption
                             {item.redemption_count === 1 ? '' : 's'}
                           </p>
@@ -93,17 +98,14 @@ export function AdminCatalogTable({
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-white">{item.point_cost} pts</td>
-                  <td className="px-4 py-3 text-white/80">{stockLabel(item.stock_qty)}</td>
-                  <td className="px-4 py-3 text-white/80">{categoryLabel}</td>
+                  <td className="px-4 py-3 font-mono text-xs tabular-nums text-ink">{item.point_cost} pts</td>
+                  <td className="px-4 py-3 break-words text-ink">{stockLabel(item.stock_qty)}</td>
+                  <td className="px-4 py-3 break-words text-ink">{categoryLabel}</td>
                   <td className="px-4 py-3">
                     <span
-                      className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${
-                        item.is_active
-                          ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                          : 'bg-white/5 text-white/50 border border-white/10'
-                      }`}
+                      className="type-instrument inline-flex items-center gap-1.5 border border-line-light px-2 py-1 text-ink"
                     >
+                      <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${item.is_active ? 'bg-verdant-500' : 'bg-ink-3'}`} />
                       {item.is_active ? 'Active' : 'Inactive'}
                     </span>
                   </td>
@@ -112,7 +114,7 @@ export function AdminCatalogTable({
                       <button
                         type="button"
                         onClick={() => onEdit(item)}
-                        className="p-2 rounded-lg text-white/60 hover:text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+                        className="inline-flex h-11 w-11 items-center justify-center border border-line-light text-ink hover:bg-paper-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                         aria-label={`Edit ${item.name}`}
                       >
                         <Edit2 className="w-4 h-4" aria-hidden />
@@ -121,7 +123,7 @@ export function AdminCatalogTable({
                         type="button"
                         onClick={() => onToggleActive(item)}
                         disabled={busy}
-                        className="p-2 rounded-lg text-white/60 hover:text-[#F4F7F2] hover:bg-white/10 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+                        className="inline-flex h-11 w-11 items-center justify-center border border-line-light text-ink hover:bg-paper-3 disabled:border-dashed disabled:bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                         aria-label={item.is_active ? `Deactivate ${item.name}` : `Activate ${item.name}`}
                       >
                         <Power className="w-4 h-4" aria-hidden />
@@ -130,7 +132,7 @@ export function AdminCatalogTable({
                         type="button"
                         onClick={() => setDeleteTarget(item)}
                         disabled={busy}
-                        className="p-2 rounded-lg text-white/60 hover:text-red-300 hover:bg-white/10 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+                        className="inline-flex h-11 w-11 items-center justify-center border border-line-light text-ink-2 hover:border-danger hover:text-danger disabled:border-dashed disabled:bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                         aria-label={`Delete ${item.name}`}
                       >
                         <Trash2 className="w-4 h-4" aria-hidden />
@@ -144,7 +146,7 @@ export function AdminCatalogTable({
         </table>
       </div>
 
-      <div className="md:hidden space-y-3" data-testid="admin-catalog-cards">
+      <div className="anim-stagger space-y-3 md:hidden" data-testid="admin-catalog-cards">
         {items.map((item) => {
           const categoryLabel =
             CATALOG_CATEGORY_LABELS[item.category as CatalogCategory] ?? item.category ?? '—';
@@ -153,40 +155,40 @@ export function AdminCatalogTable({
           return (
             <div
               key={item.id}
-              className="rounded-xl border border-white/10 bg-white/[0.03] p-4"
+              className="anim-lift relative min-w-0 border border-line-light bg-paper p-4 text-ink [color-scheme:light] [--line-dark:var(--line-light)] [--canopy-disabled-text:var(--ink-2)]"
               data-testid={`catalog-card-${item.id}`}
             >
+              <FrameTicks />
               <div className="flex gap-3">
-                <div className="w-14 h-14 rounded-lg border border-white/10 overflow-hidden flex-shrink-0">
+                <div className="w-14 h-14 border border-line-light bg-paper-2 overflow-hidden shrink-0">
                   {item.image_url ? (
                     <img src={item.image_url} alt="" className="w-full h-full object-cover" loading="lazy" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-white/[0.03]">
-                      <Package className="w-5 h-5 text-white/30" aria-hidden />
+                    <div className="w-full h-full flex items-center justify-center bg-paper-2">
+                      <Package className="w-5 h-5 text-ink-2" aria-hidden />
                     </div>
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-medium text-white truncate">{item.name}</p>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <p className="min-w-0 break-words font-medium text-ink">{item.name}</p>
                     <span
-                      className={`flex-shrink-0 px-2 py-0.5 rounded-full text-xs ${
-                        item.is_active ? 'text-emerald-300' : 'text-white/50'
-                      }`}
+                      className="type-instrument inline-flex shrink-0 items-center gap-1.5 border border-line-light px-2 py-1 text-ink"
                     >
+                      <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${item.is_active ? 'bg-verdant-500' : 'bg-ink-3'}`} />
                       {item.is_active ? 'Active' : 'Inactive'}
                     </span>
                   </div>
-                  <p className="text-sm text-white/60 mt-0.5">
+                  <p className="mt-2 break-words text-sm text-ink-2">
                     {item.point_cost} pts · {stockLabel(item.stock_qty)} · {categoryLabel}
                   </p>
                 </div>
               </div>
-              <div className="flex gap-2 mt-3">
+              <div className="mt-3 grid grid-cols-[1fr_1.3fr_1fr] gap-2 border-t border-line-light pt-3">
                 <button
                   type="button"
                   onClick={() => onEdit(item)}
-                  className="flex-1 py-2 rounded-lg border border-white/10 text-sm text-white/80"
+                  className="min-h-11 min-w-0 border border-line-light px-2 py-2 text-sm text-ink hover:bg-paper-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                 >
                   Edit
                 </button>
@@ -194,7 +196,7 @@ export function AdminCatalogTable({
                   type="button"
                   onClick={() => onToggleActive(item)}
                   disabled={busy}
-                  className="flex-1 py-2 rounded-lg border border-white/10 text-sm text-white/80 disabled:opacity-50"
+                  className="min-h-11 min-w-0 border border-line-light px-2 py-2 text-sm text-ink hover:bg-paper-3 disabled:border-dashed disabled:bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                 >
                   {item.is_active ? 'Deactivate' : 'Activate'}
                 </button>
@@ -202,7 +204,7 @@ export function AdminCatalogTable({
                   type="button"
                   onClick={() => setDeleteTarget(item)}
                   disabled={busy}
-                  className="px-3 py-2 rounded-lg border border-red-500/30 text-sm text-red-300 disabled:opacity-50"
+                  className="min-h-11 min-w-0 border border-line-light px-2 py-2 text-sm text-ink-2 hover:border-danger hover:text-danger disabled:border-dashed disabled:bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                 >
                   Delete
                 </button>
@@ -236,38 +238,42 @@ function DeleteConfirmDialog({
   onConfirm: () => void;
 }) {
   const blocked = item.redemption_count > 0;
+  const { modalRef } = useModalOverlay({ isOpen: true, onClose: onCancel, zIndex: Z.modal });
 
-  return (
+  return createPortal(
     <div style={{ zIndex: Z.modal }}
-      className="fixed inset-0 flex items-center justify-center p-4 bg-black/70"
+      className="fixed inset-0 flex items-center justify-center bg-void/70 p-5"
       role="presentation"
       data-testid="catalog-delete-dialog"
     >
       <div
+        ref={modalRef}
         role="alertdialog"
+        aria-modal="true"
         aria-labelledby="delete-dialog-title"
-        className="w-full max-w-md rounded-leaf-sm border border-white/10 bg-neutral-900 p-5 shadow-2xl"
+        className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto border border-line-light bg-paper p-5 text-ink [color-scheme:light] [--line-dark:var(--line-light)] [--canopy-disabled-text:var(--ink-2)]"
       >
-        <h3 id="delete-dialog-title" className="text-lg font-semibold text-white mb-2">
+        <FrameTicks />
+        <h3 id="delete-dialog-title" className="type-novel mb-3 break-words text-xl text-ink">
           {blocked ? 'Cannot delete item' : `Delete ${item.name}?`}
         </h3>
         {blocked ? (
-          <p className="text-sm text-white/60 mb-4">
+          <p className="text-sm text-ink-2 mb-4">
             This item has {item.redemption_count} redemption
             {item.redemption_count === 1 ? '' : 's'} on record. Deactivate it instead to remove it
             from the store while preserving history.
           </p>
         ) : (
-          <p className="text-sm text-white/60 mb-4">
+          <p className="text-sm text-ink-2 mb-4">
             This permanently removes the catalog item. Only use delete for items that were never
             redeemed.
           </p>
         )}
-        <div className="flex gap-3 justify-end">
+        <div className="flex flex-wrap justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-xl border border-white/10 text-white/80 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+            className="min-h-11 border border-line-light px-4 py-2 text-ink hover:bg-paper-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
           >
             {blocked ? 'Close' : 'Cancel'}
           </button>
@@ -275,7 +281,7 @@ function DeleteConfirmDialog({
             <button
               type="button"
               onClick={onConfirm}
-              className="px-4 py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-200 hover:bg-red-500/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+              className="min-h-11 border border-danger px-4 py-2 text-ink hover:bg-danger/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
               data-testid="confirm-delete-catalog-item"
             >
               Delete permanently
@@ -283,6 +289,18 @@ function DeleteConfirmDialog({
           ) : null}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
+  );
+}
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px text-ink-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
   );
 }
