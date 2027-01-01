@@ -117,7 +117,6 @@ export default function TeamContacts() {
               <p className={eyebrow + " flex items-center gap-2"}>
                 <Users className="h-4 w-4" aria-hidden />01 / Team Directory
               </p>
-              <span aria-hidden="true" className="pointer-events-none h-6 w-14 shrink-0 overflow-hidden sm:hidden"><span className="block h-12 w-16 -translate-y-3"><BlueprintTree /></span></span>
             </div>
             <h1 className="type-novel anim-ink-in text-[clamp(1.75rem,7.7vw,2rem)] sm:text-[clamp(2rem,4vw,3.25rem)]">
               ATTS Team <span className="type-editorial-alt">Contacts</span>
@@ -178,7 +177,7 @@ export default function TeamContacts() {
           {(search || roleFilter) && (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line-dark pt-3 text-sm text-bone-2">
               <span role="status">{filtered.length} result{filtered.length !== 1 ? "s" : ""}</span>
-              <button type="button" onClick={() => { setSearch(""); setRoleFilter(""); }} className="min-h-11 border border-ember bg-ember/10 px-4 text-sm font-medium text-ember transition-colors hover:bg-ember/20 motion-reduce:transition-none">Clear</button>
+              <button type="button" onClick={() => { setSearch(""); setRoleFilter(""); }} className="min-h-11 border border-line-dark bg-transparent px-4 text-sm font-medium text-bone hover:bg-surface-1 motion-safe:transition-colors">Clear</button>
             </div>
           )}
         </section>
@@ -191,7 +190,7 @@ export default function TeamContacts() {
             <RefreshCw className="mb-5 h-6 w-6 text-danger" aria-hidden />
             <h3 className="font-display text-2xl font-semibold tracking-tight">Unable to load contacts</h3>
             <p className="mb-5 mt-3 max-w-xl text-sm leading-relaxed text-bone-2">Something went wrong while fetching the team directory. Please check your connection and try again.</p>
-            <button type="button" onClick={() => refetch()} className="inline-flex min-h-11 items-center gap-2 border border-ember bg-ember/10 px-5 py-3 text-sm font-semibold text-ember transition-colors hover:bg-ember/20 motion-reduce:transition-none">
+            <button type="button" onClick={() => refetch()} className="cta-blueprint cta-shape-tab inline-flex min-h-11 items-center gap-2 border px-5 py-3 text-sm font-semibold motion-safe:transition-colors">
               <RefreshCw className="h-4 w-4" aria-hidden />Retry
             </button>
           </div>
@@ -208,9 +207,9 @@ export default function TeamContacts() {
               {search || roleFilter ? "Try adjusting your search or filter to find who you're looking for." : "No active team members are available right now."}
             </p>
             {search || roleFilter ? (
-              <button type="button" onClick={() => { setSearch(""); setRoleFilter(""); }} className="mt-5 min-h-11 border border-ember bg-ember/10 px-4 py-3 text-sm font-semibold text-ember transition-colors hover:bg-ember/20 motion-reduce:transition-none">Clear search and filters</button>
+              <button type="button" onClick={() => { setSearch(""); setRoleFilter(""); }} className="mt-5 min-h-11 border border-line-dark bg-transparent px-4 py-3 text-sm font-semibold text-bone hover:bg-surface-2 motion-safe:transition-colors">Clear search and filters</button>
             ) : (
-              <button type="button" onClick={() => refetch()} className="mt-5 inline-flex min-h-11 items-center gap-2 border border-line-dark px-4 py-3 text-sm font-semibold transition-colors hover:border-ember hover:text-ember motion-reduce:transition-none"><RefreshCw className="h-4 w-4" aria-hidden />Refresh directory</button>
+              <button type="button" onClick={() => refetch()} className="cta-blueprint cta-shape-tab mt-5 inline-flex min-h-11 items-center gap-2 border px-4 py-3 text-sm font-semibold motion-safe:transition-colors"><RefreshCw className="h-4 w-4" aria-hidden />Refresh directory</button>
             )}
           </section>
         )}
@@ -277,7 +276,7 @@ function ContactCard({ contact, index, animate }: { contact: TeamContact; index:
           </div>
         )}
         {contact.email ? (
-          <a href={"mailto:" + contact.email} className={action + " cta-blueprint"}>
+          <a href={"mailto:" + contact.email} className={action + " cta-blueprint cta-shape-tab"}>
             <Mail className="h-4 w-4 shrink-0" aria-hidden /><span className="min-w-0 break-all">{contact.email}</span>
           </a>
         ) : (

@@ -146,10 +146,10 @@
   --amber: #fcb900;
   --danger: #e5484d;
 
-  /* Shared chrome geometry; 44px controls fit inside both dock sizes. */
-  --canopy-dock-height: calc(68px + env(safe-area-inset-bottom, 0px));
-  --canopy-dock-inset: calc(12px + env(safe-area-inset-bottom, 0px));
-  --canopy-dock-clearance: calc(var(--canopy-dock-height) + 24px);
+  /* Shared chrome geometry; controls retain their 44px hit areas. */
+  --canopy-dock-height: calc(48px + env(safe-area-inset-bottom, 0px));
+  --canopy-dock-inset: calc(2px + env(safe-area-inset-bottom, 0px));
+  --canopy-dock-clearance: calc(var(--canopy-dock-height) + 44px);
   --canopy-disabled-text: rgba(224, 222, 215, 0.65);
 
   /* ORBITAL — motion */
@@ -175,8 +175,8 @@
 
 @media (min-width: 1024px) {
   :root {
-    --canopy-dock-height: calc(48px + env(safe-area-inset-bottom, 0px));
-    --canopy-dock-inset: calc(2px + env(safe-area-inset-bottom, 0px));
+    --canopy-dock-height: calc(42px + env(safe-area-inset-bottom, 0px));
+    --canopy-dock-inset: env(safe-area-inset-bottom, 0px);
   }
 }
 
@@ -202,20 +202,18 @@
   text-shadow: none !important;
 }
 
-/* A quiet extra hairline sits entirely above the opaque dock. It does not
- * lay a translucent wash over paper cards as they scroll underneath. */
+/* Paint the hairline inside the opaque dock, with no wash over content. */
 .canopy-return-dock::before {
   content: '';
   position: absolute;
   inset-inline: 0;
-  bottom: 100%;
+  top: 0;
   height: 1px;
   background: var(--line-dark);
   pointer-events: none;
 }
 
-/* Normal document routes use the dock spacer; shell routes reserve the dock
- * outside their own scroll viewport and need only the 24px breathing room. */
+/* Document and shell routes share the dock clearance and 44px breathing room. */
 html:has([data-testid="return-dock"]) {
   scroll-padding-bottom: var(--canopy-dock-clearance);
 }
@@ -472,7 +470,6 @@ input[type="datetime-local"] {
    * out while keeping the global square ember focus ring visible (no clip-path). */
   .cta-shape-tab { border-radius: 0 14px 0 0; }
   .cta-shape-leaf { border-radius: 16px 4px 16px 4px; }
-  .cta-shape-pill { border-radius: 999px; }
 
   /* Monospace instrument label: eyebrows, axis labels, IDs */
   .type-instrument {

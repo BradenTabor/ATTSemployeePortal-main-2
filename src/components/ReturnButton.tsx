@@ -70,28 +70,6 @@ const SEGMENT =
   "transition-colors duration-150 ease-canopy active:brightness-95 " +
   "motion-reduce:transition-none";
 
-// Mounted once with the router-root dock, even on routes where it is hidden.
-// Keep every consumer (shell, document spacer and reward shortcuts) on the
-// same responsive geometry, including the mobile home-indicator inset.
-const DOCK_GEOMETRY = `
-  :root {
-    --canopy-dock-height: calc(48px + env(safe-area-inset-bottom, 0px));
-    --canopy-dock-inset: calc(2px + env(safe-area-inset-bottom, 0px));
-    --canopy-dock-clearance: calc(var(--canopy-dock-height) + 44px);
-  }
-  @media (min-width: 1024px) {
-    :root {
-      --canopy-dock-height: calc(42px + env(safe-area-inset-bottom, 0px));
-      --canopy-dock-inset: env(safe-area-inset-bottom, 0px);
-    }
-  }
-  /* Paint the shared hairline inside the opaque bar, never over paper. */
-  .canopy-return-dock::before {
-    top: 0;
-    bottom: auto;
-  }
-`;
-
 function ReturnButtonComponent() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -119,7 +97,6 @@ function ReturnButtonComponent() {
 
   return (
     <>
-      <style>{DOCK_GEOMETRY}</style>
       {/* DashboardLayout reserves space inside its own scroll viewport. Other
           pages need an in-flow spacer so their final controls clear the dock. */}
       {plan && (
@@ -165,7 +142,7 @@ function ReturnButtonComponent() {
                 aria-label={`Return to ${plan.homeLabel}`}
                 title={`Return to ${plan.homeLabel}`}
                 data-testid="return-dock-home"
-                className={cn(SEGMENT, "cta-ember cta-shape-pill px-3")}
+                className={cn(SEGMENT, "cta-ember cta-shape-leaf px-3")}
               >
                 <Home className="h-4 w-4" aria-hidden />
                 <span className={plan.showBack ? "hidden lg:inline" : undefined}>{plan.homeShort}</span>

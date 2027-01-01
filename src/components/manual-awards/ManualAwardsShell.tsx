@@ -20,7 +20,7 @@ export function ManualAwardsGlobalEntry() {
         type="button"
         onClick={() => openAwardModal()}
         data-canopy-award-shortcut
-        className="cta-blueprint cta-shape-pill anim-glint group !fixed bottom-[var(--canopy-dock-inset)] right-[max(12px,env(safe-area-inset-right,0px))] flex h-11 w-11 items-center justify-center border transition-colors duration-150 active:brightness-95 motion-reduce:transition-none"
+        className="cta-blueprint cta-shape-tab anim-glint group !fixed bottom-[var(--canopy-dock-inset)] right-[max(12px,env(safe-area-inset-right,0px))] flex h-11 w-11 items-center justify-center border transition-colors duration-150 active:brightness-95 motion-reduce:transition-none"
         style={{ zIndex: Math.max(Z.nav, 41) }}
         aria-label="Award points to a teammate"
         aria-haspopup="dialog"

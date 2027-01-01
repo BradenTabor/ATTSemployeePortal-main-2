@@ -41,7 +41,7 @@ function FrameTicks() {
 }
 
 const PRIMARY_BUTTON =
-  "cta-ember cta-shape-tab anim-glint inline-flex min-h-11 items-center justify-center gap-2 border px-5 py-3 font-semibold " +
+  "cta-ember cta-shape-leaf anim-glint inline-flex min-h-11 items-center justify-center gap-2 border px-5 py-3 font-semibold " +
   "transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember " +
   "disabled:cursor-not-allowed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none";
 const SECONDARY_BUTTON =
@@ -163,7 +163,7 @@ function briefingDisplay(title: string) {
   };
 }
 
-/** One blueprint: cropped below the phone copy, full trunk/base in desktop flow. */
+/** Full blueprint stays in desktop flow; phone space is reserved for the stats. */
 function CanopyBlueprint({ reduce }: { reduce: boolean }) {
   return (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 440 340" fill="none"
@@ -661,8 +661,8 @@ export default function AdminDashboard() {
                           Every instrument of the operation on one surface — people, broadcasts, requests and safety.
                         </p>
                       </div>
-                      <div className="pointer-events-none relative ml-auto -mr-4 h-12 w-28 overflow-hidden sm:-mr-8 sm:mt-3 sm:h-24 sm:w-40 md:m-0 md:h-auto md:w-full md:overflow-visible md:pb-4">
-                        <div className={`${reduce ? "" : "anim-float-slow"} absolute -right-3 top-0 w-32 opacity-50 sm:w-40 md:static md:w-full md:opacity-100`}>
+                      <div className="pointer-events-none relative hidden md:block md:w-full md:pb-4">
+                        <div className={`${reduce ? "" : "anim-float-slow"} w-full`}>
                           <CanopyBlueprint reduce={reduce} />
                         </div>
                       </div>

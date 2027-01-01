@@ -474,7 +474,7 @@ const EmptyState = ({ query, onReset, onJsaPickerOpen }: { query: string; onRese
       <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone-2 [overflow-wrap:anywhere]">
         {query ? `No results for "${query}". Try a different search.` : "Try a different category or clear filters."}
       </p>
-      <button type="button" onClick={onReset} className={cn("mt-5 min-h-11 rounded-none border border-ember bg-ember px-5 py-3 text-sm font-semibold text-void hover:bg-paper active:bg-paper", focusRing)}>
+      <button type="button" onClick={onReset} className={cn("cta-ember cta-shape-leaf mt-5 min-h-11 border px-5 py-3 text-sm font-semibold", focusRing)}>
         Reset search
       </button>
     </div>
@@ -618,24 +618,24 @@ export default function Forms() {
             </p>
           </div>
         )}
-        <header className="relative isolate grid rounded-none border border-line-dark bg-void">
+        <header className="relative isolate grid rounded-none border border-line-dark bg-void sm:border-x-0">
           <CornerTicks />
-          <div className="relative isolate grid min-w-0 items-center gap-3 px-3 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(18rem,0.9fr)] sm:gap-8 sm:px-6 sm:py-6 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,0.9fr)_11rem]">
-            <div className="min-w-0 pr-[88px] sm:pr-0">
+          <div className="relative isolate grid min-w-0 items-center gap-3 px-3 py-3 sm:grid-cols-2 sm:items-start sm:gap-x-4 sm:gap-y-2 sm:px-0 sm:py-4 xl:grid-cols-12">
+            <div className="min-w-0 pr-[88px] sm:pr-0 xl:col-span-6">
               <div className="mb-2 text-bone-2 sm:mb-3">
                 <p className={cn(eyebrowStyle, "text-bone-2")}>Company Forms</p>
               </div>
-              <h1 className="type-novel anim-ink-in text-[clamp(1.75rem,7.5vw,1.875rem)] text-bone sm:text-[clamp(1.75rem,3vw,2.25rem)]">
-                <span className="block sm:inline-block">Pick the <em className="type-editorial-alt">Form</em></span>{" "}
-                <span className="block whitespace-nowrap sm:inline-block">you need</span>
+              <h1 className="type-novel anim-ink-in text-[clamp(1.75rem,7.5vw,1.875rem)] text-bone sm:text-[clamp(2.25rem,5vw,3rem)] lg:text-[clamp(3.5rem,5vw,4rem)]">
+                <span className="block">Pick the <em className="type-editorial-alt">Form</em></span>{" "}
+                <span className="block whitespace-nowrap">you need</span>
               </h1>
               <p className="mt-2 hidden max-w-xl text-sm leading-relaxed text-bone-2 sm:block">Organized categories, instant search, and easy access</p>
             </div>
-            <div className="flex min-w-0 items-center justify-between gap-2 text-bone-2 sm:col-start-1 sm:row-start-2">
+            <div className="flex min-w-0 items-center justify-between gap-2 text-bone-2 sm:col-start-1 sm:row-start-2 xl:col-span-6">
               <p className={cn(eyebrowStyle, "tabular-nums")} role="status">{filteredForms.length} of {formsCatalog.length} forms</p>
               <span className={cn(eyebrowStyle, "shrink-0 whitespace-nowrap xl:hidden")}>Field / 01</span>
             </div>
-            <div className={cn("relative flex min-h-16 min-w-0 items-center justify-between gap-2 rounded-none border px-3 py-2 text-[13px] leading-tight sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:flex-wrap sm:gap-4 sm:p-4 sm:text-sm sm:leading-relaxed", isLoading ? "border-bone/25 bg-surface-1 text-bone" : "bg-paper text-ink", error ? "border-danger" : !isLoading && "border-line-light")} aria-busy={isLoading}>
+            <div className={cn("relative flex min-h-16 min-w-0 items-center justify-between gap-2 rounded-none border px-3 py-2 text-[13px] leading-tight sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:flex-col sm:items-start sm:self-stretch sm:gap-4 sm:p-4 sm:text-sm sm:leading-relaxed xl:col-span-4 xl:col-start-9", isLoading ? "border-bone/25 bg-surface-1 text-bone" : "bg-paper text-ink", error ? "border-danger" : !isLoading && "border-line-light")} aria-busy={isLoading}>
               <CornerTicks paper={!isLoading} />
               {isLoading ? (
                 <div role="status" aria-live="polite" className="w-full">
@@ -665,13 +665,13 @@ export default function Forms() {
                       <><span className="font-medium tabular-nums text-ink">{completedRequiredCount} / 3</span><span className="hidden sm:inline"> completed</span> · {completedRequiredCount === 3 ? 'All complete' : `${3 - completedRequiredCount} remaining`}</>
                     )}
                   </p>
-                  <button type="button" onClick={() => { setSearchQuery(""); setActiveCategory("Daily Operations"); }} className={cn("cta-blueprint cta-shape-leaf anim-glint inline-flex min-h-11 shrink-0 items-center justify-center gap-1 border px-2 text-[13px] font-semibold sm:gap-2 sm:px-3 sm:text-sm", focusRing)}>
+                  <button type="button" onClick={() => { setSearchQuery(""); setActiveCategory("Daily Operations"); }} className={cn("cta-blueprint cta-shape-tab anim-glint inline-flex min-h-11 shrink-0 items-center justify-center gap-1 border px-2 text-[13px] font-semibold sm:gap-2 sm:px-3 sm:text-sm", focusRing)}>
                     View daily forms <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
                   </button>
                 </>
               )}
             </div>
-          <figure aria-hidden="true" className="anim-float-slow pointer-events-none absolute right-3 top-2 w-20 sm:hidden xl:static xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:block xl:w-full xl:justify-self-end">
+          <figure aria-hidden="true" className="anim-float-slow pointer-events-none absolute right-3 top-2 w-20 sm:hidden xl:static xl:col-span-2 xl:col-start-7 xl:row-span-2 xl:row-start-1 xl:block xl:w-full xl:self-center">
           <svg focusable="false" viewBox="0 0 320 280" className="h-24 w-full text-bone xl:h-44" fill="none">
             <defs>
               <radialGradient id="forms-blueprint-halo">
@@ -710,7 +710,7 @@ export default function Forms() {
           <figcaption className={cn(eyebrowStyle, "hidden whitespace-nowrap text-right text-bone-2 xl:block")}>Field / 01</figcaption>
           </figure>
           </div>
-          <div className="relative min-w-0 border-t border-line-dark bg-void px-3 py-2 sm:px-6">
+          <div className="relative min-w-0 border-t border-line-dark bg-void px-3 py-2 sm:px-0">
             <SearchBar value={searchQuery} onChange={setSearchQuery} />
           </div>
         </header>

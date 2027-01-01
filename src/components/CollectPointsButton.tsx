@@ -78,7 +78,7 @@ function CollectPointsButtonComponent({
         aria-busy={isCheckingClaim || isClaiming}
         title={label}
         className={cn(
-          'cta-blueprint cta-shape-pill relative flex h-11 w-11 items-center justify-center border',
+          'cta-blueprint cta-shape-tab relative flex h-11 w-11 items-center justify-center border',
           'transition-colors duration-150 ease-canopy enabled:active:brightness-95 motion-reduce:transition-none',
           !disabled && 'anim-glint',
           disabled && 'canopy-disabled',

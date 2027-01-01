@@ -46,7 +46,7 @@ const eyebrowClass = 'font-mono text-[13px] font-medium uppercase tracking-[0.12
 const fieldClass = 'min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper px-3 py-2 text-base text-ink placeholder:text-[#6A6966] [color-scheme:light] sm:text-sm';
 const quietButtonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-transparent px-3 py-2 text-sm font-medium text-bone hover:bg-surface-2 motion-safe:transition-colors disabled:border-dashed disabled:text-bone-2';
 const paperButtonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-light bg-transparent px-3 py-2 text-sm font-medium text-ink hover:bg-ink/5 motion-safe:transition-colors disabled:border-dashed disabled:text-ink-2';
-const primaryButtonClass = 'cta-verdant cta-shape-tab anim-glint inline-flex min-h-11 items-center justify-center gap-2 border px-3 py-2 text-sm font-semibold motion-safe:transition-colors disabled:border-dashed disabled:bg-transparent disabled:text-ink-2';
+const primaryButtonClass = 'cta-ember cta-shape-leaf anim-glint inline-flex min-h-11 items-center justify-center gap-2 border px-3 py-2 text-sm font-semibold motion-safe:transition-colors disabled:border-dashed disabled:bg-transparent disabled:text-ink-2';
 const iconButtonClass = 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line-dark text-bone-2 hover:border-ember hover:bg-ember/10 hover:text-ember motion-safe:transition-colors';
 const rowClass = 'anim-lift relative flex min-w-0 flex-wrap items-center justify-between gap-3 border border-line-dark bg-surface-2 p-3 motion-safe:hover:!-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none';
 const paperInsetClass = 'relative border border-line-light bg-paper p-4 text-ink [--canopy-disabled-text:#6A6966] [--line-dark:rgba(39,38,37,0.24)]';
@@ -911,14 +911,14 @@ export default function Settings() {
                 <SettingsIcon className="relative h-4 w-4 text-bone sm:h-8 sm:w-8" />
               </div>
             </div>
-            <nav aria-label="Settings sections" className="mt-3 grid grid-cols-4 gap-1 border-t border-line-dark pt-3 sm:mt-6 sm:flex sm:flex-wrap sm:gap-2 sm:pt-5">
+            <nav aria-label="Settings sections" className="mt-3 grid grid-cols-2 gap-2 border-t border-line-dark pt-3 sm:mt-6 sm:flex sm:flex-wrap sm:pt-5">
               {[
                 ['01', 'Contacts', 'settings-contacts'],
                 ['02', 'Locations', 'settings-locations'],
                 ['03', 'Signature', 'settings-signature'],
                 ['04', 'Preferences', 'settings-preferences'],
               ].map(([number, label, id]) => (
-                <a key={id} href={`#${id}`} className="anim-underline-draw inline-flex min-h-11 items-center justify-center gap-2 border border-line-dark px-1 text-[13px] text-bone-2 hover:border-ember hover:bg-ember/10 hover:text-ember motion-safe:transition-colors sm:px-3 sm:text-sm">
+                <a key={id} href={`#${id}`} className="anim-underline-draw inline-flex min-h-11 min-w-0 items-center justify-center gap-2 border border-line-dark px-3 text-[13px] text-bone-2 hover:border-ember hover:bg-ember/10 hover:text-ember motion-safe:transition-colors sm:text-sm">
                   <span className="hidden font-mono text-[13px] sm:inline">{number}</span>{label}
                 </a>
               ))}

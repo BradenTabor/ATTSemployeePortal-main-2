@@ -92,7 +92,6 @@ export default function Contact() {
               <p className={eyebrow + " flex items-center gap-2"}>
                 <Headphones className="h-4 w-4" aria-hidden="true" />01 / People & Support
               </p>
-              <span aria-hidden="true" className="pointer-events-none h-6 w-14 shrink-0 overflow-hidden sm:hidden"><span className="block h-12 w-16 -translate-y-3"><BlueprintTree /></span></span>
             </div>
             <h1 className="type-novel anim-ink-in max-w-[22ch] text-[clamp(1.75rem,7.7vw,2rem)] sm:text-[clamp(2rem,4vw,3.25rem)]">
               Connect with ATTS <span className="type-editorial-alt">leadership</span>
@@ -124,7 +123,7 @@ export default function Contact() {
               <h2 className="font-display text-2xl font-semibold tracking-tight">ATTS Support Desk</h2>
               <p className="mt-2 text-sm leading-relaxed text-bone-2">We aim to respond to every message within one business day.</p>
             </div>
-            <a href="mailto:shane@alltts.com" className="cta-blueprint cta-shape-leaf anim-glint inline-flex min-h-11 max-w-full items-center justify-center gap-2 border px-4 py-3 text-sm font-semibold motion-safe:transition-colors">
+            <a href="mailto:shane@alltts.com" className="cta-blueprint cta-shape-tab anim-glint inline-flex min-h-11 max-w-full items-center justify-center gap-2 border px-4 py-3 text-sm font-semibold motion-safe:transition-colors">
               <Mail className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="break-all">Email shane@alltts.com</span>
             </a>
           </div>
@@ -152,7 +151,7 @@ export default function Contact() {
                   </div>
                   <div className="border-t border-ink/20 pt-3">
                     <dt className="flex items-center gap-2 text-[#585650]"><Mail className="h-4 w-4" aria-hidden="true" />Email</dt>
-                    <dd className="min-w-0"><a href={channel.emailHref} className="cta-blueprint cta-shape-leaf inline-flex min-h-11 max-w-full items-center break-all border px-3 py-2 font-semibold motion-safe:transition-colors">{channel.email}</a></dd>
+                    <dd className="min-w-0"><a href={channel.emailHref} className="cta-blueprint cta-shape-tab inline-flex min-h-11 max-w-full items-center break-all border px-3 py-2 font-semibold motion-safe:transition-colors">{channel.email}</a></dd>
                   </div>
                 </dl>
               </article>
@@ -288,7 +287,7 @@ function ContactForm({ userId, userEmail, enableAnimations }: ContactFormProps) 
           {errors.message && <p id="message-error" className="mt-2 text-sm text-[#A62429]">{errors.message}</p>}
         </div>
         <div className="relative">
-          <button type="submit" disabled={status === "loading"} aria-label={status === "loading" ? "Sending message" : status === "success" ? "Message sent" : status === "error" ? "Retry sending message" : "Send message"} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-none border border-ember bg-ember px-4 py-3 text-sm font-semibold text-void transition-colors hover:bg-ember/90 disabled:border-dashed disabled:bg-transparent disabled:text-[#585650] motion-reduce:transition-none">
+          <button type="submit" disabled={status === "loading"} aria-label={status === "loading" ? "Sending message" : status === "success" ? "Message sent" : status === "error" ? "Retry sending message" : "Send message"} className="cta-ember cta-shape-leaf anim-glint inline-flex min-h-12 w-full items-center justify-center gap-2 border px-4 py-3 text-sm font-semibold motion-safe:transition-colors disabled:border-dashed disabled:bg-transparent disabled:text-[#585650]">
             {status === "loading" ? "Sending..." : status === "success" ? <span>Sent!</span> : status === "error" ? "Retry" : <><Send className="h-4 w-4" aria-hidden="true" />Send message</>}
           </button>
           {showConfetti && enableAnimations && <ConfettiBurst />}
