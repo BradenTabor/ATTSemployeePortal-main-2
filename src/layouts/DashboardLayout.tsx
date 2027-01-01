@@ -54,11 +54,11 @@ export default function DashboardLayout({
         className={`relative z-10 h-full overflow-y-auto overflow-x-hidden scroll-container scroll-smooth-touch scroll-pb-[calc(92px+env(safe-area-inset-bottom,0px))] motion-reduce:scroll-auto pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] lg:pl-[max(3rem,env(safe-area-inset-left))] lg:pr-[max(3rem,env(safe-area-inset-right))] ${
           hideHeader
             ? "pt-[env(safe-area-inset-top)]"
-            : "pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-[max(1rem,env(safe-area-inset-top))]"
+            : "pt-[max(0.25rem,env(safe-area-inset-top))] sm:pt-[max(1rem,env(safe-area-inset-top))]"
         } pb-[calc(92px+env(safe-area-inset-bottom,0px))]`}
       >
         {!hideHeader && (
-          <InstrumentBar title={title} hideTitle={pageHeading} className="mx-auto mb-4 w-full max-w-[1320px] sm:mb-6" />
+          <InstrumentBar title={title} hideTitle={pageHeading} className="mx-auto mb-2 w-full max-w-[1320px] sm:mb-6" />
         )}
 
         <main className="relative mx-auto flex w-full min-w-0 max-w-[1320px] flex-col items-center justify-start pb-8">

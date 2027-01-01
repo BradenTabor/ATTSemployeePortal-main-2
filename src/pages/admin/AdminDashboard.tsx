@@ -1,7 +1,7 @@
 import { useMemo, useState, FormEvent, useEffect, useCallback, type ComponentProps, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence, type Variants } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion, type Variants } from "framer-motion";
 import { useModalOverlay } from "../../hooks/useModalOverlay";
 import { Shield, Megaphone, Inbox, X, Filter, Pencil, Bell, ChevronDown, ArrowUpRight } from "lucide-react";
 import IncidentLoggingModal from "../../components/admin/IncidentLoggingModal";
@@ -26,7 +26,7 @@ import { useActiveSection } from "../../components/canopy/useActiveSection";
 import { EASE_CANOPY, reducedMotionFade } from "../../motion/presets";
 
 const PANEL =
-  "relative rounded-none border border-line-dark bg-surface-1 " +
+  "relative rounded-none border border-line-dark bg-surface-2 " +
   "before:pointer-events-none before:absolute before:left-0 before:top-0 before:h-2 before:w-2 before:border-l before:border-t before:border-bone-2 " +
   "after:pointer-events-none after:absolute after:bottom-0 after:right-0 after:h-2 after:w-2 after:border-b after:border-r after:border-bone-2";
 const PRIMARY_BUTTON =
@@ -50,7 +50,11 @@ const EMBEDDED_SURFACE =
 
 const orbitalItem: Variants = {
   hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE_CANOPY } },
+  visible: (staggerIndex: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.55, ease: [0.2, 0.7, 0.2, 1], delay: staggerIndex * 0.07 },
+  }),
   exit: { opacity: 0, transition: { duration: 0.15 } },
 };
 const orbitalContainer: Variants = {
@@ -64,7 +68,7 @@ const revealedNavCard: Variants = {
   visible: (i: number = 0) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.45, ease: EASE_CANOPY, delay: i * 0.06 },
+    transition: { duration: 0.55, ease: [0.2, 0.7, 0.2, 1], delay: i * 0.07 },
   }),
   exit: orbitalItem.exit,
 };
@@ -120,11 +124,11 @@ const FIELD =
   "min-h-[44px] w-full rounded-none border border-line-dark bg-void px-3.5 py-3 text-sm text-bone placeholder:text-bone-2 " +
   "outline-none transition-colors duration-150 focus:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
 
-/** Static field-grid diagram stays inexpensive and legible under reduced motion. */
-function CanopyBlueprint() {
+/** In-flow artwork reserves the full trunk/base; reduced motion is a complete frame. */
+function CanopyBlueprint({ reduce }: { reduce: boolean }) {
   return (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 440 340" fill="none"
-      className="pointer-events-none absolute -right-16 top-24 -z-10 w-[300px] text-blueprint opacity-20 md:-right-10 md:top-16 md:w-[42%] md:opacity-70">
+      className="pointer-events-none mx-auto block h-[180px] w-full max-w-[320px] text-blueprint md:h-auto">
       <defs>
         <pattern id="admin-canopy-grid" width="24" height="24" patternUnits="userSpaceOnUse">
           <circle cx="1" cy="1" r="0.8" fill="currentColor" opacity="0.4" />
@@ -134,9 +138,16 @@ function CanopyBlueprint() {
       <g stroke="currentColor" strokeWidth="0.8">
         <ellipse cx="220" cy="220" rx="174" ry="65" opacity="0.5" />
         <ellipse cx="220" cy="220" rx="142" ry="42" strokeDasharray="3 7" opacity="0.5" />
-        <ellipse cx="220" cy="190" rx="90" ry="136" transform="rotate(42 220 190)" opacity="0.3" />
+        <ellipse cx="220" cy="190" rx="90" ry="136" transform="rotate(42 220 190)" opacity="0.45">
+          {!reduce && <animateTransform attributeName="transform" type="rotate" from="42 220 190" to="402 220 190" dur="24s" repeatCount="indefinite" />}
+        </ellipse>
         <path d="M38 283H402M220 26V312M72 50V310M368 50V310" strokeDasharray="2 8" opacity="0.3" />
-        <path d="M220 44 180 103 198 103 159 151 184 151 135 210 164 210 114 266H326L276 210H305L256 151H281L242 103H260Z" />
+        <motion.path
+          d="M220 44 180 103 198 103 159 151 184 151 135 210 164 210 114 266H326L276 210H305L256 151H281L242 103H260Z"
+          initial={reduce ? false : { pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: reduce ? 0 : 0.9, ease: "easeInOut" }}
+        />
         <path d="M220 44 201 103 210 103 191 151 203 151 180 210 194 210 171 266H269L246 210H260L237 151H249L230 103H239Z" opacity="0.6" />
         <path d="M180 103 220 117 260 103M159 151 220 172 281 151M135 210 220 238 305 210M114 266 220 294 326 266" opacity="0.65" />
         <path d="M220 44V294M208 274V307H232V274M184 151 220 136 256 151M164 210 220 188 276 210" opacity="0.5" />
@@ -149,13 +160,16 @@ function CanopyBlueprint() {
       </g>
       <path d="M349 259h5v5h-5z" fill="#00A1FF" />
       <path d="M174 108h4v4h-4z" fill="currentColor" />
+      <circle cx={reduce ? 46 : undefined} cy={reduce ? 220 : undefined} r="3.5" fill="currentColor">
+        {!reduce && <animateMotion path="M46 220a174 65 0 1 0 348 0a174 65 0 1 0-348 0" dur="20s" repeatCount="indefinite" />}
+      </circle>
     </svg>
   );
 }
 
 function DashboardNavCard({ title, description, icon, to, compact }: ComponentProps<typeof BrandedNavCard>) {
   return (
-    <Link to={to} className={`${PANEL} group flex h-full flex-col gap-5 p-5 transition-colors duration-150 hover:border-ember hover:bg-surface-2 active:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none`}>
+    <Link to={to} className={`${PANEL} group flex h-full flex-col gap-5 p-5 transition-colors duration-150 hover:border-ember hover:bg-surface-3 active:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none`}>
       <div className="flex items-center justify-between gap-4 text-bone-2">
         <span aria-hidden className="flex h-5 w-5 items-center justify-center [&_svg]:h-5 [&_svg]:w-5 [&_svg]:text-bone-2">{icon}</span>
         <ArrowUpRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1 group-hover:text-ember motion-reduce:transform-none motion-reduce:transition-none" aria-hidden />
@@ -253,9 +267,10 @@ function SectionShell({
       className="scroll-mt-6 space-y-4 last:pb-6 sm:last:pb-8"
       aria-label={label}
       variants={reduce ? reducedMotionFade : orbitalItem}
-      initial="hidden"
+      initial={reduce ? false : "hidden"}
       whileInView="visible"
       viewport={{ once: true, amount: 0.05 }}
+      custom={reduce ? 0 : (index - 1) % 3}
     >
       <div className="flex items-center gap-3">
         <h2 className="type-instrument flex min-w-0 flex-1 items-center gap-3 text-bone-2">
@@ -312,7 +327,8 @@ export default function AdminDashboard() {
   const updateAnnouncement = useUpdateAnnouncement();
 
   const caps = useMemo(() => getDeviceCapabilities(), []);
-  const reduce = caps.prefersReducedMotion || caps.isLowEnd;
+  const prefersReducedMotion = useReducedMotion();
+  const reduce = (prefersReducedMotion ?? caps.prefersReducedMotion) || caps.isLowEnd;
 
   const displayName = useMemo(
     () => fullName?.split(" ")[0] || session?.user?.email?.split("@")[0] || "Admin",
@@ -492,15 +508,13 @@ export default function AdminDashboard() {
               {/* ------------------------------------------------------------ */}
               <SectionShell id={SECTION_IDS.glance} index={1} label="At a glance" reduce={reduce}>
                 <motion.div
-                  className={`${PANEL} isolate overflow-hidden p-5 sm:p-8 lg:p-10`}
+                  className={`${PANEL} isolate overflow-hidden !bg-surface-1 p-5 sm:p-8 lg:p-10`}
                   initial={reduce ? false : { opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
                 >
                   <span aria-hidden className="pointer-events-none absolute right-0 top-0 h-2 w-2 border-r border-t border-bone-2" />
                   <span aria-hidden className="pointer-events-none absolute bottom-0 left-0 h-2 w-2 border-b border-l border-bone-2" />
-                  <CanopyBlueprint />
-
                   <div className="relative">
                     <div className="flex items-start justify-between gap-4">
                       <p className="type-instrument flex max-w-[70%] items-start gap-2.5 leading-relaxed text-bone-2">
@@ -518,18 +532,21 @@ export default function AdminDashboard() {
                         />
                       </div>
                     </div>
-                    <div className="mt-7 md:max-w-[72%]">
-                      <h1 className="type-display text-[clamp(2.5rem,5vw,4rem)] text-bone">
-                        Welcome back,<br />
-                        <span className="type-editorial block break-words">{displayName}</span>
-                      </h1>
-                      <p className="mt-5 max-w-lg text-pretty text-base leading-relaxed text-bone-2">
-                        Every instrument of the operation on one surface — people, broadcasts, requests and safety.
-                      </p>
+                    <div className="mt-7 grid items-center gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-6">
+                      <div className="min-w-0">
+                        <h1 className="type-display text-[clamp(2.5rem,5vw,4rem)] text-bone">
+                          Welcome back,<br />
+                          <span className="type-editorial block break-words">{displayName}</span>
+                        </h1>
+                        <p className="mt-5 max-w-lg text-pretty text-base leading-relaxed text-bone-2">
+                          Every instrument of the operation on one surface — people, broadcasts, requests and safety.
+                        </p>
+                      </div>
+                      <CanopyBlueprint reduce={reduce} />
                     </div>
                   </div>
 
-                  <div className="relative mt-8">
+                  <div className="relative mt-6 border-t border-line-dark pt-6 md:mt-8 md:pt-8">
                     <AdminKpiBand pendingRequests={contactRequests.length} onShowRequests={() => jumpTo(SECTION_IDS.inbox)} />
                   </div>
                 </motion.div>
@@ -891,7 +908,7 @@ export default function AdminDashboard() {
                           key={request.id}
                           initial={reduce ? false : { opacity: 0, y: 14 }}
                           animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY, delay: reduce ? 0 : index * 0.05 }}
+                          transition={{ duration: reduce ? 0.15 : 0.55, ease: [0.2, 0.7, 0.2, 1], delay: reduce ? 0 : index * 0.07 }}
                           whileTap={reduce ? undefined : { scale: 0.985 }}
                           onClick={() => setExpandedRequest(request)}
                           className="group cursor-pointer space-y-2 rounded-none border border-line-dark bg-void p-4 transition-colors duration-150 hover:border-ember hover:bg-surface-2 motion-reduce:transition-none sm:last:odd:col-span-2"

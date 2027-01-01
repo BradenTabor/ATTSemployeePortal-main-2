@@ -164,7 +164,7 @@ function ProfileSection({ id, number, title, subtitle, icon, children, paper = f
       id={id}
       aria-labelledby={`profile-section-${number}`}
       variants={reduceMotion ? undefined : revealVariants}
-      className={`relative min-w-0 rounded-none border p-5 sm:p-6 ${paper ? 'border-line-light bg-paper text-ink' : 'border-line-dark bg-surface-1 text-bone'}`}
+      className={`relative min-w-0 rounded-none border p-5 sm:p-6 ${paper ? 'border-line-light bg-paper text-ink' : 'border-line-dark bg-surface-2 text-bone'}`}
     >
       <CornerTicks paper={paper} />
       <div className={`mb-5 border-b pb-5 ${paper ? 'border-line-light' : 'border-line-dark'}`}>
@@ -191,7 +191,7 @@ interface QuickActionProps {
 
 function QuickActionButton({ href, icon, title, subtitle }: QuickActionProps) {
   return (
-    <a href={href} className={`group flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-none border border-line-dark bg-surface-1 p-4 text-bone transition-colors duration-150 hover:border-ember hover:bg-surface-2 motion-reduce:transition-none ${focusStyle}`}>
+    <a href={href} className={`group flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-none border border-line-dark bg-surface-2 p-4 text-bone transition-colors duration-150 hover:border-ember hover:bg-surface-3 motion-reduce:transition-none ${focusStyle}`}>
       <div className="flex min-w-0 items-center gap-3">
         <span aria-hidden="true" className="shrink-0 text-bone-2">{icon}</span>
         <div className="min-w-0">
@@ -302,20 +302,28 @@ export default function Profile() {
   if (loading) {
     return (
       <DashboardLayout title="My Profile" pageHeading>
-        <div className="mx-auto w-full max-w-5xl pb-28 pt-6">
-          <div role="status" aria-busy="true" className="relative min-h-72 border border-line-dark bg-surface-1 p-5 text-bone sm:p-8">
+        <div className="mx-auto w-full max-w-5xl bg-void pb-28 pt-5 sm:pt-6">
+          <h1 className="sr-only">My Profile</h1>
+          <div role="status" aria-busy="true" aria-live="polite" className="relative min-h-72 rounded-none border border-line-dark bg-surface-2 p-5 text-bone sm:p-8">
             <CornerTicks />
             <p className="type-instrument text-bone-2">01 / Profile</p>
             <div aria-hidden="true" className="mt-6 flex flex-wrap items-center gap-6">
-              <div className="h-28 w-28 border border-line-dark bg-surface-2" />
+              <div className="h-28 w-28 rounded-none border border-line-dark bg-surface-3" />
               <div className="min-w-0 flex-1 space-y-4">
-                <div className="h-8 w-3/4 bg-surface-2" />
-                <div className="h-4 w-1/2 bg-surface-2" />
+                <div className="h-8 w-3/4 rounded-none border border-line-dark bg-surface-3" />
+                <div className="h-4 w-1/2 rounded-none border border-line-dark bg-surface-3" />
               </div>
             </div>
             <p className="mt-6 flex items-center gap-2 text-sm text-bone-2"><Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />Loading your profile...</p>
           </div>
-          <div aria-hidden="true" className="mt-6 h-64 border border-line-dark bg-surface-1" />
+          <div aria-hidden="true" className="relative mt-6 space-y-5 rounded-none border border-line-dark bg-surface-2 p-5 sm:p-8">
+            <CornerTicks />
+            <div className="h-5 w-1/3 border border-line-dark bg-surface-3" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="h-32 border border-line-dark bg-surface-1" />
+              <div className="h-32 border border-line-dark bg-surface-1" />
+            </div>
+          </div>
         </div>
       </DashboardLayout>
     );
@@ -324,13 +332,33 @@ export default function Profile() {
   return (
     <DashboardLayout title="My Profile" pageHeading>
       <div className="mx-auto w-full min-w-0 max-w-5xl space-y-6 bg-void pb-28 pt-5 font-body text-bone sm:pt-6">
+        <AnimatePresence>
+          {error && (
+            <motion.div key="profile-error" role="alert" aria-labelledby="profile-load-error" initial={enableAnimations ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: enableAnimations ? 0.15 : 0 }} className="relative flex flex-wrap items-start gap-3 rounded-none border border-danger bg-surface-2 p-5">
+              <CornerTicks />
+              <AlertTriangle aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-danger" />
+              <div className="min-w-0 flex-1 basis-48">
+                <h2 id="profile-load-error" className="text-base font-semibold text-bone">{error}</h2>
+                <p className="mt-1 text-[13px] leading-relaxed text-bone-2">Your saved details could not be retrieved. Check your connection and retry.</p>
+              </div>
+              <button type="button" onClick={fetchProfile} className={actionStyle}><RefreshCw aria-hidden="true" className="h-4 w-4" />Retry</button>
+            </motion.div>
+          )}
+        </AnimatePresence>
         <motion.header
           variants={revealVariants}
           initial={enableAnimations ? 'hidden' : false}
           animate="visible"
-          className="relative isolate min-w-0 rounded-none border border-line-dark bg-surface-1 p-5 sm:p-8 [&>div]:relative [&>div]:z-10"
+          className="relative isolate min-w-0 rounded-none border border-line-dark bg-surface-2 p-5 sm:p-8 [&>div]:relative [&>div]:z-10"
         >
-          <svg aria-hidden="true" focusable="false" viewBox="0 0 480 480" className="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-full max-w-lg text-blueprint opacity-20" fill="none" stroke="currentColor" strokeWidth="1">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 480 480" className="pointer-events-none absolute inset-y-0 right-0 z-0 h-full w-full max-w-lg text-blueprint opacity-25" fill="none" stroke="currentColor" strokeWidth="1">
+            <defs>
+              <pattern id="profile-orbital-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="1" cy="1" r="1" fill="currentColor" stroke="none" />
+              </pattern>
+            </defs>
+            <path d="M0 0H480V480H0Z" fill="url(#profile-orbital-grid)" stroke="none" />
+            <circle cx="336" cy="240" r="160" strokeOpacity="0.5" />
             <circle cx="336" cy="240" r="132" />
             <circle cx="336" cy="240" r="104" strokeDasharray="2 10" />
             <ellipse cx="336" cy="240" rx="68" ry="192" transform="rotate(35 336 240)" />
@@ -349,6 +377,7 @@ export default function Profile() {
           </div>
           <div className="flex min-w-0 flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
             <div className="w-full shrink-0 sm:w-60">
+              {/* AvatarUpload owns the single Change Photo / Remove control. */}
               <AvatarUpload currentAvatarUrl={avatarUrl} name={fullName || profile?.full_name} />
             </div>
             <div className="min-w-0 flex-1">
@@ -373,16 +402,6 @@ export default function Profile() {
             </div>
           </div>
         </motion.header>
-
-        <AnimatePresence>
-          {error && (
-            <motion.div key="profile-error" role="alert" initial={enableAnimations ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: enableAnimations ? 0.15 : 0 }} className="flex flex-wrap items-center gap-3 rounded-none border border-danger bg-surface-1 p-4">
-              <AlertTriangle aria-hidden="true" className="h-5 w-5 shrink-0 text-danger" />
-              <p className="min-w-0 flex-1 text-sm text-bone">{error}</p>
-              <button type="button" onClick={fetchProfile} className={actionStyle}><RefreshCw aria-hidden="true" className="h-4 w-4" />Retry</button>
-            </motion.div>
-          )}
-        </AnimatePresence>
 
         <motion.div variants={containerVariants} initial={enableAnimations ? 'hidden' : false} animate="visible" className="min-w-0 space-y-6">
           <motion.div variants={enableAnimations ? revealVariants : undefined} className="min-w-0">

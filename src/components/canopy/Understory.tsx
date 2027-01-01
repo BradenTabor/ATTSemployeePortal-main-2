@@ -22,10 +22,10 @@ interface UnderstoryProps {
 
 function CssUnderstory({ intensity }: { intensity: number }) {
   return (
-    <div className="absolute inset-0 bg-[linear-gradient(180deg,#0B100D_0%,#040605_85%)]">
+    <div className="absolute inset-0 bg-[linear-gradient(180deg,#040605_0%,#020403_100%)]">
       <div className="absolute inset-0" style={{ opacity: intensity }}>
-        <div className="absolute inset-0 bg-[radial-gradient(100%_80%_at_90%_0%,rgba(0,161,255,0.035),transparent_75%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(100%_90%_at_0%_100%,rgba(61,220,132,0.025),transparent_75%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(100%_80%_at_90%_0%,rgba(0,161,255,0.025),transparent_75%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(100%_90%_at_0%_100%,rgba(61,220,132,0.015),transparent_75%)]" />
       </div>
     </div>
   );
@@ -40,7 +40,7 @@ function UnderstoryComponent({ intensity = 1, fixed = false, className = "" }: U
   const onUnsupported = useCallback(() => setGlFailed(true), []);
 
   return (
-    <div className={`pointer-events-none ${fixed ? "fixed" : "absolute"} inset-0 overflow-hidden bg-void ${className}`} aria-hidden>
+    <div className={`pointer-events-none ${fixed ? "fixed" : "absolute"} inset-0 overflow-hidden bg-[#020403] ${className}`} aria-hidden>
       <CssUnderstory intensity={glowIntensity} />
       {useGL && (
         <div className="absolute inset-0">

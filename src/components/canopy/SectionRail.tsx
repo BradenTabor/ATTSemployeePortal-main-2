@@ -71,7 +71,13 @@ export function SectionRail({ sections, active, onJump, className }: SectionRail
       </ul>
 
       {/* mobile horizontal */}
-      <div className="mask-fade-x flex max-w-full scroll-px-4 gap-2 overflow-x-auto px-4 py-1 lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div
+        className="flex max-w-full scroll-px-6 gap-2 overflow-x-auto px-6 py-1 lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        style={{
+          maskImage: "linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent)",
+          WebkitMaskImage: "linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent)",
+        }}
+      >
         {sections.map((s, i) => {
           const isActive = s.id === active;
           return (
@@ -83,7 +89,7 @@ export function SectionRail({ sections, active, onJump, className }: SectionRail
               aria-current={isActive ? "true" : undefined}
               className={cn(
                 "type-instrument relative flex min-h-11 shrink-0 items-center gap-2 rounded-none border px-3 py-2 transition-colors duration-150 ease-canopy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ember motion-reduce:transition-none",
-                isActive ? "border-ember bg-surface-2 text-ember" : "border-line-dark bg-surface-1 text-bone-2 hover:bg-surface-2 hover:text-bone"
+                isActive ? "border-ember bg-surface-3 text-ember" : "border-line-dark bg-surface-2 text-bone-2 hover:bg-surface-3 hover:text-bone"
               )}
             >
               <span>{String(i + 1).padStart(2, "0")}</span>

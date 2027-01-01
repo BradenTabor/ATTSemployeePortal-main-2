@@ -63,20 +63,20 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
     .join("");
 
   return (
-    <header className={cn("relative w-full bg-void", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <header className={cn("sticky top-0 z-40 w-full bg-void", className)}>
+      <div className="flex items-center justify-between gap-2 sm:gap-4">
         <div className="flex min-w-0 items-center">
           <Link
             to={home}
-            className="group relative flex min-h-11 items-center gap-3 rounded-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ember"
+            className="group relative flex min-h-11 min-w-11 items-center justify-center gap-3 rounded-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ember sm:justify-start"
             aria-label="Go to dashboard"
           >
-            <span aria-hidden="true" className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-line-dark bg-surface-1 font-display text-[15px] font-extrabold tracking-[-0.06em] text-bone">
+            <span aria-hidden="true" className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-none border border-line-dark bg-surface-2 font-display text-[13px] font-extrabold tracking-[-0.06em] text-bone sm:h-10 sm:w-10 sm:text-[15px]">
               <span className="pointer-events-none absolute -left-px -top-px h-2 w-2 border-l border-t border-bone-2" />
               ATTS
               <span className="pointer-events-none absolute -bottom-px -right-px h-2 w-2 border-b border-r border-bone-2" />
             </span>
-            <span className="flex min-w-0 flex-col leading-none">
+            <span className="hidden min-w-0 flex-col leading-none sm:flex">
               <span className="type-display text-[clamp(1.25rem,2vw,1.5rem)] text-bone transition-colors duration-150 group-hover:text-paper motion-reduce:transition-none">
                 All Terrain
               </span>
@@ -85,23 +85,25 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
           </Link>
         </div>
 
-        <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
-          <div className="type-instrument flex shrink-0 flex-col gap-1 text-bone-2">
+        <div className="flex min-w-0 items-center justify-end gap-3 sm:gap-2">
+          <div className="type-instrument flex shrink-0 flex-col gap-1 text-bone-2" role="group" aria-label={`${time} Central time, ${date}`}>
             <span className="flex items-baseline gap-2"><span className="text-bone">{time}</span><span>CT</span></span>
-            <span>{date}</span>
+            <span className="sr-only sm:not-sr-only">{date}</span>
           </div>
 
           <span
-            className="type-instrument inline-flex min-h-11 shrink-0 items-center gap-2 rounded-none border border-line-dark bg-surface-1 px-3 text-bone-2"
+            className="type-instrument inline-flex min-h-11 shrink-0 items-center gap-2 rounded-none text-bone-2 sm:border sm:border-line-dark sm:bg-surface-2 sm:px-3"
+            role="status"
+            aria-label={online ? "Link online" : "Offline"}
             aria-live="polite"
             aria-atomic="true"
           >
             <span aria-hidden="true" className={cn("h-1.5 w-1.5 rounded-full", online ? "bg-verdant-500" : "bg-ember")} />
-            <span>{online ? "Link" : "Offline"}</span>
+            <span className={online ? "sr-only sm:not-sr-only" : undefined}>{online ? "Link" : "Offline"}</span>
           </span>
 
-          <span className="inline-flex min-h-11 items-center gap-2 rounded-none border border-line-dark bg-surface-1 py-1 pl-1 pr-3">
-            <span aria-hidden="true" className="type-instrument flex h-8 w-8 shrink-0 items-center justify-center border border-line-dark bg-surface-2 text-bone">
+          <span role="group" aria-label={`${fullName || initials || "User"}, ${(role && ROLE_LABEL[role]) ?? role ?? "Guest"}`} className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-none border border-line-dark bg-surface-2 px-2 py-1 sm:pl-1 sm:pr-3">
+            <span aria-hidden="true" className="type-instrument hidden h-8 w-8 shrink-0 items-center justify-center border border-line-dark bg-surface-3 text-bone sm:flex">
               {initials || "—"}
             </span>
             <span className="type-instrument max-w-[7em] text-bone-2">{(role && ROLE_LABEL[role]) ?? role ?? "Guest"}</span>
@@ -110,7 +112,7 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
       </div>
 
       <motion.div
-        className="mt-3 h-px origin-left bg-line-dark"
+        className="mt-1 h-px origin-left bg-line-dark sm:mt-3"
         initial={reduceMotion ? false : { scaleX: 0 }}
         animate={{ scaleX: 1 }}
         transition={{ duration: reduceMotion ? 0 : 0.6, ease: EASE_CANOPY }}
@@ -120,7 +122,7 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
       {title && !hideTitle && (
         <motion.p
           aria-hidden="true"
-          className="type-display mt-3 break-words text-[clamp(2rem,4.5vw,3rem)] text-bone"
+          className="type-display mt-2 break-words pb-2 text-[clamp(2rem,4.5vw,3rem)] text-bone sm:mt-3"
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduceMotion ? 0 : 0.45, ease: EASE_CANOPY }}

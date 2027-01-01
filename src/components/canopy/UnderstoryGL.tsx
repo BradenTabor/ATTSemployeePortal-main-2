@@ -58,15 +58,13 @@ void main() {
                 fbm(p * 1.6 + 3.0 * q + vec2(8.3, 2.8) + 0.126 * t));
   float f = fbm(p * 1.6 + 3.2 * r);
 
-  vec3 ink       = vec3(0.016, 0.024, 0.020);
-  vec3 surface   = vec3(0.043, 0.063, 0.051);
   vec3 blueprint = vec3(0.000, 0.631, 1.000);
   vec3 verdant   = vec3(0.239, 0.863, 0.518);
 
   float depth = smoothstep(0.15, 0.95, f);
-  vec3 col = mix(ink, surface, depth * 0.35 * u_intensity);
-  col = mix(col, blueprint, pow(depth, 3.2) * 0.018 * u_intensity);
-  col = mix(col, verdant, pow(clamp(length(r) * 0.9, 0.0, 1.0), 9.0) * 0.012 * u_intensity);
+  float canopy = pow(clamp(length(r) * 0.9, 0.0, 1.0), 9.0);
+  vec3 tint = mix(blueprint, verdant, canopy * 0.35);
+  float field = pow(depth, 3.2) * 0.012 + canopy * 0.006;
 
   vec2 light = vec2(-0.15, 1.25) + (u_mouse - 0.5) * 0.25;
   vec2 d = p - light;
@@ -74,15 +72,11 @@ void main() {
   float rays = pow(max(0.0, sin(ang * 14.0 + t * 2.0) * 0.5 + sin(ang * 23.0 - t * 1.3) * 0.5), 6.0);
   float dist = length(d);
   float rayMask = smoothstep(2.4, 0.2, dist) * smoothstep(0.0, 0.6, uv.y);
-  col += blueprint * rays * rayMask * 0.006 * u_intensity;
+  field += rays * rayMask * 0.004;
 
-  col *= mix(0.55, 1.0, smoothstep(0.0, 0.7, uv.y));
-  vec2 vg = uv * (1.0 - uv);
-  col *= pow(vg.x * vg.y * 18.0, 0.22);
-
-  col += (hash(gl_FragCoord.xy + u_time) - 0.5) / 255.0;
-
-  outColor = vec4(col, 1.0);
+  // The CSS layer owns the base in every mode. Only composite a faint field;
+  // an opaque, vignetted canvas creates black edges against the fallback.
+  outColor = vec4(tint, field * u_intensity);
 }
 `;
 
@@ -101,7 +95,8 @@ export default function UnderstoryGL({ intensity, onUnsupported }: UnderstoryGLP
     const caps = getDeviceCapabilities();
     const gl = canvas.getContext("webgl2", {
       antialias: false,
-      alpha: false,
+      alpha: true,
+      premultipliedAlpha: false,
       depth: false,
       stencil: false,
       powerPreference: "low-power",
@@ -162,11 +157,9 @@ export default function UnderstoryGL({ intensity, onUnsupported }: UnderstoryGLP
     const uMouse = gl.getUniformLocation(prog, "u_mouse");
     const uIntensity = gl.getUniformLocation(prog, "u_intensity");
 
-    // The field drifts very slowly (t scales at 0.045), so 24 fps on phones is
-    // visually identical to 30 while giving translucent/backdrop-blur layers
-    // above the canvas 20% fewer recomposites per second (battery + thermals).
+    // Slow drift needs at most 30 fps; phones use 24 to save battery.
     const scale = caps.isMobile ? 0.4 : 0.55;
-    const frameInterval = caps.isMobile ? 1000 / 24 : 1000 / 60;
+    const frameInterval = caps.isMobile ? 1000 / 24 : 1000 / 30;
     const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
 
     const resize = () => {
@@ -235,9 +228,9 @@ export default function UnderstoryGL({ intensity, onUnsupported }: UnderstoryGLP
   return (
     <motion.canvas
       ref={canvasRef}
-      className="h-full w-full"
+      className="block h-full w-full"
       initial={{ opacity: 0 }}
-      animate={{ opacity: intensity }}
+      animate={{ opacity: 1 }}
       transition={{ duration: 0.6, ease: [0.2, 0.7, 0.2, 1] }}
     />
   );
