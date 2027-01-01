@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "concurrency": 1,
+  "contract": "coordination/design-contract-r6b.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "incidents-r6c",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Restyle the Safety Incidents list + incident logging modal of the ATTS Admin Dashboard to CANOPY / ORBITAL per the round-5 graders' feedback (docs/design/review/round5-admin-feedback.md). Read coordination/design-contract-r6b.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round5-admin-feedback.md, src/components/admin/SafetyIncidentsList.tsx, IncidentLoggingModal.tsx and src/index.css first.\n\nEdit ONLY: src/components/admin/SafetyIncidentsList.tsx, src/components/admin/IncidentLoggingModal.tsx.\n\nRequirements:\n1) SafetyIncidentsList: ONE hairline frame/panel (remove nested border layers \u2014 grader noted 'three nested frames'); square corners, hairline rules, mono labels >= 11px, body/empty-state/audit metadata >= 12-13px with dark-surface contrast >= rgba(224,222,215,0.72); ember #FF3D00 as the single signal accent for active/selected/primary items; danger red #E5484D only for alerts; remove lime/verdant decorative accents, rounded-full pills (status dots only), glow and backdrop-blur. Make the 90-day empty state and YTD metric visually coherent and legible; ensure filters/tabs have clear selected states (square chips/underline with ember). Keep data fetching, filters, incident rows, links, handlers and aria intact.\n2) IncidentLoggingModal: restyle to the CANOPY / ORBITAL modal language \u2014 square 1px hairline frame with 8px corner ticks, dark surface (or a warm paper panel for the form body with ink text), mono eyebrow header, Bricolage display title, square hairline inputs/selects, ember primary action, visible disabled container, ember focus rings, error styling in danger red with an icon; remove rounded-xl/2xl, glass blur, glow; raise text/helper/placeholder contrast and sizes (meta >= 11px, body/helper >= 12-13px). Keep modal open/close/focus trap (useModalOverlay if used), validation, submit, toasts, all labels/aria intact.\n\nRun bash scripts/design/check.sh typecheck, lint, unit, build and fix until all pass. Report changes in 5 bullets or fewer.\n\nNote: IncidentLoggingModal imports CollapsibleSection from ./incident \u2014 restyle CollapsibleSection.tsx too (square hairline section frames, ember active/open indicator, readable 13px headers, no nested borders, keep toggle logic/aria intact).",
+      "context": [
+        "coordination/design-contract-r6b.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round5-admin-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/components/admin/SafetyIncidentsList.tsx",
+        "src/components/admin/IncidentLoggingModal.tsx",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/components/admin/incident/CollapsibleSection.tsx",
+        "src/components/admin/incident/index.ts"
+      ],
+      "outputs": [
+        "src/components/admin/SafetyIncidentsList.tsx",
+        "src/components/admin/IncidentLoggingModal.tsx",
+        "src/components/admin/incident/CollapsibleSection.tsx"
+      ]
+    }
+  ]
+}
