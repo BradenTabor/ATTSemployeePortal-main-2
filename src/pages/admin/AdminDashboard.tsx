@@ -160,7 +160,13 @@ function CanopyBlueprint({ reduce }: { reduce: boolean }) {
       className="pointer-events-none mx-auto block h-auto w-full max-w-[320px] text-blueprint">
       <defs>
         <radialGradient id="admin-canopy-halo">
-          <stop stopColor="var(--blueprint)" stopOpacity="0.18" />
+          <stop stopColor="var(--blueprint)" stopOpacity="0.12" />
+          <stop offset="0.5" stopColor="var(--blueprint)" stopOpacity="0.04" />
+          <stop offset="1" stopColor="var(--blueprint)" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="admin-canopy-node-glow">
+          <stop stopColor="var(--bone)" stopOpacity="0.5" />
+          <stop offset="0.25" stopColor="var(--blueprint)" stopOpacity="0.2" />
           <stop offset="1" stopColor="var(--blueprint)" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="admin-canopy-edge" x1="155" y1="44" x2="294" y2="294" gradientUnits="userSpaceOnUse">
@@ -169,8 +175,9 @@ function CanopyBlueprint({ reduce }: { reduce: boolean }) {
           <stop offset="1" stopColor="var(--blueprint)" stopOpacity="0.5" />
         </linearGradient>
         <linearGradient id="admin-canopy-volume" x1="165" y1="94" x2="280" y2="266" gradientUnits="userSpaceOnUse">
-          <stop stopColor="var(--blueprint)" stopOpacity="0.12" />
-          <stop offset="1" stopColor="var(--blueprint)" stopOpacity="0.02" />
+          <stop stopColor="var(--blueprint)" stopOpacity="0.09" />
+          <stop offset="0.55" stopColor="var(--blueprint)" stopOpacity="0.02" />
+          <stop offset="1" stopColor="var(--blueprint)" stopOpacity="0.07" />
         </linearGradient>
         <pattern id="admin-canopy-grid" width="24" height="24" patternUnits="userSpaceOnUse">
           <circle cx="1" cy="1" r="0.8" fill="currentColor" opacity="0.22" />
@@ -183,12 +190,21 @@ function CanopyBlueprint({ reduce }: { reduce: boolean }) {
       <ellipse cx="224" cy="164" rx="190" ry="160" fill="url(#admin-canopy-halo)" />
       <ellipse cx="220" cy="279" rx="170" ry="46" fill="url(#admin-canopy-halo)" />
       <path fill="url(#admin-canopy-grid)" d="M0 0H440V340H0z" />
+      {/* Receding terrain and rear boughs stay lighter than the front edges. */}
+      <g stroke="currentColor" strokeWidth="0.55" opacity="0.24">
+        <path d="M12 286 62 272 98 281 137 265 177 279 220 269 263 280 311 266 350 278 387 269 428 285" />
+        <path d="M24 310 98 281 171 297 220 283 269 297 350 278 416 309M62 272 80 313M137 265 148 320M311 266 296 320M387 269 368 313" />
+        <path d="M48 319Q220 292 392 319M80 328Q220 308 360 328" strokeDasharray="2 6" />
+        <path d="M180 103 220 87 260 103M159 151 220 130 281 151M135 210 220 182 305 210M114 266 220 231 326 266" />
+        <path d="M220 44 220 87 198 103M220 87 242 103M220 130 184 151M220 130 256 151M220 182 164 210M220 182 276 210M220 231 194 266M220 231 246 266" />
+      </g>
       <path d="M220 44 180 103 198 103 159 151 184 151 135 210 164 210 114 266 220 294 326 266 276 210H305L256 151H281L242 103H260Z" fill="url(#admin-canopy-volume)" />
-      <path d="M220 44 180 103 198 103 159 151 184 151 135 210 164 210 114 266H326L276 210H305L256 151H281L242 103H260Z" fill="url(#admin-canopy-points)" />
+      <path d="M220 44 180 103 198 103 159 151 184 151 135 210 164 210 114 266 220 294 326 266 276 210H305L256 151H281L242 103H260Z" fill="url(#admin-canopy-points)" opacity="0.65" />
+      <path d="M220 44 242 103H260L242 110 256 151H281L256 160 276 210H305L276 220 326 266 220 294Z" fill="url(#admin-canopy-volume)" />
       <g stroke="currentColor" strokeWidth="0.8">
-        <ellipse cx="220" cy="220" rx="174" ry="65" opacity="0.5" />
-        <ellipse cx="220" cy="220" rx="142" ry="42" strokeDasharray="3 7" opacity="0.5" />
-        <ellipse cx="220" cy="190" rx="90" ry="136" transform="rotate(42 220 190)" opacity="0.45">
+        <ellipse cx="220" cy="220" rx="174" ry="65" opacity="0.35" />
+        <ellipse cx="220" cy="220" rx="142" ry="42" strokeDasharray="3 7" opacity="0.3" />
+        <ellipse cx="220" cy="190" rx="90" ry="136" transform="rotate(42 220 190)" opacity="0.25">
           {!reduce && <animateTransform attributeName="transform" type="rotate" from="42 220 190" to="402 220 190" dur="24s" repeatCount="indefinite" />}
         </ellipse>
         <path d="M38 283H402M220 26V312M72 50V310M368 50V310" strokeDasharray="2 8" opacity="0.3" />
@@ -200,7 +216,8 @@ function CanopyBlueprint({ reduce }: { reduce: boolean }) {
           animate={{ pathLength: 1 }}
           transition={{ duration: reduce ? 0 : 0.9, ease: "easeInOut" }}
         />
-        <path d="M220 44 201 103 210 103 191 151 203 151 180 210 194 210 171 266H269L246 210H260L237 151H249L230 103H239Z" opacity="0.6" />
+        <path d="M220 44 201 103 210 103 191 151 203 151 180 210 194 210 171 266H269L246 210H260L237 151H249L230 103H239Z" strokeWidth="0.55" opacity="0.35" />
+        <path d="M180 103 220 117 260 103M159 151 220 172 281 151M135 210 220 238 305 210M114 266 220 294 326 266" strokeWidth="5" opacity="0.05" />
         <path d="M180 103 220 117 260 103M159 151 220 172 281 151M135 210 220 238 305 210M114 266 220 294 326 266" strokeWidth="1.1" opacity="0.8" />
         <path d="M220 44V294M208 274V307H232V274M184 151 220 136 256 151M164 210 220 188 276 210" stroke="url(#admin-canopy-edge)" strokeWidth="1.2" opacity="0.75" />
         <path d="M171 266 220 281 269 266M208 307 220 311 232 307M220 294V311" strokeWidth="0.6" opacity="0.6" />
@@ -208,10 +225,21 @@ function CanopyBlueprint({ reduce }: { reduce: boolean }) {
         <path d="M78 82V90M74 86H82M350 122H358M354 118V126" opacity="0.8" />
       </g>
       <g fill="currentColor">
+        {[[201, 103], [239, 103], [191, 151], [249, 151], [180, 210], [260, 210], [171, 266], [269, 266], [220, 117], [220, 172], [220, 238], [220, 294], [98, 281], [350, 278]].map(([cx, cy], index) => (
+          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={index < 8 ? 0.9 : 1.3} opacity={index < 8 ? 0.45 : 0.75} />
+        ))}
+      </g>
+      <g fill="url(#admin-canopy-node-glow)">
+        <circle cx="220" cy="44" r="14" />
+        <circle cx="135" cy="210" r="10" />
+        <circle cx="326" cy="266" r="12" />
+        <circle cx="220" cy="294" r="14" />
+      </g>
+      <g fill="currentColor">
         <circle cx="220" cy="44" r="2.5" /><circle cx="135" cy="210" r="2" />
         <circle cx="326" cy="266" r="2" /><circle cx="46" cy="220" r="2" />
       </g>
-      <path d="M349 259h5v5h-5z" fill="#00A1FF" />
+      <path d="M349 259h5v5h-5z" fill="currentColor" />
       <path d="M174 108h4v4h-4z" fill="currentColor" />
       <circle cx={reduce ? 46 : undefined} cy={reduce ? 220 : undefined} r="3.5" fill="currentColor">
         {!reduce && <animateMotion path="M46 220a174 65 0 1 0 348 0a174 65 0 1 0-348 0" dur="20s" repeatCount="indefinite" />}
@@ -596,11 +624,22 @@ export default function AdminDashboard() {
               {/* ------------------------------------------------------------ */}
               <SectionShell id={SECTION_IDS.glance} index={1} label="At a glance" reduce={reduce}>
                 <motion.div
-                  className={`${PANEL} isolate overflow-hidden !bg-surface-3 bg-[radial-gradient(ellipse_at_85%_15%,rgba(0,161,255,0.09),transparent_65%)] p-3 sm:p-8 lg:p-10`}
+                  className={`${PANEL} isolate overflow-hidden !bg-void p-3 sm:p-8 lg:p-10`}
+                  style={{ backgroundImage: "radial-gradient(ellipse at 80% 30%, rgba(0,161,255,0.07), transparent 48%)" }}
                   initial={reduce ? false : { opacity: 1, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
                 >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-[0.08]"
+                    style={{
+                      backgroundImage: "radial-gradient(circle, var(--blueprint) 0.7px, transparent 1px), linear-gradient(var(--blueprint) 1px, transparent 1px), linear-gradient(90deg, var(--blueprint) 1px, transparent 1px)",
+                      backgroundSize: "29px 29px, 116px 116px, 116px 116px",
+                      maskImage: "radial-gradient(ellipse at 80% 30%, black, transparent 75%)",
+                      WebkitMaskImage: "radial-gradient(ellipse at 80% 30%, black, transparent 75%)",
+                    }}
+                  />
                   <span aria-hidden className="pointer-events-none absolute right-0 top-0 h-2 w-2 border-r border-t border-bone-2" />
                   <span aria-hidden className="pointer-events-none absolute bottom-0 left-0 h-2 w-2 border-b border-l border-bone-2" />
                   <div className="relative">

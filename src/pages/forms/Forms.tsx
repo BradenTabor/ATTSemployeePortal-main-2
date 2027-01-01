@@ -202,7 +202,7 @@ const FormCard = ({ form, index, isOnline, horizontal = false, onJsaPickerOpen, 
     (form.id === "daily-jsa" && complianceStatus.jsa)
   );
   const cardClass = cn(
-    "group relative flex h-full min-h-[240px] w-full scroll-mb-4 flex-col rounded-none border border-line-light bg-paper p-4 text-left text-ink transition-colors duration-150 ease-[var(--ease-swift)] hover:border-ember focus-visible:border-ember motion-reduce:transition-none sm:min-h-[264px] sm:p-5",
+    "group relative flex h-full min-h-[240px] w-full scroll-mb-[var(--canopy-dock-clearance)] flex-col rounded-none border border-line-light bg-paper p-4 text-left text-ink transition-colors duration-150 ease-[var(--ease-swift)] hover:border-ember focus-visible:border-ember motion-reduce:transition-none sm:min-h-[264px]",
     horizontal && "sm:grid sm:min-h-[180px] sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6",
     isUnavailable && "canopy-disabled [--canopy-disabled-text:rgba(224,222,215,0.82)]",
     focusRing
@@ -210,21 +210,21 @@ const FormCard = ({ form, index, isOnline, horizontal = false, onJsaPickerOpen, 
   const cardContent = (
     <>
       <CornerTicks paper={!isUnavailable} />
-      <div className={cn("mb-4 flex items-center justify-between gap-3", horizontal && "sm:col-span-2")}>
+      <div className={cn("mb-2 flex items-center justify-between gap-3", horizontal && "sm:col-span-2")}>
         <span className={cn(eyebrowStyle, isUnavailable ? "text-bone-2/70" : "text-ink")}>{String(index + 1).padStart(2, "0")} / FORM</span>
         <span className={cn(chipClass, secondaryText)}>{isExternal ? "Ext" : "Int"}</span>
       </div>
-      <div className="mb-4 flex items-start gap-3">
+      <div className="mb-2 flex items-start gap-3">
         <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center border", dividerClass, isUnavailable ? "text-bone-2" : "bg-paper text-ink")} aria-hidden="true">
           <Icon className="h-5 w-5" />
         </span>
         <div className="min-w-0">
           <h3 className="font-display text-[22px] font-semibold leading-tight tracking-[-0.03em]">{form.title}</h3>
-          <p className={cn("mt-2 text-sm leading-relaxed", secondaryText)}>{form.category}</p>
+          <p className={cn("mt-1 text-sm leading-relaxed", secondaryText)}>{form.category}</p>
         </div>
       </div>
-      <p className={cn("mb-5 flex-1 text-sm leading-relaxed", secondaryText, horizontal && "sm:col-start-1 sm:ml-14")}>{form.description}</p>
-      <div className={cn("mb-4 flex min-h-7 flex-wrap items-center gap-2", horizontal && "sm:col-start-1 sm:mb-0 sm:ml-14")}>
+      <p className={cn("mb-3 flex-1 text-sm leading-relaxed", secondaryText, horizontal && "sm:col-start-1 sm:ml-14")}>{form.description}</p>
+      <div className={cn("mb-3 flex min-h-6 flex-wrap items-center gap-2", horizontal && "sm:col-start-1 sm:mb-0 sm:ml-14")}>
         {form.tag && <span className={cn(chipClass, secondaryText)}>{form.tag}</span>}
         {complianceStatus && requiresCompliance && (
           <span
@@ -237,7 +237,7 @@ const FormCard = ({ form, index, isOnline, horizontal = false, onJsaPickerOpen, 
           </span>
         )}
       </div>
-      <div className={cn("flex flex-col gap-3 border-t pt-4 text-sm", dividerClass, secondaryText, horizontal && "sm:col-start-2 sm:row-start-2 sm:row-span-3 sm:max-w-64 sm:justify-center sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0")}>
+      <div className={cn("flex flex-col gap-2 border-t pt-3 text-sm", dividerClass, secondaryText, horizontal && "sm:col-start-2 sm:row-start-2 sm:row-span-3 sm:max-w-64 sm:justify-center sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0")}>
         {isExternal && (
           <span id={externalNoticeId} className="flex items-start gap-2 text-sm leading-relaxed">
             <ExternalLink className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -296,14 +296,14 @@ interface FormCategorySectionProps {
 }
 
 const FormCategorySection = ({ category, forms, isOnline, onJsaPickerOpen, complianceStatus }: FormCategorySectionProps) => (
-  <section className="min-w-0 space-y-4 border-t border-line-dark pt-4 sm:space-y-5 sm:pt-6" aria-label={category}>
+  <section className="min-w-0 space-y-3 border-t border-line-dark pt-3 sm:space-y-4 sm:pt-4" aria-label={category}>
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
         <h2 className="flex items-center gap-3 font-display text-xl font-semibold leading-tight tracking-[-0.03em] text-bone sm:text-2xl">
           <span className="h-2 w-2 shrink-0 border border-bone-2" aria-hidden="true" />
           {category}
         </h2>
-        <p className="mt-2 hidden text-sm leading-relaxed text-bone-2 sm:block">{CATEGORY_META[category].description}</p>
+        <p className="mt-1 hidden text-sm leading-relaxed text-bone-2 sm:block">{CATEGORY_META[category].description}</p>
       </div>
       <span className={cn(eyebrowStyle, "shrink-0 py-1 text-bone-2/70")}>{forms.length} form{forms.length !== 1 ? "s" : ""}</span>
     </div>
@@ -331,9 +331,9 @@ interface SearchBarProps {
 const searchInputId = "forms-search";
 
 const SearchBar = ({ value, onChange }: SearchBarProps) => (
-  <div className="min-w-0">
-    <label htmlFor={searchInputId} className={cn(eyebrowStyle, "mb-2 block text-bone-2/70")}>01 / Find a form</label>
-    <div className="relative">
+  <div className="min-w-0 sm:flex sm:items-center sm:gap-4">
+    <label htmlFor={searchInputId} className={cn(eyebrowStyle, "mb-2 block shrink-0 text-bone-2 sm:mb-0")}>01 / Find a form</label>
+    <div className="relative min-w-0 flex-1">
       <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-2" aria-hidden="true" />
       <input
         id={searchInputId}
@@ -342,7 +342,7 @@ const SearchBar = ({ value, onChange }: SearchBarProps) => (
         onChange={(event) => onChange(event.target.value)}
         placeholder="Search forms..."
         aria-label="Search forms"
-        className={cn("min-h-11 w-full min-w-0 rounded-none border border-line-dark bg-void py-2 pl-11 pr-14 text-base text-bone placeholder:text-bone-2 sm:min-h-12 sm:py-3", focusRing)}
+        className={cn("min-h-11 w-full min-w-0 rounded-none border border-line-dark bg-void py-2 pl-11 pr-14 text-base text-bone placeholder:text-bone-2", focusRing)}
       />
       {value && (
         <button
@@ -409,8 +409,24 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
 
   return (
   <div className="min-w-0">
-  <div className="relative min-w-0">
-  <div id="forms-category-rail" ref={railRef} className="relative flex min-w-0 flex-wrap gap-2 py-1 sm:flex-nowrap sm:snap-x sm:snap-mandatory sm:overflow-x-auto sm:overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Form categories" aria-describedby="forms-category-help">
+  <div className="flex min-w-0 items-center gap-3 py-1 sm:hidden">
+    <label htmlFor="forms-category-select" className="shrink-0 text-sm text-bone-2">Categories</label>
+    <select
+      id="forms-category-select"
+      value={activeCategory}
+      onChange={(event) => onChange(event.target.value as CategoryFilterOption)}
+      aria-describedby="forms-category-help"
+      className={cn("min-h-11 min-w-0 flex-1 rounded-none border border-ember bg-ember/10 px-3 py-2 text-base text-ember", focusRing)}
+    >
+      {CATEGORY_OPTIONS.map((category) => (
+        <option key={category} value={category} className="bg-void text-bone">
+          {category === "All" ? "All Forms" : category} ({category === "All" ? formsCatalog.length : formsCatalog.filter((form) => form.category === category).length})
+        </option>
+      ))}
+    </select>
+  </div>
+  <div className="relative hidden min-w-0 sm:block">
+  <div id="forms-category-rail" ref={railRef} className="relative flex min-w-0 flex-nowrap snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Form categories" aria-describedby="forms-category-help">
     {CATEGORY_OPTIONS.map((category) => {
       const isActive = category === activeCategory;
       const count = category === "All" ? formsCatalog.length : formsCatalog.filter((form) => form.category === category).length;
@@ -422,13 +438,13 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
           aria-label={category === "All" ? "Show all forms" : `Filter by ${category}`}
           aria-pressed={isActive}
           className={cn(
-            "flex min-h-11 min-w-0 basis-[calc(50%-0.25rem)] grow items-center justify-center gap-2 rounded-none border px-2 py-2 text-sm font-medium transition-colors duration-150 ease-[var(--ease-swift)] active:bg-surface-3 motion-reduce:transition-none sm:min-w-max sm:basis-auto sm:grow-0 sm:shrink-0 sm:snap-start sm:snap-always sm:gap-3 sm:px-3",
+            "flex min-h-11 min-w-max shrink-0 snap-start snap-always items-center justify-center gap-3 rounded-none border px-3 py-2 text-sm font-medium transition-colors duration-150 ease-[var(--ease-swift)] active:bg-surface-3 motion-reduce:transition-none",
             focusRing,
             isActive ? "border-ember bg-ember/10 text-ember active:bg-ember/10" : "border-line-dark bg-surface-1 text-bone-2 hover:border-ember hover:text-bone"
           )}
         >
           <span className={cn("h-1.5 w-1.5 shrink-0", isActive ? "bg-ember" : "border border-bone-2")} aria-hidden="true" />
-          <span className="min-w-0 [overflow-wrap:anywhere] sm:whitespace-nowrap">{category === "All" ? "All Forms" : category}</span>
+          <span className="whitespace-nowrap">{category === "All" ? "All Forms" : category}</span>
           <span className={cn("shrink-0 tabular-nums", !isActive && "text-bone-2")}>{count}</span>
         </button>
       );
@@ -438,7 +454,7 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
   {edges.right && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-5 bg-gradient-to-l from-void to-transparent" />}
   </div>
   <p id="forms-category-help" className="sr-only">
-    Use Tab to reach each category filter. On wider screens, swipe or scroll for more categories.
+    Choose a category to filter forms. On wider screens, use Tab to reach each filter, or swipe or scroll for more categories.
   </p>
   </div>
   );
@@ -590,7 +606,7 @@ export default function Forms() {
 
   return (
     <DashboardLayout title="Company Forms" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] bg-void pb-28 text-bone sm:pt-2">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] bg-void pb-[var(--canopy-dock-clearance)] text-bone sm:pt-2">
         {openCriticalTrucks.length > 0 && (
           <div className="mb-3 flex items-start gap-3 rounded-none border border-danger bg-surface-2 px-4 py-4" role="alert">
             <AlertCircle className="h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
@@ -599,26 +615,58 @@ export default function Forms() {
             </p>
           </div>
         )}
-        <header className="relative isolate grid rounded-none border border-line-dark bg-surface-1">
+        <header className="relative isolate grid rounded-none border border-line-dark bg-void">
           <CornerTicks />
-          <div className="relative isolate grid min-w-0 items-center gap-4 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_12rem] sm:px-6 lg:grid-cols-[minmax(0,1fr)_15rem] lg:px-8">
+          <div className="relative isolate grid min-w-0 items-center gap-3 px-4 py-3 sm:grid-cols-2 sm:gap-5 sm:px-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_8rem]">
             <div className="min-w-0">
-              <div className="mb-3 text-bone-2">
-                <p className={cn(eyebrowStyle, "text-bone-2/70")}>Company Forms</p>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-bone-2">
+                <p className={cn(eyebrowStyle, "text-bone-2")}>Company Forms</p>
+                <p className={cn(eyebrowStyle, "shrink-0 text-bone-2")} role="status">{filteredForms.length} of {formsCatalog.length} forms</p>
               </div>
-              <h1 className="type-display text-[clamp(1.75rem,5vw,3rem)] text-bone">
-                <span className="inline-block sm:block">Pick the <em className="type-editorial">Form</em></span>{" "}
-                <span className="inline-block whitespace-nowrap sm:block">you need</span>
+              <h1 className="type-display text-[clamp(1.75rem,3vw,2.25rem)] text-bone">
+                <span className="inline-block">Pick the <em className="type-editorial">Form</em></span>{" "}
+                <span className="inline-block whitespace-nowrap">you need</span>
               </h1>
-              <p className={cn(eyebrowStyle, "mt-3 text-bone-2")} role="status">{filteredForms.length} of {formsCatalog.length} forms</p>
-              <p className="mt-3 hidden max-w-xl text-[15px] leading-relaxed text-bone-2 sm:block">Organized categories, instant search, and easy access</p>
+              <p className="mt-2 hidden max-w-xl text-sm leading-relaxed text-bone-2 sm:block">Organized categories, instant search, and easy access</p>
             </div>
-          <figure aria-hidden="true" className="pointer-events-none hidden w-full justify-self-end sm:block">
-          <svg focusable="false" viewBox="0 0 320 280" className="h-44 w-full text-blueprint lg:h-52" fill="none">
+            <div className={cn("relative flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-none border bg-paper px-4 py-2 text-sm leading-relaxed text-ink sm:py-3", error ? "border-danger" : "border-line-light")} aria-busy={isLoading}>
+              <CornerTicks paper />
+              {isLoading ? (
+                <div role="status" className="w-full">
+                  <p className="flex items-center gap-3"><Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />Checking today’s required forms…</p>
+                  <div aria-hidden="true" className="mt-3 grid grid-cols-3 gap-3">
+                    {["jsa", "dvir", "equipment"].map((key) => <div key={key} className="h-7 rounded-none border border-line-light bg-ink/5" />)}
+                  </div>
+                </div>
+              ) : error ? (
+                <>
+                  <div role="alert" className="min-w-0 flex-1">
+                    <p className="flex items-center gap-2 font-semibold text-ink"><AlertCircle className="h-4 w-4 shrink-0 text-danger" aria-hidden="true" />Compliance status unavailable</p>
+                    <p className="mt-1">Forms are still accessible. Retry to check today’s completion status.</p>
+                  </div>
+                  <button type="button" onClick={() => void refetch()} className={cn("min-h-11 shrink-0 rounded-none border border-ember px-4 text-ink hover:bg-ink/5 active:bg-ink/10", focusRing)}>Retry status</button>
+                </>
+              ) : (
+                <>
+                  <p role="status" className="min-w-0">
+                    <span className="block font-semibold text-ink">Today’s required forms</span>
+                    <span className="sr-only" aria-hidden="true">/</span>
+                    {completedRequiredCount === null ? 'Completion status unavailable' : (
+                      <><span className="font-medium tabular-nums text-ink">{completedRequiredCount} / 3</span> completed · {completedRequiredCount === 3 ? 'All complete' : `${3 - completedRequiredCount} remaining`}</>
+                    )}
+                  </p>
+                  <button type="button" onClick={() => { setSearchQuery(""); setActiveCategory("Daily Operations"); }} className={cn("inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink hover:underline", focusRing)}>
+                    View daily forms <ArrowRight aria-hidden="true" className="h-4 w-4 text-ember" />
+                  </button>
+                </>
+              )}
+            </div>
+          <figure aria-hidden="true" className="pointer-events-none hidden w-full justify-self-end xl:block">
+          <svg focusable="false" viewBox="0 0 320 280" className="h-24 w-full text-bone-2" fill="none">
             <defs>
               <radialGradient id="forms-blueprint-halo">
-                <stop stopColor="var(--blueprint)" stopOpacity="0.18" />
-                <stop offset="1" stopColor="var(--blueprint)" stopOpacity="0" />
+                <stop stopColor="var(--bone)" stopOpacity="0.18" />
+                <stop offset="1" stopColor="var(--bone)" stopOpacity="0" />
               </radialGradient>
               <pattern id="forms-orbital-grid" width="24" height="24" patternUnits="userSpaceOnUse">
                 <circle cx="1" cy="1" r="1" fill="currentColor" fillOpacity="0.25" />
@@ -653,50 +701,17 @@ export default function Forms() {
           <figcaption className={cn(eyebrowStyle, "text-right text-bone-2/70")}>Field / 01</figcaption>
           </figure>
           </div>
-          <div className="relative min-w-0 border-t border-line-dark bg-surface-1 px-4 py-4 sm:px-6 lg:px-8">
+          <div className="relative min-w-0 border-t border-line-dark bg-void px-4 py-3 sm:px-6 sm:py-2">
             <SearchBar value={searchQuery} onChange={setSearchQuery} />
           </div>
         </header>
 
         {/* The shell measures InstrumentBar, including safe-area padding. */}
-        <div ref={filterBarRef} className="sticky top-[var(--app-header-h)] z-40 isolate mt-6 min-w-0 border-y border-line-dark bg-void py-1">
+        <div ref={filterBarRef} className="sticky top-[var(--app-header-h)] z-40 isolate mt-2 min-w-0 border-y border-line-dark bg-void py-1">
           <CategoryFilter activeCategory={activeCategory} onChange={setActiveCategory} />
         </div>
 
-        <div className={cn("relative mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-none border bg-paper px-4 py-3 text-sm leading-relaxed text-ink", error ? "border-danger" : "border-line-light")} aria-busy={isLoading}>
-          <CornerTicks paper />
-          {isLoading ? (
-            <div role="status" className="w-full">
-              <p className="flex items-center gap-3"><Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />Checking today’s required forms…</p>
-              <div aria-hidden="true" className="mt-3 grid grid-cols-3 gap-3">
-                {["jsa", "dvir", "equipment"].map((key) => <div key={key} className="h-7 rounded-none border border-line-light bg-ink/5" />)}
-              </div>
-            </div>
-          ) : error ? (
-            <>
-              <div role="alert" className="min-w-0 flex-1">
-                <p className="flex items-center gap-2 font-semibold text-ink"><AlertCircle className="h-4 w-4 shrink-0 text-danger" aria-hidden="true" />Compliance status unavailable</p>
-                <p className="mt-1">Forms are still accessible. Retry to check today’s completion status.</p>
-              </div>
-              <button type="button" onClick={() => void refetch()} className={cn("min-h-11 shrink-0 rounded-none border border-ember px-4 text-ink hover:bg-ink/5 active:bg-ink/10", focusRing)}>Retry status</button>
-            </>
-          ) : (
-            <>
-              <p role="status" className="min-w-0">
-                <span className="text-ink">Today’s required forms</span>
-                <span className="mx-2" aria-hidden="true">/</span>
-                {completedRequiredCount === null ? 'Completion status unavailable' : (
-                  <><span className="font-medium tabular-nums text-ink">{completedRequiredCount} / 3</span> completed · {completedRequiredCount === 3 ? 'All complete' : `${3 - completedRequiredCount} remaining`}</>
-                )}
-              </p>
-              <button type="button" onClick={() => { setSearchQuery(""); setActiveCategory("Daily Operations"); }} className={cn("inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink hover:underline", focusRing)}>
-                View daily forms <ArrowRight aria-hidden="true" className="h-4 w-4 text-ember" />
-              </button>
-            </>
-          )}
-        </div>
-
-        <div className="mt-6 min-h-[360px] min-w-0 space-y-8 sm:mt-8 sm:space-y-10">
+        <div className="mt-3 min-h-[360px] min-w-0 space-y-8 sm:space-y-10">
           {sections.length > 0 ? sections.map(({ category, forms }) => (
             <FormCategorySection
               key={category}
