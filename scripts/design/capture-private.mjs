@@ -65,21 +65,34 @@ async function redact(page) {
     const longToken = /\b(?=[A-Za-z0-9_-]{16,}\b)(?=.*[0-9])[A-Za-z0-9_-]{16,}\b/g;
     const phone = /\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/g;
     const maskText = (t) => t.replace(email, '•••@•••').replace(phone, '•••-•••-••••').replace(longToken, '••••••••');
-    const walk = (root) => {
-      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-      let n;
-      while ((n = w.nextNode())) {
-        const v = n.nodeValue || '';
-        const masked = maskText(v);
-        if (masked !== v) n.nodeValue = masked;
-      }
+    const run = () => {
+      try {
+        const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let n;
+        while ((n = w.nextNode())) {
+          const v = n.nodeValue || '';
+          const masked = maskText(v);
+          if (masked !== v) n.nodeValue = masked;
+        }
+        document.querySelectorAll('[title],[aria-label],[placeholder],[alt]').forEach((el) => {
+          ['title', 'aria-label', 'placeholder', 'alt'].forEach((attr) => {
+            const v = el.getAttribute(attr);
+            if (v) {
+              const masked = maskText(v);
+              if (masked !== v) el.setAttribute(attr, masked);
+            }
+          });
+        });
+        document.querySelectorAll('input, textarea').forEach((el) => {
+          const v = el.value || '';
+          if (el.type === 'password' && v) el.value = '••••••••';
+          else if (v && (v.match(email) || v.match(longToken) || v.match(phone))) el.value = '••••••••';
+        });
+      } catch { /* page navigating */ }
     };
-    walk(document.body);
-    document.querySelectorAll('input, textarea').forEach((el) => {
-      const v = el.value || '';
-      if (el.type === 'password' && v) el.value = '••••••••';
-      else if (v && (v.match(email) || v.match(longToken) || v.match(phone))) el.value = '••••••••';
-    });
+    run();
+    // Keep masking async-loaded content (e.g., profile email arriving during loading)
+    if (!window.__canopyRedactTimer) window.__canopyRedactTimer = setInterval(run, 70);
   });
 }
 

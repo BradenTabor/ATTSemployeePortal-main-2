@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r30.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "jsa-page-r30",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 30 expansion: restyle the Daily JSA form page to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r30.md, docs/design/design-system.md, docs/design/review/round28-feedback.md, src/pages/forms/DailyJSAForm.tsx, src/components/forms/JsaWizard.tsx (already restyled), src/components/forms/jsa-steps/index.ts, src/components/forms/SmartDefaultsPanel.tsx, src/components/forms/FormSuccessCelebration.tsx, src/components/forms/DraftRecoveryModal.tsx, src/components/forms/ValidationSummary.tsx, src/components/OfflineFormIndicator.tsx and src/index.css first.\n\nEdit ONLY src/pages/forms/DailyJSAForm.tsx.\n\n1) Find every legacy style in this 1600-line page (emerald/green/white, bg-gradient, backdrop-blur, rounded-xl/full, glow shadows, old gray palettes, inline hex) and replace with CANOPY/ORBITAL: near-black void/surface chrome, warm paper form sections with ink ticks, hairline borders, Bricolage/Syne headings + Fraunces/Instrument accent, mono labels 11px, ember #FF3D00 primary/active, neutral secondary buttons (paper/ink), danger red errors, dashed transparent disabled; square corners (avatar/dot circles only).\n2) Page shell: header/title/progress/step breadcrumb, top bar actions, offline notice placement, sticky/fixed footer Prev/Save/Next CTA bar \u2014 ember leaf primary Continue/Submit, neutral ink/paper secondary Save/Back; ensure mobile 390x844: no overflow, 44px targets, footer clears safe-area, content padded bottom so last fields are reachable above footer.\n3) States: loading skeleton (lit surface-2 blocks), validation summary/error alerts, draft recovery modal trigger, success celebration wrapper, compliance toast styling within this file \u2014 consistent CANOPY; first paint visible (no opacity-0 mount).\n4) Keep EVERY hook/query/validation/autosave/draft/submit/navigation/analytics handler, id, name, aria, testid, error message text and logic exactly as is. No data changes. No fake data.\n5) Keep imports of restyled components; don't edit other files.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r30.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round28-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/forms/DailyJSAForm.tsx",
+        "src/components/forms/JsaWizard.tsx",
+        "src/components/forms/jsa-steps/index.ts",
+        "src/components/forms/SmartDefaultsPanel.tsx",
+        "src/components/forms/FormSuccessCelebration.tsx",
+        "src/components/forms/DraftRecoveryModal.tsx",
+        "src/components/forms/ValidationSummary.tsx",
+        "src/components/OfflineFormIndicator.tsx",
+        "src/components/forms/FormViewport.tsx"
+      ],
+      "outputs": [
+        "src/pages/forms/DailyJSAForm.tsx"
+      ]
+    },
+    {
+      "id": "treefelling-r30",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 30 expansion: restyle the Tree Felling JSA form page to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r30.md, docs/design/design-system.md, docs/design/review/round28-feedback.md, src/pages/forms/TreeFellingJSAForm.tsx, src/components/forms/JsaWizard.tsx (restyled chrome), src/components/forms/jsa-steps/index.ts, src/components/forms/SmartDefaultsPanel.tsx, src/components/forms/FormSuccessCelebration.tsx, src/components/forms/DraftRecoveryModal.tsx, src/components/forms/ValidationSummary.tsx, src/components/OfflineFormIndicator.tsx and src/index.css first.\n\nEdit ONLY src/pages/forms/TreeFellingJSAForm.tsx.\n\n1) Replace all legacy styling (emerald/green/white, gradients, backdrop-blur, rounded-xl/pill, glow, gray palettes, inline hex) with CANOPY/ORBITAL: near-black void/surface chrome, warm paper form sections with ink ticks, hairline borders, display heading + editorial accent, mono labels 11px, ember #FF3D00 primary/active, neutral secondary (ink/paper), danger errors, dashed transparent disabled, square corners.\n2) Page shell: header/title/site+tree metadata, progress/steps, top actions, footer Prev/Save/Next bar \u2014 ember leaf primary Continue/Submit, neutral secondary Save/Back; mobile 390x844: no overflow, 44px targets, safe-area bottom clearance, scroll content padded so last fields clear footer.\n3) States: loading skeleton (lit blocks), validation summary, draft modal trigger, success wrapper, offline notice placement; visible first paint; no opacity-0 mount.\n4) Keep EVERY hook/query/validation/autosave/draft/submit/navigation/analytics handler, id, name, aria, testid, error copy and logic exactly. No data changes.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r30.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round28-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/forms/TreeFellingJSAForm.tsx",
+        "src/components/forms/JsaWizard.tsx",
+        "src/components/forms/jsa-steps/index.ts",
+        "src/components/forms/SmartDefaultsPanel.tsx",
+        "src/components/forms/FormSuccessCelebration.tsx",
+        "src/components/forms/DraftRecoveryModal.tsx",
+        "src/components/forms/ValidationSummary.tsx",
+        "src/components/OfflineFormIndicator.tsx"
+      ],
+      "outputs": [
+        "src/pages/forms/TreeFellingJSAForm.tsx"
+      ]
+    },
+    {
+      "id": "dvir-r30",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 30 expansion: restyle the DVIR form + its shared components/section to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r30.md, docs/design/design-system.md, docs/design/review/round28-feedback.md, src/pages/forms/DVIRForm.tsx, src/pages/forms/dvir/components.tsx, src/pages/forms/dvir/sections/SectionA.tsx, src/pages/forms/dvir/index.ts and src/index.css first.\n\nEdit ONLY src/pages/forms/DVIRForm.tsx, src/pages/forms/dvir/components.tsx, src/pages/forms/dvir/sections/SectionA.tsx.\n\n1) Replace all legacy styling (emerald/green/white/blue legacy, gradients, backdrop-blur, rounded-xl/full, glow shadows, gray palettes, inline hex) with CANOPY/ORBITAL: near-black void/surface chrome, warm paper form sections with ink ticks, hairline borders, Bricolage/Syne headings + editorial accent, mono labels 11px, ember #FF3D00 primary/active, neutral secondary (ink/paper), blueprint only illustration/info, danger red errors, dashed transparent disabled, square corners (dots/avatar circles only).\n2) DVIRForm shell: header/title/vehicle+driver meta, progress/sections, photo upload areas (keep functional labels/inputs), top actions, footer Prev/Save/Next bar \u2014 ember leaf primary Submit/Continue, neutral secondary Back/Save; mobile 390x844: no overflow, 44px targets, camera/photo buttons legible, safe-area bottom clearance, content padded above footer.\n3) dvir/components.tsx + SectionA: restyle cards, fields, selects, checklists, defects rows, photo thumbs, badges, signatures etc. to the same paper/dark system; ensure states (loading skeleton lit, errors, disabled, offline) and readable 14px/13px text; mobile compact.\n4) Keep EVERY hook/query/validation/photo upload/draft/submit/navigation/analytics handler, id, name, aria, testid, error copy and logic exactly. No data changes. First paint visible; reduced-motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r30.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round28-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/forms/DVIRForm.tsx",
+        "src/pages/forms/dvir/components.tsx",
+        "src/pages/forms/dvir/sections/SectionA.tsx",
+        "src/pages/forms/dvir/index.ts",
+        "src/components/forms/SmartDefaultsPanel.tsx",
+        "src/components/forms/FormSuccessCelebration.tsx",
+        "src/components/forms/DraftRecoveryModal.tsx",
+        "src/components/forms/ValidationSummary.tsx",
+        "src/components/OfflineFormIndicator.tsx"
+      ],
+      "outputs": [
+        "src/pages/forms/DVIRForm.tsx",
+        "src/pages/forms/dvir/components.tsx",
+        "src/pages/forms/dvir/sections/SectionA.tsx"
+      ]
+    },
+    {
+      "id": "adminhub-r30",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 30 expansion: restyle the Admin Operations Hub and Admin Rewards pages to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r30.md, docs/design/design-system.md, docs/design/review/round28-feedback.md, src/pages/admin/AdminOperationsHub.tsx, src/pages/admin/AdminRewards.tsx, src/pages/admin/AdminDashboard.tsx (surface/motion reference) and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminOperationsHub.tsx and src/pages/admin/AdminRewards.tsx.\n\n1) Replace all legacy styling with CANOPY/ORBITAL: near-black void/surface-1/2 panels with visible hairline separation, warm paper where content should read as a document/table, 4-corner ticks (ink on paper, bone on dark), Bricolage/Syne headings + editorial accent, mono labels 11px, ember #FF3D00 primary/active, neutral secondary buttons (ink/paper outline), blueprint only illustration/info cues, verdant live dots only, danger red errors; square corners; CTA shapes leaf primary/tab secondary only.\n2) AdminOperationsHub: restyle hero/header, grouped tool cards/links, status counts, filters/search, empty/loading/error states; grid cards consistent with AdminDashboard; mobile 390x844 reflow single column with 44px targets, no overflow, first cards visible above dock; novelty type on hero title + Unbounded counts appropriately.\n3) AdminRewards: restyle header, reward catalog/redeem cards, points/balance stats, redemption history/status badges, confirm modal wrappers inside file (if any), loading/empty/error states; warm paper for reward cards/document-like sections; ember primary actions, neutral secondary; keep square/ticks; mobile single-column compact.\n4) Keep EVERY hook/query/mutation/redeem/fulfillment handler, id, aria, testid, route, copy intent, table semantics and logic exactly. No data changes. No opacity-0 mount; reduced-motion safe.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r30.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round28-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminOperationsHub.tsx",
+        "src/pages/admin/AdminRewards.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminOperationsHub.tsx",
+        "src/pages/admin/AdminRewards.tsx"
+      ]
+    }
+  ]
+}

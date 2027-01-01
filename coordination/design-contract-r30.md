@@ -1,0 +1,5 @@
+# Design contract — round 30 (expansion: Daily JSA, Tree Felling JSA, DVIR, admin hub/rewards)
+
+Spec: docs/design/design-system.md + docs/design/tokens.json. Feedback: docs/design/review/round28-feedback.md.
+Ownership: jsa-page-r30 = DailyJSAForm.tsx; treefelling-r30 = TreeFellingJSAForm.tsx; dvir-r30 = DVIRForm.tsx, dvir/components.tsx, dvir/sections/SectionA.tsx; adminhub-r30 = admin/AdminOperationsHub.tsx, admin/AdminRewards.tsx.
+Invariants: CANOPY/ORBITAL; ember #FF3D00 single solid primary; blueprint illustration/info only (neutral paper/ink secondary buttons); verdant status dots only; square corners + ticks; warm paper form content with ink; dark near-black chrome; CTA shapes only leaf primary/tab secondary (no pill/circle); mobile 390x844 fold (no overflow, 44px targets, safe padding); desktop body/secondary >=14px contrast >=4.5:1; preserve every hook/query/validation/upload/submit handler, id, aria, testid, route; keep submit/draft behavior untouched; main content visible first paint; prefers-reduced-motion; gates = bash scripts/design/check.sh typecheck|lint|unit|build.
