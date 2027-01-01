@@ -1,19 +1,18 @@
 /**
  * Employee Profile Page
  * 
- * Premium green-themed profile management page featuring:
- * - Cinematic entrance animations with orchestrated staggering
+ * CANOPY / ORBITAL profile management page featuring:
+ * - Restrained section reveals with reduced-motion support
  * - Profile overview with avatar and basic info
  * - License & Certifications tracking with expiration warnings
  * - Notification preferences management
  * - Account security section
  * 
- * Documentation grounded via Context7 MCP for Motion animations.
  */
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { motion, AnimatePresence, Variants } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion, Variants } from 'framer-motion';
 import {
   User,
   Mail,
@@ -32,10 +31,8 @@ import DashboardLayout from '../layouts/DashboardLayout';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabaseClient';
 import { logger } from '../lib/logger';
-import { TextEffect } from '../components/ui/TextEffect';
 import { getDeviceCapabilities } from '../lib/mobilePerf';
 import { EnableNotificationsButton } from '../components/notifications/EnableNotificationsButton';
-// ScrollReveal import removed - not currently used
 import AvatarUpload from '../components/profile/AvatarUpload';
 import { MyCertificationsSection } from '../components/profile/MyCertificationsSection';
 import { useMyCertificationRecords } from '../hooks/useCertifications';
@@ -62,121 +59,27 @@ interface UserProfile {
 }
 
 
-// ============================================================================
-// CINEMATIC ANIMATION VARIANTS (Context7 Motion patterns)
-// ============================================================================
-
-// Hero entrance - dramatic scale and blur reveal
-const heroVariants: Variants = {
-  hidden: { 
-    opacity: 0, 
-    scale: 0.92,
-    y: 30,
-    filter: 'blur(20px)',
-  },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    filter: 'blur(0px)',
-    transition: {
-      duration: 0.8,
-      ease: [0.22, 1, 0.36, 1],
-      when: 'beforeChildren',
-      staggerChildren: 0.12,
-    },
-  },
+const focusStyle = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-void';
+const actionStyle = `inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-[13px] font-medium text-bone transition-colors duration-150 hover:border-ember hover:bg-surface-3 disabled:cursor-not-allowed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none ${focusStyle}`;
+const revealVariants: Variants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.2, 0.7, 0.2, 1] } },
 };
-
-// Container with orchestrated stagger (Context7: delayChildren + staggerChildren)
 const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      when: 'beforeChildren',
-      staggerChildren: 0.1,
-      delayChildren: 0.3,
-    },
-  },
+  hidden: { opacity: 1 },
+  visible: { opacity: 1, transition: { staggerChildren: 0.07 } },
 };
 
-// Card entrance with spring physics
-const cardVariants: Variants = {
-  hidden: { 
-    opacity: 0, 
-    y: 40, 
-    scale: 0.95,
-    rotateX: -10,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    rotateX: 0,
-    transition: {
-      type: 'spring',
-      stiffness: 100,
-      damping: 15,
-      mass: 0.8,
-    },
-  },
-};
-
-// Certification card with hover lift
-const certCardVariants: Variants = {
-  hidden: { 
-    opacity: 0, 
-    x: -30,
-    scale: 0.9,
-  },
-  visible: {
-    opacity: 1,
-    x: 0,
-    scale: 1,
-    transition: {
-      type: 'spring',
-      stiffness: 120,
-      damping: 14,
-    },
-  },
-};
-
-// ProfileAvatar component removed - using AvatarUpload instead
-
-// Floating glow orb animation
-const orbVariants: Variants = {
-  animate: {
-    x: [0, 20, -10, 0],
-    y: [0, -15, 10, 0],
-    scale: [1, 1.2, 0.9, 1],
-    opacity: [0.3, 0.5, 0.3, 0.3],
-    transition: {
-      duration: 8,
-      repeat: Infinity,
-      ease: 'easeInOut',
-    },
-  },
-};
-
-// Badge entrance with bounce
-const badgeVariants: Variants = {
-  hidden: { scale: 0, opacity: 0 },
-  visible: {
-    scale: 1,
-    opacity: 1,
-    transition: {
-      type: 'spring',
-      stiffness: 400,
-      damping: 15,
-      delay: 0.5,
-    },
-  },
-};
-
-// ============================================================================
-// HELPER FUNCTIONS
-// ============================================================================
+function CornerTicks({ paper = false }: { paper?: boolean }) {
+  return (
+    <span aria-hidden="true" className={`pointer-events-none absolute inset-[-1px] ${paper ? 'text-ink' : 'text-bone-2'}`}>
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 function formatDate(dateString: string | null): string {
   if (!dateString) return 'Not set';
@@ -190,23 +93,6 @@ function formatDate(dateString: string | null): string {
     });
   } catch {
     return dateString;
-  }
-}
-
-function getRoleBadgeStyle(role: string): string {
-  switch (role) {
-    case 'admin':
-      return 'bg-gradient-to-r from-amber-500/20 to-yellow-500/20 border-amber-400/40 text-amber-200';
-    case 'mechanic':
-      return 'bg-gradient-to-r from-orange-500/20 to-red-500/20 border-orange-400/40 text-orange-200';
-    case 'foreman':
-      return 'bg-gradient-to-r from-blue-500/20 to-cyan-500/20 border-blue-400/40 text-blue-200';
-    case 'general_foreman':
-      return 'bg-gradient-to-r from-purple-500/20 to-pink-500/20 border-purple-400/40 text-purple-200';
-    case 'safety_officer':
-      return 'bg-gradient-to-r from-red-500/20 to-rose-500/20 border-red-400/40 text-red-200';
-    default:
-      return 'bg-gradient-to-r from-emerald-500/20 to-green-500/20 border-emerald-400/40 text-emerald-200';
   }
 }
 
@@ -235,130 +121,65 @@ function CertNotificationToggleCard({
   loading: boolean;
 }) {
   return (
-    <div
-      className="rounded-lg sm:rounded-xl border border-emerald-500/20 p-3 sm:p-4"
-      style={{
-        background: 'linear-gradient(145deg, rgba(47,164,90, 0.05) 0%, rgba(31,122,68, 0.02) 100%)',
-      }}
-    >
-      <div className="flex items-start justify-between gap-3">
+    <div className="min-w-0 border-t border-line-dark py-4">
+      <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-xs sm:text-sm font-semibold text-white">{title}</p>
-          <p className="text-[10px] sm:text-xs text-emerald-200/50 mt-0.5">{description}</p>
+          <p className="text-sm font-semibold text-bone">{title}</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-bone-2">{description}</p>
         </div>
         <button
           type="button"
           role="switch"
+          aria-label={title}
           aria-checked={enabled}
+          aria-busy={loading}
           disabled={loading}
           onClick={onToggle}
-          className={`tap-44 relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D] disabled:opacity-50 ${
-            enabled ? 'bg-emerald-500' : 'bg-white/20'
+          className={`flex min-h-11 w-16 shrink-0 items-center justify-center rounded-none border font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-150 disabled:cursor-wait disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none ${focusStyle} ${
+            enabled ? 'border-ember bg-ember text-void hover:bg-paper' : 'border-line-dark bg-surface-2 text-bone-2 hover:border-ember hover:text-bone'
           }`}
         >
-          <span
-            className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition ${
-              enabled ? 'translate-x-5' : 'translate-x-1'
-            }`}
-          />
+          {loading ? 'Saving…' : enabled ? 'On' : 'Off'}
         </button>
       </div>
     </div>
   );
 }
 
-// ============================================================================
-// PROFILE SECTION CARD COMPONENT - Enhanced with premium styling
-// ============================================================================
-
 interface ProfileSectionProps {
   id?: string;
+  number: string;
   title: string;
   subtitle?: string;
   icon: React.ReactNode;
   children: React.ReactNode;
-  action?: React.ReactNode;
-  delay?: number;
+  paper?: boolean;
 }
 
-function ProfileSection({ id, title, subtitle, icon, children, action }: ProfileSectionProps) {
+function ProfileSection({ id, number, title, subtitle, icon, children, paper = false }: ProfileSectionProps) {
+  const reduceMotion = useReducedMotion();
   return (
     <motion.section
       id={id}
-      variants={cardVariants}
-      className="relative overflow-hidden rounded-xl sm:rounded-leaf-sm md:rounded-leaf border border-emerald-400/20"
-      style={{
-        background: 'linear-gradient(145deg, rgba(11,16,13, 0.95) 0%, rgba(4,6,5, 0.98) 50%, rgba(4,6,5, 1) 100%)',
-        boxShadow: '0 8px 40px -10px rgba(47,164,90, 0.2), 0 4px 20px -8px rgba(0,0,0, 0.5)',
-      }}
+      aria-labelledby={`profile-section-${number}`}
+      variants={reduceMotion ? undefined : revealVariants}
+      className={`relative min-w-0 rounded-none border p-5 sm:p-6 ${paper ? 'border-line-light bg-paper text-ink' : 'border-line-dark bg-surface-1 text-bone'}`}
     >
-      {/* Top shine line with animation */}
-      <div className="absolute top-0 left-0 right-0 h-[1px] overflow-hidden">
-        <div className="h-full w-full bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent" />
-        <motion.div
-          className="absolute top-0 h-full w-1/4"
-          style={{
-            background: 'linear-gradient(90deg, transparent, rgba(255,255,255, 0.3), transparent)',
-          }}
-          animate={{ x: ['-100%', '500%'] }}
-          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut', repeatDelay: 2 }}
-        />
-      </div>
-      
-      {/* Floating orb decorations - hidden on mobile for performance */}
-      <motion.div 
-        className="absolute -top-16 -right-16 w-40 h-40 rounded-full pointer-events-none hidden sm:block"
-        variants={orbVariants}
-        animate="animate"
-        style={{
-          background: 'radial-gradient(circle, rgba(47,164,90, 0.25) 0%, transparent 70%)',
-          filter: 'blur(25px)',
-        }}
-      />
-      <motion.div 
-        className="absolute -bottom-12 -left-12 w-32 h-32 rounded-full pointer-events-none hidden sm:block"
-        variants={orbVariants}
-        animate="animate"
-        style={{
-          background: 'radial-gradient(circle, rgba(61,220,132, 0.2) 0%, transparent 70%)',
-          filter: 'blur(20px)',
-        }}
-      />
-      
-      <div className="relative p-3 sm:p-5 md:p-6">
-        {/* Header - more compact on mobile */}
-        <div className="flex items-center justify-between gap-2 sm:gap-3 mb-3 sm:mb-5">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <motion.div 
-              className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl flex items-center justify-center border border-emerald-500/30 flex-shrink-0"
-              style={{
-                background: 'linear-gradient(145deg, rgba(47,164,90, 0.15) 0%, rgba(31,122,68, 0.1) 100%)',
-              }}
-              whileHover={{ scale: 1.1, rotate: 5 }}
-              transition={{ type: 'spring', stiffness: 300 }}
-            >
-              {icon}
-            </motion.div>
-            <div className="min-w-0">
-              <h2 className="text-sm sm:text-lg font-bold text-white truncate">{title}</h2>
-              {subtitle && (
-                <p className="text-[10px] sm:text-xs text-emerald-200/50 truncate">{subtitle}</p>
-              )}
-            </div>
+      <CornerTicks paper={paper} />
+      <div className={`mb-5 border-b pb-5 ${paper ? 'border-line-light' : 'border-line-dark'}`}>
+        <p className={`type-instrument mb-3 ${paper ? 'text-ink' : 'text-bone-2'}`}>{number} / {title}</p>
+        <div className="flex items-start gap-3">
+          <span aria-hidden="true" className="mt-1 shrink-0">{icon}</span>
+          <div className="min-w-0">
+            <h2 id={`profile-section-${number}`} className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em]">{title}</h2>
+            {subtitle && <p className={`mt-1 text-[13px] leading-relaxed ${paper ? 'text-ink' : 'text-bone-2'}`}>{subtitle}</p>}
           </div>
-          {action}
         </div>
-        
-        {/* Content */}
-        {children}
       </div>
+      {children}
     </motion.section>
   );
 }
-
-// ============================================================================
-// QUICK ACTION BUTTON COMPONENT
-// ============================================================================
 
 interface QuickActionProps {
   href: string;
@@ -369,48 +190,16 @@ interface QuickActionProps {
 
 function QuickActionButton({ href, icon, title, subtitle }: QuickActionProps) {
   return (
-    <motion.a
-      href={href}
-      variants={cardVariants}
-      whileHover={{ 
-        scale: 1.03, 
-        y: -4,
-        transition: { type: 'spring', stiffness: 300, damping: 20 }
-      }}
-      whileTap={{ scale: 0.97 }}
-      className="relative flex items-center justify-between gap-2 sm:gap-3 p-3 sm:p-4 rounded-lg sm:rounded-xl border border-emerald-500/20 bg-emerald-500/5 hover:bg-emerald-500/10 transition-colors group overflow-hidden"
-    >
-      {/* Hover glow - hidden on mobile */}
-      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none hidden sm:block">
-        <div 
-          className="absolute inset-0"
-          style={{
-            background: 'radial-gradient(circle at 30% 50%, rgba(47,164,90, 0.15) 0%, transparent 60%)',
-          }}
-        />
-      </div>
-      
-      <div className="relative flex items-center gap-2 sm:gap-3 min-w-0">
-        <motion.div 
-          className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center flex-shrink-0"
-          whileHover={{ rotate: [0, -10, 10, 0] }}
-          transition={{ duration: 0.5 }}
-        >
-          {icon}
-        </motion.div>
+    <a href={href} className={`group flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-none border border-line-dark bg-surface-1 p-4 text-bone transition-colors duration-150 hover:border-ember hover:bg-surface-2 motion-reduce:transition-none ${focusStyle}`}>
+      <div className="flex min-w-0 items-center gap-3">
+        <span aria-hidden="true" className="shrink-0 text-bone-2">{icon}</span>
         <div className="min-w-0">
-          <p className="text-xs sm:text-sm font-semibold text-white truncate">{title}</p>
-          <p className="text-[10px] sm:text-xs text-emerald-200/50 truncate">{subtitle}</p>
+          <p className="text-sm font-semibold">{title}</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-bone-2">{subtitle}</p>
         </div>
       </div>
-      <motion.div
-        className="relative flex-shrink-0"
-        animate={{ x: [0, 4, 0] }}
-        transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-      >
-        <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400/50 group-hover:text-emerald-400 transition-colors" />
-      </motion.div>
-    </motion.a>
+      <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-bone-2 group-hover:text-ember" />
+    </a>
   );
 }
 
@@ -429,7 +218,8 @@ export default function Profile() {
 
   // Device capabilities for animation decisions
   const caps = useMemo(() => getDeviceCapabilities(), []);
-  const enableAnimations = !caps.prefersReducedMotion && !caps.isLowEnd;
+  const reduceMotion = useReducedMotion();
+  const enableAnimations = !reduceMotion && !caps.prefersReducedMotion && !caps.isLowEnd;
 
   const { data: certificationRecords } = useMyCertificationRecords(user?.id);
   const { data: externalCerts } = useMyExternalCertifications();
@@ -499,53 +289,32 @@ export default function Profile() {
     const scrollToSection = () => {
       const el = document.getElementById(PROFILE_CERTIFICATIONS_SECTION_ID);
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.scrollIntoView({ behavior: enableAnimations ? 'smooth' : 'auto', block: 'start' });
         window.history.replaceState(null, '', window.location.pathname);
       }
     };
     scrollToSection();
     const t = setTimeout(scrollToSection, 800);
     return () => clearTimeout(t);
-  }, [location.state]);
+  }, [location.state, enableAnimations]);
 
-  // Loading state with premium animation
   if (loading) {
     return (
       <DashboardLayout title="My Profile" pageHeading>
-        <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 pb-4 pt-4 sm:pt-6">
-          <div className="flex flex-col items-center justify-center py-24">
-            <motion.div
-              className="relative"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5 }}
-            >
-              {/* Outer glow */}
-              <motion.div
-                className="absolute inset-0 rounded-full"
-                style={{
-                  background: 'radial-gradient(circle, rgba(47,164,90, 0.4) 0%, transparent 70%)',
-                  filter: 'blur(20px)',
-                }}
-                animate={{ scale: [1, 1.5, 1], opacity: [0.5, 0.8, 0.5] }}
-                transition={{ duration: 2, repeat: Infinity }}
-              />
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
-              >
-                <Loader2 className="w-12 h-12 text-emerald-400" />
-              </motion.div>
-            </motion.div>
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="mt-6 text-emerald-200/60 font-medium"
-            >
-              Loading your profile...
-            </motion.p>
+        <div className="mx-auto w-full max-w-5xl px-5 py-6 sm:px-6">
+          <div role="status" aria-busy="true" className="relative min-h-72 border border-line-dark bg-surface-1 p-5 text-bone sm:p-8">
+            <CornerTicks />
+            <p className="type-instrument text-bone-2">01 / Profile</p>
+            <div aria-hidden="true" className="mt-6 flex flex-wrap items-center gap-6">
+              <div className="h-28 w-28 border border-line-dark bg-surface-2" />
+              <div className="min-w-0 flex-1 space-y-4">
+                <div className="h-8 w-3/4 bg-surface-2" />
+                <div className="h-4 w-1/2 bg-surface-2" />
+              </div>
+            </div>
+            <p className="mt-6 flex items-center gap-2 text-sm text-bone-2"><Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />Loading your profile...</p>
           </div>
+          <div aria-hidden="true" className="mt-6 h-64 border border-line-dark bg-surface-1" />
         </div>
       </DashboardLayout>
     );
@@ -553,174 +322,63 @@ export default function Profile() {
 
   return (
     <DashboardLayout title="My Profile" pageHeading>
-      <div className="w-full max-w-4xl mx-auto px-3 sm:px-6 pb-4 pt-3 sm:pt-6">
-        {/* ================================================================ */}
-        {/* COMPACT HERO HEADER */}
-        {/* ================================================================ */}
-        <motion.div
-          variants={heroVariants}
-          initial="hidden"
+      <div className="mx-auto w-full min-w-0 max-w-5xl space-y-6 bg-void px-5 pb-8 pt-5 font-body text-bone sm:px-6 sm:pt-6">
+        <motion.header
+          variants={revealVariants}
+          initial={enableAnimations ? 'hidden' : false}
           animate="visible"
-          className="mb-4 sm:mb-8 md:mb-10"
+          className="relative min-w-0 rounded-none border border-line-dark bg-surface-1 p-5 sm:p-8"
         >
-          <div 
-            className="relative overflow-hidden rounded-xl sm:rounded-leaf-sm md:rounded-[2rem] border border-white/[0.08]"
-            style={{
-              background: 'linear-gradient(145deg, rgba(18,26,21, 0.7) 0%, rgba(11,16,13, 0.6) 50%, rgba(4,6,5, 0.5) 100%)',
-              backdropFilter: 'blur(24px) saturate(180%)',
-              WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-              boxShadow: '0 25px 50px -12px rgba(0,0,0, 0.5), 0 0 0 1px rgba(47,164,90, 0.1), inset 0 0 80px rgba(47,164,90, 0.05)',
-            }}
-          >
-            {/* Animated background orbs - hidden on mobile for performance */}
-            <motion.div
-              className="absolute -top-20 -left-20 w-60 h-60 rounded-full pointer-events-none hidden sm:block"
-              variants={orbVariants}
-              animate="animate"
-              style={{
-                background: 'radial-gradient(circle, rgba(47,164,90, 0.3) 0%, transparent 60%)',
-                filter: 'blur(40px)',
-              }}
-            />
-            <motion.div
-              className="absolute -bottom-16 -right-16 w-48 h-48 rounded-full pointer-events-none hidden sm:block"
-              variants={orbVariants}
-              animate="animate"
-              style={{
-                background: 'radial-gradient(circle, rgba(61,220,132, 0.25) 0%, transparent 60%)',
-                filter: 'blur(35px)',
-              }}
-            />
-            
-            {/* Glass effects */}
-            <div 
-              className="absolute inset-0 opacity-70 pointer-events-none" 
-              style={{ background: 'linear-gradient(125deg, rgba(255,255,255,0.12) 0%, transparent 30%, transparent 70%, rgba(255,255,255,0.05) 100%)' }} 
-            />
-            <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-            
-            {/* Content - compact on mobile: stack avatar above info, tighter spacing */}
-            <div className="relative px-4 py-4 sm:px-6 sm:py-6 md:px-10 md:py-8">
-              <div className="flex flex-col sm:flex-row items-center sm:items-center gap-2 sm:gap-6 md:gap-8">
-                {/* Avatar - centered when stacked, smaller on mobile */}
-                <div className="flex-shrink-0 scale-75 sm:scale-100 origin-center sm:origin-left">
-                  <AvatarUpload 
-                    currentAvatarUrl={avatarUrl}
-                    name={fullName || profile?.full_name}
-                  />
-                </div>
-                
-                {/* Info - full width when stacked, flex-1 when row; truncates properly */}
-                <div className="w-full sm:flex-1 min-w-0 overflow-hidden text-center sm:text-left">
-                  {enableAnimations ? (
-                    <TextEffect
-                      as="h1"
-                      preset="blurSlide"
-                      per="word"
-                      delay={0.3}
-                      className="type-display font-light text-bone-50 text-[clamp(1.75rem,4.5vw,3.25rem)] break-words line-clamp-2 sm:line-clamp-1"
-                      segmentWrapperClassName="text-glow"
-                    >
-                      {fullName || profile?.full_name || 'Employee'}
-                    </TextEffect>
-                  ) : (
-                    <h1 className="type-display font-light text-bone-50 text-[clamp(1.75rem,4.5vw,3.25rem)] break-words line-clamp-2 sm:line-clamp-1">
-                      {fullName || profile?.full_name || 'Employee'}
-                    </h1>
-                  )}
-                  
-                  <motion.div 
-                    className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2 mt-1 sm:mt-3"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.6 }}
-                  >
-                    {/* Role badge - smaller on mobile */}
-                    <motion.span 
-                      variants={badgeVariants}
-                      initial="hidden"
-                      animate="visible"
-                      className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-full border text-[10px] sm:text-xs font-bold uppercase tracking-wider ${getRoleBadgeStyle(role || 'employee')}`}
-                    >
-                      <Shield className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                      {formatRoleName(role || 'employee')}
+          <CornerTicks />
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line-dark pb-5">
+            <div>
+              <p className="type-instrument mb-3 text-bone-2">01 / Profile</p>
+              <p className="font-display text-[clamp(2rem,5vw,3rem)] font-semibold leading-none tracking-[-0.03em]">My <span className="type-editorial">Profile</span></p>
+            </div>
+            <a href="/contact" className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-4 py-2 text-[13px] font-semibold text-void transition-colors duration-150 hover:bg-paper hover:text-ink motion-reduce:transition-none ${focusStyle}`}>
+              <User aria-hidden="true" className="h-4 w-4" />Update personal info
+            </a>
+          </div>
+          <div className="flex min-w-0 flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
+            <div className="w-full shrink-0 sm:w-60">
+              <AvatarUpload currentAvatarUrl={avatarUrl} name={fullName || profile?.full_name} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h1 className="font-display text-[clamp(1.75rem,4.5vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{fullName || profile?.full_name || 'Employee'}</h1>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="type-instrument inline-flex items-center gap-2 border border-line-dark bg-surface-2 px-3 py-2 text-bone-2">
+                  <Shield aria-hidden="true" className="h-3.5 w-3.5" />{formatRoleName(role || 'employee')}
+                </span>
+                <AnimatePresence>
+                  {certificationAlerts.total > 0 && (
+                    <motion.span key="certification-alert" initial={enableAnimations ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: enableAnimations ? 0.15 : 0 }} className="type-instrument inline-flex items-center gap-2 border border-danger bg-surface-2 px-3 py-2 text-bone">
+                      <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0 text-danger" />
+                      {certificationAlerts.expired > 0 ? `${certificationAlerts.expired} Expired` : `${certificationAlerts.expiring} Expiring`}
                     </motion.span>
-                    
-                    {/* Alert badge if certifications expiring */}
-                    <AnimatePresence>
-                      {certificationAlerts.total > 0 && (
-                        <motion.span
-                          initial={{ scale: 0, opacity: 0 }}
-                          animate={{ scale: 1, opacity: 1 }}
-                          exit={{ scale: 0, opacity: 0 }}
-                          transition={{ type: 'spring', stiffness: 400, damping: 15, delay: 0.7 }}
-                          className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-bold ${
-                            certificationAlerts.expired > 0 
-                              ? 'bg-red-500/20 border border-red-500/40 text-red-300'
-                              : 'bg-amber-500/20 border border-amber-500/40 text-amber-300'
-                          }`}
-                        >
-                          <AlertTriangle className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                          {certificationAlerts.expired > 0 
-                            ? `${certificationAlerts.expired} Expired`
-                            : `${certificationAlerts.expiring} Expiring`
-                          }
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
-                  </motion.div>
-                  
-                  <motion.p 
-                    className="mt-1 sm:mt-3 text-xs sm:text-sm text-emerald-200/50 flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 min-w-0 overflow-hidden"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.8 }}
-                  >
-                    <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
-                    <span className="truncate min-w-0">{user?.email || profile?.email}</span>
-                  </motion.p>
-                </div>
+                  )}
+                </AnimatePresence>
               </div>
+              <p className="mt-4 flex min-w-0 items-start gap-2 text-sm leading-relaxed text-bone-2">
+                <Mail aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" /><span className="min-w-0 [overflow-wrap:anywhere]">{user?.email || profile?.email || 'Not set'}</span>
+              </p>
+              <p className="type-instrument mt-4 text-bone-2">Member Since / {profile?.created_at ? formatDate(profile.created_at) : 'Unknown'}</p>
             </div>
           </div>
-        </motion.div>
+        </motion.header>
 
-        {/* Error state */}
         <AnimatePresence>
           {error && (
-            <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.95 }}
-              className="mb-6 p-4 rounded-xl border border-red-500/30 bg-red-500/10"
-            >
-              <div className="flex items-center gap-3">
-                <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0" />
-                <p className="text-sm text-red-300 hover:scale-105">{error}</p>
-                <motion.button
-                  onClick={fetchProfile}
-                  whileTap={{ scale: 0.95 }}
-                  className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/20 border border-red-500/30 text-red-300 text-xs font-medium hover:bg-red-500/30 transition-colors"
-                >
-                  <RefreshCw className="w-3 h-3" />
-                  Retry
-                </motion.button>
-              </div>
+            <motion.div key="profile-error" role="alert" initial={enableAnimations ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: enableAnimations ? 0.15 : 0 }} className="flex flex-wrap items-center gap-3 rounded-none border border-danger bg-surface-1 p-4">
+              <AlertTriangle aria-hidden="true" className="h-5 w-5 shrink-0 text-danger" />
+              <p className="min-w-0 flex-1 text-sm text-bone">{error}</p>
+              <button type="button" onClick={fetchProfile} className={actionStyle}><RefreshCw aria-hidden="true" className="h-4 w-4" />Retry</button>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* ================================================================ */}
-        {/* MAIN CONTENT - Orchestrated stagger */}
-        {/* ================================================================ */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="space-y-4 sm:space-y-6 md:space-y-8"
-        >
-          {/* My Certifications - unified built-in, external, license */}
-          <motion.div variants={containerVariants}>
+        <motion.div variants={containerVariants} initial={enableAnimations ? 'hidden' : false} animate="visible" className="min-w-0 space-y-6">
+          <motion.div variants={enableAnimations ? revealVariants : undefined} className="min-w-0">
+            <p className="type-instrument mb-3 text-bone-2">02 / Certifications</p>
             <MyCertificationsSection
               userId={user?.id}
               driversLicenseNumber={profile?.drivers_license_number ?? null}
@@ -730,114 +388,41 @@ export default function Profile() {
             />
           </motion.div>
 
-          {/* Two-column grid for sections on larger screens */}
-          <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
-            {/* Notification Preferences */}
-            <ProfileSection
-              title="Notifications"
-              subtitle="Manage how you receive updates"
-              icon={<Bell className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />}
-            >
-              <div 
-                className="rounded-lg sm:rounded-xl border border-emerald-500/20 p-3 sm:p-5"
-                style={{
-                  background: 'linear-gradient(145deg, rgba(47,164,90, 0.05) 0%, rgba(31,122,68, 0.02) 100%)',
-                }}
-              >
-                <div className="flex items-start gap-3 sm:gap-4 mb-3 sm:mb-4">
-                  <motion.div 
-                    className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center flex-shrink-0"
-                    whileHover={{ scale: 1.1, rotate: 10 }}
-                  >
-                    <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
-                  </motion.div>
-                  <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-semibold text-white">Push Notifications</p>
-                    <p className="text-[10px] sm:text-xs text-emerald-200/50 mt-0.5 sm:mt-1">
-                      Receive alerts for announcements, job updates, and safety notices
-                    </p>
-                  </div>
-                </div>
-                
+          <ProfileSection number="03" title="Notifications" subtitle="Manage how you receive updates" icon={<Bell className="h-5 w-5" />}>
+            <div className="grid min-w-0 gap-x-8 lg:grid-cols-2">
+              <div className="min-w-0 pb-5 lg:pb-0">
+                <p className="text-sm font-semibold">Push Notifications</p>
+                <p className="mb-5 mt-1 text-[13px] leading-relaxed text-bone-2">Receive alerts for announcements, job updates, and safety notices</p>
                 <EnableNotificationsButton variant="green" />
               </div>
-
-              {/* Certification notification toggles */}
-              <div className="mt-3 sm:mt-4 space-y-3">
-                <CertNotificationToggleCard
-                  title="New Certification Alerts"
-                  description="Get notified when certifications are added or revoked"
-                  enabled={certPrefs.grantEnabled}
-                  onToggle={certPrefs.toggleGrant}
-                  loading={certPrefs.isLoading}
-                />
-                <CertNotificationToggleCard
-                  title="Expiry Reminders"
-                  description="Get reminded before your certifications expire"
-                  enabled={certPrefs.expiryEnabled}
-                  onToggle={certPrefs.toggleExpiry}
-                  loading={certPrefs.isLoading}
-                />
+              <div className="min-w-0">
+                <CertNotificationToggleCard title="New Certification Alerts" description="Get notified when certifications are added or revoked" enabled={certPrefs.grantEnabled} onToggle={certPrefs.toggleGrant} loading={certPrefs.isLoading} />
+                <CertNotificationToggleCard title="Expiry Reminders" description="Get reminded before your certifications expire" enabled={certPrefs.expiryEnabled} onToggle={certPrefs.toggleExpiry} loading={certPrefs.isLoading} />
               </div>
-            </ProfileSection>
-          </div>
+            </div>
+          </ProfileSection>
 
-          {/* Account Info - full width */}
-          <ProfileSection
-            title="Account Information"
-            subtitle="Your account details"
-            icon={<User className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />}
-          >
-            <motion.div 
-              className="grid gap-2 sm:gap-3 grid-cols-2"
-              variants={containerVariants}
-            >
+          <ProfileSection number="04" title="Account Information" subtitle="Your account details" icon={<User className="h-5 w-5" />} paper>
+            <dl className="grid min-w-0 gap-x-8 sm:grid-cols-2">
               {[
                 { label: 'Email Address', value: user?.email || 'Not set', icon: Mail },
                 { label: 'Account Role', value: formatRoleName(role || 'employee'), icon: Shield },
                 { label: 'Member Since', value: profile?.created_at ? formatDate(profile.created_at) : 'Unknown', icon: Calendar },
                 { label: 'Last Updated', value: profile?.updated_at ? formatDate(profile.updated_at) : 'Never', icon: RefreshCw },
               ].map((item) => (
-                <motion.div
-                  key={item.label}
-                  variants={certCardVariants}
-                  whileHover={{ scale: 1.02, y: -2 }}
-                  className="rounded-lg sm:rounded-xl border border-white/10 bg-white/5 p-2.5 sm:p-4 group cursor-default"
-                >
-                  <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
-                    <item.icon className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-400/60" />
-                    <p className="text-[8px] sm:text-[10px] uppercase text-white/40 font-medium truncate font-mono font-medium tracking-[0.14em]">{item.label}</p>
-                  </div>
-                  <p className="text-xs sm:text-sm font-medium text-white truncate">{item.value}</p>
-                </motion.div>
+                <div key={item.label} className="min-w-0 border-b border-line-light py-4">
+                  <dt className="type-instrument flex items-center gap-2 text-ink"><item.icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />{item.label}</dt>
+                  <dd className="mt-2 text-base font-medium tabular-nums [overflow-wrap:anywhere]">{item.value}</dd>
+                </div>
               ))}
-            </motion.div>
+            </dl>
           </ProfileSection>
 
-          {/* Quick Actions - horizontal scroll on mobile */}
-          <motion.div
-            variants={containerVariants}
-            className="grid gap-2 sm:gap-3 grid-cols-3"
-          >
-            <QuickActionButton
-              href="/settings"
-              icon={<Settings className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />}
-              title="Settings"
-              subtitle="Saved data & preferences"
-            />
-            <QuickActionButton
-              href="/contact"
-              icon={<Heart className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />}
-              title="Contact HR"
-              subtitle="Update personal info"
-            />
-            <QuickActionButton
-              href="/forms"
-              icon={<CreditCard className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />}
-              title="Submit Forms"
-              subtitle="DVIR, JSA, RTO & more"
-            />
-          </motion.div>
+          <div className="grid min-w-0 gap-3 md:grid-cols-3">
+            <QuickActionButton href="/settings" icon={<Settings className="h-5 w-5" />} title="Settings" subtitle="Saved data & preferences" />
+            <QuickActionButton href="/contact" icon={<Heart className="h-5 w-5" />} title="Contact HR" subtitle="Update personal info" />
+            <QuickActionButton href="/forms" icon={<CreditCard className="h-5 w-5" />} title="Submit Forms" subtitle="DVIR, JSA, RTO & more" />
+          </div>
         </motion.div>
       </div>
     </DashboardLayout>
