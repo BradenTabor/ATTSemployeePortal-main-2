@@ -152,12 +152,14 @@ async function capture(page, route, label, prefix, tiles) {
   // Open the first available form from the Forms hub and capture it without submitting (desktop)
   if (prefix === 'desktop' && route === '/forms') {
     try {
-      const href = await page.locator('a[href]').evaluateAll((as) => { const list = as.map((a) => a.getAttribute('href')); return list.find((h) => h && /\/forms\//i.test(h)) || null; });
+      const href = await page.locator('a[href]').evaluateAll((as) => { const list = as.map((a) => a.getAttribute('href')); return list.find((h) => h && !/google|docs\./i.test(h) && /^#?\/forms\//i.test(h.replace(/^#/, ''))) || null; });
       if (href) {
         await page.goto(new URL(href, BASE).toString(), { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
         await sleep(2200);
-        const ff = path.join(OUT, 'desktop-form-open.jpg');
-        await shot(page, ff); files.push(path.basename(ff));
+        if (page.url().startsWith(BASE) && !/accounts\.google|docs\.google/i.test(page.url())) {
+          const ff = path.join(OUT, 'desktop-form-open.jpg');
+          await shot(page, ff); files.push(path.basename(ff));
+        }
       }
     } catch { /* ignore form open */ }
   }
