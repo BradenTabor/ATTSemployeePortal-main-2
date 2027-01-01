@@ -365,6 +365,7 @@ async function main() {
       const seqStart = Date.now();
       const seqShot = async () => {
         const elapsed = ((Date.now() - seqStart) / 1000).toFixed(1);
+        await page.evaluate((t) => { window.__seqTimes = window.__seqTimes || []; window.__seqTimes.push(Number(t)); }, elapsed).catch(() => {});
         await page.evaluate((label) => {
           let el = document.getElementById('__seq_hud');
           if (!el) {
@@ -407,6 +408,34 @@ async function main() {
           await sleep(550); await seqShot();
         }
       }
+      // Timestamped contact sheet: 6 frames (load → loaded → typed → JSA top → step2 150ms → review)
+      try {
+        const sharp = (await import('sharp')).default;
+        const times = await page.evaluate(() => window.__seqTimes || []);
+        const picks = [3, 4, 5, 10, 11, 16];
+        const tileW = 640, tileH = 400, labelH = 30, gap = 10, cols = 3, rows = 2;
+        const W = cols * tileW + (cols - 1) * gap;
+        const H = rows * (tileH + labelH) + (rows - 1) * gap;
+        const composites = [];
+        for (let k = 0; k < picks.length; k++) {
+          const idx = picks[k];
+          const f = path.join(OUT, 'motion', `motion-seq-${String(idx).padStart(2, '0')}.jpg`);
+          try {
+            await sharp(f).metadata();
+          } catch { continue; }
+          const img = await sharp(f).resize(tileW, tileH, { fit: 'cover' }).toBuffer();
+          const x = (k % cols) * (tileW + gap);
+          const y = Math.floor(k / cols) * (tileH + labelH + gap);
+          const t = typeof times[idx] === 'number' ? times[idx].toFixed(1) : '?';
+          const svg = `<svg width="${tileW}" height="${labelH}" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#080b09"/><rect x="1" y="1" width="${tileW - 2}" height="${labelH - 2}" fill="none" stroke="#FF3D00" stroke-width="1"/><text x="10" y="21" font-family="ui-monospace,monospace" font-size="16" font-weight="700" fill="#F4F7F2">SEQ ${String(idx).padStart(2, '0')} · +${t}s</text></svg>`;
+          composites.push({ input: Buffer.from(svg), left: x, top: y }, { input: img, left: x, top: y + labelH });
+        }
+        if (composites.length) {
+          const sheetFile = path.join(OUT, 'motion', 'seq-contact-sheet.jpg');
+          await sharp({ create: { width: W, height: H, channels: 3, background: '#080b09' } }).composite(composites).jpeg({ quality: 88 }).toFile(sheetFile);
+          summary.files.push(path.relative(OUT, sheetFile));
+        }
+      } catch { /* ignore contact sheet */ }
     } catch { /* ignore interaction sequence */ }
     const state = await ctx.storageState();
     await page.close(); await ctx.close();

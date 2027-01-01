@@ -88,13 +88,14 @@ function pickCandidateImages() {
   if (reduced.length) picked.push(reduced[0]);
   const seqMotion = motion.filter((p) => /motion-seq-/.test(path.basename(p)));
   if (seqMotion.length) {
-    // Continuous interaction sequence: navigation → scroll → filter typing → JSA steps
+    const sheet = motion.find((p) => /seq-contact-sheet/.test(path.basename(p)));
+    if (sheet) picked.push(sheet);
     if (seqMotion.length >= 12) {
-      // Frames 3/4/5 = forms load → loaded → typed; 10/11 = JSA top → step 2 (150ms apart); last = review
-      const idxs = [3, 4, 5, 10, 11, seqMotion.length - 1];
+      // Frames 4/5 = loaded → typed; 10/11 = JSA top → step 2 (150ms apart); last = review
+      const idxs = [4, 5, 10, 11, seqMotion.length - 1];
       picked.push(...idxs.map((i) => seqMotion[i]).filter(Boolean));
     } else {
-      picked.push(...spread(seqMotion, Math.min(6, seqMotion.length)));
+      picked.push(...spread(seqMotion, Math.min(5, seqMotion.length)));
     }
   } else if (motion.length) {
     picked.push(...spread(motion, Math.min(3, Math.max(1, Math.floor(MAX_CANDIDATE * 0.2)))));
