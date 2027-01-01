@@ -44,46 +44,44 @@ Functionality grader: GPT Astra 6.3 (`openai/gpt-6.3-astra`, OpenRouter).
 - Raise any cap only with the owner's explicit approval.
 
 ## Model access verified by smoke runs
-- [x] Anthropic `claude-opus-5-6` — verified live in rounds 1-2 (design grader returns structured scores).
-- [ ] OpenRouter `openai/gpt-6.3-astra` — BLOCKED: OpenRouter returns 402 insufficient credits (account total_credits 1730 / total_usage 1730.18, balance exhausted). Needs owner top-up before functionality grading can run.
-- [x] Builder lane smoke job — Claude `sonnet` (design-foundation) and Codex `gpt-6.1-sol` (auth-experience, auth-polish) completed and passed checks.
+- [x] Anthropic `claude-opus-5-6` — design grader working (rounds 1–4; round 4 = 4.00 pass).
+- [x] GPT Astra 6.3 (functionality) — working via the owner's ChatGPT plan: `codex exec -m gpt-6.3-astra -i <images> --output-schema <json> -o <out>`. Grader harness: `--astra-lane codex` (auto-falls back on OpenRouter 402). Round 4 auth-only = 3.50; round 5 admin = 3.00. OpenRouter key itself is still out of credits (1730 / 1730.18 used).
+- [x] Builder lanes — Claude `sonnet` (foundation) + Codex `gpt-6.1-sol` (all auth/admin rounds) verified; every integrated round passes typecheck/lint/unit/build.
+- [x] Authenticated capture — owner authorized use of the admin account; credentials live only in an out-of-repo chmod-600 file referenced by `ATTS_CAPTURE_CRED_FILE`; `scripts/design/capture-private.mjs` logs in on a local preview build against production Supabase, dismisses onboarding, redacts emails/phones/long tokens, captures desktop/mobile tiles + motion + reduced-motion into gitignored `.swarm/private-review/<round>/`. Authenticated screenshots are never committed.
+
+## Standing directive (owner, active)
+Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen and flow of the app (app shell, admin, forms, profile, safety briefing, role dashboards, etc.), capture each round (public + authenticated private), grade with both Opus 5.6 and GPT Astra 6.3, turn the lowest criteria/top fixes into the next swarm builder round, and also improve UX, animation/motion, performance/responsiveness and individual features. Keep going until every screen passes both graders and the branch is complete and ready to push live (do not deploy partial redesigns; final deploy only when everything is complete/approved).
 
 ## Acceptance commands / UI or platform checks
-- `bash scripts/design/check.sh typecheck`
-- `bash scripts/design/check.sh lint`
-- `bash scripts/design/check.sh unit`
-- `bash scripts/design/check.sh build`
-- `node scripts/design/grade.mjs --round <round-dir> --grader both`
-- `node scripts/design/capture-reference.mjs` (regenerate target library)
+- `bash scripts/design/check.sh typecheck|lint|unit|build`
+- `node scripts/design/grade.mjs --round <round-dir> --grader both --max-candidate 14 --max-ref 8 --astra-lane codex`
+- `node scripts/design/capture-app.mjs --round docs/design/review/roundN` (public/auth)
+- `ATTS_CAPTURE_CRED_FILE=<cred.json> node scripts/design/capture-private.mjs --round .swarm/private-review/roundN --routes /admin`
+- `node scripts/design/capture-reference.mjs` + `curate-reference.mjs` (regenerate target library)
 
 ## Shared contract path and agreed names
-- Design spec + tokens: `docs/design/design-system.md` and `docs/design/tokens.json`
-- Review rubric: `docs/design/rubric.md`
-- Grader harness: `scripts/design/grade.mjs`
-- Round artifacts: `docs/design/review/roundN/`
-
-## Jobs
-- Reference capture (this phase): `scripts/design/capture-reference.mjs` -> both sites.
-- Design system spec + tokens: orchestrator + builder job.
-- Build rounds: project-swarm manifests (one owner per file; outputs integrated
-  by the orchestrator; UI check + vision grading after each round).
+- Design spec + tokens: `docs/design/design-system.md`, `docs/design/tokens.json`
+- Review rubric + history: `docs/design/rubric.md`, `docs/design/review/README.md`
+- Grader harness: `scripts/design/grade.mjs` (Anthropic + Codex/OpenRouter Astra lanes)
+- Round artifacts: public `docs/design/review/roundN/`; authenticated **private** `.swarm/private-review/roundN/` (gitignored)
+- Contracts/manifests: `coordination/design-contract-r*.md`, `coordination/design-round*.json`
 
 ## Current run IDs, ownership, build dispatch count and next action
-- Run `1798758320619-c880e9a6` (round 1): design-foundation (Claude sonnet) + auth-experience (Codex) — integrated, checks green, commit e8edd85.
-- Round 1 capture + Opus 5.6 grade: 3.63/5 fail (D5=3, D6=3, D8=3; rest 4). Astra blocked (402 credits).
-- Run `1798759691993-8797215e` (round 2): auth-polish (Codex) — integrated, checks green, commit b4ccf0e.
-- Round 2 capture + Opus 5.6 grade: 3.88/5 fail (only D5=3; D1-D4/D6-D8=4).
-- Run `1798760438554-30fb0ca3` (round 3): auth-polish-r3 (Codex) — integrated, checks green, commit e16c30a; Opus 3.88 fail (D4=3).
-- Run `1798761192980-067306f5` (round 4): auth-polish-r4 (Codex) — integrated, checks green, commit 78724bf; **Opus 4.00 PASS (all D1-D8 = 4)**; Astra still blocked (402 credits).
-- Build dispatch count: 5 jobs across 4 runs.
-- Next action: owner to add OpenRouter credits for GPT Astra 6.3 and decide authenticated-capture path (E2E schema seed / test account / preview route); then re-run both graders on round 4 and start app-wide rollout (app shell, dashboard, forms, profile).
+- Round 1 `1798758320619-c880e9a6` (foundation+auth) → Opus 3.63 fail; commit e8edd85.
+- Round 2 `1798759691993-8797215e` (auth-polish) → Opus 3.88 fail; commit b4ccf0e.
+- Round 3 `1798760438554-30fb0ca3` (auth-polish-r3) → Opus 3.88 fail; commit e16c30a.
+- Round 4 `1798761192980-067306f5` (auth-polish-r4) → **Opus 4.00 PASS**, Astra 3.50 fail (auth-only); commit 78724bf; pushed branch + draft PR #10.
+- Round 5a `1798775357314-62e02e27` (shell-restyle) → integrated checks green, commit 866b2da.
+- Round 5b `1798775851128-5d570038` (admin-dashboard-restyle-r5b) → integrated checks green, commit 8b0c5f5 (approx; see git log).
+- Round 5 private capture + both graders: Opus 3.38 fail, Astra 3.00 fail (feedback in `docs/design/review/round5-admin-feedback.md`).
+- Round 6 `1798776822261-8afd5dbf` (shell-r6) → integrated checks green (docked controls, ember rail, auto-scroll tabs).
+- Round 6b `design-round6b.json` (admin-r6b + incidents-r6) → RUNNING at time of writing.
+- Build dispatch count: 9 jobs across 6 runs + 6b.
+- Next action: integrate round 6b outputs, capture private round6 (with motion/reduced-motion/mobile login), grade both, then round 7 = Forms + Profile (+ shared form primitives), then Safety Briefing / role dashboards, then performance & a11y pass, then final full capture set + both-grader pass + deploy.
 
 ## Actual checks, mutations, cost, remaining unknowns
-- Repo baseline before design work: typecheck/lint/unit(976 pass)/build green.
-- Reference capture complete: 263 sumslab + 370 endurosat raw images in `.swarm/reference/`; 98 curated in `docs/design/reference/curated/`.
-- All integrated build rounds: typecheck/lint/unit(976 pass, 43 skipped)/build green; bundle size check passed.
-- Swarm spend so far: $0.28 (Claude lane); Codex lane $0 reported.
-- Auth CLI is logged into Supabase as `bradenalltts@gmail.com` (ATTS project).
-- Blocker 1: OpenRouter credits exhausted -> GPT Astra 6.3 functionality grader cannot run.
-- Blocker 2: authenticated screens need an E2E Supabase database; project `opckcaoinceazlzmtryt` is empty (0 tables) and migration replay fails at 20241205_job_tracker (known issue #5). Options: seed E2E schema, provide a test account, or build a design-preview route.
-- Unknowns: screen-by-screen scope for app-wide rollout (dashboard/forms/etc.); spend ceiling for multi-round grading (lane daily caps $5/day).
+- Baseline gates green; every integrated round green: typecheck, lint, unit 976 pass / 43 skipped, build + bundle check.
+- References: 263 sumslab + 370 endurosat raw (`.swarm/reference/`), 98 curated committed.
+- Swarm/API spend: tiny so far; Codex builders & Astra grader run on the owner's ChatGPT plan (not OpenRouter credits); Anthropic Opus grader on Anthropic lane (~$5/day cap).
+- Supabase CLI logged in as `bradenalltts@gmail.com`; production project `emqqxfzahmwnehxcpxzp` (ATTS portal APP 2). E2E project still empty — authenticated capture uses the owner's prod account on a local preview build and stays private.
+- Unknowns/risks: remaining screens count, time per round (~10 min builder + capture/grade), potential need for additional outputs discovered by builders (they block correctly when a nested component isn't owned), privacy of authenticated captures.
