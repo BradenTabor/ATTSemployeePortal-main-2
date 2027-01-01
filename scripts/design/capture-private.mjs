@@ -231,7 +231,7 @@ async function capture(page, route, label, prefix, tiles) {
   }
   // Daily JSA wizard step captures (no submission — navigate steps 2/3/4/6 via stepper)
   if (route === '/forms/jsa') {
-    const stepIds = prefix === 'desktop' ? [2, 3, 4, 6] : [6];
+    const stepIds = prefix === 'desktop' ? [2, 3, 4, 5, 6] : [5, 6];
     for (const n of stepIds) {
       try {
         const btn = page.locator(`[data-testid="jsa-step-${n}"]`).first();
@@ -349,6 +349,16 @@ async function main() {
         await sleep(380);
       }
     }
+    // Second motion burst on the Forms hub for broader interaction/motion evidence
+    try {
+      await page.goto(BASE + '/forms', { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+      await sleep(450);
+      for (let i = 0; i < 6; i++) {
+        const f = path.join(OUT, 'motion', `motion-forms-${String(i).padStart(2, '0')}.jpg`);
+        await shot(page, f); summary.files.push(path.relative(OUT, f));
+        await sleep(350);
+      }
+    } catch { /* ignore forms motion */ }
     const state = await ctx.storageState();
     await page.close(); await ctx.close();
 
