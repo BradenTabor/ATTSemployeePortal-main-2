@@ -155,6 +155,11 @@ async function main() {
     const r1 = await capture(pp, '/', 'home', 'desktop', 0);
     summary.routes.push(r1); summary.files.push(...r1.files);
     await pp.close(); await pub.close();
+    const pubm = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    const pmp = await pubm.newPage();
+    const r1m = await capture(pmp, '/', 'home', 'mobile', 0);
+    summary.routes.push(r1m); summary.files.push(...r1m.files);
+    await pmp.close(); await pubm.close();
 
     // Logged-in desktop
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
@@ -173,8 +178,31 @@ async function main() {
       summary.routes.push(res); summary.files.push(...res.files);
       console.log('desktop', r, '->', res.files.length, 'shots');
     }
+    // Motion frames on the primary route (reload for entrance + ambient motion)
+    if (ROUTES.length) {
+      await page.goto(BASE + ROUTES[0], { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+      await sleep(450);
+      for (let i = 0; i < 10; i++) {
+        const f = path.join(OUT, 'motion', `motion-admin-${String(i).padStart(2, '0')}.jpg`);
+        await shot(page, f); summary.files.push(path.relative(OUT, f));
+        await sleep(380);
+      }
+    }
     const state = await ctx.storageState();
     await page.close(); await ctx.close();
+
+    // Reduced-motion still of the primary route
+    if (ROUTES.length) {
+      const rctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block', storageState: state });
+      const rp = await rctx.newPage();
+      await rp.goto(BASE + ROUTES[0], { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+      await rp.waitForLoadState('networkidle', { timeout: 12000 }).catch(() => {});
+      await sleep(2400);
+      await dismissOverlays(rp);
+      const rf = path.join(OUT, 'reduced-motion-desktop-admin.jpg');
+      await shot(rp, rf); summary.files.push(path.relative(OUT, rf));
+      await rp.close(); await rctx.close();
+    }
 
     // Logged-in mobile (reuse session)
     const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', storageState: state });
