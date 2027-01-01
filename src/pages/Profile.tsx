@@ -168,7 +168,7 @@ function CertNotificationToggleCard({
           <span aria-hidden="true" className={`relative block h-7 w-14 rounded-none border transition-colors duration-150 motion-reduce:transition-none ${disabled || loading ? 'border-transparent bg-transparent' : enabled ? 'border-ember bg-ember/10 group-hover:border-ember' : 'border-line-dark bg-void group-hover:border-ember'}`}>
             <span className={`absolute top-1 h-[18px] w-[18px] rounded-none border transition-[left,background-color,border-color] duration-150 motion-reduce:transition-none ${enabled ? 'left-8' : 'left-1'} ${disabled || loading ? 'border-current bg-transparent' : enabled ? 'border-ember bg-ink' : 'border-bone-2 bg-bone-2'}`} />
           </span>
-          <span className="inline-flex items-center gap-1 font-mono text-xs uppercase leading-relaxed tracking-[0.08em] text-current sm:text-sm">
+          <span className="inline-flex items-center gap-1 text-sm leading-relaxed text-current">
             {loading && <Loader2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 motion-safe:animate-spin" />}
             {loading ? 'Saving…' : disabled ? 'Offline' : enabled ? 'On' : 'Off'}
           </span>
@@ -199,7 +199,7 @@ function ProfileSection({ id, number, title, subtitle, icon, children, paper = f
     >
       <CornerTicks paper={paper} />
       <div className={`mb-5 border-b pb-5 ${paper ? 'border-line-light' : 'border-line-dark'}`}>
-        <p className={`type-instrument text-xs sm:text-sm mb-3 ${paper ? 'text-ink' : 'text-bone-2'}`}>{number} / {title}</p>
+        <p className={`type-instrument mb-3 ${paper ? 'text-ink' : 'text-bone-2'}`}>{number} / {title}</p>
         <div className="flex items-start gap-3">
           <span aria-hidden="true" className="mt-1 shrink-0">{icon}</span>
           <div className="min-w-0">
@@ -357,7 +357,7 @@ export default function Profile() {
           <h1 className="sr-only">My Profile</h1>
           <div role="status" aria-busy="true" aria-live="polite" className="relative min-h-72 rounded-none border border-line-dark bg-surface-2 p-5 text-bone sm:p-8">
             <CornerTicks />
-            <p className="type-instrument text-xs sm:text-sm text-bone-2">01 / Profile</p>
+            <p className="type-instrument text-bone-2">01 / My Profile</p>
             <div aria-hidden="true" className="mt-6 flex flex-wrap items-center gap-6">
               <div className="h-28 w-28 rounded-none border border-line-dark bg-surface-3" />
               <div className="min-w-0 flex-1 space-y-4">
@@ -404,27 +404,26 @@ export default function Profile() {
         >
           <CornerTicks paper />
           <div className="min-w-0 p-5 sm:p-6">
-            <p className="type-instrument mb-3 text-xs text-ink-2 sm:text-sm">01 / Profile</p>
-            <p className="mb-3 font-display text-xl font-semibold tracking-tight">My <span className="type-editorial">Profile</span></p>
+            <p className="type-instrument mb-3 text-ink/80">01 / My Profile</p>
             <h1 className="font-display text-[clamp(1.75rem,4.5vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{displayName}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="type-instrument inline-flex items-center gap-2 border border-line-light px-3 py-2 text-xs text-ink sm:text-sm">
+              <span className="inline-flex items-center gap-2 border border-line-light px-3 py-2 text-sm text-ink">
                 <Shield aria-hidden="true" className="h-3.5 w-3.5" />{formatRoleName(role || 'employee')}
               </span>
               <AnimatePresence>
                 {certificationAlerts.total > 0 && (
-                  <motion.span key="certification-alert" initial={enableAnimations ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: enableAnimations ? 0.15 : 0 }} className="type-instrument inline-flex items-center gap-2 border border-ember px-3 py-2 text-xs text-ink sm:text-sm">
+                  <motion.span key="certification-alert" initial={enableAnimations ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: enableAnimations ? 0.15 : 0 }} className="inline-flex items-center gap-2 border border-ember px-3 py-2 text-sm text-ink">
                     <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0 text-ember" />
                     {certificationAlerts.expired > 0 ? `${certificationAlerts.expired} Expired` : `${certificationAlerts.expiring} Expiring`}
                   </motion.span>
                 )}
               </AnimatePresence>
             </div>
-            <p className="mt-3 flex min-w-0 items-start gap-2 text-sm leading-relaxed text-ink-2">
+            <p className="mt-3 flex min-w-0 items-start gap-2 text-sm leading-relaxed text-ink/80">
               <Mail aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" /><span className="min-w-0 [overflow-wrap:anywhere]">{user?.email || profile?.email || 'Not set'}</span>
             </p>
-            <p className="type-instrument mt-3 text-xs text-ink-2 sm:text-sm">Member Since / {profile?.created_at ? formatDate(profile.created_at) : 'Unknown'}</p>
-            <div className="mt-3 space-y-1 border-t border-line-light pt-3 text-sm leading-relaxed text-ink-2">
+            <p className="mt-3 text-sm leading-relaxed text-ink/80">Member since / {profile?.created_at ? formatDate(profile.created_at) : 'Unknown'}</p>
+            <div className="mt-3 space-y-1 border-t border-line-light pt-3 text-sm leading-relaxed text-ink/80">
               {lastSyncedAt ? <p>Last synced <time dateTime={lastSyncedAt}>{formatTimestamp(lastSyncedAt)}</time>.</p> : <p>Sync time unavailable. Refresh your profile when connected.</p>}
               {profile?.updated_at && <p>Profile updated <time dateTime={profile.updated_at}>{formatTimestamp(profile.updated_at)}</time>.</p>}
             </div>
@@ -471,9 +470,9 @@ export default function Profile() {
               <circle cx="65" cy="82" r="3" /><circle cx="136" cy="91" r="3" /><circle cx="158" cy="42" r="3" />
             </g>
           </svg>
-          <div className="min-w-0 border-t border-line-dark bg-void p-5 text-bone sm:p-6 md:border-l md:border-t-0">
+          <div className="min-w-0 border-t border-line-dark bg-void p-5 text-bone sm:p-6 md:my-6 md:mr-6 md:self-start md:border">
             {/* AvatarUpload owns the photo preview, change action, and removal. */}
-            <fieldset disabled={!isOnline} aria-describedby={!isOnline ? 'profile-offline-notice' : undefined} className={`min-w-0 [&>div]:border-0 [&>div]:bg-transparent [&>div]:p-0 [&_.type-instrument]:text-xs sm:[&_.type-instrument]:text-sm ${embeddedControlStyle}`}>
+            <fieldset disabled={!isOnline} aria-describedby={!isOnline ? 'profile-offline-notice' : undefined} className={`min-w-0 [&>div]:border-0 [&>div]:bg-transparent [&>div]:p-0 ${embeddedControlStyle}`}>
               {/* Reset any open crop dialog when connectivity changes. */}
               <AvatarUpload key={isOnline ? 'photo-online' : 'photo-offline'} currentAvatarUrl={avatarUrl} name={displayName} />
             </fieldset>
@@ -481,7 +480,7 @@ export default function Profile() {
         </motion.header>
         {!isOnline && (
           <div id="profile-offline-notice" role="status" className="border border-line-dark bg-surface-1 p-4">
-            <p className="type-instrument text-xs sm:text-sm flex items-center gap-2 text-bone-2">
+            <p className="type-instrument flex items-center gap-2 text-bone-2">
               <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-bone-2" />
               Offline / {profile ? 'Last loaded profile' : 'Saved account details'}
             </p>
@@ -491,7 +490,7 @@ export default function Profile() {
 
         <motion.div variants={containerVariants} initial={enableAnimations ? 'hidden' : false} animate="visible" className="min-w-0 space-y-6">
           <motion.div variants={enableAnimations ? revealVariants : undefined} className="min-w-0">
-            <p className="type-instrument text-xs sm:text-sm mb-3 text-bone-2">02 / Certifications</p>
+            <p className="type-instrument mb-3 text-bone-2">02 / Certifications</p>
             <MyCertificationsSection
               userId={user?.id}
               driversLicenseNumber={profile?.drivers_license_number ?? null}
@@ -526,7 +525,7 @@ export default function Profile() {
                 { label: 'Last Updated', value: profile?.updated_at ? formatTimestamp(profile.updated_at) : 'Never', icon: RefreshCw },
               ].map((item) => (
                 <div key={item.label} className="min-w-0 border-b border-line-light py-4">
-                  <dt className="type-instrument text-xs sm:text-sm flex items-center gap-2 text-ink"><item.icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />{item.label}</dt>
+                  <dt className="type-instrument flex items-center gap-2 text-ink"><item.icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />{item.label}</dt>
                   <dd className="mt-2 text-base font-medium tabular-nums [overflow-wrap:anywhere]">{item.value}</dd>
                 </div>
               ))}

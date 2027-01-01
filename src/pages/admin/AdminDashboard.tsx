@@ -26,7 +26,7 @@ import { useActiveSection } from "../../components/canopy/useActiveSection";
 import { EASE_CANOPY, reducedMotionFade } from "../../motion/presets";
 
 const PANEL =
-  "relative rounded-none border border-bone/20 bg-surface-2 " +
+  "relative rounded-none border border-bone/20 bg-[#18221c] " +
   "before:pointer-events-none before:absolute before:left-0 before:top-0 before:h-2 before:w-2 before:border-l before:border-t before:border-bone-2 " +
   "after:pointer-events-none after:absolute after:bottom-0 after:right-0 after:h-2 after:w-2 after:border-b after:border-r after:border-bone-2";
 const PRIMARY_BUTTON =
@@ -279,7 +279,7 @@ function ContactRequestModalContent({ request, onClose }: { request: ContactRequ
             </button>
           </div>
           <div className="space-y-2.5 border-t border-line-dark py-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">
+            <div className="type-instrument flex flex-wrap items-center justify-between gap-2 text-bone-2">
               <span>{CONTACT_TOPIC_LABELS[request.topic] ?? request.topic}</span>
               <span>{new Date(request.submitted_at).toLocaleString()}</span>
             </div>
@@ -314,7 +314,7 @@ function SectionShell({
   return (
     <motion.section
       id={id}
-      className="scroll-mt-[calc(var(--app-header-h)_+_24px)] space-y-3 last:pb-6 sm:space-y-4 sm:last:pb-8"
+      className={`scroll-mt-[calc(var(--app-header-h)_+_24px)] last:pb-6 sm:space-y-4 sm:last:pb-8 ${index === 1 ? "space-y-0" : "space-y-3"}`}
       aria-label={label}
       variants={reduce ? reducedMotionFade : orbitalItem}
       initial={reduce ? false : "hidden"}
@@ -322,7 +322,8 @@ function SectionShell({
       viewport={{ once: true, amount: 0.05 }}
       custom={reduce ? 0 : (index - 1) % 3}
     >
-      <div className="flex items-center gap-3">
+      {/* The phone rail already names the opening section; retain its heading for assistive technology. */}
+      <div className={index === 1 ? "sr-only sm:not-sr-only sm:flex sm:items-center sm:gap-3" : "flex items-center gap-3"}>
         <h2 className="type-instrument flex min-w-0 flex-1 items-center gap-3 text-bone-2">
           <span className="shrink-0 tabular-nums">{String(index).padStart(2, "0")} /</span>
           <span>{label}</span>
@@ -584,7 +585,7 @@ export default function AdminDashboard() {
               {/* ------------------------------------------------------------ */}
               <SectionShell id={SECTION_IDS.glance} index={1} label="At a glance" reduce={reduce}>
                 <motion.div
-                  className={`${PANEL} isolate overflow-hidden !bg-surface-1 bg-[radial-gradient(ellipse_at_85%_15%,rgba(0,161,255,0.09),transparent_65%)] p-3 sm:p-8 lg:p-10`}
+                  className={`${PANEL} isolate overflow-hidden !bg-surface-2 bg-[radial-gradient(ellipse_at_85%_15%,rgba(0,161,255,0.09),transparent_65%)] p-3 sm:p-8 lg:p-10`}
                   initial={reduce ? false : { opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
@@ -771,7 +772,7 @@ export default function AdminDashboard() {
 
                             <form aria-label={isEditMode ? "Edit announcement form" : "Create announcement form"} className="flex flex-col gap-4" onSubmit={handleCreateAnnouncement}>
                               {isEditMode && editingAnnouncement && (
-                                <div className="flex items-center gap-2 border-b border-line-dark pb-2 font-mono text-[11px] text-ember">
+                                <div className="type-instrument flex items-center gap-2 border-b border-line-dark pb-2 text-ember">
                                   <Pencil className="h-3 w-3" aria-hidden />
                                   <span className="truncate">
                                     Editing: <strong className="text-bone-50">{editingAnnouncement.title}</strong>
@@ -889,7 +890,7 @@ export default function AdminDashboard() {
                                 <span className="type-instrument w-5 text-bone-2">{String(i + 1).padStart(2, "0")}</span>
                                 <div className="min-w-0 flex-1">
                                   <p className={briefing ? "type-display break-words text-xl text-bone" : "line-clamp-2 break-words text-sm font-medium text-bone-50"}>{briefing?.headline ?? announcement.title}</p>
-                                  {briefing && <p className="mt-1 font-mono text-[11px] leading-relaxed text-bone-2">{briefing.meta}</p>}
+                                  {briefing && <p className="type-instrument mt-1 leading-relaxed text-bone-2">{briefing.meta}</p>}
                                   <p className="mt-1 flex min-w-0 flex-wrap gap-x-1 font-mono text-xs text-bone-2">
                                     {!briefing && <span className="shrink-0">{announcement.date}</span>}
                                     <span className="min-w-0 truncate">{!briefing && "· "}{authorDisplay}</span>
@@ -924,7 +925,7 @@ export default function AdminDashboard() {
                 action={
                   <span className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-none border border-line-dark bg-surface-1 px-3 py-2 text-bone-2">
                     <span className="h-1.5 w-1.5 rounded-full bg-verdant-500" />
-                    <span className="font-mono text-[11px] uppercase tracking-[0.15em]">{contactRequests.length} live</span>
+                    <span className="type-instrument">{contactRequests.length} live</span>
                   </span>
                 }
               >
@@ -969,8 +970,8 @@ export default function AdminDashboard() {
                           )}
                         </div>
                       </div>
-                      {filterEdges.left && <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-surface-2 to-transparent" />}
-                      {filterEdges.right && <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-surface-2 to-transparent" />}
+                      {filterEdges.left && <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-[#18221c] to-transparent" />}
+                      {filterEdges.right && <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-[#18221c] to-transparent" />}
                     </div>
                   )}
 
@@ -1007,7 +1008,7 @@ export default function AdminDashboard() {
                                 {request.email}
                               </a>
                             </div>
-                            <span className="shrink-0 rounded-none border border-line-dark px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.15em] text-bone-2">
+                            <span className="type-instrument shrink-0 rounded-none border border-line-dark px-2 py-0.5 text-bone-2">
                               {CONTACT_TOPIC_LABELS[request.topic] ?? request.topic}
                             </span>
                           </div>
@@ -1050,8 +1051,6 @@ export default function AdminDashboard() {
             </div>
           </div>
         </div>
-
-        <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-[var(--canopy-dock-height)] z-20 h-4 bg-gradient-to-t from-void to-transparent lg:hidden" />
 
         {createPortal(<IncidentLoggingModal isOpen={showIncidentModal} onClose={() => setShowIncidentModal(false)} />, document.body)}
 

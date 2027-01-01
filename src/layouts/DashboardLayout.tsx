@@ -69,16 +69,16 @@ export default function DashboardLayout({
   return (
     <div
       ref={layoutRef}
-      className={`relative isolate h-dvh-safe w-full overflow-hidden pb-[var(--canopy-dock-height)] font-body text-bone [--app-section-rail-top:var(--app-header-h)] [--app-section-rail-desktop-top:calc(var(--app-header-h)+16px)] ${hideHeader ? "[--app-header-h:0px]" : "[--app-header-h:calc(56px+env(safe-area-inset-top,0px))] sm:[--app-header-h:calc(64px+env(safe-area-inset-top,0px))]"}`}
+      className={`relative isolate h-dvh-safe w-full overflow-hidden font-body text-bone [--app-section-rail-top:var(--app-header-h)] [--app-section-rail-desktop-top:calc(var(--app-header-h)+16px)] ${hideHeader ? "[--app-header-h:0px]" : "[--app-header-h:calc(56px+env(safe-area-inset-top,0px))] sm:[--app-header-h:calc(64px+env(safe-area-inset-top,0px))]"}`}
     >
       <div
         data-scroll-container
-        // The shell already reserves the shared dock height plus safe area.
-        // Add 24px inside the viewport so final rows and keyboard-focused
-        // fields clear its top edge without counting the dock height twice.
+        // Keep the scroll viewport full-height with no scrim above the dock.
+        // The shared clearance includes the responsive dock height, safe area
+        // and 24px of breathing room for final rows and focused fields.
         // Safe-area top padding belongs inside the opaque header so its
         // background always paints from y=0, including in standalone mode.
-        className="relative z-10 h-full overflow-y-auto overflow-x-hidden scroll-container scroll-smooth-touch scroll-pb-6 motion-reduce:scroll-auto pb-6"
+        className="relative z-10 h-full overflow-y-auto overflow-x-hidden scroll-container scroll-smooth-touch scroll-pb-[var(--canopy-dock-clearance)] motion-reduce:scroll-auto pb-[var(--canopy-dock-clearance)]"
       >
         {!hideHeader && (
           <InstrumentBar ref={headerRef} title={title} hideTitle={pageHeading} className="pl-[max(1.25rem,env(safe-area-inset-left,0px))] pr-[max(1.25rem,env(safe-area-inset-right,0px))] pt-[env(safe-area-inset-top,0px)] lg:pl-[max(3rem,env(safe-area-inset-left,0px))] lg:pr-[max(3rem,env(safe-area-inset-right,0px))]" />

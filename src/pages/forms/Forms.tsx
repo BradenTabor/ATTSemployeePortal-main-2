@@ -180,14 +180,19 @@ function CornerTicks({ paper = false }: { paper?: boolean }) {
 interface FormCardProps {
   form: FormDefinition;
   index: number;
+  isOnline: boolean;
   horizontal?: boolean;
   onJsaPickerOpen?: () => void;
   complianceStatus?: { dvir: boolean; equipment: boolean; jsa: boolean };
 }
 
-const FormCard = ({ form, index, horizontal = false, onJsaPickerOpen, complianceStatus }: FormCardProps) => {
+const FormCard = ({ form, index, isOnline, horizontal = false, onJsaPickerOpen, complianceStatus }: FormCardProps) => {
   const Icon = form.icon;
   const isExternal = form.type === "external";
+  const isUnavailable = isExternal && !isOnline;
+  const secondaryText = isUnavailable ? "text-bone-2" : "text-ink/80";
+  const dividerClass = isUnavailable ? "border-line-dark" : "border-line-light";
+  const externalNoticeId = `form-${form.id}-external-notice`;
   const useJsaPicker = form.id === "daily-jsa" && onJsaPickerOpen;
   const requiresCompliance = ["dvir", "equipment-inspection", "daily-jsa"].includes(form.id);
   const isComplete = complianceStatus && (
@@ -196,29 +201,30 @@ const FormCard = ({ form, index, horizontal = false, onJsaPickerOpen, compliance
     (form.id === "daily-jsa" && complianceStatus.jsa)
   );
   const cardClass = cn(
-    "group relative flex h-full min-h-[240px] w-full scroll-mb-4 flex-col rounded-none border border-line-light bg-paper p-4 text-left text-ink transition-colors duration-150 ease-[var(--ease-swift)] hover:border-ember hover:bg-paper-2 focus-visible:border-ember active:bg-paper-3 motion-reduce:transition-none sm:min-h-[264px] sm:p-5",
+    "group relative flex h-full min-h-[240px] w-full scroll-mb-4 flex-col rounded-none border border-line-light bg-paper p-4 text-left text-ink transition-colors duration-150 ease-[var(--ease-swift)] hover:border-ember focus-visible:border-ember motion-reduce:transition-none sm:min-h-[264px] sm:p-5",
     horizontal && "sm:grid sm:min-h-[180px] sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6",
+    isUnavailable && "canopy-disabled",
     focusRing
   );
   const cardContent = (
     <>
-      <CornerTicks paper />
+      <CornerTicks paper={!isUnavailable} />
       <div className={cn("mb-4 flex items-center justify-between gap-3", horizontal && "sm:col-span-2")}>
-        <span className="type-instrument sm:text-sm text-ink/80">{String(index + 1).padStart(2, "0")} / FORM</span>
-        <span className={chipClass}>{isExternal ? "Ext" : "Int"}</span>
+        <span className={cn("type-instrument", secondaryText)}>{String(index + 1).padStart(2, "0")} / FORM</span>
+        <span className={cn(chipClass, secondaryText)}>{isExternal ? "Ext" : "Int"}</span>
       </div>
       <div className="mb-4 flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center border border-line-light bg-paper-2 text-ink" aria-hidden="true">
+        <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center border", dividerClass, isUnavailable ? "text-bone-2" : "bg-paper text-ink")} aria-hidden="true">
           <Icon className="h-5 w-5" />
         </span>
         <div className="min-w-0">
           <h3 className="font-display text-[22px] font-semibold leading-tight tracking-[-0.03em]">{form.title}</h3>
-          <p className="mt-2 text-sm leading-relaxed text-ink/80">{form.category}</p>
+          <p className={cn("mt-2 text-sm leading-relaxed", secondaryText)}>{form.category}</p>
         </div>
       </div>
-      <p className={cn("mb-5 flex-1 text-sm leading-relaxed text-ink/80", horizontal && "sm:col-start-1 sm:ml-14")}>{form.description}</p>
+      <p className={cn("mb-5 flex-1 text-sm leading-relaxed", secondaryText, horizontal && "sm:col-start-1 sm:ml-14")}>{form.description}</p>
       <div className={cn("mb-4 flex min-h-7 flex-wrap items-center gap-2", horizontal && "sm:col-start-1 sm:mb-0 sm:ml-14")}>
-        {form.tag && <span className={chipClass}>{form.tag}</span>}
+        {form.tag && <span className={cn(chipClass, secondaryText)}>{form.tag}</span>}
         {complianceStatus && requiresCompliance && (
           <span
             className={cn(chipClass, "inline-flex items-center gap-1.5 border-l border-line-light pl-2")}
@@ -230,15 +236,24 @@ const FormCard = ({ form, index, horizontal = false, onJsaPickerOpen, compliance
           </span>
         )}
       </div>
-      <div className={cn("flex items-center justify-between gap-3 border-t border-line-light pt-4 text-sm text-ink/80", horizontal && "sm:col-start-2 sm:row-start-2 sm:row-span-3 sm:flex-col sm:items-end sm:justify-center sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0")}>
-        <span className="inline-flex items-center gap-2">
-          {isExternal && <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />}
-          {isExternal ? "New tab" : "In-portal"}
-        </span>
-        <span className="inline-flex items-center gap-2 font-semibold text-ink">
-          Open
-          <ArrowRight className="h-4 w-4 text-ember transition-transform duration-150 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-reduce:transition-none" aria-hidden="true" />
-        </span>
+      <div className={cn("flex flex-col gap-3 border-t pt-4 text-sm", dividerClass, secondaryText, horizontal && "sm:col-start-2 sm:row-start-2 sm:row-span-3 sm:max-w-64 sm:justify-center sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0")}>
+        {isExternal && (
+          <span id={externalNoticeId} className="flex items-start gap-2 font-mono text-[13px] leading-relaxed sm:text-sm">
+            <ExternalLink className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              Opens Google Forms · may require Google sign-in.
+              <span className="sr-only"> Opens in a new tab.</span>
+              {isUnavailable && <span className="mt-2 block">Internet required. Google Forms won’t open offline. Reconnect to open.</span>}
+            </span>
+          </span>
+        )}
+        <div className="flex items-center justify-between gap-3">
+          <span>{isExternal ? isUnavailable ? "Offline" : "New tab" : "In-portal"}</span>
+          <span className={cn("inline-flex items-center gap-2 font-semibold", isUnavailable ? "text-bone-2" : "text-ink")}>
+            {isUnavailable ? "Unavailable" : "Open"}
+            <ArrowRight className={cn("h-4 w-4", !isUnavailable && "text-ember transition-transform duration-150 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-reduce:transition-none")} aria-hidden="true" />
+          </span>
+        </div>
       </div>
     </>
   );
@@ -246,7 +261,16 @@ const FormCard = ({ form, index, horizontal = false, onJsaPickerOpen, compliance
   return (
     <AdaptiveCardWrapper className="h-full" revealDelay={Math.min(index * 0.04, 0.16)}>
       {isExternal ? (
-        <a href={form.url} target="_blank" rel="noopener noreferrer" className={cardClass}>
+        <a
+          href={isUnavailable ? undefined : form.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cardClass}
+          role={isUnavailable ? "link" : undefined}
+          tabIndex={isUnavailable ? 0 : undefined}
+          aria-disabled={isUnavailable || undefined}
+          aria-describedby={externalNoticeId}
+        >
           {cardContent}
         </a>
       ) : useJsaPicker ? (
@@ -265,11 +289,12 @@ const FormCard = ({ form, index, horizontal = false, onJsaPickerOpen, compliance
 interface FormCategorySectionProps {
   category: FormCategory;
   forms: FormDefinition[];
+  isOnline: boolean;
   onJsaPickerOpen?: () => void;
   complianceStatus?: FormCardProps["complianceStatus"];
 }
 
-const FormCategorySection = ({ category, forms, onJsaPickerOpen, complianceStatus }: FormCategorySectionProps) => (
+const FormCategorySection = ({ category, forms, isOnline, onJsaPickerOpen, complianceStatus }: FormCategorySectionProps) => (
   <section className="min-w-0 space-y-4 border-t border-line-dark pt-4 sm:space-y-5 sm:pt-6" aria-label={category}>
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
@@ -279,13 +304,14 @@ const FormCategorySection = ({ category, forms, onJsaPickerOpen, complianceStatu
         </h2>
         <p className="mt-2 hidden text-sm leading-relaxed text-bone-2 sm:block">{CATEGORY_META[category].description}</p>
       </div>
-      <span className="type-instrument sm:text-sm shrink-0 py-1 text-bone-2">{forms.length} form{forms.length !== 1 ? "s" : ""}</span>
+      <span className="type-instrument shrink-0 py-1 text-bone-2">{forms.length} form{forms.length !== 1 ? "s" : ""}</span>
     </div>
     <div className={cn("grid grid-cols-1 gap-4", forms.length === 2 ? "sm:grid-cols-2" : forms.length > 2 && "sm:grid-cols-2 xl:grid-cols-3")}>
       {forms.map((form) => (
         <FormCard
           key={form.id}
           form={form}
+          isOnline={isOnline}
           index={formsCatalog.indexOf(form)}
           horizontal={forms.length === 1}
           onJsaPickerOpen={onJsaPickerOpen}
@@ -305,7 +331,7 @@ const searchInputId = "forms-search";
 
 const SearchBar = ({ value, onChange }: SearchBarProps) => (
   <div className="min-w-0">
-    <label htmlFor={searchInputId} className="type-instrument sm:text-sm mb-2 block text-bone-2">01 / Find a form</label>
+    <label htmlFor={searchInputId} className="type-instrument mb-2 block text-bone-2">01 / Find a form</label>
     <div className="relative">
       <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-2" aria-hidden="true" />
       <input
@@ -428,12 +454,12 @@ const EmptyState = ({ query, onReset, onJsaPickerOpen }: { query: string; onRese
       <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone-2 [overflow-wrap:anywhere]">
         {query ? `No results for "${query}". Try a different search.` : "Try a different category or clear filters."}
       </p>
-      <button type="button" onClick={onReset} className={cn("mt-5 min-h-11 rounded-none border border-ember bg-ember px-5 py-3 text-sm font-semibold text-void hover:bg-paper active:bg-paper-2", focusRing)}>
+      <button type="button" onClick={onReset} className={cn("mt-5 min-h-11 rounded-none border border-ember bg-ember px-5 py-3 text-sm font-semibold text-void hover:bg-paper active:bg-paper", focusRing)}>
         Reset search
       </button>
     </div>
     <nav aria-label="Suggested forms" className="min-w-0 border-t border-line-dark pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-      <p className="type-instrument sm:text-sm mb-3 text-bone-2">Suggested forms</p>
+      <p className="type-instrument mb-3 text-bone-2">Suggested forms</p>
       <p className="mb-4 text-sm leading-relaxed text-bone-2">Start with a common field or employee form.</p>
       {formsCatalog.filter((form) => ["daily-jsa", "dvir", "request-time-off"].includes(form.id)).map((form) => {
         const Icon = form.icon;
@@ -457,11 +483,23 @@ function getTodayChicago(): string {
 }
 
 export default function Forms() {
+  const [isOnline, setIsOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<CategoryFilterOption>("All");
   const [jsaPickerOpen, setJsaPickerOpen] = useState(false);
   const [openCriticalTrucks, setOpenCriticalTrucks] = useState<string[]>([]);
   const filterBarRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const updateConnection = () => setIsOnline(navigator.onLine);
+    window.addEventListener("online", updateConnection);
+    window.addEventListener("offline", updateConnection);
+    updateConnection();
+    return () => {
+      window.removeEventListener("online", updateConnection);
+      window.removeEventListener("offline", updateConnection);
+    };
+  }, []);
 
   // The shell owns scrolling. Reserve the measured filter height for anchor
   // navigation and keyboard focus, and restore the shell's padding on exit.
@@ -564,8 +602,8 @@ export default function Forms() {
           <div className="relative isolate grid min-w-0 items-center gap-4 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_12rem] sm:px-6 lg:grid-cols-[minmax(0,1fr)_15rem] lg:px-8">
             <div className="min-w-0">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-bone-2">
-                <p className="type-instrument sm:text-sm">Company Forms</p>
-                <span className="type-instrument sm:text-sm" role="status">{filteredForms.length} of {formsCatalog.length} forms</span>
+                <p className="type-instrument">Company Forms</p>
+                <span className="type-instrument" role="status">{filteredForms.length} of {formsCatalog.length} forms</span>
               </div>
               <h1 className="type-display text-[clamp(1.75rem,5vw,3rem)] text-bone">
                 <span className="inline-block sm:block">Pick the <em className="type-editorial">Form</em></span>{" "}
@@ -610,7 +648,7 @@ export default function Forms() {
               </g>
             </g>
           </svg>
-          <figcaption className="type-instrument sm:text-sm text-right text-bone-2">Field / 01</figcaption>
+          <figcaption className="type-instrument text-right text-bone-2">Field / 01</figcaption>
           </figure>
           </div>
           <div className="relative min-w-0 border-t border-line-dark bg-surface-1 px-4 py-4 sm:px-6 lg:px-8">
@@ -629,7 +667,7 @@ export default function Forms() {
             <div role="status" className="w-full">
               <p className="flex items-center gap-3"><Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />Checking today’s required forms…</p>
               <div aria-hidden="true" className="mt-3 grid grid-cols-3 gap-3">
-                {["jsa", "dvir", "equipment"].map((key) => <div key={key} className="h-7 rounded-none border border-line-light bg-paper-3" />)}
+                {["jsa", "dvir", "equipment"].map((key) => <div key={key} className="h-7 rounded-none border border-line-light bg-ink/5" />)}
               </div>
             </div>
           ) : error ? (
@@ -638,7 +676,7 @@ export default function Forms() {
                 <p className="flex items-center gap-2 font-semibold text-ink"><AlertCircle className="h-4 w-4 shrink-0 text-danger" aria-hidden="true" />Compliance status unavailable</p>
                 <p className="mt-1">Forms are still accessible. Retry to check today’s completion status.</p>
               </div>
-              <button type="button" onClick={() => void refetch()} className={cn("min-h-11 shrink-0 rounded-none border border-ember px-4 text-ink hover:bg-paper-2 active:bg-paper-3", focusRing)}>Retry status</button>
+              <button type="button" onClick={() => void refetch()} className={cn("min-h-11 shrink-0 rounded-none border border-ember px-4 text-ink hover:bg-ink/5 active:bg-ink/10", focusRing)}>Retry status</button>
             </>
           ) : (
             <>
@@ -662,6 +700,7 @@ export default function Forms() {
               key={category}
               category={category}
               forms={forms}
+              isOnline={isOnline}
               onJsaPickerOpen={() => setJsaPickerOpen(true)}
               complianceStatus={isLoading || error ? undefined : compliance}
             />

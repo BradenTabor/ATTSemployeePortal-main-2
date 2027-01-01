@@ -179,8 +179,9 @@ export function OfflineModeBanner() {
               type="button"
               onClick={handleSync}
               disabled={!isOnline || isSyncing}
+              aria-disabled={!isOnline || isSyncing}
               title={!isOnline ? 'Reconnect to sync queued submissions' : undefined}
-              className="inline-flex min-h-11 items-center gap-2 rounded-none border border-line-dark bg-void px-3 py-2 text-sm font-medium text-bone-2 transition-colors hover:bg-surface-2 active:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:border-dashed disabled:bg-surface-2 motion-reduce:transition-none"
+              className="inline-flex min-h-11 items-center gap-2 rounded-none border border-line-dark px-3 py-2 text-sm font-medium text-bone-2 transition-colors enabled:bg-void enabled:hover:bg-surface-2 enabled:active:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:[--canopy-disabled-text:rgba(224,222,215,0.72)] motion-reduce:transition-none"
             >
               <RefreshCw className={cn("h-3.5 w-3.5 shrink-0", isOnline && isSyncing && "motion-safe:animate-spin")} aria-hidden />
               {!isOnline ? 'Sync when online' : isSyncing ? 'Syncing...' : syncError ? 'Retry' : 'Sync now'}
