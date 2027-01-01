@@ -149,6 +149,17 @@ async function capture(page, route, label, prefix, tiles) {
     } catch { /* ignore offline capture */ }
   }
   files.push(...earlyFiles);
+  // Keyboard-focus evidence on the admin dashboard (desktop)
+  if (prefix === 'desktop' && route === '/admin') {
+    try {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.locator('body').click({ position: { x: 4, y: 4 } }).catch(() => {});
+      for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
+      await sleep(350);
+      const kf = path.join(OUT, 'desktop-admin-keyboard-focus.jpg');
+      await shot(page, kf); files.push(path.basename(kf));
+    } catch { /* ignore */ }
+  }
   // Forms hub empty-search state (desktop)
   if (route === '/forms' && prefix === 'desktop') {
     try {

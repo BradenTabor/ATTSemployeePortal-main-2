@@ -70,6 +70,17 @@ function pickCandidateImages() {
   const scroll = all.filter((p) => /-scroll-\d+/i.test(path.basename(p)) && !isMotion(p) && !reduced.includes(p));
   // Top-of-screen shots + interaction states (everything that is not a scroll tile, motion frame or reduced-motion still).
   const tops = all.filter((p) => !isMotion(p) && !reduced.includes(p) && !scroll.includes(p));
+  // Prioritise the canonical full-screen shots first, then key states, so loading/offline captures never crowd out the main screens.
+  const topRank = (p) => {
+    const b = path.basename(p);
+    if (/^(desktop|mobile)-(home|admin|forms|profile|announcements)\.jpg$/.test(b)) return (b.startsWith('desktop') ? 0 : 1);
+    if (/empty/.test(b)) return 2;
+    if (/home-(error|validation|focus|hover|signup|loading)/.test(b)) return 3;
+    if (/offline/.test(b)) return 4;
+    if (/loading/.test(b)) return 5;
+    return 6;
+  };
+  tops.sort((a, b) => topRank(a) - topRank(b) || a.localeCompare(b));
   const picked = [];
   // Always include one reduced-motion still and a few motion frames when present.
   if (reduced.length) picked.push(reduced[0]);
