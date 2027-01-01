@@ -122,9 +122,12 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 24 `1798812863361-5d1c82a7`: settings-r24 + contact-r24 complete + integrated checks green; safety-r24 blocked needing briefing components; dashboard-r24 blocked needing WelcomeHeader output.
 - Round 24b `1798813528972-52f793c2` (safety-r24b, dashboard-r24b) complete + integrated checks green.
 - Round 23 private capture (`.swarm/private-review/round23`, 101 files; 7 screens incl. /settings,/contact,/team-contacts) + both graders: **Opus 4.13 PASS (D1=5)**, **Astra 4.00 FAIL (only F3=3; F2=5)**. Feedback `docs/design/review/round23-feedback.md`.
-- Round 25 (`coordination/design-round25.json`: forms-profile-r25, contact-settings-r25, admin-announcements-r25, chrome-r25, jsa-chrome-r25) → RUNNING; watcher `proc_cbd1938d82a5` notifies on completion.
-- Build dispatch count: 114 jobs across 51 runs.
-- Next action: integrate round 25 → capture round 24 (new routes /settings,/contact,/team-contacts plus core, max 36) → grade both → capture internal JSA form next (needs wizard steps restyle) → admin subpages + role dashboards; F3 completion evidence remains blocked on safe non-prod write path; final pass + deploy.
+- Round 25 `1798814423578-e0bb753d` (5 jobs) integrated checks green.
+- Round 24 private capture (92 files) graded: Opus 4.13 PASS (7 screens), Astra 4.00 FAIL only F3=3. Feedback `docs/design/review/round23-feedback.md`.
+- Round 26 foundation (vetted ideas `docs/design/improvement-ideas-r26.md`): self-hosted novelty fonts Syne/Unbounded/Instrument Serif, CSS type classes `.type-novel/.type-numeric/.type-editorial-alt`, motion utilities `.anim-*`, CTA colour/shape family `.cta-*`; gates green.
+- Round 26 application (`coordination/design-round26.json`: mobile-admin-r26, mobile-forms-profile-r26, mobile-content-r26, mobile-auth-chrome-r26) → RUNNING; watcher `proc_c755689ec485` notifies on completion.
+- Build dispatch count: 118 jobs across 52 runs.
+- Next action: integrate round 26 → capture round 25 (mobile audit) → grade both → verify mobile fold screenshots → continue JSA wizard steps + admin subpages + role dashboards; F3 completion evidence blocked on safe non-prod write path; final pass + deploy.
 
 ## Actual checks, mutations, cost, remaining unknowns
 - Baseline gates green; every integrated round green: typecheck, lint, unit 976 pass / 43 skipped, build + bundle check.
