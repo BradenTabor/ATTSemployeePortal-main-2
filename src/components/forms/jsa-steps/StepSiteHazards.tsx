@@ -60,9 +60,20 @@ interface ToggleGroupProps {
   cols?: number;
 }
 
+function CornerTicks() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-ink">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </div>
+  );
+}
+
 function ToggleGroup({ items, state, onToggle, cols = 2 }: ToggleGroupProps) {
   return (
-    <div className={cn("grid gap-1.5", cols === 3 ? "grid-cols-3" : "grid-cols-2")}>
+    <div className={cn("grid grid-cols-2 gap-2", cols === 3 && "sm:grid-cols-3")}>
       {items.map((item) => {
         const active = state[item.key];
         return (
@@ -70,14 +81,23 @@ function ToggleGroup({ items, state, onToggle, cols = 2 }: ToggleGroupProps) {
             type="button"
             key={item.key}
             onClick={() => onToggle(item.key)}
+            aria-pressed={!!active}
             className={cn(
-              "rounded-lg border px-2.5 py-2 text-left text-[11px] transition-all touch-manipulation",
+              "flex min-h-11 min-w-0 flex-wrap items-center gap-2 rounded-none border px-2.5 py-3 text-left text-sm leading-snug transition-colors touch-manipulation motion-reduce:transition-none",
               active
-                ? "border-emerald-500/40 bg-emerald-500/15 text-white font-medium"
-                : "border-white/10 bg-black/30 text-gray-400 active:bg-white/10"
+                ? "border-ember bg-ember/10 text-ink font-medium"
+                : "border-line-light bg-paper-2 text-ink hover:border-ink hover:bg-paper-3 active:border-ember"
             )}
           >
-            {item.label}
+            <span aria-hidden="true" className={cn("flex h-4 w-4 shrink-0 items-center justify-center border", active ? "border-ember bg-ember text-void" : "border-ink-2")}>
+              {active && <span className="h-1.5 w-1.5 bg-void" />}
+            </span>
+            <span className="min-w-0 flex-1 break-words">{item.label}</span>
+            {active && ELECTRICAL_HAZARD_KEYS.includes(item.key) && (
+              <span className="border border-danger bg-danger/10 px-1.5 py-1 font-mono text-[11px] uppercase tracking-wide text-[#9F2529]">
+                High risk
+              </span>
+            )}
           </button>
         );
       })}
@@ -95,12 +115,13 @@ export function StepSiteHazards({
   const canShowElectricalSection = hasElectricalHazard && onElectricalHazardChange != null;
 
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 space-y-4 text-bone">
       {/* Electrical Hazards */}
-      <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 space-y-3">
-        <div className="flex items-center gap-2">
-          <Zap className="w-4 h-4 text-amber-400" />
-          <p className="text-xs text-amber-200 uppercase font-mono font-medium tracking-[0.14em]">
+      <div className="relative space-y-3 rounded-none border border-line-light bg-paper p-3 text-ink sm:p-4">
+        <CornerTicks />
+        <div className="flex items-center gap-2 border-b border-line-light pb-3">
+          <Zap aria-hidden="true" className="h-4 w-4 shrink-0 text-ink" />
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink">
             Electrical Hazards
           </p>
         </div>
@@ -121,10 +142,11 @@ export function StepSiteHazards({
       )}
 
       {/* Traffic Hazards */}
-      <div className="space-y-3">
-        <div className="flex items-center gap-2">
-          <Car className="w-4 h-4 text-emerald-400" />
-          <p className="text-xs text-white/70 uppercase font-mono font-medium tracking-[0.14em]">
+      <div className="relative space-y-3 rounded-none border border-line-light bg-paper p-3 text-ink sm:p-4">
+        <CornerTicks />
+        <div className="flex items-center gap-2 border-b border-line-light pb-3">
+          <Car aria-hidden="true" className="h-4 w-4 shrink-0 text-ink" />
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink">
             Traffic Hazards
           </p>
         </div>
@@ -136,10 +158,11 @@ export function StepSiteHazards({
       </div>
 
       {/* Work Zone Setup */}
-      <div className="space-y-3">
-        <div className="flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 text-emerald-400" />
-          <p className="text-xs text-white/70 uppercase font-mono font-medium tracking-[0.14em]">
+      <div className="relative space-y-3 rounded-none border border-line-light bg-paper p-3 text-ink sm:p-4">
+        <CornerTicks />
+        <div className="flex items-center gap-2 border-b border-line-light pb-3">
+          <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0 text-ink" />
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink">
             Work Zone Setup
           </p>
         </div>

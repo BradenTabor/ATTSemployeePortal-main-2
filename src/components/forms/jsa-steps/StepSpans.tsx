@@ -24,6 +24,17 @@ export interface JsaSpan {
   initials: string;
 }
 
+function CornerTicks() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </div>
+  );
+}
+
 const MAX_SPANS = 21;
 const SPANS_PER_PAGE = 3;
 
@@ -77,10 +88,10 @@ function QuickChip({
       type="button"
       onClick={onClick}
       className={cn(
-        "inline-flex items-center px-2 py-1 rounded-md text-[10px] font-medium transition-all touch-manipulation active:scale-95",
-        variant === "hazard" && "bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25",
-        variant === "mitigation" && "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25",
-        variant === "default" && "bg-white/10 text-white/70 border border-white/20 hover:bg-white/15"
+        "inline-flex min-h-11 items-center rounded-none border px-3 py-2 text-sm font-medium transition-colors touch-manipulation motion-reduce:transition-none",
+        variant === "hazard" && "border-line-light bg-transparent text-ink hover:border-ember hover:bg-ember/10",
+        variant === "mitigation" && "border-line-light bg-transparent text-ink hover:border-ember hover:bg-ember/10",
+        variant === "default" && "border-line-light bg-transparent text-ink hover:border-ink hover:bg-paper-3"
       )}
     >
       {label}
@@ -106,26 +117,24 @@ function CompactSpanRow({
   
   return (
     <motion.div
-      layout
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
+      initial={false}
+      exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
       className={cn(
-        "flex items-center gap-2 px-3 py-2.5 rounded-lg border transition-all cursor-pointer touch-manipulation",
+        "flex min-h-11 items-center gap-2 rounded-none border px-3 py-2.5 transition-colors cursor-pointer touch-manipulation motion-reduce:transition-none",
         isActive
-          ? "border-emerald-500/50 bg-emerald-500/10"
+          ? "border-ember bg-ember/10"
           : hasContent
-          ? "border-emerald-500/20 bg-emerald-500/5 hover:bg-emerald-500/10"
-          : "border-white/10 bg-black/30 hover:bg-white/5"
+          ? "border-line-dark bg-surface-2 hover:border-bone-2"
+          : "border-line-dark bg-surface-1 hover:border-bone-2"
       )}
       onClick={onClick}
     >
       <span
         className={cn(
-          "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0",
+          "flex h-7 w-7 shrink-0 items-center justify-center rounded-none border font-mono text-[11px] tabular-nums",
           hasContent
-            ? "bg-emerald-500/30 text-emerald-200"
-            : "bg-white/10 text-white/50"
+            ? "border-bone-2 text-bone"
+            : "border-line-dark text-bone-2"
         )}
       >
         {hasContent ? <CheckCircle2 className="w-3.5 h-3.5" /> : span.spanNumber}
@@ -133,12 +142,12 @@ function CompactSpanRow({
       
       <div className="flex-1 min-w-0">
         <p className={cn(
-          "text-xs truncate",
-          span.location.trim() ? "text-white" : "text-white/40"
+          "text-sm truncate",
+          span.location.trim() ? "text-bone" : "text-bone-2"
         )}>
           {span.location.trim() || "No location"}
         </p>
-        <p className="text-[10px] text-white/40 truncate">
+        <p className="text-sm text-bone-2 truncate">
           {span.hazards.trim() ? span.hazards.substring(0, 40) + "..." : "No hazards documented"}
         </p>
       </div>
@@ -150,7 +159,8 @@ function CompactSpanRow({
             e.stopPropagation();
             onRemove();
           }}
-          className="p-1 text-red-400/60 hover:text-red-400 transition touch-manipulation"
+          aria-label={`Remove span ${span.spanNumber}`}
+          className="flex min-h-11 min-w-11 items-center justify-center rounded-none border border-transparent text-danger transition-colors hover:border-danger hover:bg-danger/10 touch-manipulation motion-reduce:transition-none"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>
@@ -218,18 +228,18 @@ export function StepSpans({
   }, [setSpanPage]);
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4 text-bone">
       {/* Header with Stats & View Toggle */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <p className="text-xs text-white/50">
-            <span className="text-emerald-400 font-semibold">{filledCount}</span> / {spans.length} spans documented
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <p className="text-sm text-bone-2">
+            <span className="font-mono font-semibold tabular-nums text-bone">{filledCount}</span> / {spans.length} spans documented
           </p>
           {spans.length < MAX_SPANS && (
             <button
               type="button"
               onClick={onAddSpan}
-              className="tap-44 relative inline-flex items-center gap-1 text-[10px] text-emerald-400 hover:text-emerald-300 transition touch-manipulation"
+              className="relative inline-flex min-h-11 items-center gap-1 rounded-none border border-line-dark px-3 text-sm text-bone transition-colors hover:border-ember hover:bg-ember/10 touch-manipulation motion-reduce:transition-none"
             >
               <Plus className="w-3 h-3" />
               Add
@@ -238,13 +248,15 @@ export function StepSpans({
         </div>
         
         {/* View Toggle */}
-        <div className="flex items-center gap-1 p-0.5 rounded-lg bg-white/5 border border-white/10">
+        <div className="flex shrink-0 items-center gap-1 rounded-none border border-line-dark bg-surface-1 p-1">
           <button
             type="button"
             onClick={() => setViewMode("cards")}
+            aria-label="Card view"
+            aria-pressed={viewMode === "cards"}
             className={cn(
-              "tap-44 relative p-2 rounded-md transition-all touch-manipulation",
-              viewMode === "cards" ? "bg-emerald-500/20 text-emerald-400" : "text-white/40 hover:text-white/60"
+              "relative flex min-h-11 min-w-11 items-center justify-center rounded-none border border-transparent p-2 transition-colors touch-manipulation motion-reduce:transition-none",
+              viewMode === "cards" ? "border-ember bg-ember/10 text-ember" : "text-bone-2 hover:border-bone-2 hover:text-bone"
             )}
           >
             <LayoutGrid className="w-3.5 h-3.5" />
@@ -252,9 +264,11 @@ export function StepSpans({
           <button
             type="button"
             onClick={() => setViewMode("list")}
+            aria-label="List view"
+            aria-pressed={viewMode === "list"}
             className={cn(
-              "tap-44 relative p-2 rounded-md transition-all touch-manipulation",
-              viewMode === "list" ? "bg-emerald-500/20 text-emerald-400" : "text-white/40 hover:text-white/60"
+              "relative flex min-h-11 min-w-11 items-center justify-center rounded-none border border-transparent p-2 transition-colors touch-manipulation motion-reduce:transition-none",
+              viewMode === "list" ? "border-ember bg-ember/10 text-ember" : "text-bone-2 hover:border-bone-2 hover:text-bone"
             )}
           >
             <List className="w-3.5 h-3.5" />
@@ -266,10 +280,10 @@ export function StepSpans({
       <AnimatePresence mode="wait">
         {viewMode === "list" && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="space-y-1.5 max-h-[400px] overflow-y-auto"
+            key="span-list"
+            initial={false}
+            exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
+            className="relative max-h-[400px] space-y-1.5 overflow-y-auto border border-line-dark bg-void p-2 text-bone"
           >
             {spans.map((span, index) => (
               <CompactSpanRow
@@ -289,9 +303,9 @@ export function StepSpans({
       <AnimatePresence mode="wait">
         {viewMode === "cards" && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            key="span-cards"
+            initial={false}
+            exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
             className="space-y-3"
           >
             {visibleSpans.map((span, localIdx) => {
@@ -301,19 +315,18 @@ export function StepSpans({
               return (
                 <motion.div
                   key={span.spanNumber}
-                  layout
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial={false}
                   data-testid="span-item"
-                  className="rounded-xl border border-white/10 bg-black/30 overflow-hidden"
+                  className="relative min-w-0 rounded-none border border-line-light bg-paper text-ink [color-scheme:light]"
                 >
+                  <CornerTicks />
                   {/* Span Header */}
-                  <div className="flex items-center justify-between px-3 py-2 bg-white/5 border-b border-white/5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-light bg-paper-2 px-3 py-2">
                     <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center text-xs font-bold text-emerald-300">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-none border border-ember font-mono text-[11px] font-medium text-ink">
                         {span.spanNumber}
                       </span>
-                      <span className="text-sm font-semibold text-white">
+                      <span className="text-sm font-semibold text-ink">
                         Span #{span.spanNumber}
                       </span>
                     </div>
@@ -323,7 +336,7 @@ export function StepSpans({
                         <button
                           type="button"
                           onClick={() => copyFromPrevious(globalIndex)}
-                          className="tap-44 relative inline-flex items-center gap-1 px-2 py-1 text-[10px] text-blue-400 hover:text-blue-300 hover:bg-blue-500/10 rounded transition touch-manipulation"
+                          className="relative inline-flex min-h-11 items-center gap-1 rounded-none border border-line-light px-2 py-2 text-sm text-ink transition-colors hover:border-ink hover:bg-paper-3 touch-manipulation motion-reduce:transition-none"
                           title="Copy hazards & mitigation from previous span"
                         >
                           <Copy className="w-3 h-3" />
@@ -335,7 +348,8 @@ export function StepSpans({
                         <button
                           type="button"
                           onClick={() => onRemoveSpan(globalIndex)}
-                          className="inline-flex items-center gap-1 px-2 py-1 text-[10px] text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded transition touch-manipulation"
+                          aria-label={`Remove span ${span.spanNumber}`}
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-none border border-line-light px-2 py-2 text-sm text-[#9F2529] transition-colors hover:border-danger hover:bg-danger/10 touch-manipulation motion-reduce:transition-none"
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>
@@ -346,37 +360,39 @@ export function StepSpans({
                   {/* Span Content */}
                   <div className="p-3 space-y-3">
                     {/* Location & Initials Row */}
-                    <div className="grid gap-2 grid-cols-3">
-                      <div className="col-span-2">
-                        <label className="block text-[10px] font-medium text-white/50 uppercase mb-1">
+                    <div className="grid grid-cols-[minmax(0,1fr)_minmax(5.5rem,0.4fr)] gap-2">
+                      <div className="min-w-0">
+                        <label htmlFor={`span-${span.spanNumber}-location`} className="mb-1 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2">
                           Location / Pole #
                         </label>
                         <input
+                          id={`span-${span.spanNumber}-location`}
                           type="text"
                           value={span.location}
                           onChange={(e) => onSpanChange(globalIndex, "location", e.target.value)}
                           placeholder="e.g., Pole 42, Main St & 5th"
-                          className="w-full rounded-lg border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/50"
+                          className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-base text-ink placeholder:text-ink focus:outline-none focus-visible:border-ember"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-medium text-white/50 uppercase mb-1">
+                        <label htmlFor={`span-${span.spanNumber}-initials`} className="mb-1 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2">
                           Initials
                         </label>
                         <div className="relative">
                           <input
+                            id={`span-${span.spanNumber}-initials`}
                             type="text"
                             value={span.initials}
                             onChange={(e) => onSpanChange(globalIndex, "initials", e.target.value.toUpperCase())}
                             placeholder="ABC"
                             maxLength={4}
-                            className="w-full rounded-lg border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/50 uppercase"
+                            className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-base text-ink placeholder:text-ink focus:outline-none focus-visible:border-ember uppercase"
                           />
                           {userInitials && !span.initials && (
                             <button
                               type="button"
                               onClick={() => autoFillInitials(globalIndex)}
-                              className="tap-44 absolute right-2 top-1/2 -translate-y-1/2 px-1 text-[10px] text-emerald-400 hover:text-emerald-300"
+                              className="mt-1 inline-flex min-h-11 w-full items-center justify-center rounded-none border border-line-light px-1 text-sm text-ink hover:border-ember hover:bg-ember/10"
                             >
                               Use "{userInitials}"
                             </button>
@@ -387,15 +403,15 @@ export function StepSpans({
 
                     {/* Hazards Section */}
                     <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <label className="text-[10px] font-medium text-white/50 uppercase flex items-center gap-1">
-                          <AlertTriangle className="w-3 h-3 text-amber-400" />
+                      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                        <label htmlFor={`span-${span.spanNumber}-hazards`} className="flex items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2">
+                          <AlertTriangle className="w-3 h-3 text-ink-2" />
                           Hazards
                         </label>
                         <button
                           type="button"
                           onClick={() => setShowQuickHazards(showQuickHazards === globalIndex ? null : globalIndex)}
-                          className="tap-44 relative text-[10px] text-amber-400 hover:text-amber-300 flex items-center gap-0.5"
+                          className="relative flex min-h-11 items-center gap-1 rounded-none border border-line-light px-2 text-sm text-ink hover:border-ember hover:bg-ember/10"
                         >
                           Quick Add
                           {showQuickHazards === globalIndex ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -406,10 +422,10 @@ export function StepSpans({
                       <AnimatePresence>
                         {showQuickHazards === globalIndex && (
                           <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: "auto" }}
-                            exit={{ opacity: 0, height: 0 }}
-                            className="flex flex-wrap gap-1 mb-2"
+                            key="quick-hazards"
+                            initial={false}
+                            exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
+                            className="mb-2 flex flex-wrap gap-2 border border-line-light bg-paper-2 p-2"
                           >
                             {COMMON_HAZARDS.map((hazard) => (
                               <QuickChip
@@ -424,25 +440,26 @@ export function StepSpans({
                       </AnimatePresence>
                       
                       <textarea
+                        id={`span-${span.spanNumber}-hazards`}
                         rows={2}
                         value={span.hazards}
                         onChange={(e) => onSpanChange(globalIndex, "hazards", e.target.value)}
                         placeholder="Describe hazards for this span..."
-                        className="w-full rounded-lg border border-white/10 bg-black/50 px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 resize-none"
+                        className="min-h-11 w-full min-w-0 resize-y rounded-none border border-line-light bg-paper-2 px-3 py-2 text-base text-ink placeholder:text-ink focus:outline-none focus-visible:border-ember"
                       />
                     </div>
 
                     {/* Mitigation Section */}
                     <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <label className="text-[10px] font-medium text-white/50 uppercase flex items-center gap-1">
-                          <Shield className="w-3 h-3 text-emerald-400" />
+                      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                        <label htmlFor={`span-${span.spanNumber}-mitigation`} className="flex items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2">
+                          <Shield className="w-3 h-3 text-ink-2" />
                           Mitigation
                         </label>
                         <button
                           type="button"
                           onClick={() => setShowQuickMitigations(showQuickMitigations === globalIndex ? null : globalIndex)}
-                          className="tap-44 relative text-[10px] text-emerald-400 hover:text-emerald-300 flex items-center gap-0.5"
+                          className="relative flex min-h-11 items-center gap-1 rounded-none border border-line-light px-2 text-sm text-ink hover:border-ember hover:bg-ember/10"
                         >
                           Quick Add
                           {showQuickMitigations === globalIndex ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -453,10 +470,10 @@ export function StepSpans({
                       <AnimatePresence>
                         {showQuickMitigations === globalIndex && (
                           <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: "auto" }}
-                            exit={{ opacity: 0, height: 0 }}
-                            className="flex flex-wrap gap-1 mb-2"
+                            key="quick-mitigations"
+                            initial={false}
+                            exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
+                            className="mb-2 flex flex-wrap gap-2 border border-line-light bg-paper-2 p-2"
                           >
                             {COMMON_MITIGATIONS.map((mit) => (
                               <QuickChip
@@ -471,11 +488,12 @@ export function StepSpans({
                       </AnimatePresence>
                       
                       <textarea
+                        id={`span-${span.spanNumber}-mitigation`}
                         rows={2}
                         value={span.mitigation}
                         onChange={(e) => onSpanChange(globalIndex, "mitigation", e.target.value)}
                         placeholder="Describe mitigation steps..."
-                        className="w-full rounded-lg border border-white/10 bg-black/50 px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/50 resize-none"
+                        className="min-h-11 w-full min-w-0 resize-y rounded-none border border-line-light bg-paper-2 px-3 py-2 text-base text-ink placeholder:text-ink focus:outline-none focus-visible:border-ember"
                       />
                     </div>
                   </div>
@@ -488,47 +506,53 @@ export function StepSpans({
 
       {/* Pagination (Card View Only) */}
       {viewMode === "cards" && totalPages > 1 && (
-        <div className="flex items-center justify-center gap-3 pt-2">
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
           <button
             type="button"
             onClick={() => setSpanPage(Math.max(1, spanPage - 1))}
+            aria-label="Previous span page"
             disabled={spanPage === 1}
             className={cn(
-              "inline-flex items-center justify-center w-9 h-9 rounded-full border transition-all touch-manipulation",
+              "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-none border transition-colors touch-manipulation motion-reduce:transition-none",
               spanPage === 1
-                ? "opacity-30 cursor-not-allowed border-white/10 text-white/40"
-                : "border-white/20 text-white hover:bg-white/10"
+                ? "cursor-not-allowed border-dashed border-line-dark bg-transparent text-bone-2"
+                : "border-line-dark text-bone hover:border-bone-2 hover:bg-surface-2"
             )}
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           
-          {/* Page dots */}
-          <div className="flex items-center gap-1.5">
+          {/* Page controls wrap below the arrows on narrow screens. */}
+          <div className="order-last flex w-full flex-wrap items-center justify-center gap-1.5 sm:order-none sm:w-auto">
             {Array.from({ length: totalPages }, (_, i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => setSpanPage(i + 1)}
+                aria-label={`Span page ${i + 1}`}
+                aria-current={spanPage === i + 1 ? "page" : undefined}
                 className={cn(
-                  "w-2 h-2 rounded-full transition-all touch-manipulation",
+                  "flex h-11 w-11 items-center justify-center rounded-none border font-mono text-[11px] tabular-nums transition-colors touch-manipulation motion-reduce:transition-none",
                   spanPage === i + 1
-                    ? "bg-emerald-400 w-4"
-                    : "bg-white/20 hover:bg-white/40"
+                    ? "border-ember bg-ember/10 text-ember"
+                    : "border-line-dark bg-transparent text-bone-2 hover:border-bone-2 hover:text-bone"
                 )}
-              />
+              >
+                {i + 1}
+              </button>
             ))}
           </div>
           
           <button
             type="button"
             onClick={() => setSpanPage(Math.min(totalPages, spanPage + 1))}
+            aria-label="Next span page"
             disabled={spanPage === totalPages}
             className={cn(
-              "inline-flex items-center justify-center w-9 h-9 rounded-full border transition-all touch-manipulation",
+              "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-none border transition-colors touch-manipulation motion-reduce:transition-none",
               spanPage === totalPages
-                ? "opacity-30 cursor-not-allowed border-white/10 text-white/40"
-                : "border-white/20 text-white hover:bg-white/10"
+                ? "cursor-not-allowed border-dashed border-line-dark bg-transparent text-bone-2"
+                : "border-line-dark text-bone hover:border-bone-2 hover:bg-surface-2"
             )}
           >
             <ChevronRight className="w-4 h-4" />
@@ -542,7 +566,7 @@ export function StepSpans({
           type="button"
           onClick={onAddSpan}
           data-testid="add-span"
-          className="w-full py-3 rounded-lg border border-dashed border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:border-emerald-500/50 transition-all flex items-center justify-center gap-2 text-sm font-medium touch-manipulation"
+          className="cta-ember cta-shape-leaf flex min-h-11 w-full items-center justify-center gap-2 border px-4 py-3 text-sm font-semibold touch-manipulation"
         >
           <Plus className="w-4 h-4" />
           Add Another Span

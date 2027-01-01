@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
@@ -34,6 +35,10 @@ export function SectionRail({ sections, active, onJump, mobileResources, classNa
   const mobileStripRef = useRef<HTMLDivElement>(null);
   const sectionsButtonRef = useRef<HTMLButtonElement>(null);
   const [sectionsOpen, setSectionsOpen] = useState(false);
+  const disclosureRef = useRef<HTMLDivElement>(null);
+  const sectionsMenuRef = useRef<HTMLUListElement>(null);
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 24, width: 0 });
+  const [hasMoreBelow, setHasMoreBelow] = useState(false);
   const sectionsMenuId = useId();
   const reducedMotion = useReducedMotion();
   const activeIndex = sections.findIndex((section) => section.id === active);
@@ -51,6 +56,43 @@ export function SectionRail({ sections, active, onJump, mobileResources, classNa
       behavior: reducedMotion ? "auto" : "smooth",
     });
   }, [active, reducedMotion]);
+
+  useLayoutEffect(() => {
+    if (!sectionsOpen) return;
+    const menu = sectionsMenuRef.current;
+    const host = disclosureRef.current;
+    if (!menu || !host) return;
+    const updateEdges = () => {
+      setHasMoreBelow(menu.scrollHeight - menu.clientHeight - menu.scrollTop > 1);
+    };
+    const updatePosition = () => {
+      const rect = host.getBoundingClientRect();
+      setMenuPosition({ top: rect.bottom + 8, left: rect.left, width: rect.width });
+    };
+    const handlePageScroll = (event: Event) => {
+      if (event.target instanceof Node && menu.contains(event.target)) return;
+      updatePosition();
+    };
+    updatePosition();
+    updateEdges();
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(menu);
+    for (const item of menu.children) observer.observe(item);
+    menu.addEventListener("scroll", updateEdges, { passive: true });
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", handlePageScroll, true);
+    return () => {
+      observer.disconnect();
+      menu.removeEventListener("scroll", updateEdges);
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", handlePageScroll, true);
+    };
+  }, [sectionsOpen, sections, mobileResources]);
+
+  const closeSections = () => {
+    setSectionsOpen(false);
+    sectionsButtonRef.current?.focus({ preventScroll: true });
+  };
 
   return (
     <nav aria-label="Page sections" className={cn("relative isolate bg-void", className)}>
@@ -91,7 +133,9 @@ export function SectionRail({ sections, active, onJump, mobileResources, classNa
       <div
         className="px-6 sm:hidden"
         onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setSectionsOpen(false);
+          if (!event.currentTarget.contains(event.relatedTarget) && !sectionsMenuRef.current?.contains(event.relatedTarget)) {
+            setSectionsOpen(false);
+          }
         }}
         onKeyDown={(event) => {
           if (event.key !== "Escape" || !sectionsOpen) return;
@@ -101,7 +145,7 @@ export function SectionRail({ sections, active, onJump, mobileResources, classNa
           sectionsButtonRef.current?.focus({ preventScroll: true });
         }}
       >
-        <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <div ref={disclosureRef} className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <p className="min-w-0 break-words text-sm leading-snug text-bone">
             {activeIndex >= 0 ? <><span className="font-mono text-ember">{String(activeIndex + 1).padStart(2, "0")} / </span>{sections[activeIndex].label}</> : "Page sections"}
           </p>
@@ -111,75 +155,110 @@ export function SectionRail({ sections, active, onJump, mobileResources, classNa
             aria-expanded={sectionsOpen}
             aria-controls={sectionsMenuId}
             onClick={() => setSectionsOpen((open) => !open)}
+            onKeyDown={(event) => {
+              if (!sectionsOpen || !["ArrowDown", "ArrowUp", "Tab"].includes(event.key) || event.shiftKey) return;
+              const items = sectionsMenuRef.current?.querySelectorAll<HTMLButtonElement | HTMLAnchorElement>("button, a[href]");
+              if (!items?.length) return;
+              event.preventDefault();
+              items[event.key === "ArrowUp" ? items.length - 1 : 0].focus();
+            }}
             className="cta-shape-tab flex min-h-11 items-center gap-2 border border-ember bg-void px-3 py-2 text-sm text-ember transition-colors duration-150 hover:bg-ember/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
           >
             Sections
             <ChevronDown aria-hidden="true" className={cn("h-4 w-4 motion-reduce:transform-none", sectionsOpen && "rotate-180")} />
           </button>
-          <ul
-            id={sectionsMenuId}
-            hidden={!sectionsOpen}
-            className="absolute inset-x-0 top-full z-10 mt-2 max-h-[min(50vh,24rem)] overflow-y-auto overscroll-contain rounded-none border border-line-dark bg-void p-1"
-            onKeyDown={(event) => {
-              if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
-              const items = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement | HTMLAnchorElement>("button, a[href]"));
-              if (!items.length) return;
-              const index = items.findIndex((item) => item === document.activeElement);
-              const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 :
-                (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
-              event.preventDefault();
-              items[next].focus();
-            }}
-          >
-            {sections.map((section, index) => {
-              const isActive = section.id === active;
-              return (
-                <li key={section.id}>
-                  <button
-                    type="button"
-                    aria-current={isActive ? "true" : undefined}
-                    onClick={() => {
-                      setSectionsOpen(false);
-                      sectionsButtonRef.current?.focus({ preventScroll: true });
-                      onJump(section.id);
-                    }}
-                    className={cn(
-                      "flex min-h-11 w-full items-center gap-3 rounded-none border px-3 py-2 text-left text-sm transition-colors duration-150 focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none",
-                      isActive ? "border-ember bg-ember/10 text-ember" : "border-transparent text-bone-2 hover:border-line-dark hover:bg-surface-2 hover:text-bone"
-                    )}
-                  >
-                    <span className="shrink-0 font-mono">{String(index + 1).padStart(2, "0")}</span>
-                    <span className="min-w-0 flex-1 break-words">{section.label}</span>
-                    {section.count !== undefined && section.count > 0 && (
-                      <span className={cn("shrink-0 border px-1.5 py-0.5 font-mono", isActive ? "border-ember" : "border-line-dark")}>{section.count}</span>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-            {mobileResources && mobileResources.length > 0 && (
-              <li className="mt-1 border-t border-line-dark pt-2">
-                <p id={`${sectionsMenuId}-resources`} className="px-3 pb-1 text-xs font-medium text-bone-2">Field resources</p>
-                <ul aria-labelledby={`${sectionsMenuId}-resources`}>
-                  {mobileResources.map((resource) => (
-                    <li key={resource.to}>
-                      <Link
-                        to={resource.to}
-                        onClick={() => {
-                          setSectionsOpen(false);
-                          sectionsButtonRef.current?.focus({ preventScroll: true });
-                        }}
-                        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-none border border-transparent px-3 py-2 text-sm text-bone-2 transition-colors duration-150 hover:border-blueprint hover:bg-blueprint/10 hover:text-bone active:border-blueprint active:bg-blueprint/10 focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
-                      >
-                        <span className="min-w-0 break-words">{resource.label}</span>
-                        <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+          {sectionsOpen && createPortal(
+            <div className="fixed inset-0 z-[80] sm:hidden">
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-label="Close page sections"
+                className="absolute inset-0 h-full w-full touch-none cursor-default bg-void/60"
+                onPointerDown={(event) => event.preventDefault()}
+                onClick={closeSections}
+              />
+              <div
+                className="absolute border border-line-dark bg-surface-1"
+                style={{ top: menuPosition.top, left: menuPosition.left, width: menuPosition.width }}
+              >
+                <span aria-hidden="true" className="pointer-events-none absolute inset-px z-10 text-bone-2">
+                  <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+                  <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+                  <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+                  <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+                </span>
+                <ul
+                  ref={sectionsMenuRef}
+                  id={sectionsMenuId}
+                  className="overflow-y-auto overscroll-contain rounded-none bg-surface-1 p-1 pb-[calc(24px+env(safe-area-inset-bottom,0px))] [scroll-padding-block:12px]"
+                  style={{ maxHeight: `max(0px, min(70dvh, 560px, calc(100dvh - ${menuPosition.top}px - var(--canopy-dock-clearance, 96px))))` }}
+                  onKeyDown={(event) => {
+                    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+                    const items = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement | HTMLAnchorElement>("button, a[href]"));
+                    if (!items.length) return;
+                    const index = items.findIndex((item) => item === document.activeElement);
+                    const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 :
+                      (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+                    event.preventDefault();
+                    items[next].focus();
+                  }}
+                >
+                  {sections.map((section, index) => {
+                    const isActive = section.id === active;
+                    return (
+                      <li key={section.id}>
+                        <button
+                          type="button"
+                          aria-current={isActive ? "true" : undefined}
+                          onClick={() => {
+                            setSectionsOpen(false);
+                            sectionsButtonRef.current?.focus({ preventScroll: true });
+                            onJump(section.id);
+                          }}
+                          className={cn(
+                            "flex min-h-11 w-full items-center gap-3 rounded-none border px-3 py-2 text-left text-sm transition-colors duration-150 focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none",
+                            isActive ? "border-ember bg-ember/10 text-ember" : "border-transparent text-bone-2 hover:border-line-dark hover:bg-surface-2 hover:text-bone"
+                          )}
+                        >
+                          <span className="shrink-0 font-mono">{String(index + 1).padStart(2, "0")}</span>
+                          <span className="min-w-0 flex-1 break-words">{section.label}</span>
+                          {section.count !== undefined && section.count > 0 && (
+                            <span className={cn("shrink-0 border px-1.5 py-0.5 font-mono", isActive ? "border-ember" : "border-line-dark")}>{section.count}</span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                  {mobileResources && mobileResources.length > 0 && (
+                    <li className="mt-1 border-t border-line-dark pt-2">
+                      <p id={`${sectionsMenuId}-resources`} className="px-3 pb-1 text-xs font-medium text-bone-2">Field resources</p>
+                      <ul aria-labelledby={`${sectionsMenuId}-resources`} className="space-y-1">
+                        {mobileResources.map((resource) => (
+                          <li key={resource.to}>
+                            <Link
+                              to={resource.to}
+                              onClick={() => {
+                                setSectionsOpen(false);
+                                sectionsButtonRef.current?.focus({ preventScroll: true });
+                              }}
+                              className="cta-blueprint cta-shape-tab flex min-h-11 w-full items-center justify-between gap-3 border px-3 py-2 text-sm text-bone transition-colors duration-150 focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
+                            >
+                              <span className="min-w-0 break-words">{resource.label}</span>
+                              <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
               </li>
             )}
           </ul>
+                {hasMoreBelow && (
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-px bottom-px h-8 bg-gradient-to-t from-surface-1 to-transparent" />
+                )}
+              </div>
+            </div>,
+            document.body
+          )}
         </div>
       </div>
 

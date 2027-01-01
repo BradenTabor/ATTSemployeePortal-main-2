@@ -21,6 +21,13 @@ const SKELETON_BLOCK = "border border-bone/20 bg-bone/10";
 const FEATURED_FRAME = "bg-surface-2 p-4 sm:p-8";
 const FEATURED_GRID = "grid min-w-0 gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,0.38fr)] lg:gap-8";
 const FEATURED_META = "flex min-w-0 flex-col gap-5 border-t border-line-dark pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0";
+const FEATURED_TITLE = "type-novel mt-3 h-[calc(clamp(1.625rem,3.5vw,2.75rem)*1.96)] line-clamp-2 break-words text-balance text-[clamp(1.625rem,3.5vw,2.75rem)] text-bone [overflow-wrap:anywhere] sm:mt-5";
+const FEATURED_DATE = "mt-2 flex min-h-[22px] items-start gap-2 font-mono text-[13px] leading-relaxed tabular-nums text-bone-2";
+const FEATURED_MESSAGE = "mt-3 h-[78px] max-w-[68ch] whitespace-pre-wrap break-words text-base leading-relaxed text-bone-2 line-clamp-3 sm:mt-4 sm:h-[130px] sm:line-clamp-5";
+const ARCHIVE_FRAME = "flex h-full min-h-[304px] min-w-0 flex-col p-5 sm:min-h-[276px]";
+const ARCHIVE_HEADING = "flex min-h-12 min-w-0 flex-col items-start gap-2 sm:min-h-5 sm:flex-row sm:flex-wrap sm:justify-between";
+const ARCHIVE_TITLE = "type-novel mt-3 h-10 line-clamp-2 break-words text-balance text-xl text-bone [overflow-wrap:anywhere]";
+const ARCHIVE_MESSAGE = "mb-5 mt-3 h-[69px] line-clamp-3 break-words text-sm leading-relaxed text-bone-2";
 const CANOPY_OUTLINE = "M120 24 94 66h14l-28 41h27l-22 30h70l-22-30h27l-28-41h14L120 24ZM116 137v17h8v-17";
 const EYEBROW = "type-instrument text-[13px] text-bone-2";
 const DISABLED_CONTROL = "disabled:cursor-not-allowed disabled:!border-dashed disabled:!border-line-dark disabled:!bg-transparent disabled:!text-bone-2";
@@ -119,40 +126,78 @@ function CanopyDiagram({ signature = false }: { signature?: boolean }) {
   );
 }
 
-const AnnouncementsSkeleton = () => (
-  <div role="status" aria-label="Loading announcements" aria-live="polite" aria-busy="true" className={cn(FRAME, FEATURED_FRAME)}>
-    <FrameTicks />
-    <p className="sr-only">Loading announcements…</p>
-    <div aria-hidden="true" className={FEATURED_GRID}>
-      <div className="min-w-0">
-        <div className={cn(SKELETON_BLOCK, "h-4 w-40 max-w-full")} />
-        <div className="mt-5 space-y-2">
-          <div className={cn(SKELETON_BLOCK, "h-[clamp(1.89rem,3.78vw,2.97rem)] w-full max-w-lg")} />
-          <div className={cn(SKELETON_BLOCK, "h-[clamp(1.89rem,3.78vw,2.97rem)] w-2/3")} />
-        </div>
-        <div className="mt-4 max-w-[68ch] space-y-2.5">
-          {["w-full", "w-full", "w-5/6", "w-full", "w-2/3"].map((width, index) => (
-            <div key={index} className={cn(SKELETON_BLOCK, "h-4", width)} />
-          ))}
-        </div>
-      </div>
-      <div className={FEATURED_META}>
-        <div>
-          <div className={cn(SKELETON_BLOCK, "h-4 w-24")} />
-          <div className={cn(SKELETON_BLOCK, "mt-2 h-5 w-40 max-w-full")} />
-        </div>
-        <div className="flex items-center gap-4">
-          <div className={cn(SKELETON_BLOCK, "h-11 w-11 shrink-0 rounded-full")} />
-          <div className="min-w-0 flex-1">
-            <div className={cn(SKELETON_BLOCK, "h-5 w-32 max-w-full")} />
-            <div className={cn(SKELETON_BLOCK, "mt-1 h-5 w-20")} />
+const AnnouncementsSkeleton = ({ archiveCount }: { archiveCount: number }) => (
+  <div role="status" aria-label="Loading announcements" aria-live="polite" aria-busy="true" className="w-full space-y-4 sm:space-y-6">
+    <div className={cn(FRAME, FEATURED_FRAME)}>
+      <FrameTicks />
+      <p className="sr-only">Loading announcements…</p>
+      <div aria-hidden="true" className={FEATURED_GRID}>
+        <div className="min-w-0">
+          <div className={cn(SKELETON_BLOCK, "h-5 w-40 max-w-full")} />
+          <div className={cn(FEATURED_TITLE, "space-y-2")}>
+            <div className={cn(SKELETON_BLOCK, "h-[40%] w-full max-w-lg")} />
+            <div className={cn(SKELETON_BLOCK, "h-[40%] w-2/3")} />
+          </div>
+          <div className={FEATURED_DATE}><div className={cn(SKELETON_BLOCK, "h-5 w-52 max-w-full")} /></div>
+          <div className={cn(FEATURED_MESSAGE, "space-y-2.5")}>
+            {["w-full", "w-full", "w-5/6", "w-full", "w-2/3"].map((width, index) => (
+              <div key={index} className={cn(SKELETON_BLOCK, "h-4", index > 2 && "hidden sm:block", width)} />
+            ))}
           </div>
         </div>
-        <div className="mt-auto min-h-11 border-t border-line-dark pt-4">
-          <div className={cn(SKELETON_BLOCK, "h-5 w-52 max-w-full")} />
+        <div className={FEATURED_META}>
+          <div>
+            <div className={cn(SKELETON_BLOCK, "h-[18.2px] w-24")} />
+            <div className={cn(SKELETON_BLOCK, "mt-2 h-5 w-40 max-w-full")} />
+          </div>
+          <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-4">
+            <div className={cn(SKELETON_BLOCK, "h-11 w-11 shrink-0 rounded-full")} />
+            <div className="min-w-0 flex-1">
+              <div className={cn(SKELETON_BLOCK, "h-5 w-32 max-w-full")} />
+              <div className={cn(SKELETON_BLOCK, "mt-1 h-5 w-20")} />
+            </div>
+            <div className="hidden h-11 sm:col-span-2 sm:block"><div className={cn(SKELETON_BLOCK, "h-5 w-24")} /></div>
+          </div>
+          <div className="min-h-11 sm:hidden"><div className={cn(SKELETON_BLOCK, "h-11 w-40")} /></div>
+          <div className="mt-auto inline-flex min-h-11 items-center border-t border-line-dark pt-4">
+            <div className={cn(SKELETON_BLOCK, "h-5 w-52 max-w-full")} />
+          </div>
         </div>
       </div>
     </div>
+    <ExpandableSection
+      id="announcements-feed"
+      title="Previous Updates"
+      subtitle="Loading earlier broadcasts"
+      icon={<DashboardAvatar variant="jobs" className="h-8 w-8 md:h-10 md:w-10" />}
+      storageKey="announcements-feed-expanded"
+      defaultOpen={true}
+    >
+      <div aria-hidden="true" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {Array.from({ length: archiveCount }, (_, index) => (
+          <div key={index} className={cn(FRAME, ARCHIVE_FRAME)}>
+            <FrameTicks />
+            <div className={ARCHIVE_HEADING}>
+              <div className={cn(SKELETON_BLOCK, "h-5 w-24")} />
+              <div className={cn(SKELETON_BLOCK, "h-5 w-44 max-w-full")} />
+            </div>
+            <div className={cn(ARCHIVE_TITLE, "space-y-1")}>
+              <div className={cn(SKELETON_BLOCK, "h-4 w-3/4")} />
+              <div className={cn(SKELETON_BLOCK, "h-4 w-1/2")} />
+            </div>
+            <div className={cn(ARCHIVE_MESSAGE, "space-y-2")}>
+              <div className={cn(SKELETON_BLOCK, "h-4 w-full")} />
+              <div className={cn(SKELETON_BLOCK, "h-4 w-full")} />
+              <div className={cn(SKELETON_BLOCK, "h-4 w-2/3")} />
+            </div>
+            <div className="mt-auto flex items-center justify-between gap-3 border-t border-line-dark pt-4">
+              <div className={cn(SKELETON_BLOCK, "h-5 w-24")} />
+              <div className={cn(SKELETON_BLOCK, "h-11 w-16")} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </ExpandableSection>
   </div>
 );
 
@@ -210,29 +255,29 @@ const FeaturedAnnouncementCard = ({ announcement, formatDate, isOnline, onClick 
       <FrameTicks />
       <div className={FEATURED_GRID}>
         <div className="min-w-0">
-          <span className={cn(EYEBROW, "inline-flex items-center gap-2")}>
+          <span className={cn(EYEBROW, "flex h-5 items-center gap-2")}>
             <Megaphone className="h-4 w-4" aria-hidden="true" /> 01 / Latest signal
           </span>
-          <h2 className="type-novel mt-3 line-clamp-2 break-words text-balance text-[clamp(1.625rem,3.5vw,2.75rem)] text-bone [overflow-wrap:anywhere] sm:mt-5">
+          <h2 className={FEATURED_TITLE}>
             {displayAnnouncementTitle(announcement)}
           </h2>
-          <p className="mt-2 flex items-start gap-2 font-mono text-[13px] leading-relaxed tabular-nums text-bone-2">
+          <p className={FEATURED_DATE}>
             <Calendar className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             {formatDate(announcement.created_at)}
           </p>
-          <p className="mt-3 max-w-[68ch] whitespace-pre-wrap break-words text-base leading-relaxed text-bone-2 line-clamp-3 sm:mt-4 sm:line-clamp-5">
+          <p className={FEATURED_MESSAGE}>
             {announcement.message}
           </p>
         </div>
         <div className={FEATURED_META}>
           <div>
             <p className={EYEBROW}>Published</p>
-            <p className="mt-2 inline-flex min-w-0 items-center gap-2 text-sm tabular-nums text-bone-2">
+            <p className="mt-2 flex min-w-0 items-center gap-2 text-sm tabular-nums text-bone-2">
               <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
               {formatDate(announcement.created_at)}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-4">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-dark bg-void font-display text-lg text-bone">
               {announcement.author ? announcement.author.charAt(0).toUpperCase() : "A"}
             </div>
@@ -240,19 +285,20 @@ const FeaturedAnnouncementCard = ({ announcement, formatDate, isOnline, onClick 
               <p className="break-words text-sm font-semibold text-bone">{announcement.author || "ATTS Leadership"}</p>
               <p className="mt-1 text-sm text-bone-2">Originator</p>
             </div>
-            <CollectPointsButton
-              announcementId={announcement.id}
-              author={announcement.author}
-              className="hidden sm:flex"
-              isClaimable={true}
-            />
-            {isOnline && announcement.author !== "Safety AI" && (
-              <span className={cn(EYEBROW, "hidden items-center gap-2 sm:inline-flex")}>
-                <span className="h-1.5 w-1.5 bg-bone-2" /> Live
-              </span>
-            )}
+            <div className="hidden min-h-11 flex-wrap items-center gap-3 sm:col-span-2 sm:flex">
+              <CollectPointsButton
+                announcementId={announcement.id}
+                author={announcement.author}
+                isClaimable={true}
+              />
+              {isOnline && announcement.author !== "Safety AI" && (
+                <span className={cn(EYEBROW, "inline-flex items-center gap-2")}>
+                  <span className="h-1.5 w-1.5 bg-bone-2" /> Live
+                </span>
+              )}
+            </div>
           </div>
-          <div className="sm:hidden">
+          <div className="min-h-11 sm:hidden">
             <CollectPointsButton announcementId={announcement.id} author={announcement.author} isClaimable={true} />
           </div>
           <div className="mt-auto inline-flex min-h-11 items-center gap-2 border-t border-line-dark pt-4 text-sm text-bone-2 group-hover/featured:text-bone">
@@ -301,17 +347,17 @@ const AnnouncementCard = forwardRef<HTMLDivElement, AnnouncementCardProps>(
         role="button"
         data-testid="announcement-item"
         aria-label={`Read announcement: ${announcement.title}`}
-        className={cn(FRAME, FOCUS_RING, "anim-lift group flex h-full min-w-0 cursor-pointer flex-col p-5 hover:border-ember motion-safe:hover:!-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none")}
+        className={cn(FRAME, FOCUS_RING, ARCHIVE_FRAME, "anim-lift group cursor-pointer hover:border-ember motion-safe:hover:!-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none")}
       >
         <FrameTicks />
-        <div className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:justify-between">
+        <div className={ARCHIVE_HEADING}>
           <span className={EYEBROW}>{String(index + 2).padStart(2, "0")} / Update</span>
           <span className="font-mono text-[13px] tabular-nums text-bone-2">{formatDate(announcement.created_at)}</span>
         </div>
-        <h3 className="type-novel mt-3 line-clamp-2 break-words text-balance text-xl text-bone [overflow-wrap:anywhere]">
+        <h3 className={ARCHIVE_TITLE}>
           {displayAnnouncementTitle(announcement)}
         </h3>
-        <p className="mb-5 mt-3 line-clamp-3 break-words text-sm leading-relaxed text-bone-2">{announcement.message}</p>
+        <p className={ARCHIVE_MESSAGE}>{announcement.message}</p>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-line-dark pt-4">
           <p className="min-w-0 flex-1 break-words text-sm text-bone-2">{announcement.author || "ATTS"}</p>
           <div className="flex items-center gap-2">
@@ -341,7 +387,7 @@ interface SearchBarProps {
 }
 
 const SearchBar = ({ value, onChange, onClear, visibleCount, totalCount, loading, syncStatus, syncControl }: SearchBarProps) => (
-  <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:gap-3">
+  <div className="grid min-h-[156px] min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 lg:min-h-[85px] lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:gap-3">
     <div className="col-span-2 flex min-w-0 items-center gap-2 lg:col-span-1">
       <div className="relative min-w-0 flex-1">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/80" aria-hidden />
@@ -376,8 +422,8 @@ const SearchBar = ({ value, onChange, onClear, visibleCount, totalCount, loading
       ))}
     </div>
     <div className="col-start-2 row-start-3 justify-self-end lg:col-start-3 lg:row-start-1">{syncControl}</div>
-    <div className="col-start-1 row-start-3 flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink/80 lg:col-span-3 lg:row-start-2 lg:border-t lg:border-line-light lg:pt-2">
-      <div className="tabular-nums" aria-live="polite" aria-label={loading ? "Loading announcement counts" : `Showing ${visibleCount} of ${totalCount} announcements`}>
+    <div className="col-start-1 row-start-3 flex min-h-[52px] min-w-0 flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink/80 lg:col-span-3 lg:row-start-2 lg:min-h-[29px] lg:border-t lg:border-line-light lg:pt-2">
+      <div className="h-5 whitespace-nowrap tabular-nums" aria-live="polite" aria-label={loading ? "Loading announcement counts" : `Showing ${visibleCount} of ${totalCount} announcements`}>
         <span className="text-ink">{loading ? "—" : visibleCount}</span> of {loading ? "—" : totalCount}{loading ? " broadcasts" : " loaded"}
       </div>
       {syncStatus}
@@ -477,19 +523,19 @@ export default function Announcements() {
       <div className="mx-auto w-full max-w-[1320px] min-w-0 bg-void pb-[calc(6rem+env(safe-area-inset-bottom,0px))] pt-2 sm:pt-6" data-testid="announcements" aria-busy={loading}>
         <header className={cn(FRAME, "isolate mb-3 overflow-hidden p-4 sm:mb-5 sm:px-8 sm:py-5")}>
           <FrameTicks />
-          <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_180px] md:items-center lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_180px] lg:gap-6">
+          <div className="grid min-h-[174px] gap-5 md:min-h-[180px] md:grid-cols-[minmax(0,1fr)_180px] md:items-center lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_180px] lg:gap-6">
             <div className="relative z-10 min-w-0">
               <p className={EYEBROW}>01 / Announcements</p>
               <h1 className="type-novel anim-ink-in mt-2 text-[clamp(1.75rem,7.7vw,2rem)] text-bone sm:text-[clamp(2.5rem,4.5vw,3rem)]">
                 The crew <span className="type-editorial-alt">brief.</span>
               </h1>
               <p className="mt-2 max-w-sm pr-24 text-sm leading-snug text-bone-2 sm:mt-3 md:pr-0">Broadcasts from leadership, safety, and operations</p>
-              <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-line-dark pr-24 pt-2 text-[13px] text-bone-2 sm:mt-3 sm:pt-3 md:pr-0">
+              <div className="mt-2 flex min-h-[49px] flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-line-dark pr-24 pt-2 text-[13px] text-bone-2 sm:mt-3 sm:min-h-[37px] sm:pt-3 md:pr-0">
                 <span><span className="type-numeric text-lg text-bone">{loading ? "—" : totalCount}</span> broadcasts</span>
                 {loading ? <span aria-hidden="true" className={cn(SKELETON_BLOCK, "inline-block h-5 w-24")} /> : latestAnnouncement && <span aria-label={`Last updated ${latestDateInfo.date}`}>Updated <span className="sm:hidden">{latestDateInfo.shortDate}</span><span className="hidden sm:inline">{latestDateInfo.date}</span></span>}
               </div>
             </div>
-            <div className="relative z-10 hidden min-w-0 border-l border-line-dark pl-6 lg:block">
+            <div className="relative z-10 hidden min-h-[156px] min-w-0 border-l border-line-dark pl-6 lg:block">
               <p className={EYEBROW}>{searchTerm ? "Latest match" : "Latest broadcast"}</p>
               {loading ? (
                 <div aria-hidden="true" className="mt-3 space-y-2">
@@ -499,8 +545,8 @@ export default function Announcements() {
                 </div>
               ) : latestAnnouncement ? (
                 <>
-                  <p className="mt-3 text-sm leading-relaxed text-bone-2">Newest {latestDateInfo.date}{latestDateInfo.time ? ` at ${latestDateInfo.time}` : ""}</p>
-                  <p className="mt-2 break-words text-sm text-bone-2">From {latestAnnouncement.author || "ATTS Leadership"}</p>
+                  <p className="mt-3 min-h-11 text-sm leading-relaxed text-bone-2">Newest {latestDateInfo.date}{latestDateInfo.time ? ` at ${latestDateInfo.time}` : ""}</p>
+                  <p className="mt-2 min-h-5 break-words text-sm text-bone-2">From {latestAnnouncement.author || "ATTS Leadership"}</p>
                   <button type="button" onClick={() => setSelectedAnnouncement(latestAnnouncement)} className={cn(FOCUS_RING, "anim-underline-draw mt-2 inline-flex min-h-11 items-center gap-2 text-sm text-bone underline decoration-ember underline-offset-4 hover:decoration-bone")}>
                     Read broadcast <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -539,7 +585,7 @@ export default function Announcements() {
             totalCount={totalCount}
             loading={loading}
             syncStatus={(
-              <div role="status" className={cn(EYEBROW, "inline-flex items-center gap-2 text-ink")}>
+              <div role="status" className="inline-flex h-5 items-center gap-2 whitespace-nowrap text-sm text-ink">
                 <span aria-hidden="true" className={cn("h-1.5 w-1.5 shrink-0", loading || refreshing ? "bg-ember" : "bg-ink")} />
                 {loading ? (isOnline ? "Loading broadcasts" : "Loading cache")
                   : isOfflineData || !isOnline ? "Cached / Offline"
@@ -573,7 +619,7 @@ export default function Announcements() {
           )}
         </div>
 
-        {loading ? <AnnouncementsSkeleton /> : <div className="anim-stagger w-full space-y-4 sm:space-y-6">
+        {loading ? <AnnouncementsSkeleton archiveCount={totalCount > 0 ? Math.min(pageSize, Math.max(0, totalCount - 1)) : pageSize} /> : <div className="anim-stagger w-full space-y-4 sm:space-y-6">
           {visibleAnnouncements === 0 ? (
             <EmptyState searchTerm={searchTerm} onClearFilter={() => { setSearchTerm(""); setCurrentPage(1); }} />
           ) : (
