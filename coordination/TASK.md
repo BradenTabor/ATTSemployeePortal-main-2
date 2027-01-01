@@ -114,9 +114,11 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 20 private capture + both graders: **Opus 4.13 PASS (D1=5)**, **Astra 4.00 overall FAIL (only F3=3; F6 now 4)**. Feedback `docs/design/review/round20-feedback.md`.
 - Capture harness now records expanded mobile Sections menu, opened announcement modal, expanded admin disclosure.
 - Round 22 `1798793934439-c5bba542`: forms-r22 + admin-r22 complete + integrated checks green; announcements-r22 blocked needing routes/index.tsx in outputs.
-- Round 22b (`coordination/design-round22b.json`: announcements-r22b with routes/index.tsx) → RUNNING; watcher `proc_d8dd8ac5992a` notifies on completion.
-- Build dispatch count: 93 jobs across 43 runs.
-- Next action: integrate round 22b → capture private round21 (max 30 + expanded states) → grade both → continue F3 evidence (JSA/DVIR internal form workflow + safe write path) + expand Settings, Safety Briefing, admin subpages, role dashboards; final pass then deploy.
+- Round 22b `1798794351966-824911e6` integrated checks green.
+- Round 21 private capture + both graders: **Opus 4.13 PASS (D1=5)**, **Astra 4.13 overall FAIL (only F3=3; F8=5)**. Expanded states existed but were cut by selection at 30; fixed (priority open/expanded, max 32 next). Redaction race on profile loading fixed (double redact). Feedback `docs/design/review/round21-feedback.md`.
+- Round 23 (`coordination/design-round23.json`: forms-r23, announcements-r23, admin-r23, profile-r23) → RUNNING; watcher `proc_096f591d9587` notifies on completion.
+- Build dispatch count: 97 jobs across 44 runs.
+- Next action: integrate round 23 → capture private round22 (max 32, includes open/return shots for desktop+mobile announcements) → grade both → F3 needs non-admin role dashboard + completed form (blocked on test login/safe write path); expand JSA/DVIR, Settings, Safety Briefing, admin subpages, role dashboards; final pass then deploy.
 
 ## Actual checks, mutations, cost, remaining unknowns
 - Baseline gates green; every integrated round green: typecheck, lint, unit 976 pass / 43 skipped, build + bundle check.
