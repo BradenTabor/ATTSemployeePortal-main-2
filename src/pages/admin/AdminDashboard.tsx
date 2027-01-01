@@ -38,6 +38,13 @@ const SECONDARY_BUTTON =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-1 px-5 py-3 font-medium text-bone " +
   "transition-colors duration-150 hover:border-ember hover:bg-surface-3 hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
 
+// Compact this hero's shared KPI band; keep its queries, links and loading states intact.
+const HERO_KPIS =
+  "[&_[aria-busy]]:min-h-[132px] [&_[aria-busy]]:justify-start [&_[aria-busy]]:gap-2 [&_[aria-busy]]:p-3 sm:[&_[aria-busy]]:p-4 " +
+  "[&_[aria-busy]>div:last-child]:mt-0 [&_[aria-busy]>div:last-child]:flex [&_[aria-busy]>div:last-child]:flex-1 [&_[aria-busy]>div:last-child]:flex-col [&_[aria-busy]>div:last-child]:justify-between " +
+  "[&_[aria-busy]>div:last-child>div:last-child]:mt-2 [&_[aria-busy]>div:last-child>div:last-child]:min-h-0 [&_[aria-busy]>div:last-child>div:last-child]:items-end " +
+  "[&_[aria-busy]>div:last-child>div:last-child>p]:text-sm [&_[aria-busy]>div:last-child>div:last-child>p]:leading-5 [&_[aria-busy]>div:last-child>div:last-child>p]:tracking-normal";
+
 // Scope legacy shared control styling to their dashboard hosts.
 const EMBEDDED_SURFACE =
   "[&_*]:!rounded-none [&_*]:!shadow-none [&_*]:!backdrop-blur-none [&_*]:!bg-none " +
@@ -153,7 +160,7 @@ function briefingDisplay(title: string) {
   };
 }
 
-/** Desktop illustration reserves the full trunk/base in flow. */
+/** One blueprint: cropped at the phone hero edge, full trunk/base in desktop flow. */
 function CanopyBlueprint({ reduce }: { reduce: boolean }) {
   return (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 440 340" fill="none"
@@ -661,7 +668,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="relative mt-2 grid items-center sm:mt-4 md:mt-7 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-6">
                       <div className="relative z-10 min-w-0">
-                        <h1 className="type-display text-[clamp(2rem,8.2vw,2.25rem)] text-bone sm:text-[clamp(2.25rem,5vw,4rem)]">
+                        <h1 className="type-display pr-[72px] text-[clamp(2rem,8.2vw,2.25rem)] text-bone sm:pr-24 sm:text-[clamp(2.25rem,5vw,4rem)] md:pr-0">
                           Welcome back,<br />
                           <span className="type-editorial block break-words">{displayName}</span>
                         </h1>
@@ -669,7 +676,7 @@ export default function AdminDashboard() {
                           Every instrument of the operation on one surface — people, broadcasts, requests and safety.
                         </p>
                       </div>
-                      <div className="pointer-events-none hidden md:block md:w-full md:pb-4">
+                      <div className="pointer-events-none absolute -right-24 -top-6 h-44 w-72 overflow-hidden opacity-90 sm:-right-12 sm:-top-8 sm:h-56 sm:w-80 md:static md:h-auto md:w-full md:overflow-visible md:pb-4 md:opacity-100">
                         <CanopyBlueprint reduce={reduce} />
                       </div>
                     </div>
@@ -683,7 +690,9 @@ export default function AdminDashboard() {
                         </span>
                       )}
                     </div>
-                    <AdminKpiBand pendingRequests={contactRequests.length} pendingRequestsLoading={contactLoading} onShowRequests={() => jumpTo(SECTION_IDS.inbox)} />
+                    <div className={HERO_KPIS}>
+                      <AdminKpiBand pendingRequests={contactRequests.length} pendingRequestsLoading={contactLoading} onShowRequests={() => jumpTo(SECTION_IDS.inbox)} />
+                    </div>
                   </div>
                 </motion.div>
               </SectionShell>

@@ -16,7 +16,6 @@ import {
   Wrench,
   CheckCircle2,
   AlertCircle,
-  Loader2,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
@@ -202,8 +201,8 @@ const FormCard = ({ form, index, isOnline, horizontal = false, onJsaPickerOpen, 
     (form.id === "daily-jsa" && complianceStatus.jsa)
   );
   const cardClass = cn(
-    "group relative flex h-full min-h-[240px] w-full scroll-mb-[var(--canopy-dock-clearance)] flex-col rounded-none border border-line-light bg-paper p-4 text-left text-ink transition-colors duration-150 ease-[var(--ease-swift)] hover:border-ember focus-visible:border-ember motion-reduce:transition-none sm:min-h-[264px]",
-    horizontal && "sm:grid sm:min-h-[180px] sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6",
+    "group relative flex h-full min-h-[208px] w-full scroll-mb-[var(--canopy-dock-clearance)] flex-col rounded-none border border-line-light bg-paper p-4 text-left text-ink transition-colors duration-150 ease-[var(--ease-swift)] hover:border-ember focus-visible:border-ember motion-reduce:transition-none sm:min-h-[232px]",
+    horizontal && "sm:grid sm:min-h-[172px] sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6",
     isUnavailable && "canopy-disabled [--canopy-disabled-text:rgba(224,222,215,0.82)]",
     focusRing
   );
@@ -212,7 +211,6 @@ const FormCard = ({ form, index, isOnline, horizontal = false, onJsaPickerOpen, 
       <CornerTicks paper={!isUnavailable} />
       <div className={cn("mb-2 flex items-center justify-between gap-3", horizontal && "sm:col-span-2")}>
         <span className={cn(eyebrowStyle, isUnavailable ? "text-bone-2/70" : "text-ink")}>{String(index + 1).padStart(2, "0")} / FORM</span>
-        <span className={cn(chipClass, secondaryText)}>{isExternal ? "Ext" : "Int"}</span>
       </div>
       <div className="mb-2 flex items-start gap-3">
         <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center border", dividerClass, isUnavailable ? "text-bone-2" : "bg-paper text-ink")} aria-hidden="true">
@@ -220,12 +218,11 @@ const FormCard = ({ form, index, isOnline, horizontal = false, onJsaPickerOpen, 
         </span>
         <div className="min-w-0">
           <h3 className="font-display text-[22px] font-semibold leading-tight tracking-[-0.03em]">{form.title}</h3>
-          <p className={cn("mt-1 text-sm leading-relaxed", secondaryText)}>{form.category}</p>
         </div>
       </div>
-      <p className={cn("mb-3 flex-1 text-sm leading-relaxed", secondaryText, horizontal && "sm:col-start-1 sm:ml-14")}>{form.description}</p>
-      <div className={cn("mb-3 flex min-h-6 flex-wrap items-center gap-2", horizontal && "sm:col-start-1 sm:mb-0 sm:ml-14")}>
-        {form.tag && <span className={cn(chipClass, secondaryText)}>{form.tag}</span>}
+      <p className={cn("mb-2 flex-1 text-sm leading-relaxed", secondaryText, horizontal && "sm:col-start-1 sm:ml-14")}>{form.description}</p>
+      <div className={cn("mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-relaxed", secondaryText, horizontal && "sm:col-start-1 sm:mb-0 sm:ml-14")}>
+        <span>{form.category}{isExternal && " · External"}</span>
         {complianceStatus && requiresCompliance && (
           <span
             className={cn(chipClass, "inline-flex items-center gap-1.5 border-l border-line-light pl-2")}
@@ -237,22 +234,20 @@ const FormCard = ({ form, index, isOnline, horizontal = false, onJsaPickerOpen, 
           </span>
         )}
       </div>
-      <div className={cn("flex flex-col gap-2 border-t pt-3 text-sm", dividerClass, secondaryText, horizontal && "sm:col-start-2 sm:row-start-2 sm:row-span-3 sm:max-w-64 sm:justify-center sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0")}>
+      <div className={cn("mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t pt-2 text-sm", dividerClass, secondaryText, horizontal && "sm:col-start-2 sm:row-start-2 sm:row-span-3 sm:mt-0 sm:max-w-56 sm:flex-col sm:items-start sm:justify-center sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0")}>
         {isExternal && (
-          <span id={externalNoticeId} className="flex items-start gap-2 text-sm leading-relaxed">
-            <ExternalLink className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>
-              Opens Google Forms · may require Google sign-in.
-              <span className="sr-only"> Opens in a new tab.</span>
-              {isUnavailable && <span className="mt-2 block">Internet required. Google Forms won’t open offline. Reconnect to open.</span>}
-            </span>
+          <span id={externalNoticeId} className="min-w-0 flex-1 text-sm leading-relaxed">
+            <span className={isUnavailable ? "sr-only" : undefined}>Google Forms · sign-in may be required.</span>
+            <span className="sr-only"> Opens in a new tab.</span>
+            {isUnavailable && <span>Internet required. Google Forms won’t open offline. Reconnect to open.</span>}
           </span>
         )}
-        <div className="flex items-center justify-between gap-3">
-          <span>{isExternal ? isUnavailable ? "Offline" : "New tab" : "In-portal"}</span>
+        <div className="ml-auto flex shrink-0 items-center gap-3">
           <span className={cn("inline-flex items-center gap-2 font-semibold", isUnavailable ? "text-bone-2" : "text-ink")}>
             {isUnavailable ? "Unavailable" : "Open"}
-            <ArrowRight className={cn("h-4 w-4", !isUnavailable && "text-ember transition-transform duration-150 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-reduce:transition-none")} aria-hidden="true" />
+            {!isUnavailable && (isExternal
+              ? <ExternalLink className="h-4 w-4 text-ember" aria-hidden="true" />
+              : <ArrowRight className="h-4 w-4 text-ember transition-transform duration-150 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-reduce:transition-none" aria-hidden="true" />)}
           </span>
         </div>
       </div>
@@ -411,12 +406,13 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
   <div className="min-w-0">
   <div className="flex min-w-0 items-center gap-3 py-1 sm:hidden">
     <label htmlFor="forms-category-select" className="shrink-0 text-sm text-bone-2">Categories</label>
+    <div className="relative min-w-0 flex-1">
     <select
       id="forms-category-select"
       value={activeCategory}
       onChange={(event) => onChange(event.target.value as CategoryFilterOption)}
       aria-describedby="forms-category-help"
-      className={cn("min-h-11 min-w-0 flex-1 rounded-none border border-ember bg-ember/10 px-3 py-2 text-base text-ember", focusRing)}
+      className={cn("h-11 w-full min-w-0 appearance-none rounded-none border border-ember bg-ember/10 py-2 pl-3 pr-10 text-base text-ember", focusRing)}
     >
       {CATEGORY_OPTIONS.map((category) => (
         <option key={category} value={category} className="bg-void text-bone">
@@ -424,6 +420,11 @@ const CategoryFilter = ({ activeCategory, onChange }: CategoryFilterProps) => {
         </option>
       ))}
     </select>
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ember">
+      <path d="M3.75 3.75H20.25V20.25H3.75Z" />
+      <path d="M8 10L12 14L16 10" />
+    </svg>
+    </div>
   </div>
   <div className="relative hidden min-w-0 sm:block">
   <div id="forms-category-rail" ref={railRef} className="relative flex min-w-0 flex-nowrap snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Form categories" aria-describedby="forms-category-help">
@@ -617,25 +618,30 @@ export default function Forms() {
         )}
         <header className="relative isolate grid rounded-none border border-line-dark bg-void">
           <CornerTicks />
-          <div className="relative isolate grid min-w-0 items-center gap-3 px-4 py-3 sm:grid-cols-2 sm:gap-5 sm:px-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_8rem]">
-            <div className="min-w-0">
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-bone-2">
+          <div className="relative isolate grid min-w-0 items-center gap-5 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(18rem,0.9fr)] sm:gap-8 sm:px-6 sm:py-6 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,0.9fr)_11rem]">
+            <div className="min-w-0 pr-24 sm:pr-0">
+              <div className="mb-3 text-bone-2">
                 <p className={cn(eyebrowStyle, "text-bone-2")}>Company Forms</p>
-                <p className={cn(eyebrowStyle, "shrink-0 text-bone-2")} role="status">{filteredForms.length} of {formsCatalog.length} forms</p>
               </div>
               <h1 className="type-display text-[clamp(1.75rem,3vw,2.25rem)] text-bone">
                 <span className="inline-block">Pick the <em className="type-editorial">Form</em></span>{" "}
                 <span className="inline-block whitespace-nowrap">you need</span>
               </h1>
               <p className="mt-2 hidden max-w-xl text-sm leading-relaxed text-bone-2 sm:block">Organized categories, instant search, and easy access</p>
+              <p className="mt-4 border-t border-line-dark pt-3 text-sm tabular-nums text-bone-2" role="status">{filteredForms.length} of {formsCatalog.length} forms</p>
             </div>
-            <div className={cn("relative flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-none border bg-paper px-4 py-2 text-sm leading-relaxed text-ink sm:py-3", error ? "border-danger" : "border-line-light")} aria-busy={isLoading}>
-              <CornerTicks paper />
+            <div className={cn("relative flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-none border px-4 py-3 text-sm leading-relaxed sm:p-4", isLoading ? "border-line-dark bg-void text-bone" : "bg-paper text-ink", error ? "border-danger" : !isLoading && "border-line-light")} aria-busy={isLoading}>
+              <CornerTicks paper={!isLoading} />
               {isLoading ? (
                 <div role="status" className="w-full">
-                  <p className="flex items-center gap-3"><Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />Checking today’s required forms…</p>
-                  <div aria-hidden="true" className="mt-3 grid grid-cols-3 gap-3">
-                    {["jsa", "dvir", "equipment"].map((key) => <div key={key} className="h-7 rounded-none border border-line-light bg-ink/5" />)}
+                  <p>Checking today’s required forms…</p>
+                  <div aria-hidden="true" className="mt-3 grid grid-cols-3 gap-3 border-t border-line-dark pt-3">
+                    {["jsa", "dvir", "equipment"].map((key) => (
+                      <div key={key} className="h-12 rounded-none border border-line-dark bg-surface-2 p-2">
+                        <div className="h-2 w-2/3 bg-bone/20" />
+                        <div className="mt-2 h-2 w-full bg-bone/20" />
+                      </div>
+                    ))}
                   </div>
                 </div>
               ) : error ? (
@@ -661,11 +667,11 @@ export default function Forms() {
                 </>
               )}
             </div>
-          <figure aria-hidden="true" className="pointer-events-none hidden w-full justify-self-end xl:block">
-          <svg focusable="false" viewBox="0 0 320 280" className="h-24 w-full text-bone-2" fill="none">
+          <figure aria-hidden="true" className="pointer-events-none absolute right-3 top-4 w-24 sm:hidden xl:static xl:block xl:w-full xl:justify-self-end">
+          <svg focusable="false" viewBox="0 0 320 280" className="h-28 w-full text-bone xl:h-44" fill="none">
             <defs>
               <radialGradient id="forms-blueprint-halo">
-                <stop stopColor="var(--bone)" stopOpacity="0.18" />
+                <stop stopColor="var(--bone)" stopOpacity="0.3" />
                 <stop offset="1" stopColor="var(--bone)" stopOpacity="0" />
               </radialGradient>
               <pattern id="forms-orbital-grid" width="24" height="24" patternUnits="userSpaceOnUse">

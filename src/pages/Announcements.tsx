@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, useId, forwardRef, type ReactNode } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { PaginationControls } from "../components/PaginationControls";
 import { RefreshCcw, ChevronRight, Megaphone, Search, Calendar, Expand, WifiOff } from "lucide-react";
 import DashboardLayout from "../layouts/DashboardLayout";
@@ -16,7 +16,9 @@ import { formToast } from "../lib/formToast";
 import { logger } from "../lib/logger";
 
 const FOCUS_RING = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
-const FRAME = "relative rounded-none border border-bone/25 border-t-bone/35 bg-[#1a221d] text-bone";
+const FRAME = "relative rounded-none border border-bone/25 border-t-bone/35 bg-surface-1 text-bone";
+const SKELETON_BLOCK = "border border-bone/20 bg-surface-2";
+const CANOPY_OUTLINE = "M120 24 94 66h14l-28 41h27l-22 30h70l-22-30h27l-28-41h14L120 24ZM116 137v17h8v-17";
 const EYEBROW = "type-instrument text-bone-2";
 const DISABLED_CONTROL = "disabled:cursor-not-allowed disabled:!border-dashed disabled:!border-line-dark disabled:!bg-transparent disabled:!text-bone-2";
 const LOADING_CONTROL = "disabled:!cursor-wait disabled:!border-solid disabled:!border-ink disabled:!bg-ink disabled:!text-paper";
@@ -34,7 +36,8 @@ function FrameTicks({ paper = false }: { paper?: boolean }) {
   );
 }
 
-function CanopyDiagram() {
+function CanopyDiagram({ signature = false }: { signature?: boolean }) {
+  const reduceMotion = useReducedMotion();
   const dotsId = useId();
   const canopyId = useId();
   const canopyDotsId = useId();
@@ -54,7 +57,7 @@ function CanopyDiagram() {
         <pattern id={hatchId} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
           <path d="M0 0v6" strokeWidth="0.6" opacity="0.35" />
         </pattern>
-        <path id={canopyId} d="M120 24 94 66h14l-28 41h27l-22 30h70l-22-30h27l-28-41h14L120 24ZM116 137v17h8v-17" />
+        <path id={canopyId} d={CANOPY_OUTLINE} />
         <clipPath id={canopyClipId}><use href={`#${canopyId}`} /></clipPath>
       </defs>
       <rect x="8" y="8" width="224" height="164" fill={`url(#${dotsId})`} stroke="none" />
@@ -65,7 +68,13 @@ function CanopyDiagram() {
       </g>
       <ellipse cx="120" cy="154" rx="62" ry="12" strokeWidth="0.75" opacity="0.5" />
       <ellipse cx="120" cy="154" rx="47" ry="7" strokeWidth="0.5" opacity="0.65" />
-      <ellipse cx="120" cy="95" rx="105" ry="36" transform="rotate(-24 120 95)" strokeWidth="1.2" opacity="0.8" />
+      <motion.ellipse
+        cx="120" cy="95" rx="105" ry="36" transform="rotate(-24 120 95)" strokeWidth="1.2" opacity="0.8"
+        initial={signature && reduceMotion === false ? { pathLength: 0.12 } : false}
+        whileInView={{ pathLength: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: reduceMotion ? 0 : 0.8, ease: [0.76, 0, 0.24, 1] }}
+      />
       <ellipse cx="120" cy="95" rx="90" ry="29" transform="rotate(24 120 95)" strokeDasharray="1 5" opacity="0.5" />
       <g strokeWidth="0.6" opacity="0.45">
         <path d="m64 58-16 27h9l-18 28h16l-14 21h46m-25 0v17h5v-17M176 46l18 30h-10l21 32h-18l16 26h-41m15 0v17h-5v-17" />
@@ -74,7 +83,14 @@ function CanopyDiagram() {
       <use href={`#${canopyId}`} x="8" y="7" fill={`url(#${hatchId})`} strokeWidth="0.9" opacity="0.65" />
       <use href={`#${canopyId}`} fill="currentColor" fillOpacity="0.07" stroke="none" />
       <rect x="80" y="24" width="80" height="130" fill={`url(#${canopyDotsId})`} stroke="none" clipPath={`url(#${canopyClipId})`} />
-      <use href={`#${canopyId}`} strokeWidth="2.2" />
+      <use href={`#${canopyId}`} strokeWidth="1" opacity="0.45" />
+      <motion.path
+        d={CANOPY_OUTLINE} strokeWidth="2.2"
+        initial={signature && reduceMotion === false ? { pathLength: 0.12 } : false}
+        whileInView={{ pathLength: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: reduceMotion ? 0 : 0.8, ease: [0.2, 0.7, 0.2, 1] }}
+      />
       <path d="m120 26-24 39h14m-28 41h25l-20 29h66M118 139v13" className="text-bone" strokeWidth="0.8" opacity="0.85" />
       <g strokeWidth="1" opacity="0.9">
         <path d="M120 38v111m0-82-14 19m14 6 18 21m-18 7-13 14M97 137l23-30 23 30M105 107l15-24 15 24" />
@@ -94,25 +110,25 @@ function CanopyDiagram() {
 
 const AnnouncementsSkeleton = () => (
   <div role="status" aria-label="Loading announcements" aria-live="polite" aria-busy="true" className="min-h-dvh-safe space-y-6 bg-void">
-    <span className="sr-only">Loading announcements</span>
+    <p className="font-mono text-sm text-bone-2">Loading announcements…</p>
     <div aria-hidden="true" className="space-y-6">
-      <div className="space-y-4 border-b border-line-dark py-6 sm:py-8">
-        <div className="h-3 w-32 bg-surface-2" />
-        <div className="h-12 w-3/4 max-w-lg bg-surface-2" />
-        <div className="h-4 w-1/2 max-w-sm bg-surface-2" />
+      <div className={cn(FRAME, "space-y-4 p-5 sm:px-8 sm:py-6")}>
+        <div className={cn(SKELETON_BLOCK, "h-3 w-32")} />
+        <div className={cn(SKELETON_BLOCK, "h-12 w-3/4 max-w-lg")} />
+        <div className={cn(SKELETON_BLOCK, "h-4 w-1/2 max-w-sm")} />
       </div>
-      <div className="flex min-w-0 items-center gap-3 border border-line-dark p-3 sm:p-4">
-        <div className="h-11 min-w-0 flex-1 bg-surface-2" />
-        <div className="h-11 w-20 shrink-0 bg-surface-2 sm:w-28" />
-        <div className="hidden h-11 w-28 shrink-0 bg-surface-2 sm:block" />
+      <div className={cn(FRAME, "flex min-w-0 items-center gap-3 p-3 sm:p-4")}>
+        <div className={cn(SKELETON_BLOCK, "h-11 min-w-0 flex-1")} />
+        <div className={cn(SKELETON_BLOCK, "h-11 w-20 shrink-0 sm:w-28")} />
+        <div className={cn(SKELETON_BLOCK, "hidden h-11 w-28 shrink-0 sm:block")} />
       </div>
-      <div className="divide-y divide-line-dark border border-line-dark">
+      <div className={cn(FRAME, "divide-y divide-line-dark")}>
         {[0, 1, 2, 3].map((item) => (
           <div key={item} className="space-y-4 p-5 sm:p-6">
-            <div className="h-3 w-24 bg-surface-2" />
-            <div className="h-6 w-3/4 max-w-lg bg-surface-2" />
-            <div className="h-4 w-full bg-surface-2" />
-            <div className="h-4 w-2/3 bg-surface-2" />
+            <div className={cn(SKELETON_BLOCK, "h-3 w-24")} />
+            <div className={cn(SKELETON_BLOCK, "h-6 w-3/4 max-w-lg")} />
+            <div className={cn(SKELETON_BLOCK, "h-4 w-full")} />
+            <div className={cn(SKELETON_BLOCK, "h-4 w-2/3")} />
           </div>
         ))}
       </div>
@@ -169,7 +185,7 @@ const FeaturedAnnouncementCard = ({ announcement, formatDate, isOnline, onClick 
       role="button"
       data-testid="announcement-item"
       aria-label={`Read announcement: ${announcement.title}`}
-      className={cn(FRAME, FOCUS_RING, "group/featured cursor-pointer bg-surface-3 p-5 transition-colors hover:border-ember sm:p-8 motion-reduce:transition-none")}
+      className={cn(FRAME, FOCUS_RING, "group/featured cursor-pointer bg-surface-2 p-5 transition-colors hover:border-ember sm:p-8 motion-reduce:transition-none")}
     >
       <FrameTicks />
       <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,0.38fr)] lg:gap-8">
@@ -437,10 +453,10 @@ export default function Announcements() {
     <DashboardLayout title="Announcements" pageHeading>
       <div className="mx-auto w-full max-w-[1320px] min-w-0 bg-void pb-[calc(6rem+env(safe-area-inset-bottom,0px))] pt-4 sm:pt-6" data-testid="announcements" aria-busy={loading}>
         {loading ? <AnnouncementsSkeleton /> : <>
-        <header className={cn(FRAME, "mb-5 overflow-hidden bg-surface-3 p-5 sm:px-8 sm:py-5")}>
+        <header className={cn(FRAME, "isolate mb-5 overflow-hidden p-5 sm:px-8 sm:py-5")}>
           <FrameTicks />
           <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_180px] md:items-center lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_180px] lg:gap-6">
-            <div className="min-w-0">
+            <div className="relative z-10 min-w-0">
               <p className={EYEBROW}>01 / Announcements</p>
               <h1 className="mt-2 font-display text-[clamp(2.5rem,4.5vw,3rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-bone">
                 The crew <span className="type-editorial">brief.</span>
@@ -451,7 +467,7 @@ export default function Announcements() {
                 {latestAnnouncement && <span aria-label={`Last updated ${latestDateInfo.date}`}>Updated {latestDateInfo.date}</span>}
               </div>
             </div>
-            <div className="hidden min-w-0 border-l border-line-dark pl-6 lg:block">
+            <div className="relative z-10 hidden min-w-0 border-l border-line-dark pl-6 lg:block">
               <p className={EYEBROW}>{searchTerm ? "Latest match" : "Latest broadcast"}</p>
               {latestAnnouncement ? (
                 <>
@@ -465,7 +481,7 @@ export default function Announcements() {
                 <p className="mt-3 text-sm leading-relaxed text-bone-2">{loading ? "Loading the crew brief…" : searchTerm ? "No loaded broadcasts match this filter." : "New broadcasts will appear here."}</p>
               )}
             </div>
-            <div className="pointer-events-none hidden h-40 md:block"><CanopyDiagram /></div>
+            <div className="pointer-events-none absolute -right-8 top-4 z-0 h-44 w-56 opacity-25 md:static md:h-40 md:w-auto md:opacity-100"><CanopyDiagram signature /></div>
           </div>
         </header>
 
