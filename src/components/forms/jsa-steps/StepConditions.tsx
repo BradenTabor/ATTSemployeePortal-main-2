@@ -1,19 +1,20 @@
-import { Check } from "lucide-react";
+import { Check, Cloud, CloudRain, CloudSnow, Droplets, Snowflake, Sun, Thermometer, Wind } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { cn } from "../../../lib/utils";
 import { VoiceInputButton } from "../VoiceInputButton";
 
 const WEATHER_CONDITIONS = [
-  { key: "sunny", label: "☀️ Sunny" },
-  { key: "rain", label: "🌧️ Rain" },
-  { key: "overcast", label: "☁️ Overcast" },
-  { key: "windy", label: "💨 Windy" },
+  { key: "sunny", label: "Sunny", icon: Sun },
+  { key: "rain", label: "Rain", icon: CloudRain },
+  { key: "overcast", label: "Overcast", icon: Cloud },
+  { key: "windy", label: "Windy", icon: Wind },
 ];
 
 const WEATHER_MODIFIERS = [
-  { key: "hot_dry", label: "🔥 Hot / Dry" },
-  { key: "wet", label: "💧 Wet" },
-  { key: "cold", label: "❄️ Cold" },
-  { key: "ice_snow", label: "🌨️ Ice / Snow" },
+  { key: "hot_dry", label: "Hot / Dry", icon: Thermometer },
+  { key: "wet", label: "Wet", icon: Droplets },
+  { key: "cold", label: "Cold", icon: Snowflake },
+  { key: "ice_snow", label: "Ice / Snow", icon: CloudSnow },
 ];
 
 interface StepConditionsProps {
@@ -31,7 +32,7 @@ interface StepConditionsProps {
 
 interface ToggleButtonGroupProps {
   title: string;
-  items: { key: string; label: string }[];
+  items: { key: string; label: string; icon: LucideIcon }[];
   state: Record<string, boolean>;
   onToggle: (key: string) => void;
 }
@@ -43,13 +44,14 @@ function ToggleButtonGroup({
   onToggle,
 }: ToggleButtonGroupProps) {
   return (
-    <div>
+    <div className="min-w-0">
       <p className="text-xs font-medium text-ink-2 uppercase mb-2 font-mono tracking-[0.14em]">
         {title}
       </p>
       <div className="grid gap-2 grid-cols-2">
         {items.map((item) => {
           const active = state[item.key];
+          const Icon = item.icon;
           return (
             <button
               type="button"
@@ -57,14 +59,21 @@ function ToggleButtonGroup({
               onClick={() => onToggle(item.key)}
               aria-pressed={!!active}
               className={cn(
-                "flex min-h-11 items-center justify-between gap-2 rounded-none border px-3 py-2.5 text-left text-sm transition-colors motion-reduce:transition-none touch-manipulation",
+                "flex min-h-11 min-w-0 items-center justify-between gap-1.5 rounded-none border px-2 py-2.5 text-left text-sm transition-colors motion-reduce:transition-none touch-manipulation",
                 active
-                  ? "border-ember bg-ember/10 text-ink font-medium"
+                  ? "border-ember bg-ember/10 text-ember font-medium"
                   : "border-line-light bg-paper text-ink-2 hover:border-ink-2 hover:bg-paper-2 active:bg-paper-3"
               )}
             >
-              <span>{item.label}</span>
-              <Check aria-hidden="true" className={cn("h-4 w-4 shrink-0", active ? "text-ember" : "invisible")} />
+              <span className="flex min-w-0 items-center gap-2">
+                <Icon
+                  aria-hidden="true"
+                  strokeWidth={1.6}
+                  className={cn("h-5 w-5 shrink-0", active ? "text-ember" : "text-blueprint")}
+                />
+                <span className="whitespace-nowrap">{item.label}</span>
+              </span>
+              <Check aria-hidden="true" strokeWidth={1.6} className={cn("h-4 w-4 shrink-0", active ? "text-ember" : "invisible")} />
             </button>
           );
         })}

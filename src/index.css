@@ -408,6 +408,14 @@ input[type="datetime-local"] {
   max-width: 100%;
 }
 
+/* GlassyPickers already places a decorative icon immediately before its input.
+ * Hide only the duplicate WebKit glyph; retain its native hit area, picker
+ * action and editable date/time segments. Plain native inputs stay unchanged. */
+.relative.group > [aria-hidden="true"] + input:is([type="date"], [type="time"], [type="datetime-local"])::-webkit-calendar-picker-indicator {
+  opacity: 0.001;
+  cursor: pointer;
+}
+
 /* ----------------------------------------------------------------------------
  * Components — Canopy primitives usable from any className string
  * -------------------------------------------------------------------------- */

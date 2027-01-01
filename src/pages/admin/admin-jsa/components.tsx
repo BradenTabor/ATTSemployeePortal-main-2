@@ -71,15 +71,15 @@ export function StatCard({
   color: "gold" | "amber" | "emerald" | "blue" | "purple";
 }) {
   return (
-    <div className="anim-lift relative flex min-w-0 items-center gap-4 border border-line-dark bg-surface-1 p-5 text-bone sm:items-start lg:flex-col">
+    <div className="anim-lift relative flex min-h-[72px] min-w-0 items-center gap-2 border border-line-dark bg-surface-1 p-3 text-bone sm:items-start sm:gap-4 sm:p-5 lg:flex-col">
       <JsaFrameTicks />
-      <div aria-hidden="true" className="flex items-center gap-2 text-bone-2 [&>svg]:h-4 [&>svg]:w-4">
+      <div aria-hidden="true" className="flex shrink-0 items-center gap-2 text-bone-2 [&>svg]:h-4 [&>svg]:w-4">
         {icon}
         {color === "emerald" && <span className="h-1.5 w-1.5 rounded-full bg-verdant-500" />}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="type-numeric break-all text-[clamp(1.75rem,3vw,2.5rem)] text-bone">{value.toLocaleString()}</p>
-        <p className="mt-2 font-mono text-[11px] uppercase leading-5 tracking-[0.12em] text-bone-2">{label}</p>
+        <p className="type-numeric break-all text-[22px] text-bone sm:text-[clamp(1.75rem,3vw,2.5rem)]">{value.toLocaleString()}</p>
+        <p className="mt-1 font-mono text-[10px] uppercase leading-4 tracking-[0.08em] text-bone-2 sm:mt-2 sm:text-[11px] sm:leading-5 sm:tracking-[0.12em]">{label}</p>
       </div>
     </div>
   );

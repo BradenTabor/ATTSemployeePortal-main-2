@@ -82,14 +82,17 @@ const SECONDARY = "cta-ink cta-shape-tab inline-flex min-h-11 min-w-11 shrink-0 
 const PAPER_SECONDARY = "cta-shape-tab inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap border border-line-light bg-paper px-3 py-2.5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-paper-3 active:bg-paper-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
 const FIELD = "min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-sm text-ink placeholder:text-ink-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
 
+// Grid the tabs' immediate parent, including the shared control's inner row.
 // Keep shared tab behavior; paint selection on the tab, never its inner layers.
 const OPERATIONS_TABS =
   "[&_*]:!rounded-none [&_*]:!shadow-none [&_*]:!backdrop-blur-none [&_*]:!bg-none [&_*]:!bg-transparent " +
-  "max-sm:[&>div]:!w-full max-sm:[&_div]:!min-w-0 max-sm:[&_div]:!max-w-full " +
-  "max-sm:[&_[role='tablist']]:!grid max-sm:[&_[role='tablist']]:!w-full max-sm:[&_[role='tablist']]:!min-w-0 " +
-  "max-sm:[&_[role='tablist']]:!grid-cols-3 max-sm:[&_[role='tablist']]:!gap-1 max-sm:[&_[role='tablist']]:!p-0 " +
-  "max-sm:[&_[role='tab']]:!w-full max-sm:[&_[role='tab']_svg]:!hidden " +
-  "max-sm:[&_[role='tab']_.text-xs]:!min-w-0 max-sm:[&_[role='tab']_.text-xs]:!px-1 max-sm:[&_[role='tab']_.text-xs]:!text-[11px] " +
+  "max-sm:[&_div]:!w-full max-sm:[&_div]:!min-w-0 max-sm:[&_div]:!max-w-full max-sm:[&_div]:!overflow-visible " +
+  "max-sm:[&_[role='tablist']]:!p-0 " +
+  "max-sm:[&_div:has(>[role='tab'])]:!grid max-sm:[&_div:has(>[role='tab'])]:!grid-cols-3 " +
+  "max-sm:[&_div:has(>[role='tab'])]:!gap-1 max-sm:[&_div:has(>[role='tab'])]:!p-0 " +
+  "max-sm:[&_[role='tab']]:!w-full max-sm:[&_[role='tab']]:!flex-none max-sm:[&_[role='tab']_svg]:!hidden " +
+  "max-sm:[&_[role='tab']_.text-xs]:!min-w-0 max-sm:[&_[role='tab']_.text-xs]:!max-w-[4ch] " +
+  "max-sm:[&_[role='tab']_.text-xs]:!truncate max-sm:[&_[role='tab']_.text-xs]:!px-1 max-sm:[&_[role='tab']_.text-xs]:!text-[10px] " +
   "[&_[role='tab']]:!min-h-11 [&_[role='tab']]:!min-w-0 [&_[role='tab']]:!justify-center " +
   "max-sm:[&_[role='tab']]:!gap-1 [&_[role='tab']]:!whitespace-nowrap [&_[role='tab']]:!border " +
   "[&_[role='tab']]:!border-line-dark max-sm:[&_[role='tab']]:!px-1 [&_[role='tab']]:!py-2.5 " +

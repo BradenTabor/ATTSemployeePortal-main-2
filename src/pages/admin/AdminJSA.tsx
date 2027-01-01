@@ -511,7 +511,7 @@ export function AdminJSAContent() {
           initial={false}
           animate={{ opacity: 1 }}
           transition={{ duration: enableAnimations ? 0.12 : 0 }}
-          className="anim-stagger mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-5"
+          className="anim-stagger mb-6 grid auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5 [&>:last-child]:col-span-2 sm:[&>:last-child]:col-span-1"
         >
           <StatCard icon={<FileText />} label="Total JSAs" value={stats.total} color="gold" />
           <StatCard icon={<FileEdit />} label="Drafts" value={stats.drafts} color="amber" />
