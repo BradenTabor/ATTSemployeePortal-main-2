@@ -62,7 +62,7 @@ import {
 } from "./admin-telemetry";
 
 const PANEL = "relative min-w-0 rounded-none border border-line-dark bg-surface-1 p-3 sm:p-5";
-const CONTROL = "cta-shape-tab inline-flex min-h-11 min-w-11 items-center justify-center border px-3 py-2 font-mono text-[11px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
+const CONTROL = "rounded-none inline-flex min-h-11 min-w-11 items-center justify-center border px-3 py-2 font-mono text-[11px] uppercase tracking-wide transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
 const SELECTED = "border-ember bg-ember/10 text-ember";
 const SECONDARY = "border-line-dark bg-surface-2 text-bone hover:border-bone/50 hover:bg-surface-3";
 
@@ -108,7 +108,7 @@ function StatBox({ label, value, subValue, color = "emerald", icon }: StatBoxPro
       <p className={cn("type-numeric break-words text-lg sm:text-xl", color === "red" ? "text-danger" : "text-bone")}>
         {typeof value === "number" ? value.toLocaleString() : value}
       </p>
-      {subValue && <p className="mt-2 text-xs text-bone-2">{subValue}</p>}
+      {subValue && <p className="mt-2 text-sm text-bone-2">{subValue}</p>}
     </div>
   );
 }
@@ -293,7 +293,7 @@ function FormPerformanceSection({ completionTimes, byType }: FormPerformanceSect
           </div>
           <div>
             <h3 className="font-display text-base font-semibold text-bone">Form Performance</h3>
-            <p className="hidden sm:block text-xs text-bone-2 mt-0.5">Completion times, submission rates, and error tracking</p>
+            <p className="hidden sm:block text-sm text-bone-2 mt-0.5">Completion times, submission rates, and error tracking</p>
           </div>
           <SectionInfo tone="neutral" title="Form Performance">
             <p>How each safety form is doing.</p>
@@ -334,11 +334,11 @@ function FormPerformanceSection({ completionTimes, byType }: FormPerformanceSect
                 </div>
                 <div className="grid grid-cols-2 gap-x-1.5 gap-y-0.5 text-left">
                   <div>
-                    <p className="text-xs font-bold text-ink type-numeric tabular-nums">{item.submitted}</p>
+                    <p className="text-sm font-bold text-ink type-numeric tabular-nums">{item.submitted}</p>
                     <p className="font-mono text-[11px] text-ink-2">Done</p>
                   </div>
                   <div>
-                    <p className={cn("text-xs font-bold type-numeric tabular-nums", completionRate >= 80 ? "text-ink" : completionRate >= 50 ? "text-ink" : "text-ink-2")}>
+                    <p className={cn("text-sm font-bold type-numeric tabular-nums", completionRate >= 80 ? "text-ink" : completionRate >= 50 ? "text-ink" : "text-ink-2")}>
                       {completionRate}%
                     </p>
                     <p className="font-mono text-[11px] text-ink-2">Rate</p>
@@ -424,7 +424,7 @@ function FormPerformanceSection({ completionTimes, byType }: FormPerformanceSect
                   </div>
                 </div>
               ) : (
-                <div className="text-left py-2 text-ink-2 text-xs">
+                <div className="text-left py-2 text-ink-2 text-sm">
                   No submissions yet
                 </div>
               )}
@@ -466,7 +466,7 @@ function AnnouncementSection({ data }: AnnouncementSectionProps) {
         </div>
         <div>
           <h3 className="font-display text-base font-semibold text-bone">Announcements</h3>
-          <p className="hidden sm:block text-xs text-bone-2 mt-0.5">Views and engagement metrics</p>
+          <p className="hidden sm:block text-sm text-bone-2 mt-0.5">Views and engagement metrics</p>
         </div>
         <SectionInfo tone="neutral" title="Announcements">
           <p>How often announcements are opened and read.</p>
@@ -517,7 +517,7 @@ function AnnouncementSection({ data }: AnnouncementSectionProps) {
 
       {/* View Distribution Bar - Compact on mobile */}
       <div className="pt-1.5 sm:mt-4 sm:pt-4 border-t border-line-dark">
-        <div className="hidden sm:flex items-center justify-between text-xs text-bone-2 mb-2">
+        <div className="hidden sm:flex items-center justify-between text-sm text-bone-2 mb-2">
           <span>View Distribution</span>
           <span>AI vs Human-authored content</span>
         </div>
@@ -574,7 +574,7 @@ function DuplicateSection({ data }: DuplicateSectionProps) {
         </div>
         <div>
           <h3 className="font-display text-base font-semibold text-bone">Duplicate Detection</h3>
-          <p className="hidden sm:block text-xs text-bone-2 mt-0.5">Preventing duplicate submissions</p>
+          <p className="hidden sm:block text-sm text-bone-2 mt-0.5">Preventing duplicate submissions</p>
         </div>
         <SectionInfo tone="neutral" title="Duplicate Detection">
           <p>Tracks accidental duplicate form submissions.</p>
@@ -603,7 +603,7 @@ function DuplicateSection({ data }: DuplicateSectionProps) {
           </div>
         </div>
         <div className="text-right">
-          <p className="text-xs font-bold text-bone">{preventionRate}%</p>
+          <p className="type-numeric text-sm font-bold text-bone">{preventionRate}%</p>
           <p className="font-mono text-[11px] text-bone-2">Block rate</p>
         </div>
       </div>
@@ -629,7 +629,7 @@ function DuplicateSection({ data }: DuplicateSectionProps) {
 
       {data.detected > 0 && (
         <div className="pt-1.5 sm:pt-3 border-t border-line-dark">
-          <div className="flex items-center justify-between font-mono text-[11px] sm:text-xs">
+          <div className="flex items-center justify-between font-mono text-[11px] sm:text-sm">
             <span className="text-bone-2">Estimated time saved</span>
             <span className="text-bone font-medium">~{Math.round(data.prevented * 5)} min</span>
           </div>
@@ -731,7 +731,7 @@ function TimelineSection({ data }: TimelineSectionProps) {
           </div>
           <div>
             <h3 className="font-display text-base font-semibold text-bone">Activity Timeline</h3>
-            <p className="hidden sm:block text-xs text-bone-2 mt-0.5">Events over the last 14 days</p>
+            <p className="hidden sm:block text-sm text-bone-2 mt-0.5">Events over the last 14 days</p>
           </div>
           <SectionInfo tone="neutral" title="Activity Timeline">
             <p>Daily trend over the last 14 days.</p>
@@ -772,7 +772,7 @@ function TimelineSection({ data }: TimelineSectionProps) {
       <div className="grid grid-cols-3 gap-1.5 sm:gap-3 mb-2 sm:mb-4 ">
         <motion.div
           className={cn(
-            "cta-shape-tab min-h-11 min-w-0 cursor-pointer border p-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none [&_p]:break-all",
+            "rounded-none min-h-11 min-w-0 cursor-pointer border p-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none [&_p]:break-all",
             activeMetric === 'submissions' || activeMetric === 'all'
               ? SELECTED
               : "bg-surface-2 border-line-dark"
@@ -791,7 +791,7 @@ function TimelineSection({ data }: TimelineSectionProps) {
         </motion.div>
         <motion.div
           className={cn(
-            "cta-shape-tab min-h-11 min-w-0 cursor-pointer border p-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none [&_p]:break-all",
+            "rounded-none min-h-11 min-w-0 cursor-pointer border p-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none [&_p]:break-all",
             activeMetric === 'views' || activeMetric === 'all'
               ? SELECTED
               : "bg-surface-2 border-line-dark"
@@ -810,7 +810,7 @@ function TimelineSection({ data }: TimelineSectionProps) {
         </motion.div>
         <motion.div
           className={cn(
-            "cta-shape-tab min-h-11 min-w-0 cursor-pointer border p-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none [&_p]:break-all",
+            "rounded-none min-h-11 min-w-0 cursor-pointer border p-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none [&_p]:break-all",
             activeMetric === 'errors' || activeMetric === 'all'
               ? SELECTED
               : "bg-surface-2 border-line-dark"
@@ -977,31 +977,34 @@ function RawEventsLog({ events, isLoading }: RawEventsLogProps) {
       className={PANEL}
     >
       <FrameTicks />
-      <div className="relative flex items-center justify-between gap-1.5 sm:gap-2 mb-1.5 sm:mb-4">
+      <div className="relative mb-3 flex min-w-0 flex-wrap items-center justify-between gap-3 sm:mb-4">
         <div className="flex items-center gap-1.5 sm:gap-2">
           <div className="p-1 sm:p-2 rounded-none bg-surface-2 text-bone-2">
             <List className="w-3 sm:w-4 h-3 sm:h-4" />
           </div>
           <div>
             <h3 className="font-display text-base font-semibold text-bone">Events</h3>
-            <p className="hidden sm:block text-xs text-bone-2 mt-0.5">{events.length} recent</p>
+            <p className="hidden sm:block text-sm text-bone-2 mt-0.5">{events.length} recent</p>
           </div>
           <SectionInfo tone="neutral" title="Events">
             <p>A live log of the most recent tracked actions across the app.</p>
             <p>Use the dropdown to filter by type, and tap any row to expand its session, user, and technical details.</p>
           </SectionInfo>
         </div>
+        <div className="relative w-full min-w-0 sm:w-40">
         <select
           aria-label="Filter events by type"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          className="min-h-11 min-w-0 max-w-[55%] rounded-none border border-line-light bg-paper px-3 py-2 font-mono text-[11px] text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
+          className="min-h-11 w-full min-w-0 appearance-none rounded-none border border-line-light bg-paper py-2 pl-3 pr-9 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember [color-scheme:light]"
         >
           <option value="all">All</option>
           {eventTypes.map(type => (
             <option key={type} value={type}>{EVENT_TYPE_META[type]?.label?.substring(0, 10) || type}</option>
           ))}
         </select>
+          <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+        </div>
       </div>
 
       {isLoading ? (
@@ -1011,7 +1014,7 @@ function RawEventsLog({ events, isLoading }: RawEventsLogProps) {
           ))}
         </div>
       ) : filteredEvents.length === 0 ? (
-        <div className="text-center py-4 text-bone-2 text-xs">
+        <div className="text-center py-4 text-bone-2 text-sm">
           No events found
         </div>
       ) : (
@@ -1041,7 +1044,7 @@ function RawEventsLog({ events, isLoading }: RawEventsLogProps) {
                       {meta?.icon || <Activity className="w-3 h-3" />}
                     </div>
                     <div className="min-w-0">
-                      <p className="font-mono text-[11px] sm:text-xs font-medium text-ink truncate">{meta?.label || event.event_name}</p>
+                      <p className="font-mono text-[11px] sm:text-sm font-medium text-ink truncate">{meta?.label || event.event_name}</p>
                       <p className="font-mono text-[11px] text-ink-2 truncate">
                         {new Date(event.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         {event.form_type && ` · ${FORM_TYPE_LABELS[event.form_type] || event.form_type}`}
@@ -1118,7 +1121,7 @@ function RouteAnalytics({ routes, isLoading }: RouteAnalyticsProps) {
         </div>
         <div>
           <h3 className="font-display text-base font-semibold text-bone">Routes</h3>
-          <p className="hidden sm:block text-xs text-bone-2 mt-0.5">Events by page</p>
+          <p className="hidden sm:block text-sm text-bone-2 mt-0.5">Events by page</p>
         </div>
         <SectionInfo tone="neutral" title="Routes">
           <p>Which pages generate the most activity.</p>
@@ -1133,7 +1136,7 @@ function RouteAnalytics({ routes, isLoading }: RouteAnalyticsProps) {
           ))}
         </div>
       ) : routes.length === 0 ? (
-        <div className="text-center py-4 text-bone-2 text-xs">No route data</div>
+        <div className="text-center py-4 text-bone-2 text-sm">No route data</div>
       ) : (
         <div className="space-y-1.5">
           {routes.slice(0, 6).map((route) => {
@@ -1145,7 +1148,7 @@ function RouteAnalytics({ routes, isLoading }: RouteAnalyticsProps) {
                 animate={{ opacity: 1 }}
               >
                 <div className="flex items-center justify-between mb-0.5">
-                  <span className="font-mono text-[11px] sm:text-xs text-bone-2 truncate font-mono">{route.route}</span>
+                  <span className="font-mono text-[11px] sm:text-sm text-bone-2 truncate font-mono">{route.route}</span>
                   <span className="font-mono text-[11px] text-bone-2 type-numeric tabular-nums ml-2 shrink-0">
                     {route.event_count}
                   </span>
@@ -1189,7 +1192,7 @@ function ErrorBreakdownSection({ errors, isLoading }: ErrorBreakdownSectionProps
         <div className="flex-1 min-w-0 flex items-center gap-1.5">
           <div className="min-w-0">
             <h3 className="font-display text-base font-semibold text-bone">Errors</h3>
-            <p className="hidden sm:block text-xs text-bone-2 mt-0.5">Form submission errors</p>
+            <p className="hidden sm:block text-sm text-bone-2 mt-0.5">Form submission errors</p>
           </div>
           <SectionInfo tone="neutral" title="Errors">
             <p>Form submission errors grouped by type and field.</p>
@@ -1213,7 +1216,7 @@ function ErrorBreakdownSection({ errors, isLoading }: ErrorBreakdownSectionProps
       ) : errors.length === 0 ? (
         <div className="text-center py-4">
           <CheckCircle2 className="w-6 h-6 text-bone mx-auto mb-1" />
-          <p className="inline-flex items-center gap-2 text-xs text-bone-2"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-verdant-500" />No errors</p>
+          <p className="inline-flex items-center gap-2 text-sm text-bone-2"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-verdant-500" />No errors</p>
         </div>
       ) : (
         <div className="space-y-1 max-h-[360px] overflow-y-auto pr-0.5">
@@ -1241,7 +1244,7 @@ function ErrorBreakdownSection({ errors, isLoading }: ErrorBreakdownSectionProps
                       <XCircle className="w-3 h-3" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-mono text-[11px] sm:text-xs font-medium text-ink truncate">
+                      <p className="font-mono text-[11px] sm:text-sm font-medium text-ink truncate">
                         {error.error_code || 'Unknown'}
                       </p>
                       <p className="font-mono text-[11px] text-ink-2 truncate">
@@ -1251,7 +1254,7 @@ function ErrorBreakdownSection({ errors, isLoading }: ErrorBreakdownSectionProps
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs font-bold text-danger type-numeric tabular-nums">{error.count}</span>
+                    <span className="text-sm font-bold text-danger type-numeric tabular-nums">{error.count}</span>
                     {isExpanded ? (
                       <ChevronDown className="w-3 h-3 text-ink-2" />
                     ) : (
@@ -1312,7 +1315,7 @@ function ErrorBreakdownSection({ errors, isLoading }: ErrorBreakdownSectionProps
 
 function TelemetrySkeleton() {
   return (
-    <div role="status" aria-label="Loading telemetry" className="space-y-4 motion-safe:animate-pulse sm:space-y-5">
+    <div role="status" aria-label="Loading telemetry" className="space-y-4 motion-safe:animate-pulse sm:space-y-5 [&_.bg-surface-2]:bg-bone/10">
       <div className="space-y-2">
         <div className="mb-3 h-11 w-32 border border-line-dark bg-surface-2" />
         <div className="grid grid-cols-1 gap-1.5 sm:hidden">
@@ -1384,9 +1387,10 @@ export default function AdminTelemetry() {
 
           {/* Editorial title stays visible on first paint. */}
           <div className="col-span-2 min-w-0">
+            <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.14em] text-bone-2">01 / System observability</p>
             <div className="flex items-center gap-2">
               <Database className="hidden h-5 w-5 shrink-0 text-blueprint sm:block" aria-hidden />
-              <h1 className="type-novel text-[clamp(1.65rem,5vw,2.75rem)] text-bone">Telemetry <span className="type-editorial-alt">Dashboard</span></h1>
+              <h1 className="type-novel text-[clamp(1.65rem,5vw,2.75rem)] text-bone">Telemetry <span className="type-editorial-alt italic">Dashboard</span></h1>
             </div>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-bone-2">
               Complete analytics for forms, announcements, and system health
@@ -1394,7 +1398,7 @@ export default function AdminTelemetry() {
           </div>
 
           {/* Mobile-only compact date selector */}
-          <div className="grid min-w-0 grid-cols-3 gap-1 sm:hidden">
+          <div className="col-span-2 grid min-w-0 grid-cols-4 gap-1 sm:hidden">
             {DATE_RANGE_OPTIONS.map((option) => (
               <button
                 key={option.days}
@@ -1451,9 +1455,10 @@ export default function AdminTelemetry() {
             onClick={() => refetch()}
             disabled={isRefetching}
             aria-label="Refresh telemetry"
-            className={cn(CONTROL, SECONDARY, "sm:hidden disabled:cursor-wait disabled:border-dashed disabled:bg-transparent disabled:text-bone-3")}
+            className={cn(CONTROL, SECONDARY, "col-span-2 w-full gap-2 sm:hidden disabled:cursor-wait disabled:border-dashed disabled:bg-transparent disabled:text-bone-3")}
           >
             <RefreshCw className={cn("w-4 h-4", isRefetching && "motion-safe:animate-spin")} aria-hidden />
+            <span>Refresh telemetry</span>
           </button>
         </motion.div>
 
@@ -1473,7 +1478,7 @@ export default function AdminTelemetry() {
             <FrameTicks />
             <AlertTriangle className="w-6 h-6 sm:w-8 sm:h-8 text-danger mx-auto mb-2 sm:mb-3" />
             <h3 className="font-display text-base font-semibold text-bone mb-1.5 sm:mb-2">Error Loading Data</h3>
-            <p className="text-xs sm:text-sm text-bone-2 mb-3 sm:mb-4 break-words">{error.message}</p>
+            <p className="text-sm sm:text-sm text-bone-2 mb-3 sm:mb-4 break-words">{error.message}</p>
             <button
               onClick={() => refetch()}
               className="cta-ember cta-shape-leaf inline-flex min-h-11 items-center justify-center border px-5 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
@@ -1492,7 +1497,7 @@ export default function AdminTelemetry() {
               <Activity className="w-6 h-6 sm:w-8 sm:h-8 text-bone" />
             </div>
             <h3 className="font-display text-base font-semibold text-bone mb-1.5 sm:mb-2">No Telemetry Data Yet</h3>
-            <p className="text-xs sm:text-sm text-bone-2 max-w-md">
+            <p className="text-sm sm:text-sm text-bone-2 max-w-md">
               Telemetry data will appear here once users start interacting with forms and announcements.
             </p>
           </motion.div>
@@ -1541,7 +1546,7 @@ export default function AdminTelemetry() {
 
             {/* Compact Footer */}
             <motion.div
-              className="text-center font-mono text-[11px] sm:text-xs text-bone-2 pt-1.5 sm:pt-4 border-t border-line-dark"
+              className="text-center font-mono text-[11px] sm:text-sm text-bone-2 pt-1.5 sm:pt-4 border-t border-line-dark"
             >
               <p>
                 {new Date(data.period.from).toLocaleDateString()} → {new Date(data.period.to).toLocaleDateString()} · {data.summary.total_events} events

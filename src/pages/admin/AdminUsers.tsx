@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback, memo, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Users, Search, Filter, Mail, Calendar, Shield, X, Clock, Award, Ban, CheckCircle, Trash2, UserCog } from "lucide-react";
+import { Users, Search, Filter, Mail, Calendar, Shield, X, Clock, Award, Ban, CheckCircle, Trash2, UserCog, ChevronDown } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabaseClient";
@@ -21,14 +21,18 @@ const CONTROL =
   "transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember " +
   "disabled:cursor-not-allowed disabled:border-dashed disabled:!border-line-light disabled:!bg-transparent disabled:!text-ink-2 " +
   "disabled:!transform-none motion-reduce:!transform-none motion-reduce:transition-none";
-const SECONDARY = CONTROL + " cta-shape-tab border-line-light bg-paper text-ink hover:bg-paper-3 hover:border-ink/40 active:bg-paper-2";
-const PRIMARY = CONTROL + " cta-ember cta-shape-leaf";
+const SECONDARY = CONTROL + " rounded-none border-line-light bg-paper text-ink hover:bg-paper-3 hover:border-ink/40 active:bg-paper-2";
+const PRIMARY = CONTROL + " cta-ember rounded-none";
 const FIELD =
   "min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper-2 px-3 py-3 text-sm text-ink " +
   "[color-scheme:light] accent-ember placeholder:text-ink-2 focus:border-ember focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember " +
   "disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:text-ink-2 motion-reduce:transition-none";
 const PAPER_FRAME = "relative rounded-none border border-line-light bg-paper text-ink";
 const MODAL_FRAME = PAPER_FRAME + " w-full min-w-0 max-w-md max-h-[min(90dvh,36rem)] overflow-y-auto overscroll-contain p-4 sm:p-6 shadow-[0_24px_80px_rgba(0,0,0,0.55)]";
+
+function SelectChevron() {
+  return <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden />;
+}
 
 function FrameTicks() {
   return (
@@ -187,11 +191,12 @@ const MobileUserCard = ({
         {editingRoleUserId === user.id ? (
           <div className="space-y-2" data-testid="edit-user-form">
             {/* Role Dropdown */}
+            <div className="relative min-w-0">
             <select
               value={pendingRole}
               onChange={(e) => onRoleChange(e.target.value)}
               disabled={savingRole}
-              className={FIELD}
+              className={FIELD + " appearance-none pr-9"}
             >
               <option value="employee">Employee</option>
               <option value="admin">Admin</option>
@@ -201,6 +206,8 @@ const MobileUserCard = ({
               <option value="safety_officer">Safety Officer</option>
               <option value="foreman">Foreman</option>
             </select>
+            <SelectChevron />
+            </div>
 
             {/* Save/Cancel Buttons */}
             <div className="flex gap-2">
@@ -449,16 +456,19 @@ const ExperienceEditModal = ({ user, isOpen, onClose, onSave, saving }: Experien
                 <label className="type-instrument mb-2 block text-ink-2">
                   Experience Level
                 </label>
+                <div className="relative min-w-0">
                 <select
                   value={experienceLevel}
                   onChange={(e) => setExperienceLevel(e.target.value as 'apprentice' | 'journeyman' | 'expert' | '')}
-                  className={FIELD}
+                  className={FIELD + " appearance-none pr-9"}
                 >
                   <option value="">Not Set</option>
                   <option value="apprentice">Apprentice (&lt;1 year)</option>
                   <option value="journeyman">Journeyman (1-5 years)</option>
                   <option value="expert">Expert (5+ years)</option>
                 </select>
+                <SelectChevron />
+                </div>
                 <p className="mt-1.5 text-xs text-ink-2">
                   Used for Safety Forecast crew risk scoring
                 </p>
@@ -568,11 +578,12 @@ const ManagerEditModal = ({
                 {loadingPicker ? (
                   <p className="flex min-h-11 items-center border border-line-light bg-paper-2 px-3 text-sm text-ink-2">Loading users…</p>
                 ) : (
+                  <div className="relative min-w-0">
                   <select
                     value={managerId}
                     onChange={(e) => setManagerId(e.target.value)}
                     disabled={saving}
-                    className={FIELD}
+                    className={FIELD + " appearance-none pr-9"}
                   >
                     <option value="">No manager</option>
                     {options.map((u) => (
@@ -581,6 +592,8 @@ const ManagerEditModal = ({
                       </option>
                     ))}
                   </select>
+                  <SelectChevron />
+                  </div>
                 )}
                 <p className="mt-1.5 text-xs text-ink-2">
                   Used for compliance notifications and reporting
@@ -1325,10 +1338,10 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
 
   const inner = (
     <>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] bg-void px-3 pb-4 pt-3 text-bone sm:px-6 sm:pt-5">
-        <header className={"relative mb-4 border border-line-dark bg-surface-1 p-4 sm:p-6 " + (enableAnimations ? "anim-stagger" : "")}>
-          <FrameTicks />
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line-dark pb-3">
+      <div className={"mx-auto w-full min-w-0 max-w-[1320px] bg-void text-bone " + (embedded ? "" : "px-5 pb-[var(--canopy-dock-clearance)] pt-5 sm:px-8 sm:pt-8 lg:px-12")}>
+        <header className={"relative mb-4 " + (embedded ? "" : "border border-line-dark bg-surface-1 p-4 sm:p-6 ") + (enableAnimations ? "anim-stagger" : "")}>
+          {!embedded && <FrameTicks />}
+          <div className={"flex flex-wrap items-center justify-between gap-3 " + (embedded ? "mb-3" : "mb-4 border-b border-line-dark pb-3")}>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <span className="type-instrument text-bone-2">Admin • Directory</span>
               <span className="type-instrument inline-flex items-center gap-2 text-bone-2">
@@ -1336,18 +1349,16 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
                 {debouncedSearchQuery ? "Filtered" : "Live"} view
               </span>
             </div>
-            <Link to="/admin/email-recipients" className={CONTROL + " cta-paper cta-shape-tab"}>
+            <Link to="/admin/email-recipients" className={CONTROL + " cta-paper rounded-none"}>
               <Mail className="h-4 w-4" /> Email Recipients
             </Link>
           </div>
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="min-w-0 max-w-2xl">
-              {embedded ? (
-                <h2 className="type-novel text-[clamp(1.75rem,3.5vw,3rem)] text-bone">User Management <span className="type-editorial-alt">Console</span></h2>
-              ) : (
+              {!embedded && (
                 <h1 className="type-novel text-[clamp(1.75rem,3.5vw,3rem)] text-bone">User Management <span className="type-editorial-alt">Console</span></h1>
               )}
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-bone-2">Search, filter, and audit every account from one control surface</p>
+              <p className={(embedded ? "" : "mt-2 ") + "max-w-xl text-sm leading-relaxed text-bone-2"}>Search, filter, and audit every account from one control surface</p>
             </div>
             <dl className="grid shrink-0 grid-cols-2 border border-line-dark bg-surface-2 lg:min-w-56">
               <div className="min-w-0 border-r border-line-dark px-3 py-2">
@@ -1367,7 +1378,7 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
             initial={false}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.15 }}
-            className={PAPER_FRAME + " space-y-3 p-3 sm:p-4"}
+            className={PAPER_FRAME + " space-y-3 p-4"}
           >
             <FrameTicks />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4">
@@ -1392,7 +1403,7 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
                     setRoleFilter(e.target.value || null);
                     setCurrentPage(1);
                   }}
-                  className={FIELD + " pl-10 pr-9" + (roleFilter ? " !border-ember !bg-ember/10 !text-ember" : "")}
+                  className={FIELD + " appearance-none pl-10 pr-9" + (roleFilter ? " !border-ember !bg-ember/10 !text-ember" : "")}
                 >
                   <option value="">All Roles</option>
                   <option value="employee">Employee</option>
@@ -1403,6 +1414,7 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
                   <option value="safety_officer">Safety Officer</option>
                   <option value="foreman">Foreman</option>
                 </select>
+                <SelectChevron />
               </div>
             </div>
             {(searchQuery || roleFilter) && (
@@ -1604,11 +1616,12 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
                             {editingRoleUserId === user.id ? (
                               <div className="flex flex-wrap items-center gap-2" data-testid="edit-user-form">
                                 {/* Role Dropdown */}
+                                <div className="relative min-w-0 w-full">
                                 <select
                                   value={pendingRole}
                                   onChange={(e) => setPendingRole(e.target.value)}
                                   disabled={savingRole}
-                                  className={FIELD}
+                                  className={FIELD + " appearance-none pr-9"}
                                 >
                                   <option value="employee">Employee</option>
                                   <option value="admin">Admin</option>
@@ -1618,6 +1631,8 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
                                   <option value="safety_officer">Safety Officer</option>
                                   <option value="foreman">Foreman</option>
                                 </select>
+                                <SelectChevron />
+                                </div>
 
                                 {/* Save Button */}
                                 <button
@@ -1811,7 +1826,7 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
   );
 
   if (embedded) return inner;
-  return <DashboardLayout title="User Management" pageHeading>{inner}</DashboardLayout>;
+  return <DashboardLayout>{inner}</DashboardLayout>;
 }
 
 export default memo(AdminUsers);

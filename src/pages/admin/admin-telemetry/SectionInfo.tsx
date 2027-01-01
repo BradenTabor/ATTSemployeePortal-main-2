@@ -9,45 +9,39 @@
  * positioning math. Closes on the trigger, the backdrop, or Escape.
  */
 
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Info, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export type SectionInfoTone = 'emerald' | 'blue' | 'amber' | 'red' | 'purple' | 'neutral';
 
-const TONE: Record<SectionInfoTone, { button: string; border: string; title: string }> = {
-  emerald: {
-    button: 'text-emerald-300/70 border-emerald-500/25 hover:text-emerald-200 hover:bg-emerald-500/10',
-    border: 'border-emerald-500/30',
-    title: 'text-emerald-200',
-  },
-  blue: {
-    button: 'text-blue-300/70 border-blue-500/25 hover:text-blue-200 hover:bg-blue-500/10',
-    border: 'border-blue-500/30',
-    title: 'text-blue-200',
-  },
-  amber: {
-    button: 'text-amber-300/70 border-amber-500/25 hover:text-amber-200 hover:bg-amber-500/10',
-    border: 'border-amber-500/30',
-    title: 'text-amber-200',
-  },
-  red: {
-    button: 'text-red-300/70 border-red-500/25 hover:text-red-200 hover:bg-red-500/10',
-    border: 'border-red-500/30',
-    title: 'text-red-200',
-  },
-  purple: {
-    button: 'text-purple-300/70 border-purple-500/25 hover:text-purple-200 hover:bg-purple-500/10',
-    border: 'border-purple-500/30',
-    title: 'text-purple-200',
-  },
-  neutral: {
-    button: 'text-white/50 border-white/15 hover:text-white/80 hover:bg-white/10',
-    border: 'border-white/15',
-    title: 'text-white/80',
-  },
+const NEUTRAL_TONE = {
+  button: 'text-bone-2 border-line-dark hover:text-bone hover:bg-surface-3',
+  border: 'border-line-dark',
+  title: 'text-bone',
 };
+
+// Keep callers' semantic tones while giving every help surface the same chrome.
+const TONE: Record<SectionInfoTone, typeof NEUTRAL_TONE> = {
+  emerald: NEUTRAL_TONE,
+  blue: NEUTRAL_TONE,
+  amber: NEUTRAL_TONE,
+  red: NEUTRAL_TONE,
+  purple: NEUTRAL_TONE,
+  neutral: NEUTRAL_TONE,
+};
+
+export function TelemetryFrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+    </span>
+  );
+}
 
 interface SectionInfoProps {
   /** Heading shown at the top of the popover (also used for the trigger's aria-label). */
@@ -86,19 +80,19 @@ export function SectionInfo({ title, children, tone = 'neutral', label, classNam
           setOpen((v) => !v);
         }}
         className={cn(
-          'tap-44 relative shrink-0 inline-flex items-center justify-center w-5 h-5 sm:w-[1.375rem] sm:h-[1.375rem] rounded-full border transition-colors',
-          'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400',
+          'relative shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-none border transition-colors motion-reduce:transition-none',
+          'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember',
           t.button,
-          open && 'ring-1 ring-white/20',
+          open && 'border-ember bg-ember/10 text-ember',
           className,
         )}
       >
-        <Info className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden />
+        <Info className="h-4 w-4" aria-hidden />
       </button>
 
       <AnimatePresence>
         {open && (
-          <>
+          <Fragment key="section-info">
             {/* Click-away backdrop */}
             <button
               type="button"
@@ -111,34 +105,35 @@ export function SectionInfo({ title, children, tone = 'neutral', label, classNam
               id={panelId}
               role="region"
               aria-label={title}
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.16, ease: [0.4, 0, 0.2, 1] }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.12 }}
               className={cn(
-                'absolute left-0 right-0 top-full mt-2 z-50 rounded-xl border p-3 shadow-xl shadow-black/50',
-                'bg-[#0B100D]/95 backdrop-blur-md',
+                'absolute left-0 right-0 top-full mt-2 z-50 min-w-0 rounded-none border p-4 text-bone [overflow-wrap:anywhere]',
+                'bg-surface-2',
                 t.border,
               )}
             >
+              <TelemetryFrameTicks />
               <div className="flex items-start justify-between gap-2 mb-1.5">
-                <p className={cn('text-[11px] sm:text-xs font-semibold uppercase tracking-wide', t.title)}>
+                <p className={cn('pt-3 font-mono text-[11px] font-medium uppercase tracking-[0.12em]', t.title)}>
                   {title}
                 </p>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close"
-                  className="shrink-0 -mt-0.5 -mr-0.5 p-0.5 rounded-md text-white/40 hover:text-white/80 hover:bg-white/10 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-400"
+                  className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-none border border-line-dark text-bone-2 hover:bg-surface-3 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ember"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden />
                 </button>
               </div>
-              <div className="text-[11px] sm:text-xs leading-relaxed text-white/70 space-y-1.5 [&_b]:text-white/90 [&_b]:font-semibold">
+              <div className="space-y-2 text-sm leading-relaxed text-bone-2 [&_b]:font-semibold [&_b]:text-bone">
                 {children}
               </div>
             </motion.div>
-          </>
+          </Fragment>
         )}
       </AnimatePresence>
     </>

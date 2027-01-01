@@ -242,7 +242,7 @@ const UserActivityCard = memo(
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">
-                {session.full_name || session.email?.split("@")[0] || "Unknown"}
+                {session.full_name?.trim() || session.email?.split("@")[0] || "Team member"}
               </p>
               <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5">
                 <StatusBadge status={session.status} />
@@ -260,7 +260,7 @@ const UserActivityCard = memo(
                 type="button"
                 onClick={onToggle}
                 className={cn(
-                  "cta-shape-tab flex min-h-11 min-w-11 items-center justify-center border transition-colors motion-reduce:transition-none",
+                  "rounded-none flex min-h-11 min-w-11 items-center justify-center border transition-colors motion-reduce:transition-none",
                   isExpanded ? "border-ember bg-ember/10 text-ember" : "border-line-light bg-paper-2 text-ink hover:bg-paper-3 active:bg-paper",
                   FOCUS
                 )}
@@ -272,7 +272,15 @@ const UserActivityCard = memo(
           </div>
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 border-t border-line-light pt-2 font-mono text-[11px] text-ink-2">
             <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" aria-hidden />{formatRelativeTime(session.last_seen_at)}</span>
-            <span className="inline-flex items-center gap-1"><Activity className="h-3 w-3" aria-hidden />{formatDuration(session.started_at, session.ended_at)}</span>
+            <span
+              className="inline-flex flex-wrap items-center gap-1"
+              title={session.status === "offline"
+                ? "Time since account creation; no active session is recorded."
+                : "Elapsed time from this session's start to its end, or now for an open session. Includes idle time; this is not hours worked."}
+            >
+              <Activity className="h-3 w-3" aria-hidden />
+              {session.status === "offline" ? "Account age:" : "Session elapsed:"} {formatDuration(session.started_at, session.ended_at)}
+            </span>
             {session.current_page && (
               <span className="inline-flex min-w-0 max-w-full items-center gap-1 text-ink">
                 <MapPin className="h-3 w-3 shrink-0" aria-hidden /><span className="truncate">{formatPageName(session.current_page)}</span>
@@ -585,10 +593,10 @@ function AdminUserActivity({ embedded = false }: AdminUserActivityProps) {
   }
 
   const inner = (
-    <div className="mx-auto w-full min-w-0 max-w-[1320px] bg-void px-3 pb-6 pt-3 text-bone sm:px-6 sm:pt-6">
-      <header className={cn(PANEL, "mb-3 overflow-hidden bg-surface-2 px-4 py-4 sm:mb-5 sm:px-6 sm:py-6")}>
-        <FrameTicks />
-        <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+    <div className={cn("mx-auto w-full min-w-0 max-w-[1320px] bg-void text-bone", !embedded && "px-5 pb-[var(--canopy-dock-clearance)] pt-5 sm:px-8 sm:pt-8 lg:px-12")}>
+      <header className={cn("mb-3 sm:mb-5", !embedded && [PANEL, "overflow-hidden bg-surface-2 p-4 sm:p-6"])}>
+        {!embedded && <FrameTicks />}
+        <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2", !embedded && "mb-3")}>
           <span className="type-instrument inline-flex items-center gap-2 text-bone-2">
             <Sparkles className="h-3.5 w-3.5 text-ember" aria-hidden />Admin • Live
           </span>
@@ -596,12 +604,12 @@ function AdminUserActivity({ embedded = false }: AdminUserActivityProps) {
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-verdant-500" />Real-time
           </span>
         </div>
-        <h1 className="type-novel text-[clamp(1.75rem,4.4vw,3.5rem)] text-bone">
+        {!embedded && <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-bone">
           Activity <span className="type-editorial-alt">Monitor</span>
-        </h1>
-        <p className="mt-3 hidden max-w-xl text-sm text-bone-2 sm:block">
+        </h1>}
+        {!embedded && <p className="mt-3 hidden max-w-xl text-sm text-bone-2 sm:block">
           Track who's online and monitor real-time user activity
-        </p>
+        </p>}
       </header>
 
       <div className="mb-3 sm:hidden"><CompactStatsStrip stats={stats} /></div>
@@ -612,10 +620,10 @@ function AdminUserActivity({ embedded = false }: AdminUserActivityProps) {
         <StatsCard icon={<TrendingUp className="h-5 w-5" />} label="Peak Activity" value={stats.peakHour} subValue="Most active time" color="gold" delay={0.25} />
       </div>
 
-      <div className={cn(PANEL, "mb-3 p-3 sm:mb-5 sm:p-4")}>
+      <div className={cn(PANEL, "mb-3 p-4 sm:mb-5")}>
         <FrameTicks />
-        <div className="flex min-w-0 gap-2 sm:gap-3">
-          <div className="relative min-w-0 flex-1">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-3 sm:flex">
+          <div className="relative col-span-2 min-w-0 flex-1 sm:col-span-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-3" aria-hidden />
             <input
               type="text"
@@ -629,12 +637,12 @@ function AdminUserActivity({ embedded = false }: AdminUserActivityProps) {
             />
           </div>
           <div className="relative shrink-0">
-            <Filter className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-bone-2" aria-hidden />
+            <Filter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-2" aria-hidden />
             <select
               value={statusFilter || ""}
               onChange={(e) => setStatusFilter(e.target.value || null)}
               className={cn(
-                "min-h-11 w-[96px] cursor-pointer appearance-none rounded-none border py-2 pl-8 pr-2 text-base sm:w-32 sm:text-sm",
+                "min-h-11 w-full cursor-pointer appearance-none rounded-none border py-2 pl-9 pr-9 text-base sm:w-36 sm:text-sm",
                 statusFilter ? "border-ember bg-ember/10 text-ember" : "border-line-dark bg-void text-bone hover:border-bone/40",
                 "[&_option]:bg-surface-1 [&_option]:text-bone",
                 FOCUS
@@ -645,6 +653,7 @@ function AdminUserActivity({ embedded = false }: AdminUserActivityProps) {
               <option value="idle">Idle</option>
               <option value="offline">Offline</option>
             </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-2" aria-hidden />
           </div>
           <button
             type="button"
@@ -652,7 +661,7 @@ function AdminUserActivity({ embedded = false }: AdminUserActivityProps) {
             disabled={refreshing}
             aria-label={refreshing ? "Refreshing activity..." : "Refresh user activity"}
             className={cn(
-              "cta-shape-tab inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 border border-line-light bg-paper px-3 text-ink transition-colors hover:bg-paper-3 active:bg-paper-2 sm:px-4",
+              "rounded-none inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 border border-line-light bg-paper px-3 text-ink transition-colors hover:bg-paper-3 active:bg-paper-2 sm:px-4",
               "disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-dark disabled:bg-transparent disabled:text-bone-3 motion-reduce:transition-none",
               FOCUS
             )}
@@ -778,7 +787,7 @@ function AdminUserActivity({ embedded = false }: AdminUserActivityProps) {
   );
 
   if (embedded) return inner;
-  return <DashboardLayout title="User Activity" pageHeading>{inner}</DashboardLayout>;
+  return <DashboardLayout>{inner}</DashboardLayout>;
 }
 
 export default memo(AdminUserActivity);

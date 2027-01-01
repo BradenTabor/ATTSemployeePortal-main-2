@@ -48,9 +48,9 @@ const PAGE_SIZE = 50;
 
 const DOCUMENT_PANEL = "relative min-w-0 rounded-none border border-line-dark bg-paper text-ink overflow-hidden";
 const PANEL_HEADER = "flex flex-wrap items-center justify-between gap-3 border-b border-line-dark bg-surface-1 p-4 text-bone sm:px-5";
-const SECONDARY_BUTTON = "cta-ink cta-shape-tab anim-lift inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:bg-transparent disabled:cursor-not-allowed motion-reduce:transition-none";
-const PRIMARY_BUTTON = "cta-ember cta-shape-leaf inline-flex min-h-11 items-center justify-center gap-2 border px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:bg-transparent disabled:cursor-not-allowed motion-reduce:transition-none";
-const EXPORT_BUTTON = "cta-paper cta-shape-tab anim-lift inline-flex min-h-11 flex-1 items-center justify-center gap-2 border px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:bg-transparent disabled:cursor-not-allowed sm:flex-initial motion-reduce:transition-none";
+const SECONDARY_BUTTON = "cta-ink rounded-none anim-lift inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:bg-transparent disabled:cursor-not-allowed motion-reduce:transition-none";
+const PRIMARY_BUTTON = "cta-ember rounded-none inline-flex min-h-11 items-center justify-center gap-2 border px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:bg-transparent disabled:cursor-not-allowed motion-reduce:transition-none";
+const EXPORT_BUTTON = "cta-paper rounded-none anim-lift inline-flex min-h-11 flex-1 items-center justify-center gap-2 border px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:bg-transparent disabled:cursor-not-allowed sm:flex-initial motion-reduce:transition-none";
 const DATE_FIELD = "min-h-11 w-full min-w-0 rounded-none border border-line-dark bg-surface-2 px-3 py-2 text-sm text-bone [color-scheme:dark] focus:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
 
 function FrameTicks() {
@@ -273,11 +273,13 @@ export type ComplianceAuditTabId = "audit" | "mapping" | "reports" | "weekly" | 
 export interface ComplianceAuditContentProps {
   tab: ComplianceAuditTabId;
   setTab: (tab: ComplianceAuditTabId) => void;
-  /** When provided, used instead of AdminSegmentedControl (e.g. underline tabs in hub). */
+  /** The hub owns the editorial page heading when embedded. */
+  embedded?: boolean;
+  /** When provided, used instead of AdminSegmentedControl. */
   renderTabs?: (tab: ComplianceAuditTabId, setTab: (t: ComplianceAuditTabId) => void) => React.ReactNode;
 }
 
-export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAuditContentProps) {
+export function ComplianceAuditContent({ tab, setTab, renderTabs, embedded = false }: ComplianceAuditContentProps) {
   const { user, role } = useAuth();
   const defaultRange = getDefaultDateRange();
   const [auditPage, setAuditPage] = useState(1);
@@ -435,20 +437,21 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
 
   return (
     <div className="anim-stagger mx-auto w-full min-w-0 max-w-[1320px] space-y-4 text-bone sm:space-y-6">
-      <div className="relative flex min-w-0 items-start gap-3 border border-line-dark bg-surface-1 p-4 text-bone sm:gap-5 sm:p-6">
+      {!embedded && <header className="relative flex min-w-0 items-start gap-3 border border-line-dark bg-surface-1 p-4 text-bone sm:gap-5 sm:p-6">
         <FrameTicks />
         <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-line-dark bg-surface-2">
           <Shield className="h-6 w-6 text-bone-2" aria-hidden />
         </div>
         <div className="min-w-0 space-y-2">
-          <h2 className="type-novel text-[clamp(1.5rem,4vw,2.75rem)] text-bone">Compliance <span className="type-editorial-alt">Audit</span></h2>
+          <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-bone">Compliance <span className="type-editorial-alt">Audit</span></h1>
           <p className="max-w-prose text-sm leading-relaxed text-bone-2">
             Safety audit log and OSHA regulation mapping (read-only)
           </p>
         </div>
-      </div>
+      </header>}
 
-      {/* Tabs: custom (e.g. underline) or AdminSegmentedControl */}
+      {embedded && <p className="text-sm text-bone-2">Safety audit log and OSHA regulation mapping (read-only)</p>}
+      {/* Both tab renderers share the square ember selection treatment. */}
       {renderTabs ? (
         renderTabs(tab, setTab)
       ) : (
@@ -1124,7 +1127,7 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                                 <button
                                   type="button"
                                   onClick={() => setExpandedWeeklyId(isExpanded ? null : row.id)}
-                                  className={cn("cta-shape-tab inline-flex min-h-11 items-center gap-2 border px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember", isExpanded ? "border-ember bg-ember/10 text-ember" : "border-line-light text-ink hover:bg-paper-2")}
+                                  className={cn("rounded-none inline-flex min-h-11 items-center gap-2 border px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember", isExpanded ? "border-ember bg-ember/10 text-ember" : "border-line-light text-ink hover:bg-paper-2")}
                                   aria-expanded={isExpanded}
                                   aria-label={isExpanded ? "Collapse report details" : "Expand report details"}
                                 >
@@ -1298,7 +1301,7 @@ export default function AdminComplianceAudit() {
   const [tab, setTab] = useState<ComplianceAuditTabId>("audit");
   return (
     <DashboardLayout>
-      <div className="min-h-screen w-full min-w-0 bg-void px-3 py-4 pb-[var(--canopy-dock-clearance)] text-bone sm:px-6 sm:py-6 sm:pb-[var(--canopy-dock-clearance)]">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] bg-void px-5 pb-[var(--canopy-dock-clearance)] pt-5 text-bone sm:px-8 sm:pt-8 lg:px-12">
         <ComplianceAuditContent tab={tab} setTab={setTab} />
       </div>
     </DashboardLayout>
