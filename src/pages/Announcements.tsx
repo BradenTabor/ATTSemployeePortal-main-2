@@ -79,10 +79,11 @@ const EmptyState = ({ searchTerm, onClearFilter }: { searchTerm: string; onClear
 interface FeaturedAnnouncementProps {
   announcement: Announcement;
   formatDate: (date: string) => string;
+  isOnline: boolean;
   onClick?: () => void;
 }
 
-const FeaturedAnnouncementCard = ({ announcement, formatDate, onClick }: FeaturedAnnouncementProps) => {
+const FeaturedAnnouncementCard = ({ announcement, formatDate, isOnline, onClick }: FeaturedAnnouncementProps) => {
   const caps = useMemo(() => getDeviceCapabilities(), []);
   const trackingRef = useAnnouncementTracking(announcement.id, announcement.author === 'Safety AI', { source: 'announcements_page' });
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -106,16 +107,16 @@ const FeaturedAnnouncementCard = ({ announcement, formatDate, onClick }: Feature
       className={cn(FRAME, FOCUS_RING, "group/featured cursor-pointer bg-surface-2 p-5 transition-colors hover:border-ember sm:p-8 motion-reduce:transition-none")}
     >
       <FrameTicks />
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <span className="type-instrument inline-flex items-center gap-2 text-bone-2">
           <Megaphone className="h-4 w-4" aria-hidden="true" /> 01 / Latest signal
         </span>
-        <span className="inline-flex items-center gap-2 text-sm text-bone-2">
+        <span className="inline-flex min-w-0 items-center gap-2 text-sm tabular-nums text-bone-2">
           <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
           {formatDate(announcement.created_at)}
         </span>
       </div>
-      <h2 className="mt-5 line-clamp-2 break-words font-display text-[clamp(1.75rem,3.5vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-bone">
+      <h2 className="mt-5 break-words font-display text-[clamp(1.75rem,3.5vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-bone [overflow-wrap:anywhere]">
         {announcement.title}
       </h2>
       <p className="mt-4 max-w-[68ch] whitespace-pre-wrap break-words text-base leading-relaxed text-bone-2 line-clamp-5">
@@ -141,7 +142,7 @@ const FeaturedAnnouncementCard = ({ announcement, formatDate, onClick }: Feature
             className="hidden sm:flex"
             isClaimable={true}
           />
-          {announcement.author !== "Safety AI" && (
+          {isOnline && announcement.author !== "Safety AI" && (
             <span className="type-instrument hidden items-center gap-2 text-bone-2 sm:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-verdant-500" /> Live
             </span>
@@ -193,11 +194,11 @@ const AnnouncementCard = forwardRef<HTMLDivElement, AnnouncementCardProps>(
         className={cn(FRAME, FOCUS_RING, "group flex h-full min-w-0 cursor-pointer flex-col p-5 transition-colors hover:border-ember hover:bg-surface-2 motion-reduce:transition-none")}
       >
         <FrameTicks />
-        <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:justify-between">
           <span className="type-instrument text-bone-2">{String(index + 2).padStart(2, "0")} / Update</span>
           <span className="text-sm tabular-nums text-bone-2">{formatDate(announcement.created_at)}</span>
         </div>
-        <h3 className="mt-4 line-clamp-2 break-words font-display text-xl font-semibold leading-tight tracking-tight text-bone">
+        <h3 className="mt-4 break-words font-display text-xl font-semibold leading-tight tracking-tight text-bone [overflow-wrap:anywhere]">
           {announcement.title}
         </h3>
         <p className="mb-5 mt-3 line-clamp-3 break-words text-sm leading-relaxed text-bone-2">{announcement.message}</p>
@@ -229,14 +230,14 @@ interface SearchBarProps {
 const SearchBar = ({ value, onChange, onClear, visibleCount, totalCount }: SearchBarProps) => (
   <div className="space-y-4">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-      <div className="relative flex-1">
+      <div className="relative min-w-0 flex-1">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-2" aria-hidden />
         <input
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="Search by title, message, or author..."
+          placeholder="Search the brief…"
           aria-label="Search announcements"
-          className={cn(FOCUS_RING, "min-h-11 w-full rounded-none border border-line-dark bg-void py-3 pl-10 pr-4 text-sm text-bone placeholder:text-bone/60 focus-visible:border-ember")}
+          className={cn(FOCUS_RING, "min-h-11 w-full min-w-0 rounded-none border border-line-dark bg-void py-3 pl-10 pr-4 text-sm text-bone placeholder:text-bone-2 focus-visible:border-ember")}
         />
       </div>
       {value && (
@@ -321,7 +322,6 @@ export default function Announcements() {
 
   const handleManualRefresh = async () => {
     if (!isOnline) {
-      formToast.info("You're Offline", "Showing cached announcements. Refresh when you're back online.");
       return;
     }
     setRefreshing(true);
@@ -382,9 +382,9 @@ export default function Announcements() {
           <div role="status" className={cn(FRAME, "mb-6 flex items-start gap-3 px-4 py-4 text-sm leading-relaxed text-bone-2")}>
             <WifiOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              {isOfflineData ? "Showing cached announcements" : "You're offline"}
+              {isOfflineData ? "Showing cached announcements" : "Only loaded announcements are available"}
               {isOfflineData && fetchedAt ? ` from ${new Date(fetchedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : ''}.
-              {" "}Realtime updates are paused. You can search loaded broadcasts.
+              {" "}You can search and read loaded broadcasts.
             </span>
           </div>
         )}
@@ -398,14 +398,16 @@ export default function Announcements() {
             totalCount={totalCount}
           />
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-dark pt-4">
-            <div role="status" className={cn("type-instrument inline-flex items-center gap-2", newAnnouncementIndicator ? "text-ember" : "text-bone-2")}>
-              <span className={cn("h-1.5 w-1.5 rounded-full", isOnline ? "bg-verdant-500" : "bg-bone-2")} />
-              {!isOnline ? "Offline" : newAnnouncementIndicator ? "New Broadcast!" : "Live Synced"}
-            </div>
+            {isOnline && (
+              <div role="status" className={cn("type-instrument inline-flex items-center gap-2", newAnnouncementIndicator ? "text-ember" : "text-bone-2")}>
+                <span className="h-1.5 w-1.5 rounded-full bg-verdant-500" />
+                {newAnnouncementIndicator ? "New Broadcast!" : "Live Synced"}
+              </div>
+            )}
             <button
               type="button"
               onClick={handleManualRefresh}
-              disabled={refreshing}
+              disabled={refreshing || !isOnline}
               aria-label={refreshing ? "Syncing announcements" : "Refresh announcements"}
               className={cn(CONTROL, FOCUS_RING)}
             >
@@ -416,7 +418,7 @@ export default function Announcements() {
           {refreshError && (
             <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border border-danger bg-danger/10 px-4 py-3 text-sm text-danger">
               <p>Unable to refresh announcements. Please try again.</p>
-              <button type="button" onClick={handleManualRefresh} disabled={refreshing} className={cn(CONTROL, FOCUS_RING)}>
+              <button type="button" onClick={handleManualRefresh} disabled={refreshing || !isOnline} className={cn(CONTROL, FOCUS_RING)}>
                 {refreshing ? "Retrying..." : "Retry"}
               </button>
             </div>
@@ -428,7 +430,7 @@ export default function Announcements() {
             <EmptyState searchTerm={searchTerm} onClearFilter={() => { setSearchTerm(""); setCurrentPage(1); }} />
           ) : (
             <>
-              {latestAnnouncement && <FeaturedAnnouncementCard announcement={latestAnnouncement} formatDate={formatDate} onClick={() => setSelectedAnnouncement(latestAnnouncement)} />}
+              {latestAnnouncement && <FeaturedAnnouncementCard announcement={latestAnnouncement} formatDate={formatDate} isOnline={isOnline} onClick={() => setSelectedAnnouncement(latestAnnouncement)} />}
               {restAnnouncements.length > 0 && (
                 <ExpandableSection
                   id="announcements-feed"
