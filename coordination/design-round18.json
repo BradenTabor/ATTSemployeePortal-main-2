@@ -64,8 +64,7 @@
         "src/components/LoadingScreen.tsx",
         "src/routes/index.tsx",
         "src/layouts/DashboardLayout.tsx",
-        "src/components/canopy/InstrumentBar.tsx",
-        "src/components/SessionOverlay.tsx"
+        "src/components/canopy/InstrumentBar.tsx"
       ],
       "outputs": [
         "src/components/SessionOverlay.tsx",
