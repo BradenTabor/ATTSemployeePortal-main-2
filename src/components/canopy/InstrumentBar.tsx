@@ -65,7 +65,7 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
 
   return (
     <header ref={ref} className={cn("sticky top-0 z-50 w-full border-b border-line-dark bg-void", className)}>
-      <div className="mx-auto flex min-h-[55px] max-w-[1320px] items-center justify-between gap-2 px-5 sm:min-h-[63px] sm:gap-4 sm:px-8">
+      <div className="mx-auto flex min-h-[55px] w-full min-w-0 max-w-[1320px] items-center justify-between gap-2 px-5 sm:min-h-[63px] sm:gap-4 sm:px-8">
         <div className="flex min-w-0 items-center">
           <Link
             to={home}
@@ -111,7 +111,7 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
       {title && !hideTitle && (
         <motion.p
           aria-hidden="true"
-          className="type-display sr-only text-bone sm:not-sr-only sm:mx-auto sm:max-w-[1320px] sm:break-words sm:pb-3 sm:text-[clamp(2rem,4.5vw,3rem)]"
+          className="type-display sr-only text-bone sm:not-sr-only sm:mx-auto sm:w-full sm:max-w-[1320px] sm:break-words sm:px-8 sm:pb-3 sm:text-[clamp(2rem,4.5vw,3rem)]"
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduceMotion ? 0 : 0.45, ease: EASE_CANOPY }}

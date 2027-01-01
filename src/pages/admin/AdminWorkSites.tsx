@@ -35,8 +35,8 @@ import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useGoogleMaps, darkMapStyles } from "../../hooks/useGoogleMaps";
 import { Z } from "@/lib/zIndex";
 
-const PRIMARY_BUTTON = "cta-ember cta-shape-leaf inline-flex min-h-11 items-center justify-center gap-2 border px-4 py-2.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:bg-transparent motion-reduce:transition-none";
-const SECONDARY_BUTTON = "cta-paper cta-shape-tab inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:bg-transparent motion-reduce:transition-none";
+const PRIMARY_BUTTON = "cta-ember rounded-none inline-flex min-h-11 items-center justify-center gap-2 border px-4 py-2.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:bg-transparent motion-reduce:transition-none";
+const SECONDARY_BUTTON = "cta-paper rounded-none inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:bg-transparent motion-reduce:transition-none";
 const FIELD = "min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-sm text-ink placeholder:text-ink-2 focus-visible:border-ember focus-visible:outline-ember [color-scheme:light]";
 const LABEL = "type-instrument mb-1.5 block text-ink-2";
 const PAPER_FRAME = "relative rounded-none border border-line-light bg-paper text-ink [--canopy-disabled-text:var(--ink-2)] [--line-dark:var(--line-light)]";
@@ -591,7 +591,7 @@ function SiteFormModal({
           </div>
           <button
             onClick={onClose}
-            className="cta-ink cta-shape-tab inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center border border-bone/20 text-bone focus-visible:outline-ember"
+            className="cta-ink rounded-none inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center border border-bone/20 text-bone focus-visible:outline-ember"
             aria-label="Close work site form"
           >
             <X aria-hidden="true" className="h-5 w-5" />
@@ -962,13 +962,13 @@ export default function AdminWorkSites() {
   const activeCount = sites.filter(s => s.is_active).length;
 
   return (
-    <DashboardLayout title="Work Sites">
-      <div className="mx-auto min-w-0 max-w-[1320px] space-y-4 bg-void px-0 py-3 text-bone sm:space-y-6 sm:px-4 sm:py-6">
+    <DashboardLayout title="Work Sites" pageHeading>
+      <div className="w-full min-w-0 space-y-4 bg-void py-3 text-bone sm:space-y-6 sm:py-6">
         {/* Header */}
         <header className="relative border border-line-dark bg-surface-1 p-4 sm:p-6">
           <FrameTicks />
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
+          <div className="flex min-w-0 flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0 flex-1 basis-64">
               <p className="type-instrument mb-3 flex items-center gap-2 text-bone-2">
                 <Building2 aria-hidden="true" className="h-3.5 w-3.5" />
                 Field operations / Locations
@@ -988,10 +988,18 @@ export default function AdminWorkSites() {
                   setEditingSite(null);
                   setShowModal(true);
                 }}
-                className={`${PRIMARY_BUTTON} w-full whitespace-nowrap sm:w-auto`}
+                className={`${PRIMARY_BUTTON} flex-1 whitespace-nowrap sm:flex-none`}
               >
                 <Plus aria-hidden="true" className="w-4 h-4" />
                 Add Site
+              </button>
+              <button
+                onClick={fetchSites}
+                aria-label="Refresh work sites"
+                className={`${SECONDARY_BUTTON} flex-1 whitespace-nowrap sm:flex-none`}
+              >
+                <RefreshCw aria-hidden="true" className="w-4 h-4" />
+                Refresh
               </button>
             </div>
           </div>
@@ -1030,20 +1038,13 @@ export default function AdminWorkSites() {
             <button
               onClick={() => setShowInactive(!showInactive)}
               aria-pressed={showInactive}
-              className={`cta-shape-tab min-h-11 flex-1 border px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-ember motion-reduce:transition-none ${
+              className={`rounded-none min-h-11 flex-1 whitespace-nowrap border px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-ember motion-reduce:transition-none ${
                 showInactive
                   ? 'border-ember bg-ember/10 text-ember hover:bg-ember/15'
                   : 'border-line-light bg-paper text-ink hover:bg-paper-3'
               }`}
             >
               {showInactive ? 'Hide' : 'Show'} Inactive
-            </button>
-            <button
-              onClick={fetchSites}
-              aria-label="Refresh work sites"
-              className={SECONDARY_BUTTON}
-            >
-              <RefreshCw aria-hidden="true" className="w-4 h-4" />
             </button>
           </div>
         </div>

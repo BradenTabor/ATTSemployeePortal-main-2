@@ -22,6 +22,7 @@ const CONTROL =
   "disabled:cursor-not-allowed disabled:border-dashed disabled:!border-line-light disabled:!bg-transparent disabled:!text-ink-2 " +
   "disabled:!transform-none motion-reduce:!transform-none motion-reduce:transition-none";
 const SECONDARY = CONTROL + " rounded-none border-line-light bg-paper text-ink hover:bg-paper-3 hover:border-ink/40 active:bg-paper-2";
+const DESTRUCTIVE = CONTROL + " rounded-none border-danger/50 bg-paper text-danger hover:border-danger hover:bg-danger/10 active:bg-danger/15";
 const PRIMARY = CONTROL + " cta-ember rounded-none";
 const FIELD =
   "min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper-2 px-3 py-3 text-sm text-ink " +
@@ -323,7 +324,7 @@ const MobileUserCard = ({
             )}
             <button
               onClick={() => setDeleteModalUser(user)}
-              className={SECONDARY}
+              className={DESTRUCTIVE + " ml-auto"}
             >
               <Trash2 className="w-3 h-3" /> Delete
             </button>
@@ -1338,38 +1339,38 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
 
   const inner = (
     <>
-      <div className={"mx-auto w-full min-w-0 max-w-[1320px] bg-void text-bone " + (embedded ? "" : "px-5 pb-[var(--canopy-dock-clearance)] pt-5 sm:px-8 sm:pt-8 lg:px-12")}>
+      <div className={"w-full min-w-0 bg-void text-bone " + (embedded ? "" : "pb-[var(--canopy-dock-clearance)] pt-5 sm:pt-8")}>
         <header className={"relative mb-4 " + (embedded ? "" : "border border-line-dark bg-surface-1 p-4 sm:p-6 ") + (enableAnimations ? "anim-stagger" : "")}>
           {!embedded && <FrameTicks />}
-          <div className={"flex flex-wrap items-center justify-between gap-3 " + (embedded ? "mb-3" : "mb-4 border-b border-line-dark pb-3")}>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <span className="type-instrument text-bone-2">Admin • Directory</span>
-              <span className="type-instrument inline-flex items-center gap-2 text-bone-2">
-                <span aria-hidden="true" className={"h-1.5 w-1.5 rounded-full " + (debouncedSearchQuery ? "bg-bone-3" : "bg-verdant")} />
-                {debouncedSearchQuery ? "Filtered" : "Live"} view
-              </span>
-            </div>
-            <Link to="/admin/email-recipients" className={CONTROL + " cta-paper rounded-none"}>
-              <Mail className="h-4 w-4" /> Email Recipients
-            </Link>
-          </div>
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="min-w-0 max-w-2xl">
+              <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <span className="type-instrument text-bone-2">Admin • Directory</span>
+                <span className="type-instrument inline-flex items-center gap-2 text-bone-2">
+                  <span aria-hidden="true" className={"h-1.5 w-1.5 rounded-full " + (debouncedSearchQuery ? "bg-bone-3" : "bg-verdant")} />
+                  {debouncedSearchQuery ? "Filtered" : "Live"} view
+                </span>
+              </div>
               {!embedded && (
                 <h1 className="type-novel text-[clamp(1.75rem,3.5vw,3rem)] text-bone">User Management <span className="type-editorial-alt">Console</span></h1>
               )}
               <p className={(embedded ? "" : "mt-2 ") + "max-w-xl text-sm leading-relaxed text-bone-2"}>Search, filter, and audit every account from one control surface</p>
             </div>
-            <dl className="grid shrink-0 grid-cols-2 border border-line-dark bg-surface-2 lg:min-w-56">
-              <div className="min-w-0 border-r border-line-dark px-3 py-2">
-                <dt className="type-instrument text-bone-2">Users</dt>
-                <dd className="type-numeric mt-1 break-all text-xl text-bone">{loading ? "—" : totalUsers ?? 0}</dd>
-              </div>
-              <div className="min-w-0 px-3 py-2">
-                <dt className="type-instrument text-bone-2">Page</dt>
-                <dd className="type-numeric mt-1 text-xl text-bone">{currentPage}<span className="ml-1 font-mono text-xs text-bone-2">/ {totalPages}</span></dd>
-              </div>
-            </dl>
+            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-stretch gap-2 lg:shrink-0">
+              <dl className="grid min-w-0 grid-cols-2 border border-line-dark bg-surface-2 lg:min-w-56">
+                <div className="min-w-0 border-r border-line-dark px-3 py-2">
+                  <dt className="type-instrument text-bone-2">Users</dt>
+                  <dd className="type-numeric mt-1 break-all text-xl text-bone">{loading ? "—" : totalUsers ?? 0}</dd>
+                </div>
+                <div className="min-w-0 px-3 py-2">
+                  <dt className="type-instrument text-bone-2">Page</dt>
+                  <dd className="type-numeric mt-1 text-xl text-bone">{currentPage}<span className="ml-1 font-mono text-xs text-bone-2">/ {totalPages}</span></dd>
+                </div>
+              </dl>
+              <Link to="/admin/email-recipients" className={CONTROL + " cta-paper whitespace-nowrap rounded-none"}>
+                <Mail className="h-4 w-4" /> Email Recipients
+              </Link>
+            </div>
           </div>
         </header>
 
@@ -1378,7 +1379,7 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
             initial={false}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.15 }}
-            className={PAPER_FRAME + " space-y-3 p-4"}
+            className={PAPER_FRAME + " flex flex-col gap-3 p-4"}
           >
             <FrameTicks />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4">
@@ -1656,7 +1657,7 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
                                 </button>
                               </div>
                             ) : (
-                              <div className="flex flex-wrap items-center gap-2">
+                              <div className="inline-flex max-w-full items-center gap-1 whitespace-nowrap" role="group" aria-label="User actions">
                                 <button
                                   type="button"
                                   data-testid="edit-user"
@@ -1665,14 +1666,18 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
                                     setPendingRole(user.role);
                                   }}
                                   className={SECONDARY}
+                                  title="Edit Role"
                                 >
-                                  Edit Role
+                                  <UserCog className="h-4 w-4" aria-hidden />
+                                  <span className="sr-only">Edit Role</span>
                                 </button>
                                 <button
                                   onClick={() => setExperienceModalUser(user)}
                                   className={SECONDARY}
+                                  title="Edit Experience"
                                 >
-                                  Edit Experience
+                                  <Award className="h-4 w-4" aria-hidden />
+                                  <span className="sr-only">Edit Experience</span>
                                 </button>
                                 {user.user_id !== authUser?.id && (
                                   <>
@@ -1681,23 +1686,31 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
                                         onClick={() => handleUnblock(user)}
                                         disabled={unblockPending}
                                         className={SECONDARY}
+                                        title="Unblock"
                                       >
-                                        <CheckCircle className="w-3 h-3" /> Unblock
+                                        <CheckCircle className="h-4 w-4" aria-hidden />
+                                        <span className="sr-only">Unblock</span>
                                       </button>
                                     ) : (
                                       <button
                                         onClick={() => setBlockModalUser(user)}
                                         className={SECONDARY}
+                                        title="Block"
                                       >
-                                        <Ban className="w-3 h-3" /> Block
+                                        <Ban className="h-4 w-4" aria-hidden />
+                                        <span className="sr-only">Block</span>
                                       </button>
                                     )}
-                                    <button
-                                      onClick={() => setDeleteModalUser(user)}
-                                      className={SECONDARY}
-                                    >
-                                      <Trash2 className="w-3 h-3" /> Delete
-                                    </button>
+                                    <span className="ml-1 border-l border-line-light pl-2">
+                                      <button
+                                        onClick={() => setDeleteModalUser(user)}
+                                        className={DESTRUCTIVE}
+                                        title="Delete"
+                                      >
+                                        <Trash2 className="h-4 w-4" aria-hidden />
+                                        <span className="sr-only">Delete</span>
+                                      </button>
+                                    </span>
                                   </>
                                 )}
                               </div>

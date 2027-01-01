@@ -1371,7 +1371,7 @@ export default function AdminTelemetry() {
 
   return (
     <DashboardLayout title="Telemetry Dashboard" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-4 bg-void px-1 text-bone sm:space-y-5 sm:px-4">
+      <div className="w-full min-w-0 space-y-4 bg-void text-bone sm:space-y-5">
         {/* Compact Header */}
         <motion.div
           initial={false}
@@ -1481,7 +1481,7 @@ export default function AdminTelemetry() {
             <p className="text-sm sm:text-sm text-bone-2 mb-3 sm:mb-4 break-words">{error.message}</p>
             <button
               onClick={() => refetch()}
-              className="cta-ember cta-shape-leaf inline-flex min-h-11 items-center justify-center border px-5 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
+              className="cta-ember rounded-none inline-flex min-h-11 items-center justify-center border px-5 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
             >
               Try Again
             </button>

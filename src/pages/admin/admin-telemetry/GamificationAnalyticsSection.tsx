@@ -145,13 +145,17 @@ export function GamificationAnalyticsSection({ days }: GamificationAnalyticsSect
               <TelemetryFrameTicks />
               <div className="flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 text-bone shrink-0 mt-0.5" aria-hidden />
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-bone">
                     {missingHire} real user{missingHire === 1 ? '' : 's'} missing hire_date — baseline capture blocked
                   </p>
-                  <ul className="mt-1 text-sm text-bone list-disc pl-4">
+                  <ul
+                    tabIndex={0}
+                    aria-label="Users missing hire dates"
+                    className="mt-3 grid max-h-48 grid-cols-1 gap-x-6 gap-y-2 overflow-y-auto overscroll-contain pr-2 text-sm text-bone sm:grid-cols-2 xl:grid-cols-3"
+                  >
                     {data.hireDatePrecondition.missingUsers.map((u) => (
-                      <li key={u.userId}>
+                      <li key={u.userId} className="min-w-0 break-words border-l border-line-dark py-1 pl-3">
                         {u.fullName ?? u.email ?? u.userId}
                         {u.role ? ` (${u.role})` : ''}
                       </li>

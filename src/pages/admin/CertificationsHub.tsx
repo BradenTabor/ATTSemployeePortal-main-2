@@ -321,11 +321,23 @@ export default function CertificationsHub() {
 
   return (
     <DashboardLayout title="Certifications & Qualifications" pageHeading>
-      <div className="mx-auto w-full max-w-[1320px] min-w-0 space-y-6 pt-8 pb-12 sm:space-y-8 sm:pt-12">
+      <div className="w-full min-w-0 space-y-6 pt-8 pb-12 sm:space-y-8 sm:pt-12">
         <header className="border-b border-line-dark pb-8">
-          <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-bone-2">
-            Field operations / Credentials
-          </p>
+          <div className="mb-4 flex min-w-0 items-center justify-between gap-3">
+            <p className="min-w-0 font-mono text-[10px] uppercase tracking-[0.16em] text-bone-2">
+              Field operations / Credentials
+            </p>
+            <button
+              type="button"
+              onClick={handleRefreshCurrentTab}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-line-dark p-2 text-bone-2 transition-colors hover:bg-surface-2 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
+              aria-label={`Refresh ${visibleTabs.find((t) => t.id === effectiveTab)?.label ?? effectiveTab} tab`}
+              title={`Refresh ${visibleTabs.find((t) => t.id === effectiveTab)?.label ?? effectiveTab}`}
+              data-testid="cert-hub-refresh-tab"
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden />
+            </button>
+          </div>
           <h1 className="type-novel break-words text-[clamp(2.25rem,5vw,4rem)] text-bone">
             Certifications <span className="type-editorial-alt">&amp;</span><br />
             Qualifications
@@ -335,7 +347,7 @@ export default function CertificationsHub() {
           </p>
         </header>
         {/* Triage summary row — always visible above tab nav */}
-        <div className="grid min-w-0 grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
+        <div className="grid min-w-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-stretch">
           {triageLoading ? (
             <>
               {showAwaitingChip && (
@@ -359,7 +371,7 @@ export default function CertificationsHub() {
             </>
           ) : allTriageZero ? (
             <div
-              className={`inline-flex min-h-11 items-center gap-2 px-3 py-2 border border-line-dark bg-surface-1`}
+              className={`col-span-2 inline-flex min-h-11 items-center gap-2 px-3 py-2 border border-line-dark bg-surface-1`}
               role="status"
               aria-live="polite"
             >
@@ -461,16 +473,6 @@ export default function CertificationsHub() {
                 {t.label}
               </button>
             ))}
-            <button
-              type="button"
-              onClick={handleRefreshCurrentTab}
-              className="col-span-2 inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-line-dark p-2 text-bone-2 hover:bg-surface-2 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember sm:ml-auto"
-              aria-label={`Refresh ${visibleTabs.find((t) => t.id === effectiveTab)?.label ?? effectiveTab} tab`}
-              title={`Refresh ${visibleTabs.find((t) => t.id === effectiveTab)?.label ?? effectiveTab}`}
-              data-testid="cert-hub-refresh-tab"
-            >
-              <RefreshCw className="h-4 w-4" aria-hidden />
-            </button>
           </div>
         </div>
 

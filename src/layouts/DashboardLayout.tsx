@@ -81,10 +81,10 @@ export default function DashboardLayout({
         className="relative z-10 h-full overflow-y-auto overflow-x-hidden scroll-container scroll-smooth-touch pb-[var(--canopy-dock-clearance)] scroll-pb-[var(--canopy-dock-clearance)] motion-reduce:scroll-auto"
       >
         {!hideHeader && (
-          <InstrumentBar ref={headerRef} title={title} hideTitle={pageHeading} className="pl-[max(1.25rem,env(safe-area-inset-left,0px))] pr-[max(1.25rem,env(safe-area-inset-right,0px))] pt-[env(safe-area-inset-top,0px)] lg:pl-[max(3rem,env(safe-area-inset-left,0px))] lg:pr-[max(3rem,env(safe-area-inset-right,0px))]" />
+          <InstrumentBar ref={headerRef} title={title} hideTitle={pageHeading} className="pt-[env(safe-area-inset-top,0px)]" />
         )}
 
-        <main className={`relative z-0 mx-auto flex w-full min-w-0 max-w-[calc(1320px+2.5rem)] flex-col items-center justify-start pl-[max(1.25rem,env(safe-area-inset-left,0px))] pr-[max(1.25rem,env(safe-area-inset-right,0px))] lg:max-w-[calc(1320px+6rem)] lg:pl-[max(3rem,env(safe-area-inset-left,0px))] lg:pr-[max(3rem,env(safe-area-inset-right,0px))] ${hideHeader ? "pt-[env(safe-area-inset-top,0px)]" : "pt-2 sm:pt-6"}`}>
+        <main className={`relative z-0 mx-auto flex w-full min-w-0 max-w-[1320px] flex-col items-stretch justify-start px-5 sm:px-8 ${hideHeader ? "pt-[env(safe-area-inset-top,0px)]" : "pt-2 sm:pt-6"}`}>
           {title && !pageHeading && <h1 className="sr-only">{title}</h1>}
           {children}
         </main>

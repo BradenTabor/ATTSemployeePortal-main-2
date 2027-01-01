@@ -14,6 +14,7 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   X,
   ThumbsUp,
   ThumbsDown,
@@ -95,9 +96,13 @@ interface StatusConfig {
 }
 
 const FRAME = "relative rounded-none border border-line-dark bg-surface-1";
-const SECONDARY = "cta-shape-tab inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 border border-line-light bg-paper px-3 py-2 text-xs font-semibold text-ink transition-colors hover:bg-paper-3 active:bg-paper-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:text-ink-2 motion-reduce:transition-none";
-const PRIMARY = "cta-shape-leaf inline-flex min-h-11 items-center justify-center gap-1.5 border border-ember bg-ember px-3 py-2 text-xs font-semibold text-void transition-colors hover:bg-[#ff5a1f] active:bg-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:border-dashed disabled:border-ink-2 disabled:bg-transparent disabled:text-ink-2 motion-reduce:transition-none";
-const FIELD = "min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper pl-10 pr-3 py-2 text-base text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:border-ember sm:text-sm";
+const SECONDARY = "rounded-none inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 border border-line-light bg-paper px-3 py-2 text-xs font-semibold text-ink transition-colors hover:bg-paper-3 active:bg-paper-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:text-ink-2 motion-reduce:transition-none";
+const PRIMARY = "rounded-none inline-flex min-h-11 items-center justify-center gap-1.5 border border-ember bg-ember px-3 py-2 text-xs font-semibold text-void transition-colors hover:bg-[#ff5a1f] active:bg-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:border-dashed disabled:border-ink-2 disabled:bg-transparent disabled:text-ink-2 motion-reduce:transition-none";
+const FIELD = "min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper-2 pl-10 pr-3 py-3 text-sm text-ink placeholder:text-ink-2 [color-scheme:light] accent-ember focus:border-ember focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
+
+function SelectChevron() {
+  return <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden />;
+}
 
 function FrameTicks() {
   return (
@@ -577,7 +582,7 @@ const FilterChip = memo(function FilterChip({ label, value, onClear }: FilterChi
         onClick={onClear}
         aria-label="Clear filter"
         title="Clear filter"
-        className="cta-shape-tab ml-1 flex h-11 w-11 shrink-0 items-center justify-center hover:bg-ember/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
+        className="ml-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-none hover:bg-ember/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
       >
         <X className="w-3 h-3" />
       </button>
@@ -970,7 +975,7 @@ export function AdminRTOContent() {
 
   return (
     <>
-    <div className="mx-auto w-full min-w-0 max-w-[1320px] bg-void px-4 pb-6 pt-3 text-bone sm:px-6 sm:pt-4">
+    <div className="w-full min-w-0 bg-void pb-6 pt-3 text-bone sm:pt-4">
         <header className={FRAME + " mb-3 p-4 text-bone sm:mb-4 sm:p-6 " + (enableAnimations ? "anim-stagger" : "")}>
           <FrameTicks />
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -1038,13 +1043,14 @@ export function AdminRTOContent() {
                       setStatusFilter(e.target.value || null);
                       setCurrentPage(1);
                     }}
-                    className={FIELD + " appearance-none cursor-pointer"}
+                    className={FIELD + " appearance-none cursor-pointer pr-9"}
                   >
                     <option value="">All Status</option>
                     <option value="Pending">Pending</option>
                     <option value="Approved">Approved</option>
                     <option value="Denied">Denied</option>
                   </select>
+                  <SelectChevron />
                 </div>
 
                 {/* Month Filter */}
@@ -1058,7 +1064,7 @@ export function AdminRTOContent() {
                       setMonthFilter(e.target.value || null);
                       setCurrentPage(1);
                     }}
-                    className={FIELD + " appearance-none cursor-pointer"}
+                    className={FIELD + " appearance-none cursor-pointer pr-9"}
                   >
                     <option value="">All Months</option>
                     {monthOptions.map((option) => (
@@ -1067,6 +1073,7 @@ export function AdminRTOContent() {
                       </option>
                     ))}
                   </select>
+                  <SelectChevron />
                 </div>
               </div>
             </div>
