@@ -18,6 +18,8 @@ criterion ≥4 and overall ≥4.0 from **both** graders).
 | round9 | Sticky offsets, honest counts, mobile hero, forms hero/ticks | **4.00 — PASS** (all D1–D8 = 4) | **3.50 — fail** (F3/F4/F5/F6=3) | Admin + forms + profile + auth states approved by Opus |
 | round10 | Polish chips/fade/announcements + admin quick access | **4.00 — PASS** (all D1–D8 = 4) | **3.63 — fail** (F3/F4/F5/F6=3; F8=5) | Announcements added; all top states now graded |
 | round11 | Forms/profile/admin polish + loading/offline captures | **4.00 — PASS** (all D1–D8 = 4) | **3.50 — fail** (offline state issues surfaced) | Opus polish queue: offline pill, dup messaging, dock weight, announcement truncation |
+| round12 | Offline states + announcements + dock polish | 4.00 overall — FAIL (D4=3) | **3.50 — fail** | Floating desktop dock/toast + bottom fade regressions |
+| round13 | Desktop dock bar, offline overlay/colours, announcements, forms/profile states | **4.00 — PASS** (all D1–D8 = 4) | **3.50 — fail** (F3/F4/F5/F6=3) | Paper token/ticks, offline sign-in, mobile chip nav queued |
 
 ## Grader lanes
 

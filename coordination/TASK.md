@@ -95,9 +95,11 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 13 `1798783949735-d370ec0a`: offline-r13 + announcements-r13 complete and integrated checks green; shell-r13 blocked needing DashboardLayout.tsx.
 - Round 13b `1798784432159-004e45f3` integrated checks green.
 - Round 12 private capture (`.swarm/private-review/round12`, 75 files incl. loading/offline) + both graders: **Opus 4.00 overall FAIL (D4=3)**, **Astra 3.50 fail**. D4 regression: floating desktop BACK/ADMIN+clock+gift over Safety Briefing copy; OFFLINE toast covers cards; desktop bottom gradient fade muddies paper; offline indicator colours mixed; avatar dot green offline. Feedback `docs/design/review/round12-feedback.md`.
-- Round 14 (`coordination/design-round14.json`: chrome-r14, offline-r14, announcements-r14, forms-profile-r14) → RUNNING; watcher `proc_a345226ca605` notifies on completion.
-- Build dispatch count: 46 jobs across 27 runs.
-- Next action: integrate round 14 → capture private round13 → grade both → then expand to Safety Briefing, Settings, form-fill pages, admin subpages, role dashboards (non-admin login/E2E schema needed), workflow/a11y/perf; repeat until every screen passes both graders, then push final + deploy.
+- Round 14 `1798785014396-aac1aa30` (chrome-r14, offline-r14, announcements-r14, forms-profile-r14) → all complete + integrated checks green.
+- Round 13 private capture (`.swarm/private-review/round13`, 75 files) + both graders: **Opus 4.00 PASS (all D1-D8=4)**, **Astra 3.50 fail** (F3/F4/F5/F6=3). Feedback `docs/design/review/round13-feedback.md`.
+- Round 15 (`coordination/design-round15.json`: atmosphere-r15, admin-r15, announcements-r15, forms-profile-r15, auth-r15) → RUNNING; watcher `proc_9baa5842b9f9` notifies on completion.
+- Build dispatch count: 51 jobs across 28 runs.
+- Next action: integrate round 15 → capture private round14 → grade both → then expand to Safety Briefing, Settings, form-fill pages, admin subpages, role dashboards (non-admin login/E2E schema needed), workflow/a11y/perf evidence; repeat until every screen passes both graders, then push final + deploy.
 
 ## Actual checks, mutations, cost, remaining unknowns
 - Baseline gates green; every integrated round green: typecheck, lint, unit 976 pass / 43 skipped, build + bundle check.
