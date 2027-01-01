@@ -62,8 +62,7 @@
         "src/pages/forms/Forms.tsx",
         "src/pages/Profile.tsx",
         "src/components/profile/AvatarUpload.tsx",
-        "tests/vitest.config.ts",
-        "src/components/profile/AvatarUpload.tsx"
+        "tests/vitest.config.ts"
       ],
       "outputs": [
         "src/pages/forms/Forms.tsx",
