@@ -26,6 +26,7 @@ criterion ≥4 and overall ≥4.0 from **both** graders).
 | round19 | Lit skeletons, unified disabled, announcements loading, dock clearance | **4.00 — PASS** | **3.88 — fail** (only F3/F6=3) | Profile loading = opacity-0 fade-in |
 | round20 | Visible profile paint, forms chip fades/selector, dock softness, surface lift | **4.13 — PASS** (D1=5) | **4.00 — FAIL** (only F3=3) | F6 now 4; Astra one criterion from pass |
 | round22 | Forms/cards, announcements dark panels, admin mobile tree, profile serif, opened-state capture | **4.00 — PASS** (all D1–D8 = 4) | **4.25 — PASS** (all F ≥ 4; F2/F8 = 5) | ✅ BOTH GRADERS PASS current scope |
+| round23 | Expanded: Settings, Contact, Team Contacts restyled | **4.13 — PASS** (D1=5) | **4.00 — FAIL** (only F3=3) | 7 screens Opus-approved; F3 needs completed form |
 
 ## Grader lanes
 

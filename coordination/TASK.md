@@ -120,9 +120,11 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 22 private capture (75 files, max-candidate 32 incl. desktop-announcements-open + mobile-admin-sections-open) + both graders: **Opus 4.00 PASS (all D1-D8=4)**, **Astra 4.25 PASS (all F>=4; F2/F8=5)**. ✅ Both graders pass current scope. Feedback `docs/design/review/round22-feedback.md`.
 - Build dispatch count: 101 jobs across 46 runs.
 - Round 24 `1798812863361-5d1c82a7`: settings-r24 + contact-r24 complete + integrated checks green; safety-r24 blocked needing briefing components; dashboard-r24 blocked needing WelcomeHeader output.
-- Round 24b (`coordination/design-round24b.json`: safety-r24b, dashboard-r24b) → RUNNING; watcher `proc_b8e1725156d5` notifies on completion.
-- Build dispatch count: 109 jobs across 49 runs.
-- Next action: integrate round 24b → capture round 23 with routes /admin,/forms,/profile,/announcements,/settings,/contact,/team-contacts (test /dashboard) → grade both → expand admin subpages + JSA/DVIR + role dashboards; final capture + deploy.
+- Round 24b `1798813528972-52f793c2` (safety-r24b, dashboard-r24b) complete + integrated checks green.
+- Round 23 private capture (`.swarm/private-review/round23`, 101 files; 7 screens incl. /settings,/contact,/team-contacts) + both graders: **Opus 4.13 PASS (D1=5)**, **Astra 4.00 FAIL (only F3=3; F2=5)**. Feedback `docs/design/review/round23-feedback.md`.
+- Round 25 (`coordination/design-round25.json`: forms-profile-r25, contact-settings-r25, admin-announcements-r25, chrome-r25, jsa-chrome-r25) → RUNNING; watcher `proc_cbd1938d82a5` notifies on completion.
+- Build dispatch count: 114 jobs across 51 runs.
+- Next action: integrate round 25 → capture round 24 (new routes /settings,/contact,/team-contacts plus core, max 36) → grade both → capture internal JSA form next (needs wizard steps restyle) → admin subpages + role dashboards; F3 completion evidence remains blocked on safe non-prod write path; final pass + deploy.
 
 ## Actual checks, mutations, cost, remaining unknowns
 - Baseline gates green; every integrated round green: typecheck, lint, unit 976 pass / 43 skipped, build + bundle check.
