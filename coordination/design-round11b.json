@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "concurrency": 1,
+  "contract": "coordination/design-contract-r11.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "admin-r11b",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 11 admin polish for ATTS CANOPY/ORBITAL (round-9 feedback docs/design/review/round9-feedback.md \u2014 Opus 4.00 PASS, Astra 3.50). Read coordination/design-contract-r11.md, docs/design/design-system.md, docs/design/review/round9-feedback.md, src/pages/admin/AdminDashboard.tsx and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminDashboard.tsx and src/components/dashboard/AdminQuickAccess.tsx (the Mechanic Work Order card lives in AdminQuickAccess.tsx).\n\n1) Unify selected chip style: inbox filter chips currently solid ember while forms filters use outline. Use the contract's consistent selected treatment: ember 1px border + ember text + ember/10 tint (no solid fill; keep solid ember only for the primary CTA).\n2) Mobile filter row edge fade: add left/right gradient edge fade to the inbox filter row so clipped chips are discoverable (like SectionRail). Ensure horizontal scroll works.\n3) Broadcast titles: let titles wrap to two lines (line-clamp-2) so the date/meta remains readable; avoid single-line truncation that hides the date.\n4) Mechanic Work Order / wide single card: the full-width single card leaves a large dead area \u2014 restructure it (e.g. constrain width in a 2-col row with a complementary info/stat card or use a horizontal layout with icon left + content + action right) so no large void remains.\n5) Raise desktop secondary text (card descriptions, sidebar items, helper copy) to at least 14px where below; reduce excess mono-caps labels per card (keep eyebrows/section labels mono). Keep contrast >=0.72.\n6) Keep all hooks/guards/SECTION_IDS/aria/copy/handlers; authoritative counts immediate; no count-up.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.\n\nNote: AdminQuickAccess.tsx contains the Mechanic Work Order card/nav links \u2014 restyle/restructure it to remove the large dead area (e.g. constrain card width in a 2-column row with a complementary info/stat card or horizontal layout) and apply the square hairline/ember system; preserve all link/handler logic.",
+      "context": [
+        "coordination/design-contract-r11.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round9-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx",
+        "src/components/dashboard/AdminQuickAccess.tsx",
+        "src/components/dashboard/AdminMonitorAccess.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/dashboard/AdminQuickAccess.tsx"
+      ]
+    }
+  ]
+}
