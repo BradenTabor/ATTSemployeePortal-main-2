@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r26.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "mobile-admin-r26",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 26 mobile fold + novelty/CTA application for the admin dashboard (ATTS CANOPY/ORBITAL). Read coordination/design-contract-r26.md, docs/design/improvement-ideas-r26.md, docs/design/review/round23-feedback.md, src/pages/admin/AdminDashboard.tsx, src/components/dashboard/AdminKpiBand.tsx, src/components/canopy/SectionRail.tsx and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminDashboard.tsx, src/components/dashboard/AdminKpiBand.tsx, src/components/canopy/SectionRail.tsx.\n\nMOBILE (390x844) \u2014 current screenshot shows the 2x2 stat grid's second row cut by the bottom dock and the hero ~410px tall with the tree crossing text. Fix:\n1) Make the 2x2 KPI stat cards FULLY visible above the bottom dock at scroll 0 on 390x844: compact mobile hero to <= ~250px total (smaller h1 ~30-32px, 2-line description, tighter paddings/gaps; section bar/sections button compact <=48px; hero card padding ~16px). Place a small cropped tree/emblem (<=110px tall) at bottom-right/behind empty area only \u2014 never behind heading/description lines; hide or dim lines in text zone.\n2) Ensure the avatar dropdown chip does not crowd the title; keep meta readable; 44px targets; no overflow.\n3) Keep desktop hero full/impactful.\n\nNOVELTY TYPE + MOTION:\n4) Hero title 'Welcome back, Braden Tabor': use `.type-novel` for 'Welcome back,' and `.type-editorial-alt` (Instrument Serif italic) for the name; adjust sizes so no overflow at 390px. KPI numbers: apply `.type-numeric` (Unbounded) with size tuned (e.g., 26-30px mobile, 40px desktop) so digits fit 2-up cards without clipping. Keep section numbers/eyebrows mono.\n5) Apply `.anim-stagger` to the KPI grid, `.anim-lift` to cards/stat tiles, `.anim-glint` to the primary CTA, `.anim-float-slow`/`.anim-orbit-slow` to the existing tree SVG wrapper (subtle), `.anim-ink-in` on the hero heading only (starts opacity .84). Reduced-motion already disables.\n\nCTA VARIANTS (deliberate, one ember primary per view):\n6) 'Sections' button keep ember outline tab shape (cta ember outline + cta-shape-tab); ensure 'View all'/quick access primary links use distinct variants sensibly (e.g., ember primary for top action, blueprint for forms link, verdant for completed/success, ink/paper for utility). Don't turn every button colored \u2014 apply 2-3 distinct variants max per view.\n7) Keep hooks/guards/SECTION_IDS/aria/copy/handlers; authoritative counts; no opacity-0 entrance.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r26.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/improvement-ideas-r26.md",
+        "docs/design/review/round23-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx",
+        "src/components/canopy/SectionRail.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx",
+        "src/components/canopy/SectionRail.tsx"
+      ]
+    },
+    {
+      "id": "mobile-forms-profile-r26",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 26 mobile fold + novelty/CTA application for Forms hub + Profile (ATTS CANOPY/ORBITAL). Read coordination/design-contract-r26.md, docs/design/improvement-ideas-r26.md, docs/design/review/round23-feedback.md, src/pages/forms/Forms.tsx, src/pages/Profile.tsx and src/index.css first.\n\nEdit ONLY src/pages/forms/Forms.tsx and src/pages/Profile.tsx.\n\nFORMS MOBILE (390x844) \u2014 current screenshot: hero ~305px, required card tall, first form card half hidden by dock. Fix:\n1) Compact mobile hero: h1 ~28-30px two lines, smaller tree (~80-100px) at right, tighten paddings/gaps; move '10 of 10 forms' + 'FIELD / 01' into one compact mono row (FIELD/01 must not wrap); compress 'Today's required forms' paper card to a single compact strip (status + inline link, <=70px) on mobile. Target: search + category select + section header + at least the full first form card title/description/meta visible above the dock at scroll 0 (tighten vertical rhythm; reduce redundant rules).\n2) Keep category select chevron/tap target 44px+; cards min 44px actions; no overflow.\n\nFORMS NOVELTY/MOTION/CTA:\n3) Title 'Pick the Form you need': `.type-novel` for display words and `.type-editorial-alt` for italic accent ('Form' or 'need'); keep readability. 'View daily forms' CTA \u2192 blueprint variant `cta-blueprint cta-shape-leaf anim-glint` (info/external). External Google Forms chip stays subtle; offline unavailable stays dashed muted (no arrow).\n4) Apply `.anim-float-slow` to tree wrapper, `.anim-stagger` to the form card grid/sections, `.anim-lift` to cards; keep reduced-motion.\n\nPROFILE MOBILE (390x844) \u2014 current screenshot: paper header ~410px then tall photo panel stacking Change Photo + Remove buttons, pushing certifications below fold. Fix:\n5) Compact paper header (~330px): reduce paddings/gaps, keep eyebrow/title/name/role/email/meta/Update button tight; title 'My Profile' \u2192 `.type-novel` 'Profile' with `.type-editorial-alt` accent ('My'), name in heading style consistent; keep ink ticks.\n6) Compact photo panel on mobile: put avatar + buttons in a horizontal row (avatar ~64px; Change Photo + Remove side by side or compact stacked with 40-44px height) so certifications/next section appear near/above fold; keep single photo action set.\n7) CTA variants: 'Update personal info' primary \u2192 `cta-ember cta-shape-leaf anim-glint`; 'Change Photo' \u2192 blueprint outline/tab variant (`cta-blueprint cta-shape-tab` or blueprint border on dark); 'Remove' \u2192 `cta-ink`/`cta-paper` utility pill/tab; keep dashed disabled for offline. Do not make every button solid colored.\n8) Apply subtle motion: `.anim-ink-in` on profile header, `.anim-stagger` on sections, `.anim-lift` on cards; reduced-motion safe.\n9) Keep all hooks/ids/aria/handlers/labels, paper token, empty/offline/loading states.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r26.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/improvement-ideas-r26.md",
+        "docs/design/review/round23-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx",
+        "src/components/profile/AvatarUpload.tsx"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx"
+      ]
+    },
+    {
+      "id": "mobile-content-r26",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 26 mobile fold + novelty/CTA application for Announcements, Settings, Contact, Team Contacts (ATTS CANOPY/ORBITAL). Read coordination/design-contract-r26.md, docs/design/improvement-ideas-r26.md, docs/design/review/round23-feedback.md, src/pages/Announcements.tsx, Settings.tsx, Contact.tsx, TeamContacts.tsx and src/index.css first.\n\nEdit ONLY src/pages/Announcements.tsx, src/pages/Settings.tsx, src/pages/Contact.tsx, src/pages/TeamContacts.tsx.\n\nMOBILE (390x844) \u2014 current screenshots: announcements hero ~350px pushes first card under dock; contact/team/settings heroes tall; first rows cut by dock. Fix:\n1) Announcements: compact mobile hero <= ~190-210px (smaller h1, tree cropped ~90-100px at right, meta row inline); compress toolbar spacing (search + chips + counts/Sync Feed tidy); ensure the first broadcast card's full title + date meta are visible above the dock at scroll 0 where possible. Fix raw briefing title: render a clean display title (e.g. 'Safety Briefing' with `.type-novel`) + formatted date/time in a mono meta row \u2014 no raw parenthetical/truncated 'AM)'. Wrap title to max 2 lines balance.\n2) Contact/Team/Settings: compact mobile heroes to ~150-170px, tighten vertical rhythm so first actionable card/list row sits above the dock; keep search/role select visible (Team) and hero meta line.\n\nNOVELTY TYPE + MOTION:\n3) Page titles: `.type-novel` (Syne) + `.type-editorial-alt` italic accent word \u2014 'The crew *brief.*', 'Settings, *yours.*', 'Connect with ATTS *leadership*', 'ATTS Team *Contacts*' \u2014 sizes tuned for 390px (28-32px). Big stat numerals ('270', '31', '03 direct contacts') \u2192 `.type-numeric` (Unbounded) at tuned sizes. Keep body/labels Bricolage/Martian.\n4) Motion: `.anim-float-slow`/`.anim-orbit-slow` on announcements tree orbit; `.anim-stagger` on card/list grids; `.anim-lift` on cards/rows; `.anim-ink-in` on page h1; reduced-motion safe. No opacity-0 starts.\n\nCTA VARIANTS (deliberate, consistent meanings, one ember primary/view):\n5) Announcements: 'Sync Feed' \u2192 `cta-blueprint cta-shape-tab` (or blueprint outline when idle; keep dashed muted disabled offline). 'Read/Open' links keep anim-underline-draw.\n6) Settings: '+ Add' \u2192 `cta-verdant cta-shape-tab anim-glint` (add/confirm); destructive/utility icons keep ink/paper outline; toggles stay switches with ember border/tint states.\n7) Contact: 'Email ...' \u2192 `cta-blueprint cta-shape-leaf` (info/contact); office hours/phone actions keep ink/paper variants. Team contacts: keep flat avatars; if an action exists use blueprint/ink utility.\n8) Keep all hooks/handlers/ids/aria/labels, paper token, ink ticks, states.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r26.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/improvement-ideas-r26.md",
+        "docs/design/review/round23-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/Announcements.tsx",
+        "src/pages/Settings.tsx",
+        "src/pages/Contact.tsx",
+        "src/pages/TeamContacts.tsx"
+      ],
+      "outputs": [
+        "src/pages/Announcements.tsx",
+        "src/pages/Settings.tsx",
+        "src/pages/Contact.tsx",
+        "src/pages/TeamContacts.tsx"
+      ]
+    },
+    {
+      "id": "mobile-auth-chrome-r26",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 26 mobile auth polish + dock slim + novelty/CTA application (ATTS CANOPY/ORBITAL). Read coordination/design-contract-r26.md, docs/design/improvement-ideas-r26.md, docs/design/review/round23-feedback.md, src/pages/home/AuthForm.tsx, AuthBrandPanel.tsx, AuthShell.tsx, src/components/ReturnButton.tsx, src/layouts/DashboardLayout.tsx and src/index.css first.\n\nEdit ONLY src/pages/home/AuthForm.tsx, AuthBrandPanel.tsx, AuthShell.tsx, src/components/ReturnButton.tsx, src/layouts/DashboardLayout.tsx.\n\nDOCK + MOBILE CLEARANCE (all screens):\n1) Slim the bottom dock: mobile bar height 48px (from ~68px) + safe-area, desktop 42px; compact padding; keep solid bg-void + 1px top hairline; keep BACK/MAIN + gift controls inside bar corners; no gradient band over content. Ensure scroll-container bottom padding/scroll-padding = dock height + 44px so last rows are never hidden, and mobile shows no content cut by the bar at end.\n2) Dock CTA variants: BACK = ink/paper utility (cta-paper/ink + cta-shape-tab); MAIN/HOME = ember primary (cta-ember + cta-shape-pill, small); gift shortcut = `cta-blueprint cta-shape-pill` or verdant? choose one consistent non-ember accent (blueprint) with anim-glint; icons keep aria-labels/44px hit area. Keep all handlers/testids.\n\nAUTH MOBILE (390x844):\n3) Ensure sign-in card + fields + Sign In CTA are visible early (compact brand header on mobile: reduce tree panel height so the form starts higher; keep a cropped tree moment ~160-200px, not full-screen). Check no overlap/clipping; inputs 16px min; 44px targets.\n4) Title novelty: 'Welcome back' \u2192 `.type-novel` with `.type-editorial-alt` italic accent (e.g. 'back'); keep hierarchy on mobile (28-32px). Ensure tab labels/helper contrast >=4.5:1 on paper.\n5) Primary Sign In \u2192 `cta-ember cta-shape-leaf anim-glint` (loading state keeps solid ember + spinner; offline state remains transparent dashed muted per existing rule). Secondary 'Create account'/sign-up tab and forgot link keep link/underline style with `.anim-underline-draw`; do not turn them into solid buttons.\n6) Motion: `.anim-ink-in` on auth heading, `.anim-underline-draw` on tabs, `.anim-float-slow` on tree/particles wrapper; reduced-motion safe; no opacity-0 entrance.\n7) Keep single offline sentence, validation/error/loading behavior, all labels/ids/aria/handlers, brand consistency.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r26.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/improvement-ideas-r26.md",
+        "docs/design/review/round23-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/AuthBrandPanel.tsx",
+        "src/pages/home/AuthShell.tsx",
+        "src/components/ReturnButton.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/AuthBrandPanel.tsx",
+        "src/pages/home/AuthShell.tsx",
+        "src/components/ReturnButton.tsx",
+        "src/layouts/DashboardLayout.tsx"
+      ]
+    }
+  ]
+}
