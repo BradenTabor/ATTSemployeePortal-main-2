@@ -45,8 +45,6 @@ import { parseFormError } from '../lib/errorHandling';
 import { formToast } from '../lib/formToast';
 import { trackDashboardAction } from '../lib/telemetry';
 import { supabase } from '../lib/supabaseClient';
-import { cn } from '../lib/utils';
-import { briefing } from '../lib/briefing';
 
 const STEP_TRANS = { duration: 0.2, ease: [0.25, 0.1, 0.25, 1] as [number, number, number, number] };
 
@@ -328,14 +326,14 @@ export default function SafetyBriefingPage() {
       : null;
 
   return (
-    <div className={cn(briefing.page, 'overflow-x-hidden')}>
+    <div className="relative isolate min-h-dvh-safe overflow-x-hidden bg-void font-body text-bone [--canopy-disabled-text:rgba(224,222,215,0.72)]">
       <BriefingAtmosphere />
       <BriefingHeader step={step} progress={progress} />
 
-      <main id="briefing-main" className="relative z-10 mx-auto max-w-lg px-4 py-6 pb-28">
+      <main id="briefing-main" className="relative z-10 mx-auto w-full min-w-0 max-w-3xl px-5 pt-8 pb-[calc(var(--canopy-dock-clearance)+32px)] sm:px-12 sm:pt-12">
         <motion.div
           key={`${step}-${quizIndex}`}
-          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={STEP_TRANS}
         >
@@ -392,6 +390,7 @@ export default function SafetyBriefingPage() {
                 showClaim={isWithinClaimWindow && !hasClaimed}
                 showClaimWindowNote={!isWithinClaimWindow}
                 pending={submitAnswers.isPending || claimReward.isPending}
+                submissionError={submitAnswers.isError || claimReward.isError}
                 onBack={() => goTo('check')}
                 onSubmit={handleSubmitAndOrClaim}
               />

@@ -102,7 +102,7 @@ async function shot(page, file) {
 async function capture(page, route, label, prefix, tiles) {
   await page.goto(BASE + route, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
   const earlyFiles = [];
-  if (prefix === 'desktop') {
+  if (prefix === 'desktop' && ['/admin','/forms','/profile','/announcements'].includes(route)) {
     await sleep(180);
     const lf = path.join(OUT, `${prefix}-${label}-loading.jpg`);
     await shot(page, lf); earlyFiles.push(path.basename(lf));
@@ -140,7 +140,7 @@ async function capture(page, route, label, prefix, tiles) {
     await sleep(400);
   }
   // Offline state (desktop): flip the context offline while the page is loaded
-  if (prefix === 'desktop') {
+  if (prefix === 'desktop' && ['/admin','/forms','/profile','/announcements'].includes(route)) {
     try {
       await page.context().setOffline(true);
       await sleep(1400);
