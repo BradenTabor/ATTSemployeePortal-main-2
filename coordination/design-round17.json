@@ -92,7 +92,6 @@
         "coordination/HANDOFF.md",
         "coordination/TASK.md",
         "package.json",
-        "src/index.css",
         "src/components/ReturnButton.tsx",
         "src/components/manual-awards/ManualAwardsShell.tsx",
         "src/components/CollectPointsButton.tsx",
