@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r15.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "atmosphere-r15",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 15 background-seam fix for ATTS CANOPY/ORBITAL (round-13 feedback docs/design/review/round13-feedback.md \u2014 Opus 4.00 PASS; still sees visible rectangular tonal seams in the page background around admin/profile content columns). Read coordination/design-contract-r15.md, docs/design/review/round13-feedback.md, src/components/canopy/Understory.tsx, UnderstoryGL.tsx, src/layouts/DashboardLayout.tsx and src/index.css first.\n\nEdit ONLY src/components/canopy/Understory.tsx, UnderstoryGL.tsx, src/layouts/DashboardLayout.tsx.\n\nFind and remove the remaining rectangular tonal seams: likely a background/gradient/pseudo-element or overlay sized to the content column or a semi-opaque surface applied to the page wrapper in DashboardLayout/Understory (e.g. bg-void/90 panels, max-w wrappers with backgrounds, radial gradients sized to content, or a mask/gradient stop at the column edge around x\u22481380 or beside profile cards). Inspect computed styles/layers if needed. Make the page background a single seamless base across the full viewport at all scroll positions with no visible rectangles/seams; cards/panels can have their own solid surface but must not create column-wide tonal blocks. Keep reduced-motion/static fallback seamless; keep performance/props.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r15.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round13-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/components/canopy/Understory.tsx",
+        "src/components/canopy/UnderstoryGL.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/components/canopy/Understory.tsx",
+        "src/components/canopy/UnderstoryGL.tsx",
+        "src/layouts/DashboardLayout.tsx"
+      ]
+    },
+    {
+      "id": "admin-r15",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 15 admin polish for ATTS CANOPY/ORBITAL (round-13 feedback docs/design/review/round13-feedback.md \u2014 Opus 4.00 PASS). Read coordination/design-contract-r15.md, docs/design/design-system.md, docs/design/review/round13-feedback.md, src/pages/admin/AdminDashboard.tsx and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminDashboard.tsx.\n\n1) Mobile section nav indentation: the admin section tabs start oddly indented vs the 20px page gutter \u2014 align the section rail wrapper to the same horizontal gutter as the page content (20px mobile) so tabs line up with headings/cards.\n2) Raw headline/name refinement: 'Safety Briefing - Thursday, December 31, 2026 (4:00 AM)' and lowercase user name 'Braden tabor'. Format the safety briefing title/date as a clean display headline plus a separate mono meta row (e.g. eyebrow 'SAFETY BRIEFING' + formatted date 'Thursday, December 31 \u00b7 4:00 AM' using toLocaleDateString parts; no raw parenthetical or hyphen), and format the user display name with proper capitalization (first letter uppercase per word) while preserving data/logic. Keep all hooks/guards/SECTION_IDS/aria.\n3) Unify selected chip treatment with Forms/Announcements if not already (ember border + ember text + ember/10 tint, no solid fill); ensure no ember solid for tabs.\n4) Ensure selected chips/paper use the shared paper token where relevant; keep contrast >=0.72, authoritative values.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r15.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round13-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/canopy/SectionRail.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminDashboard.tsx"
+      ]
+    },
+    {
+      "id": "announcements-r15",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 15 Announcements polish for ATTS CANOPY/ORBITAL (round-13 feedback docs/design/review/round13-feedback.md \u2014 Opus 4.00 PASS). Read coordination/design-contract-r15.md, docs/design/review/round13-feedback.md, src/pages/Announcements.tsx, src/pages/forms/Forms.tsx (for the canonical paper token/classes) and src/index.css first.\n\nEdit ONLY src/pages/Announcements.tsx.\n\n1) Unify the paper token: announcements uses a yellower cream than the neutral paper on Forms/Profile/sign-in \u2014 switch its paper surfaces to the exact same paper token/classes used by Forms.tsx so all paper matches.\n2) Paper corner ticks: they read as white notches against the dark page \u2014 render ink-coloured 8px ticks INSIDE the paper edge (like the sign-in panel) and remove white/bone ticks that float on dark.\n3) Filter panel: remove excess top padding, merge the offline/sync control into the chip row, and keep 'Sync Feed' right-aligned when offline (don't let it jump left/right). Ensure the filter panel isn't mostly empty.\n4) Unify selected chip treatment with Forms (ember border + ember text + ember/10 tint, not solid) if different.\n5) Keep mobile title wrap/date meta, shorter placeholder, unified ember offline notice, hero tree contrast/glow, warmth; keep all hooks/handlers/ids/aria/labels.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r15.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round13-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/Announcements.tsx",
+        "src/pages/forms/Forms.tsx",
+        "src/components/AnnouncementDetailModal.tsx"
+      ],
+      "outputs": [
+        "src/pages/Announcements.tsx"
+      ]
+    },
+    {
+      "id": "forms-profile-r15",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 15 Forms + Profile polish for ATTS CANOPY/ORBITAL (round-13 feedback docs/design/review/round13-feedback.md \u2014 Opus 4.00 PASS). Read coordination/design-contract-r15.md, docs/design/review/round13-feedback.md, src/pages/forms/Forms.tsx, src/pages/Profile.tsx and src/index.css first.\n\nEdit ONLY src/pages/forms/Forms.tsx and src/pages/Profile.tsx.\n\n1) Mobile chip navigation: remove the arrow buttons that squeeze the chip row and cover the third chip, or replace them with a non-overlapping affordance \u2014 use edge fades + horizontal scroll/snap so all category chips are fully discoverable with none partially hidden under buttons; align chip row to the 20px page gutter. Ensure no sliver chip.\n2) Paper corner ticks on Forms + Profile paper surfaces: render ink-coloured 8px ticks INSIDE the edge (like sign-in), removing white/bone ticks that read as notched artifacts on dark.\n3) Unify the paper token across both pages to the same neutral paper (no yellow/neutral mismatch); check Profile sections/cards use consistent paper/dark surfaces.\n4) Unify selected chip treatment across forms categories & any filter chips: ember border + ember text + ember/10 tint (not solid).\n5) Profile: ensure offline network actions are clearly disabled/muted with explanation (already partly), add last-synced/updated timestamp where cached data exists; keep single photo action.\n6) Keep all hooks/ids/aria/handlers/labels; desktop secondary >=14px, contrast >=0.72.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r15.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round13-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx",
+        "src/components/profile/AvatarUpload.tsx",
+        "tests/vitest.config.ts"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx"
+      ]
+    },
+    {
+      "id": "auth-r15",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 15 offline sign-in fix for ATTS CANOPY/ORBITAL (round-13 feedback docs/design/review/round13-feedback.md \u2014 Opus 4.00 PASS; D6 note: offline sign-in button still looks fully enabled while the notice says sign-in needs a connection; Astra F4 same). Read coordination/design-contract-r15.md, docs/design/design-system.md, docs/design/review/round13-feedback.md, src/pages/home/AuthForm.tsx, src/pages/home/useAuthForm.ts, src/pages/home/AuthShell.tsx and src/index.css first.\n\nEdit ONLY src/pages/home/AuthForm.tsx and src/pages/home/useAuthForm.ts.\n\n1) When navigator is offline, render the sign-in / sign-up submit button in a clear disabled state (disabled attribute, reduced-emphasis styling consistent with CANOPY: dashed/hairline border, bone-2 text, no solid ember fill, cursor-not-allowed) with an accessible explanation tied via aria-describedby (offline notice already present; ensure text explains 'Sign-in needs a connection'). Disable the action while offline (and avoid submitting/loading state); re-enable when online. Keep loading/error/validation behavior when online.\n2) Also show a visible disabled style for any other network-dependent auth action while offline (e.g. password reset) with explanation, without changing logic.\n3) Keep all labels/ids/aria/handlers/motion/reduced-motion; no rounded pills.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r15.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round13-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/useAuthForm.ts",
+        "src/pages/home/AuthShell.tsx",
+        "tests/vitest.config.ts"
+      ],
+      "outputs": [
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/useAuthForm.ts"
+      ]
+    }
+  ]
+}

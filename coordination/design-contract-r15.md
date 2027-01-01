@@ -1,0 +1,5 @@
+# Design contract — round 15 (paper token/ticks, announcements panel, offline sign-in, mobile chips, background seams)
+
+Spec: docs/design/design-system.md + docs/design/tokens.json. Feedback: docs/design/review/round13-feedback.md.
+Ownership: atmosphere-r15 = Understory.tsx, UnderstoryGL.tsx, DashboardLayout.tsx; admin-r15 = AdminDashboard.tsx; announcements-r15 = Announcements.tsx; forms-profile-r15 = Forms.tsx, Profile.tsx; auth-r15 = AuthForm.tsx, useAuthForm.ts.
+Invariants: CANOPY/ORBITAL; ONE paper token everywhere (match Forms/sign-in; no yellow vs neutral mix); ink ticks INSIDE paper edges (no white notches); square corners (dots/avatar circles only); hairline frames; ember #FF3D00 single signal; selected chips unified across Forms + Announcements (ember border + ember text + ember/10 tint, not solid); verdant live/success dots only; blueprint linework; no rounded pills/glow/lime; desktop body/secondary >=14px, mono meta >=11px, dark secondary >= rgba(224,222,215,0.72); preserve hooks/ids/aria/handlers/routes; prefers-reduced-motion; gates = bash scripts/design/check.sh typecheck|lint|unit|build.
