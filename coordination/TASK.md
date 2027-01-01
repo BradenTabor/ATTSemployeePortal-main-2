@@ -144,5 +144,7 @@ Continue iterating autonomously: extend CANOPY / ORBITAL across **every** screen
 - Round 30 `1798824540190-c22f40ad` (4 jobs) complete + integrated checks green.
 - Round 29 new-screens capture (`/admin/operations,/admin/rewards,/forms/jsa`) — Operations Hub + Rewards look consistent; Daily JSA page shell restyled, but JSA step-A fields (StepJobInfo/GladssyPickers etc.) remain legacy emerald/rounded → fixed in round 31. Internal `/forms/jsa` captures (no submit).
 - Round 31 `1798825848878-74d357b5`: jsa-steps-a-r31 (8 files incl. GlassyPickers/pickers/VoiceInput), adminops-r31, adminsafety-r31 complete + integrated checks green; adminjsa-r31 blocked needing admin-jsa/components.tsx.
-- Round 31b (`coordination/design-round31b.json`: adminjsa-r31b with admin-jsa/components.tsx) → RUNNING; watcher `proc_dbda617bc193` notifies on completion.
-- Next action: integrate round 31b → capture round 30 with 10 routes (/admin,/forms,/profile,/announcements,/settings,/contact,/team-contacts,/admin/operations,/admin/rewards,/forms/jsa; maybe /admin/jsa) → grade both → remaining admin subpages + role dashboards; final full capture + deploy.
+- Round 31b `...` integrated checks green (AdminJSA + components).
+- Round 30 private capture (133 files, 11 routes incl. /admin/operations,/admin/rewards,/admin/jsa,/forms/jsa) + both graders: **Opus 4.00 PASS**, **Astra 4.13 FAIL (only F3=3: only JSA step 1 shown; mobile Operations tabs hide Crews; Sections menu Profile partly obscured)**. Feedback recorded in coordinator notes.
+- Round 32 (`coordination/design-round32.json`: adminops-r32, menu-r32, polish-r32) → RUNNING; watcher `proc_8e1d934ea8cd` notifies on completion. Capture-private now clicks JSA stepper steps 2/3/4/6 desktop + step 6 mobile (no submit) and rank includes them.
+- Next action: integrate round 32 → capture round 31 (11 routes + JSA steps, max-candidate 44) → grade both → continue remaining admin subpages + role dashboards; final pass + deploy.

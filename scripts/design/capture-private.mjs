@@ -229,6 +229,22 @@ async function capture(page, route, label, prefix, tiles) {
       }
     } catch { /* ignore */ }
   }
+  // Daily JSA wizard step captures (no submission — navigate steps 2/3/4/6 via stepper)
+  if (route === '/forms/jsa') {
+    const stepIds = prefix === 'desktop' ? [2, 3, 4, 6] : [6];
+    for (const n of stepIds) {
+      try {
+        const btn = page.locator(`[data-testid="jsa-step-${n}"]`).first();
+        await btn.scrollIntoViewIfNeeded().catch(() => {});
+        if (await btn.count() && await btn.isVisible().catch(() => false)) {
+          await btn.click({ timeout: 2500 }).catch(() => {});
+          await sleep(1100);
+          const jf = path.join(OUT, `${prefix}-forms-jsa-step${n}.jpg`);
+          await shot(page, jf); files.push(path.basename(jf));
+        }
+      } catch { /* ignore jsa step */ }
+    }
+  }
   // Forms hub empty-search state (desktop)
   if (route === '/forms' && prefix === 'desktop') {
     try {

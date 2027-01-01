@@ -75,7 +75,7 @@ function pickCandidateImages() {
     const b = path.basename(p);
     if (/^(desktop|mobile)-(home|admin|forms|profile|announcements|settings|contact|team-contacts|admin-operations|admin-rewards|admin-jsa|forms-jsa)\.jpg$/.test(b)) return (b.startsWith('desktop') ? 0 : 1);
     if (/keyboard/.test(b)) return 2;
-    if (/-open\.|-sections|expanded|modal/.test(b)) return 3;
+    if (/-open\.|-sections|expanded|modal|jsa-step/.test(b)) return 3;
     if (/empty/.test(b)) return 4;
     if (/home-(error|validation|focus|hover|signup|loading)/.test(b)) return 5;
     if (/loading/.test(b)) return 6;
