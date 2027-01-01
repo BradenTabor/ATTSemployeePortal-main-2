@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "concurrency": 3,
+  "contract": "coordination/design-contract-r32.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "adminops-r32",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 32 Operations Hub + Admin Rewards polish (round-30 grader notes: mobile Operations tabs hide Crews behind a sliver; clipped Rewards search placeholder; wrapped Stack Jobs button; hero typography differs from other pages). Read coordination/design-contract-r32.md, src/pages/admin/AdminOperationsHub.tsx, src/pages/admin/AdminRewards.tsx, src/pages/admin/AdminDashboard.tsx and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminOperationsHub.tsx and AdminRewards.tsx.\n\n1) Mobile Operations tabs at 390px: show Jobs / Sites / Crews completely \u2014 use a 3-column grid (grid-cols-3 w-full) with short labels + compact count badge, or a scrollable row with a visible peeking next tab and edge fade; no sliver hidden; 44px height; selected tab = ember border + ember text + ember/10 tint (no solid black square, no solid ember fill); unselected neutral. Ensure tab labels don't wrap awkwardly.\n2) Rewards search placeholder clipped on mobile: shorten to 'Search rewards\u2026' (or 'Search rewards') and ensure input width/placeholder fits at 390px.\n3) Mobile action buttons wrapping ('Stack Jobs' etc.): keep labels on one line (`whitespace-nowrap`) and allow row wrap or stack cleanly as full-width buttons without breaking individual labels; 44px targets.\n4) Hero typography consistency: Operations Hub + Safety Rewards Dashboard titles must use the same display face/weight pairing as other pages \u2014 remove any different italic font/light weight; use `.type-novel` (Syne) + `.type-editorial-alt` italic accent; stats numbers `.type-numeric` (Unbounded).\n5) Keep hooks/guards/aria/handlers; no data/logic changes; reduced motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r32.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round28-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminOperationsHub.tsx",
+        "src/pages/admin/AdminRewards.tsx",
+        "src/pages/admin/AdminDashboard.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminOperationsHub.tsx",
+        "src/pages/admin/AdminRewards.tsx"
+      ]
+    },
+    {
+      "id": "menu-r32",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 32 Sections menu height fix (round-30 Astra: mobile Sections menu exposes the Profile entry only partially; needs unmistakable scrolling cue or sufficient height). Read coordination/design-contract-r32.md, src/components/canopy/SectionRail.tsx and src/pages/admin/AdminDashboard.tsx first.\n\nEdit ONLY src/components/canopy/SectionRail.tsx.\n\n1) Increase the open mobile menu's available height (e.g., max-h-[min(82dvh,640px)]), add bottom padding (>= 32px + safe area) so the last links (Profile / Contact / Team Contacts) are fully visible when scrolled, keep internal overflow-y-auto overscroll-contain, add a clear bottom scroll fade/chevron when more content exists, and ensure the panel opens within viewport (sticky/absolute positioning not cut off).\n2) Ensure all Field resources links + all sections reachable, 44px targets, Escape closes & focus returns, backdrop dims content; scroll selected item into view on open.\n3) Keep hooks/aria/SECTION_IDS/handlers; no data changes.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 2 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r32.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round28-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/canopy/SectionRail.tsx",
+        "src/pages/admin/AdminDashboard.tsx"
+      ],
+      "outputs": [
+        "src/components/canopy/SectionRail.tsx"
+      ]
+    },
+    {
+      "id": "polish-r32",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 32 modal Close shape + Forms hero padding (round-30 Opus: modal 'Close message' square vs cut-corner CTA; Forms desktop hero text flush on corner-ticked frame; partial frame). Read coordination/design-contract-r32.md, src/components/AnnouncementDetailModal.tsx, src/pages/forms/Forms.tsx and src/index.css first.\n\nEdit ONLY src/components/AnnouncementDetailModal.tsx and src/pages/forms/Forms.tsx.\n\n1) AnnouncementDetailModal 'Close message' button: give it the system secondary/utility shape (rounded tab corner `cta-shape-tab` + paper/ink utility styling, square focus ring kept), consistent with other secondary buttons; keep aria/handler. Also complete or remove any partial corner-bracket frame inconsistency.\n2) Forms desktop hero: add inner padding (16-24px) so the eyebrow/headline/tree content are not flush against the corner-ticked frame; ensure the frame has all 4 corner ticks consistently; keep hero headline size, alignment, required-forms summary card; keep mobile fold gains.\n3) Keep hooks/ids/aria/handlers; reduced motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 2 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r32.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round28-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/AnnouncementDetailModal.tsx",
+        "src/pages/forms/Forms.tsx",
+        "src/components/canopy/ExpandableSection.tsx"
+      ],
+      "outputs": [
+        "src/components/AnnouncementDetailModal.tsx",
+        "src/pages/forms/Forms.tsx"
+      ]
+    }
+  ]
+}
