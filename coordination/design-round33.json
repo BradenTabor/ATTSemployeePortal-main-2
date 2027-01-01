@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r33.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "jsa-logic-r33",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 33 JSA logic bugs (round-31 Astra F3=3, F7=3 \u2014 functional correctness, not just style). Read coordination/design-contract-r33.md, src/pages/forms/DailyJSAForm.tsx, src/components/forms/JsaWizard.tsx, src/components/forms/jsa-steps/StepReview.tsx and src/index.css first.\n\nEdit ONLY DailyJSAForm.tsx, JsaWizard.tsx, StepReview.tsx.\n\n1) PROGRESS MISMATCH: the wizard header shows ~8% while the Review panel shows 0%. Unify to ONE source of truth: the progress value computed in DailyJSAForm (`formProgress`) must be passed into JsaWizard AND into StepReview (add/forward a `progress` prop to StepReview) and displayed identically everywhere (header, mobile progress bar, Review summary). Remove any separate/legacy percentage calculation inside StepReview.\n2) FALSE STEP TICKS: JsaWizard marks a step complete via `completedSteps.has(step.id) || step.id < currentStep` \u2014 visited-but-incomplete steps show ticks (five steps ticked while Review has unresolved requirements). Change completion/ticks to rely on actual validated completion (stepCompletionStatus / validated completedSteps only); remove the `step.id < currentStep` fallback. Only steps whose real required fields are satisfied show check/tick; incomplete steps keep their number; active step unchanged. Ensure Review's step checklist uses the same validated booleans.\n3) DATE SHIFT BUG: Review shows December 31 while entry shows January 1 (UTC parsing). In StepReview (and anywhere formatting form.jobDate), parse YYYY-MM-DD as LOCAL date components (new Date(y, m-1, d)) instead of new Date('YYYY-MM-DD')/toISOString; in DailyJSAForm ensure the default jobDate is today formatted in LOCAL time (no toISOString().slice that shifts in CST). Review must display the same calendar day as entered.\n4) MOBILE HINTS: hide the keyboard 'Use arrow keys to navigate' hint on touch layouts (e.g., hidden sm:flex / pointer-fine media) and keep the touch-appropriate 'Swipe left/right' hint visible; do not show both on mobile.\n5) STEP 6 mobile: compact the header/progress/stepper + footer on small screens so step 6 content gets more viewport (reduce paddings/height where safe); keep 44px tap targets and safe-area.\n6) Preserve EVERY hook/query/validation/submit/draft/navigation handler, id, aria, testid, error copy and behavior except these bug fixes. Keep restyled CANOPY visuals; reduced-motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r33.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/forms/DailyJSAForm.tsx",
+        "src/components/forms/JsaWizard.tsx",
+        "src/components/forms/jsa-steps/StepReview.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/forms/DailyJSAForm.tsx",
+        "src/components/forms/JsaWizard.tsx",
+        "src/components/forms/jsa-steps/StepReview.tsx"
+      ]
+    },
+    {
+      "id": "conditions-r33",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 33 JSA Conditions visuals + duplicate native date/time icons (round-31 Opus notes: full-colour emoji in Conditions break the palette; 'Ice / Snow' wraps under its icon; native date/time glyphs duplicate custom icons). Read coordination/design-contract-r33.md, src/components/forms/jsa-steps/StepConditions.tsx, StepJobInfo.tsx, GlassyPickers.tsx and src/index.css first.\n\nEdit ONLY StepConditions.tsx and src/index.css.\n\n1) Replace ALL emoji glyphs in StepConditions with lucide-react line icons (e.g., Sun, CloudRain, CloudSnow/Snowflake, CloudFog, Wind, Thermometer, Droplets, CloudLightning etc. matching the condition labels) sized h-5 w-5 strokeWidth 1.6, colored bone-2/ember active/blueprint info \u2014 no emoji anywhere.\n2) Fix label wrapping: ensure each condition option lays out icon + label on one line (e.g., flex items-center gap-2 min-w-0; label whitespace-nowrap or allow wrap under the text column but never under the icon) \u2014 'Ice / Snow' must not wrap beneath its icon; use compact padding on mobile so 2-up grid fits 390px cleanly (grid-cols-2 gap-2) with 44px targets.\n3) Option cards: square hairline paper/surface cards, selected = ember border + ember text + ember/10 tint (no solid green/emerald/blue fills); focus ring global; keep aria-pressed/check state, handlers, ids.\n4) In src/index.css add a rule to hide duplicated native picker glyphs on date/time inputs that already render a custom icon, without breaking the clickable picker: e.g., `input[type=\"date\"]::-webkit-calendar-picker-indicator, input[type=\"time\"]::-webkit-calendar-picker-indicator { opacity: 0.001; width: 0; margin: 0; padding: 0; }` scoped if a data attribute exists (prefer adding class support if components can set; otherwise global for webkit) or use `color-scheme: dark` fix; ensure text values still visible and inputs clickable; keep reduced-motion.\n5) Keep all logic/ids/aria/handlers; no data changes.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r33.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/forms/jsa-steps/StepConditions.tsx",
+        "src/components/forms/jsa-steps/StepJobInfo.tsx",
+        "src/components/forms/GlassyPickers.tsx"
+      ],
+      "outputs": [
+        "src/components/forms/jsa-steps/StepConditions.tsx",
+        "src/index.css"
+      ]
+    },
+    {
+      "id": "adminops-r33",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 33 Operations Hub mobile tab strip (round-31 Astra F1/F3: mobile shows only Jobs and Sites; Crews is a clipped sliver despite prior attempt). Read coordination/design-contract-r33.md, src/pages/admin/AdminOperationsHub.tsx and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminOperationsHub.tsx.\n\n1) Locate the tab strip render (tabs array Jobs/Sites/Crews with counts/badges). Rebuild it so ALL THREE tabs are fully visible at 390px: on mobile use `grid grid-cols-3 w-full gap-1` with each tab `min-w-0` and equal width; show short labels only (Jobs, Sites, Crews) with icon optional hidden on mobile; place count badge inline small (text-[10px] px-1) and ensure no min-width/padding forces overflow; remove any horizontal scroll/clipping wrapper on mobile. On sm+ keep the current comfortable flex/grid row. Selected = ember border + ember text + ember/10 tint, unselected neutral bone-2, square corners, min-h-11 (44px).\n2) Verify text fits: 'Crews' (5 chars) + count should fit ~110px column; if count makes it tight, truncate badge or place under label? Keep label fully visible always; badge can hide if > 2 digits? Better show count only when >0 and compact.\n3) Keep all hooks/guards/aria/handlers; no data/logic changes; reduced motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 2 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r33.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminOperationsHub.tsx",
+        "src/pages/admin/AdminRewards.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminOperationsHub.tsx"
+      ]
+    },
+    {
+      "id": "adminjsa-r33",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 33 AdminJSA mobile oversight compaction (round-31 Opus D7: JSA oversight stacks full-width stat cards pushing list far down; Astra F3 mobile). Read coordination/design-contract-r33.md, src/pages/admin/AdminJSA.tsx, src/pages/admin/admin-jsa/components.tsx and src/index.css first.\n\nEdit ONLY AdminJSA.tsx and admin-jsa/components.tsx.\n\n1) Mobile oversight stats: convert the 5 stacked full-width stat cards at 390px into a compact 2-column grid (grid-cols-2 gap-2; 5th card spans 2 or sits half-width with balanced height) with compact padding (p-3), Unbounded `.type-numeric` values at ~20-22px, small mono labels; ensure the JSA list starts well within the first viewport. Desktop 5-up row stays.\n2) Ensure stat card heights balance (no odd tall single card) and no overflow at 390px; keep all hooks/guards/aria/handlers.\n3) Keep mobile list/filter/search layout; no data/logic changes; reduced motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 2 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r33.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminJSA.tsx",
+        "src/pages/admin/admin-jsa/components.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminJSA.tsx",
+        "src/pages/admin/admin-jsa/components.tsx"
+      ]
+    }
+  ]
+}
