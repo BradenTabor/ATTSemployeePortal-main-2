@@ -371,12 +371,15 @@ export function JsaWizard({
           )}
         </div>
         {isLastStep && !isValid && (
-          <div role="alert" className="mx-3 mb-2 max-h-28 overflow-y-auto border-t-2 border-danger/70 bg-danger/5 px-3 py-2 text-left text-sm text-bone">
+          <div role="alert" className="mx-3 mb-2 border-t-2 border-danger/70 bg-danger/5 px-3 py-2 text-left text-[13px] leading-snug text-bone">
             <p className="mb-1 flex items-center gap-1.5 font-semibold text-danger">
               <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0" />
-              Please fix the following issues:
+              {(() => {
+                const count = Object.values(validationErrors || {}).filter((e) => e && typeof e === 'string' && e.trim()).length;
+                return count > 0 ? `Please fix ${count} ${count === 1 ? 'issue' : 'issues'}:` : 'Please fix the following issues:';
+              })()}
             </p>
-            <div className="space-y-0.5">
+            <div className="grid gap-x-4 gap-y-0.5 sm:grid-cols-2">
               {(() => {
                 const actualErrors = Object.entries(validationErrors || {})
                   .filter(([, error]) => error && typeof error === 'string' && error.trim())

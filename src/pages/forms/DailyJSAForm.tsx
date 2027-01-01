@@ -1404,7 +1404,7 @@ export default function DailyJSAForm() {
   const hasValidationErrors = Object.keys(reviewErrors).some((k) => reviewErrors[k]);
   const validationSummaryEl = (
     <ValidationSummary
-      errors={allErrors}
+      errors={reviewErrors}
       currentStep={currentStep}
       getStepForField={getStepForField}
       onNavigateToStep={(step: number) => {
