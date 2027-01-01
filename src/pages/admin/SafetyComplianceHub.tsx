@@ -85,7 +85,7 @@ export default function SafetyComplianceHub() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] bg-void px-5 pb-[var(--canopy-dock-clearance)] pt-5 text-bone sm:px-8 sm:pt-8 lg:px-12">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] px-5 pb-[var(--canopy-dock-clearance)] pt-5 text-bone sm:px-8 sm:pt-8">
         <div className="w-full min-w-0 space-y-4 sm:space-y-6">
           <header className="relative min-w-0 border border-line-dark bg-surface-1 p-4 sm:p-6">
             <span aria-hidden="true" className="pointer-events-none absolute inset-px border-0 before:absolute before:left-0 before:top-0 before:h-2 before:w-2 before:border-l before:border-t before:border-bone/50 after:absolute after:bottom-0 after:right-0 after:h-2 after:w-2 after:border-b after:border-r after:border-bone/50" />

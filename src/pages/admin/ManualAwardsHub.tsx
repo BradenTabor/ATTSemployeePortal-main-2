@@ -603,7 +603,7 @@ export default function ManualAwardsHub() {
 
   if (role !== 'admin') {
     return (
-      <DashboardLayout title="Manual Awards">
+      <DashboardLayout>
         <div className="relative mx-auto flex min-h-[50vh] w-full max-w-[1320px] flex-col items-start justify-center px-5 py-8 sm:px-8">
           <Shield className="w-12 h-12 text-danger mb-4" aria-hidden />
           <h2 className="type-novel text-3xl text-bone mb-2">Access Denied</h2>
@@ -614,8 +614,8 @@ export default function ManualAwardsHub() {
   }
 
   return (
-    <DashboardLayout title="Manual Awards">
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] bg-void px-5 pb-8 pt-4 text-bone sm:px-8">
+    <DashboardLayout>
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] px-5 pb-8 pt-4 text-bone sm:px-8">
         <motion.div
           initial={reduceMotion ? false : { opacity: 1, y: 12 }}
           animate={{ opacity: 1, y: 0 }}

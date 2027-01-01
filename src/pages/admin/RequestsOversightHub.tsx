@@ -111,13 +111,13 @@ export default function RequestsOversightHub() {
   };
 
   return (
-    <DashboardLayout title="Requests & Oversight" pageHeading>
-      <div className="min-h-screen w-full min-w-0 bg-void text-bone">
+    <DashboardLayout>
+      <div className="min-h-screen w-full min-w-0 text-bone">
         <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 px-5 py-6 pb-24 sm:px-8 sm:py-8 sm:pb-24">
           <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
             <FrameTicks />
             <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">01 / Requests &amp; Oversight</p>
-            <h1 className="type-novel break-words text-[clamp(2rem,5vw,4rem)] text-bone">Requests &amp; <span className="type-editorial italic">Oversight</span></h1>
+            <h1 className="type-novel break-words text-[clamp(2rem,5vw,4rem)] text-bone">Requests &amp; <span className="type-editorial-alt">Oversight</span></h1>
             <p className="mt-4 max-w-[68ch] text-sm text-bone-2">
               RTO · JSA oversight · Parts &amp; Fixes
             </p>

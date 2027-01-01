@@ -266,7 +266,7 @@ export default function AdminGradeTests() {
           <FrameTicks />
           <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">01 / Pending Reviews</p>
           <h1 className="type-novel break-words text-[clamp(2rem,5vw,4rem)] text-bone">
-            Grade Certification <span className="type-editorial italic">Tests</span>
+            Grade Certification <span className="type-editorial-alt">Tests</span>
           </h1>
           <p className="mt-4 max-w-[68ch] text-sm text-bone-2">
             Review and grade written response questions from certification tests.

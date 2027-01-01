@@ -79,7 +79,7 @@ export default function WorkerQualifications() {
           <FrameTicks />
           <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">01 / Worker Qualifications</p>
           <h1 className="type-novel break-words text-[clamp(2rem,5vw,4rem)] text-bone">
-            Worker <span className="type-editorial italic">Qualifications</span>
+            Worker <span className="type-editorial-alt">Qualifications</span>
           </h1>
           <p className="mt-4 max-w-[68ch] text-sm text-bone-2">
             OSHA 1910.269(r) electrical qualification levels. Filter and edit inline.
