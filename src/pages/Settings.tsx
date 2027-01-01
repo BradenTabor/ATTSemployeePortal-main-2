@@ -42,13 +42,13 @@ import {
 } from '../hooks/user';
 
 // Shared treatments stay local to this settings surface.
-const eyebrowClass = 'font-mono text-[11px] font-medium uppercase tracking-[0.18em]';
-const fieldClass = 'min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper px-3 py-2 text-sm text-ink placeholder:text-[#6A6966] [color-scheme:light]';
+const eyebrowClass = 'font-mono text-[13px] font-medium uppercase tracking-[0.12em]';
+const fieldClass = 'min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper px-3 py-2 text-base text-ink placeholder:text-[#6A6966] [color-scheme:light] sm:text-sm';
 const quietButtonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-transparent px-3 py-2 text-sm font-medium text-bone hover:bg-surface-2 motion-safe:transition-colors disabled:border-dashed disabled:text-bone-2';
 const paperButtonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-light bg-transparent px-3 py-2 text-sm font-medium text-ink hover:bg-ink/5 motion-safe:transition-colors disabled:border-dashed disabled:text-ink-2';
-const primaryButtonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-3 py-2 text-sm font-semibold text-void hover:bg-[#FF5724] motion-safe:transition-colors disabled:border-dashed disabled:bg-transparent disabled:text-ink-2';
+const primaryButtonClass = 'cta-verdant cta-shape-tab anim-glint inline-flex min-h-11 items-center justify-center gap-2 border px-3 py-2 text-sm font-semibold motion-safe:transition-colors disabled:border-dashed disabled:bg-transparent disabled:text-ink-2';
 const iconButtonClass = 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line-dark text-bone-2 hover:border-ember hover:bg-ember/10 hover:text-ember motion-safe:transition-colors';
-const rowClass = 'relative flex min-w-0 flex-wrap items-center justify-between gap-3 border border-line-dark bg-surface-2 p-3';
+const rowClass = 'anim-lift relative flex min-w-0 flex-wrap items-center justify-between gap-3 border border-line-dark bg-surface-2 p-3 motion-safe:hover:!-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none';
 const paperInsetClass = 'relative border border-line-light bg-paper p-4 text-ink [--canopy-disabled-text:#6A6966] [--line-dark:rgba(39,38,37,0.24)]';
 
 function FrameTicks({ paper = false }: { paper?: boolean }) {
@@ -115,19 +115,19 @@ function SettingsSection({ title, subtitle, icon, children, action, badge, paper
       id={section.id}
       aria-labelledby={`${section.id}-title`}
       className={cn(
-        'relative min-w-0 scroll-mt-[calc(var(--app-header-h)+24px)] border p-5 sm:p-6',
+        'anim-lift relative min-w-0 scroll-mt-[calc(var(--app-header-h)+24px)] border p-4 motion-safe:hover:!-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none sm:p-6',
         paper ? 'border-line-light bg-paper text-ink [--canopy-disabled-text:#6A6966] [--line-dark:rgba(39,38,37,0.24)]' : 'border-line-dark bg-surface-1 text-bone',
       )}
     >
       <FrameTicks paper={paper} />
-      <div className={cn('mb-5 border-b pb-5', paper ? 'border-line-light' : 'border-line-dark')}>
-        <div className="mb-4 flex items-center justify-between gap-3">
+      <div className={cn('mb-3 border-b pb-3 sm:mb-5 sm:pb-5', paper ? 'border-line-light' : 'border-line-dark')}>
+        <div className="mb-2 flex items-center justify-between gap-3 sm:mb-4">
           <p className={cn(eyebrowClass, paper ? 'text-ink-2' : 'text-bone-2')}>{section.number} / Personal setup</p>
           <span aria-hidden="true" className={cn('flex h-8 w-8 items-center justify-center border', paper ? 'border-line-light' : 'border-line-dark')}>{icon}</span>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <h2 id={`${section.id}-title`} className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em]">{title}</h2>
+            <h2 id={`${section.id}-title`} className="font-display text-xl font-semibold leading-tight tracking-[-0.03em] sm:text-2xl">{title}</h2>
             {badge !== undefined && <span className={cn('border px-2 py-1 font-mono text-sm tabular-nums', paper ? 'border-line-light text-ink-2' : 'border-line-dark text-bone-2')}>{badge}</span>}
           </div>
           {action}
@@ -261,7 +261,7 @@ function ContactTemplatesSection() {
         !showAddForm && (
           <motion.button
             onClick={() => setShowAddForm(true)}
-            className={quietButtonClass}
+            className={primaryButtonClass}
           >
             <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             <span className="hidden sm:inline">Add Template</span>
@@ -385,7 +385,7 @@ function ContactTemplatesSection() {
 
       {/* Templates List */}
       {templates.length === 0 ? (
-        <div className="relative border border-line-dark px-4 py-8 text-left">
+        <div className="relative border border-line-dark px-4 py-5 text-left sm:py-8">
           <FrameTicks />
           <Users className="w-10 h-10 sm:w-12 sm:h-12 text-bone-2 mb-4" />
           <p className="text-sm text-bone">No contact templates saved yet</p>
@@ -394,7 +394,7 @@ function ContactTemplatesSection() {
           </p>
         </div>
       ) : (
-        <motion.div className="space-y-1.5 sm:space-y-2">
+        <motion.div className="anim-stagger space-y-1.5 sm:space-y-2">
           {templates.map((template) => (
             <motion.div
               key={template.id}
@@ -538,7 +538,7 @@ function SavedLocationsSection() {
         !showAddForm && (
           <motion.button
             onClick={() => setShowAddForm(true)}
-            className={quietButtonClass}
+            className={primaryButtonClass}
           >
             <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             <span className="hidden sm:inline">Add Location</span>
@@ -642,7 +642,7 @@ function SavedLocationsSection() {
 
       {/* Locations List */}
       {locations.length === 0 ? (
-        <div className="relative border border-line-dark px-4 py-8 text-left">
+        <div className="relative border border-line-dark px-4 py-5 text-left sm:py-8">
           <FrameTicks />
           <MapPin className="w-10 h-10 sm:w-12 sm:h-12 text-bone-2 mb-4" />
           <p className="text-sm text-bone">No saved locations yet</p>
@@ -651,7 +651,7 @@ function SavedLocationsSection() {
           </p>
         </div>
       ) : (
-        <motion.div className="space-y-1.5 sm:space-y-2">
+        <motion.div className="anim-stagger space-y-1.5 sm:space-y-2">
           {locations.map((location) => (
             <motion.div
               key={location.id}
@@ -834,7 +834,7 @@ function PreferencesSection() {
         </motion.button>
       }
     >
-      <motion.div className="space-y-1.5 sm:space-y-2">
+      <motion.div className="anim-stagger space-y-1.5 sm:space-y-2">
         {toggleItems.map((item) => (
           <motion.div
             key={item.key}
@@ -859,7 +859,7 @@ function PreferencesSection() {
               className="group flex h-11 w-14 shrink-0 items-center rounded-none bg-transparent"
             >
               <span aria-hidden="true" className={cn('relative h-7 w-full border motion-safe:transition-colors', preferences[item.key] ? 'border-ember bg-ember/10 group-hover:bg-ember/20' : 'border-ink/40 bg-transparent group-hover:border-ink')}>
-                <span className={cn('absolute left-1 top-1 h-4 w-4 border motion-safe:transition-transform', preferences[item.key] ? 'translate-x-6 border-ember bg-ember' : 'border-ink-2 bg-ink-2')} />
+                <span className={cn('absolute left-1 top-1 h-4 w-4 border motion-safe:transition-transform', preferences[item.key] ? 'translate-x-6 border-ember bg-ember/20' : 'border-ink-2 bg-ink-2')} />
               </span>
             </button>
           </motion.div>
@@ -890,16 +890,16 @@ export default function Settings() {
   return (
     <DashboardLayout title="Settings" pageHeading>
       <MotionConfig reducedMotion="user" transition={{ duration: enableAnimations ? 0.12 : 0 }}>
-        <div className="mx-auto w-full min-w-0 max-w-[1200px] pb-8 pt-4 font-body sm:pt-6">
-          <header className="relative mb-6 border border-line-dark bg-surface-1 p-5 sm:mb-8 sm:p-8">
+        <div className="mx-auto w-full min-w-0 max-w-[1200px] pb-8 pt-2 font-body sm:pt-6">
+          <header className="relative mb-3 border border-line-dark bg-surface-1 p-4 sm:mb-8 sm:p-8">
             <FrameTicks />
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <p className={cn(eyebrowClass, 'mb-5 text-bone-2')}>00 / Field preferences</p>
-                <h1 className="font-display text-[clamp(2.5rem,5vw,4rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-bone">Settings, <span className="font-editorial font-normal italic">yours.</span></h1>
-                <p className="mt-4 max-w-[50ch] text-base leading-relaxed text-bone-2">Manage your saved data and preferences.</p>
+                <p className={cn(eyebrowClass, 'mb-2 pr-8 text-bone-2 sm:mb-5 sm:pr-0')}>00 / Field preferences</p>
+                <h1 className="type-novel anim-ink-in text-[clamp(1.75rem,7.7vw,2rem)] text-bone sm:text-[clamp(2.5rem,5vw,4rem)]">Settings, <span className="type-editorial-alt">yours.</span></h1>
+                <p className="mt-4 hidden max-w-[50ch] text-base leading-relaxed text-bone-2 sm:block">Manage your saved data and preferences.</p>
               </div>
-              <div aria-hidden="true" className="relative hidden h-28 w-40 shrink-0 items-center justify-center sm:flex">
+              <div aria-hidden="true" className="pointer-events-none absolute right-3 top-3 flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden sm:relative sm:right-auto sm:top-auto sm:h-28 sm:w-40">
                 <svg focusable="false" viewBox="0 0 160 112" fill="none" className="pointer-events-none absolute inset-0 h-full w-full text-blueprint">
                   <g stroke="currentColor" strokeWidth="1">
                     <path d="M8 12H152V100H8ZM8 36H152M8 76H152M36 12V100M124 12V100" strokeOpacity="0.25" />
@@ -908,18 +908,18 @@ export default function Settings() {
                     <path d="M2 12H14M8 6V18M146 100H158M152 94V106" strokeOpacity="0.8" />
                   </g>
                 </svg>
-                <SettingsIcon className="relative h-8 w-8 text-bone" />
+                <SettingsIcon className="relative h-4 w-4 text-bone sm:h-8 sm:w-8" />
               </div>
             </div>
-            <nav aria-label="Settings sections" className="mt-6 grid grid-cols-2 gap-2 border-t border-line-dark pt-5 sm:flex sm:flex-wrap">
+            <nav aria-label="Settings sections" className="mt-3 grid grid-cols-4 gap-1 border-t border-line-dark pt-3 sm:mt-6 sm:flex sm:flex-wrap sm:gap-2 sm:pt-5">
               {[
                 ['01', 'Contacts', 'settings-contacts'],
                 ['02', 'Locations', 'settings-locations'],
                 ['03', 'Signature', 'settings-signature'],
                 ['04', 'Preferences', 'settings-preferences'],
               ].map(([number, label, id]) => (
-                <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center gap-2 border border-line-dark px-3 text-sm text-bone-2 hover:border-ember hover:bg-ember/10 hover:text-ember motion-safe:transition-colors">
-                  <span className="font-mono text-[11px]">{number}</span>{label}
+                <a key={id} href={`#${id}`} className="anim-underline-draw inline-flex min-h-11 items-center justify-center gap-2 border border-line-dark px-1 text-[13px] text-bone-2 hover:border-ember hover:bg-ember/10 hover:text-ember motion-safe:transition-colors sm:px-3 sm:text-sm">
+                  <span className="hidden font-mono text-[13px] sm:inline">{number}</span>{label}
                 </a>
               ))}
             </nav>
@@ -932,12 +932,12 @@ export default function Settings() {
             </aside>
           )}
 
-          <div className="space-y-6 sm:space-y-8">
-            <div className="grid items-start gap-6 lg:grid-cols-2">
+          <div className="space-y-4 sm:space-y-8">
+            <div className="anim-stagger grid items-start gap-4 sm:gap-6 lg:grid-cols-2">
               <ContactTemplatesSection />
               <SavedLocationsSection />
             </div>
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+            <div className="anim-stagger grid items-start gap-4 sm:gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
               <SignatureSection />
               <PreferencesSection />
             </div>

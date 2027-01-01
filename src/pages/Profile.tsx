@@ -60,13 +60,35 @@ interface UserProfile {
 
 
 const focusStyle = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember';
-const eyebrowStyle = 'font-mono text-[11px] not-italic leading-relaxed tracking-[0.18em] uppercase';
+const eyebrowStyle = 'font-mono text-[13px] not-italic leading-relaxed tracking-[0.12em] uppercase';
 const skeletonBlock = 'border border-bone/20 bg-surface-2';
 const disabledStyle = 'disabled:cursor-not-allowed disabled:border disabled:!border-dashed disabled:!border-line-dark disabled:!bg-transparent disabled:!text-bone-2 disabled:!opacity-100';
 const savingStyle = '[&:disabled[aria-busy=true]]:!border-solid [&:disabled[aria-busy=true]]:!border-ink [&:disabled[aria-busy=true]]:!bg-ink [&:disabled[aria-busy=true]]:!text-paper';
 // Keep embedded photo and notification controls on the same page-level contract.
 const embeddedControlStyle = '[&_button:disabled]:cursor-not-allowed [&_button:disabled]:rounded-none [&_button:disabled]:border [&_button:disabled]:!border-dashed [&_button:disabled]:!border-line-dark [&_button:disabled]:!bg-transparent [&_button:disabled]:!text-bone-2 [&_button:disabled]:!opacity-100 [&_button:focus-visible]:ring-0 [&_button:focus-visible]:outline [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-ember';
 const actionStyle = `inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-sm font-medium text-bone transition-colors duration-150 enabled:hover:border-ember enabled:hover:bg-surface-3 motion-reduce:transition-none ${focusStyle} ${disabledStyle}`;
+// Keep AvatarUpload's single action set: blueprint outline and ink utility tabs.
+const photoControlStyle = [
+  'min-w-0 [&>div]:grid [&>div]:grid-cols-[4rem_minmax(0,1fr)] [&>div]:items-center [&>div]:gap-x-3',
+  '[&>div]:border-0 [&>div]:bg-transparent [&>div]:p-0 [&>div>div:first-child]:contents',
+  '[&>div>div:first-child>div:first-child]:row-span-2 [&>div>div:first-child>div:first-child]:row-start-1',
+  '[&>div>div:first-child>div:first-child]:h-16 [&>div>div:first-child>div:first-child]:w-16',
+  '[&>div>div:first-child>div:last-child]:col-start-2 [&>div>div:nth-child(2)]:col-start-2',
+  '[&>div>div:nth-child(2)]:mt-1 [&>div>div:nth-child(2)]:flex [&>div>div:nth-child(2)]:flex-wrap',
+  '[&>div>div:nth-child(2)>button]:gap-1 [&>div>div:nth-child(2)>button]:px-2 [&>div>div:nth-child(2)>button]:text-[13px]',
+  '[&>div>div:nth-child(2)>button:first-child]:rounded-tr-[14px] [&>div>div:nth-child(2)>button:first-child]:border-blueprint',
+  '[&>div>div:nth-child(2)>button:first-child]:bg-transparent [&>div>div:nth-child(2)>button:first-child]:text-blueprint',
+  '[&>div>div:nth-child(2)>button:first-child:hover]:bg-blueprint/10',
+  '[&>div>div:nth-child(2)>button:nth-child(2)]:rounded-tr-[14px] [&>div>div:nth-child(2)>button:nth-child(2)]:bg-surface-1',
+  '[&>div>div:nth-child(n+3)]:col-span-2 [&>div>div:nth-child(n+3)]:mt-2 [&>div>p]:col-span-2',
+  'md:[&>div]:block md:[&>div>div:first-child]:flex md:[&>div>div:first-child]:flex-col',
+  'md:[&>div>div:first-child]:items-start md:[&>div>div:first-child]:gap-3',
+  'md:[&>div>div:first-child>div:first-child]:h-28 md:[&>div>div:first-child>div:first-child]:w-28',
+  'md:[&>div>div:first-child>div:last-child]:order-first md:[&>div>div:nth-child(2)]:mt-4',
+  '[&_.type-instrument]:text-[13px] sm:[&_.type-instrument]:text-sm [&_.type-instrument]:leading-relaxed',
+  '[&_.type-instrument]:tracking-[0.12em] [&_.type-instrument]:text-bone-2 [&_.type-instrument]:whitespace-normal [&_.type-instrument]:text-left',
+  embeddedControlStyle,
+].join(' ');
 // Keep the entire page legible before the entrance transition starts.
 const revealVariants: Variants = {
   hidden: { opacity: 1, y: 6 },
@@ -198,7 +220,7 @@ function ProfileSection({ id, number, title, subtitle, icon, children, paper = f
       id={id}
       aria-labelledby={`profile-section-${number}`}
       variants={reduceMotion ? undefined : revealVariants}
-      className={`relative min-w-0 rounded-none border p-5 sm:p-6 ${paper ? 'border-line-light bg-paper text-ink' : 'border-line-dark bg-surface-2 text-bone'}`}
+      className={`anim-lift relative min-w-0 rounded-none border p-4 motion-reduce:transform-none motion-reduce:transition-none sm:p-6 ${paper ? 'border-line-light bg-paper text-ink' : 'border-line-dark bg-surface-2 text-bone'}`}
     >
       <CornerTicks paper={paper} />
       <div className={`mb-5 border-b pb-5 ${paper ? 'border-line-light' : 'border-line-dark'}`}>
@@ -225,7 +247,7 @@ interface QuickActionProps {
 
 function QuickActionButton({ href, icon, title, subtitle }: QuickActionProps) {
   return (
-    <a href={href} className={`group relative flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-none border border-line-light bg-paper p-4 text-ink transition-colors duration-150 hover:border-ember hover:bg-ink/5 active:bg-ink/10 motion-reduce:transition-none ${focusStyle}`}>
+    <a href={href} className={`anim-lift group relative flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-none border border-line-light bg-paper p-4 text-ink duration-150 hover:border-ember hover:bg-ink/5 active:bg-ink/10 motion-reduce:transform-none motion-reduce:transition-none ${focusStyle}`}>
       <CornerTicks paper />
       <div className="flex min-w-0 items-center gap-3">
         <span aria-hidden="true" className="shrink-0 text-ink">{icon}</span>
@@ -357,15 +379,15 @@ export default function Profile() {
   if (loading && !profile && isOnline) {
     return (
       <DashboardLayout title="My Profile" pageHeading>
-        <div className="mx-auto w-full min-w-0 max-w-5xl space-y-6 bg-void pb-28 pt-5 font-body text-bone sm:pt-6">
+        <div className="mx-auto w-full min-w-0 max-w-5xl space-y-4 bg-void pb-28 pt-2 font-body text-bone sm:space-y-6 sm:pt-6">
           <h1 className="sr-only">My Profile</h1>
           <div role="status" aria-busy="true" aria-live="polite" className="relative grid min-w-0 rounded-none border border-bone/25 bg-surface-1 md:grid-cols-[minmax(0,1fr)_17rem] md:gap-x-5 md:pr-6 lg:grid-cols-[minmax(0,1fr)_12rem_17rem]">
             <CornerTicks />
-            <div className="min-w-0 p-5 sm:p-6">
-              <p className={`${eyebrowStyle} mb-3 text-bone-2`}>01 / PROFILE</p>
-              <h2 className="font-display text-[clamp(1.75rem,4.5vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em]">My <span className="type-editorial">Profile</span></h2>
-              <p className="mt-3 text-sm text-bone-2">Loading your profile...</p>
-              <div aria-hidden="true" className="mt-4 space-y-3">
+            <div className="min-w-0 p-4 sm:p-6">
+              <p className={`${eyebrowStyle} mb-2 text-bone-2 sm:mb-3`}>01 / PROFILE</p>
+              <h2 className="type-novel text-[clamp(1.875rem,4.5vw,3.25rem)]"><span className="type-editorial-alt">My</span> Profile</h2>
+              <p className="mt-2 text-sm text-bone-2">Loading your profile...</p>
+              <div aria-hidden="true" className="mt-3 space-y-2 sm:mt-4 sm:space-y-3">
                 <div className={`${skeletonBlock} h-8 w-3/4`} />
                 <div className={`${skeletonBlock} h-9 w-28`} />
                 <div className={`${skeletonBlock} h-5 w-full max-w-64`} />
@@ -380,12 +402,12 @@ export default function Profile() {
             <div aria-hidden="true" className="hidden min-w-0 items-center lg:flex">
               <div className={`${skeletonBlock} aspect-square w-full`} />
             </div>
-            <div aria-hidden="true" className="relative min-w-0 border-t border-bone/25 bg-void p-5 sm:p-6 md:my-6 md:self-start md:border">
+            <div aria-hidden="true" className="relative grid min-w-0 grid-cols-[4rem_minmax(0,1fr)] items-center gap-x-3 border-t border-bone/25 bg-void p-3 sm:p-6 md:my-6 md:block md:self-start md:border">
               <CornerTicks />
-              <div className={`${skeletonBlock} mb-3 h-4 w-28`} />
-              <div className={`${skeletonBlock} h-28 w-28 rounded-full`} />
-              <div className={`${skeletonBlock} mt-4 h-11 w-full`} />
-              <div className={`${skeletonBlock} mt-3 h-4 w-3/4`} />
+              <div className={`${skeletonBlock} col-start-2 mb-1 h-4 w-28 md:mb-3`} />
+              <div className={`${skeletonBlock} col-start-1 row-span-2 row-start-1 h-16 w-16 rounded-full md:h-28 md:w-28`} />
+              <div className={`${skeletonBlock} col-start-2 h-11 w-full md:mt-4`} />
+              <div className={`${skeletonBlock} col-span-2 mt-2 h-4 w-3/4 md:mt-3`} />
             </div>
           </div>
           <div>
@@ -412,10 +434,10 @@ export default function Profile() {
 
   return (
     <DashboardLayout title="My Profile" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-5xl space-y-6 bg-void pb-28 pt-5 font-body text-bone sm:pt-6">
+      <div className="mx-auto w-full min-w-0 max-w-5xl space-y-4 bg-void pb-28 pt-2 font-body text-bone sm:space-y-6 sm:pt-6">
         <AnimatePresence>
           {error && (
-            <motion.div key="profile-error" role="alert" aria-labelledby="profile-load-error" initial={enableAnimations ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: enableAnimations ? 0.15 : 0 }} className="relative flex flex-wrap items-start gap-3 rounded-none border border-danger bg-surface-2 p-5">
+            <motion.div key="profile-error" role="alert" aria-labelledby="profile-load-error" initial={enableAnimations ? { opacity: 0.84 } : false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: enableAnimations ? 0.15 : 0 }} className="relative flex flex-wrap items-start gap-3 rounded-none border border-danger bg-surface-2 p-5">
               <CornerTicks />
               <AlertTriangle aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-danger" />
               <div className="min-w-0 flex-1 basis-48">
@@ -430,39 +452,39 @@ export default function Profile() {
           variants={revealVariants}
           initial={enableAnimations ? 'hidden' : false}
           animate="visible"
-          className="relative isolate grid min-w-0 rounded-none border border-line-light bg-paper text-ink md:grid-cols-[minmax(0,1fr)_17rem] md:gap-x-5 md:pr-6 lg:grid-cols-[minmax(0,1fr)_12rem_17rem]"
+          className="anim-ink-in relative isolate grid min-w-0 rounded-none border border-line-light bg-paper text-ink md:grid-cols-[minmax(0,1fr)_17rem] md:gap-x-5 md:pr-6 lg:grid-cols-[minmax(0,1fr)_12rem_17rem]"
         >
           <CornerTicks paper />
-          <div className="min-w-0 p-5 sm:p-6">
-            <p className={`${eyebrowStyle} mb-3 text-ink`}>01 / PROFILE</p>
-            <h1 className="font-display text-[clamp(1.75rem,4.5vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em]">My <span className="type-editorial">Profile</span></h1>
-            <p className="mt-3 font-display text-2xl font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{displayName}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 border border-line-light px-3 py-2 text-sm text-ink">
+          <div className="min-w-0 p-4 sm:p-6">
+            <p className={`${eyebrowStyle} mb-2 pr-16 text-ink sm:mb-3 sm:pr-0`}>01 / PROFILE</p>
+            <h1 className="type-novel pr-16 text-[clamp(1.875rem,4.5vw,3.25rem)] sm:pr-0"><span className="type-editorial-alt">My</span> Profile</h1>
+            <p className="mt-2 font-display text-2xl font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere] sm:mt-3">{displayName}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-2 sm:mt-3">
+              <span className="inline-flex items-center gap-2 border border-line-light px-2 py-1 text-sm text-ink sm:px-3 sm:py-2">
                 <Shield aria-hidden="true" className="h-3.5 w-3.5" />{formatRoleName(role || 'employee')}
               </span>
               <AnimatePresence>
                 {certificationAlerts.total > 0 && (
-                  <motion.span key="certification-alert" initial={enableAnimations ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: enableAnimations ? 0.15 : 0 }} className="inline-flex items-center gap-2 border border-ember px-3 py-2 text-sm text-ink">
+                  <motion.span key="certification-alert" initial={enableAnimations ? { opacity: 0.84 } : false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: enableAnimations ? 0.15 : 0 }} className="inline-flex items-center gap-2 border border-ember px-2 py-1 text-sm text-ink sm:px-3 sm:py-2">
                     <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0 text-ember" />
                     {certificationAlerts.expired > 0 ? `${certificationAlerts.expired} Expired` : `${certificationAlerts.expiring} Expiring`}
                   </motion.span>
                 )}
               </AnimatePresence>
             </div>
-            <p className="mt-3 flex min-w-0 items-start gap-2 text-sm leading-relaxed text-ink">
+            <p className="mt-2 flex min-w-0 items-start gap-2 text-sm leading-snug text-ink sm:mt-3 sm:leading-relaxed">
               <Mail aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" /><span className="min-w-0 [overflow-wrap:anywhere]">{user?.email || profile?.email || 'Not set'}</span>
             </p>
-            <p className="mt-3 text-sm leading-relaxed text-ink">Member since / {profile?.created_at ? formatDate(profile.created_at) : 'Unknown'}</p>
-            <div className="mt-3 space-y-1 border-t border-line-light pt-3 text-sm leading-relaxed text-ink">
+            <p className="mt-1 text-sm leading-snug text-ink sm:mt-3 sm:leading-relaxed">Member since / {profile?.created_at ? formatDate(profile.created_at) : 'Unknown'}</p>
+            <div className="mt-2 space-y-1 border-t border-line-light pt-2 text-[13px] leading-snug text-ink sm:mt-3 sm:pt-3 sm:text-sm sm:leading-relaxed">
               {lastSyncedAt ? <p>Last synced <time dateTime={lastSyncedAt}>{formatTimestamp(lastSyncedAt)}</time>.</p> : <p>Sync time unavailable. Refresh your profile when connected.</p>}
               {profile?.updated_at && <p>Profile updated <time dateTime={profile.updated_at}>{formatTimestamp(profile.updated_at)}</time>.</p>}
             </div>
-            <a href="/contact" className={`mt-4 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-4 py-2 text-sm font-semibold text-void transition-colors duration-150 hover:bg-paper hover:text-ink motion-reduce:transition-none ${focusStyle}`}>
+            <a href="/contact" className={`cta-ember cta-shape-leaf anim-glint mt-3 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border px-4 py-2 text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none sm:mt-4 ${focusStyle}`}>
               <User aria-hidden="true" className="h-4 w-4 shrink-0" />Update personal info
             </a>
           </div>
-          <svg aria-hidden="true" focusable="false" viewBox="0 0 240 240" className="pointer-events-none hidden h-[clamp(14rem,22vw,18rem)] w-full self-center text-blueprint lg:block" fill="none" stroke="currentColor" strokeWidth="1">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 240 240" className="pointer-events-none absolute right-3 top-3 h-16 w-16 self-center text-blueprint sm:hidden lg:static lg:block lg:h-[clamp(14rem,22vw,18rem)] lg:w-full" fill="none" stroke="currentColor" strokeWidth="1">
             <defs>
               <radialGradient id="profile-blueprint-halo">
                 <stop stopColor="var(--blueprint)" stopOpacity="0.18" />
@@ -501,10 +523,10 @@ export default function Profile() {
               <circle cx="65" cy="82" r="3" /><circle cx="136" cy="91" r="3" /><circle cx="158" cy="42" r="3" />
             </g>
           </svg>
-          <div className="relative min-w-0 border-t border-line-dark bg-void p-5 text-bone sm:p-6 md:my-6 md:self-start md:border">
+          <div className="relative min-w-0 border-t border-line-dark bg-void p-3 text-bone sm:p-6 md:my-6 md:self-start md:border">
             <CornerTicks />
             {/* AvatarUpload owns the photo preview, change action, and removal. */}
-            <fieldset disabled={!isOnline} aria-describedby={!isOnline ? 'profile-offline-notice' : undefined} className={`min-w-0 [&>div]:border-0 [&>div]:bg-transparent [&>div]:p-0 [&>div>div:first-child]:flex-col [&>div>div:first-child]:items-start [&>div>div:first-child]:gap-3 [&>div>div:first-child>div:last-child]:order-first [&_.type-instrument]:text-[13px] sm:[&_.type-instrument]:text-sm [&_.type-instrument]:leading-relaxed [&_.type-instrument]:tracking-[0.12em] [&_.type-instrument]:text-bone-2 [&_.type-instrument]:whitespace-normal [&_.type-instrument]:text-left ${embeddedControlStyle}`}>
+            <fieldset disabled={!isOnline} aria-describedby={!isOnline ? 'profile-offline-notice' : undefined} className={photoControlStyle}>
               {/* Reset any open crop dialog when connectivity changes. */}
               <AvatarUpload key={isOnline ? 'photo-online' : 'photo-offline'} currentAvatarUrl={avatarUrl} name={displayName} />
             </fieldset>
@@ -521,7 +543,7 @@ export default function Profile() {
           </div>
         )}
 
-        <motion.div variants={containerVariants} initial={enableAnimations ? 'hidden' : false} animate="visible" className="min-w-0 space-y-6">
+        <motion.div variants={containerVariants} initial={enableAnimations ? 'hidden' : false} animate="visible" className="anim-stagger min-w-0 space-y-4 sm:space-y-6">
           <motion.div variants={enableAnimations ? revealVariants : undefined} className="min-w-0">
             <p className={`${eyebrowStyle} mb-3 text-bone-2`}>02 / Certifications</p>
             <MyCertificationsSection

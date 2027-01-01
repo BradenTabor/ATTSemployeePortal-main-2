@@ -36,7 +36,7 @@ const CONTACT_CHANNELS = [
   },
 ];
 
-const eyebrow = "font-mono text-[11px] uppercase tracking-[0.18em]";
+const eyebrow = "font-mono text-[13px] uppercase tracking-[0.12em]";
 const paperField = "min-h-11 w-full min-w-0 rounded-none border border-ink/30 bg-transparent px-4 py-3 text-base text-ink placeholder:text-ink/65 aria-[invalid=true]:border-danger";
 
 function CornerTicks({ paper = false }: { paper?: boolean }) {
@@ -84,21 +84,22 @@ export default function Contact() {
 
   return (
     <DashboardLayout title="Contact Management & HR" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 bg-void pb-8 pt-4 text-bone sm:space-y-8 sm:pt-6">
-        <header className="relative grid min-w-0 items-center gap-5 border border-line-dark bg-surface-1 p-5 sm:grid-cols-[minmax(0,1fr)_clamp(9rem,20vw,15rem)] sm:px-6 sm:py-5">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-3 bg-void pb-8 pt-2 text-bone sm:space-y-8 sm:pt-6">
+        <header className="relative grid min-h-[150px] min-w-0 items-center gap-3 border border-line-dark bg-surface-1 p-4 sm:grid-cols-[minmax(0,1fr)_clamp(9rem,20vw,15rem)] sm:gap-5 sm:px-6 sm:py-5">
           <CornerTicks />
           <div className="min-w-0">
-            <div className="mb-4 text-bone-2">
+            <div className="mb-2 flex items-center justify-between gap-2 text-bone-2 sm:mb-4">
               <p className={eyebrow + " flex items-center gap-2"}>
                 <Headphones className="h-4 w-4" aria-hidden="true" />01 / People & Support
               </p>
+              <span aria-hidden="true" className="pointer-events-none h-6 w-14 shrink-0 overflow-hidden sm:hidden"><span className="block h-12 w-16 -translate-y-3"><BlueprintTree /></span></span>
             </div>
-            <h1 className="type-display max-w-[22ch] text-[clamp(2rem,4vw,3.25rem)]">
-              Connect with ATTS <span className="type-editorial">leadership</span>
+            <h1 className="type-novel anim-ink-in max-w-[22ch] text-[clamp(1.75rem,7.7vw,2rem)] sm:text-[clamp(2rem,4vw,3.25rem)]">
+              Connect with ATTS <span className="type-editorial-alt">leadership</span>
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone-2">One touch to reach management, HR, or the safety desk</p>
-            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line-dark pt-3 text-sm text-bone-2">
-              <p><span className="font-mono tabular-nums text-bone">{String(CONTACT_CHANNELS.length).padStart(2, "0")}</span> direct contacts</p>
+            <p className="mt-3 hidden max-w-xl text-sm leading-relaxed text-bone-2 sm:block">One touch to reach management, HR, or the safety desk</p>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line-dark pt-2 text-[13px] text-bone-2 sm:mt-4 sm:pt-3 sm:text-sm">
+              <p><span className="type-numeric text-lg text-bone">{String(CONTACT_CHANNELS.length).padStart(2, "0")}</span> direct contacts</p>
               <p className="flex items-center gap-2"><Clock4 className="h-4 w-4" aria-hidden="true" />7a–6p CT</p>
             </div>
           </div>
@@ -115,43 +116,43 @@ export default function Contact() {
           </aside>
         )}
 
-        <section className="relative border border-line-dark bg-surface-2 p-5 sm:p-6">
+        <section className="relative border border-line-dark bg-surface-2 p-4 sm:p-6">
           <CornerTicks />
-          <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+          <div className="flex flex-col justify-between gap-3 sm:gap-5 lg:flex-row lg:items-center">
             <div className="min-w-0">
               <p className={eyebrow + " mb-2 text-bone-2"}>02 / Quick access</p>
               <h2 className="font-display text-2xl font-semibold tracking-tight">ATTS Support Desk</h2>
               <p className="mt-2 text-sm leading-relaxed text-bone-2">We aim to respond to every message within one business day.</p>
             </div>
-            <a href="mailto:shane@alltts.com" className="inline-flex min-h-11 max-w-full items-center justify-center gap-2 border border-line-dark px-4 py-3 text-sm font-semibold text-bone transition-colors hover:border-ember hover:bg-ember/10 hover:text-ember motion-reduce:transition-none">
+            <a href="mailto:shane@alltts.com" className="cta-blueprint cta-shape-leaf anim-glint inline-flex min-h-11 max-w-full items-center justify-center gap-2 border px-4 py-3 text-sm font-semibold motion-safe:transition-colors">
               <Mail className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="break-all">Email shane@alltts.com</span>
             </a>
           </div>
         </section>
 
         <section aria-label="Management and HR directory">
-          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 border-b border-line-dark pb-4">
-            <h2 className="font-display text-2xl font-semibold tracking-tight">Your points of contact</h2>
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-line-dark pb-3 sm:mb-4 sm:gap-3 sm:pb-4">
+            <h2 className="font-display text-xl font-semibold tracking-tight sm:text-2xl">Your points of contact</h2>
             <p className={eyebrow + " text-bone-2"}>03 / Directory</p>
           </div>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="anim-stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {CONTACT_CHANNELS.map((channel, index) => (
-              <article key={channel.title} className="relative min-w-0 border border-ink/25 bg-paper p-5 text-ink sm:p-6">
+              <article key={channel.title} className="anim-lift relative min-w-0 border border-ink/25 bg-paper p-4 text-ink motion-safe:hover:!-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none sm:p-6">
                 <CornerTicks paper />
-                <div className="mb-5 flex items-center justify-between gap-3 border-b border-ink/20 pb-4">
+                <div className="mb-3 flex items-center justify-between gap-3 border-b border-ink/20 pb-3 sm:mb-5 sm:pb-4">
                   <p className={eyebrow + " text-[#585650]"}>Contact / {String(index + 1).padStart(2, "0")}</p>
                   <Headphones className="h-5 w-5 shrink-0" aria-hidden="true" />
                 </div>
                 <p className="text-sm font-medium text-[#585650]">{channel.owner}</p>
                 <h3 className="mt-1 font-display text-2xl font-semibold tracking-tight">{channel.title}</h3>
-                <dl className="mt-6 space-y-3 text-sm">
+                <dl className="mt-3 space-y-2 text-sm sm:mt-6 sm:space-y-3">
                   <div>
                     <dt className="flex items-center gap-2 text-[#585650]"><Phone className="h-4 w-4" aria-hidden="true" />Phone</dt>
-                    <dd><a href={channel.phoneHref} className="inline-flex min-h-11 items-center py-2 font-semibold underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ember motion-reduce:transition-none">{channel.phone}</a></dd>
+                    <dd><a href={channel.phoneHref} className="anim-underline-draw inline-flex min-h-11 items-center py-2 font-semibold underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ember motion-reduce:transition-none">{channel.phone}</a></dd>
                   </div>
                   <div className="border-t border-ink/20 pt-3">
                     <dt className="flex items-center gap-2 text-[#585650]"><Mail className="h-4 w-4" aria-hidden="true" />Email</dt>
-                    <dd className="min-w-0"><a href={channel.emailHref} className="inline-flex min-h-11 max-w-full items-center break-all py-2 font-semibold underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ember motion-reduce:transition-none">{channel.email}</a></dd>
+                    <dd className="min-w-0"><a href={channel.emailHref} className="cta-blueprint cta-shape-leaf inline-flex min-h-11 max-w-full items-center break-all border px-3 py-2 font-semibold motion-safe:transition-colors">{channel.email}</a></dd>
                   </div>
                 </dl>
               </article>

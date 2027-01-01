@@ -87,7 +87,7 @@ export function SectionRail({ sections, active, onJump, className }: SectionRail
 
       {/* Phone disclosure: full titles remain reachable without horizontal clipping. */}
       <div
-        className="px-6 py-1 sm:hidden"
+        className="px-6 sm:hidden"
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setSectionsOpen(false);
         }}
@@ -109,7 +109,7 @@ export function SectionRail({ sections, active, onJump, className }: SectionRail
             aria-expanded={sectionsOpen}
             aria-controls={sectionsMenuId}
             onClick={() => setSectionsOpen((open) => !open)}
-            className="flex min-h-11 items-center gap-2 rounded-none border border-ember bg-void px-3 py-2 text-sm text-ember transition-colors duration-150 hover:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
+            className="cta-shape-tab flex min-h-11 items-center gap-2 border border-ember bg-void px-3 py-2 text-sm text-ember transition-colors duration-150 hover:bg-ember/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
           >
             Sections
             <ChevronDown aria-hidden="true" className={cn("h-4 w-4 motion-reduce:transform-none", sectionsOpen && "rotate-180")} />

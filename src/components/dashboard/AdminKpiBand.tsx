@@ -6,10 +6,9 @@
  * routes to the relevant admin surface.
  */
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Users, ClipboardCheck, AlertTriangle, Inbox, ArrowUpRight, type LucideIcon } from 'lucide-react';
-import { useMotionConfig } from '../../motion';
 import { useAdminOverviewStats } from '../../hooks/queries/useAdminOverviewStats';
 
 interface AdminKpiBandProps {
@@ -35,8 +34,8 @@ interface KpiCell {
 }
 
 const CELL_CLASS =
-  'group relative flex h-full min-h-[160px] w-full min-w-0 flex-col justify-between rounded-none border border-line-dark ' +
-  'bg-surface-2 p-4 text-left transition-colors duration-[250ms] ease-canopy sm:p-5 ' +
+  'anim-lift group relative flex h-full min-h-[112px] w-full min-w-0 flex-col justify-between rounded-none border border-line-dark ' +
+  'bg-surface-2 p-3 text-left duration-[250ms] ease-canopy sm:min-h-[160px] sm:p-5 motion-reduce:!transform-none ' +
   'hover:border-ember hover:bg-surface-3 ' +
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ' +
   'before:pointer-events-none before:absolute before:-left-px before:-top-px before:h-2 before:w-2 before:border-l before:border-t before:border-bone-2 ' +
@@ -48,7 +47,7 @@ function CellInner({ cell, index }: { cell: KpiCell; index: number }) {
   return (
     <>
       <div className="flex items-start justify-between">
-        <span className="type-instrument text-bone-2">
+        <span className="type-instrument text-[13px] text-bone-2">
           {String(index + 1).padStart(2, '0')}
           {cell.qualifier && <span> / {cell.qualifier}</span>}
         </span>
@@ -56,18 +55,18 @@ function CellInner({ cell, index }: { cell: KpiCell; index: number }) {
           <Icon className="h-3.5 w-3.5" aria-hidden />
         </span>
       </div>
-      <div className="mt-3">
-        <div className="h-[clamp(2.5rem,4vw,3.5rem)]">
+      <div className="mt-2 sm:mt-3">
+        <div className="min-h-7 sm:min-h-10">
           {cell.loading ? (
-            <div className="h-full w-16 bg-surface-3" />
+            <div className="h-7 w-16 bg-surface-3 sm:h-10" />
           ) : (
-            <p className="font-mono text-[clamp(2.5rem,4vw,3.5rem)] font-medium leading-none tracking-[-0.06em] tabular-nums text-bone">
+            <p className={`type-numeric leading-none text-bone [overflow-wrap:anywhere] ${cell.display >= 10000 ? 'text-[1.25rem] sm:text-[2rem]' : 'text-[clamp(1.625rem,7vw,1.875rem)] sm:text-[2.5rem]'}`}>
               {cell.display.toLocaleString()}
             </p>
           )}
         </div>
-        <div className="mt-3 flex min-h-8 items-start justify-between gap-1">
-          <p className="type-instrument text-bone-2 [letter-spacing:0.04em] xl:[letter-spacing:0.12em]">{cell.label}</p>
+        <div className="mt-2 flex items-start justify-between gap-1 sm:mt-3 sm:min-h-8">
+          <p className="text-[13px] font-medium leading-5 text-bone-2">{cell.label}</p>
           {(cell.to || cell.onClick) && <ArrowUpRight
             className="ml-1 h-3.5 w-3.5 shrink-0 text-bone-2 transition-colors duration-150 group-hover:text-ember motion-reduce:transition-none"
             aria-hidden
@@ -79,7 +78,6 @@ function CellInner({ cell, index }: { cell: KpiCell; index: number }) {
 }
 
 export default function AdminKpiBand({ pendingRequests, pendingRequestsLoading = false, onShowRequests }: AdminKpiBandProps) {
-  const { variants } = useMotionConfig();
   const reduce = useReducedMotion();
   const { data: stats, isLoading } = useAdminOverviewStats();
 
@@ -91,19 +89,9 @@ export default function AdminKpiBand({ pendingRequests, pendingRequestsLoading =
   ];
 
   return (
-    <motion.div
-      className="grid grid-cols-2 gap-3 xl:grid-cols-4"
-      variants={variants.staggerContainer}
-      initial={reduce ? false : 'hidden'}
-      animate="visible"
-    >
+    <div className={`grid grid-cols-2 gap-3 xl:grid-cols-4 ${reduce ? '' : 'anim-stagger'}`}>
       {cells.map((cell, i) => (
-        <motion.div
-          key={cell.key}
-          initial={reduce ? false : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: reduce ? 0 : 0.55, ease: [0.2, 0.7, 0.2, 1], delay: reduce ? 0 : i * 0.07 }}
-        >
+        <div key={cell.key} className="min-w-0">
           {cell.to ? (
             <Link to={cell.to} className={CELL_CLASS} aria-busy={cell.loading} aria-label={`${cell.label}${cell.qualifier ? ` ${cell.qualifier}` : ''}: ${cell.loading ? 'loading' : cell.display}`}>
               <CellInner cell={cell} index={i} />
@@ -117,8 +105,8 @@ export default function AdminKpiBand({ pendingRequests, pendingRequestsLoading =
               <CellInner cell={cell} index={i} />
             </div>
           )}
-        </motion.div>
+        </div>
       ))}
-    </motion.div>
+    </div>
   );
 }

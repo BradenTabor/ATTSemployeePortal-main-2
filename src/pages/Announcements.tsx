@@ -18,15 +18,21 @@ import { logger } from "../lib/logger";
 const FOCUS_RING = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
 const FRAME = "relative rounded-none border border-bone/25 border-t-bone/35 bg-surface-1 text-bone";
 const SKELETON_BLOCK = "border border-bone/20 bg-bone/10";
-const FEATURED_FRAME = "bg-surface-2 p-5 sm:p-8";
-const FEATURED_GRID = "grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,0.38fr)] lg:gap-8";
+const FEATURED_FRAME = "bg-surface-2 p-4 sm:p-8";
+const FEATURED_GRID = "grid min-w-0 gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,0.38fr)] lg:gap-8";
 const FEATURED_META = "flex min-w-0 flex-col gap-5 border-t border-line-dark pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0";
 const CANOPY_OUTLINE = "M120 24 94 66h14l-28 41h27l-22 30h70l-22-30h27l-28-41h14L120 24ZM116 137v17h8v-17";
-const EYEBROW = "type-instrument text-bone-2";
+const EYEBROW = "type-instrument text-[13px] text-bone-2";
 const DISABLED_CONTROL = "disabled:cursor-not-allowed disabled:!border-dashed disabled:!border-line-dark disabled:!bg-transparent disabled:!text-bone-2";
 const LOADING_CONTROL = "disabled:!cursor-wait disabled:!border-solid disabled:!border-ink disabled:!bg-ink disabled:!text-paper";
 const CONTROL = cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-sm text-bone transition-colors enabled:hover:border-ember enabled:hover:bg-ember/5 motion-reduce:transition-none", DISABLED_CONTROL);
 const PAPER_CONTROL = cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-light bg-transparent px-4 py-2 text-sm text-ink transition-colors enabled:hover:border-ink enabled:hover:bg-ink/5 enabled:active:bg-ink/10 motion-reduce:transition-none", DISABLED_CONTROL, "disabled:!border-ink/40 disabled:!text-ink/75");
+
+function displayAnnouncementTitle(announcement: Announcement) {
+  return /^(?:daily\s+)?safety\s+briefing\b/i.test(announcement.title.trim())
+    ? "Safety Briefing"
+    : announcement.title;
+}
 
 function FrameTicks({ paper = false }: { paper?: boolean }) {
   return (
@@ -71,14 +77,16 @@ function CanopyDiagram({ signature = false }: { signature?: boolean }) {
       </g>
       <ellipse cx="120" cy="154" rx="62" ry="12" strokeWidth="0.75" opacity="0.5" />
       <ellipse cx="120" cy="154" rx="47" ry="7" strokeWidth="0.5" opacity="0.65" />
-      <motion.ellipse
-        cx="120" cy="95" rx="105" ry="36" transform="rotate(-24 120 95)" strokeWidth="1.2" opacity="0.8"
-        initial={signature && reduceMotion === false ? { pathLength: 0.12 } : false}
-        whileInView={{ pathLength: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: reduceMotion ? 0 : 0.8, ease: [0.76, 0, 0.24, 1] }}
-      />
-      <ellipse cx="120" cy="95" rx="90" ry="29" transform="rotate(24 120 95)" strokeDasharray="1 5" opacity="0.5" />
+      <g className="anim-orbit-slow [transform-box:fill-box] [transform-origin:center]">
+        <motion.ellipse
+          cx="120" cy="95" rx="105" ry="36" transform="rotate(-24 120 95)" strokeWidth="1.2" opacity="0.8"
+          initial={signature && reduceMotion === false ? { pathLength: 0.12 } : false}
+          whileInView={{ pathLength: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: reduceMotion ? 0 : 0.8, ease: [0.76, 0, 0.24, 1] }}
+        />
+        <ellipse cx="120" cy="95" rx="90" ry="29" transform="rotate(24 120 95)" strokeDasharray="1 5" opacity="0.5" />
+      </g>
       <g strokeWidth="0.6" opacity="0.45">
         <path d="m64 58-16 27h9l-18 28h16l-14 21h46m-25 0v17h5v-17M176 46l18 30h-10l21 32h-18l16 26h-41m15 0v17h-5v-17" />
         <path d="m85 137 8 7h70l-8-7m-18-30 8 6h23l-8-6m-28-41 8 6h14l-8-6m-22 88 8 5v-17" />
@@ -197,7 +205,7 @@ const FeaturedAnnouncementCard = ({ announcement, formatDate, isOnline, onClick 
       role="button"
       data-testid="announcement-item"
       aria-label={`Read announcement: ${announcement.title}`}
-      className={cn(FRAME, FOCUS_RING, FEATURED_FRAME, "group/featured cursor-pointer transition-colors hover:border-ember motion-reduce:transition-none")}
+      className={cn(FRAME, FOCUS_RING, FEATURED_FRAME, "anim-lift group/featured cursor-pointer hover:border-ember motion-safe:hover:!-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none")}
     >
       <FrameTicks />
       <div className={FEATURED_GRID}>
@@ -205,10 +213,14 @@ const FeaturedAnnouncementCard = ({ announcement, formatDate, isOnline, onClick 
           <span className={cn(EYEBROW, "inline-flex items-center gap-2")}>
             <Megaphone className="h-4 w-4" aria-hidden="true" /> 01 / Latest signal
           </span>
-          <h2 className="mt-5 break-words font-display text-[clamp(1.75rem,3.5vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-bone [overflow-wrap:anywhere]">
-            {announcement.title}
+          <h2 className="type-novel mt-3 line-clamp-2 break-words text-balance text-[clamp(1.625rem,3.5vw,2.75rem)] text-bone [overflow-wrap:anywhere] sm:mt-5">
+            {displayAnnouncementTitle(announcement)}
           </h2>
-          <p className="mt-4 max-w-[68ch] whitespace-pre-wrap break-words text-base leading-relaxed text-bone-2 line-clamp-5">
+          <p className="mt-2 flex items-start gap-2 font-mono text-[13px] leading-relaxed tabular-nums text-bone-2">
+            <Calendar className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            {formatDate(announcement.created_at)}
+          </p>
+          <p className="mt-3 max-w-[68ch] whitespace-pre-wrap break-words text-base leading-relaxed text-bone-2 line-clamp-3 sm:mt-4 sm:line-clamp-5">
             {announcement.message}
           </p>
         </div>
@@ -245,7 +257,7 @@ const FeaturedAnnouncementCard = ({ announcement, formatDate, isOnline, onClick 
           </div>
           <div className="mt-auto inline-flex min-h-11 items-center gap-2 border-t border-line-dark pt-4 text-sm text-bone-2 group-hover/featured:text-bone">
             <Expand className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="underline decoration-ember underline-offset-4">Tap to read full message</span>
+            <span className="anim-underline-draw underline decoration-ember underline-offset-4">Tap to read full message</span>
             <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </div>
         </div>
@@ -289,15 +301,15 @@ const AnnouncementCard = forwardRef<HTMLDivElement, AnnouncementCardProps>(
         role="button"
         data-testid="announcement-item"
         aria-label={`Read announcement: ${announcement.title}`}
-        className={cn(FRAME, FOCUS_RING, "group flex h-full min-w-0 cursor-pointer flex-col p-5 transition-colors hover:border-ember motion-reduce:transition-none")}
+        className={cn(FRAME, FOCUS_RING, "anim-lift group flex h-full min-w-0 cursor-pointer flex-col p-5 hover:border-ember motion-safe:hover:!-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none")}
       >
         <FrameTicks />
         <div className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:justify-between">
           <span className={EYEBROW}>{String(index + 2).padStart(2, "0")} / Update</span>
-          <span className="text-sm tabular-nums text-bone-2">{formatDate(announcement.created_at)}</span>
+          <span className="font-mono text-[13px] tabular-nums text-bone-2">{formatDate(announcement.created_at)}</span>
         </div>
-        <h3 className="mt-4 break-words font-display text-xl font-semibold leading-tight tracking-tight text-bone [overflow-wrap:anywhere]">
-          {announcement.title}
+        <h3 className="type-novel mt-3 line-clamp-2 break-words text-balance text-xl text-bone [overflow-wrap:anywhere]">
+          {displayAnnouncementTitle(announcement)}
         </h3>
         <p className="mb-5 mt-3 line-clamp-3 break-words text-sm leading-relaxed text-bone-2">{announcement.message}</p>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-line-dark pt-4">
@@ -306,7 +318,7 @@ const AnnouncementCard = forwardRef<HTMLDivElement, AnnouncementCardProps>(
             {announcement.author === "Safety AI" && (
               <CollectPointsButton announcementId={announcement.id} author={announcement.author} compact isClaimable={false} />
             )}
-            <span className="inline-flex items-center gap-1 text-sm text-bone-2 group-hover:text-ember">
+            <span className="anim-underline-draw inline-flex min-h-11 items-center gap-1 text-sm text-bone-2 group-hover:text-ember">
               View <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </span>
           </div>
@@ -329,7 +341,7 @@ interface SearchBarProps {
 }
 
 const SearchBar = ({ value, onChange, onClear, visibleCount, totalCount, loading, syncStatus, syncControl }: SearchBarProps) => (
-  <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 lg:grid-cols-[minmax(0,1fr)_auto_auto]">
+  <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:gap-3">
     <div className="col-span-2 flex min-w-0 items-center gap-2 lg:col-span-1">
       <div className="relative min-w-0 flex-1">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/80" aria-hidden />
@@ -339,7 +351,7 @@ const SearchBar = ({ value, onChange, onClear, visibleCount, totalCount, loading
           onChange={(event) => onChange(event.target.value)}
           placeholder="Search the brief…"
           aria-label="Search announcements"
-          className={cn(FOCUS_RING, "min-h-11 w-full min-w-0 rounded-none border border-line-light bg-transparent py-2.5 pl-10 pr-4 text-sm text-ink placeholder:text-ink/80 hover:border-ink/40 focus-visible:border-ember disabled:!border-ink/40 disabled:!text-ink/75")}
+          className={cn(FOCUS_RING, "min-h-11 w-full min-w-0 rounded-none border border-line-light bg-transparent py-2.5 pl-10 pr-4 text-base text-ink placeholder:text-ink/80 hover:border-ink/40 focus-visible:border-ember disabled:!border-ink/40 disabled:!text-ink/75 sm:text-sm")}
         />
       </div>
       {value && (
@@ -446,38 +458,35 @@ export default function Announcements() {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    const today = new Date();
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-    if (date.toDateString() === today.toDateString()) {
-      return `Today at ${date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}`;
-    } else if (date.toDateString() === yesterday.toDateString()) {
-      return `Yesterday at ${date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}`;
-    }
-    return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    const dayOptions = { timeZone: "America/Chicago", month: "short", day: "numeric", year: "numeric" } as const;
+    const day = date.toLocaleDateString("en-US", dayOptions);
+    const today = new Date().toLocaleDateString("en-US", dayOptions);
+    const time = date.toLocaleTimeString("en-US", { timeZone: "America/Chicago", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+    return `${day === today ? "Today" : day} at ${time}`;
   };
 
   const latestDateInfo = useMemo(() => {
-    if (!latestAnnouncement) return { date: "—", time: "" };
+    if (!latestAnnouncement) return { date: "—", time: "", shortDate: "—" };
     const parts = formatDate(latestAnnouncement.created_at).split(" at ");
-    return { date: parts[0] || "—", time: parts[1] || "" };
+    const shortDate = new Date(latestAnnouncement.created_at).toLocaleDateString("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric" });
+    return { date: parts[0] || "—", time: parts[1] || "", shortDate };
   }, [latestAnnouncement]);
 
   return (
     <DashboardLayout title="Announcements" pageHeading>
-      <div className="mx-auto w-full max-w-[1320px] min-w-0 bg-void pb-[calc(6rem+env(safe-area-inset-bottom,0px))] pt-4 sm:pt-6" data-testid="announcements" aria-busy={loading}>
-        <header className={cn(FRAME, "isolate mb-5 overflow-hidden p-5 sm:px-8 sm:py-5")}>
+      <div className="mx-auto w-full max-w-[1320px] min-w-0 bg-void pb-[calc(6rem+env(safe-area-inset-bottom,0px))] pt-2 sm:pt-6" data-testid="announcements" aria-busy={loading}>
+        <header className={cn(FRAME, "isolate mb-3 overflow-hidden p-4 sm:mb-5 sm:px-8 sm:py-5")}>
           <FrameTicks />
           <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_180px] md:items-center lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_180px] lg:gap-6">
             <div className="relative z-10 min-w-0">
               <p className={EYEBROW}>01 / Announcements</p>
-              <h1 className="mt-2 font-display text-[clamp(2.5rem,4.5vw,3rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-bone">
-                The crew <span className="type-editorial">brief.</span>
+              <h1 className="type-novel anim-ink-in mt-2 text-[clamp(1.75rem,7.7vw,2rem)] text-bone sm:text-[clamp(2.5rem,4.5vw,3rem)]">
+                The crew <span className="type-editorial-alt">brief.</span>
               </h1>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-bone-2">Broadcasts from leadership, safety, and operations</p>
-              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 border-t border-line-dark pt-3 text-sm text-bone-2">
-                <span><span className="font-mono tabular-nums text-bone">{loading ? "—" : totalCount}</span> broadcasts</span>
-                {loading ? <span aria-hidden="true" className={cn(SKELETON_BLOCK, "inline-block h-5 w-32")} /> : latestAnnouncement && <span aria-label={`Last updated ${latestDateInfo.date}`}>Updated {latestDateInfo.date}</span>}
+              <p className="mt-2 max-w-sm pr-24 text-sm leading-snug text-bone-2 sm:mt-3 md:pr-0">Broadcasts from leadership, safety, and operations</p>
+              <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-line-dark pr-24 pt-2 text-[13px] text-bone-2 sm:mt-3 sm:pt-3 md:pr-0">
+                <span><span className="type-numeric text-lg text-bone">{loading ? "—" : totalCount}</span> broadcasts</span>
+                {loading ? <span aria-hidden="true" className={cn(SKELETON_BLOCK, "inline-block h-5 w-24")} /> : latestAnnouncement && <span aria-label={`Last updated ${latestDateInfo.date}`}>Updated <span className="sm:hidden">{latestDateInfo.shortDate}</span><span className="hidden sm:inline">{latestDateInfo.date}</span></span>}
               </div>
             </div>
             <div className="relative z-10 hidden min-w-0 border-l border-line-dark pl-6 lg:block">
@@ -492,7 +501,7 @@ export default function Announcements() {
                 <>
                   <p className="mt-3 text-sm leading-relaxed text-bone-2">Newest {latestDateInfo.date}{latestDateInfo.time ? ` at ${latestDateInfo.time}` : ""}</p>
                   <p className="mt-2 break-words text-sm text-bone-2">From {latestAnnouncement.author || "ATTS Leadership"}</p>
-                  <button type="button" onClick={() => setSelectedAnnouncement(latestAnnouncement)} className={cn(FOCUS_RING, "mt-2 inline-flex min-h-11 items-center gap-2 text-sm text-bone underline decoration-ember underline-offset-4 hover:decoration-bone")}>
+                  <button type="button" onClick={() => setSelectedAnnouncement(latestAnnouncement)} className={cn(FOCUS_RING, "anim-underline-draw mt-2 inline-flex min-h-11 items-center gap-2 text-sm text-bone underline decoration-ember underline-offset-4 hover:decoration-bone")}>
                     Read broadcast <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </>
@@ -500,8 +509,8 @@ export default function Announcements() {
                 <p className="mt-3 text-sm leading-relaxed text-bone-2">{loading ? "Loading the crew brief…" : searchTerm ? "No loaded broadcasts match this filter." : "New broadcasts will appear here."}</p>
               )}
             </div>
-            <div className="pointer-events-none relative -mr-5 h-28 overflow-hidden sm:-mr-8 md:m-0 md:h-40 md:overflow-visible">
-              <div className="absolute -right-8 -top-5 h-40 w-56 md:static md:h-full md:w-full"><CanopyDiagram signature /></div>
+            <div className="pointer-events-none absolute bottom-3 right-0 h-24 w-28 overflow-hidden opacity-60 md:relative md:bottom-auto md:right-auto md:h-40 md:w-auto md:overflow-visible md:opacity-100">
+              <div className="anim-float-slow absolute -right-3 top-0 h-24 w-32 md:static md:h-full md:w-full"><CanopyDiagram signature /></div>
             </div>
           </div>
         </header>
@@ -520,7 +529,7 @@ export default function Announcements() {
           </div>
         )}
 
-        <div className="relative mb-6 rounded-none border border-line-light bg-paper px-4 py-3 text-ink sm:px-6">
+        <div className="relative mb-3 rounded-none border border-line-light bg-paper px-3 py-3 text-ink sm:mb-6 sm:px-6">
           <FrameTicks paper />
           <SearchBar
             value={searchTerm}
@@ -546,7 +555,7 @@ export default function Announcements() {
                 disabled={loading || refreshing || !isOnline}
                 aria-busy={refreshing}
                 aria-label={refreshing ? "Syncing announcements" : "Refresh announcements"}
-                className={cn(PAPER_CONTROL, FOCUS_RING, refreshing && isOnline && LOADING_CONTROL)}
+                className={cn("cta-blueprint cta-shape-tab inline-flex min-h-11 items-center justify-center gap-2 border px-3 py-2 text-sm font-semibold motion-safe:transition-colors", DISABLED_CONTROL, "disabled:!border-ink/40 disabled:!text-ink/75", FOCUS_RING, refreshing && isOnline && LOADING_CONTROL)}
               >
                 <RefreshCcw className={cn("h-4 w-4", refreshing && "motion-safe:animate-spin")} aria-hidden />
                 {refreshing ? "Syncing..." : "Sync Feed"}
@@ -564,7 +573,7 @@ export default function Announcements() {
           )}
         </div>
 
-        {loading ? <AnnouncementsSkeleton /> : <div className="w-full space-y-6">
+        {loading ? <AnnouncementsSkeleton /> : <div className="anim-stagger w-full space-y-4 sm:space-y-6">
           {visibleAnnouncements === 0 ? (
             <EmptyState searchTerm={searchTerm} onClearFilter={() => { setSearchTerm(""); setCurrentPage(1); }} />
           ) : (
@@ -580,7 +589,7 @@ export default function Announcements() {
                   defaultOpen={true}
                 >
                   <div className="space-y-6">
-                    <motion.div layout={false} className="grid grid-cols-1 gap-4 lg:grid-cols-2" data-testid="announcement-list">
+                    <motion.div layout={false} className="anim-stagger grid grid-cols-1 gap-4 lg:grid-cols-2" data-testid="announcement-list">
                       <AnimatePresence mode="popLayout">
                         {paginatedAnnouncements.map((announcement, idx) => (
                           <AnnouncementCard key={announcement.id} announcement={announcement} index={idx} formatDate={formatDate} onClick={() => setSelectedAnnouncement(announcement)} />

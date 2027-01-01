@@ -37,8 +37,8 @@ function formatPhoneDisplay(phone: string): string {
   return phone;
 }
 
-const eyebrow = "font-mono text-[11px] uppercase tracking-[0.18em]";
-const action = "flex min-h-11 min-w-0 items-center gap-3 border border-ink/25 px-3 py-3 text-sm font-medium text-ink transition-colors hover:border-ember hover:bg-ember/10 motion-reduce:transition-none";
+const eyebrow = "font-mono text-[13px] uppercase tracking-[0.12em]";
+const action = "flex min-h-11 min-w-0 items-center gap-3 border px-3 py-2 text-sm font-medium motion-safe:transition-colors";
 
 function CornerTicks({ paper = false }: { paper?: boolean }) {
   return (
@@ -109,21 +109,22 @@ export default function TeamContacts() {
 
   return (
     <DashboardLayout title="Team Contacts" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 bg-void pb-8 pt-4 text-bone sm:space-y-8 sm:pt-6">
-        <header className="relative grid min-w-0 items-center gap-5 border border-line-dark bg-surface-1 p-5 sm:grid-cols-[minmax(0,1fr)_clamp(9rem,20vw,15rem)] sm:px-6 sm:py-5">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-3 bg-void pb-8 pt-2 text-bone sm:space-y-8 sm:pt-6">
+        <header className="relative grid min-h-[150px] min-w-0 items-center gap-3 border border-line-dark bg-surface-1 p-4 sm:grid-cols-[minmax(0,1fr)_clamp(9rem,20vw,15rem)] sm:gap-5 sm:px-6 sm:py-5">
           <CornerTicks />
           <div className="min-w-0">
-            <div className="mb-4 text-bone-2">
+            <div className="mb-2 flex items-center justify-between gap-2 text-bone-2 sm:mb-4">
               <p className={eyebrow + " flex items-center gap-2"}>
                 <Users className="h-4 w-4" aria-hidden />01 / Team Directory
               </p>
+              <span aria-hidden="true" className="pointer-events-none h-6 w-14 shrink-0 overflow-hidden sm:hidden"><span className="block h-12 w-16 -translate-y-3"><BlueprintTree /></span></span>
             </div>
-            <h1 className="type-display text-[clamp(2rem,4vw,3.25rem)]">
-              ATTS Team <span className="type-editorial">Contacts</span>
+            <h1 className="type-novel anim-ink-in text-[clamp(1.75rem,7.7vw,2rem)] sm:text-[clamp(2rem,4vw,3.25rem)]">
+              ATTS Team <span className="type-editorial-alt">Contacts</span>
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone-2">Tap a phone number or email to connect instantly</p>
-            <p className="mt-4 border-t border-line-dark pt-3 text-sm text-bone-2">
-              {contacts ? <><span className="font-mono tabular-nums text-bone">{contacts.length}</span> {contacts.length === 1 ? "member" : "members"} in the active directory</> : isLoading ? "Loading the active directory…" : "Active team directory"}
+            <p className="mt-3 hidden max-w-xl text-sm leading-relaxed text-bone-2 sm:block">Tap a phone number or email to connect instantly</p>
+            <p className="mt-2 border-t border-line-dark pt-2 text-[13px] text-bone-2 sm:mt-4 sm:pt-3 sm:text-sm">
+              {contacts ? <><span className="type-numeric text-xl text-bone">{contacts.length}</span> {contacts.length === 1 ? "member" : "members"} in the active directory</> : isLoading ? "Loading the active directory…" : "Active team directory"}
             </p>
           </div>
           <figure className="pointer-events-none hidden min-w-0 sm:block" aria-hidden="true">
@@ -139,12 +140,12 @@ export default function TeamContacts() {
           </aside>
         )}
 
-        <section aria-label="Search and filter team contacts" className="relative border border-line-dark bg-surface-2 p-4 sm:p-5">
+        <section aria-label="Search and filter team contacts" className="relative border border-line-dark bg-surface-2 p-3 sm:p-5">
           <CornerTicks />
-          <p className={eyebrow + " mb-4 text-bone-2"}>02 / Find your teammate</p>
-          <div className="flex flex-col gap-4 md:flex-row md:items-end">
+          <p className={eyebrow + " mb-3 text-bone-2 sm:mb-4"}>02 / Find your teammate</p>
+          <div className="flex flex-col gap-2 sm:gap-4 md:flex-row md:items-end">
             <div className="min-w-0 flex-1">
-              <label htmlFor="team-contact-search" className="mb-2 block text-sm font-medium text-bone-2">Search contacts</label>
+              <label htmlFor="team-contact-search" className="mb-1 block text-sm font-medium text-bone-2 sm:mb-2">Search contacts</label>
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-2" aria-hidden />
                 <input
@@ -153,18 +154,18 @@ export default function TeamContacts() {
                   placeholder="Search by name, email, or phone..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="min-h-12 w-full min-w-0 rounded-none border border-line-dark bg-surface-1 py-3 pl-10 pr-3 text-sm text-bone placeholder:text-bone/65"
+                  className="min-h-11 w-full min-w-0 rounded-none border border-line-dark bg-surface-1 py-2 pl-10 pr-3 text-base text-bone placeholder:text-bone/65 sm:min-h-12 sm:py-3 sm:text-sm"
                 />
               </div>
             </div>
             <div className="min-w-0 md:w-56">
-              <label htmlFor="team-contact-role" className="mb-2 block text-sm font-medium text-bone-2">Role</label>
+              <label htmlFor="team-contact-role" className="mb-1 block text-sm font-medium text-bone-2 sm:mb-2">Role</label>
               <div className="relative">
                 <select
                   id="team-contact-role"
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
-                  className={"min-h-12 w-full appearance-none rounded-none border py-3 pl-3 pr-10 text-sm " + (roleFilter ? "border-ember bg-ember/10 text-ember" : "border-line-dark bg-surface-1 text-bone")}
+                  className={"min-h-11 w-full appearance-none rounded-none border py-2 pl-3 pr-10 text-base sm:min-h-12 sm:py-3 sm:text-sm " + (roleFilter ? "border-ember bg-ember/10 text-ember" : "border-line-dark bg-surface-1 text-bone")}
                 >
                   {ALL_ROLES.map((r) => (
                     <option key={r.value} value={r.value} className="bg-surface-1 text-bone">{r.label}</option>
@@ -216,11 +217,11 @@ export default function TeamContacts() {
 
         {!isLoading && !isError && filtered.length > 0 && (
           <section aria-label="Team contact directory">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-line-dark pb-4">
-              <h2 className="font-display text-2xl font-semibold tracking-tight">People in the field</h2>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-line-dark pb-3 sm:mb-4 sm:gap-3 sm:pb-4">
+              <h2 className="font-display text-xl font-semibold tracking-tight sm:text-2xl">People in the field</h2>
               <p className={eyebrow + " text-bone-2"}>03 / Contacts</p>
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="anim-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {filtered.map((contact, i) => (
                 <ContactCard key={contact.id} contact={contact} index={i} animate={enableAnimations} />
               ))}
@@ -254,11 +255,11 @@ function ContactCard({ contact, index, animate }: { contact: TeamContact; index:
       initial={false}
       whileHover={animate ? { borderColor: "rgba(39,38,37,0.6)" } : undefined}
       transition={{ duration: animate ? 0.15 : 0 }}
-      className="relative min-w-0 border border-ink/25 bg-paper p-5 text-ink sm:p-6"
+      className="anim-lift relative min-w-0 border border-ink/25 bg-paper p-4 text-ink motion-safe:hover:!-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none sm:p-6"
     >
       <CornerTicks paper />
-      <p className={eyebrow + " mb-5 border-b border-ink/20 pb-4 text-[#585650]"}>Team / {String(index + 1).padStart(2, "0")}</p>
-      <div className="mb-5 flex items-start gap-3">
+      <p className={eyebrow + " mb-3 border-b border-ink/20 pb-3 text-[#585650] sm:mb-5 sm:pb-4"}>Team / {String(index + 1).padStart(2, "0")}</p>
+      <div className="mb-3 flex items-start gap-3 sm:mb-5">
         <ContactAvatar contact={contact} />
         <div className="min-w-0 flex-1">
           <h3 className="break-words font-display text-xl font-semibold leading-tight tracking-tight">{contact.full_name || "Unnamed User"}</h3>
@@ -267,7 +268,7 @@ function ContactCard({ contact, index, animate }: { contact: TeamContact; index:
       </div>
       <div className="space-y-3">
         {contact.phone_number ? (
-          <a href={"tel:" + contact.phone_number} className={action}>
+          <a href={"tel:" + contact.phone_number} className={action + " cta-paper"}>
             <Phone className="h-4 w-4 shrink-0" aria-hidden /><span className="min-w-0 break-all">{formatPhoneDisplay(contact.phone_number)}</span>
           </a>
         ) : (
@@ -276,7 +277,7 @@ function ContactCard({ contact, index, animate }: { contact: TeamContact; index:
           </div>
         )}
         {contact.email ? (
-          <a href={"mailto:" + contact.email} className={action}>
+          <a href={"mailto:" + contact.email} className={action + " cta-blueprint"}>
             <Mail className="h-4 w-4 shrink-0" aria-hidden /><span className="min-w-0 break-all">{contact.email}</span>
           </a>
         ) : (

@@ -41,19 +41,12 @@ function FrameTicks() {
 }
 
 const PRIMARY_BUTTON =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-5 py-3 font-semibold text-void " +
-  "transition-colors duration-150 hover:border-bone hover:bg-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember " +
+  "cta-ember cta-shape-tab anim-glint inline-flex min-h-11 items-center justify-center gap-2 border px-5 py-3 font-semibold " +
+  "transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember " +
   "disabled:cursor-not-allowed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none";
 const SECONDARY_BUTTON =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-1 px-5 py-3 font-medium text-bone " +
+  "cta-ink inline-flex min-h-11 items-center justify-center gap-2 rounded-none border px-5 py-3 font-medium " +
   "transition-colors duration-150 hover:border-ember hover:bg-surface-3 hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
-
-// Compact this hero's shared KPI band; keep its queries, links and loading states intact.
-const HERO_KPIS =
-  "[&_[aria-busy]]:min-h-[132px] [&_[aria-busy]]:justify-start [&_[aria-busy]]:gap-2 [&_[aria-busy]]:p-3 sm:[&_[aria-busy]]:p-4 " +
-  "[&_[aria-busy]>div:last-child]:mt-0 [&_[aria-busy]>div:last-child]:flex [&_[aria-busy]>div:last-child]:flex-1 [&_[aria-busy]>div:last-child]:flex-col [&_[aria-busy]>div:last-child]:justify-between " +
-  "[&_[aria-busy]>div:last-child>div:last-child]:mt-2 [&_[aria-busy]>div:last-child>div:last-child]:min-h-0 [&_[aria-busy]>div:last-child>div:last-child]:items-end " +
-  "[&_[aria-busy]>div:last-child>div:last-child>p]:text-sm [&_[aria-busy]>div:last-child>div:last-child>p]:leading-5 [&_[aria-busy]>div:last-child>div:last-child>p]:tracking-normal";
 
 // Scope legacy shared control styling to their dashboard hosts.
 const EMBEDDED_SURFACE =
@@ -176,16 +169,6 @@ function CanopyBlueprint({ reduce }: { reduce: boolean }) {
     <svg aria-hidden="true" focusable="false" viewBox="0 0 440 340" fill="none"
       className="pointer-events-none mx-auto block h-auto w-full max-w-[320px] text-blueprint">
       <defs>
-        <radialGradient id="admin-canopy-halo">
-          <stop stopColor="var(--blueprint)" stopOpacity="0.12" />
-          <stop offset="0.5" stopColor="var(--blueprint)" stopOpacity="0.04" />
-          <stop offset="1" stopColor="var(--blueprint)" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id="admin-canopy-node-glow">
-          <stop stopColor="var(--bone)" stopOpacity="0.5" />
-          <stop offset="0.25" stopColor="var(--blueprint)" stopOpacity="0.2" />
-          <stop offset="1" stopColor="var(--blueprint)" stopOpacity="0" />
-        </radialGradient>
         <linearGradient id="admin-canopy-edge" x1="155" y1="44" x2="294" y2="294" gradientUnits="userSpaceOnUse">
           <stop stopColor="var(--bone)" stopOpacity="0.9" />
           <stop offset="0.48" stopColor="var(--blueprint)" />
@@ -204,8 +187,6 @@ function CanopyBlueprint({ reduce }: { reduce: boolean }) {
           <circle cx="8" cy="9" r="0.5" fill="var(--bone)" opacity="0.3" />
         </pattern>
       </defs>
-      <ellipse cx="224" cy="164" rx="190" ry="160" fill="url(#admin-canopy-halo)" />
-      <ellipse cx="220" cy="279" rx="170" ry="46" fill="url(#admin-canopy-halo)" />
       <path fill="url(#admin-canopy-grid)" d="M0 0H440V340H0z" />
       {/* Receding terrain and rear boughs stay lighter than the front edges. */}
       <g stroke="currentColor" strokeWidth="0.55" opacity="0.24">
@@ -221,9 +202,8 @@ function CanopyBlueprint({ reduce }: { reduce: boolean }) {
       <g stroke="currentColor" strokeWidth="0.8">
         <ellipse cx="220" cy="220" rx="174" ry="65" opacity="0.35" />
         <ellipse cx="220" cy="220" rx="142" ry="42" strokeDasharray="3 7" opacity="0.3" />
-        <ellipse cx="220" cy="190" rx="90" ry="136" transform="rotate(42 220 190)" opacity="0.25">
-          {!reduce && <animateTransform attributeName="transform" type="rotate" from="42 220 190" to="402 220 190" dur="24s" repeatCount="indefinite" />}
-        </ellipse>
+        <ellipse cx="220" cy="190" rx="90" ry="136" transform="rotate(42 220 190)" opacity="0.25"
+          className={reduce ? undefined : "anim-orbit-slow"} style={{ transformOrigin: "220px 190px" }} />
         <path d="M38 283H402M220 26V312M72 50V310M368 50V310" strokeDasharray="2 8" opacity="0.3" />
         <motion.path
           d="M220 44 180 103 198 103 159 151 184 151 135 210 164 210 114 266H326L276 210H305L256 151H281L242 103H260Z"
@@ -246,12 +226,6 @@ function CanopyBlueprint({ reduce }: { reduce: boolean }) {
           <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={index < 8 ? 0.9 : 1.3} opacity={index < 8 ? 0.45 : 0.75} />
         ))}
       </g>
-      <g fill="url(#admin-canopy-node-glow)">
-        <circle cx="220" cy="44" r="14" />
-        <circle cx="135" cy="210" r="10" />
-        <circle cx="326" cy="266" r="12" />
-        <circle cx="220" cy="294" r="14" />
-      </g>
       <g fill="currentColor">
         <circle cx="220" cy="44" r="2.5" /><circle cx="135" cy="210" r="2" />
         <circle cx="326" cy="266" r="2" /><circle cx="46" cy="220" r="2" />
@@ -259,7 +233,7 @@ function CanopyBlueprint({ reduce }: { reduce: boolean }) {
       <path d="M349 259h5v5h-5z" fill="currentColor" />
       <path d="M174 108h4v4h-4z" fill="currentColor" />
       <circle cx={reduce ? 46 : undefined} cy={reduce ? 220 : undefined} r="3.5" fill="currentColor">
-        {!reduce && <animateMotion path="M46 220a174 65 0 1 0 348 0a174 65 0 1 0-348 0" dur="20s" repeatCount="indefinite" />}
+        {!reduce && <animateMotion path="M46 220a174 65 0 1 0 348 0a174 65 0 1 0-348 0" dur="22s" repeatCount="indefinite" />}
       </circle>
     </svg>
   );
@@ -267,7 +241,7 @@ function CanopyBlueprint({ reduce }: { reduce: boolean }) {
 
 function DashboardNavCard({ title, description, icon, to, compact }: ComponentProps<typeof BrandedNavCard>) {
   return (
-    <Link to={to} className={`${PANEL} group flex h-full gap-4 p-5 transition-colors duration-150 hover:border-ember hover:bg-surface-3 active:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ${compact ? "flex-col items-start" : "items-center"}`}>
+    <Link to={to} className={`${PANEL} anim-lift group flex h-full gap-4 p-5 duration-150 hover:border-ember hover:bg-surface-3 active:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:!transform-none motion-reduce:transition-none ${compact ? "flex-col items-start" : "items-center"}`}>
       <FrameTicks />
       <span aria-hidden className="flex h-5 w-5 shrink-0 items-center justify-center text-bone-2 [&_svg]:h-5 [&_svg]:w-5 [&_svg]:text-bone-2 group-hover:[&_svg]:text-ember">{icon}</span>
       <div className="min-w-0 flex-1">
@@ -333,7 +307,7 @@ function ContactRequestModalContent({ request, onClose }: { request: ContactRequ
             <p className="whitespace-pre-line text-sm leading-relaxed text-bone-200">{request.message}</p>
           </div>
           <div className="flex justify-end">
-            <button type="button" onClick={onClose} className={`${PRIMARY_BUTTON} px-5 py-2.5 text-sm`}>
+            <button type="button" onClick={onClose} className={`${SECONDARY_BUTTON} px-5 py-2.5 text-sm`}>
               Close
             </button>
           </div>
@@ -629,7 +603,7 @@ export default function AdminDashboard() {
               <nav aria-label="Field resources" className="relative mt-6 hidden border border-bone/25 border-t-bone/35 bg-[#121814] p-3 lg:block">
                 <FrameTicks />
                 <p className="type-instrument mb-2 text-bone-2">Field resources</p>
-                <Link to="/forms" className="flex min-h-11 items-center justify-between gap-2 border-b border-line-dark text-sm text-bone-2 transition-colors hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none">
+                <Link to="/forms" className="cta-blueprint flex min-h-11 items-center justify-between gap-2 border px-3 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none">
                   Forms <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden />
                 </Link>
                 <Link to="/announcements" className="flex min-h-11 items-center justify-between gap-2 text-sm text-bone-2 transition-colors hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none">
@@ -644,15 +618,14 @@ export default function AdminDashboard() {
               {/* ------------------------------------------------------------ */}
               <SectionShell id={SECTION_IDS.glance} index={1} label="At a glance" reduce={reduce}>
                 <motion.div
-                  className={`${PANEL} isolate overflow-hidden !bg-void p-3 sm:p-8 lg:p-10`}
-                  style={{ backgroundImage: "radial-gradient(ellipse at 80% 30%, rgba(0,161,255,0.07), transparent 48%)" }}
+                  className={`${PANEL} isolate overflow-hidden !bg-void p-4 sm:p-8 lg:p-10`}
                   initial={reduce ? false : { opacity: 1, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
                 >
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 opacity-[0.08]"
+                    className="pointer-events-none absolute inset-0 hidden opacity-[0.08] md:block"
                     style={{
                       backgroundImage: "radial-gradient(circle, var(--blueprint) 0.7px, transparent 1px), linear-gradient(var(--blueprint) 1px, transparent 1px), linear-gradient(90deg, var(--blueprint) 1px, transparent 1px)",
                       backgroundSize: "29px 29px, 116px 116px, 116px 116px",
@@ -662,12 +635,12 @@ export default function AdminDashboard() {
                   />
                   <FrameTicks />
                   <div className="relative">
-                    <div className="flex items-start justify-between gap-4">
-                      <p className="type-instrument flex max-w-[70%] items-start gap-2.5 leading-relaxed text-bone-2">
+                    <div className="flex min-h-11 items-center justify-between gap-3">
+                      <p className="type-instrument flex min-w-0 flex-1 items-start gap-2 text-[13px] leading-5 tracking-normal text-bone-2 sm:tracking-[0.12em]">
                         <span aria-hidden className="mt-1 h-2 w-2 shrink-0 bg-bone-2" />
                         Command Canopy / {role}
                       </p>
-                      <div className="shrink-0">
+                      <div className="max-w-[40%] shrink-0 [&_button]:min-h-11 [&_button]:max-w-full [&_button]:gap-2 [&_button]:px-2 [&_button>span]:min-w-0 [&_button>span]:truncate sm:max-w-none sm:[&_button]:px-3">
                         <AvatarDropdownPortal
                           email={session?.user?.email}
                           role={role}
@@ -680,23 +653,23 @@ export default function AdminDashboard() {
                     </div>
                     <div className="relative mt-2 grid items-center sm:mt-4 md:mt-7 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-6">
                       <div className="relative z-10 min-w-0">
-                        <h1 className="type-display text-[clamp(2rem,8.2vw,2.25rem)] text-bone sm:text-[clamp(2.25rem,5vw,4rem)]">
-                          Welcome back,<br />
-                          <span className="type-editorial block break-words">{displayName}</span>
+                        <h1 className={`${reduce ? "" : "anim-ink-in"} text-[clamp(1.875rem,8vw,2rem)] leading-none text-bone sm:text-[clamp(2.25rem,5vw,4rem)]`}>
+                          <span className="type-novel">Welcome back,</span><br />
+                          <span className="type-editorial-alt block break-words">{displayName}</span>
                         </h1>
-                        <p className="mt-2 max-w-lg text-pretty text-sm leading-relaxed text-bone-2 sm:mt-3 md:mt-5 md:text-base">
+                        <p className="mt-2 max-w-lg text-pretty text-[13px] leading-5 text-bone-2 sm:mt-3 sm:text-sm sm:leading-relaxed md:mt-5 md:text-base">
                           Every instrument of the operation on one surface — people, broadcasts, requests and safety.
                         </p>
                       </div>
-                      <div className="pointer-events-none relative -mr-3 mt-3 h-28 overflow-hidden sm:-mr-8 sm:h-32 md:m-0 md:h-auto md:w-full md:overflow-visible md:pb-4">
-                        <div className="absolute -right-12 -top-5 w-64 sm:w-72 md:static md:w-full">
+                      <div className="pointer-events-none relative ml-auto -mr-4 h-12 w-28 overflow-hidden sm:-mr-8 sm:mt-3 sm:h-24 sm:w-40 md:m-0 md:h-auto md:w-full md:overflow-visible md:pb-4">
+                        <div className={`${reduce ? "" : "anim-float-slow"} absolute -right-3 top-0 w-32 opacity-50 sm:w-40 md:static md:w-full md:opacity-100`}>
                           <CanopyBlueprint reduce={reduce} />
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  <div className="relative mt-3 border-t border-line-dark pt-3 sm:mt-4 sm:pt-4 md:mt-8 md:pt-8">
+                  <div className="relative mt-2 border-t border-line-dark pt-2 sm:mt-4 sm:pt-4 md:mt-8 md:pt-8">
                     <div role="status" aria-live="polite" aria-atomic="true">
                       {!isOnline && (
                         <span className="mb-3 inline-block max-w-full rounded-none border border-line-dark px-3 py-2 font-mono text-sm leading-relaxed text-bone-2">
@@ -704,10 +677,10 @@ export default function AdminDashboard() {
                         </span>
                       )}
                     </div>
-                    <div className={HERO_KPIS}>
+                    <div className="min-w-0">
                       <AdminKpiBand pendingRequests={contactRequests.length} pendingRequestsLoading={contactLoading} onShowRequests={() => jumpTo(SECTION_IDS.inbox)} />
                     </div>
-                    <p className="mt-3 text-sm leading-relaxed text-bone-2">Team count: portal users. Directory count: contact entries.</p>
+                    <p className="mt-2 text-[13px] leading-5 text-bone-2 sm:mt-3 sm:text-sm sm:leading-relaxed">Team count: portal users. Directory count: contact entries.</p>
                   </div>
                 </motion.div>
               </SectionShell>
@@ -806,7 +779,7 @@ export default function AdminDashboard() {
                     onClick={() => setComposerOpen(true)}
                     disabled={composerOpen}
                     aria-expanded={composerOpen}
-                    className={`${PRIMARY_BUTTON} px-4 py-2 text-sm`}
+                    className={`${composerOpen ? SECONDARY_BUTTON : PRIMARY_BUTTON} px-4 py-2 text-sm`}
                   >
                     <Megaphone className="h-3.5 w-3.5" aria-hidden />
                     <span className="sm:hidden">New</span>
