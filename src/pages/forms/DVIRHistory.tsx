@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, useCallback } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import CardListSkeleton from "../../components/skeletons/CardListSkeleton";
 import { supabase } from "../../lib/supabaseClient";
 import { useAuth } from "../../contexts/AuthContext";
 import { logger } from "../../lib/logger";
@@ -14,11 +13,9 @@ import {
   HistoryErrorState,
   DvirDetailModal,
 } from "../../components/history";
-import { BlurFade } from "../../components/ui/blur-fade";
-import { glass } from "../../lib/glass";
+import { HistoryFrameTicks, HistoryLoadingState } from "../../components/history/HistoryPageShell";
 import {
   AlertTriangle,
-  CheckCircle2,
   Clock,
   Fuel,
   MapPin,
@@ -26,6 +23,8 @@ import {
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
+
+const HISTORY_CARD = "relative min-h-11 min-w-0 rounded-none border border-line-light bg-paper text-ink [overflow-wrap:anywhere]";
 
 interface ChecklistItem {
   id: string;
@@ -169,7 +168,7 @@ export default function DVIRHistory() {
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
   const [searchParams] = useSearchParams();
-  
+
   // Initialize state from URL params
   const [reports, setReports] = useState<DVIRReport[]>([]);
   const [loading, setLoading] = useState(true);
@@ -377,18 +376,19 @@ export default function DVIRHistory() {
 
     // Store template data in sessionStorage
     sessionStorage.setItem('dvir-template', JSON.stringify(templateData));
-    
+
     // Navigate to DVIR form
     navigate('/forms/dvir');
-    
+
     // Close modal
     setSelectedReport(null);
   }, [navigate]);
 
   return (
-    <DashboardLayout title="DVIR History">
-      <div className="w-full max-w-6xl mx-auto space-y-6">
+    <DashboardLayout title="DVIR History" pageHeading>
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 bg-void px-5 pb-8 text-bone sm:px-8">
         <HistoryPageShell
+          headingLevel="h1"
           subtitle="Fleet compliance"
           title="Vehicle Inspection History"
           description="Review your DVIR submissions, track deficiencies, and access inspection photos and signatures."
@@ -400,9 +400,7 @@ export default function DVIRHistory() {
         />
 
         {loading ? (
-          <BlurFade delay={0.1} inView={false}>
-            <CardListSkeleton rows={3} variant="emerald" className="py-4" />
-          </BlurFade>
+          <HistoryLoadingState />
         ) : error ? (
           <HistoryErrorState message={error} />
         ) : filteredReports.length === 0 ? (
@@ -422,10 +420,11 @@ export default function DVIRHistory() {
                 const status = getStatus(report);
                 const mechanicFlag = hasMechanicUpdate(report);
                 return (
-                  <BlurFade
+                  <motion.div
                     key={report.id}
-                    delay={index * 0.04}
-                    inView={false}
+                    initial={prefersReducedMotion ? false : { opacity: 1, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: prefersReducedMotion ? 0 : 0.3, delay: prefersReducedMotion ? 0 : index * 0.04 }}
                     className="h-full"
                   >
                     <motion.button
@@ -434,39 +433,40 @@ export default function DVIRHistory() {
                       whileHover={prefersReducedMotion ? undefined : { scale: 1.005 }}
                       whileTap={prefersReducedMotion ? undefined : { scale: 0.995 }}
                       transition={{ duration: 0.15, ease: [0.4, 0, 0.2, 1] }}
-                      className={`group w-full text-left ${glass.card} p-4 sm:p-5 hover:border-emerald-400/30 focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950 outline-none transition-all duration-200 h-full flex flex-col`}
+                      className={`group w-full text-left ${HISTORY_CARD} p-4 sm:p-5 hover:border-ember focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper outline-none transition-colors duration-150 motion-reduce:transition-none h-full flex flex-col`}
                       aria-label={`View DVIR: Truck ${report.truck_number || "N/A"}${report.trailer_number ? `, Trailer ${report.trailer_number}` : ""}`}
                     >
+                      <HistoryFrameTicks />
                       {/* Top row: truck + status */}
-                      <div className="flex items-start justify-between gap-3 mb-3">
+                      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex-shrink-0">
-                            <Truck className="w-4 h-4 text-emerald-300" aria-hidden />
+                          <div className="p-2 rounded-none bg-paper border border-line-light flex-shrink-0">
+                            <Truck className="w-4 h-4 text-ink-2" aria-hidden />
                           </div>
                           <div className="min-w-0">
-                            <p className="text-base sm:text-lg font-semibold text-white truncate">
+                            <p className="text-base sm:text-lg font-semibold text-ink truncate">
                               Truck {report.truck_number || "N/A"}
                             </p>
-                            <p className="text-xs text-white/40 font-mono">
+                            <p className="font-mono text-[11px] leading-relaxed text-ink-2">
                               {formatDistanceToNow(new Date(report.created_at), { addSuffix: true })}
                             </p>
                           </div>
                         </div>
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold flex-shrink-0 ${
+                          className={`inline-flex items-center gap-1 rounded-none border px-2.5 py-1 font-mono text-[11px] font-medium flex-shrink-0 ${
                             status === "failed"
-                              ? "border-red-500/40 bg-red-500/15 text-red-200"
-                              : "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
+                              ? "border-danger/50 bg-paper text-ink"
+                              : "border-line-light bg-paper text-ink-2"
                           }`}
                         >
                           {status === "failed" ? (
                             <>
-                              <AlertTriangle className="w-3 h-3" aria-hidden />
+                              <AlertTriangle className="w-3 h-3 text-danger" aria-hidden />
                               {allFails.length} Fail{allFails.length !== 1 ? "s" : ""}
                             </>
                           ) : (
                             <>
-                              <CheckCircle2 className="w-3 h-3" aria-hidden />
+                              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" aria-hidden />
                               Passed
                             </>
                           )}
@@ -474,19 +474,19 @@ export default function DVIRHistory() {
                       </div>
 
                       {/* Metadata chips */}
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-white/60 flex-1">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-ink-2 flex-1">
                         <span className="inline-flex items-center gap-1">
-                          <Fuel className="w-3.5 h-3.5 text-white/30" aria-hidden />
+                          <Fuel className="w-3.5 h-3.5 text-ink-2" aria-hidden />
                           {report.mileage?.toLocaleString() ?? "—"} mi
                         </span>
                         {report.trailer_number && (
                           <span className="inline-flex items-center gap-1">
-                            <MapPin className="w-3.5 h-3.5 text-white/30" aria-hidden />
+                            <MapPin className="w-3.5 h-3.5 text-ink-2" aria-hidden />
                             Trailer {report.trailer_number}
                           </span>
                         )}
                         {mechanicFlag && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-yellow-500/30 bg-yellow-500/10 px-2 py-0.5 text-yellow-200">
+                          <span className="inline-flex items-center gap-1 rounded-none border border-line-light bg-paper px-2 py-1 font-mono text-[11px] text-ink-2">
                             <Clock className="w-3 h-3" aria-hidden />
                             Mechanic update
                           </span>
@@ -495,12 +495,12 @@ export default function DVIRHistory() {
 
                       {/* Notes preview */}
                       {report.notes && (
-                        <p className="mt-3 pt-3 border-t border-white/[0.06] text-xs text-white/50 line-clamp-2 italic">
+                        <p className="mt-3 pt-3 border-t border-line-light text-xs text-ink-2 line-clamp-2 italic">
                           {report.notes}
                         </p>
                       )}
                     </motion.button>
-                  </BlurFade>
+                  </motion.div>
                 );
               })}
             </div>
@@ -524,6 +524,7 @@ export default function DVIRHistory() {
           const failed = getFailedItems(selectedReport);
           return (
             <DvirDetailModal
+              key={selectedReport.id}
               truckNumber={selectedReport.truck_number}
               submittedAt={selectedReport.created_at}
               status={getStatus(selectedReport)}

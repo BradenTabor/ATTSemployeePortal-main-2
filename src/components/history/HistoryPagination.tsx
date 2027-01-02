@@ -1,7 +1,7 @@
 import { memo } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { AdvancedPagination } from "../ui/AdvancedPagination";
-import { glass } from "../../lib/glass";
+import { HistoryFrameTicks } from "./HistoryPageShell";
 import { cn } from "../../lib/utils";
 
 export interface HistoryPaginationProps {
@@ -31,6 +31,7 @@ export const HistoryPagination = memo(function HistoryPagination({
   showPageSizeSelector = false,
   className,
 }: HistoryPaginationProps) {
+  const prefersReducedMotion = useReducedMotion();
   if (totalItems === 0) return null;
 
   const rangeStart = Math.min((currentPage - 1) * pageSize + 1, totalItems);
@@ -38,23 +39,23 @@ export const HistoryPagination = memo(function HistoryPagination({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 6 }}
+      initial={prefersReducedMotion ? false : { opacity: 1, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+      transition={{ duration: prefersReducedMotion ? 0 : 0.3, ease: [0.4, 0, 0.2, 1] }}
       className={cn(
-        glass.subtle,
-        "flex flex-col gap-3 px-4 py-3.5 sm:px-5",
+        "relative flex min-w-0 flex-col gap-4 border border-line-dark bg-surface-1 px-4 py-5 text-bone sm:px-5",
         className
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/40">
+      <HistoryFrameTicks />
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] leading-relaxed text-bone-2">
         <span>
           Showing{" "}
-          <span className="font-medium text-white/60 tabular-nums">
+          <span className="font-medium text-bone tabular-nums">
             {rangeStart}–{rangeEnd}
           </span>{" "}
           of{" "}
-          <span className="font-medium text-white/60 tabular-nums">
+          <span className="font-medium text-bone tabular-nums">
             {totalItems.toLocaleString()}
           </span>{" "}
           {label}

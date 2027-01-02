@@ -84,7 +84,7 @@ function formatDateTime(iso: string | null | undefined) {
 }
 
 const sectionCard = "min-w-0 border border-line-light bg-paper p-4 text-ink [overflow-wrap:anywhere]";
-const primaryAction = "inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-4 py-2 text-sm font-semibold text-void transition-colors hover:border-bone hover:bg-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-3 motion-reduce:transition-none";
+const primaryAction = "cta-ember cta-shape-leaf inline-flex min-h-11 items-center justify-center gap-2 border border-ember bg-ember px-4 py-2 text-sm font-semibold text-void transition-colors hover:border-ember hover:bg-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-3 motion-reduce:transition-none";
 
 function FrameTicks() {
   return (
@@ -368,8 +368,8 @@ export const JsaDetailModal = memo(function JsaDetailModal({
         <FrameTicks />
         {/* Sticky header */}
         <div className="relative z-10 shrink-0 border-b border-line-dark bg-surface-1 px-5 py-5 [overflow-wrap:anywhere] sm:px-8">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex-1 min-w-0">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 flex-1 basis-36">
               <div className="flex items-center gap-2 mb-1">
                 <div className="hidden shrink-0 border border-line-dark bg-surface-2 p-2 sm:block">
                   <FileText className="w-4 h-4 text-bone-2" aria-hidden />
@@ -429,7 +429,7 @@ export const JsaDetailModal = memo(function JsaDetailModal({
         {/* Scrollable content */}
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain bg-paper-2 px-5 py-5 text-ink [overflow-wrap:anywhere] sm:px-8">
           {/* Action bar */}
-          <div className="flex flex-wrap items-center gap-2 border-b border-line-light pb-5">
+          <div className="flex flex-wrap items-center gap-3 border-b border-line-light pb-5">
             <button
               type="button"
               onClick={() => onEdit(jsa)}
