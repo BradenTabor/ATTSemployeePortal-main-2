@@ -164,7 +164,7 @@ export default function MaintenanceCostChart({ logs, isLoading }: MaintenanceCos
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line-dark px-5 py-5 sm:px-8">
         <div className="flex items-center gap-2">
           <DollarSign className="w-5 h-5 text-bone-2" />
-          <h3 className="type-novel text-xl text-bone">Maintenance <span className="type-editorial">Costs</span></h3>
+          <h3 className="type-novel text-xl text-bone">Maintenance <span className="type-editorial-alt">Costs</span></h3>
         </div>
         
         {/* Time Range Selector */}

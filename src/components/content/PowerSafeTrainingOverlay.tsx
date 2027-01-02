@@ -157,7 +157,7 @@ export function PowerSafeTrainingOverlay({ isOpen, onClose, onPinStickyNote }: P
                   id="power-safe-title"
                   className="type-novel text-2xl text-bone sm:text-3xl"
                 >
-                  Power Safe <span className="type-editorial">Training</span>
+                  Power Safe <span className="type-editorial-alt">Training</span>
                 </h2>
               </div>
               <button

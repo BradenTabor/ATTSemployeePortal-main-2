@@ -340,7 +340,7 @@ function JobCreationFormComponent({
       <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-line-light">
         <h3 id="job-form-title" className="type-novel flex min-w-0 items-center gap-2 text-xl font-semibold sm:text-2xl">
           <Briefcase className="w-4 h-4 sm:w-5 sm:h-5 text-ink flex-shrink-0" />
-          <span className="break-words">{isEditing ? 'Edit' : 'Create New'} <em className="type-editorial">Job</em></span>
+          <span className="break-words">{isEditing ? 'Edit' : 'Create New'} <em className="type-editorial-alt">Job</em></span>
         </h3>
         <button
           type="button"

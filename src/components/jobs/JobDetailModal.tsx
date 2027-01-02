@@ -606,7 +606,7 @@ function JobDetailModalComponent({
 
               {/* Title */}
               <h3 className="type-novel break-words text-xl text-ink text-center mb-2">
-                {milestoneToToggle.isCompleted ? 'Undo' : 'Complete'} <em className="type-editorial">Milestone?</em>
+                {milestoneToToggle.isCompleted ? 'Undo' : 'Complete'} <em className="type-editorial-alt">Milestone?</em>
               </h3>
 
               {/* Description */}

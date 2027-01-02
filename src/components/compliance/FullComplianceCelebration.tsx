@@ -361,7 +361,7 @@ export function FullComplianceCelebration({
               className="mb-2"
             >
               <h2 className="type-novel text-[clamp(1.75rem,7vw,2.5rem)] text-bone">
-                100% <span className="type-editorial">Compliant!</span>
+                100% <span className="type-editorial-alt">Compliant!</span>
               </h2>
             </motion.div>
 

@@ -49,36 +49,38 @@ export default function PostIncidentChecklist({ config }: PostIncidentChecklistP
         id="post-incident-heading"
         className="type-novel mb-6 text-[clamp(1.5rem,4vw,2rem)] leading-tight text-bone"
       >
-        When the emergency is under <em className="type-editorial font-normal">control</em>
+        When the emergency is under <em className="type-editorial-alt font-normal">control</em>
       </h2>
 
       <ol className="m-0 list-none space-y-3 p-0">
         <ChecklistStep step={1}>
           <p className="font-semibold text-ink text-sm sm:text-base">Account for everyone.</p>
-          {primaryMuster && (
+          {config.siteDataVerified && primaryMuster && (
             <p className="text-ink-2 text-sm mt-1.5">
               Report to muster point:{' '}
               <span className="text-ink font-medium">{primaryMuster.name}</span>
             </p>
           )}
-          <p className="text-ink-2 text-sm mt-1">
-            Accountability Officer:{' '}
-            <span className="text-ink font-medium">
-              {accountability.name} ({accountability.title})
-            </span>
-            {getTelUri(accountability.phone) && (
-              <>
-                {' — '}
-                <a
-                  href={getTelUri(accountability.phone)!}
-                  className={`inline-flex min-h-11 items-center text-ink hover:text-ink underline underline-offset-2 decoration-ink/40 transition-colors motion-reduce:transition-none ${FOCUS_RING}`}
-                  aria-label={`Call ${accountability.name}, Accountability Officer`}
-                >
-                  {accountability.phone}
-                </a>
-              </>
-            )}
-          </p>
+          {config.siteDataVerified && (
+            <p className="text-ink-2 text-sm mt-1">
+              Accountability Officer:{' '}
+              <span className="text-ink font-medium">
+                {accountability.name} ({accountability.title})
+              </span>
+              {getTelUri(accountability.phone) && (
+                <>
+                  {' — '}
+                  <a
+                    href={getTelUri(accountability.phone)!}
+                    className={`inline-flex min-h-11 items-center text-ink hover:text-ink underline underline-offset-2 decoration-ink/40 transition-colors motion-reduce:transition-none ${FOCUS_RING}`}
+                    aria-label={`Call ${accountability.name}, Accountability Officer`}
+                  >
+                    {accountability.phone}
+                  </a>
+                </>
+              )}
+            </p>
+          )}
         </ChecklistStep>
 
         <ChecklistStep step={2}>
@@ -145,10 +147,12 @@ export default function PostIncidentChecklist({ config }: PostIncidentChecklistP
             It is normal to feel shaken, anxious, or upset. Encourage anyone struggling to
             speak with a supervisor or contact the Employee Assistance Program (EAP).
           </p>
-          <p className="text-ink-2 text-xs mt-3 italic">
-            Information outdated? Contact {config.contacts.safetyOfficer.name} (
-            {config.contacts.safetyOfficer.phone})
-          </p>
+          {config.siteDataVerified && (
+            <p className="text-ink-2 text-xs mt-3 italic">
+              Information outdated? Contact {config.contacts.safetyOfficer.name} (
+              {config.contacts.safetyOfficer.phone})
+            </p>
+          )}
         </ChecklistStep>
       </ol>
     </section>

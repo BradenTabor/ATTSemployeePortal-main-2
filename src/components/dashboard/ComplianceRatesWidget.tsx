@@ -134,7 +134,7 @@ export default function ComplianceRatesWidget() {
         <DashboardFrameTicks />
         <div className="mb-4 flex items-start gap-3 border-b border-line-dark pb-4">
           <Activity className="mt-0.5 h-5 w-5 shrink-0 text-bone-2" aria-hidden="true" />
-          <h3 className="type-novel min-w-0 text-xl text-bone">Compliance <em className="type-editorial">rates</em></h3>
+          <h3 className="type-novel min-w-0 text-xl text-bone">Compliance <em className="type-editorial-alt">rates</em></h3>
         </div>
         <div className="flex items-center justify-center py-6" role="status">
           {summaryQuery.isLoading ? (
@@ -152,7 +152,7 @@ export default function ComplianceRatesWidget() {
       <DashboardFrameTicks />
         <div className="mb-4 flex items-start gap-3 border-b border-line-dark pb-4">
           <Activity className="mt-0.5 h-5 w-5 shrink-0 text-bone-2" aria-hidden="true" />
-          <h3 className="type-novel min-w-0 text-xl text-bone">Compliance <em className="type-editorial">rates</em></h3>
+          <h3 className="type-novel min-w-0 text-xl text-bone">Compliance <em className="type-editorial-alt">rates</em></h3>
         </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {cards.map(({ label, icon: Icon, pct, sparkValues }) => (

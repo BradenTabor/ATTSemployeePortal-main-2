@@ -64,7 +64,7 @@ export default function EmergencyRoles({ config }: EmergencyRolesProps) {
       role="region"
     >
       <h2 id="emergency-roles-heading" className="type-novel text-[clamp(1.5rem,4vw,2rem)] leading-tight text-bone">
-        Emergency <em className="type-editorial font-normal">roles</em>
+        Emergency <em className="type-editorial-alt font-normal">roles</em>
       </h2>
 
       <div className="space-y-3">

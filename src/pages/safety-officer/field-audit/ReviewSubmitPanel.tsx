@@ -237,7 +237,7 @@ export default function ReviewSubmitPanel({
       <div className="flex items-center gap-3 border-b border-line-dark pb-4">
         <ClipboardList className="h-5 w-5 shrink-0 text-bone-2" aria-hidden />
         <h3 id="fa-review-heading" className="type-novel text-[clamp(1.4rem,4vw,2rem)] text-bone">
-          Review &amp; <em className="type-editorial">submit</em>
+          Review &amp; <em className="type-editorial-alt">submit</em>
         </h3>
       </div>
 

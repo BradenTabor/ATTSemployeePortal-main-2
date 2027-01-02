@@ -9,6 +9,7 @@
  * Weekend: the same three cells stay reachable, but the header relaxes.
  */
 
+import { isChicagoWeekend } from '@/lib/chicagoWeekend';
 import { memo, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -57,13 +58,6 @@ interface CompactComplianceStripProps {
 // ============================================================================
 // HELPERS
 // ============================================================================
-
-function isWeekend(): boolean {
-  const now = new Date();
-  const chicagoDate = new Date(now.toLocaleString('en-US', { timeZone: 'America/Chicago' }));
-  const day = chicagoDate.getDay();
-  return day === 0 || day === 6;
-}
 
 function getTimeUntilCutoff(): { hours: number; minutes: number; isPast: boolean } {
   const now = new Date();
@@ -224,7 +218,7 @@ function CompactComplianceStripComponent({ onComplianceChange }: CompactComplian
 
   const completedCount = formStatuses.filter((f) => f.submitted).length;
   const allComplete = completedCount === formStatuses.length;
-  const weekend = isWeekend();
+  const weekend = isChicagoWeekend();
   const cutoff = getTimeUntilCutoff();
 
   if (isLoading && !weekend) return <ComplianceStripSkeleton />;

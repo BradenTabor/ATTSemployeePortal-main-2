@@ -162,7 +162,7 @@ function EmberExpandableSectionComponent({
             )}
             <div className="min-w-0 flex-1">
               <h3 className="type-novel break-words text-xl text-bone">
-                <span className="type-editorial">{title}</span>
+                <span className="type-editorial-alt">{title}</span>
               </h3>
               {subtitle && (
                 <p className="mt-1.5 text-sm leading-relaxed text-bone-2">{subtitle}</p>

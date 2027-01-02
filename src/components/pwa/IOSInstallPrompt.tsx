@@ -112,7 +112,7 @@ export function IOSInstallPrompt() {
               <div className="mb-5 pr-14">
                 <p className="type-instrument text-bone-2">ATTS / iOS installation</p>
                 <Smartphone className="my-4 h-7 w-7 text-bone-2" aria-hidden />
-                <h3 className="type-novel text-[clamp(1.5rem,5vw,2rem)]">Install ATTS <span className="type-editorial">Portal</span></h3>
+                <h3 className="type-novel text-[clamp(1.5rem,5vw,2rem)]">Install ATTS <span className="type-editorial-alt">Portal</span></h3>
               </div>
               <p className="mb-5 text-sm leading-relaxed text-bone-2">Get notifications and quick access</p>
               <div className="border border-line-light bg-paper p-4 text-ink">

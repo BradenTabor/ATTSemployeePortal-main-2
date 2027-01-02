@@ -143,7 +143,7 @@ export default function FixesAiPanel({
           </span>
           <span className="min-w-0">
             <span role="heading" aria-level={3} className="type-novel flex items-center gap-2 text-xl text-bone">
-              Fixes <span className="type-editorial">AI</span>
+              Fixes <span className="type-editorial-alt">AI</span>
               {isLoading && <Loader2 className="h-3 w-3 animate-spin text-bone-2 motion-reduce:animate-none" />}
             </span>
             <span className="block text-xs text-bone-3">

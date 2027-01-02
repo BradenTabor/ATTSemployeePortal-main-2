@@ -150,7 +150,7 @@ export default function CorrectiveActionForm({ incidentId, action, onClose, onSu
         <FrameTicks />
         <div className="flex items-start justify-between gap-3 mb-4">
           <h2 id="capa-form-title" className="type-novel text-2xl text-bone">
-            {isEditing ? 'Edit Corrective' : 'New Corrective'} <span className="type-editorial">Action</span>
+            {isEditing ? 'Edit Corrective' : 'New Corrective'} <span className="type-editorial-alt">Action</span>
           </h2>
           <button
             type="button"

@@ -10,7 +10,7 @@ export const RedemptionHowItWorks = memo(function RedemptionHowItWorks() {
     >
       <FrameTicks />
       <h2 id="how-it-works-heading" className="type-novel mb-5 text-2xl text-bone">
-        How it <span className="type-editorial">works</span>
+        How it <span className="type-editorial-alt">works</span>
       </h2>
       <ol className="space-y-4">
         {REDEMPTION_HOW_IT_WORKS.map((step) => (

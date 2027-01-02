@@ -440,7 +440,7 @@ export default function CrewStatusAnalytics() {
           <div className="w-12 h-12 rounded-none border border-line-dark bg-surface-2 flex items-center justify-center mb-4">
             <Users className="w-6 h-6 text-bone-2" aria-hidden="true" />
           </div>
-          <p className="type-novel text-2xl text-bone">No progress data <em className="type-editorial">yet</em></p>
+          <p className="type-novel text-2xl text-bone">No progress data <em className="type-editorial-alt">yet</em></p>
           <p className="text-xs mt-2 text-bone-2">
             Job progress updates will appear here once crews start logging their work.
           </p>

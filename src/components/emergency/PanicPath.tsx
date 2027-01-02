@@ -19,6 +19,8 @@ function FrameTicks() {
 
 interface PanicPathProps {
   site: SiteInfo;
+  /** Site directions are shown only once confirmed real. */
+  siteDataVerified?: boolean;
   liveLocation?: LiveLocation | null;
   locationStatus?: 'idle' | 'loading' | 'success' | 'error' | 'denied' | 'unsupported';
   onShowTriage: () => void;
@@ -28,6 +30,7 @@ interface PanicPathProps {
 
 export default function PanicPath({
   site,
+  siteDataVerified = false,
   liveLocation,
   locationStatus = 'idle',
   onShowTriage,
@@ -117,12 +120,14 @@ export default function PanicPath({
 
           <div className="bg-paper-2 border border-line-light px-4 py-3 mt-2">
             <p className="text-ink text-sm font-medium leading-relaxed">
-              &quot;{site.emergencyAccess.instructions}&quot;
+              {siteDataVerified
+                ? `"${site.emergencyAccess.instructions}"`
+                : 'Give the road name and nearest cross street, mile marker or landmark. Send someone to the road to flag down the ambulance.'}
             </p>
           </div>
         </div>
 
-        {site.text911Available && (
+        {siteDataVerified && site.text911Available && (
           <div className="bg-surface-1 border-t border-line-dark px-5 py-3">
             <p className="text-bone-2 text-xs leading-relaxed">
               <span aria-hidden="true" className="mr-1.5">💬</span>

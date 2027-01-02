@@ -110,7 +110,7 @@ export default function SiteConditionsCard({
           </span>
           <span className="min-w-0 flex-1">
             <span className="type-novel block text-xl leading-tight">
-              Site <span className="type-editorial">conditions</span>
+              Site <span className="type-editorial-alt">conditions</span>
             </span>
             <span className="mt-1 block text-xs leading-relaxed text-bone-2">
               Work zone · felling site · emergency prep · housekeeping

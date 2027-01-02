@@ -432,7 +432,7 @@ export default function ExportReportsPanel({
             <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-bone-2" />
           </div>
           <div className="text-left min-w-0">
-            <h3 className="type-novel text-xl text-bone">Export <span className="type-editorial">Reports</span></h3>
+            <h3 className="type-novel text-xl text-bone">Export <span className="type-editorial-alt">Reports</span></h3>
             <p className="font-mono text-[11px] text-bone-3 truncate">CSV, Excel, PDF, Summary</p>
           </div>
         </div>

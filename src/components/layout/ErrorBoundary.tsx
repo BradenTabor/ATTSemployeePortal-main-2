@@ -30,7 +30,7 @@ function ErrorFallback({ error, resetErrorBoundary }: ErrorFallbackProps) {
         </div>
 
         <div className="space-y-2">
-          <h2 className="type-novel text-2xl text-bone">Something went <span className="type-editorial">wrong</span></h2>
+          <h2 className="type-novel text-2xl text-bone">Something went <span className="type-editorial-alt">wrong</span></h2>
           <p className="text-sm text-bone-2">
             An unexpected error occurred. Please try again.
           </p>

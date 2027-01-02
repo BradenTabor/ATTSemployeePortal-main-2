@@ -78,7 +78,7 @@ export default function NearMissTrend() {
     return (
       <div className={`${cardClass} relative min-w-0 !rounded-none !border !border-line-dark !bg-none !bg-surface-1 !text-bone !shadow-none !backdrop-blur-none p-5`}>
         <FrameTicks />
-        <header className="mb-5 border-b border-line-dark pb-4"><p className="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2"><Eye aria-hidden className="h-4 w-4" />12 months</p><h3 className="type-novel text-2xl text-bone">Near-Miss <span className="type-editorial">Trend</span></h3></header>
+        <header className="mb-5 border-b border-line-dark pb-4"><p className="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2"><Eye aria-hidden className="h-4 w-4" />12 months</p><h3 className="type-novel text-2xl text-bone">Near-Miss <span className="type-editorial-alt">Trend</span></h3></header>
         <div className="flex items-center justify-center py-8">
           <Loader2 className="w-6 h-6 animate-spin motion-reduce:animate-none text-bone" aria-hidden />
         </div>
@@ -90,7 +90,7 @@ export default function NearMissTrend() {
     return (
       <div className={`${cardClass} relative min-w-0 !rounded-none !border !border-line-dark !bg-none !bg-surface-1 !text-bone !shadow-none !backdrop-blur-none p-5`}>
         <FrameTicks />
-        <header className="mb-5 border-b border-line-dark pb-4"><p className="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2"><Eye aria-hidden className="h-4 w-4" />12 months</p><h3 className="type-novel text-2xl text-bone">Near-Miss <span className="type-editorial">Trend</span></h3></header>
+        <header className="mb-5 border-b border-line-dark pb-4"><p className="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2"><Eye aria-hidden className="h-4 w-4" />12 months</p><h3 className="type-novel text-2xl text-bone">Near-Miss <span className="type-editorial-alt">Trend</span></h3></header>
         <div role="alert" className="flex items-center gap-2 py-4 text-danger text-sm break-words">
           <AlertTriangle className="w-5 h-5 flex-shrink-0" />
           <span>{error.message}</span>
@@ -102,7 +102,7 @@ export default function NearMissTrend() {
   return (
     <div className={`${cardClass} relative min-w-0 !rounded-none !border !border-line-dark !bg-none !bg-surface-1 !text-bone !shadow-none !backdrop-blur-none p-5`}>
         <FrameTicks />
-      <header className="mb-5 border-b border-line-dark pb-4"><p className="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2"><Eye aria-hidden className="h-4 w-4" />12 months</p><h3 className="type-novel text-2xl text-bone">Near-Miss <span className="type-editorial">Trend</span></h3></header>
+      <header className="mb-5 border-b border-line-dark pb-4"><p className="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2"><Eye aria-hidden className="h-4 w-4" />12 months</p><h3 className="type-novel text-2xl text-bone">Near-Miss <span className="type-editorial-alt">Trend</span></h3></header>
       <div className="flex flex-col gap-2">
         {months.map((month) => {
           const count = byMonth.get(month) ?? 0;

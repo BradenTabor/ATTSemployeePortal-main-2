@@ -226,12 +226,12 @@ function PushNotificationPromptComponent() {
               </div>
               {showSuccess ? (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }} className="pb-2" role="status">
-                  <h3 className="type-novel text-3xl">All <span className="type-editorial">Set!</span></h3>
+                  <h3 className="type-novel text-3xl">All <span className="type-editorial-alt">Set!</span></h3>
                   <p className="mt-4 text-sm leading-relaxed text-bone-2"><span aria-hidden className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-verdant-500" />You'll receive notifications for important updates</p>
                 </motion.div>
               ) : (
                 <>
-                  <h3 className="type-novel text-3xl">Stay <span className="type-editorial">Updated</span></h3>
+                  <h3 className="type-novel text-3xl">Stay <span className="type-editorial-alt">Updated</span></h3>
                   <p className="mt-4 text-sm leading-relaxed text-bone-2">Get notified about job assignments, announcements, and important updates — even when you're away.</p>
                   <div className="mt-6 flex flex-col gap-3 border-t border-line-dark pt-5">
                     <motion.button onClick={handleEnable} disabled={loading} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-5 py-3 text-sm font-semibold text-void transition-colors hover:bg-paper hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-wait disabled:border-dashed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none w-full">

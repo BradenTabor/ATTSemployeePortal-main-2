@@ -646,7 +646,7 @@ export default function Announcements() {
                       <PaginationControls
                         currentPage={currentPage}
                         totalPages={totalPages}
-                        totalItems={restAnnouncements.length}
+                        totalItems={searchTerm ? restAnnouncements.length : Math.max(0, totalCount - 1)}
                         loading={loading}
                         pageSize={pageSize}
                         onPreviousClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}

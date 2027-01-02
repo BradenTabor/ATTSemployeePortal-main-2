@@ -78,7 +78,7 @@ function PWAUpdatePromptComponent({ position = 'bottom-right' }: PWAUpdatePrompt
               <Download className="mt-1 h-5 w-5 shrink-0 text-bone-2" aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="type-instrument text-bone-2">ATTS / App update</p>
-                <h3 className="type-novel mt-2 text-2xl">Update <span className="type-editorial">available</span></h3>
+                <h3 className="type-novel mt-2 text-2xl">Update <span className="type-editorial-alt">available</span></h3>
                 <p className="mt-3 text-sm leading-relaxed text-bone-2">A new version of ATTS Portal is ready.</p>
               </div>
               <button onClick={close} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line-dark bg-surface-1 text-bone-2 transition-colors hover:bg-surface-3 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none" aria-label="Dismiss update prompt">

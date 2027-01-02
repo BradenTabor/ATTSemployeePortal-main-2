@@ -272,7 +272,7 @@ export default function ImageCropper({
             </motion.div>
             <div>
               <h2 id="cropper-title" className="type-novel text-2xl text-bone">
-                Crop <span className="type-editorial">Photo</span>
+                Crop <span className="type-editorial-alt">Photo</span>
               </h2>
               <p className="mt-1 hidden font-mono text-[11px] text-bone-2 sm:block">
                 Drag to adjust • Square crop

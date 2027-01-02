@@ -311,7 +311,7 @@ function CrewOversightJobListComponent({
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-none bg-surface-2 border border-line-dark mx-auto">
               <Briefcase className="w-5 h-5 text-ink-2" />
             </div>
-            <h3 className="type-novel text-xl font-semibold text-bone">No <em className="type-editorial">Jobs</em> Found</h3>
+            <h3 className="type-novel text-xl font-semibold text-bone">No <em className="type-editorial-alt">Jobs</em> Found</h3>
             <p className="text-xs sm:text-sm text-ember/60 max-w-xs mx-auto px-4">
               {searchQuery || statusFilter !== 'all' || trackingFilter !== 'all'
                 ? 'Adjust your filters to see more jobs.'

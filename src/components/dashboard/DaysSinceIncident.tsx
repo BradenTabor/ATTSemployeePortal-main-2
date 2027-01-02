@@ -63,7 +63,7 @@ export default function DaysSinceIncident() {
         <DashboardFrameTicks />
         <div className="mb-4 flex items-start gap-3 border-b border-line-dark pb-4">
           <Shield className="mt-0.5 h-5 w-5 shrink-0 text-bone-2" aria-hidden="true" />
-          <h3 className="type-novel min-w-0 text-xl text-bone">Days since last <em className="type-editorial">recordable</em></h3>
+          <h3 className="type-novel min-w-0 text-xl text-bone">Days since last <em className="type-editorial-alt">recordable</em></h3>
         </div>
         <div className="flex items-center justify-center py-8">
           <Loader2 className="w-6 h-6 animate-spin text-bone-2 motion-reduce:animate-none" aria-hidden />
@@ -78,7 +78,7 @@ export default function DaysSinceIncident() {
         <DashboardFrameTicks />
         <div className="mb-4 flex items-start gap-3 border-b border-line-dark pb-4">
           <Shield className="mt-0.5 h-5 w-5 shrink-0 text-bone-2" aria-hidden="true" />
-          <h3 className="type-novel min-w-0 text-xl text-bone">Days since last <em className="type-editorial">recordable</em></h3>
+          <h3 className="type-novel min-w-0 text-xl text-bone">Days since last <em className="type-editorial-alt">recordable</em></h3>
         </div>
         <div className="flex items-center gap-2 py-4 text-danger text-sm">
           <AlertTriangle className="w-5 h-5 flex-shrink-0" />
@@ -93,7 +93,7 @@ export default function DaysSinceIncident() {
       <DashboardFrameTicks />
         <div className="mb-4 flex items-start gap-3 border-b border-line-dark pb-4">
           <Shield className="mt-0.5 h-5 w-5 shrink-0 text-bone-2" aria-hidden="true" />
-          <h3 className="type-novel min-w-0 text-xl text-bone">Days since last <em className="type-editorial">recordable</em></h3>
+          <h3 className="type-novel min-w-0 text-xl text-bone">Days since last <em className="type-editorial-alt">recordable</em></h3>
         </div>
       {days !== null ? (
         <div className="flex flex-col flex-1">

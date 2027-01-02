@@ -28,7 +28,7 @@ export default function EmergencyTriage({
   return (
     <div role="region" aria-label="Emergency type selection" className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 px-5 text-bone sm:px-8 [overflow-wrap:anywhere]">
       <div>
-        <h2 className="type-novel text-[clamp(1.5rem,4vw,2rem)] leading-tight text-bone">What&apos;s <em className="type-editorial font-normal">happening?</em></h2>
+        <h2 className="type-novel text-[clamp(1.5rem,4vw,2rem)] leading-tight text-bone">What&apos;s <em className="type-editorial-alt font-normal">happening?</em></h2>
         {protocols.length > 1 && (
           <p className="text-bone-2 text-sm mt-1">
             Multiple emergencies? Tap all that apply.

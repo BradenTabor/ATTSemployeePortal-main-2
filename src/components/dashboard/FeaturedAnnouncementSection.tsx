@@ -89,7 +89,7 @@ function FeaturedAnnouncementSectionComponent() {
       <button
         type="button"
         onClick={handleViewAll}
-        className="tap-44 group relative inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.15em] text-bone-2 transition-colors hover:text-ember focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 rounded-none"
+        className="tap-44 group relative inline-flex items-center gap-1 px-3 font-mono text-[11px] uppercase tracking-[0.15em] text-bone-2 transition-colors hover:text-ember focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 rounded-none"
       >
         View all
         <ArrowUpRight className="h-3 w-3 motion-reduce:transform-none motion-reduce:transition-none transition-transform duration-300 ease-canopy motion-safe:group-motion-safe:group-hover:translate-x-0.5" aria-hidden />
@@ -196,7 +196,7 @@ function FeaturedAnnouncementSectionComponent() {
                   e.stopPropagation();
                   setIsExpanded((v) => !v);
                 }}
-                className="tap-44 relative mt-2 min-h-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.15em] text-bone-2 transition-colors hover:text-ember"
+                className="tap-44 relative mt-2 min-h-11 px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.15em] text-bone-2 transition-colors hover:text-ember"
               >
                 {isExpanded ? 'Show less' : 'Read more'}
                 <motion.span animate={enableAnimations ? { rotate: isExpanded ? 180 : 0 } : { opacity: 1 }} transition={{ duration: enableAnimations ? 0.15 : 0 }} className="flex">

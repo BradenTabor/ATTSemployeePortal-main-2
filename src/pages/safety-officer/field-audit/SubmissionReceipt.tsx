@@ -75,8 +75,8 @@ export default function SubmissionReceipt({ summary, onStartAnother }: Submissio
           </p>
           <h2 className="type-novel mt-2 text-[clamp(1.4rem,3.2vw,2rem)] text-bone">
             {hasFindings
-              ? <>{checks.fail} {checks.fail === 1 ? "finding" : "findings"} <em className="type-editorial">recorded</em></>
-              : <>Clean <em className="type-editorial">audit</em></>}
+              ? <>{checks.fail} {checks.fail === 1 ? "finding" : "findings"} <em className="type-editorial-alt">recorded</em></>
+              : <>Clean <em className="type-editorial-alt">audit</em></>}
           </h2>
           <p className="mt-2 font-mono text-[11px] text-bone-2">#{summary.audit_id.slice(0, 8)}</p>
         </div>

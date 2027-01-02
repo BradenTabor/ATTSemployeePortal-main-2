@@ -118,7 +118,7 @@ export default function EscalationControl({
       </span>
       <div className="type-novel flex items-center gap-2 text-xl leading-tight">
         <ShieldAlert className="w-3.5 h-3.5" aria-hidden />
-        Corrective <span className="type-editorial">action</span>
+        Corrective <span className="type-editorial-alt">action</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

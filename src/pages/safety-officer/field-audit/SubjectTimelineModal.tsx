@@ -135,7 +135,7 @@ export default function SubjectTimelineModal({
                 <h2 id="fa-timeline-title" className="type-novel break-words text-[clamp(1.4rem,4vw,2rem)] text-bone [overflow-wrap:anywhere]">
                   {displayName}
                 </h2>
-                <p className="type-editorial mt-2 break-words text-base text-bone-2 [overflow-wrap:anywhere]">{subtitle}</p>
+                <p className="type-editorial-alt mt-2 break-words text-base text-bone-2 [overflow-wrap:anywhere]">{subtitle}</p>
               </div>
             </div>
             <button

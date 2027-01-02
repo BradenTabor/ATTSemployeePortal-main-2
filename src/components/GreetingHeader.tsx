@@ -100,7 +100,7 @@ export default function GreetingHeader() {
             transition={{ duration: 0.15 }}
           >
             <h2 className="type-novel break-words text-[clamp(1.5rem,4vw,2rem)] text-bone">
-              <span className="type-editorial">{greeting}</span>
+              <span className="type-editorial-alt">{greeting}</span>
               {name ? `, ${name}.` : `, welcome to ATTS.`}
             </h2>
 

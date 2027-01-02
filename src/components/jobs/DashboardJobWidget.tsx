@@ -308,7 +308,7 @@ function DashboardJobWidgetComponent({
         <div className="flex items-center gap-2">
           <Briefcase className="w-4 h-4 text-bone-2" />
           <p className="type-novel text-lg text-bone">
-            Your Assigned <em className="type-editorial normal-case text-base">Jobs</em>
+            Your Assigned <em className="type-editorial-alt normal-case text-base">Jobs</em>
           </p>
         </div>
         <span className="font-mono text-[11px] text-bone-2">

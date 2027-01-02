@@ -50,7 +50,7 @@ function FrameTicks() {
 function AnimatedAiText({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
     <span className={`relative inline-flex ${className}`}>
-      <span className="type-editorial text-inherit">
+      <span className="type-editorial-alt text-inherit">
         {children}
       </span>
     </span>

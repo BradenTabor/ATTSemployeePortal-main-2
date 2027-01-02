@@ -74,7 +74,7 @@ function RequiredUpdatePromptComponent({ required = true, testMode = false }: Re
                 <p className="type-instrument leading-relaxed text-bone-2">All Terrain Tree Service</p>
               </div>
               <h2 className="type-novel text-[clamp(1.75rem,5vw,2.5rem)]">
-                Update <span className="type-editorial">{required ? 'Required' : 'Available'}</span>
+                Update <span className="type-editorial-alt">{required ? 'Required' : 'Available'}</span>
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-bone-2">A new version of ATTS Portal is ready</p>
               <div className="type-instrument mt-4 inline-flex items-center gap-2 border border-line-dark px-3 py-2 text-bone-2">

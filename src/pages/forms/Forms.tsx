@@ -1,3 +1,4 @@
+import { isChicagoWeekend } from '@/lib/chicagoWeekend';
 import { useMemo, useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
@@ -597,6 +598,7 @@ export default function Forms() {
   }, [activeCategory, filteredForms]);
 
   const trimmedQuery = searchQuery.trim();
+  const weekend = isChicagoWeekend();
   const requiredForms = [
     { id: "daily-jsa", label: "Daily JSA", completed: compliance?.jsa },
     { id: "dvir", label: "DVIR", completed: compliance?.dvir },
@@ -664,13 +666,13 @@ export default function Forms() {
               ) : (
                 <>
                   <p role="status" className="min-w-0">
-                    <span className="block font-semibold text-ink">Today’s required forms</span>
+                    <span className="block font-semibold text-ink">{weekend ? "No forms required today" : "Today’s required forms"}</span>
                     <span className="sr-only" aria-hidden="true">/</span>
-                    {completedRequiredCount === null ? 'Completion status unavailable' : (
+                    {weekend ? 'Weekend · log one if you’re working' : completedRequiredCount === null ? 'Completion status unavailable' : (
                       <><span className="font-medium tabular-nums text-ink">{completedRequiredCount} / {requiredForms.length}</span><span className="hidden sm:inline"> completed</span> · {completedRequiredCount === requiredForms.length ? 'All complete' : `${requiredForms.length - completedRequiredCount} remaining`}</>
                     )}
                   </p>
-                  {completedRequiredCount !== null && (
+                  {!weekend && completedRequiredCount !== null && (
                     <div className="hidden w-full sm:block">
                       <div
                         role="progressbar"

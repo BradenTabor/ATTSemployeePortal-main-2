@@ -140,7 +140,7 @@ export const DashboardSection = memo(function DashboardSection({
           {title && (
             <h3 className="type-novel break-words text-lg text-bone">
               {title.split(' ').slice(0, -1).join(' ')}{' '}
-              <em className="type-editorial">{title.split(' ').slice(-1).join(' ')}</em>
+              <em className="type-editorial-alt">{title.split(' ').slice(-1).join(' ')}</em>
             </h3>
           )}
           {subtitle && (

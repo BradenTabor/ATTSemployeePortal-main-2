@@ -23,6 +23,7 @@ interface ActionStepsProps {
 }
 
 function getContact(config: EmergencyActionPlanConfig, key: string) {
+  if (!config.siteDataVerified) return null;
   switch (key) {
     case 'siteSuper':
       return config.contacts.siteSuper;
@@ -54,7 +55,7 @@ export default function ActionSteps({ protocol, config }: ActionStepsProps) {
       role="region"
     >
       <h2 id="action-steps-heading" className="type-novel text-[clamp(1.5rem,4vw,2rem)] leading-tight text-bone">
-        {label} — Response <em className="type-editorial font-normal">Steps</em>
+        {label} — Response <em className="type-editorial-alt font-normal">Steps</em>
       </h2>
 
       {/* Step 1: CALL 911 */}
@@ -111,6 +112,9 @@ export default function ActionSteps({ protocol, config }: ActionStepsProps) {
         <div className="relative border border-line-light bg-paper p-5 text-ink">
           <FrameTicks />
           <ul className="divide-y divide-line-light text-sm [&>li]:py-2">
+            {!config.siteDataVerified && (
+              <li className="text-ink">Call your foreman or supervisor, then the ATTS safety officer.</li>
+            )}
             {protocol.contactPriority
               .filter((k) => k !== '911' && k !== 'utility')
               .map((key) => {
@@ -203,39 +207,41 @@ export default function ActionSteps({ protocol, config }: ActionStepsProps) {
       )}
 
       {/* Step 4: Hospital */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-3">
-          <StepBadge step={protocol.call911 ? 4 : 3} />
-          <h3 className="font-mono text-[11px] font-medium text-bone-2 uppercase tracking-[0.12em]">
-            Nearest hospital
-          </h3>
+      {config.siteDataVerified && (
+        <div className="space-y-2">
+          <div className="flex items-center gap-3">
+            <StepBadge step={protocol.call911 ? 4 : 3} />
+            <h3 className="font-mono text-[11px] font-medium text-bone-2 uppercase tracking-[0.12em]">
+              Nearest hospital
+            </h3>
+          </div>
+          <div className="relative border border-line-light bg-paper p-5 text-ink">
+            <FrameTicks />
+            <p className="text-ink font-medium text-sm mb-1">
+              {config.site.nearestHospital.name}
+            </p>
+            <p className="text-ink-2 text-sm mb-3">
+              {config.site.nearestHospital.address}
+            </p>
+            {getTelUri(config.site.nearestHospital.phone) && (
+              <a
+                href={getTelUri(config.site.nearestHospital.phone)!}
+                className={`
+                  tap-44 relative inline-flex min-h-11 min-w-0 max-w-full items-center gap-2
+                  text-ink hover:text-ink font-semibold text-sm
+                  underline underline-offset-2 decoration-ink/40 hover:decoration-ink
+                  transition-colors motion-reduce:transition-none
+                  ${FOCUS_RING}
+                `}
+                aria-label={`Call ${config.site.nearestHospital.name}`}
+              >
+                <span aria-hidden="true">📞</span>
+                {config.site.nearestHospital.phone}
+              </a>
+            )}
+          </div>
         </div>
-        <div className="relative border border-line-light bg-paper p-5 text-ink">
-          <FrameTicks />
-          <p className="text-ink font-medium text-sm mb-1">
-            {config.site.nearestHospital.name}
-          </p>
-          <p className="text-ink-2 text-sm mb-3">
-            {config.site.nearestHospital.address}
-          </p>
-          {getTelUri(config.site.nearestHospital.phone) && (
-            <a
-              href={getTelUri(config.site.nearestHospital.phone)!}
-              className={`
-                tap-44 relative inline-flex min-h-11 min-w-0 max-w-full items-center gap-2
-                text-ink hover:text-ink font-semibold text-sm
-                underline underline-offset-2 decoration-ink/40 hover:decoration-ink
-                transition-colors motion-reduce:transition-none
-                ${FOCUS_RING}
-              `}
-              aria-label={`Call ${config.site.nearestHospital.name}`}
-            >
-              <span aria-hidden="true">📞</span>
-              {config.site.nearestHospital.phone}
-            </a>
-          )}
-        </div>
-      </div>
+      )}
 
       <PostIncidentChecklist config={config} />
     </section>

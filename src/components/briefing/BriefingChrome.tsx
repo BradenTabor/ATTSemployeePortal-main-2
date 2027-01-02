@@ -42,7 +42,7 @@ export function BriefingStepTitle({ children }: { children: string }) {
   const accent = words.pop();
   return (
     <h2 className="type-display text-[clamp(2rem,5vw,3.5rem)] text-bone">
-      {words.length > 0 ? words.join(' ') + ' ' : ''}<span className="type-editorial">{accent}</span>
+      {words.length > 0 ? words.join(' ') + ' ' : ''}<span className="type-editorial-alt">{accent}</span>
     </h2>
   );
 }

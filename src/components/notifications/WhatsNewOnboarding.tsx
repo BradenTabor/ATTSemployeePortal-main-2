@@ -288,7 +288,7 @@ function WhatsNewOnboardingComponent() {
               <div className="mx-auto flex w-full max-w-[1320px] items-start justify-between gap-4 px-5 py-5 sm:px-8 sm:py-6">
                 <div className="min-w-0">
                   <p className="type-instrument mb-3 text-bone-2">What's New in v{APP_VERSION}</p>
-                  <h1 className="type-novel text-[clamp(1.75rem,4vw,3rem)]">Explore New <span className="type-editorial">Features</span></h1>
+                  <h1 className="type-novel text-[clamp(1.75rem,4vw,3rem)]">Explore New <span className="type-editorial-alt">Features</span></h1>
                   <p className="mt-3 text-sm leading-relaxed text-bone-2">Swipe or use arrows to explore • {currentIndex + 1} of {features.length}</p>
                 </div>
                 <motion.button onClick={handleSkip} className={SECONDARY_BUTTON + ' shrink-0'}>

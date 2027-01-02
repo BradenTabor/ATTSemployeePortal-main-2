@@ -849,16 +849,16 @@ export default function DailyEquipmentInspectionForm() {
                 </ul>
               </div>
             </div>
-            <div className="grid grid-cols-1 gap-3 xs:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
               {heroStats.map((stat) => (
                 <div
                   key={stat.label}
-                  className="rounded-none border border-line-dark bg-void px-3 py-3 text-bone"
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-none border border-line-dark bg-void px-3 py-3 text-bone sm:block"
                 >
                   <p className="text-[11px] uppercase text-bone-2 break-words font-mono font-medium tracking-[0.14em]">
                     {stat.label}
                   </p>
-                  <p className="font-mono tabular-nums text-2xl sm:text-3xl mt-2">{stat.value}</p>
+                  <p className="row-span-2 font-mono tabular-nums text-2xl sm:mt-2 sm:text-3xl">{stat.value}</p>
                   <p className="text-xs text-bone-2 break-words">{stat.hint}</p>
                 </div>
               ))}

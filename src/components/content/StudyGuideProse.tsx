@@ -155,7 +155,7 @@ function buildProseComponents(prefersReducedMotion: boolean): Components {
   ),
   blockquote: ({ children, ...props }) => (
     <blockquote
-      className="type-editorial my-6 border-l border-line-light bg-paper-2 px-4 py-3 text-lg text-ink [&>p]:mb-0"
+      className="type-editorial-alt my-6 border-l border-line-light bg-paper-2 px-4 py-3 text-lg text-ink [&>p]:mb-0"
       {...props}
     >
       {children}

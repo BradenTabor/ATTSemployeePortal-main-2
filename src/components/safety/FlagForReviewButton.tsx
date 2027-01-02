@@ -106,7 +106,7 @@ export default function FlagForReviewButton({
             <div className="relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone p-5 w-full max-w-md max-h-[90dvh] overflow-y-auto">
               <FrameTicks />
               <h2 id="flag-dialog-title" className="type-novel text-2xl text-bone mb-3">
-                Flag for <span className="type-editorial">review</span>
+                Flag for <span className="type-editorial-alt">review</span>
               </h2>
               <p className="text-sm text-bone-2 mb-3">
                 This will notify safety officers. Provide a brief reason.

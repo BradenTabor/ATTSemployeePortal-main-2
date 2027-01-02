@@ -73,7 +73,7 @@ export function WalletHero({
               {balance}
               <span
                 className={cn(
-                  'type-editorial text-bone-2',
+                  'type-editorial-alt text-bone-2',
                   isLarge ? 'text-lg' : 'text-base',
                 )}
               >

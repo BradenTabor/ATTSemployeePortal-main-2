@@ -231,7 +231,7 @@ export function RewardPointsCelebration() {
             </motion.h2>
 
             <motion.p
-              className="type-editorial mb-8 text-lg text-bone-2"
+              className="type-editorial-alt mb-8 text-lg text-bone-2"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.15 }}

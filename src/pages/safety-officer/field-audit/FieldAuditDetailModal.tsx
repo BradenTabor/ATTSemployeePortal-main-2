@@ -324,7 +324,7 @@ export default function FieldAuditDetailModal({
               </div>
               <div className="min-w-0">
                 <h2 id="fa-detail-title" className="type-novel break-words text-2xl leading-tight text-bone sm:text-3xl">
-                  {audit ? locationLabel : <>Field <span className="type-editorial">audit</span></>}
+                  {audit ? locationLabel : <>Field <span className="type-editorial-alt">audit</span></>}
                 </h2>
                 <p className="mt-2 font-mono text-[11px] leading-relaxed text-bone-2" data-testid="field-audit-detail-subline">
                   {audit ? formatAuditDate(audit.audit_date) : ""}
@@ -503,7 +503,7 @@ export default function FieldAuditDetailModal({
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <MinusCircle className="w-4 h-4 text-bone-2" aria-hidden />
-                    <h3 className="type-novel text-xl text-bone">Site <span className="type-editorial">conditions</span></h3>
+                    <h3 className="type-novel text-xl text-bone">Site <span className="type-editorial-alt">conditions</span></h3>
                   </div>
                   <div className={PAPER_PANEL}>
                     <ul className="divide-y divide-line-light">

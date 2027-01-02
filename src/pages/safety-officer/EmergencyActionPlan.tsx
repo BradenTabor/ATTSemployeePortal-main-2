@@ -111,10 +111,11 @@ export default function EmergencyActionPlan() {
           <FrameTicks />
           <PanicPath
             site={config.site}
+            siteDataVerified={config.siteDataVerified}
             liveLocation={liveLocation}
             locationStatus={locationStatus}
             onShowTriage={handleShowTriage}
-            onShowSupervisor={handleShowSupervisor}
+            onShowSupervisor={config.siteDataVerified ? handleShowSupervisor : undefined}
             onRetryLocation={refetchLocation}
           />
         </motion.div>
@@ -192,17 +193,23 @@ export default function EmergencyActionPlan() {
         </AnimatePresence>
 
         {/* ── ROLES AND EQUIPMENT ── */}
-        <div className="space-y-6 mt-6">
-          <div className="border-t border-line-dark" />
-          <motion.div className="relative min-w-0 border border-line-dark bg-surface-1 p-5 sm:p-6" variants={reveal} initial={false} whileInView="visible" viewport={{ once: true, margin: '-40px' }} custom={0}>
-            <FrameTicks />
-            <EmergencyRoles config={config} />
-          </motion.div>
-          <motion.div className="relative min-w-0 border border-line-dark bg-surface-1 p-5 sm:p-6" variants={reveal} initial={false} whileInView="visible" viewport={{ once: true, margin: '-40px' }} custom={1}>
-            <FrameTicks />
-            <EquipmentList equipment={config.equipment} />
-          </motion.div>
-        </div>
+        {config.siteDataVerified ? (
+          <div className="space-y-6 mt-6">
+            <div className="border-t border-line-dark" />
+            <motion.div className="relative min-w-0 border border-line-dark bg-surface-1 p-5 sm:p-6" variants={reveal} initial={false} whileInView="visible" viewport={{ once: true, margin: '-40px' }} custom={0}>
+              <FrameTicks />
+              <EmergencyRoles config={config} />
+            </motion.div>
+            <motion.div className="relative min-w-0 border border-line-dark bg-surface-1 p-5 sm:p-6" variants={reveal} initial={false} whileInView="visible" viewport={{ once: true, margin: '-40px' }} custom={1}>
+              <FrameTicks />
+              <EquipmentList equipment={config.equipment} />
+            </motion.div>
+          </div>
+        ) : (
+          <p className="border border-line-dark bg-surface-1 p-5 text-sm leading-relaxed text-bone-2" role="note">
+            Site contacts, muster point and AED locations are not set up in the portal yet. Ask your foreman where they are before work starts.
+          </p>
+        )}
       </div>
     </DashboardLayout>
   );

@@ -248,7 +248,7 @@ export default function BulkMaintenanceScheduler({
         <div className="flex items-center justify-between px-5 py-3 border-b border-line-dark">
           <div className="flex items-center gap-2">
             <Calendar className="w-5 h-5 text-bone-2" />
-            <h2 className="type-novel text-xl text-bone">Bulk <span className="type-editorial">Schedule</span></h2>
+            <h2 className="type-novel text-xl text-bone">Bulk <span className="type-editorial-alt">Schedule</span></h2>
           </div>
           <button
             onClick={onClose}

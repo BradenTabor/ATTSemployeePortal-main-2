@@ -54,7 +54,7 @@ export const EnhancedEmptyJobsState = memo(function EnhancedEmptyJobsState() {
       </motion.div>
       
       {/* Message */}
-      <h4 className="type-novel text-base font-semibold text-bone-2 mb-1">No Active <em className="type-editorial">Jobs</em></h4>
+      <h4 className="type-novel text-base font-semibold text-bone-2 mb-1">No Active <em className="type-editorial-alt">Jobs</em></h4>
       <p className="text-sm text-bone-2 max-w-xs mb-4">
         Jobs assigned to you will appear here. Check back soon or contact your foreman.
       </p>
@@ -114,7 +114,7 @@ export const AllFormsCompleteState = memo(function AllFormsCompleteState() {
         </motion.div>
       </motion.div>
       
-      <h4 className="type-novel text-base font-bold text-bone mb-1">You're All Caught <em className="type-editorial">Up!</em></h4>
+      <h4 className="type-novel text-base font-bold text-bone mb-1">You're All Caught <em className="type-editorial-alt">Up!</em></h4>
       <p className="text-sm text-bone-2 max-w-xs mb-3">
         All compliance forms submitted for today. Great job staying safe!
       </p>
@@ -150,7 +150,7 @@ export const NoRewardsState = memo(function NoRewardsState() {
         </div>
       </div>
       
-      <h4 className="type-novel text-sm font-semibold text-bone-2 mb-1">Start Earning <em className="type-editorial">Points</em></h4>
+      <h4 className="type-novel text-sm font-semibold text-bone-2 mb-1">Start Earning <em className="type-editorial-alt">Points</em></h4>
       <p className="text-sm text-bone-2 max-w-[200px] mb-3">
         Read safety announcements to earn reward points!
       </p>
@@ -190,7 +190,7 @@ export const WeekendModeState = memo(function WeekendModeState() {
       </motion.div>
       
       <div className="min-w-0">
-        <h4 className="type-novel text-sm font-bold text-bone mb-0.5">Weekend <em className="type-editorial">Mode</em> 🎉</h4>
+        <h4 className="type-novel text-sm font-bold text-bone mb-0.5">Weekend <em className="type-editorial-alt">Mode</em> 🎉</h4>
         <p className="text-sm text-bone-2">Enjoy your time off! No compliance forms required today.</p>
       </div>
     </motion.div>
@@ -216,7 +216,7 @@ export const EmptyAnnouncementsState = memo(function EmptyAnnouncementsState() {
         </div>
       </div>
       
-      <h4 className="type-novel text-base font-semibold text-bone-2 mb-1">No Announcements <em className="type-editorial">Yet</em></h4>
+      <h4 className="type-novel text-base font-semibold text-bone-2 mb-1">No Announcements <em className="type-editorial-alt">Yet</em></h4>
       <p className="text-sm text-bone-2 max-w-xs">
         Company announcements and safety updates will appear here.
       </p>
@@ -250,7 +250,7 @@ export const LoadingErrorState = memo(function LoadingErrorState({
         <span className="text-2xl">⚠️</span>
       </div>
       
-      <h4 className="type-novel text-sm font-semibold text-danger mb-1"><em className="type-editorial">Oops!</em></h4>
+      <h4 className="type-novel text-sm font-semibold text-danger mb-1"><em className="type-editorial-alt">Oops!</em></h4>
       <p className="text-sm text-bone-2 max-w-xs mb-3">{message}</p>
       
       {onRetry && (

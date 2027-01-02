@@ -84,7 +84,7 @@ function CrewOversight() {
             <div className="w-12 h-12 border border-danger/40 flex items-center justify-center mb-4">
               <HardHat className="w-6 h-6 text-danger" aria-hidden="true" />
             </div>
-            <h2 className="type-novel text-2xl text-bone mb-2">Access <em className="type-editorial">denied</em></h2>
+            <h2 className="type-novel text-2xl text-bone mb-2">Access <em className="type-editorial-alt">denied</em></h2>
             <p className="text-sm text-bone-2">
               You do not have permission to view this page.
             </p>
@@ -123,7 +123,7 @@ function CrewOversight() {
             <div className="flex items-center gap-3">
               <div>
                 <h1 className="type-novel text-bone text-[clamp(1.75rem,4vw,2.75rem)] leading-tight">
-                  Field <em className="type-editorial">overview</em>
+                  Field <em className="type-editorial-alt">overview</em>
                 </h1>
                 <p className="text-sm leading-relaxed text-bone-2 mt-2">
                   Monitor crew assignments and job progress

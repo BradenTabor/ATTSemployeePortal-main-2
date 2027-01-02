@@ -62,7 +62,7 @@ export default function WaysToEarn({ className }: WaysToEarnProps) {
               id="ways-to-earn-heading"
               className="type-novel text-2xl leading-snug text-bone"
             >
-              Ways to <span className="type-editorial">Earn</span>
+              Ways to <span className="type-editorial-alt">Earn</span>
             </h2>
             <p className="mt-2 text-sm text-bone-2">
               Safety points you can earn across daily work, reporting, and certifications.

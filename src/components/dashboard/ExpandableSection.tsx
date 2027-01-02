@@ -229,7 +229,7 @@ function ExpandableSectionComponent({
                 )}
                 <span className="type-novel break-words text-xl text-bone">
                   {title.split(' ').slice(0, -1).join(' ')}{' '}
-                  <em className="type-editorial">{title.split(' ').slice(-1).join(' ')}</em>
+                  <em className="type-editorial-alt">{title.split(' ').slice(-1).join(' ')}</em>
                 </span>
               </span>
               {subtitle && (

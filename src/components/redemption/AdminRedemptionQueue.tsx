@@ -173,7 +173,7 @@ export const AdminRedemptionQueue = memo(function AdminRedemptionQueue({
       {/* Pending queue */}
       <section aria-labelledby="pending-queue-heading">
         <h2 id="pending-queue-heading" className="type-novel mb-4 text-2xl text-bone">
-          Pending <span className="type-editorial">requests</span>
+          Pending <span className="type-editorial-alt">requests</span>
           {pending.length > 0 && (
             <span className="ml-2 text-sm font-normal text-bone">({pending.length})</span>
           )}
@@ -250,7 +250,7 @@ export const AdminRedemptionQueue = memo(function AdminRedemptionQueue({
       <section aria-labelledby="history-queue-heading">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <h2 id="history-queue-heading" className="type-novel text-2xl text-bone">
-            Recent <span className="type-editorial">history</span>
+            Recent <span className="type-editorial-alt">history</span>
           </h2>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by status">
             {FILTER_OPTIONS.map((opt) => (

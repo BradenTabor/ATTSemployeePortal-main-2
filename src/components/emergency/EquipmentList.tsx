@@ -51,7 +51,7 @@ export default function EquipmentList({ equipment }: EquipmentListProps) {
       role="region"
     >
       <h2 id="equipment-heading" className="type-novel text-[clamp(1.5rem,4vw,2rem)] leading-tight text-bone">
-        Equipment <em className="type-editorial font-normal">locations</em>
+        Equipment <em className="type-editorial-alt font-normal">locations</em>
       </h2>
       {equipment.length === 0 && (
         <p className="border border-dashed border-line-dark bg-surface-1 p-5 text-sm text-bone-2">

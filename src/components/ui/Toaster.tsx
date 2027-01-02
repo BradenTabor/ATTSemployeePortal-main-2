@@ -47,6 +47,20 @@ export function Toaster() {
           clip-path: polygon(0 0, 1px 0, 1px calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) 0, 100% 0, 100% 100%, calc(100% - 8px) 100%, calc(100% - 8px) calc(100% - 1px), 8px calc(100% - 1px), 8px 100%, 0 100%);
         }
 
+        /* With actions, give the copy its own full row so words never break. */
+        [data-sonner-toast]:has([data-button]) {
+          flex-wrap: wrap !important;
+        }
+        [data-sonner-toast]:has([data-button]) [data-content] {
+          flex: 1 1 calc(100% - 44px);
+          padding-right: 36px;
+        }
+        [data-sonner-toast]:has([data-button]) [data-button] {
+          margin-left: 0 !important;
+          flex: 1 1 0;
+          justify-content: center;
+        }
+
         [data-sonner-toast] [data-content] {
           min-width: 0;
           display: flex;
