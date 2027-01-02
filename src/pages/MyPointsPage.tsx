@@ -23,7 +23,6 @@ import {
 } from '@/components/gamification';
 import DashboardLayout from '@/layouts/DashboardLayout';
 import { useDashboardCardTheme } from '@/contexts/dashboardCardTheme';
-import { glass } from '@/lib/glass';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTotalPoints } from '@/hooks/useAnnouncementRewards';
 import { useUserMonthlyEntries, useUserRaffleEntries, useTotalMonthlyEntries } from '@/hooks/safetyRewards';
@@ -37,14 +36,28 @@ import {
   formatActivityLine,
 } from '@/lib/pointLabels';
 import { computeRaffleStanding } from '@/lib/raffleStanding';
-import { formatTierLabel, getTierTheme, GROWTH_TEXTURE_STYLE } from '@/lib/gamification/tiers';
+import { formatTierLabel } from '@/lib/gamification/tiers';
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
-const pageEnter = { duration: 0.2 };
+const pageEnter = { duration: 0.15 };
+const cardClass = 'relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone';
+const subtleClass = 'min-w-0 rounded-none border border-line-dark bg-void';
+const skeletonClass = 'rounded-none border border-line-dark bg-bone/15 animate-pulse motion-reduce:animate-none';
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+    </span>
+  );
+}
 
 const Phase2ChallengeSection = lazy(
   () => import('@/components/gamification/Phase2ChallengeSection'),
@@ -55,7 +68,7 @@ const Phase2SeasonStandingsSection = lazy(
 
 export default function MyPointsPage() {
   const { user } = useAuth();
-  const { cardClass, subtleClass } = useDashboardCardTheme();
+  useDashboardCardTheme();
 
   const now = useMemo(() => {
     const d = new Date();
@@ -100,18 +113,17 @@ export default function MyPointsPage() {
     [raffleEntries, stats?.totalClaims, stats?.totalParticipants],
   );
 
-  const tierTheme = level ? getTierTheme(level.tierKey) : getTierTheme('sapling');
-
   return (
     <DashboardLayout title="My Progress" pageHeading>
-      <div className="space-y-6 pb-8 max-w-2xl mx-auto" data-testid="my-progress-page">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-8 pb-8" data-testid="my-progress-page">
         <motion.header
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 1 }}
+          animate={{ opacity: 1 }}
           transition={pageEnter}
         >
-          <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">My Progress</h1>
-          <p className="text-sm text-white/60 mt-1">
+          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">01 / Safety ledger</p>
+          <h1 className="type-novel text-[clamp(2.25rem,5vw,4rem)] leading-[0.95] tracking-tight text-bone">My <span className="type-editorial italic">Progress</span></h1>
+          <p className="text-sm text-bone-2 mt-1">
             Wallet, tier ladder, badges, and crew recognition — one hub.
           </p>
         </motion.header>
@@ -128,24 +140,25 @@ export default function MyPointsPage() {
 
           {(redemptionsLoading || pendingRedemptions.length > 0) && (
             <motion.section
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...pageEnter, delay: 0.08 }}
+              initial={{ opacity: 1 }}
+              animate={{ opacity: 1 }}
+              transition={pageEnter}
               aria-labelledby="pending-redemptions-heading"
               className={cardClass}
               data-testid="my-points-pending-redemptions"
             >
-              <div className="p-4">
+              <FrameTicks />
+              <div className="p-5 sm:p-6">
                 <div className="flex items-center gap-2 mb-3">
-                  <Clock className="w-4 h-4 text-amber-400" aria-hidden />
-                  <h2 id="pending-redemptions-heading" className="text-sm font-semibold text-white">
+                  <Clock className="w-4 h-4 text-bone" aria-hidden />
+                  <h2 id="pending-redemptions-heading" className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone">
                     Pending redemptions
                   </h2>
                 </div>
                 {redemptionsLoading ? (
                   <div className="space-y-2" aria-busy="true" aria-label="Loading pending redemptions">
                     {[1, 2].map((i) => (
-                      <div key={i} className={`h-14 rounded-xl animate-pulse ${glass.subtle}`} />
+                      <div key={i} className={`h-14 ${skeletonClass}`} />
                     ))}
                   </div>
                 ) : (
@@ -156,17 +169,17 @@ export default function MyPointsPage() {
                         className={`${subtleClass} p-3 flex items-start gap-3`}
                         data-testid={`pending-redemption-${row.id}`}
                       >
-                        <div className="w-9 h-9 rounded-lg bg-amber-400/10 flex items-center justify-center shrink-0">
-                          <Gift className="w-4 h-4 text-amber-300" aria-hidden />
+                        <div className="w-9 h-9 rounded-none border border-line-dark bg-surface-2 flex items-center justify-center shrink-0">
+                          <Gift className="w-4 h-4 text-bone" aria-hidden />
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-sm font-medium text-white truncate">{row.item_name}</p>
-                            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full border text-amber-300 bg-amber-500/10 border-amber-500/25">
+                            <p className="text-sm font-medium text-bone break-words">{row.item_name}</p>
+                            <span className="font-mono text-[11px] px-2 py-1 rounded-none border border-line-dark bg-surface-2 text-bone">
                               {REDEMPTION_STATUS_LABELS[row.status]}
                             </span>
                           </div>
-                          <p className="text-xs text-white/50 mt-1 tabular-nums">
+                          <p className="font-mono text-[11px] leading-relaxed text-bone-2 mt-1 tabular-nums">
                             {row.point_cost} pts · Requested{' '}
                             {new Date(row.requested_at).toLocaleDateString('en-US', {
                               month: 'short',
@@ -186,32 +199,29 @@ export default function MyPointsPage() {
 
         {/* Progression — lifetime tier ladder */}
         <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...pageEnter, delay: 0.09 }}
+          initial={{ opacity: 1 }}
+          animate={{ opacity: 1 }}
+          transition={pageEnter}
           aria-labelledby="progression-heading"
           className={cardClass}
           data-testid="my-progress-progression"
-          style={{
-            ...GROWTH_TEXTURE_STYLE,
-            backgroundColor: 'rgba(11,16,13, 0.85)',
-          }}
         >
-          <div className="p-4">
+          <FrameTicks />
+          <div className="p-5 sm:p-6">
             <div className="mb-3 flex items-center gap-2">
-              <TreePine className={`h-4 w-4 ${tierTheme.accentClass}`} aria-hidden />
-              <h2 id="progression-heading" className="text-sm font-semibold text-white">
+              <TreePine className="h-4 w-4 text-bone-2" aria-hidden />
+              <h2 id="progression-heading" className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone">
                 Tier progression
               </h2>
             </div>
             {levelLoading || !level ? (
-              <div className={`h-20 animate-pulse rounded-xl ${glass.subtle}`} aria-busy="true" />
+              <div className={`h-20 ${skeletonClass}`} aria-busy="true" />
             ) : (
               <>
-                <p className={`text-lg font-bold ${tierTheme.accentClass}`}>
+                <p className="type-novel text-2xl font-semibold text-bone">
                   {formatTierLabel(level.tierName, level.subLevelLabel)}
                 </p>
-                <p className="mt-0.5 text-xs text-white/50">
+                <p className="mt-0.5 text-xs text-bone-2">
                   {level.lifetimeEarned} lifetime earned · ladder runs on points you keep, not wallet spend
                 </p>
                 <TierProgressBar level={level} className="mt-3" />
@@ -222,17 +232,17 @@ export default function MyPointsPage() {
 
         {/* Badge case + weekly streak */}
         <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...pageEnter, delay: 0.1 }}
+          initial={{ opacity: 1 }}
+          animate={{ opacity: 1 }}
+          transition={pageEnter}
           className="space-y-4"
           aria-labelledby="badges-heading"
         >
           <div>
-            <h2 id="badges-heading" className="text-lg font-semibold text-white">
+            <h2 id="badges-heading" className="type-novel text-2xl text-bone">
               Badge case
             </h2>
-            <p className="text-xs text-white/50 mt-0.5">Progress toward the next prestige tier</p>
+            <p className="text-xs text-bone-2 mt-0.5">Progress toward the next prestige tier</p>
           </div>
           <BadgeCase items={badgeProgress} isLoading={badgeProgressLoading} />
           <WeeklyStreakPanel streak={weeklyStreak} isLoading={weeklyStreakLoading} />
@@ -243,11 +253,12 @@ export default function MyPointsPage() {
 
         {/* Recognition + standings */}
         <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...pageEnter, delay: 0.12 }}
-          className={`${cardClass} p-4 space-y-6`}
+          initial={{ opacity: 1 }}
+          animate={{ opacity: 1 }}
+          transition={pageEnter}
+          className={`${cardClass} p-5 sm:p-6 space-y-6`}
         >
+          <FrameTicks />
           <RecognitionFeed limit={15} />
           <Suspense fallback={null}>
             <Phase2SeasonStandingsSection />
@@ -257,17 +268,17 @@ export default function MyPointsPage() {
 
         {/* Monthly rewards — raffle + briefing streak grouped */}
         <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...pageEnter, delay: 0.14 }}
+          initial={{ opacity: 1 }}
+          animate={{ opacity: 1 }}
+          transition={pageEnter}
           aria-labelledby="monthly-heading"
           className="space-y-3"
         >
           <div>
-            <h2 id="monthly-heading" className="text-lg font-semibold text-white">
+            <h2 id="monthly-heading" className="type-novel text-2xl text-bone">
               This month
             </h2>
-            <p className="text-xs text-white/50 mt-0.5">Raffle entries and briefing streak</p>
+            <p className="text-xs text-bone-2 mt-0.5">Raffle entries and briefing streak</p>
           </div>
           <div
             className={`grid gap-4 ${
@@ -279,36 +290,37 @@ export default function MyPointsPage() {
               className={cardClass}
               data-testid="my-points-raffle"
             >
-              <div className="p-4">
+              <FrameTicks />
+              <div className="p-5 sm:p-6">
                 <div className="flex items-center gap-2 mb-3">
-                  <Ticket className="w-4 h-4 text-emerald-400" aria-hidden />
-                  <h3 id="raffle-heading" className="text-sm font-semibold text-white">
+                  <Ticket className="w-4 h-4 text-bone" aria-hidden />
+                  <h3 id="raffle-heading" className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone">
                     {MONTHS[now.month - 1]} raffle
                   </h3>
                 </div>
                 {raffleEntriesLoading ? (
                   <div
-                    className={`h-16 rounded-xl animate-pulse ${glass.subtle}`}
+                    className={`h-16 ${skeletonClass}`}
                     aria-busy="true"
                     aria-label="Loading raffle entries"
                   />
                 ) : (
                   <>
-                    <p className="text-3xl font-bold text-emerald-400 tabular-nums">
+                    <p className="type-numeric text-[clamp(2rem,4vw,3.5rem)] leading-tight text-bone tabular-nums">
                       {raffleEntries}
                     </p>
-                    <p className="text-xs text-white/50 mt-1">{raffleStanding.entriesLabel}</p>
+                    <p className="text-xs text-bone-2 mt-1">{raffleStanding.entriesLabel}</p>
                     {entries && entries.totalBonus > 0 && (
-                      <p className="text-xs text-emerald-400/80 mt-1">
+                      <p className="text-xs text-bone-2 mt-1">
                         {entries.baseEntries} daily claim{entries.baseEntries !== 1 ? 's' : ''}
                         {' '}+ {entries.totalBonus} streak bonus
                       </p>
                     )}
                     {raffleStanding.oddsLabel && (
-                      <p className="text-xs text-white/60 mt-2">{raffleStanding.oddsLabel}</p>
+                      <p className="text-xs text-bone-2 mt-2">{raffleStanding.oddsLabel}</p>
                     )}
                     {raffleStanding.participantsLabel && (
-                      <p className="text-xs text-white/40 mt-1">{raffleStanding.participantsLabel}</p>
+                      <p className="text-xs text-bone-2 mt-1">{raffleStanding.participantsLabel}</p>
                     )}
                   </>
                 )}
@@ -317,15 +329,16 @@ export default function MyPointsPage() {
 
             {entries && entries.currentStreak > 0 && (
               <section className={cardClass} data-testid="my-points-briefing-streak">
-                <div className={`${subtleClass} p-4 h-full flex flex-col justify-center`}>
+                <FrameTicks />
+                <div className="p-5 sm:p-6 h-full flex flex-col justify-center">
                   <div className="flex items-center gap-2">
-                    <Flame className="w-4 h-4 text-orange-400" aria-hidden />
-                    <span className="text-sm text-white/80 font-medium">
+                    <Flame className="w-4 h-4 text-bone" aria-hidden />
+                    <span className="text-sm text-bone-2 font-medium">
                       {entries.currentStreak}-day briefing streak
                     </span>
                   </div>
                   {entries.nextMilestone && (
-                    <p className="text-xs text-white/50 mt-1 ml-6">
+                    <p className="text-xs text-bone-2 mt-1 ml-6">
                       {entries.nextMilestone.daysNeeded} more day
                       {entries.nextMilestone.daysNeeded !== 1 ? 's' : ''} for +{entries.nextMilestone.bonusEntries} bonus entries
                     </p>
@@ -338,42 +351,43 @@ export default function MyPointsPage() {
 
         {/* Ledger — breakdown + activity grouped */}
         <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...pageEnter, delay: 0.15 }}
+          initial={{ opacity: 1 }}
+          animate={{ opacity: 1 }}
+          transition={pageEnter}
           aria-labelledby="ledger-heading"
           className="space-y-4"
         >
           <div>
-            <h2 id="ledger-heading" className="text-lg font-semibold text-white">
+            <h2 id="ledger-heading" className="type-novel text-2xl text-bone">
               Your ledger
             </h2>
-            <p className="text-xs text-white/50 mt-0.5">How you earned and recent activity</p>
+            <p className="text-xs text-bone-2 mt-0.5">How you earned and recent activity</p>
           </div>
 
           <section
             aria-labelledby="breakdown-heading"
-            className={cardClass}
+            className="relative min-w-0 rounded-none border border-line-light bg-paper text-ink"
             data-testid="my-points-breakdown"
           >
-            <div className="p-4">
+            <FrameTicks />
+            <div className="p-5 sm:p-6">
               <div className="flex items-center gap-2 mb-3">
-                <PieChart className="w-4 h-4 text-amber-400" aria-hidden />
-                <h3 id="breakdown-heading" className="text-sm font-semibold text-white">
+                <PieChart className="w-4 h-4 text-ink" aria-hidden />
+                <h3 id="breakdown-heading" className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink">
                   How you earned
                 </h3>
               </div>
               {breakdownLoading ? (
                 <div className="space-y-2" aria-busy="true" aria-label="Loading breakdown">
                   {[1, 2, 3].map((i) => (
-                    <div key={i} className={`h-10 rounded-xl animate-pulse ${glass.subtle}`} />
+                    <div key={i} className={`h-10 rounded-none border border-line-light bg-ink/10 animate-pulse motion-reduce:animate-none`} />
                   ))}
                 </div>
               ) : breakdown.length === 0 ? (
-                <div className={`${glass.subtle} p-8 text-center`}>
-                  <PieChart className="w-10 h-10 text-amber-400/40 mx-auto mb-3" aria-hidden />
-                  <p className="text-white/70 text-sm font-medium">No earnings yet</p>
-                  <p className="text-white/50 text-xs mt-1 leading-relaxed">
+                <div className={`min-w-0 border-b border-line-light p-8 text-center`}>
+                  <PieChart className="w-10 h-10 text-ink-2 mx-auto mb-3" aria-hidden />
+                  <p className="text-ink-2 text-sm font-medium">No earnings yet</p>
+                  <p className="text-ink-2 text-xs mt-1 leading-relaxed">
                     Complete safety briefings and daily forms to start earning points.
                   </p>
                 </div>
@@ -382,13 +396,11 @@ export default function MyPointsPage() {
                   {breakdown.map((bucket) => (
                     <li
                       key={bucket.key}
-                      className={`${subtleClass} flex items-center justify-between gap-3 p-3`}
+                      className={`min-w-0 border-b border-line-light flex items-center justify-between gap-3 p-3`}
                     >
-                      <span className="text-sm text-white/80">{bucket.label}</span>
+                      <span className="text-sm text-ink-2">{bucket.label}</span>
                       <span
-                        className={`text-sm font-semibold tabular-nums ${
-                          bucket.total < 0 ? 'text-red-300' : 'text-emerald-300'
-                        }`}
+                        className="shrink-0 font-mono text-sm font-semibold tabular-nums text-ink"
                       >
                         {bucket.total >= 0 ? '+' : ''}
                         {bucket.total} pts
@@ -398,7 +410,7 @@ export default function MyPointsPage() {
                 </ul>
               )}
               {breakdownMismatch && (
-                <p className="text-xs text-amber-300/80 mt-3" role="status" data-testid="breakdown-reconcile-warning">
+                <p className="mt-3 border-l border-ink-2 pl-3 text-xs text-ink-2" role="status" data-testid="breakdown-reconcile-warning">
                   Breakdown total ({breakdownSum}) differs from wallet ({balance}). Contact support if this persists.
                 </p>
               )}
@@ -407,27 +419,28 @@ export default function MyPointsPage() {
 
           <section
             aria-labelledby="activity-heading"
-            className={cardClass}
+            className="relative min-w-0 rounded-none border border-line-light bg-paper text-ink"
             data-testid="my-points-activity"
           >
-            <div className="p-4">
+            <FrameTicks />
+            <div className="p-5 sm:p-6">
               <div className="flex items-center gap-2 mb-3">
-                <History className="w-4 h-4 text-white/60" aria-hidden />
-                <h3 id="activity-heading" className="text-sm font-semibold text-white">
+                <History className="w-4 h-4 text-ink-2" aria-hidden />
+                <h3 id="activity-heading" className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink">
                   Recent activity
                 </h3>
               </div>
               {activityLoading ? (
                 <div className="space-y-2" aria-busy="true" aria-label="Loading activity">
                   {[1, 2, 3].map((i) => (
-                    <div key={i} className={`h-12 rounded-xl animate-pulse ${glass.subtle}`} />
+                    <div key={i} className={`h-12 rounded-none border border-line-light bg-ink/10 animate-pulse motion-reduce:animate-none`} />
                   ))}
                 </div>
               ) : transactions.length === 0 ? (
-                <div className={`${glass.subtle} p-8 text-center`}>
-                  <History className="w-10 h-10 text-amber-400/40 mx-auto mb-3" aria-hidden />
-                  <p className="text-white/70 text-sm font-medium">No point activity yet</p>
-                  <p className="text-white/50 text-xs mt-1 leading-relaxed">
+                <div className={`min-w-0 border-b border-line-light p-8 text-center`}>
+                  <History className="w-10 h-10 text-ink-2 mx-auto mb-3" aria-hidden />
+                  <p className="text-ink-2 text-sm font-medium">No point activity yet</p>
+                  <p className="text-ink-2 text-xs mt-1 leading-relaxed">
                     Transactions from briefings, forms, and redemptions will show up here.
                   </p>
                 </div>
@@ -436,14 +449,14 @@ export default function MyPointsPage() {
                   {transactions.map((tx) => (
                     <li
                       key={tx.id}
-                      className={`${subtleClass} p-3 flex items-start justify-between gap-3`}
+                      className={`min-w-0 border-b border-line-light p-3 flex flex-col sm:flex-row items-start justify-between gap-2 sm:gap-3`}
                       data-testid={`activity-row-${tx.id}`}
                     >
-                      <p className="text-sm text-white/80">
+                      <p className="text-sm text-ink-2">
                         {formatActivityLine(tx, { itemName: tx.item_name })}
                       </p>
                       <time
-                        className="text-[10px] text-white/40 shrink-0 tabular-nums"
+                        className="font-mono text-[11px] text-ink-2 shrink-0 tabular-nums"
                         dateTime={tx.created_at}
                       >
                         {new Date(tx.created_at).toLocaleDateString('en-US', {
@@ -462,45 +475,47 @@ export default function MyPointsPage() {
 
         {/* Hub links */}
         <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...pageEnter, delay: 0.2 }}
+          initial={{ opacity: 1 }}
+          animate={{ opacity: 1 }}
+          transition={pageEnter}
           className="space-y-3"
           aria-labelledby="hub-heading"
           data-testid="my-points-hub-links"
         >
-          <h2 id="hub-heading" className="text-lg font-semibold text-white">
+          <h2 id="hub-heading" className="type-novel text-2xl text-bone">
             Go further
           </h2>
           <Link
             to="/rewards-store"
-            className={`${cardClass} flex items-center justify-between gap-3 p-4 hover:border-amber-400/30 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 rounded-leaf-sm`}
+            className={`${cardClass} flex items-center justify-between gap-3 p-4 hover:border-ember hover:bg-ember/10 transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember min-h-11`}
           >
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-400/15 flex items-center justify-center">
-                <ShoppingBag className="w-5 h-5 text-amber-300" aria-hidden />
+            <FrameTicks />
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="w-10 h-10 rounded-none border border-line-dark bg-surface-2 flex items-center justify-center">
+                <ShoppingBag className="w-5 h-5 text-bone" aria-hidden />
               </div>
               <div>
-                <p className="text-sm font-semibold text-white">Rewards Store</p>
-                <p className="text-xs text-white/50">Spend points on gear and gift cards</p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone">Rewards Store</p>
+                <p className="text-xs text-bone-2">Spend points on gear and gift cards</p>
               </div>
             </div>
-            <ChevronRight className="w-5 h-5 text-amber-400/60" aria-hidden />
+            <ChevronRight className="w-5 h-5 shrink-0 text-bone-2" aria-hidden />
           </Link>
           <Link
             to="/safety-rewards#ways-to-earn-heading"
-            className={`${cardClass} flex items-center justify-between gap-3 p-4 hover:border-amber-500/30 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 rounded-leaf-sm`}
+            className={`${cardClass} flex items-center justify-between gap-3 p-4 hover:border-ember hover:bg-ember/10 transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember min-h-11`}
           >
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-amber-400" aria-hidden />
+            <FrameTicks />
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="w-10 h-10 rounded-none border border-line-dark bg-surface-2 flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-bone" aria-hidden />
               </div>
               <div>
-                <p className="text-sm font-semibold text-white">Ways to Earn</p>
-                <p className="text-xs text-white/50">See all the ways to grow your balance</p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone">Ways to Earn</p>
+                <p className="text-xs text-bone-2">See all the ways to grow your balance</p>
               </div>
             </div>
-            <ChevronRight className="w-5 h-5 text-amber-400/60" aria-hidden />
+            <ChevronRight className="w-5 h-5 shrink-0 text-bone-2" aria-hidden />
           </Link>
         </motion.section>
       </div>

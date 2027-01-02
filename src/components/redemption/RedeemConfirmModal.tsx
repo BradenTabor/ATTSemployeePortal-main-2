@@ -39,13 +39,13 @@ export function RedeemConfirmModal({
 }: RedeemConfirmModalProps) {
   const { modalRef } = useModalOverlay({ isOpen: isOpen && !!item, onClose: () => { if (!isSubmitting) onCancel(); } });
 
-  if (typeof document === 'undefined' || !item) return null;
+  if (typeof document === 'undefined') return null;
 
-  const resultingBalance = balance - item.point_cost;
+  const resultingBalance = balance - (item?.point_cost ?? 0);
 
   return createPortal(
     <AnimatePresence>
-      {isOpen && (
+      {isOpen && item && (
         <motion.div
           key="redeem-modal"
           className="fixed inset-0 flex items-center justify-center overflow-y-auto p-5"
@@ -70,11 +70,13 @@ export function RedeemConfirmModal({
             role="dialog"
             aria-modal="true"
             aria-labelledby="redeem-modal-title"
+            aria-describedby="redeem-modal-description"
             data-testid="redeem-confirm-modal"
             ref={modalRef}
           >
             <FrameTicks />
-            <div className="flex items-center gap-3 mb-4">
+            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">Rewards / Request review</p>
+            <div className="flex items-start gap-3 mb-4">
               <div className="h-12 w-12 shrink-0 rounded-none bg-surface-2 flex items-center justify-center">
                 {item.image_url ? (
                   <img src={item.image_url} alt="" className="w-full h-full object-cover rounded-none" />
@@ -84,43 +86,43 @@ export function RedeemConfirmModal({
               </div>
               <div className="min-w-0 break-words">
                 <h2 id="redeem-modal-title" className="type-novel text-2xl text-bone">
-                  Confirm <span className="type-editorial">redemption</span>
+                  Confirm <span className="type-editorial italic">redemption</span>
                 </h2>
                 <p className="text-sm text-bone-2">{item.name}</p>
               </div>
             </div>
 
             <div className={`mb-5 space-y-3 border border-line-light bg-paper p-4 text-ink`}>
-              <div className="flex justify-between text-sm">
-                <span className="text-ink-2">Cost</span>
-                <span className="font-semibold text-ink tabular-nums">{item.point_cost} pts</span>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">Cost</span>
+                <span className="break-all font-mono font-semibold text-ink tabular-nums">{item.point_cost} pts</span>
               </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-ink-2">Current balance</span>
-                <span className="text-ink flex items-center gap-1 tabular-nums">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">Current balance</span>
+                <span className="flex min-w-0 items-center gap-1 break-all font-mono text-ink tabular-nums">
                   <Trophy className="w-3.5 h-3.5 text-ink-2" aria-hidden />
                   {balance} pts
                 </span>
               </div>
-              <div className="border-t border-line-light pt-2 flex justify-between text-sm">
-                <span className="text-ink-2">Balance after</span>
-                <span className="font-semibold text-ink tabular-nums">{resultingBalance} pts</span>
+              <div className="border-t border-line-light pt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">Balance after</span>
+                <span className="break-all font-mono font-semibold text-ink tabular-nums">{resultingBalance} pts</span>
               </div>
             </div>
 
-            <p className="text-xs text-bone-2 mb-4 leading-relaxed">
+            <p id="redeem-modal-description" className="text-sm text-bone-2 mb-5 leading-relaxed">
               Points are held immediately. An admin will fulfill your request or refund you if denied.
             </p>
 
             {error && (
               <div className="mb-4 rounded-none border border-danger/40 bg-danger/10 p-3" role="alert">
-                <p className="text-sm text-bone" data-testid="redeem-error">
+                <p className="break-words text-sm text-danger" data-testid="redeem-error">
                   {error}
                 </p>
               </div>
             )}
 
-            <div className="flex flex-wrap justify-end gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:justify-end">
               <button
                 type="button"
                 onClick={onCancel}
