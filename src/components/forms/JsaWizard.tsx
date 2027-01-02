@@ -122,6 +122,12 @@ export function JsaWizard({
   }, [onSave]);
 
   // Navigation - must be defined before swipe handlers
+  // Reset scroll on step change so the step eyebrow/heading never sits under the sticky header
+  useEffect(() => {
+    const el = contentRef.current;
+    if (el) el.scrollTo({ top: 0, behavior: "auto" });
+  }, [currentStep]);
+
   const goToStep = useCallback(
     (step: number) => {
       if (step < 1 || step > totalSteps) return;
@@ -278,7 +284,7 @@ export function JsaWizard({
         <div className="mx-auto max-w-2xl px-3 py-4 sm:px-6 sm:py-6">
           {banner != null && <div className="mb-3 flex justify-end">{banner}</div>}
           <motion.div key={currentStep} custom={direction} variants={slideVariants} initial="enter" animate="center"
-            transition={{ x: { duration: reduceMotion ? 0 : 0.25, ease: "easeOut" }, opacity: { duration: 0.15 } }}>
+            transition={{ x: { duration: reduceMotion ? 0 : 0.3, ease: "easeOut" }, opacity: { duration: 0.2 } }}>
               <div className="relative mb-4 border border-line-light bg-[var(--paper)] p-4 text-ink sm:mb-6 sm:p-5">
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-ink">
                   <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />

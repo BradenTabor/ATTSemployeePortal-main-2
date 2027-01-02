@@ -364,6 +364,7 @@ async function main() {
       let seqN = 0;
       const seqStart = Date.now();
       const seqTimes = [];
+      const cdpSeq = await page.context().newCDPSession(page).catch(() => null);
       const seqShot = async () => {
         const elapsedNum = (Date.now() - seqStart) / 1000;
         const elapsed = elapsedNum.toFixed(3);
@@ -379,7 +380,12 @@ async function main() {
           el.textContent = label;
         }, `SEQ ${String(seqN).padStart(2, '0')} · +${elapsed}s`).catch(() => {});
         const f = path.join(OUT, 'motion', `motion-seq-${String(seqN++).padStart(2, '0')}.jpg`);
-        await shot(page, f); summary.files.push(path.relative(OUT, f));
+        if (cdpSeq) {
+          const { data } = await cdpSeq.send('Page.captureScreenshot', { format: 'jpeg', quality: 85 }).catch(() => ({}));
+          if (data) fs.writeFileSync(f, Buffer.from(data, 'base64'));
+          else await shot(page, f);
+        } else await shot(page, f);
+        summary.files.push(path.relative(OUT, f));
       };
       await page.goto(BASE + '/admin', { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
       await sleep(1000); await seqShot();
@@ -422,7 +428,7 @@ async function main() {
         const btn = page.locator(`[data-testid="jsa-step-${n}"]`).first();
         if (await btn.count() && await btn.isVisible().catch(() => false)) {
           await btn.click({ timeout: 2500 }).catch(() => {});
-          await seqShot(); await sleep(120); await seqShot(); await sleep(150); await seqShot(); await sleep(400); await seqShot();
+          await seqShot(); await sleep(60); await seqShot(); await sleep(90); await seqShot(); await sleep(140); await seqShot(); await sleep(350); await seqShot();
         }
       }
       // Timestamped contact sheets: dense ms burst frames around route loads, typing and step changes
@@ -452,9 +458,9 @@ async function main() {
           await sharp({ create: { width: W, height: H, channels: 3, background: '#080b09' } }).composite(composites).jpeg({ quality: 88 }).toFile(file);
           summary.files.push(path.relative(OUT, file));
         };
-        await buildSheet('seq-contact-sheet.jpg', [3, 6, 9, 17, 22, 31], 3, 640, 400);
+        await buildSheet('seq-contact-sheet.jpg', [3, 6, 9, 17, 22, 33], 3, 640, 400);
         await buildSheet('seq-search-sheet.jpg', [6, 7, 8, 9, 10, 11, 12, 13], 4, 480, 300);
-        await buildSheet('seq-transition-sheet.jpg', [21, 22, 23, 26, 28, 29, 30, 31], 4, 480, 300);
+        await buildSheet('seq-transition-sheet.jpg', [21, 22, 23, 24, 25, 28, 29, 33], 4, 480, 300);
       } catch { /* ignore contact sheet */ }
     } catch { /* ignore interaction sequence */ }
     const state = await ctx.storageState();

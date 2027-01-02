@@ -96,7 +96,7 @@ function pickCandidateImages() {
     }
     if (seqMotion.length >= 24) {
       // Dense ms burst: JSA route load (16-19), step-2 click (20-23)
-      const idxs = [22, 26, 28, 31];
+      const idxs = [22, 23, 24, 28, 29];
       picked.push(...idxs.map((i) => seqMotion[i]).filter(Boolean));
     } else if (seqMotion.length >= 12) {
       const idxs = [4, 5, 10, 11, seqMotion.length - 1];
