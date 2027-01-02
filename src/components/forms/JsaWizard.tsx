@@ -125,7 +125,9 @@ export function JsaWizard({
   // Reset scroll on step change so the step eyebrow/heading never sits under the sticky header
   useEffect(() => {
     const el = contentRef.current;
-    if (el) el.scrollTo({ top: 0, behavior: "auto" });
+    if (!el) return;
+    if (typeof el.scrollTo === "function") el.scrollTo({ top: 0, behavior: "auto" });
+    else el.scrollTop = 0;
   }, [currentStep]);
 
   const goToStep = useCallback(
