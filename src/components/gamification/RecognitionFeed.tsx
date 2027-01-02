@@ -2,10 +2,20 @@ import { memo, lazy, Suspense } from 'react';
 import { Megaphone } from 'lucide-react';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { usePhase2GamificationFlags, useRecognitionFeed } from '@/hooks/gamification';
-import { glass } from '@/lib/glass';
 import { cn } from '@/lib/utils';
 import type { RecognitionFeedItem } from '@/lib/gamification/types';
 import { getPrestigeLabel } from '@/lib/gamification/tiers';
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone/50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 const SeasonFinaleStrip = lazy(() =>
   import('./SeasonFinaleStrip').then((m) => ({ default: m.SeasonFinaleStrip })),
@@ -52,34 +62,34 @@ export const RecognitionFeed = memo(function RecognitionFeed({
 
   return (
     <section
-      className={cn('space-y-3', className)}
+      className={cn('min-w-0 space-y-3', className)}
       aria-labelledby="recognition-feed-heading"
       data-testid="recognition-feed"
     >
       <div className="flex items-center gap-2">
-        <Megaphone className="h-4 w-4 text-emerald-400" aria-hidden />
-        <h3 id="recognition-feed-heading" className="text-sm font-semibold text-white">
-          Recognition feed
+        <Megaphone className="h-4 w-4 shrink-0 text-ember" aria-hidden />
+        <h3 id="recognition-feed-heading" className="type-novel text-xl font-semibold leading-tight text-bone">
+          Recognition <em className="type-editorial-alt font-normal">feed</em>
         </h3>
       </div>
-      <p className="text-xs text-white/45">Curated wins from the crew — majors, milestones, and prestige badges only.</p>
+      <p className="text-sm text-bone-2">Curated wins from the crew — majors, milestones, and prestige badges only.</p>
 
       {isLoading && (
         <ul className="space-y-2" aria-busy="true" aria-label="Loading recognition feed">
           {[1, 2, 3].map((i) => (
-            <li key={i} className={cn('h-14 animate-pulse rounded-xl', glass.subtle)} />
+            <li key={i} className="relative min-w-0 rounded-none border border-line-dark h-14 animate-pulse bg-bone/15 motion-reduce:animate-none" />
           ))}
         </ul>
       )}
 
       {isError && (
-        <p className="text-sm text-red-300/90" role="alert">
+        <p className="text-sm text-danger" role="alert">
           Could not load the recognition feed.
         </p>
       )}
 
       {!isLoading && !isError && items.length === 0 && (
-        <div className={cn(glass.subtle, 'rounded-xl p-6 text-center text-sm text-white/50')}>
+        <div className="relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone p-6 text-center text-sm text-bone-2">
           No recognition events yet — first major tier-ups and milestones land here.
         </div>
       )}
@@ -95,21 +105,19 @@ export const RecognitionFeed = memo(function RecognitionFeed({
           ) : (
             <li
               key={item.id}
-              className={cn(
-                glass.subtle,
-                'flex items-start gap-3 rounded-xl border border-white/10 p-3',
-              )}
+              className="relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone flex items-start gap-3 p-4"
               data-testid={`recognition-feed-item-${item.id}`}
             >
+              <FrameTicks />
               <UserAvatar
                 avatarUrl={item.subjectAvatarUrl}
                 name={item.subjectName}
                 size="sm"
               />
               <div className="min-w-0 flex-1">
-                <p className="text-sm text-white/85">{formatFeedLine(item)}</p>
+                <p className="text-sm text-bone-2">{formatFeedLine(item)}</p>
                 <time
-                  className="text-[10px] tabular-nums text-white/40"
+                  className="font-mono text-[11px] tabular-nums text-bone-2"
                   dateTime={item.createdAt}
                 >
                   {new Date(item.createdAt).toLocaleDateString('en-US', {

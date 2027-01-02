@@ -118,42 +118,23 @@ function GoldCollapsibleSectionComponent({
   return (
     <section
       className={cn(
-        'relative rounded-leaf border border-[#E4EAE1]/20 bg-gradient-to-br from-[#0B100D] via-[#040605] to-[#040605] overflow-hidden transition-all shadow-[0_25px_50px_rgba(0,0,0,0.5)]',
-        isHovered && shouldAnimate && 'border-[#E4EAE1]/40 shadow-[0_30px_60px_rgba(0,0,0,0.6)]',
+        'relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone transition-colors duration-150 motion-reduce:transition-none',
+        isHovered && shouldAnimate && 'border-bone/40',
         className
       )}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Ambient glow overlays */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(236,255,174,0.08),transparent_50%)] opacity-80" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_bottom_right,rgba(174,219,63,0.06),transparent_40%)]" />
-      
-      {/* Shimmer effect on hover - respects reduced motion */}
-      {shouldAnimate && (
-        <div 
-          className={cn(
-            "pointer-events-none absolute inset-0 overflow-hidden rounded-leaf transition-opacity duration-500",
-            isHovered ? "opacity-100" : "opacity-0"
-          )}
-          style={{
-            background: `linear-gradient(
-              115deg,
-              transparent 15%,
-              rgba(236,255,174,0.06) 35%,
-              rgba(221,255,133,0.04) 50%,
-              rgba(236,255,174,0.06) 65%,
-              transparent 85%
-            )`,
-            backgroundSize: '250% 100%',
-            animation: isHovered ? 'goldShimmer 3s ease-in-out infinite' : 'none',
-          }}
-        />
-      )}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-3">
+        <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+        <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+        <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+        <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+      </span>
 
       {/* Header - clickable toggle area */}
-      <div className="relative p-5 md:p-6">
-        <div className="flex items-center justify-between gap-3">
+      <div className="relative p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             id={toggleId}
             type="button"
@@ -163,25 +144,25 @@ function GoldCollapsibleSectionComponent({
             aria-controls={contentId}
             aria-label={isOpen ? `Collapse ${title}` : `Expand ${title}`}
             className={cn(
-              'flex-1 flex items-center gap-4 text-left',
-              'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]',
-              'rounded-xl -m-2 p-2 transition-all duration-300 hover:bg-white/5'
+              'flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left',
+              'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember',
+              'rounded-none -m-2 p-2 transition-colors duration-150 hover:bg-surface-2 motion-reduce:transition-none'
             )}
           >
-            {/* Icon container with gold glow */}
+            {/* Framed section icon */}
             {icon && (
-              <div className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-xl bg-gradient-to-br from-[#F4F7F2]/15 to-[#F4F7F2]/10 border border-[#F4F7F2]/40 flex items-center justify-center shadow-[0_0_20px_rgba(221,255,133,0.15)]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-line-dark bg-surface-2 text-bone-2 [&_svg]:text-current">
                 {icon}
               </div>
             )}
 
             {/* Title and subtitle */}
             <div className="flex-1 min-w-0">
-              <h3 className="text-lg md:text-xl font-bold text-[#F4F7F2] flex items-center gap-2 tracking-wide">
+              <h3 className="type-novel text-xl text-bone sm:text-2xl">
                 {title}
               </h3>
               {subtitle && (
-                <p className="text-xs md:text-sm text-[#E4EAE1]/70 mt-0.5 line-clamp-1">
+                <p className="mt-2 text-sm leading-relaxed text-bone-2">
                   {subtitle}
                 </p>
               )}
@@ -189,12 +170,12 @@ function GoldCollapsibleSectionComponent({
 
             {/* Animated chevron */}
             <motion.div
-              animate={{ rotate: isOpen ? 180 : 0 }}
+              animate={{ rotate: prefersReducedMotion ? 0 : isOpen ? 180 : 0 }}
               transition={prefersReducedMotion ? chevronTransitionReduced : chevronTransition}
-              className="flex-shrink-0 w-8 h-8 rounded-full bg-[#F4F7F2]/10 border border-[#F4F7F2]/30 flex items-center justify-center will-change-transform"
+              className="flex h-8 w-8 shrink-0 items-center justify-center border border-line-dark bg-surface-2"
             >
               <ChevronDown
-                className="w-5 h-5 text-[#F4F7F2]"
+                className={cn('h-4 w-4 text-bone-2', prefersReducedMotion && isOpen && 'rotate-180')}
                 aria-hidden="true"
               />
             </motion.div>
@@ -215,31 +196,19 @@ function GoldCollapsibleSectionComponent({
             role="region"
             aria-labelledby={toggleId}
             {...animationVariant}
+            key={contentId}
             className="overflow-hidden"
           >
             {/* Content divider line */}
-            <div className="mx-3 sm:mx-5 md:mx-6 h-px bg-gradient-to-r from-transparent via-[#F4F7F2]/30 to-transparent" />
+            <div className="mx-5 h-px bg-line-dark sm:mx-6" />
             
-            <div className="p-3 sm:p-5 md:p-6 pt-3 sm:pt-4">
+            <div className="min-w-0 p-5 pt-4 sm:p-6 sm:pt-4">
               {hasHydrated && children}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* CSS for shimmer animation */}
-      <style>{`
-        @keyframes goldShimmer {
-          0%, 100% { background-position: 250% 0; }
-          50% { background-position: -250% 0; }
-        }
-        
-        @media (prefers-reduced-motion: reduce) {
-          .gold-shimmer {
-            animation: none !important;
-          }
-        }
-      `}</style>
     </section>
   );
 }

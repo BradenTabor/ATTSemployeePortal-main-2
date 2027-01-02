@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r29.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "menu-skeleton-r29",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 29 menu + skeleton fix for ATTS CANOPY/ORBITAL (round-27 feedback docs/design/review/round27-feedback.md \u2014 Opus 4.00 PASS; Astra F3/F6=3). Read coordination/design-contract-r29.md, docs/design/review/round27-feedback.md, src/components/canopy/SectionRail.tsx, src/pages/Announcements.tsx and src/index.css first.\n\nEdit ONLY src/components/canopy/SectionRail.tsx and src/pages/Announcements.tsx.\n\n1) Mobile Sections menu clipping: the open panel cuts off 'Field resources' at the lower edge over the stat cards. Fix by giving the panel a solid bg-void/surface-1 + hairline frame and a max-height with internal scroll (e.g., max-h-[min(70dvh,560px)] overflow-y-auto overscroll-contain) plus bottom padding (>= 24px + safe-area) and a scroll fade at the bottom edge while more content exists; add a backdrop scrim (bg-void/60) behind the menu that dims content and closes on tap (pointer-events none on panel? keep panel clickable); ensure all Field resources links fully reachable with 44px targets and Escape/focus return.\n2) Announcement loading skeleton height jump: make the skeleton mirror the loaded layout dimensions (header skeleton same height as header; toolbar same height; card rows fixed min-heights matching loaded cards' approx height; count line same height; no layout shift when data arrives). Use fixed-height blocks (h-[..]) consistent between skeleton and loaded sections; keep single clean skeleton, no ghost overlap.\n3) Keep live-synced status logic, paper token, tree/hero, one-row toolbar, mobile wrap, hooks/ids/aria/handlers.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r29.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round27-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/canopy/SectionRail.tsx",
+        "src/pages/Announcements.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/components/canopy/SectionRail.tsx",
+        "src/pages/Announcements.tsx"
+      ]
+    },
+    {
+      "id": "layout-polish-r29",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 29 layout/consistency polish for ATTS CANOPY/ORBITAL (round-27 feedback docs/design/review/round27-feedback.md \u2014 Opus 4.00 PASS). Read coordination/design-contract-r29.md, docs/design/review/round27-feedback.md, src/layouts/DashboardLayout.tsx, src/pages/Profile.tsx, src/pages/Settings.tsx, src/pages/forms/Forms.tsx, src/components/AnnouncementDetailModal.tsx, src/components/dashboard/ExpandableSection.tsx and src/index.css first.\n\nEdit ONLY those six files.\n\n1) Unify page container widths/gutters: Profile and Settings currently use narrower containers than the 1320px pages \u2014 align their max-width and horizontal padding to the shared 1320px grid (DashboardLayout max-w-[1320px] px-5 sm:px-8) so all pages share the same content edges on desktop; keep mobile 20px gutter.\n2) Forms header spacing: loosen the tightly stacked desktop header (search/chips/required strip/section header) with consistent vertical rhythm; keep mobile fold gains.\n3) Corner brackets: ensure cards in Profile (My Certifications) and Announcements/ExpandableSection (Previous Updates) use the same consistent 4-corner ticks rule as other cards (ink inside paper, bone on dark); fix any missing brackets.\n4) AnnouncementDetailModal 'Close message' button: apply the same secondary/asymmetric tab shape (`cta-shape-tab` + paper/ink utility style) as other modal/secondary buttons instead of a plain square mismatch.\n5) Blue accent consistency: in this set of files, interactive info/secondary links/buttons use the blueprint outline/tint rule consistently (blueprint border + inherit text, no solid blue fill); don't use blue arbitrarily on one link and not its neighbour.\n6) Reduce mono slash-label density where duplicated (e.g., repeated 'Personal Setup' on every Settings card, duplicate '01 /' labels) \u2014 keep one eyebrow per section.\n7) Dock clearance: keep scroll-container bottom padding/scroll-padding dock+52px; ensure Profile/Settings/Forms last rows clear. Keep hooks/ids/aria/handlers; reduced motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r29.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round27-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/layouts/DashboardLayout.tsx",
+        "src/pages/Profile.tsx",
+        "src/pages/Settings.tsx",
+        "src/pages/forms/Forms.tsx",
+        "src/components/AnnouncementDetailModal.tsx",
+        "src/components/dashboard/ExpandableSection.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/layouts/DashboardLayout.tsx",
+        "src/pages/Profile.tsx",
+        "src/pages/Settings.tsx",
+        "src/pages/forms/Forms.tsx",
+        "src/components/AnnouncementDetailModal.tsx",
+        "src/components/dashboard/ExpandableSection.tsx"
+      ]
+    },
+    {
+      "id": "jsa-steps-a-r29",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 29 JSA wizard steps restyle (A) for ATTS CANOPY/ORBITAL expansion. Read coordination/design-contract-r29.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round27-feedback.md, src/components/forms/jsa-steps/StepJobInfo.tsx, StepConditions.tsx, StepSafetyPpe.tsx, index.ts, src/components/forms/JsaWizard.tsx (restyled chrome) and src/index.css first.\n\nEdit ONLY StepJobInfo.tsx, StepConditions.tsx, StepSafetyPpe.tsx.\n\nRestyle these JSA form steps to match the restyled JsaWizard chrome and CANOPY/ORBITAL:\n1) Replace legacy green/white/glass/rounded-xl/pill/glow styling with near-black void/surface panels + warm paper form content where inputs live, hairline borders, 4-corner ticks (ink on paper, bone on dark), Bricolage/Fraunces/Instrument accents, mono labels 11px, ember #FF3D00 active/selected/primary, blueprint only info/illustration, danger red errors, disabled transparent dashed muted.\n2) Inputs/selects/textareas: paper or surface-2 fill with 1px hairline, square corners, 16px mobile text (iOS), 44px touch targets, clear labels >=13px, helper >=12-13px readable contrast; selected/active option states ember border + text + tint; avoid native-looking unstyled selects if customizing is already present \u2014 keep native accessibility.\n3) StepJobInfo (job/site/foreman/customer fields): tidy section rhythm, labels, pickers, required markers; ensure nothing overflows at 390px; keep all handlers/ids/names/validation.\n4) StepConditions (weather/conditions): square option cards/toggles with ember selected state (not solid green pills), clear icons, readable copy.\n5) StepSafetyPpe (PPE checklist): square checklist rows with custom checkbox (ember check on paper/void), touch targets 44px, clear headings; keep aria/check state.\n6) Keep all logic/queries/ids/aria/testids/labels exactly; no data changes; no opacity-0 mount; reduced-motion safe.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r29.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round27-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/forms/jsa-steps/StepJobInfo.tsx",
+        "src/components/forms/jsa-steps/StepConditions.tsx",
+        "src/components/forms/jsa-steps/StepSafetyPpe.tsx",
+        "src/components/forms/jsa-steps/index.ts",
+        "src/components/forms/JsaWizard.tsx"
+      ],
+      "outputs": [
+        "src/components/forms/jsa-steps/StepJobInfo.tsx",
+        "src/components/forms/jsa-steps/StepConditions.tsx",
+        "src/components/forms/jsa-steps/StepSafetyPpe.tsx"
+      ]
+    },
+    {
+      "id": "jsa-steps-b-r29",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 29 JSA wizard steps restyle (B) for ATTS CANOPY/ORBITAL expansion. Read coordination/design-contract-r29.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round27-feedback.md, src/components/forms/jsa-steps/StepSpans.tsx, StepReview.tsx, StepSiteHazards.tsx, index.ts, src/components/forms/JsaWizard.tsx (restyled chrome) and src/index.css first.\n\nEdit ONLY StepSpans.tsx, StepReview.tsx, StepSiteHazards.tsx.\n\nRestyle these JSA form steps to match the restyled JsaWizard chrome and CANOPY/ORBITAL:\n1) Replace legacy green/white/glass/rounded-xl/pill/glow styling with near-black void/surface panels + warm paper form content where inputs live, hairline borders, 4-corner ticks (ink on paper, bone on dark), mono labels 11px, ember #FF3D00 active/selected/primary, blueprint only info/illustration, danger red errors, disabled transparent dashed muted, square corners.\n2) StepSiteHazards: hazard rows/cards as square hairline paper/void panels with ember selected state, clear severity chips (danger red only for high risk), 44px targets, readable copy.\n3) StepSpans (span list/tree spans): dense data step \u2014 square hairline rows, clear column/field labels, inputs legible at 390px (no overflow; horizontal scroll only if truly needed inside a bordered container), add/remove buttons square ghost/ink or ember leaf for primary add; keep all handlers/ids/aria.\n4) StepReview: summary sections on warm paper with ink ticks and hairline dividers, clear edit links (blueprint outline/tab), total/status meta, ember primary submit stays in wizard footer (do not duplicate); readable 14px text, danger errors styled; keep logic/aria.\n5) Keep all logic/queries/ids/aria/testids/labels exactly; no data changes; no opacity-0 mount; reduced-motion safe.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r29.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round27-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/forms/jsa-steps/StepSpans.tsx",
+        "src/components/forms/jsa-steps/StepReview.tsx",
+        "src/components/forms/jsa-steps/StepSiteHazards.tsx",
+        "src/components/forms/jsa-steps/index.ts",
+        "src/components/forms/JsaWizard.tsx"
+      ],
+      "outputs": [
+        "src/components/forms/jsa-steps/StepSpans.tsx",
+        "src/components/forms/jsa-steps/StepReview.tsx",
+        "src/components/forms/jsa-steps/StepSiteHazards.tsx"
+      ]
+    }
+  ]
+}

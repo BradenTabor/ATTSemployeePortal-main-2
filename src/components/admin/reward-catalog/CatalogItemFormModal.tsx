@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ImagePlus, Loader2, Package, X } from 'lucide-react';
+import { Check, ChevronDown, ImagePlus, Loader2, Package, X } from 'lucide-react';
 import { useModalOverlay } from '@/hooks/useModalOverlay';
 import { Z } from '@/lib/zIndex';
 import {
@@ -152,34 +152,36 @@ export function CatalogItemFormModal({ isOpen, item, onClose }: CatalogItemFormM
     }
   };
 
-  if (!isOpen) return null;
-
   return createPortal(
     <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
+      {isOpen ? <motion.div
+        key="catalog-item-form"
+        initial={false}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4"
+        transition={{ duration: 0.12 }}
+        className="fixed inset-0 flex items-end justify-center p-3 sm:items-center sm:p-5"
         style={{ zIndex: Z.modal }}
         role="presentation"
       >
-        <div className="absolute inset-0 bg-black/70" onClick={saving ? undefined : onClose} />
+        <div className="absolute inset-0 bg-void/70" onClick={saving ? undefined : onClose} />
         <motion.div
           ref={modalRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="catalog-item-form-title"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 24 }}
-          className="relative w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-leaf-sm border border-white/10 bg-neutral-900 shadow-2xl"
+          initial={false}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.12 }}
+          className="relative w-full min-w-0 max-h-[90dvh] overflow-y-auto border border-line-light bg-paper text-ink sm:max-w-lg [color-scheme:light] [--line-dark:var(--line-light)] [--canopy-disabled-text:var(--ink-2)]"
           data-testid="catalog-item-form-modal"
         >
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-neutral-900/95 px-4 py-3 backdrop-blur">
+          <FrameTicks />
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line-light bg-paper px-4 py-3">
             <div className="flex items-center gap-2">
-              <Package className="w-5 h-5 text-[#F4F7F2]" aria-hidden />
-              <h2 id="catalog-item-form-title" className="text-lg font-semibold text-white">
+              <Package className="w-5 h-5 shrink-0 text-ink-2" aria-hidden />
+              <h2 id="catalog-item-form-title" className="type-novel text-xl text-ink">
                 {isEdit ? 'Edit catalog item' : 'Add catalog item'}
               </h2>
             </div>
@@ -187,7 +189,7 @@ export function CatalogItemFormModal({ isOpen, item, onClose }: CatalogItemFormM
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="p-2 rounded-lg text-white/60 hover:text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-line-light text-ink-2 hover:bg-paper-3 hover:text-ink disabled:border-dashed disabled:bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
               aria-label="Close"
             >
               <X className="w-5 h-5" aria-hidden />
@@ -196,27 +198,27 @@ export function CatalogItemFormModal({ isOpen, item, onClose }: CatalogItemFormM
 
           <form onSubmit={handleSubmit} className="p-4 space-y-4">
             {isEdit ? (
-              <p className="text-xs text-white/50 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
+              <p className="border border-blueprint/30 bg-paper-2 px-3 py-3 text-sm leading-relaxed text-ink-2">
                 Changing point cost affects only future redemptions. Past requests keep the price
                 they were redeemed at.
               </p>
             ) : null}
 
             <div>
-              <label className="block text-xs text-white/60 mb-1" htmlFor="catalog-name">
+              <label className="type-instrument mb-2 block text-ink-2" htmlFor="catalog-name">
                 Name
               </label>
               <input
                 id="catalog-name"
                 value={form.name}
                 onChange={(e) => setField('name', e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+                className="min-h-11 w-full min-w-0 appearance-none rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs text-white/60 mb-1" htmlFor="catalog-description">
+              <label className="type-instrument mb-2 block text-ink-2" htmlFor="catalog-description">
                 Description
               </label>
               <textarea
@@ -224,13 +226,13 @@ export function CatalogItemFormModal({ isOpen, item, onClose }: CatalogItemFormM
                 value={form.description}
                 onChange={(e) => setField('description', e.target.value)}
                 rows={2}
-                className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-white resize-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+                className="min-h-11 w-full min-w-0 appearance-none rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-ink resize-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs text-white/60 mb-1" htmlFor="catalog-cost">
+                <label className="type-instrument mb-2 block text-ink-2" htmlFor="catalog-cost">
                   Point cost
                 </label>
                 <input
@@ -239,12 +241,12 @@ export function CatalogItemFormModal({ isOpen, item, onClose }: CatalogItemFormM
                   min={1}
                   value={form.point_cost}
                   onChange={(e) => setField('point_cost', e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+                  className="min-h-11 w-full min-w-0 appearance-none rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                   required
                 />
               </div>
               <div>
-                <label className="block text-xs text-white/60 mb-1" htmlFor="catalog-stock">
+                <label className="type-instrument mb-2 block text-ink-2" htmlFor="catalog-stock">
                   Stock (blank = unlimited)
                 </label>
                 <input
@@ -254,21 +256,22 @@ export function CatalogItemFormModal({ isOpen, item, onClose }: CatalogItemFormM
                   value={form.stock_qty}
                   onChange={(e) => setField('stock_qty', e.target.value)}
                   placeholder="Unlimited"
-                  className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-white placeholder:text-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+                  className="min-h-11 w-full min-w-0 appearance-none rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-ink placeholder:text-ink-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs text-white/60 mb-1" htmlFor="catalog-category">
+                <label className="type-instrument mb-2 block text-ink-2" htmlFor="catalog-category">
                   Category
                 </label>
+                <div className="relative">
                 <select
                   id="catalog-category"
                   value={form.category}
                   onChange={(e) => setField('category', e.target.value as CatalogCategory)}
-                  className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+                  className="min-h-11 w-full min-w-0 appearance-none rounded-none border border-line-light bg-paper-2 py-2.5 pl-3 pr-9 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                 >
                   {CATALOG_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -276,9 +279,11 @@ export function CatalogItemFormModal({ isOpen, item, onClose }: CatalogItemFormM
                     </option>
                   ))}
                 </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden />
+                </div>
               </div>
               <div>
-                <label className="block text-xs text-white/60 mb-1" htmlFor="catalog-sort">
+                <label className="type-instrument mb-2 block text-ink-2" htmlFor="catalog-sort">
                   Sort order
                 </label>
                 <input
@@ -286,27 +291,28 @@ export function CatalogItemFormModal({ isOpen, item, onClose }: CatalogItemFormM
                   type="number"
                   value={form.sort_order}
                   onChange={(e) => setField('sort_order', e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+                  className="min-h-11 w-full min-w-0 appearance-none rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                 />
               </div>
             </div>
 
             {isEdit ? (
-              <label className="flex items-center gap-2 text-sm text-white/80">
+              <label className="relative flex min-h-11 cursor-pointer items-center gap-3 border border-line-light bg-paper-2 px-3 py-2 text-sm text-ink">
                 <input
                   type="checkbox"
                   checked={form.is_active}
                   onChange={(e) => setField('is_active', e.target.checked)}
-                  className="rounded border-white/20"
+                  className="peer h-5 w-5 shrink-0 appearance-none rounded-none border border-ink-2 bg-paper checked:border-ember checked:bg-ember/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                 />
+                <Check className="pointer-events-none absolute left-3.5 top-1/2 hidden h-4 w-4 -translate-y-1/2 text-ember peer-checked:block" aria-hidden />
                 Active in store
               </label>
             ) : null}
 
             <div>
-              <span className="block text-xs text-white/60 mb-2">Image (optional)</span>
-              <div className="flex items-center gap-3">
-                <div className="w-16 h-16 rounded-xl border border-white/10 bg-white/[0.03] overflow-hidden flex items-center justify-center">
+              <span className="type-instrument mb-2 block text-ink-2">Image (optional)</span>
+              <div className="flex min-w-0 flex-wrap items-center gap-3">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden border border-line-light bg-paper-2">
                   {form.image_url ? (
                     <img
                       src={form.image_url}
@@ -315,17 +321,17 @@ export function CatalogItemFormModal({ isOpen, item, onClose }: CatalogItemFormM
                       loading="lazy"
                     />
                   ) : (
-                    <Package className="w-6 h-6 text-white/30" aria-hidden />
+                    <Package className="w-6 h-6 text-ink-2" aria-hidden />
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
                   disabled={uploading || saving}
-                  className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-[#F4F7F2]/30 bg-[#F4F7F2]/10 text-sm text-[#F4F7F2] hover:bg-[#F4F7F2]/20 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+                  className="inline-flex min-h-11 items-center gap-2 border border-line-light px-3 py-2 text-sm text-ink hover:bg-paper-3 disabled:border-dashed disabled:bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                 >
                   {uploading ? (
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden />
                   ) : (
                     <ImagePlus className="w-4 h-4" aria-hidden />
                   )}
@@ -340,40 +346,51 @@ export function CatalogItemFormModal({ isOpen, item, onClose }: CatalogItemFormM
                 />
               </div>
               {imageError ? (
-                <p className="mt-2 text-xs text-amber-300" role="alert">
+                <p className="mt-2 border-l border-danger pl-3 text-sm text-[#B4232B]" role="alert">
                   {imageError}
                 </p>
               ) : null}
             </div>
 
             {error ? (
-              <p className="text-sm text-red-300" role="alert">
+              <p className="border border-danger/40 p-3 text-sm text-[#B4232B]" role="alert">
                 {error}
               </p>
             ) : null}
 
-            <div className="flex gap-3 pt-2">
+            <div className="flex gap-3 border-t border-line-light pb-[env(safe-area-inset-bottom)] pt-4">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={saving}
-                className="flex-1 px-4 py-2.5 rounded-xl border border-white/10 text-white/80 hover:bg-white/5 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+                className="min-h-11 flex-1 border border-line-light px-3 py-2.5 text-ink hover:bg-paper-3 disabled:border-dashed disabled:bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving || uploading}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F4F7F2] text-black font-medium hover:bg-[#C8F55E] disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+                className="cta-ember cta-shape-leaf inline-flex min-h-11 flex-1 items-center justify-center gap-2 border px-3 py-2.5 font-semibold disabled:border-dashed disabled:bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
               >
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : null}
+                {saving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden /> : null}
                 {isEdit ? 'Save changes' : 'Create item'}
               </button>
             </div>
           </form>
         </motion.div>
-      </motion.div>
+      </motion.div> : null}
     </AnimatePresence>,
     document.body,
+  );
+}
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px text-ink-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
   );
 }

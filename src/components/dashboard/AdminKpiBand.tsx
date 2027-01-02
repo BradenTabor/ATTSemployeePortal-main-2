@@ -1,20 +1,20 @@
 /**
  * AdminKpiBand — "At a glance" instrument rail for the admin Command Canopy.
  *
- * Four instrument cells: numbers count up once on mount inside an unfurl
+ * Four instrument cells: authoritative numbers inside a restrained entrance
  * cascade (reduced-motion safe). Each cell is a full-size tap target that
  * routes to the relevant admin surface.
  */
 
-import { motion } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Users, ClipboardCheck, AlertTriangle, Inbox, ArrowUpRight, type LucideIcon } from 'lucide-react';
-import { useMotionConfig, useCountUp } from '../../motion';
 import { useAdminOverviewStats } from '../../hooks/queries/useAdminOverviewStats';
 
 interface AdminKpiBandProps {
   /** Pending contact requests — already loaded by the page. */
   pendingRequests: number;
+  pendingRequestsLoading?: boolean;
   /** Jump to the Contact Requests section. */
   onShowRequests?: () => void;
 }
@@ -34,82 +34,81 @@ interface KpiCell {
 }
 
 const CELL_CLASS =
-  'group relative flex min-h-[112px] w-full flex-col justify-between overflow-hidden rounded-leaf-sm border border-bone-50/[0.1] ' +
-  'bg-ink-950/60 p-4 text-left transition-[border-color,background-color] duration-500 ease-canopy ' +
-  'hover:border-verdant-400/50 hover:bg-ink-900/80 ' +
-  'focus:outline-none focus-visible:ring-2 focus-visible:ring-verdant-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 active:scale-[0.99]';
+  'anim-lift group relative flex h-full min-h-[112px] w-full min-w-0 flex-col justify-between rounded-none border border-line-dark ' +
+  'bg-surface-2 p-3 text-left duration-[250ms] ease-canopy sm:min-h-[160px] sm:p-5 motion-reduce:!transform-none ' +
+  'hover:border-ember hover:bg-surface-3 ' +
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ' +
+  'before:pointer-events-none before:absolute before:-left-px before:-top-px before:h-2 before:w-2 before:border-l before:border-t before:border-bone-2 ' +
+  'after:pointer-events-none after:absolute after:-bottom-px after:-right-px after:h-2 after:w-2 after:border-b after:border-r after:border-bone-2';
 
 function CellInner({ cell, index }: { cell: KpiCell; index: number }) {
   const Icon = cell.icon;
   const hot = cell.alert && cell.display > 0;
   return (
     <>
-      <span className="pointer-events-none absolute inset-x-4 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(244,247,242,0.18),transparent)]" />
+      <span aria-hidden className="pointer-events-none absolute -right-px -top-px h-2 w-2 border-r border-t border-bone-2" />
+      <span aria-hidden className="pointer-events-none absolute -bottom-px -left-px h-2 w-2 border-b border-l border-bone-2" />
       <div className="flex items-start justify-between">
-        <span className="type-instrument text-bone-50/35">
+        <span className="type-instrument text-[11px] text-bone-2">
           {String(index + 1).padStart(2, '0')}
-          {cell.qualifier && <span className="text-bone-50/60"> · {cell.qualifier}</span>}
+          {cell.qualifier && <span> / {cell.qualifier}</span>}
         </span>
-        <span className={`rounded-leaf-xs border p-1.5 ${hot ? 'border-lime-400/40 bg-lime-400/10 text-lime-300' : 'border-verdant-400/25 bg-verdant-500/10 text-verdant-300'}`}>
+        <span className={hot ? 'text-ember' : 'text-bone-2'}>
           <Icon className="h-3.5 w-3.5" aria-hidden />
         </span>
       </div>
-      <div className="mt-3">
-        {cell.loading ? (
-          <div className="h-9 w-14 animate-pulse rounded-md bg-bone-50/10" />
-        ) : (
-          <p className={`type-display text-[2.25rem] leading-none tabular-nums sm:text-[2.6rem] ${hot ? 'text-lime-300 text-glow' : 'text-bone-50'}`}>
-            {cell.display.toLocaleString()}
-          </p>
-        )}
-        <div className="mt-2 flex items-center justify-between">
-          <p className="type-instrument truncate whitespace-nowrap text-bone-300 [letter-spacing:0.14em] sm:[letter-spacing:0.22em]">{cell.label}</p>
-          <ArrowUpRight
-            className="h-3.5 w-3.5 text-bone-50/30 transition-all duration-300 ease-canopy group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-verdant-300"
+      <div className="mt-2 sm:mt-3">
+        <div className="min-h-7 sm:min-h-10">
+          {cell.loading ? (
+            <div className="h-7 w-16 bg-bone/15 sm:h-10" />
+          ) : (
+            <p className={`type-numeric leading-none text-bone [overflow-wrap:anywhere] ${cell.display >= 10000 ? 'text-[1.25rem] sm:text-[2rem]' : 'text-[clamp(1.625rem,7vw,1.875rem)] sm:text-[2.5rem]'}`}>
+              {cell.display.toLocaleString()}
+            </p>
+          )}
+        </div>
+        <div className="mt-2 flex items-start justify-between gap-1 sm:mt-3 sm:min-h-8">
+          <p className="text-[13px] font-medium leading-5 text-bone-2">{cell.label}</p>
+          {(cell.to || cell.onClick) && <ArrowUpRight
+            className="ml-1 h-3.5 w-3.5 shrink-0 text-bone-2 transition-colors duration-150 group-hover:text-ember motion-reduce:transition-none"
             aria-hidden
-          />
+          />}
         </div>
       </div>
     </>
   );
 }
 
-export default function AdminKpiBand({ pendingRequests, onShowRequests }: AdminKpiBandProps) {
-  const { variants } = useMotionConfig();
+export default function AdminKpiBand({ pendingRequests, pendingRequestsLoading = false, onShowRequests }: AdminKpiBandProps) {
+  const reduce = useReducedMotion();
   const { data: stats, isLoading } = useAdminOverviewStats();
 
-  const usersCount = useCountUp(isLoading ? null : stats?.totalUsers ?? 0, { durationMs: 1400 });
-  const capaCount = useCountUp(isLoading ? null : stats?.openCorrectiveActions ?? 0, { durationMs: 1400 });
-  const incidentsCount = useCountUp(isLoading ? null : stats?.incidentsYtd ?? 0, { durationMs: 1400 });
-  const requestsCount = useCountUp(pendingRequests, { durationMs: 1400 });
-
   const cells: KpiCell[] = [
-    { key: 'users', label: 'Team', display: usersCount, loading: isLoading, icon: Users, to: '/admin/users' },
-    { key: 'capa', label: 'Open actions', display: capaCount, loading: isLoading, icon: ClipboardCheck, to: '/admin/safety-compliance', alert: true },
-    { key: 'incidents', label: 'Incidents', qualifier: 'YTD', display: incidentsCount, loading: isLoading, icon: AlertTriangle, to: '/admin/safety-compliance' },
-    { key: 'requests', label: 'Requests', display: requestsCount, loading: false, icon: Inbox, onClick: onShowRequests, alert: true },
+    { key: 'users', label: 'Team', display: stats?.totalUsers ?? 0, loading: isLoading, icon: Users, to: '/admin/users' },
+    { key: 'capa', label: 'Open actions', display: stats?.openCorrectiveActions ?? 0, loading: isLoading, icon: ClipboardCheck, to: '/admin/safety-compliance', alert: true },
+    { key: 'incidents', label: 'Incidents', qualifier: 'YTD', display: stats?.incidentsYtd ?? 0, loading: isLoading, icon: AlertTriangle, to: '/admin/safety-compliance' },
+    { key: 'requests', label: 'Requests', display: pendingRequests, loading: pendingRequestsLoading, icon: Inbox, onClick: onShowRequests, alert: true },
   ];
 
   return (
-    <motion.div
-      className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4"
-      variants={variants.staggerContainer}
-      initial="hidden"
-      animate="visible"
-    >
+    <div className={`mx-auto grid w-full min-w-0 max-w-[1320px] grid-cols-2 gap-3 xl:grid-cols-4 ${reduce ? '' : 'anim-stagger'}`}>
       {cells.map((cell, i) => (
-        <motion.div key={cell.key} variants={variants.staggerItem}>
+        <div key={cell.key} className="min-w-0">
           {cell.to ? (
-            <Link to={cell.to} className={CELL_CLASS} aria-label={`${cell.label}${cell.qualifier ? ` ${cell.qualifier}` : ''}: ${cell.display}`}>
+            <Link to={cell.to} className={CELL_CLASS} aria-busy={cell.loading} aria-label={`${cell.label}${cell.qualifier ? ` ${cell.qualifier}` : ''}: ${cell.loading ? 'loading' : cell.display}`}>
               <CellInner cell={cell} index={i} />
             </Link>
-          ) : (
-            <button type="button" onClick={cell.onClick} className={CELL_CLASS} aria-label={`${cell.label}${cell.qualifier ? ` ${cell.qualifier}` : ''}: ${cell.display}`}>
+          ) : cell.onClick ? (
+            <button type="button" onClick={cell.onClick} className={CELL_CLASS} aria-busy={cell.loading} aria-label={`${cell.label}${cell.qualifier ? ` ${cell.qualifier}` : ''}: ${cell.loading ? 'loading' : cell.display}`}>
               <CellInner cell={cell} index={i} />
             </button>
+          ) : (
+            <div className={CELL_CLASS} aria-busy={cell.loading} aria-label={`${cell.label}: ${cell.loading ? 'loading' : cell.display}`}>
+              <CellInner cell={cell} index={i} />
+            </div>
           )}
-        </motion.div>
+        </div>
       ))}
-    </motion.div>
+    </div>
   );
 }

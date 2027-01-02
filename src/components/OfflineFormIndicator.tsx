@@ -8,7 +8,6 @@
  *   <OfflineFormIndicator offlineCapable={true} />
  */
 
-import { WifiOff, Wifi, AlertCircle } from 'lucide-react';
 import { useNetworkStore } from '../lib/networkStatus';
 import { useOfflineCapability } from '../lib/offlineCapability';
 import { cn } from '../lib/utils';
@@ -34,31 +33,27 @@ export function OfflineFormIndicator({
 
   return (
     <div
+      data-offline-banner="form"
       className={cn(
-        "flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-medium border",
-        canSubmitOffline
-          ? "bg-amber-900/15 border-amber-500/20 text-amber-200"
-          : "bg-red-900/15 border-red-500/20 text-red-200",
+        "flex items-start gap-2 rounded-none border border-line-dark bg-surface-1 px-3 py-3 text-[13px] font-medium leading-relaxed text-bone-2 sm:text-sm",
         className,
       )}
       role="status"
+      aria-live="polite"
     >
-      {canSubmitOffline ? (
-        <>
-          <WifiOff className="w-3.5 h-3.5 shrink-0 text-amber-400" />
-          <span>You're offline. This form can be submitted and will sync when you're back online.</span>
-        </>
-      ) : !deviceCapable ? (
-        <>
-          <AlertCircle className="w-3.5 h-3.5 shrink-0 text-red-400" />
-          <span>Offline mode unavailable in this browser. Please connect to submit.</span>
-        </>
-      ) : (
-        <>
-          <Wifi className="w-3.5 h-3.5 shrink-0 text-red-400" />
-          <span>This form requires an internet connection to submit.</span>
-        </>
-      )}
+      <div className="min-w-0">
+        <div className="flex items-center gap-2">
+          <span className="h-1.5 w-1.5 shrink-0 bg-ember" aria-hidden />
+          <span className="font-mono text-[11px] font-medium uppercase leading-5 tracking-[0.12em] text-ember">OFFLINE</span>
+        </div>
+        <p className="mt-1">
+          {canSubmitOffline
+            ? "You're offline. This form can be submitted to your device's queue and will sync when you're back online."
+            : !deviceCapable
+              ? 'Offline mode unavailable in this browser. Please connect to submit.'
+              : 'This form requires an internet connection to submit.'}
+        </p>
+      </div>
     </div>
   );
 }

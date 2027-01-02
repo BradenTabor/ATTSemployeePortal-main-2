@@ -5,8 +5,8 @@ import type { AuthMode } from "./authCopy";
 
 /**
  * Owns all sign in / sign up form state and Supabase handlers for the Home page.
- * Logic is preserved verbatim from the previous inline implementation so that
- * authentication behavior is unchanged — only the presentation is refactored.
+ * Offline attempts return before loading or network work begins; online
+ * authentication keeps the existing validation, error and success behavior.
  */
 export function useAuthForm() {
   const [mode, setMode] = useState<AuthMode>("login");
@@ -25,6 +25,7 @@ export function useAuthForm() {
   const isSignup = mode === "signup";
 
   const handleModeSwitch = (newMode: AuthMode) => {
+    if (loading) return;
     logger.info(`Switching mode to: ${newMode}`);
     setMode(newMode);
     setError(null);
@@ -41,6 +42,7 @@ export function useAuthForm() {
 
   const handleSignIn = async (e: FormEvent) => {
     e.preventDefault();
+    if (loading || !navigator.onLine) return;
     logger.info("Attempting login for:", email);
     setLoading(true);
     setError(null);
@@ -68,6 +70,7 @@ export function useAuthForm() {
 
   const handleSignUp = async (e: FormEvent) => {
     e.preventDefault();
+    if (loading || !navigator.onLine) return;
     logger.info("Attempting signup for:", email);
     setLoading(true);
     setError(null);

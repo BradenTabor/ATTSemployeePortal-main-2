@@ -1,6 +1,6 @@
 import { memo, useState, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion, MotionConfig } from 'framer-motion';
 import { X, Download, Share2, FileText, Table2, FileSpreadsheet, Loader2, AlertTriangle } from 'lucide-react';
 import {
   JSA_SECTIONS,
@@ -18,6 +18,7 @@ import {
 import type { AdminJsaRow } from '../../pages/admin/admin-jsa/types';
 import { useAuth } from '../../contexts/AuthContext';
 import { logger } from '../../lib/logger';
+import { useModalOverlay } from '../../hooks/useModalOverlay';
 
 type ExportFormat = 'pdf' | 'csv' | 'xlsx';
 
@@ -27,21 +28,23 @@ interface JsaExportModalProps {
 }
 
 const FORMAT_OPTIONS: Array<{ id: ExportFormat; label: string; icon: React.ReactNode }> = [
-  { id: 'pdf', label: 'PDF', icon: <FileText className="w-4 h-4" /> },
-  { id: 'csv', label: 'CSV', icon: <Table2 className="w-4 h-4" /> },
-  { id: 'xlsx', label: 'Excel', icon: <FileSpreadsheet className="w-4 h-4" /> },
+  { id: 'pdf', label: 'PDF', icon: <FileText className="w-4 h-4" aria-hidden /> },
+  { id: 'csv', label: 'CSV', icon: <Table2 className="w-4 h-4" aria-hidden /> },
+  { id: 'xlsx', label: 'Excel', icon: <FileSpreadsheet className="w-4 h-4" aria-hidden /> },
 ];
 
 const modalVariants = {
-  hidden: { opacity: 0, scale: 0.96, y: 16 },
-  visible: { opacity: 1, scale: 1, y: 0 },
-  exit: { opacity: 0, scale: 0.96, y: 16 },
+  hidden: { opacity: 0 },
+  visible: { opacity: 1 },
+  exit: { opacity: 0 },
 };
 
-const springTransition = { type: 'spring' as const, stiffness: 200, damping: 25 };
+const modalTransition = { duration: 0.15 };
 
 function JsaExportModalInner({ records, onClose }: JsaExportModalProps) {
   const { user } = useAuth();
+  const reduceMotion = useReducedMotion();
+  const { modalRef, zIndex } = useModalOverlay({ isOpen: true, onClose, zIndex: 100 });
   const isBatch = records.length > 1;
   const isOverCap = records.length > BATCH_CAP;
   const canShare = typeof navigator.share === 'function';
@@ -116,50 +119,56 @@ function JsaExportModalInner({ records, onClose }: JsaExportModalProps) {
     : record.work_location || 'Unknown Location';
 
   return createPortal(
+    <MotionConfig reducedMotion="user">
     <AnimatePresence>
       {/* Backdrop */}
       <motion.div
         key="jsa-export-backdrop"
+        style={{ zIndex }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
+        transition={modalTransition}
         onClick={onClose}
-        className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50"
+        className="fixed inset-0 bg-void/80 z-50"
       />
 
       {/* Modal */}
       <motion.div
         key="jsa-export-modal"
+        ref={modalRef}
+        style={{ zIndex }}
         variants={modalVariants}
         initial="hidden"
         animate="visible"
         exit="exit"
-        transition={springTransition}
+        transition={modalTransition}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label="Export JSA"
-        className="fixed z-50 inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 top-[10vh] sm:top-[12vh] w-auto sm:w-full sm:max-w-md rounded-leaf-sm border border-white/[0.12] shadow-[0_30px_60px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.1)] overflow-hidden"
-        style={{
-          background: 'linear-gradient(145deg, rgba(28,59,44, 0.95) 0%, rgba(11,16,13, 0.98) 100%)',
-          backdropFilter: 'blur(24px) saturate(1.6)',
-          WebkitBackdropFilter: 'blur(24px) saturate(1.6)',
-        }}
+        className="fixed z-50 inset-x-5 top-[5dvh] mx-auto w-auto max-w-md border border-line-dark bg-surface-1 text-bone sm:top-[10dvh]"
       >
-        <div className="max-h-[75vh] overflow-y-auto">
-          <div className="p-5 space-y-4">
+        <span aria-hidden className="pointer-events-none absolute inset-0 z-10 text-bone/60">
+          <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+          <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+          <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+          <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+        </span>
+        <div className="max-h-[85dvh] overflow-y-auto overscroll-contain sm:max-h-[80dvh]">
+          <div className="p-5 space-y-4 [&_button]:focus-visible:outline [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-2 [&_button]:focus-visible:outline-ember">
             {/* Header */}
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] uppercase text-[#5EE898]/80 font-mono font-medium tracking-[0.14em]">
+                <h2 className="type-novel mb-3 text-3xl leading-none text-bone">Field <em className="type-editorial-alt font-normal">archive.</em></h2>
+                <p className="text-[11px] uppercase text-bone-2 font-mono font-medium tracking-[0.14em]">
                   {isBatch ? `Export ${records.length} JSAs` : 'Export JSA'}
                 </p>
-                <p className="text-base font-bold tracking-tight text-white mt-0.5 truncate">
+                <p className="text-base font-bold tracking-tight text-bone mt-0.5 truncate">
                   {locationPreview}
                 </p>
                 {!isBatch && (
-                  <p className="text-xs text-[#3DDC84]/70 mt-0.5">
+                  <p className="text-xs text-bone-2 mt-0.5">
                     {record.job_date || '—'} &middot; {record.user_name || 'Unknown'}
                   </p>
                 )}
@@ -167,26 +176,26 @@ function JsaExportModalInner({ records, onClose }: JsaExportModalProps) {
               <motion.button
                 type="button"
                 onClick={onClose}
-                whileTap={{ scale: 0.95 }}
-                className="rounded-lg border border-white/8 bg-white/[0.04] p-2 text-white/50 hover:text-white hover:bg-white/8 transition flex-shrink-0"
+                whileTap={reduceMotion ? undefined : { opacity: 0.85 }}
+                className="min-h-11 min-w-11 border border-line-dark bg-surface-2 p-2 text-bone-2 hover:text-bone hover:bg-surface-2 transition flex-shrink-0"
                 aria-label="Close export modal"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden />
               </motion.button>
             </div>
 
             {/* Batch cap warning */}
             {isOverCap && (
-              <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-200">
-                <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 rounded-none border border-line-dark bg-surface-2 px-3 py-2.5 text-xs text-bone-2">
+                <AlertTriangle className="w-4 h-4 text-bone-2 flex-shrink-0 mt-0.5" />
                 <span>Select up to {BATCH_CAP} records for a single export. For larger exports, use the Admin bulk export.</span>
               </div>
             )}
 
             {/* Format selector */}
             <div className="space-y-1.5">
-              <p className="text-[10px] uppercase text-[#3DDC84]/60 font-mono font-medium tracking-[0.14em]">Format</p>
-              <div className="flex gap-1.5 rounded-xl bg-[#05170E]/60 border border-[#5EE898]/20 p-1">
+              <p className="text-[11px] uppercase text-bone-2 font-mono font-medium tracking-[0.14em]">Format</p>
+              <div className="flex gap-1.5 rounded-none bg-surface-2 border border-line-dark p-1">
                 {FORMAT_OPTIONS.map(opt => {
                   const isActive = selectedFormat === opt.id;
                   return (
@@ -194,18 +203,18 @@ function JsaExportModalInner({ records, onClose }: JsaExportModalProps) {
                       key={opt.id}
                       type="button"
                       onClick={() => setSelectedFormat(opt.id)}
-                      whileTap={{ scale: 0.98 }}
-                      className={`relative flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs font-semibold transition-colors ${
+                      whileTap={reduceMotion ? undefined : { opacity: 0.85 }}
+                      className={`relative min-h-11 min-w-0 flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-none text-xs font-semibold transition-colors ${
                         isActive
-                          ? 'text-white'
-                          : 'text-[#3DDC84]/70 hover:text-[#C8FFD4]'
+                          ? 'text-ember'
+                          : 'text-bone-2 hover:text-bone'
                       }`}
                     >
                       {isActive && (
                         <motion.div
                           layoutId="format-indicator"
-                          className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#5EE898] via-[#2FA45A] to-[#1F7A44] shadow-[0_4px_12px_rgba(127,224,176,0.3)]"
-                          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                          className="absolute inset-0 rounded-none border border-ember bg-ember/10"
+                          transition={{ duration: reduceMotion ? 0 : 0.15 }}
                         />
                       )}
                       <span className="relative flex items-center gap-1.5">
@@ -213,7 +222,7 @@ function JsaExportModalInner({ records, onClose }: JsaExportModalProps) {
                         {opt.label}
                       </span>
                       {opt.id === 'pdf' && !isBatch && (
-                        <span className="relative text-[8px] text-[#5EE898]/60 absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap hidden sm:block">
+                        <span className="sr-only">
                           Recommended
                         </span>
                       )}
@@ -228,19 +237,19 @@ function JsaExportModalInner({ records, onClose }: JsaExportModalProps) {
               {selectedFormat === 'pdf' && (
                 <motion.div
                   key="sections"
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.2 }}
+                  initial={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                  animate={reduceMotion ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
+                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                  transition={modalTransition}
                   className="overflow-hidden"
                 >
                   <div className="space-y-2 pt-1">
                     <div className="flex items-center justify-between">
-                      <p className="text-[10px] uppercase text-[#3DDC84]/60 font-mono font-medium tracking-[0.14em]">Sections</p>
+                      <p className="text-[11px] uppercase text-bone-2 font-mono font-medium tracking-[0.14em]">Sections</p>
                       <button
                         type="button"
                         onClick={toggleAll}
-                        className="text-[10px] text-[#5EE898] hover:text-[#C8FFD4] font-semibold transition-colors"
+                        className="min-h-11 px-2 font-mono text-[11px] text-bone-2 hover:text-ember focus-visible:outline-2 focus-visible:outline-ember"
                       >
                         {enabledSections.size === JSA_SECTIONS.length ? 'Deselect all' : 'Select all'}
                       </button>
@@ -253,26 +262,26 @@ function JsaExportModalInner({ records, onClose }: JsaExportModalProps) {
                             key={sec.key}
                             type="button"
                             onClick={() => toggleSection(sec.key)}
-                            initial={{ opacity: 0, y: 4 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: i * 0.02, type: 'spring', stiffness: 300, damping: 25 }}
-                            whileTap={{ scale: 0.97 }}
-                            className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium transition-all text-left ${
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.15, delay: reduceMotion ? 0 : i * 0.02 }}
+                            whileTap={reduceMotion ? undefined : { opacity: 0.85 }}
+                            className={`min-h-11 min-w-0 flex items-center gap-2 px-2.5 py-2 rounded-none text-xs font-medium transition-colors motion-reduce:transition-none text-left ${
                               isOn
-                                ? 'bg-[#5EE898]/15 border border-[#5EE898]/40 text-[#C8FFD4]'
-                                : 'bg-white/[0.02] border border-white/8 text-[#3DDC84]/50'
+                                ? 'bg-ember/10 border border-ember text-ember'
+                                : 'bg-surface-2 border border-line-dark text-bone-2'
                             }`}
                           >
-                            <div className={`w-3.5 h-3.5 rounded flex items-center justify-center flex-shrink-0 transition-colors ${
-                              isOn ? 'bg-[#5EE898]' : 'bg-white/10 border border-white/20'
+                            <div className={`w-3.5 h-3.5 rounded-none flex items-center justify-center flex-shrink-0 transition-colors ${
+                              isOn ? 'border border-ember text-ember' : 'border border-line-dark'
                             }`}>
                               {isOn && (
-                                <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                                <svg className="w-2.5 h-2.5 text-ember" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                                 </svg>
                               )}
                             </div>
-                            <span className="truncate">{sec.label}</span>
+                            <span className="break-words leading-snug">{sec.label}</span>
                           </motion.button>
                         );
                       })}
@@ -284,22 +293,22 @@ function JsaExportModalInner({ records, onClose }: JsaExportModalProps) {
 
             {/* Error */}
             {error && (
-              <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">
+              <div role="alert" className="rounded-none border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
                 {error}
               </div>
             )}
 
             {/* Action buttons */}
-            <div className="flex gap-2 pt-1 hover:scale-[1.02]">
+            <div className="flex gap-2 border-t border-line-dark pt-4">
               {canShare && selectedFormat === 'pdf' && (
                 <motion.button
                   type="button"
                   onClick={() => handleExport(true)}
                   disabled={exporting || isOverCap || (selectedFormat === 'pdf' && enabledSections.size === 0)}
-                  whileTap={{ scale: 0.98 }}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-[#5EE898] via-[#2FA45A] to-[#1F7A44] text-white text-sm font-semibold shadow-[0_6px_16px_rgba(127,224,176,0.3)] transition disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
+                  whileTap={reduceMotion ? undefined : { opacity: 0.85 }}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-none border border-ember bg-ember text-void hover:bg-ember/90 text-sm font-semibold transition-colors motion-reduce:transition-none disabled:border disabled:border-dashed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
                 >
-                  {exporting ? <Loader2 className="w-4 h-4 animate-spin hover:scale-[1.02]" /> : <Share2 className="w-4 h-4" />}
+                  {exporting ? <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : <Share2 className="w-4 h-4" aria-hidden />}
                   Share
                 </motion.button>
               )}
@@ -308,21 +317,22 @@ function JsaExportModalInner({ records, onClose }: JsaExportModalProps) {
                 type="button"
                 onClick={() => handleExport(false)}
                 disabled={exporting || isOverCap || (selectedFormat === 'pdf' && enabledSections.size === 0)}
-                whileTap={{ scale: 0.98 }}
-                className={`inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] ${
+                whileTap={reduceMotion ? undefined : { opacity: 0.85 }}
+                className={`inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-none text-sm font-semibold transition-colors motion-reduce:transition-none disabled:border disabled:border-dashed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] ${
                   canShare && selectedFormat === 'pdf'
-                    ? 'flex-1 border border-[#5EE898]/30 text-[#5EE898] hover:bg-[#5EE898]/8'
-                    : 'flex-1 bg-gradient-to-r from-[#5EE898] via-[#2FA45A] to-[#1F7A44] text-white shadow-[0_6px_16px_rgba(127,224,176,0.3)]'
+                    ? 'flex-1 border border-line-dark bg-surface-2 text-bone hover:border-ember'
+                    : 'flex-1 border border-ember bg-ember text-void hover:bg-ember/90'
                 }`}
               >
-                {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                {exporting ? <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : <Download className="w-4 h-4" aria-hidden />}
                 Download
               </motion.button>
             </div>
           </div>
         </div>
       </motion.div>
-    </AnimatePresence>,
+    </AnimatePresence>
+    </MotionConfig>,
     document.body,
   );
 }

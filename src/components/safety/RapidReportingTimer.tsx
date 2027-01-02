@@ -11,6 +11,17 @@ import { Loader2, Phone, ExternalLink } from 'lucide-react';
 import { toast } from '../../lib/toast';
 import { useDashboardCardTheme } from '../../contexts/dashboardCardTheme';
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 const OSHA_PHONE = '1-800-321-OSHA (6742)';
 const OSHA_LINK = 'https://www.osha.gov/ords/ser/serform.html';
 
@@ -29,10 +40,10 @@ function formatTimeRemaining(event: RapidReportingEvent): string {
 }
 
 const URGENCY_STYLES: Record<RapidReportingEvent['urgency'], string> = {
-  green: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400',
-  yellow: 'bg-amber-500/10 border-amber-500/30 text-amber-400',
-  red: 'bg-red-500/10 border-red-500/30 text-red-400',
-  overdue: 'bg-red-600/20 border-red-500/50 text-red-300',
+  green: 'bg-surface-2 border-line-dark text-bone',
+  yellow: 'bg-surface-2 border-line-dark text-bone',
+  red: 'bg-danger/10 border-danger/40 text-danger',
+  overdue: 'bg-danger/10 border-danger/40 text-danger',
 };
 
 export default function RapidReportingTimer() {
@@ -42,9 +53,10 @@ export default function RapidReportingTimer() {
 
   if (isLoading) {
     return (
-      <div className={`${cardClass} p-4`} role="status" aria-label="Loading rapid reporting status">
-        <div className="flex items-center justify-center py-6 text-white/60">
-          <Loader2 className="w-6 h-6 animate-spin" />
+      <div className={`${cardClass} relative min-w-0 !rounded-none !border !border-line-dark !bg-none !bg-surface-1 !text-bone !shadow-none !backdrop-blur-none p-5`} role="status" aria-label="Loading rapid reporting status">
+        <FrameTicks />
+        <div className="flex items-center justify-center py-6 text-bone-2">
+          <Loader2 className="w-6 h-6 animate-spin motion-reduce:animate-none" />
         </div>
       </div>
     );
@@ -62,26 +74,27 @@ export default function RapidReportingTimer() {
   };
 
   return (
-    <div className={`${cardClass} p-4`} role="region" aria-label="OSHA rapid reporting deadlines">
+    <div className={`${cardClass} relative min-w-0 !rounded-none !border !border-line-dark !bg-none !bg-surface-1 !text-bone !shadow-none !backdrop-blur-none p-5`} role="region" aria-label="OSHA rapid reporting deadlines">
+      <FrameTicks />
       <div className="space-y-4">
       {events.map((event) => (
         <div
           key={event.id}
-          className={`rounded-xl border p-4 ${URGENCY_STYLES[event.urgency]}`}
+          className={`min-w-0 rounded-none border p-4 ${URGENCY_STYLES[event.urgency]}`}
         >
           <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="font-mono font-semibold">{event.case_number}</span>
-            <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-white/10 capitalize">
+            <span className="font-mono text-[11px] uppercase tracking-wide">{event.case_number}</span>
+            <span className="px-2 py-1 rounded-none border border-current font-mono text-[11px] capitalize">
               {event.severity.replace('_', ' ')}
             </span>
           </div>
-          <p className="text-lg sm:text-xl font-bold mb-3 tabular-nums">
+          <p className="type-novel break-words text-[clamp(1.125rem,4vw,1.5rem)] mb-3 tabular-nums">
             {formatTimeRemaining(event)}
           </p>
           <div className="flex flex-wrap gap-2 mb-3 text-sm">
             <a
               href={`tel:+1-800-321-6742`}
-              className="inline-flex items-center gap-1 underline hover:no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-current rounded"
+              className="min-h-11 inline-flex items-center gap-1 underline hover:no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-current rounded-none"
               aria-label={`Call OSHA: ${OSHA_PHONE}`}
             >
               <Phone className="w-4 h-4" />
@@ -91,7 +104,7 @@ export default function RapidReportingTimer() {
               href={OSHA_LINK}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 underline hover:no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-current rounded"
+              className="min-h-11 inline-flex items-center gap-1 underline hover:no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-current rounded-none"
               aria-label="OSHA online reporting form (opens in new tab)"
             >
               <ExternalLink className="w-4 h-4" />
@@ -102,10 +115,10 @@ export default function RapidReportingTimer() {
             type="button"
             onClick={() => handleMarkReported(event.id)}
             disabled={markAsReported.isPending}
-            className="px-4 py-2 rounded-lg border border-current bg-white/10 hover:bg-white/20 font-medium text-sm disabled:opacity-50 inline-flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+            className="cta-ember cta-shape-leaf min-h-11 inline-flex items-center justify-center gap-2 border px-4 py-2 text-sm font-semibold disabled:border-dashed focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
           >
             {markAsReported.isPending ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" />
             ) : null}
             Mark as Reported to OSHA
           </button>

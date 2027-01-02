@@ -17,11 +17,151 @@ import { EnableNotificationsButton } from "../../components/notifications";
 import { ScrollReveal } from "../../motion";
 import { staggerContainer, staggerItem } from "../../motion/presets";
 import { getDeviceCapabilities } from "../../lib/mobilePerf";
-import { glass } from "../../lib/glass";
 import { logger } from "../../lib/logger";
 import CrewStatusAnalytics from "./CrewStatusAnalytics";
 
 const ThemedAnnouncementCard = lazy(() => import("../../components/ThemedAnnouncementCard"));
+
+// Local presentation boundary for independently owned dashboard widgets.
+const DASHBOARD_STYLES = `
+  .gf-orbital {
+    --dashboard-panel: var(--surface-1);
+    --dashboard-text: var(--bone);
+    --dashboard-muted: var(--bone-2);
+    --dashboard-line: var(--line-dark);
+    color: var(--dashboard-text);
+  }
+  .gf-orbital .orbital-paper {
+    --dashboard-panel: var(--paper);
+    --dashboard-text: var(--ink);
+    --dashboard-muted: var(--ink-2);
+    --dashboard-line: var(--line-light);
+    color: var(--dashboard-text);
+    background-color: var(--dashboard-panel);
+  }
+  .gf-orbital :where([class*="rounded-"]) { border-radius: 0 !important; }
+  .gf-orbital :where(img[class*="rounded-full"], .orbital-status) { border-radius: 50% !important; }
+  .gf-orbital :where([class*="shadow"], [class*="backdrop-blur"]) {
+    box-shadow: none !important; backdrop-filter: none !important;
+  }
+  .gf-orbital :where([class*="gradient"], [style*="gradient"], .animate-shimmer) {
+    background-image: none !important;
+  }
+  .gf-orbital :where([class*="bg-["], [class*="bg-purple"], [class*="bg-rose"], [class*="bg-emerald"], [class*="bg-green"], [class*="bg-verdant"], [class*="bg-lime"], [class*="bg-orange"], [class*="bg-amber"], [class*="bg-yellow"], [class*="bg-blue"], [class*="bg-white"], [class*="bg-ink"], [class*="bg-black"], [class*="bg-surface"]) {
+    background-color: var(--dashboard-panel) !important;
+  }
+  .gf-orbital :where([class*="border-"]) { border-color: var(--dashboard-line); }
+  .gf-orbital :where([class*="text-white"], [class*="text-bone"], [class*="text-gray"], [class*="text-slate"], [class*="text-purple"], [class*="text-emerald"], [class*="text-green"], [class*="text-verdant"], [class*="text-lime"], [class*="text-orange"], [class*="text-amber"], [class*="text-yellow"]) {
+    color: var(--dashboard-muted) !important;
+  }
+  .gf-orbital :where(.text-transparent, [class*="title-gradient"]) {
+    color: var(--dashboard-text) !important; -webkit-text-fill-color: currentColor;
+  }
+  .gf-orbital :where(h1, h2, h3, h4, strong) { color: var(--dashboard-text) !important; }
+  .gf-orbital :where([class*="text-rose"], [class*="text-red"], .text-danger) { color: var(--danger) !important; }
+  .gf-orbital :where([class*="text-blue"], [class*="text-sky"], .text-blueprint) { color: var(--blueprint) !important; }
+  .gf-orbital :where(.font-mono, .type-instrument, [class*="text-[10px]"], [class*="text-[11px]"]) {
+    font-family: var(--font-mono); font-size: 11px; line-height: 1.5;
+    letter-spacing: .1em;
+  }
+  .gf-orbital :where(.type-numeric, .tabular-nums, [class*="text-3xl"], [class*="text-4xl"], [class*="text-5xl"], [class*="text-6xl"]):not(h1):not(h2):not(h3) {
+    font-family: var(--font-numeric); font-variant-numeric: tabular-nums;
+    letter-spacing: -.03em;
+  }
+  .gf-orbital .orbital-welcome :is(h1, h2) {
+    font-family: var(--font-novel); font-size: clamp(1.75rem, 4vw, 3.25rem);
+    font-weight: 700; letter-spacing: -.035em; line-height: 1.05;
+  }
+  .gf-orbital .orbital-welcome :is(.type-editorial, .type-editorial-alt, em) {
+    font-family: var(--font-editorial-alt); font-style: italic; font-weight: 400;
+  }
+  .gf-orbital :where(button, a) {
+    min-height: 44px; touch-action: manipulation;
+    transition-property: color, background-color, border-color;
+  }
+  .gf-orbital :where(button) { color: var(--dashboard-text); border-color: var(--dashboard-line); }
+  .gf-orbital :where(button, a):hover { border-color: var(--ember); }
+  .gf-orbital .orbital-primary:hover { background-color: #ff5a1f !important; }
+  .gf-orbital .orbital-status { background-color: var(--verdant) !important; }
+  .gf-orbital .orbital-status-warning { background-color: var(--amber) !important; }
+  .gf-orbital .orbital-status-danger { background-color: var(--danger) !important; }
+  .gf-orbital .orbital-frame { position: relative; }
+  .gf-orbital .orbital-frame::after {
+    content: ''; pointer-events: none; position: absolute; inset: -1px;
+    border: 1px solid currentColor; opacity: .55;
+    clip-path: polygon(0 0, 8px 0, 8px 1px, calc(100% - 8px) 1px, calc(100% - 8px) 0, 100% 0, 100% 8px, calc(100% - 1px) 8px, calc(100% - 1px) calc(100% - 8px), 100% calc(100% - 8px), 100% 100%, calc(100% - 8px) 100%, calc(100% - 8px) calc(100% - 1px), 8px calc(100% - 1px), 8px 100%, 0 100%, 0 calc(100% - 8px), 1px calc(100% - 8px), 1px 8px, 0 8px);
+  }
+  .gf-orbital .orbital-skeleton :where([class*="bg-"]) { background-color: var(--surface-3) !important; }
+  .gf-orbital .orbital-skeleton, .gf-orbital .orbital-skeleton * { animation: none !important; }
+  .gf-orbital .orbital-paper :where([class*="bg-"]) { background-color: var(--paper) !important; }
+  .gf-orbital .orbital-paper :where(p, span, a, button, label, li) { color: var(--dashboard-text); }
+
+  .gf-orbital :is(.anim-glint, .emergency-glow-pulse)::after { display: none; }
+  .gf-orbital .orbital-paper :where([class*="border-"]) { border-color: var(--line-light) !important; }
+  .gf-orbital :is(.cta-ember, .orbital-primary) {
+    background-color: var(--ember) !important; border-color: var(--ember) !important;
+    color: var(--void) !important;
+  }
+  .gf-orbital :is(.cta-ember, .orbital-primary) * { color: inherit !important; }
+  .gf-orbital :is([aria-selected="true"], [aria-pressed="true"]) {
+    background-color: rgb(255 61 0 / .1) !important; border-color: var(--ember) !important;
+    color: var(--ember) !important;
+  }
+  .gf-orbital :is([aria-selected="true"], [aria-pressed="true"]) * { color: var(--ember) !important; }
+  .gf-orbital :is(a, button):hover :is(h3, h4) { color: var(--ember) !important; }
+  .gf-orbital :is(span, div):is([class~="h-1.5"], [class~="h-2"], [class~="h-2.5"]):is([class*="bg-emerald"], [class*="bg-verdant"], [class*="bg-green"]) {
+    border-radius: 50% !important; background-color: var(--verdant) !important;
+  }
+  .gf-orbital :where([role="progressbar"]) { background-color: var(--blueprint) !important; }
+  .gf-orbital :where([class*="fill-emerald"], [class*="fill-green"], [class*="fill-lime"]) { fill: var(--blueprint); }
+  .gf-orbital :where([class*="stroke-emerald"], [class*="stroke-green"], [class*="stroke-lime"]) { stroke: var(--blueprint); }
+  .gf-orbital :where(button, a, input, select, summary):focus-visible {
+    outline: 2px solid var(--ember); outline-offset: 2px;
+  }
+  .gf-orbital :is(.cta-ember, .orbital-primary) {
+    border-radius: 18px 0 18px 0 !important;
+  }
+  .gf-orbital.orbital-modal :where([role="dialog"]) {
+    background-color: var(--surface-1) !important;
+    border: 1px solid var(--line-dark);
+  }
+  .gf-orbital.orbital-modal :where([class*="fixed"][class*="inset-0"]) {
+    background-color: rgb(4 6 5 / .8) !important;
+  }
+  .gf-orbital .orbital-frame:empty { display: none; }
+  .gf-orbital .orbital-paper :is(a, button):not(:disabled):not([aria-disabled="true"]):hover {
+    border-color: var(--ember) !important; background-color: #e6e4df !important;
+  }
+  .gf-orbital .orbital-paper :is(a, button):not(:disabled):not([aria-disabled="true"]):hover :is(h3, h4, span, svg) {
+    color: var(--ember) !important;
+  }
+  .gf-orbital .orbital-metrics :where(.type-numeric, [class*="text-4xl"], [class*="text-5xl"], [class*="text-6xl"]) {
+    font-family: var(--font-numeric); font-variant-numeric: tabular-nums; letter-spacing: -.03em;
+  }
+  .gf-orbital :where(select) {
+    min-height: 44px; appearance: none; padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238a9a8e' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") !important;
+    background-position: right .75rem center; background-repeat: no-repeat; background-size: 1rem;
+  }
+  .gf-orbital :is(button, input, select, textarea):disabled {
+    background-color: transparent !important; color: var(--dashboard-muted) !important;
+    border: 1px dashed var(--dashboard-line) !important;
+  }
+  @media (max-width: 639px) {
+    .gf-orbital :where(.grid, .flex, section, article) { min-width: 0; }
+    .gf-orbital :where(p, h1, h2, h3, h4) { overflow-wrap: anywhere; }
+    .gf-orbital .orbital-welcome :is(h1, h2) { font-size: clamp(1.75rem, 7vw, 2.5rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gf-orbital *, .gf-orbital *::before, .gf-orbital *::after {
+      animation: none !important; transition: none !important;
+      filter: none !important;
+    }
+    .gf-orbital :where([style*="transform"], [class*="animate-"]) { transform: none !important; }
+  }
+`;
+
+const PANEL = "orbital-frame rounded-none border border-line-dark bg-surface-1";
 
 export default function GeneralForemanDashboard() {
   const { role, setSession, signOut } = useAuth();
@@ -30,7 +170,7 @@ export default function GeneralForemanDashboard() {
   const [showIncidentModal, setShowIncidentModal] = useState(false);
   const shouldReduceMotion = caps.prefersReducedMotion || caps.isLowEnd;
 
-  // Get common nav cards with purple theme
+  // Keep shared navigation configuration and destinations
   const commonCards = useMemo(() => getCommonNavCards("purple"), []);
 
   // Sign out handler - must be called before any conditional returns
@@ -47,17 +187,18 @@ export default function GeneralForemanDashboard() {
   // Access control - redirect if not authorized (AFTER all hooks)
   if (role !== "general_foreman" && role !== "admin") {
     return (
-      <DashboardLayout title="Access Denied">
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="text-center">
-            <div className="w-20 h-20 rounded-full bg-[#5EE898]/10 flex items-center justify-center mx-auto mb-4">
-              <HardHat className="w-10 h-10 text-[#5EE898]" />
+      <DashboardLayout title="Access Denied" hideHeader>
+        <div className="gf-orbital mx-auto flex min-h-[50vh] w-full max-w-[1320px] items-center justify-center py-6">
+          <div className="orbital-frame w-full max-w-md border border-line-dark bg-surface-1 p-6 text-left sm:p-8">
+            <style>{DASHBOARD_STYLES}</style>
+            <div className="w-14 h-14 rounded-none border border-line-dark bg-surface-2 flex items-center justify-center mx-auto mb-4">
+              <HardHat className="w-7 h-7 text-danger" />
             </div>
-            <h2 className="text-2xl font-bold text-white mb-2">Access Denied</h2>
-            <p className="text-gray-400 mb-6">You don't have permission to view this page.</p>
+            <h2 className="type-novel text-3xl text-bone mb-2">Access Denied</h2>
+            <p className="text-bone-2 mb-6">You don't have permission to view this page.</p>
             <button
               onClick={() => navigate(getRoleDashboard(role))}
-              className="px-6 py-3 bg-[#5EE898] hover:bg-[#2FA45A] text-white rounded-xl font-semibold transition-colors"
+              className="orbital-primary min-h-11 border px-5 py-3 text-sm font-semibold transition-colors motion-reduce:transition-none"
             >
               Return to Dashboard
             </button>
@@ -69,9 +210,10 @@ export default function GeneralForemanDashboard() {
 
   return (
     <DashboardLayout title="General Foreman Dashboard" pageHeading>
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pb-4 pt-4 sm:pt-6">
-        {/* Compact Welcome Header - Purple Theme */}
-        <div className="mb-5 md:mb-6">
+      <div className="gf-orbital mx-auto w-full max-w-[1320px] pb-6 pt-3 sm:pt-4">
+        <style>{DASHBOARD_STYLES}</style>
+        {/* Shared welcome header remains the single editorial title. */}
+        <div className="orbital-welcome mb-4 sm:mb-5">
           <WelcomeHeader
             theme="purple"
             onSignOut={handleSignOut}
@@ -81,19 +223,21 @@ export default function GeneralForemanDashboard() {
         </div>
 
         {/* Main content area */}
-        <div className="space-y-5 md:space-y-6">
+        <div className="space-y-6 sm:space-y-8">
           {/* Announcements Section */}
           <ScrollReveal variant="fadeUp" delay={0}>
             <Suspense fallback={
-              <div className="rounded-leaf border border-bone-50/[0.08] bg-ink-900/70 p-5 space-y-3 animate-pulse">
-                <div className="h-3 w-32 bg-white/10 rounded-full" />
+              <div className="orbital-frame orbital-skeleton space-y-3 border border-line-dark bg-surface-1 p-5">
+                <div className="h-3 w-32 bg-surface-3 rounded-none" />
                 <div className="space-y-2">
-                  <div className="h-3 w-full bg-white/10 rounded-full" />
-                  <div className="h-3 w-3/4 bg-white/10 rounded-full" />
+                  <div className="h-3 w-full bg-surface-3 rounded-none" />
+                  <div className="h-3 w-3/4 bg-surface-3 rounded-none" />
                 </div>
               </div>
             }>
-              <ThemedAnnouncementCard theme="purple" />
+              <div className="orbital-paper orbital-frame min-w-0">
+                <ThemedAnnouncementCard theme="purple" />
+              </div>
             </Suspense>
           </ScrollReveal>
 
@@ -104,11 +248,11 @@ export default function GeneralForemanDashboard() {
               <motion.div 
                 className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3"
                 variants={shouldReduceMotion ? undefined : staggerContainer}
-                initial="hidden"
+                initial={false}
                 animate="visible"
               >
                 {commonCards.map((card) => (
-                  <motion.div key={card.to} variants={shouldReduceMotion ? undefined : staggerItem}>
+                  <motion.div key={card.to} className="orbital-frame min-w-0 border border-line-dark bg-surface-1" variants={shouldReduceMotion ? undefined : staggerItem}>
                     <BrandedNavCard
                       title={card.title}
                       description={card.description}
@@ -131,27 +275,27 @@ export default function GeneralForemanDashboard() {
                 {/* Safety Compliance - hero card spanning 3 cols */}
                 <Link
                   to="/general-foreman/safety-compliance"
-                  className={`${glass.cardPurple} md:col-span-3 p-5 sm:p-6 group transition-all duration-200 hover:border-purple-400/40 hover:shadow-glow block`}
+                  className={`${PANEL} md:col-span-3 p-5 sm:p-6 group min-h-11 transition-colors duration-150 hover:border-ember motion-reduce:transition-none block`}
                 >
                   <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center flex-shrink-0">
-                      <Shield className="w-6 h-6 sm:w-7 sm:h-7 text-purple-300" />
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-none bg-surface-2 border border-line-dark flex items-center justify-center flex-shrink-0">
+                      <Shield className="w-6 h-6 sm:w-7 sm:h-7 text-bone-2" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-display text-2xl sm:text-3xl font-light text-bone-50 group-hover:text-lime-100 transition-colors">
+                      <h3 className="type-novel text-xl sm:text-2xl font-semibold text-bone-50 group-hover:text-ember transition-colors">
                         Safety Compliance
                       </h3>
-                      <p className="text-sm text-white/60 mt-1 leading-relaxed">
+                      <p className="text-sm text-bone-2 mt-1 leading-relaxed">
                         Review JSA submissions, audit crew safety reports, and export compliance records.
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4 mt-4 pt-3 border-t border-purple-500/15">
-                    <div className="flex items-center gap-1.5 text-xs text-purple-300/80">
+                  <div className="flex items-center gap-4 mt-4 pt-3 border-t border-line-dark">
+                    <div className="flex items-center gap-1.5 font-mono text-[11px] text-bone-2">
                       <Shield className="w-3.5 h-3.5" aria-hidden />
                       JSA Review
                     </div>
-                    <span className="text-xs text-purple-300/50 group-hover:text-purple-200/70 transition-colors ml-auto">
+                    <span className="font-mono text-[11px] text-bone-2 group-hover:text-ember transition-colors ml-auto">
                       View all &rarr;
                     </span>
                   </div>
@@ -161,29 +305,29 @@ export default function GeneralForemanDashboard() {
                 <div className="md:col-span-2 grid grid-cols-1 gap-3">
                   <Link
                     to="/crew-oversight"
-                    className={`${glass.subtlePurple} p-4 group transition-all duration-200 hover:border-purple-400/35 block`}
+                    className={`${PANEL} p-4 group min-h-11 transition-colors duration-150 hover:border-ember motion-reduce:transition-none block`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-purple-500/15 border border-purple-400/25 flex items-center justify-center flex-shrink-0">
-                        <Users className="w-5 h-5 text-purple-300" />
+                      <div className="w-10 h-10 rounded-none bg-surface-2 border border-line-dark flex items-center justify-center flex-shrink-0">
+                        <Users className="w-5 h-5 text-bone-2" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h4 className="text-sm font-semibold text-white group-hover:text-purple-100 transition-colors">Crew Oversight</h4>
-                        <p className="text-xs text-white/50 mt-0.5 truncate">Monitor assignments and progress</p>
+                        <h4 className="type-novel text-sm text-bone group-hover:text-ember transition-colors">Crew Oversight</h4>
+                        <p className="font-mono text-[11px] text-bone-2 mt-0.5">Monitor assignments and progress</p>
                       </div>
                     </div>
                   </Link>
                   <Link
                     to="/general-foreman/equipment-logs"
-                    className={`${glass.subtlePurple} p-4 group transition-all duration-200 hover:border-purple-400/35 block`}
+                    className={`${PANEL} p-4 group min-h-11 transition-colors duration-150 hover:border-ember motion-reduce:transition-none block`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-purple-500/15 border border-purple-400/25 flex items-center justify-center flex-shrink-0">
-                        <Truck className="w-5 h-5 text-purple-300" />
+                      <div className="w-10 h-10 rounded-none bg-surface-2 border border-line-dark flex items-center justify-center flex-shrink-0">
+                        <Truck className="w-5 h-5 text-bone-2" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h4 className="text-sm font-semibold text-white group-hover:text-purple-100 transition-colors">Equipment Logs</h4>
-                        <p className="text-xs text-white/50 mt-0.5 truncate">DVIR and inspections</p>
+                        <h4 className="type-novel text-sm text-bone group-hover:text-ember transition-colors">Equipment Logs</h4>
+                        <p className="font-mono text-[11px] text-bone-2 mt-0.5">DVIR and inspections</p>
                       </div>
                     </div>
                   </Link>
@@ -193,17 +337,17 @@ export default function GeneralForemanDashboard() {
               {/* Employee Attendance - full width card */}
               <Link
                 to="/general-foreman/attendance"
-                className={`${glass.subtlePurple} p-4 group transition-all duration-200 hover:border-purple-400/35 block`}
+                className={`${PANEL} p-4 group min-h-11 transition-colors duration-150 hover:border-ember motion-reduce:transition-none block`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-purple-500/15 border border-purple-400/25 flex items-center justify-center flex-shrink-0">
-                    <CalendarCheck className="w-5 h-5 text-purple-300" />
+                  <div className="w-10 h-10 rounded-none bg-surface-2 border border-line-dark flex items-center justify-center flex-shrink-0">
+                    <CalendarCheck className="w-5 h-5 text-bone-2" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h4 className="text-sm font-semibold text-white group-hover:text-purple-100 transition-colors">Employee Attendance</h4>
-                    <p className="text-xs text-white/50 mt-0.5">Track daily attendance for all crew members</p>
+                    <h4 className="type-novel text-sm text-bone group-hover:text-ember transition-colors">Employee Attendance</h4>
+                    <p className="font-mono text-[11px] text-bone-2 mt-0.5">Track daily attendance for all crew members</p>
                   </div>
-                  <span className="text-xs text-purple-300/50 group-hover:text-purple-200/70 transition-colors flex-shrink-0 hidden sm:block">
+                  <span className="font-mono text-[11px] text-bone-2 group-hover:text-ember transition-colors flex-shrink-0 hidden sm:block">
                     Open &rarr;
                   </span>
                 </div>
@@ -215,21 +359,27 @@ export default function GeneralForemanDashboard() {
           <ScrollReveal variant="fadeUp" delay={0.2}>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {/* Safety Incidents */}
-              <SafetyIncidentsList onLogIncident={() => setShowIncidentModal(true)} />
+              <div className="orbital-paper orbital-frame min-w-0">
+                <SafetyIncidentsList onLogIncident={() => setShowIncidentModal(true)} />
+              </div>
               
-              {/* Safety Leaderboard - Purple Theme */}
-              <SafetyPointsLeaderboard 
+              {/* Safety leaderboard */}
+              <div className="orbital-frame min-w-0 border border-line-dark bg-surface-1">
+                <SafetyPointsLeaderboard
                 theme="purple" 
                 compact 
                 maxEntries={5} 
                 showAnalyticsLink={false}
-              />
+                />
+              </div>
             </div>
           </ScrollReveal>
 
           {/* Crew Status Analytics Section */}
           <ScrollReveal variant="fadeUp" delay={0.25}>
-            <CrewStatusAnalytics />
+            <div className="orbital-frame orbital-metrics min-w-0">
+              <CrewStatusAnalytics />
+            </div>
           </ScrollReveal>
 
           {/* Push Notifications Toggle */}
@@ -243,10 +393,12 @@ export default function GeneralForemanDashboard() {
 
       {/* Incident Logging Modal - portaled so it sits above layout */}
       {createPortal(
-        <IncidentLoggingModal
-          isOpen={showIncidentModal}
-          onClose={() => setShowIncidentModal(false)}
-        />,
+        <div className="gf-orbital orbital-modal">
+          <IncidentLoggingModal
+            isOpen={showIncidentModal}
+            onClose={() => setShowIncidentModal(false)}
+          />
+        </div>,
         document.body
       )}
     </DashboardLayout>

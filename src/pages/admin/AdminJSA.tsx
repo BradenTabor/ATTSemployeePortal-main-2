@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
+import { createPortal } from "react-dom";
+import { Z } from "../../lib/zIndex";
+import { useModalOverlay } from "../../hooks/useModalOverlay";
 import { useAdminJSAQuery } from "../../hooks/queries/useAdminJSAQuery";
 import { useDailyJSAStats } from "../../hooks/queries/useDailyJSAStats";
 import { motion, AnimatePresence } from "framer-motion";
@@ -33,9 +36,6 @@ import {
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { useAuth } from "../../contexts/AuthContext";
 import { supabase } from "../../lib/supabaseClient";
-import TableSkeleton from "../../components/skeletons/TableSkeleton";
-import CardListSkeleton from "../../components/skeletons/CardListSkeleton";
-import { TextEffect } from "../../components/ui/TextEffect";
 import { getDeviceCapabilities } from "../../lib/mobilePerf";
 import {
   DataExporter,
@@ -54,7 +54,6 @@ import {
   PAGE_SIZE_OPTIONS,
   DEFAULT_PAGE_SIZE,
   STATUS_FILTERS,
-  STATUS_BADGE,
   TYPE_FILTERS,
   JSA_EXPORT_COLUMNS,
   JSA_PDF_EXPORT_COLUMNS,
@@ -66,13 +65,34 @@ import {
   persistAdminJSAState,
   loadAdminJSAState,
 } from "./admin-jsa";
+import { JsaFrameTicks, JsaStatusBadge } from "./admin-jsa/components";
 
 // Use STATUS_FILTERS from module
 const statusFilters = STATUS_FILTERS;
 
 // Use imported constants from module
 const jsaExportColumns = JSA_EXPORT_COLUMNS;
-const statusBadge = STATUS_BADGE;
+
+const DARK_BUTTON = "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-1 px-3 py-2 text-sm font-medium text-bone transition-colors hover:bg-surface-3 active:bg-void focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
+const PAPER_BUTTON = "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-line-light bg-paper px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper-3 active:bg-paper-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
+const PAPER_FIELD = "min-h-11 min-w-0 max-w-full rounded-none border border-line-light bg-paper px-3 py-2 text-base text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember [color-scheme:light]";
+
+function JsaLoadingSkeleton({ rows }: { rows: number }) {
+  return (
+    <div role="status" aria-label="Loading JSA records" className="space-y-4 bg-paper p-4 text-ink sm:p-6">
+      <span className="sr-only">Loading JSA records…</span>
+      <div className="h-4 w-36 bg-ink/20 motion-safe:animate-pulse" aria-hidden="true" />
+      {Array.from({ length: rows }, (_, index) => (
+        <div key={index} aria-hidden="true" className="grid grid-cols-[1fr_2fr] gap-4 border-t border-line-light py-4 sm:grid-cols-4">
+          <div className="h-3 w-3/4 bg-ink/15 motion-safe:animate-pulse" />
+          <div className="h-3 bg-ink/20 motion-safe:animate-pulse" />
+          <div className="hidden h-3 w-3/4 bg-ink/15 motion-safe:animate-pulse sm:block" />
+          <div className="hidden h-3 w-1/2 bg-ink/15 motion-safe:animate-pulse sm:block" />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function AdminJSAContent() {
   const { isAdmin, user, role } = useAuth();
@@ -146,14 +166,14 @@ export function AdminJSAContent() {
     if (typeof saved.showFilters === "boolean") setShowFilters(saved.showFilters);
   }, []);
 
-  // Update selectedId when records change (select first if current selection not in list)
+  // Preserve an explicit selection; loading/filtering must not open a dialog.
   useEffect(() => {
     if (records.length > 0) {
       setSelectedId((prev) => {
         if (prev && records.some((row) => row.id === prev)) {
           return prev;
         }
-        return records[0]?.id ?? null;
+        return null;
       });
     } else {
       setSelectedId(null);
@@ -363,8 +383,13 @@ export function AdminJSAContent() {
   }, [sortField, sortDirection, statusFilter, dateFilter, dateEndFilter, searchQuery, signatureFilter, userFilter, allUsers, user?.id, role, typeFilter]);
 
   // Keyboard shortcuts
+  const closeDetail = useCallback(() => {
+    if (!document.querySelector('[aria-label="Paper JSA photo (full size)"]')) setSelectedId(null);
+  }, []);
+  const { modalRef } = useModalOverlay({ isOpen: selectedId !== null, onClose: closeDetail, zIndex: Z.modal });
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector('[aria-label="Paper JSA photo (full size)"]')) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
 
       if (e.key === "ArrowLeft" && page > 1) {
@@ -397,11 +422,12 @@ export function AdminJSAContent() {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-900 via-black to-neutral-900 flex items-center justify-center">
-        <div className="text-center">
-          <Shield className="w-16 h-16 text-red-400 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-white mb-2">Access Denied</h2>
-          <p className="text-gray-400">You do not have permission to view this page.</p>
+      <div className="flex min-h-screen items-center justify-center bg-void px-5 text-bone">
+        <div className="relative w-full max-w-lg border border-line-dark bg-surface-1 p-8 text-center">
+          <JsaFrameTicks />
+          <Shield className="mx-auto mb-6 h-12 w-12 text-danger" />
+          <h2 className="type-novel mb-3 text-3xl text-bone">Access Denied</h2>
+          <p className="text-bone-2">You do not have permission to view this page.</p>
         </div>
       </div>
     );
@@ -432,19 +458,19 @@ export function AdminJSAContent() {
     const isActive = sortField === field;
     return (
       <th
-        className={`px-4 py-3 text-left cursor-pointer hover:bg-white/5 transition-colors group ${className}`}
+        className={`group h-11 cursor-pointer px-4 py-4 text-left transition-colors hover:bg-paper-3 motion-reduce:transition-none ${className}`}
         onClick={() => handleSort(field)}
       >
         <div className="flex items-center gap-1.5">
           <span>{children}</span>
           {isActive ? (
             sortDirection === "asc" ? (
-              <SortAsc className="w-3.5 h-3.5 text-[#F4F7F2]" />
+              <SortAsc className="w-3.5 h-3.5 text-ink" />
             ) : (
-              <SortDesc className="w-3.5 h-3.5 text-[#F4F7F2]" />
+              <SortDesc className="w-3.5 h-3.5 text-ink" />
             )
           ) : (
-            <ArrowUpDown className="w-3.5 h-3.5 text-[#B8C4B6]/50 group-hover:text-[#F4F7F2] transition-colors" />
+            <ArrowUpDown className="w-3.5 h-3.5 text-ink-2 group-hover:text-ink transition-colors" />
           )}
         </div>
       </th>
@@ -452,123 +478,40 @@ export function AdminJSAContent() {
   };
 
   return (
-    <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 pb-4 pt-4 sm:pt-6">
-        {/* Premium Glass Header - Gold Theme */}
-        <div className="mb-5 md:mb-6">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="relative"
-          >
-            <div
-              className="relative overflow-hidden rounded-leaf-sm md:rounded-leaf border border-white/[0.12] shadow-[0_8px_32px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.1)]"
-              style={{
-                background:
-                  "linear-gradient(145deg, rgba(221,255,133, 0.1) 0%, rgba(30,42,35, 0.65) 40%, rgba(11,16,13, 0.75) 100%)",
-                backdropFilter: "blur(24px) saturate(1.6)",
-                WebkitBackdropFilter: "blur(24px) saturate(1.6)",
-              }}
-            >
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    "linear-gradient(125deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 25%, transparent 50%)",
-                }}
-              />
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 40%)" }}
-              />
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background: "radial-gradient(ellipse at 25% 0%, rgba(221,255,133, 0.2) 0%, transparent 45%)",
-                }}
-              />
-              <div
-                className="absolute top-0 left-0 w-32 h-32 pointer-events-none"
-                style={{
-                  background: "radial-gradient(circle at 20% 20%, rgba(255,255,255,0.12) 0%, transparent 50%)",
-                }}
-              />
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-white/5 via-white/25 to-white/5 rounded-t-[inherit]" />
-              <div className="absolute top-0 left-0 bottom-0 w-[1px] bg-gradient-to-b from-white/20 via-white/5 to-transparent rounded-l-[inherit]" />
-
-              <div className="relative px-5 py-4 md:px-7 md:py-5">
-                <div className="flex items-center gap-3 mb-3">
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.4, delay: 0.2 }}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F4F7F2]/15 border border-[#F4F7F2]/30"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-[#F4F7F2]" />
-                    <span className="text-[10px] uppercase text-[#E4EAE1] font-mono font-medium tracking-[0.14em]">
-                      Admin • Safety
-                    </span>
-                  </motion.div>
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.4, delay: 0.3 }}
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#121A15]/60 border border-[#F4F7F2]/20"
-                  >
-                    <ClipboardList className="w-3 h-3 text-[#F4F7F2]" />
-                    <span className="text-[9px] uppercase text-[#E4EAE1]/70 font-mono font-medium tracking-[0.14em]">
-                      {statusFilter === "all" ? "All statuses" : statusFilter}
-                    </span>
-                  </motion.div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <motion.div
-                    initial={{ scaleY: 0, opacity: 0 }}
-                    animate={{ scaleY: 1, opacity: 1 }}
-                    transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                    className="w-1 h-14 md:h-16 rounded-full bg-gradient-to-b from-[#E4EAE1] via-[#F4F7F2] to-[#8DF5A8] origin-top flex-shrink-0"
-                    style={{ boxShadow: "0 0 20px rgba(221,255,133, 0.5), 0 0 40px rgba(221,255,133, 0.25)" }}
-                  />
-                  <div className="flex-1 min-w-0">
-                    {enableAnimations ? (
-                      <TextEffect
-                        as="h1"
-                        preset="blurSlide"
-                        per="char"
-                        delay={0.15}
-                        className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]"
-                        segmentWrapperClassName="text-glow"
-                      >
-                        Job Safety Analysis Oversight
-                      </TextEffect>
-                    ) : (
-                      <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">
-                        Job Safety Analysis Oversight
-                      </h1>
-                    )}
-                    <motion.p
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.5, delay: 0.7 }}
-                      className="mt-1.5 md:mt-2 text-xs sm:text-sm text-[#E4EAE1]/50 font-medium leading-relaxed max-w-xl"
-                    >
-                      Audit crew submissions, manage drafts, and surface field hazards • Use arrow keys to navigate
-                    </motion.p>
-                  </div>
-                </div>
-              </div>
-              <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-black/30 to-transparent" />
-              <div className="absolute top-0 right-0 bottom-0 w-[1px] bg-gradient-to-b from-transparent via-black/20 to-transparent" />
+    <div className="mx-auto w-full min-w-0 max-w-[1320px] pb-8 pt-6 text-bone sm:pt-8">
+        <header className="relative mb-6 border border-line-dark bg-surface-1 p-5 sm:p-8">
+          <JsaFrameTicks />
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line-dark pb-4">
+            <p className="flex items-center gap-2 font-mono text-[11px] uppercase leading-5 tracking-[0.12em] text-bone-2">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              Admin • Safety
+            </p>
+            <p className="flex items-center gap-2 font-mono text-[11px] uppercase leading-5 tracking-[0.12em] text-bone-2">
+              <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
+              {statusFilter === "all" ? "All statuses" : statusFilter}
+            </p>
+          </div>
+          <div className="flex items-end justify-between gap-6">
+            <div className="min-w-0 max-w-3xl">
+              <h1 className={`type-novel text-[clamp(2rem,5vw,4rem)] text-bone ${enableAnimations ? "anim-ink-in" : ""}`}>
+                Job Safety Analysis <span className="type-editorial-alt block">Oversight</span>
+              </h1>
+              <p className="mt-5 max-w-xl text-sm leading-relaxed text-bone-2 sm:text-base">
+                Audit crew submissions, manage drafts, and surface field hazards • Use arrow keys to navigate
+              </p>
             </div>
-          </motion.div>
-        </div>
+            <div aria-hidden="true" className="hidden h-28 w-28 shrink-0 items-center justify-center border border-blueprint/30 text-blueprint lg:flex">
+              <Shield className="h-16 w-16 stroke-[0.75]" />
+            </div>
+          </div>
+        </header>
 
         {/* Quick Stats Dashboard */}
         <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3 mb-4 sm:mb-5"
+          initial={false}
+          animate={{ opacity: 1 }}
+          transition={{ duration: enableAnimations ? 0.12 : 0 }}
+          className="anim-stagger mb-6 grid auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5 [&>:last-child]:col-span-2 sm:[&>:last-child]:col-span-1"
         >
           <StatCard icon={<FileText />} label="Total JSAs" value={stats.total} color="gold" />
           <StatCard icon={<FileEdit />} label="Drafts" value={stats.drafts} color="amber" />
@@ -580,13 +523,13 @@ export function AdminJSAContent() {
         <div className="space-y-4">
           {/* Status Tabs & Actions */}
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            initial={false}
+            animate={{ opacity: 1 }}
+            transition={{ duration: enableAnimations ? 0.12 : 0 }}
+            className="flex flex-col justify-between gap-3 md:flex-row md:flex-wrap md:items-center"
           >
-            {/* Status Filter Buttons - Scrollable on mobile */}
-            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 sm:pb-0 -mx-2 px-2 sm:mx-0 sm:px-0 scrollbar-thin scrollbar-thumb-[#F4F7F2]/20 hover:scale-[1.02]">
+            {/* Status Filter Buttons */}
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
               {statusFilters.map((filter) => {
                 const isActive = statusFilter === filter.value;
                 const count =
@@ -598,19 +541,18 @@ export function AdminJSAContent() {
                     key={filter.value}
                     type="button"
                     onClick={() => setStatusFilter(filter.value as "all" | "draft" | "completed")}
-                    whileTap={{ scale: 0.98 }}
-                    className={`inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-leaf-sm text-xs sm:text-sm font-semibold transition-all duration-200 min-h-[40px] sm:min-h-[44px] flex-shrink-0 ${
+                    className={`inline-flex min-h-11 items-center justify-center gap-2 border px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ${
                       isActive
-                        ? "bg-gradient-to-r from-[#E4EAE1] via-[#F4F7F2] to-[#8DF5A8] text-[#040605] shadow-[0_8px_25px_rgba(221,255,133,0.35)]"
-                        : "bg-[#0B100D]/70 border border-[#E4EAE1]/20 text-[#E4EAE1]/80 hover:border-[#F4F7F2]/40 hover:text-white active:bg-[#F4F7F2]/10"
+                        ? "cta-ember cta-shape-tab border-ember bg-ember text-void"
+                        : "rounded-none border-line-dark bg-surface-1 text-bone hover:bg-surface-3 active:bg-void"
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     <span className="hidden xs:inline">{filter.label}</span>
                     <span className="xs:hidden">{filter.label.slice(0, 3)}</span>
                     <span
-                      className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-xs ${
-                        isActive ? "bg-[#040605]/20 text-[#040605]" : "bg-white/10 text-[#E4EAE1]"
+                      className={`px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
+                        isActive ? "bg-void/10 text-void" : "bg-surface-3 text-bone"
                       }`}
                     >
                       {count}
@@ -621,36 +563,34 @@ export function AdminJSAContent() {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center gap-2 flex-shrink-0 hover:scale-[1.02]">
+            <div className="flex shrink-0 items-center gap-2">
               <motion.button
-                whileTap={{ scale: 0.98 }}
                 onClick={() => setShowFilters(!showFilters)}
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-lg sm:rounded-xl text-xs sm:text-sm font-medium bg-[#0B100D]/70 border border-[#E4EAE1]/20 text-[#E4EAE1]/80 hover:border-[#F4F7F2]/40 hover:text-white active:bg-[#F4F7F2]/10 transition-all min-h-[44px]"
+                className={DARK_BUTTON}
               >
                 <Filter className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span className="hidden sm:inline">{showFilters ? "Hide" : "Show"} Filters</span>
                 <span className="sm:hidden">Filter</span>
-                <ChevronDown className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform ${showFilters ? "rotate-180" : ""}`} />
+                <ChevronDown className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform motion-reduce:transition-none ${showFilters ? "rotate-180" : ""}`} />
               </motion.button>
 
               {/* Export Dropdown */}
-              <div className="relative group hover:scale-[1.02]">
+              <div className="relative group">
                 <motion.button
-                  whileTap={{ scale: 0.98 }}
                   disabled={isExporting}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-lg sm:rounded-xl text-xs sm:text-sm font-medium bg-[#0B100D]/70 border border-[#E4EAE1]/20 text-[#E4EAE1]/80 hover:border-[#F4F7F2]/40 hover:text-white active:bg-[#F4F7F2]/10 transition-all disabled:opacity-50 min-h-[40px] sm:min-h-[44px]"
+                  className={DARK_BUTTON}
                 >
                   <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                  <span className="hidden sm:inline">{isExporting ? "Exporting..." : "Export"}</span>
+                  <span>{isExporting ? "Exporting..." : "Export"}</span>
                 </motion.button>
-                <div className="absolute right-0 top-full mt-1 w-28 sm:w-32 bg-[#0B100D] border border-[#E4EAE1]/20 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-20">
-                  <button type="button" onClick={() => handleExport("csv")} disabled={isExporting} aria-label="Export JSA as CSV" className="w-full flex items-center gap-2 px-3 py-2.5 text-xs text-[#E4EAE1]/70 hover:text-white hover:bg-white/5 active:bg-white/10 transition-colors rounded-t-xl min-h-[44px] focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 focus-visible:ring-inset">
+                <div className="invisible absolute right-0 top-full z-20 mt-1 w-36 border border-line-dark bg-surface-1 group-hover:visible group-focus-within:visible">
+                  <button type="button" onClick={() => handleExport("csv")} disabled={isExporting} aria-label="Export JSA as CSV" className={`${DARK_BUTTON} w-full justify-start border-0`}>
                     <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden /> CSV
                   </button>
-                  <button type="button" onClick={() => handleExport("excel")} disabled={isExporting} aria-label="Export JSA as Excel" className="w-full flex items-center gap-2 px-3 py-2.5 text-xs text-[#E4EAE1]/70 hover:text-white hover:bg-white/5 active:bg-white/10 transition-colors min-h-[44px] focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 focus-visible:ring-inset">
+                  <button type="button" onClick={() => handleExport("excel")} disabled={isExporting} aria-label="Export JSA as Excel" className={`${DARK_BUTTON} w-full justify-start border-0`}>
                     <Table className="w-3.5 h-3.5" aria-hidden /> Excel
                   </button>
-                  <button type="button" onClick={() => handleExport("pdf")} disabled={isExporting} aria-label="Export JSA as PDF" className="w-full flex items-center gap-2 px-3 py-2.5 text-xs text-[#E4EAE1]/70 hover:text-white hover:bg-white/5 active:bg-white/10 transition-colors rounded-b-xl min-h-[44px] focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 focus-visible:ring-inset">
+                  <button type="button" onClick={() => handleExport("pdf")} disabled={isExporting} aria-label="Export JSA as PDF" className={`${DARK_BUTTON} w-full justify-start border-0`}>
                     <FileDown className="w-3.5 h-3.5" aria-hidden /> PDF
                   </button>
                 </div>
@@ -662,16 +602,17 @@ export function AdminJSAContent() {
           <AnimatePresence>
             {showFilters && (
               <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.3 }}
+                initial={false}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: enableAnimations ? 0.12 : 0 }}
                 className="overflow-hidden"
               >
-                <div className="rounded-leaf-sm sm:rounded-leaf border border-[#E4EAE1]/20 bg-gradient-to-br from-[#121A15] via-[#0B100D] to-[#040605] p-3 sm:p-5 space-y-3 sm:space-y-4 shadow-[0_25px_50px_rgba(0,0,0,0.55)]">
+                <div className="relative space-y-4 border border-line-light bg-paper p-4 text-ink sm:p-6">
+                  <JsaFrameTicks />
                   {/* Filter Header */}
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs uppercase sm:tracking-[0.3em] text-[#F4F7F2] font-mono font-medium tracking-[0.14em]">
+                    <div className="flex items-center gap-2 font-mono text-[11px] uppercase leading-5 tracking-[0.12em] text-ink">
                       <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       <span className="hidden xs:inline">Search & Filter</span>
                       <span className="xs:hidden">Filters</span>
@@ -679,12 +620,13 @@ export function AdminJSAContent() {
                     <AnimatePresence>
                       {hasActiveFilters && (
                         <motion.button
-                          initial={{ opacity: 0, x: 10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: 10 }}
+                          initial={false}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: enableAnimations ? 0.12 : 0 }}
                           type="button"
                           onClick={clearAllFilters}
-                          className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-semibold text-[#E4EAE1]/80 hover:text-white active:text-white bg-white/5 border border-white/10 hover:border-[#F4F7F2]/40 active:bg-[#F4F7F2]/10 transition-all min-h-[32px] sm:min-h-[36px]"
+                          className={PAPER_BUTTON}
                         >
                           <X className="w-3 h-3" />
                           <span className="hidden sm:inline">Clear all</span>
@@ -694,28 +636,28 @@ export function AdminJSAContent() {
                     </AnimatePresence>
                   </div>
 
-                  <div className="grid gap-2 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 [&>div]:min-w-0">
                     {/* Search Input */}
                     <div className="relative sm:col-span-2 lg:col-span-2">
-                      <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#8A9A8E] absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2" />
+                      <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-ink-2 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         placeholder="Location, circuit, notes..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full rounded-xl sm:rounded-leaf-sm bg-[#040605]/70 border border-[#F4F7F2]/25 pl-8 sm:pl-10 pr-3 sm:pr-4 py-2 sm:py-2.5 text-xs sm:text-sm text-[#F4F7F2] placeholder:text-[#8A9A8E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60 min-h-[40px] sm:min-h-[44px]"
+                        className={`${PAPER_FIELD} w-full pl-9`}
                       />
                     </div>
 
                     {/* User Filter Dropdown */}
                     <div className="relative">
-                      <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#8A9A8E] absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
+                      <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-ink-2 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
                       <select
                         value={userFilter}
                         onChange={(e) => setUserFilter(e.target.value)}
                         aria-label="Filter by user"
                         title="Filter by user"
-                        className="w-full rounded-xl sm:rounded-leaf-sm bg-[#040605]/70 border border-[#F4F7F2]/25 pl-8 sm:pl-10 pr-8 sm:pr-4 py-2 sm:py-2.5 text-xs sm:text-sm text-[#F4F7F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60 appearance-none cursor-pointer min-h-[40px] sm:min-h-[44px]"
+                        className={`${PAPER_FIELD} w-full appearance-none cursor-pointer pl-9 pr-9`}
                       >
                         <option value="">All Users</option>
                         {allUsers.map((user) => (
@@ -724,18 +666,18 @@ export function AdminJSAContent() {
                           </option>
                         ))}
                       </select>
-                      <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#8A9A8E] absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-ink-2 absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     </div>
 
                     {/* Type Filter (Digital / Paper) */}
                     <div className="relative">
-                      <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#8A9A8E] absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
+                      <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-ink-2 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
                       <select
                         value={typeFilter}
                         onChange={(e) => setTypeFilter(e.target.value as "all" | "digital" | "paper")}
                         aria-label="Filter by submission type"
                         title="Filter by type"
-                        className="w-full rounded-xl sm:rounded-leaf-sm bg-[#040605]/70 border border-[#F4F7F2]/25 pl-8 sm:pl-10 pr-8 sm:pr-4 py-2 sm:py-2.5 text-xs sm:text-sm text-[#F4F7F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60 appearance-none cursor-pointer min-h-[40px] sm:min-h-[44px]"
+                        className={`${PAPER_FIELD} w-full appearance-none cursor-pointer pl-9 pr-9`}
                       >
                         {TYPE_FILTERS.map((f) => (
                           <option key={f.value} value={f.value}>
@@ -743,51 +685,51 @@ export function AdminJSAContent() {
                           </option>
                         ))}
                       </select>
-                      <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#8A9A8E] absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-ink-2 absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     </div>
 
                     {/* Date Filters - Side by side on mobile */}
-                    <div className="grid grid-cols-2 gap-2 sm:contents">
+                    <div className="grid min-w-0 grid-cols-1 gap-3 sm:contents">
                       {/* Date Start Filter */}
                       <div className="relative">
-                        <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#8A9A8E] absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
+                        <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-ink-2 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
                         <input
                           type="date"
                           value={dateFilter}
                           onChange={(e) => setDateFilter(e.target.value)}
                           title="Start date"
-                          className="w-full rounded-xl sm:rounded-leaf-sm bg-[#040605]/70 border border-[#F4F7F2]/25 pl-8 sm:pl-10 pr-2 sm:pr-4 py-2 sm:py-2.5 text-xs sm:text-sm text-[#F4F7F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60 [color-scheme:dark] min-h-[40px] sm:min-h-[44px]"
+                          className={`${PAPER_FIELD} w-full pl-9`}
                         />
                       </div>
 
                       {/* Date End Filter */}
                       <div className="relative">
-                        <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#8A9A8E] absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
+                        <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-ink-2 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
                         <input
                           type="date"
                           value={dateEndFilter}
                           onChange={(e) => setDateEndFilter(e.target.value)}
                           title="End date"
-                          className="w-full rounded-xl sm:rounded-leaf-sm bg-[#040605]/70 border border-[#F4F7F2]/25 pl-8 sm:pl-10 pr-2 sm:pr-4 py-2 sm:py-2.5 text-xs sm:text-sm text-[#F4F7F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60 [color-scheme:dark] min-h-[40px] sm:min-h-[44px]"
+                          className={`${PAPER_FIELD} w-full pl-9`}
                         />
                       </div>
                     </div>
 
                     {/* Signer Filter */}
                     <div className="relative">
-                      <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#8A9A8E] absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2" />
+                      <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-ink-2 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         placeholder="Signer name…"
                         value={signatureFilter}
                         onChange={(e) => setSignatureFilter(e.target.value)}
-                        className="w-full rounded-xl sm:rounded-leaf-sm bg-[#040605]/70 border border-[#F4F7F2]/25 pl-8 sm:pl-10 pr-3 sm:pr-4 py-2 sm:py-2.5 text-xs sm:text-sm text-[#F4F7F2] placeholder:text-[#8A9A8E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60 min-h-[40px] sm:min-h-[44px]"
+                        className={`${PAPER_FIELD} w-full pl-9`}
                       />
                     </div>
                   </div>
 
                   {error && (
-                    <div className="rounded-leaf-sm border border-[#ff8a65]/40 bg-[#121A15]/70 text-[#ffb199] px-4 py-3 text-sm">
+                    <div role="alert" className="border border-danger bg-paper px-4 py-3 text-sm text-[#A51D27]">
                       {error}
                     </div>
                   )}
@@ -802,25 +744,24 @@ export function AdminJSAContent() {
           {/* Table Section */}
           <motion.div
             ref={tableRef}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-            className="rounded-leaf border border-[#E4EAE1]/20 bg-gradient-to-br from-[#0B100D] via-[#040605] to-[#040605] backdrop-blur-xl shadow-[0_35px_60px_rgba(0,0,0,0.6)] flex flex-col"
+            initial={false}
+            animate={{ opacity: 1 }}
+            transition={{ duration: enableAnimations ? 0.12 : 0 }}
+            className="relative flex min-w-0 flex-col border border-line-light bg-paper text-ink"
           >
+              <JsaFrameTicks />
               {loading ? (
-                <div className="p-4 sm:p-6">
-                  <TableSkeleton rows={6} columns={6} variant="gold" />
-                </div>
+                <JsaLoadingSkeleton rows={6} />
               ) : records.length === 0 ? (
-                <div className="p-12 text-center text-[#E4EAE1]/80 text-sm flex-1 flex items-center justify-center">
+                <div className="flex min-h-64 flex-1 items-center justify-center p-6 text-center text-sm text-ink-2 sm:p-12">
                   <div>
-                    <ClipboardList className="w-12 h-12 text-[#F4F7F2]/40 mx-auto mb-3" />
+                    <ClipboardList className="mx-auto mb-4 h-12 w-12 text-ink-2" />
                     <p>No JSAs match your filters yet.</p>
                     {hasActiveFilters && (
                       <button
                         type="button"
                         onClick={clearAllFilters}
-                        className="mt-3 text-[#F4F7F2] hover:text-[#F4F7F2] underline text-sm"
+                        className={`${PAPER_BUTTON} mt-4`}
                       >
                         Clear all filters
                       </button>
@@ -833,7 +774,7 @@ export function AdminJSAContent() {
                   <div className="hidden lg:block overflow-x-auto flex-1">
                     <table className="w-full text-left">
                       <thead>
-                        <tr className="text-[0.65rem] uppercase text-[#F4F7F2]/80 border-b border-[#E4EAE1]/20 font-mono font-medium tracking-[0.14em]">
+                        <tr className="border-b border-line-light bg-paper-2 font-mono text-[11px] font-medium uppercase leading-5 tracking-[0.12em] text-ink-2">
                           <SortableHeader field="job_date">Job Date</SortableHeader>
                           <SortableHeader field="work_location">Location</SortableHeader>
                           <SortableHeader field="user_name">Owner</SortableHeader>
@@ -850,26 +791,26 @@ export function AdminJSAContent() {
                             <tr
                               key={record.id}
                               onClick={() => setSelectedId(record.id)}
-                              className={`border-b border-[#E4EAE1]/10 text-sm text-[#F4F7F2]/85 transition cursor-pointer ${
+                              className={`cursor-pointer border-b border-line-light text-sm text-ink transition-colors motion-reduce:transition-none ${
                                 isSelected
-                                  ? "bg-[#F4F7F2]/10 border-l-2 border-l-[#F4F7F2]"
-                                  : "hover:bg-white/5"
+                                  ? "bg-paper-2 shadow-[inset_3px_0_0_#FF3D00]"
+                                  : "hover:bg-paper-2"
                               }`}
                             >
                               <td className="px-4 py-3">
                                 <div className="flex items-center gap-2">
-                                  <span className="text-[#B8C4B6] text-xs w-5">{(page - 1) * pageSize + index + 1}</span>
+                                  <span className="text-ink-2 text-xs w-5">{(page - 1) * pageSize + index + 1}</span>
                                   <span className="font-medium">{formatDate(record.job_date)}</span>
                                 </div>
                               </td>
                               <td className="px-4 py-3">
                                 <div className="flex items-center gap-2">
-                                  <MapPin className="w-4 h-4 text-[#F4F7F2] flex-shrink-0" />
+                                  <MapPin className="w-4 h-4 text-ink flex-shrink-0" />
                                   <div className="min-w-0">
-                                    <span className="font-semibold text-white block truncate max-w-[200px]">
+                                    <span className="font-semibold text-ink block truncate max-w-[200px]">
                                       {record.work_location || "N/A"}
                                     </span>
-                                    <p className="text-xs text-[#B8C4B6] truncate max-w-[200px]">
+                                    <p className="text-xs text-ink-2 truncate max-w-[200px]">
                                       {record.circuit_number || "—"}
                                     </p>
                                   </div>
@@ -877,42 +818,31 @@ export function AdminJSAContent() {
                               </td>
                               <td className="px-4 py-3">
                                 <div className="flex items-center gap-2">
-                                  <User className="w-4 h-4 text-[#F4F7F2] flex-shrink-0" />
+                                  <User className="w-4 h-4 text-ink flex-shrink-0" />
                                   <div className="min-w-0">
                                     <span className="block truncate max-w-[140px]">
                                       {record.user_name || record.user_email || record.user_id}
                                     </span>
-                                    <p className="text-xs text-[#B8C4B6]">{record.user_role || "employee"}</p>
+                                    <p className="text-xs text-ink-2">{record.user_role || "employee"}</p>
                                   </div>
                                 </div>
                               </td>
                               <td className="px-4 py-3">
-                                <span className="text-sm text-white truncate block max-w-[120px]">
+                                <span className="text-sm text-ink truncate block max-w-[120px]">
                                   {record.employee_signature?.trim() || "—"}
                                 </span>
                               </td>
                               <td className="px-4 py-3">
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <span
-                                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
-                                      statusBadge[record.status || "draft"] || statusBadge.draft
-                                    }`}
-                                  >
-                                    {record.status === "completed" ? (
-                                      <CheckCircle2 className="w-3 h-3" />
-                                    ) : (
-                                      <FileEdit className="w-3 h-3" />
-                                    )}
-                                    {record.status || "draft"}
-                                  </span>
+                                  <JsaStatusBadge status={record.status} />
                                   {record.submission_type === "paper" && (
-                                    <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                    <span className="inline-flex border border-line-light px-2 py-1 font-mono text-[11px] leading-5 text-ink">
                                       Paper
                                     </span>
                                   )}
                                 </div>
                               </td>
-                              <td className="px-4 py-3 text-xs text-[#B8C4B6]">
+                              <td className="px-4 py-3 text-xs text-ink-2">
                                 {formatDateTime(record.updated_at || record.created_at)}
                               </td>
                               <td className="px-4 py-3 text-right">
@@ -924,9 +854,7 @@ export function AdminJSAContent() {
                                   }}
                                   aria-label={isSelected ? "Selected JSA" : "Open JSA details"}
                                   aria-pressed={isSelected}
-                                  className={`tap-44 relative inline-flex min-h-[32px] min-w-[32px] items-center justify-center text-sm font-semibold ${
-                                    isSelected ? "text-[#F4F7F2]" : "text-[#F4F7F2] hover:text-[#F4F7F2]"
-                                  }`}
+                                  className={`${PAPER_BUTTON} relative px-2 ${isSelected ? "border-ember" : ""}`}
                                 >
                                   {isSelected ? (
                                     <span className="flex items-center gap-1">
@@ -957,12 +885,12 @@ export function AdminJSAContent() {
                   </div>
 
                   {/* Enhanced Pagination - Mobile optimized */}
-                  <div className="border-t border-[#E4EAE1]/20 p-3 sm:p-4">
+                  <div className="border-t border-line-light bg-paper-2 p-3 sm:p-4">
                     <div className="flex flex-col gap-3 sm:gap-4">
                       {/* Mobile: Compact info row */}
                       <div className="flex items-center justify-between sm:hidden">
-                        <span className="text-[10px] sm:text-xs text-[#B8C4B6]">
-                          <span className="text-[#F4F7F2] font-semibold">
+                        <span className="font-mono text-[11px] leading-5 text-ink-2">
+                          <span className="text-ink font-semibold">
                             {(page - 1) * pageSize + 1}-{Math.min(page * pageSize, total)}
                           </span>{" "}
                           of {total}
@@ -973,7 +901,7 @@ export function AdminJSAContent() {
                             onChange={(e) => setPageSize(Number(e.target.value))}
                             aria-label="Items per page"
                             title="Items per page"
-                            className="rounded-md bg-[#040605]/70 border border-[#F4F7F2]/25 px-2 py-1 text-[10px] text-[#F4F7F2] focus:outline-none"
+                            className={PAPER_FIELD}
                           >
                             {PAGE_SIZE_OPTIONS.map((size) => (
                               <option key={size} value={size}>
@@ -981,21 +909,21 @@ export function AdminJSAContent() {
                               </option>
                             ))}
                           </select>
-                          <span className="text-[10px] text-[#B8C4B6]">/ page</span>
+                          <span className="font-mono text-[11px] leading-5 text-ink-2">/ page</span>
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-3 sm:gap-4">
+                      <div className="flex flex-col items-stretch justify-between gap-4 xl:flex-row xl:items-center">
                         {/* Desktop: Page Size & Info */}
                         <div className="hidden sm:flex items-center gap-4">
-                          <div className="flex items-center gap-2 text-xs sm:text-sm text-[#B8C4B6]">
+                          <div className="flex items-center gap-2 text-xs sm:text-sm text-ink-2">
                             <span>Show</span>
                             <select
                               value={pageSize}
                               onChange={(e) => setPageSize(Number(e.target.value))}
                               aria-label="Items per page"
                               title="Items per page"
-                              className="rounded-lg bg-[#040605]/70 border border-[#F4F7F2]/25 px-2 py-1 text-xs sm:text-sm text-[#F4F7F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60"
+                              className={PAPER_FIELD}
                             >
                               {PAGE_SIZE_OPTIONS.map((size) => (
                                 <option key={size} value={size}>
@@ -1005,22 +933,22 @@ export function AdminJSAContent() {
                             </select>
                             <span>per page</span>
                           </div>
-                          <span className="text-xs sm:text-sm text-[#B8C4B6]">
+                          <span className="text-xs sm:text-sm text-ink-2">
                             Showing{" "}
-                            <span className="text-[#F4F7F2] font-semibold">
+                            <span className="text-ink font-semibold">
                               {(page - 1) * pageSize + 1}-{Math.min(page * pageSize, total)}
                             </span>{" "}
-                            of <span className="text-[#F4F7F2] font-semibold">{total}</span>
+                            of <span className="text-ink font-semibold">{total}</span>
                           </span>
                         </div>
 
                         {/* Navigation - responsive */}
-                        <div className="flex items-center gap-1 sm:gap-2 w-full sm:w-auto justify-center sm:justify-end">
+                        <div className="flex w-full flex-wrap items-center justify-center gap-1 sm:gap-2 xl:w-auto xl:justify-end">
                           <button
                             type="button"
                             onClick={() => setPage(1)}
                             disabled={page === 1 || loading}
-                            className="p-1.5 sm:p-2 rounded-md sm:rounded-lg bg-[#040605]/70 border border-[#F4F7F2]/25 text-[#F4F7F2] hover:bg-[#F4F7F2]/10 active:bg-[#F4F7F2]/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all min-h-[36px] sm:min-h-[40px] min-w-[36px] sm:min-w-[40px] flex items-center justify-center"
+                            className={`${PAPER_BUTTON} px-2`}
                             title="First page"
                           >
                             <ChevronsLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1029,7 +957,7 @@ export function AdminJSAContent() {
                             type="button"
                             onClick={() => setPage((p) => Math.max(1, p - 1))}
                             disabled={page === 1 || loading}
-                            className="p-1.5 sm:p-2 rounded-md sm:rounded-lg bg-[#040605]/70 border border-[#F4F7F2]/25 text-[#F4F7F2] hover:bg-[#F4F7F2]/10 active:bg-[#F4F7F2]/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all min-h-[36px] sm:min-h-[40px] min-w-[36px] sm:min-w-[40px] flex items-center justify-center"
+                            className={`${PAPER_BUTTON} px-2`}
                             title="Previous page"
                           >
                             <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1037,7 +965,7 @@ export function AdminJSAContent() {
 
                           {/* Page Number Display / Jump */}
                           <div className="flex items-center gap-1 sm:gap-2">
-                            <span className="text-[10px] sm:text-sm text-[#B8C4B6] hidden xs:inline">Page</span>
+                            <span className="text-[11px] sm:text-sm text-ink-2 hidden xs:inline">Page</span>
                             <input
                               type="text"
                               value={jumpToPage || page}
@@ -1050,16 +978,16 @@ export function AdminJSAContent() {
                               onBlur={handleJumpToPage}
                               aria-label="Jump to page"
                               title="Jump to page"
-                              className="w-10 sm:w-12 rounded-md sm:rounded-lg bg-[#040605]/70 border border-[#F4F7F2]/25 px-1 sm:px-2 py-1 text-xs sm:text-sm text-[#F4F7F2] text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60 min-h-[36px] sm:min-h-[40px]"
+                              className={`${PAPER_FIELD} w-11 px-1 text-center sm:w-12`}
                             />
-                            <span className="text-[10px] sm:text-sm text-[#B8C4B6]">/ {totalPages}</span>
+                            <span className="text-[11px] sm:text-sm text-ink-2">/ {totalPages}</span>
                           </div>
 
                           <button
                             type="button"
                             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                             disabled={page >= totalPages || loading}
-                            className="p-1.5 sm:p-2 rounded-md sm:rounded-lg bg-[#040605]/70 border border-[#F4F7F2]/25 text-[#F4F7F2] hover:bg-[#F4F7F2]/10 active:bg-[#F4F7F2]/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all min-h-[36px] sm:min-h-[40px] min-w-[36px] sm:min-w-[40px] flex items-center justify-center"
+                            className={`${PAPER_BUTTON} px-2`}
                             title="Next page"
                           >
                             <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1068,7 +996,7 @@ export function AdminJSAContent() {
                             type="button"
                             onClick={() => setPage(totalPages)}
                             disabled={page >= totalPages || loading}
-                            className="p-1.5 sm:p-2 rounded-md sm:rounded-lg bg-[#040605]/70 border border-[#F4F7F2]/25 text-[#F4F7F2] hover:bg-[#F4F7F2]/10 active:bg-[#F4F7F2]/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all min-h-[36px] sm:min-h-[40px] min-w-[36px] sm:min-w-[40px] flex items-center justify-center"
+                            className={`${PAPER_BUTTON} px-2`}
                             title="Last page"
                           >
                             <ChevronsRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1083,35 +1011,39 @@ export function AdminJSAContent() {
         </div>
 
         {/* Detail Panel - Overlay Modal */}
-        <AnimatePresence mode="wait">
+        {createPortal(<AnimatePresence mode="wait">
           {selectedRecord && (
             <>
               {/* Backdrop */}
               <motion.div
-                initial={{ opacity: 0 }}
+                initial={false}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
+                transition={{ duration: enableAnimations ? 0.12 : 0 }}
                 onClick={() => setSelectedId(null)}
-                className="fixed inset-0 bg-black/70 backdrop-blur-sm z-40"
+                className="fixed inset-0 bg-void/80"
+                style={{ zIndex: Z.modal - 1 }}
               />
               {/* Modal */}
               <motion.div
+                ref={modalRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="JSA details"
+                style={{ zIndex: Z.modal }}
                 key={isDetailFullscreen ? "fullscreen" : "modal"}
-                initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                className={`fixed z-50 rounded-leaf border border-[#E4EAE1]/20 bg-gradient-to-br from-[#121A15] via-[#0B100D] to-[#040605] backdrop-blur-xl shadow-[0_35px_60px_rgba(0,0,0,0.6)] overflow-auto ${
+                initial={false}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: enableAnimations ? 0.12 : 0 }}
+                className={`fixed z-50 min-w-0 overflow-hidden border border-line-dark bg-paper text-ink shadow-[0_24px_80px_rgba(0,0,0,0.55)] ${
                   isDetailFullscreen
                     ? "inset-2 sm:inset-4"
-                    : "inset-3 sm:inset-6 md:inset-8 lg:inset-12 xl:inset-x-[15%] xl:inset-y-8 max-h-[calc(100vh-24px)] sm:max-h-[calc(100vh-48px)]"
+                    : "inset-3 sm:inset-6 md:inset-8 lg:inset-12 xl:inset-x-[15%] xl:inset-y-8 max-h-[calc(100dvh-24px)] sm:max-h-[calc(100dvh-48px)]"
                 }`}
               >
                 {loading ? (
-                  <div className="p-4 sm:p-6">
-                    <CardListSkeleton rows={2} variant="gold" />
-                  </div>
+                  <JsaLoadingSkeleton rows={2} />
                 ) : (
                   <SelectedJsaDetail
                     record={selectedRecord}
@@ -1123,15 +1055,15 @@ export function AdminJSAContent() {
               </motion.div>
             </>
           )}
-        </AnimatePresence>
+        </AnimatePresence>, document.body)}
 
         {/* Keyboard shortcut hint - Desktop only */}
-        <div className="hidden sm:block mt-4 text-center text-[10px] sm:text-xs text-[#B8C4B6]/60">
-          Use <kbd className="px-1 sm:px-1.5 py-0.5 rounded bg-[#121A15] border border-[#E4EAE1]/20 text-[9px] sm:text-xs">←</kbd>{" "}
-          <kbd className="px-1 sm:px-1.5 py-0.5 rounded bg-[#121A15] border border-[#E4EAE1]/20 text-[9px] sm:text-xs">→</kbd> for pages,{" "}
-          <kbd className="px-1 sm:px-1.5 py-0.5 rounded bg-[#121A15] border border-[#E4EAE1]/20 text-[9px] sm:text-xs">↑</kbd>{" "}
-          <kbd className="px-1 sm:px-1.5 py-0.5 rounded bg-[#121A15] border border-[#E4EAE1]/20 text-[9px] sm:text-xs">↓</kbd> for rows,{" "}
-          <kbd className="px-1 sm:px-1.5 py-0.5 rounded bg-[#121A15] border border-[#E4EAE1]/20 text-[9px] sm:text-xs">Esc</kbd> to exit fullscreen
+        <div className="mt-6 hidden text-center font-mono text-[11px] leading-6 text-bone-2 sm:block">
+          Use <kbd className="border border-line-dark bg-surface-1 px-1.5 py-0.5 font-mono text-[11px] text-bone">←</kbd>{" "}
+          <kbd className="border border-line-dark bg-surface-1 px-1.5 py-0.5 font-mono text-[11px] text-bone">→</kbd> for pages,{" "}
+          <kbd className="border border-line-dark bg-surface-1 px-1.5 py-0.5 font-mono text-[11px] text-bone">↑</kbd>{" "}
+          <kbd className="border border-line-dark bg-surface-1 px-1.5 py-0.5 font-mono text-[11px] text-bone">↓</kbd> for rows,{" "}
+          <kbd className="border border-line-dark bg-surface-1 px-1.5 py-0.5 font-mono text-[11px] text-bone">Esc</kbd> to exit fullscreen
         </div>
       </div>
   );

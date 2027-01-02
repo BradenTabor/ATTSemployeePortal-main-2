@@ -13,13 +13,91 @@ import { useAuth } from "../../contexts/AuthContext";
 import { supabase } from "../../lib/supabaseClient";
 import { getDeviceCapabilities } from "../../lib/mobilePerf";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
-import { glass } from "../../lib/glass";
 import { logger } from "../../lib/logger";
 import type { DVIRReport, EquipmentInspection } from "./equipment-logs/types";
 import { getDVIRStatus, inspectionHasFailures, getDateRangeStart } from "./equipment-logs/helpers";
 import { ScrollRevealSection } from "./equipment-logs/animations";
 import { DVIRTab } from "./equipment-logs/DVIRTab";
 import { EquipmentTab } from "./equipment-logs/EquipmentTab";
+
+
+const RECORD_STYLES = `
+  .gf-records {
+    --gf-panel: var(--surface-1); --gf-text: var(--bone);
+    --gf-muted: var(--bone-2); --gf-line: var(--line-dark);
+    color: var(--gf-text);
+  }
+  .gf-records.gf-paper, .gf-records .gf-paper {
+    --gf-panel: var(--paper); --gf-text: var(--ink);
+    --gf-muted: var(--ink-2); --gf-line: var(--line-light);
+    color: var(--gf-text); background-color: var(--paper);
+  }
+  .gf-records .gf-frame:not(.fixed) { position: relative; }
+  .gf-records .gf-frame::after, .gf-records.gf-frame::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    border: 1px solid currentColor; opacity: .45;
+    clip-path: polygon(0 0, 8px 0, 8px 1px, calc(100% - 8px) 1px, calc(100% - 8px) 0, 100% 0, 100% 8px, calc(100% - 1px) 8px, calc(100% - 1px) calc(100% - 8px), 100% calc(100% - 8px), 100% 100%, calc(100% - 8px) 100%, calc(100% - 8px) calc(100% - 1px), 8px calc(100% - 1px), 8px 100%, 0 100%, 0 calc(100% - 8px), 1px calc(100% - 8px), 1px 8px, 0 8px);
+  }
+  .gf-records :where(button, summary, input:not([type="checkbox"]), select) {
+    min-height: 44px; border-radius: 0; touch-action: manipulation;
+  }
+  .gf-records :where(button) { min-width: 44px; }
+  .gf-records :where(button, a, input, select, summary):focus-visible {
+    outline: 2px solid var(--ember); outline-offset: 2px;
+  }
+  .gf-records :where(button, summary):not(:disabled):hover { border-color: var(--ember); }
+  .gf-records .cta-ember { border-radius: 18px 0 18px 0; }
+  .gf-records :where(input, select) { max-width: 100%; min-width: 0; }
+  .gf-records input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0; cursor: pointer; }
+  .gf-records input::placeholder { color: var(--gf-muted); opacity: 1; }
+  .gf-records input[type="checkbox"] { accent-color: var(--ember); }
+  .gf-records :where(th, .font-mono) { font-family: var(--font-mono); font-size: 11px; }
+  .gf-records :where(p, h1, h2, h3, h4, td) { overflow-wrap: anywhere; }
+  .gf-records :where(.grid, .flex) { min-width: 0; }
+  .gf-records [aria-pressed="true"], .gf-records [aria-selected="true"] {
+    background-color: rgb(255 61 0 / .1) !important;
+    border-color: var(--ember) !important; color: var(--ember) !important;
+  }
+  .gf-records :is([aria-pressed="true"], [aria-selected="true"]) :where(span, svg, div) { color: inherit !important; }
+  .gf-records :is(button, input, select):disabled {
+    border: 1px dashed var(--gf-line) !important;
+    background: transparent !important; color: var(--gf-muted) !important;
+  }
+  /* Independently owned pagination, date chips and skeletons inherit this view. */
+  .gf-records .gf-widgets :where([class*="rounded-"]) { border-radius: 0 !important; }
+  .gf-records .gf-widgets :where([class*="shadow"], [class*="backdrop-blur"]) {
+    box-shadow: none !important; backdrop-filter: none !important;
+  }
+  .gf-records .gf-widgets :where([class*="bg-"]) {
+    background-color: var(--gf-panel); background-image: none !important;
+  }
+  .gf-records .gf-widgets :where([class*="border-"]) { border-color: var(--gf-line); }
+  .gf-records .gf-widgets :where([class*="text-"]) { color: var(--gf-text); }
+  .gf-records .gf-widgets button:is([class*="bg-purple-500"], [class*="from-purple"]) {
+    background-color: rgb(255 61 0 / .1); border: 1px solid var(--ember); color: var(--ember);
+  }
+  .gf-records .gf-widgets select {
+    appearance: none; padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236A6966' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") !important;
+    background-position: right .75rem center; background-repeat: no-repeat; background-size: 1rem;
+  }
+  .gf-records .gf-skeleton :where([class*="bg-"]) { background-color: var(--surface-3) !important; }
+  .gf-records .gf-skeleton, .gf-records .gf-skeleton * { animation: none !important; }
+  @media (max-width: 639px) {
+    .gf-records input:not([type="checkbox"]), .gf-records select { font-size: 16px; }
+    .gf-records .gf-widgets :where(.flex) { flex-wrap: wrap; }
+    .gf-records .gf-widgets :where(select) { max-width: 100%; }
+    .gf-records .gf-detail-heading { flex-direction: column; align-items: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gf-records *, .gf-records *::before, .gf-records *::after {
+      animation: none !important; transition: none !important;
+      filter: none !important;
+    }
+    .gf-records :where([style*="transform"], [class*="animate-"]) { transform: none !important; }
+    .gf-records .gf-batch-bar { transform: none !important; left: 20px; right: 20px; width: auto; }
+  }
+`;
 
 // =============================================================================
 // MAIN COMPONENT
@@ -209,14 +287,15 @@ export default function GeneralForemanEquipmentLogs() {
 
   if (!hasAccess) {
     return (
-      <DashboardLayout title="Equipment Logs" pageHeading>
-        <div className="min-h-[60vh] flex items-center justify-center px-4">
+      <DashboardLayout title="Equipment Logs" hideHeader pageHeading>
+        <div className="gf-records mx-auto max-w-[1320px] min-h-[60vh] flex items-center justify-center">
+          <style>{RECORD_STYLES}</style>
           <div className="text-center max-w-md">
-            <div className="w-16 h-16 rounded-leaf-sm bg-purple-500/10 flex items-center justify-center mx-auto mb-6 border border-purple-500/20" aria-hidden>
-              <Shield className="w-8 h-8 text-purple-400" />
+            <div className="w-16 h-16 rounded-none bg-[var(--gf-panel)] flex items-center justify-center mx-auto mb-6 border border-[var(--gf-line)]" aria-hidden>
+              <Shield className="w-8 h-8 text-[var(--gf-muted)]" />
             </div>
-            <h2 className="text-xl font-bold text-white mb-2">Access Denied</h2>
-            <p className="text-sm text-white/60">You do not have permission to view this page.</p>
+            <h2 className="type-novel text-3xl text-[var(--gf-text)] mb-2">Access Denied</h2>
+            <p className="text-sm text-[var(--gf-text)]">You do not have permission to view this page.</p>
           </div>
         </div>
       </DashboardLayout>
@@ -229,31 +308,32 @@ export default function GeneralForemanEquipmentLogs() {
 
   return (
     <DashboardLayout title="Equipment Logs" hideHeader pageHeading>
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-8">
-        {/* Compact header — solid premium surface */}
+      <div className="gf-records w-full max-w-[1320px] mx-auto pt-4 sm:pt-6 pb-8">
+        <style>{RECORD_STYLES}</style>
+        {/* Editorial page header */}
         <header className="mb-4 sm:mb-6">
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className={`${glass.cardPurple} px-5 py-4 sm:px-6 sm:py-5`}
+            initial={prefersReducedMotion ? false : { opacity: 1 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15, ease: 'easeOut' }}
+            className={`gf-frame border border-line-dark bg-surface-1 px-5 py-4 sm:px-6 sm:py-5`}
           >
-            <div className="flex items-center gap-2 mb-3">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-400/25 text-[10px] uppercase text-purple-200 font-mono font-medium tracking-[0.14em]">
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-none bg-[var(--gf-panel)] border border-[var(--gf-line)] font-mono text-[11px] uppercase text-[var(--gf-muted)] font-medium tracking-[0.14em]">
                 <HardHat className="w-3.5 h-3.5" aria-hidden />
                 General Foreman
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/20 border border-purple-500/15 text-[10px] font-medium text-purple-200/70">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-none bg-[var(--gf-panel)] border border-[var(--gf-line)] font-mono text-[11px] font-medium text-[var(--gf-muted)]">
                 {role === "admin" ? "Admin" : "Gen Foreman"}
               </span>
             </div>
             <div className="flex items-center gap-3">
-              <div className="w-1 h-10 sm:h-12 rounded-full bg-gradient-to-b from-purple-400 via-violet-500 to-purple-600 flex-shrink-0" aria-hidden />
+              <div className="w-px h-10 sm:h-12 bg-ember flex-shrink-0" aria-hidden />
               <div>
-                <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">
-                  Equipment Logs
+                <h1 className="type-novel text-bone text-[clamp(1.6rem,3.8vw,2.6rem)]">
+                  Equipment <span className="type-editorial-alt">Logs</span>
                 </h1>
-                <p className="text-xs sm:text-sm text-white/50 mt-0.5">
+                <p className="text-xs sm:text-sm text-[var(--gf-text)] mt-0.5">
                   Combined DVIR and equipment inspection oversight
                 </p>
               </div>
@@ -265,35 +345,35 @@ export default function GeneralForemanEquipmentLogs() {
         <ScrollRevealSection delay={0}>
           <div className="mb-4 sm:mb-6">
             <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, delay: 0.05 }}
-              className={`${glass.card} p-4 sm:p-5 transition-shadow duration-200 hover:shadow-[0_4px_20px_rgba(76,203,143,0.1)]`}
+              initial={prefersReducedMotion ? false : { opacity: 1 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.15, delay: 0.05 }}
+              className={`gf-frame gf-paper border border-line-light bg-paper p-4 sm:p-5 transition-colors duration-150`}
             >
               <div className="flex flex-wrap items-center justify-between gap-4 sm:gap-5 md:gap-6">
                 <div className="flex items-center gap-3 sm:gap-4">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-purple-500/30 border border-purple-400/30 flex items-center justify-center flex-shrink-0" aria-hidden>
-                    <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-purple-200" />
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-none bg-[var(--gf-panel)] border border-[var(--gf-line)] flex items-center justify-center flex-shrink-0" aria-hidden>
+                    <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-[var(--gf-muted)]" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[10px] sm:text-xs uppercase text-purple-200/80 mb-0.5 sm:mb-1 font-mono font-medium tracking-[0.14em]">Needs Review</p>
-                    <p className="text-2xl xs:text-3xl sm:text-4xl font-bold text-white tabular-nums leading-tight">
+                    <p className="font-mono text-[11px] uppercase text-[var(--gf-muted)] mb-0.5 sm:mb-1 font-medium tracking-[0.14em]">Needs Review</p>
+                    <p className="type-numeric text-2xl xs:text-3xl sm:text-4xl text-[var(--gf-text)] tabular-nums leading-tight">
                       {stats.needsReview}
-                      <span className="ml-1.5 sm:ml-2 text-sm sm:text-base font-medium text-purple-200/60">items</span>
+                      <span className="ml-1.5 sm:ml-2 text-sm sm:text-base font-medium text-[var(--gf-muted)]">items</span>
                     </p>
                   </div>
                 </div>
                 <div className="hidden sm:flex items-center gap-4 md:gap-6">
                   <div className="flex items-center gap-1.5 sm:gap-2">
-                    <Truck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-300/70" aria-hidden />
-                    <span className="text-[10px] sm:text-xs uppercase text-purple-200/50 font-mono font-medium tracking-[0.14em]">DVIR</span>
-                    <span className="text-lg sm:text-xl font-bold text-white/90 tabular-nums">{failedDvirCount}</span>
+                    <Truck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--gf-muted)]" aria-hidden />
+                    <span className="font-mono text-[11px] uppercase text-[var(--gf-muted)] font-medium tracking-[0.14em]">DVIR</span>
+                    <span className="text-lg sm:text-xl font-bold text-[var(--gf-text)] tabular-nums">{failedDvirCount}</span>
                   </div>
-                  <div className="w-px h-6 sm:h-8 bg-purple-400/20" aria-hidden />
+                  <div className="w-px h-6 sm:h-8 bg-[var(--gf-panel)]" aria-hidden />
                   <div className="flex items-center gap-1.5 sm:gap-2">
-                    <Wrench className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-300/70" aria-hidden />
-                    <span className="text-[10px] sm:text-xs uppercase text-purple-200/50 font-mono font-medium tracking-[0.14em]">Equipment</span>
-                    <span className="text-lg sm:text-xl font-bold text-white/90 tabular-nums">
+                    <Wrench className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--gf-muted)]" aria-hidden />
+                    <span className="font-mono text-[11px] uppercase text-[var(--gf-muted)] font-medium tracking-[0.14em]">Equipment</span>
+                    <span className="text-lg sm:text-xl font-bold text-[var(--gf-text)] tabular-nums">
                       {equipmentInspections.filter((i) => inspectionHasFailures(i)).length}
                     </span>
                   </div>
@@ -314,10 +394,10 @@ export default function GeneralForemanEquipmentLogs() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 py-2.5 sm:px-4 sm:py-3 rounded-lg sm:rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#121A15] min-h-[44px] touch-target ${
+                className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 py-2.5 sm:px-4 sm:py-3 rounded-none text-xs sm:text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper min-h-[44px] touch-target ${
                   activeTab === tab.id
-                    ? "bg-gradient-to-r from-purple-500 to-violet-500 text-white shadow-lg shadow-purple-500/25"
-                    : "bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 hover:border-purple-500/30 hover:text-white"
+                  ? "border border-ember bg-ember/10 text-ember"
+                  : "bg-[var(--gf-panel)] border border-[var(--gf-line)] text-[var(--gf-text)] hover:bg-[var(--gf-panel)] hover:border-[var(--gf-line)] hover:text-[var(--gf-text)]"
                 }`}
                 aria-pressed={activeTab === tab.id}
                 aria-label={`${tab.label}, ${tab.count} items`}
@@ -325,7 +405,7 @@ export default function GeneralForemanEquipmentLogs() {
                 <tab.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" aria-hidden />
                 <span className="hidden sm:inline">{tab.label}</span>
                 <span className="sm:hidden">{tab.id === "dvir" ? "DVIR" : "Equipment"}</span>
-                <span className={`px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-bold tabular-nums ${activeTab === tab.id ? "bg-white/20" : "bg-white/10"}`}>
+                <span className="border border-current px-1.5 sm:px-2 py-0.5 font-mono text-[11px] tabular-nums">
                   {tab.count}
                 </span>
               </button>
@@ -333,10 +413,10 @@ export default function GeneralForemanEquipmentLogs() {
             <button
               type="button"
               onClick={() => setShowFilters(!showFilters)}
-              className={`ml-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 py-2.5 sm:px-4 sm:py-3 rounded-lg sm:rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#121A15] min-h-[44px] min-w-[44px] touch-target ${
+              className={`ml-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 py-2.5 sm:px-4 sm:py-3 rounded-none text-xs sm:text-sm font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper min-h-[44px] min-w-[44px] touch-target ${
                 showFilters
-                  ? "bg-purple-500/20 border border-purple-500/40 text-purple-200"
-                  : "bg-white/5 border border-white/10 text-white/60 hover:bg-white/10 hover:border-purple-500/20 hover:text-white/80"
+                ? "bg-ember/10 border border-ember text-ember"
+                : "bg-[var(--gf-panel)] border border-[var(--gf-line)] text-[var(--gf-text)] hover:bg-[var(--gf-panel)] hover:border-[var(--gf-line)] hover:text-[var(--gf-text)]"
               }`}
               aria-pressed={showFilters}
               aria-label={showFilters ? "Hide filters" : "Show filters"}

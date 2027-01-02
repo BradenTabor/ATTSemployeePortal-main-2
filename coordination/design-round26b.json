@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "concurrency": 1,
+  "contract": "coordination/design-contract-r26.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "mobile-auth-chrome-r26b",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 26 mobile auth polish + dock slim + novelty/CTA application (ATTS CANOPY/ORBITAL). Read coordination/design-contract-r26.md, docs/design/improvement-ideas-r26.md, docs/design/review/round23-feedback.md, src/pages/home/AuthForm.tsx, AuthBrandPanel.tsx, AuthShell.tsx, src/components/ReturnButton.tsx, src/layouts/DashboardLayout.tsx and src/index.css first.\n\nEdit ONLY src/pages/home/AuthForm.tsx, AuthBrandPanel.tsx, AuthShell.tsx, src/components/ReturnButton.tsx, src/layouts/DashboardLayout.tsx, src/components/manual-awards/ManualAwardsShell.tsx, src/components/CollectPointsButton.tsx (gift shortcut components).\n\nDOCK + MOBILE CLEARANCE (all screens):\n1) Slim the bottom dock: mobile bar height 48px (from ~68px) + safe-area, desktop 42px; compact padding; keep solid bg-void + 1px top hairline; keep BACK/MAIN + gift controls inside bar corners; no gradient band over content. Ensure scroll-container bottom padding/scroll-padding = dock height + 44px so last rows are never hidden, and mobile shows no content cut by the bar at end.\n2) Dock CTA variants: BACK = ink/paper utility (cta-paper/ink + cta-shape-tab); MAIN/HOME = ember primary (cta-ember + cta-shape-pill, small); gift shortcut = `cta-blueprint cta-shape-pill` or verdant? choose one consistent non-ember accent (blueprint) with anim-glint; icons keep aria-labels/44px hit area. Keep all handlers/testids.\n\nAUTH MOBILE (390x844):\n3) Ensure sign-in card + fields + Sign In CTA are visible early (compact brand header on mobile: reduce tree panel height so the form starts higher; keep a cropped tree moment ~160-200px, not full-screen). Check no overlap/clipping; inputs 16px min; 44px targets.\n4) Title novelty: 'Welcome back' \u2192 `.type-novel` with `.type-editorial-alt` italic accent (e.g. back); keep hierarchy on mobile (28-32px). Ensure tab labels/helper contrast >=4.5:1 on paper.\n5) Primary Sign In \u2192 `cta-ember cta-shape-leaf anim-glint` (loading state keeps solid ember + spinner; offline state remains transparent dashed muted per existing rule). Secondary 'Create account'/sign-up tab and forgot link keep link/underline style with `.anim-underline-draw`; do not turn them into solid buttons.\n6) Motion: `.anim-ink-in` on auth heading, `.anim-underline-draw` on tabs, `.anim-float-slow` on tree/particles wrapper; reduced-motion safe; no opacity-0 entrance.\n7) Keep single offline sentence, validation/error/loading behavior, all labels/ids/aria/handlers, brand consistency.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r26.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/improvement-ideas-r26.md",
+        "docs/design/review/round23-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/AuthBrandPanel.tsx",
+        "src/pages/home/AuthShell.tsx",
+        "src/components/ReturnButton.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx",
+        "src/components/manual-awards/ManualAwardsShell.tsx",
+        "src/components/CollectPointsButton.tsx"
+      ],
+      "outputs": [
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/AuthBrandPanel.tsx",
+        "src/pages/home/AuthShell.tsx",
+        "src/components/ReturnButton.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/manual-awards/ManualAwardsShell.tsx",
+        "src/components/CollectPointsButton.tsx"
+      ]
+    }
+  ]
+}

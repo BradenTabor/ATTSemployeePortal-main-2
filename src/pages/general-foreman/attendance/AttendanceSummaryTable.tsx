@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
 import { ChevronUp, ChevronDown, Search, X, User } from 'lucide-react';
 import { UserAvatar } from '../../../components/ui/UserAvatar';
 import { cn } from '../../../lib/utils';
@@ -26,16 +25,16 @@ function SortHeader({ label, keyName, sortKey, sortDir, onSort, className }: Sor
       type="button"
       onClick={() => onSort(keyName)}
       className={cn(
-        'flex items-center gap-1 text-left font-semibold text-gray-400 hover:text-white transition-colors',
+        'flex min-h-11 items-center gap-1 text-left font-mono text-[11px] font-medium uppercase tracking-wide text-ink-2 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember',
         className
       )}
     >
       {label}
       {sortKey === keyName ? (
         sortDir === 'asc' ? (
-          <ChevronUp className="w-3.5 h-3.5" />
+          <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
         ) : (
-          <ChevronDown className="w-3.5 h-3.5" />
+          <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
         )
       ) : null}
     </button>
@@ -43,9 +42,9 @@ function SortHeader({ label, keyName, sortKey, sortDir, onSort, className }: Sor
 }
 
 function rateColorClass(rate: number): string {
-  if (rate >= 90) return 'text-emerald-400';
-  if (rate >= 70) return 'text-amber-400';
-  return 'text-red-400';
+  if (rate >= 90) return 'text-ink';
+  if (rate >= 70) return 'text-ink-2';
+  return 'text-[#A4262C]';
 }
 
 interface AttendanceSummaryTableProps {
@@ -101,9 +100,9 @@ export default function AttendanceSummaryTable({ rows, isLoading }: AttendanceSu
 
   if (isLoading) {
     return (
-      <div className="animate-pulse space-y-2 p-4">
+      <div className="motion-safe:animate-pulse space-y-2 p-4" role="status" aria-label="Loading attendance summary">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-12 rounded-xl bg-white/[0.06]" />
+          <div key={i} className="h-12 border border-line-light bg-ink/10" />
         ))}
       </div>
     );
@@ -112,40 +111,43 @@ export default function AttendanceSummaryTable({ rows, isLoading }: AttendanceSu
   if (rows.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-        <User className="w-10 h-10 text-gray-600 mb-2" />
-        <p className="text-sm font-medium text-white">No attendance data in this range</p>
-        <p className="text-xs text-gray-500">Select a different date range or check back later.</p>
+        <User className="w-10 h-10 text-ink-2 mb-3" aria-hidden="true" />
+        <p className="text-sm font-medium text-ink">No attendance data in this range</p>
+        <p className="mt-1 text-sm text-ink-2">Select a different date range or check back later.</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-col xs:flex-row gap-2">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+    <div className="min-w-0 space-y-4 text-ink">
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="relative min-w-0 flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-2" aria-hidden="true" />
           <input
             type="text"
             placeholder="Search by name..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-8 py-2 text-sm bg-white/[0.03] border border-white/10 rounded-xl text-white placeholder:text-gray-600 focus:outline-none focus-visible:border-[#5EE898]/40"
+            className="min-h-11 w-full rounded-none pl-9 pr-12 py-2.5 text-sm bg-paper border border-line-light text-ink placeholder:text-ink-2 focus:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
+            aria-label="Search attendance summary"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300"
+              className="absolute right-0 top-0 flex min-h-11 min-w-11 items-center justify-center text-ink-2 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
               aria-label="Clear search"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           )}
         </div>
+        <div className="relative min-w-0 sm:w-48">
         <select
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          className="px-3 py-2 text-sm bg-white/[0.03] border border-white/10 rounded-xl text-white focus:outline-none focus-visible:border-[#5EE898]/40"
+          className="min-h-11 w-full appearance-none rounded-none pl-3 pr-9 py-2.5 text-sm bg-paper border border-line-light text-ink focus:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
+          aria-label="Filter summary by role"
         >
           <option value="all">All Roles</option>
           {roleOptions.filter((r) => r !== 'all').map((r) => (
@@ -154,13 +156,15 @@ export default function AttendanceSummaryTable({ rows, isLoading }: AttendanceSu
             </option>
           ))}
         </select>
+        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden="true" />
+        </div>
       </div>
 
       {/* Desktop table */}
-      <div className="hidden lg:block overflow-x-auto rounded-xl border border-white/[0.06]">
+      <div className="hidden lg:block overflow-x-auto border border-line-light bg-paper">
         <table className="w-full">
-          <thead className="bg-white/[0.02] border-b border-white/[0.06]">
-            <tr className="text-[10px] uppercase text-gray-500 font-mono font-medium tracking-[0.14em]">
+          <thead className="bg-paper-2 border-b border-line-light">
+            <tr className="text-[11px] uppercase text-ink-2 font-mono font-medium tracking-[0.12em]">
               <th className="px-4 py-3 text-left">
                 <SortHeader label="Employee" keyName="full_name" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
               </th>
@@ -188,7 +192,7 @@ export default function AttendanceSummaryTable({ rows, isLoading }: AttendanceSu
             {filteredAndSorted.map((row) => (
               <tr
                 key={row.user_id}
-                className="border-b border-white/[0.04] hover:bg-white/[0.02] transition-colors"
+                className="border-b border-line-light last:border-b-0 hover:bg-paper-3 transition-colors motion-reduce:transition-none"
               >
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
@@ -199,32 +203,32 @@ export default function AttendanceSummaryTable({ rows, isLoading }: AttendanceSu
                       size="sm"
                     />
                     <div>
-                      <p className="text-sm font-medium text-white truncate max-w-[140px]">
+                      <p className="text-sm font-medium text-ink truncate max-w-[140px]">
                         {row.full_name ?? row.email}
                       </p>
-                      <p className="text-[10px] text-gray-500 truncate max-w-[140px]">
+                      <p className="text-[11px] text-ink-2 truncate max-w-[140px]">
                         {row.email}
                       </p>
                     </div>
                   </div>
                 </td>
-                <td className="px-4 py-3 text-xs text-gray-400">
+                <td className="px-4 py-3 text-sm text-ink-2">
                   {row.role === 'general_foreman' ? 'Gen. Foreman' : row.role === 'safety_officer' ? 'Safety Officer' : row.role}
                 </td>
-                <td className="px-4 py-3 text-right text-sm text-emerald-400 tabular-nums">
+                <td className="px-4 py-3 text-right font-mono text-sm text-ink tabular-nums">
                   {row.days_present}
                 </td>
-                <td className="px-4 py-3 text-right text-sm text-red-400 tabular-nums">
+                <td className="px-4 py-3 text-right font-mono text-sm text-ink tabular-nums">
                   {row.days_absent}
                 </td>
-                <td className="px-4 py-3 text-right text-sm text-amber-400 tabular-nums">
+                <td className="px-4 py-3 text-right font-mono text-sm text-ink tabular-nums">
                   {row.days_ncns}
                 </td>
-                <td className="px-4 py-3 text-right text-sm text-blue-400 tabular-nums">
+                <td className="px-4 py-3 text-right font-mono text-sm text-ink tabular-nums">
                   {row.days_rto}
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <span className={cn('text-sm font-semibold tabular-nums', rateColorClass(row.attendance_rate))}>
+                  <span className={cn('font-mono text-sm font-semibold tabular-nums', rateColorClass(row.attendance_rate))}>
                     {row.attendance_rate}%
                   </span>
                 </td>
@@ -237,10 +241,9 @@ export default function AttendanceSummaryTable({ rows, isLoading }: AttendanceSu
       {/* Mobile cards */}
       <div className="lg:hidden space-y-2">
         {filteredAndSorted.map((row) => (
-          <motion.div
+          <div
             key={row.user_id}
-            layout
-            className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3"
+            className="min-w-0 border border-line-light bg-paper p-3 sm:p-4"
           >
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-2 min-w-0">
@@ -251,40 +254,40 @@ export default function AttendanceSummaryTable({ rows, isLoading }: AttendanceSu
                   size="sm"
                 />
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-white truncate">
+                  <p className="text-sm font-medium text-ink truncate">
                     {row.full_name ?? row.email}
                   </p>
-                  <p className="text-[10px] text-gray-500 truncate">{row.email}</p>
+                  <p className="text-[11px] text-ink-2 truncate">{row.email}</p>
                 </div>
               </div>
-              <span className={cn('text-sm font-bold tabular-nums flex-shrink-0', rateColorClass(row.attendance_rate))}>
+              <span className={cn('font-mono text-sm font-bold tabular-nums flex-shrink-0', rateColorClass(row.attendance_rate))}>
                 {row.attendance_rate}%
               </span>
             </div>
-            <div className="grid grid-cols-4 gap-2 text-center">
+            <div className="grid grid-cols-4 gap-2 border-t border-line-light pt-3 text-center">
               <div>
-                <p className="text-[10px] text-gray-500 uppercase">In</p>
-                <p className="text-xs font-semibold text-emerald-400 tabular-nums">{row.days_present}</p>
+                <p className="font-mono text-[11px] text-ink-2 uppercase">In</p>
+                <p className="mt-1 font-mono text-sm font-semibold text-ink tabular-nums">{row.days_present}</p>
               </div>
               <div>
-                <p className="text-[10px] text-gray-500 uppercase">Out</p>
-                <p className="text-xs font-semibold text-red-400 tabular-nums">{row.days_absent}</p>
+                <p className="font-mono text-[11px] text-ink-2 uppercase">Out</p>
+                <p className="mt-1 font-mono text-sm font-semibold text-ink tabular-nums">{row.days_absent}</p>
               </div>
               <div>
-                <p className="text-[10px] text-gray-500 uppercase">NCNS</p>
-                <p className="text-xs font-semibold text-amber-400 tabular-nums">{row.days_ncns}</p>
+                <p className="font-mono text-[11px] text-ink-2 uppercase">NCNS</p>
+                <p className="mt-1 font-mono text-sm font-semibold text-ink tabular-nums">{row.days_ncns}</p>
               </div>
               <div>
-                <p className="text-[10px] text-gray-500 uppercase">RTO</p>
-                <p className="text-xs font-semibold text-blue-400 tabular-nums">{row.days_rto}</p>
+                <p className="font-mono text-[11px] text-ink-2 uppercase">RTO</p>
+                <p className="mt-1 font-mono text-sm font-semibold text-ink tabular-nums">{row.days_rto}</p>
               </div>
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
 
       {filteredAndSorted.length === 0 && (searchQuery || roleFilter !== 'all') && (
-        <p className="text-center text-sm text-gray-500 py-4">No employees match your filters.</p>
+        <p className="border border-dashed border-line-light text-center text-sm text-ink-2 p-4" role="status">No employees match your filters.</p>
       )}
     </div>
   );

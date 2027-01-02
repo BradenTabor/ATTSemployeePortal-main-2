@@ -2,6 +2,7 @@ import React, {
   useEffect,
   useRef,
 } from "react"
+import { createPortal } from "react-dom"
 import { ArrowLeftIcon } from "lucide-react"
 import { AnimatePresence, motion, MotionConfig, Variants } from "framer-motion"
 
@@ -36,7 +37,7 @@ export function FloatingPanelRoot({
 
   return (
     <FloatingPanelContext.Provider value={floatingPanelLogic}>
-      <MotionConfig transition={TRANSITION}>
+      <MotionConfig transition={TRANSITION} reducedMotion="user">
         <div 
           className={cn(!hasFixedPosition && "relative", className)} 
           style={style}
@@ -74,13 +75,13 @@ export function FloatingPanelTrigger({
       ref={triggerRef}
       layoutId={`floating-panel-trigger-${uniqueId}`}
       className={cn(
-        "flex h-9 items-center border border-emerald-500/30 bg-[#0B100D] px-3 text-emerald-100",
+        "flex min-h-11 min-w-11 items-center rounded-none border border-line-dark bg-surface-1 px-3 text-bone transition-colors hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none",
         className
       )}
-      style={{ borderRadius: 8 }}
+      style={{ borderRadius: 0 }}
       onClick={handleClick}
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
+      whileHover={{ opacity: 0.9 }}
+      whileTap={{ opacity: 0.8 }}
       aria-haspopup="dialog"
       aria-expanded="false"
     >
@@ -90,7 +91,7 @@ export function FloatingPanelTrigger({
       >
         <motion.span
           layoutId={`floating-panel-label-${uniqueId}`}
-          className="text-sm font-semibold"
+          className="font-mono text-[11px] font-medium uppercase tracking-[0.12em]"
         >
           {children}
         </motion.span>
@@ -194,22 +195,23 @@ export function FloatingPanelContent({
   }
 
   const variants: Variants = {
-    hidden: { opacity: 0, scale: 0.9, y: 20 },
-    visible: { opacity: 1, scale: 1, y: 0 },
+    hidden: { opacity: 0 },
+    visible: { opacity: 1 },
   }
 
   const position = getPanelPosition()
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
-        <>
-          {/* Backdrop with blur - prevents touch scroll propagation */}
+        <motion.div key={`floating-panel-overlay-${uniqueId}`}>
+          {/* Backdrop prevents touch scroll propagation. */}
           <motion.div
-            initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
-            animate={{ opacity: 1, backdropFilter: "blur(8px)" }}
-            exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
-            className="fixed inset-0 z-[9998] bg-black/40 touch-none"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="fixed inset-0 z-[9998] bg-void/80 touch-none"
             onTouchMove={(e) => e.preventDefault()}
           />
           {/* Panel */}
@@ -217,39 +219,38 @@ export function FloatingPanelContent({
             ref={contentRef}
             layoutId={`floating-panel-${uniqueId}`}
             className={cn(
-              "fixed z-[9999] overflow-hidden max-h-[80vh] flex flex-col",
-              // Premium glass morphism with emerald theme
-              "bg-gradient-to-br from-[#0B100D]/98 via-[#0B100D]/95 to-[#0B100D]/98",
-              "border border-emerald-500",
-              "shadow-[0_0_25px_4px_rgba(244,247,242,0.35),0_0_60px_-12px_rgba(47,164,90,0.4)]",
-              "backdrop-blur-xl",
+              "fixed z-[9999] flex max-h-[min(80dvh,calc(100dvh-40px))] w-[min(340px,calc(100vw-40px))] min-w-0 flex-col overflow-hidden rounded-none",
+              "border border-line-dark bg-surface-1 text-bone shadow-[0_24px_80px_rgba(0,0,0,0.55)]",
               // Ensure panel content can be scrolled
               "overscroll-contain",
               className
             )}
             style={{
-              borderRadius: 16,
-              left: position.left,
-              bottom: position.bottom,
+              borderRadius: 0,
+              left: `clamp(20px, ${position.left}px, max(20px, calc(100vw - 360px)))`,
+              bottom: `clamp(20px, ${position.bottom}px, max(20px, calc(100dvh - 420px)))`,
               transformOrigin: "bottom left",
             }}
             initial="hidden"
             animate="visible"
             exit="hidden"
             variants={variants}
+            transition={{ duration: 0.15 }}
             role="dialog"
             aria-modal="true"
             aria-labelledby={`floating-panel-title-${uniqueId}`}
           >
-            {/* Inner glow accent */}
-            <div className="absolute inset-0 rounded-[16px] bg-gradient-to-b from-emerald-500/10 via-transparent to-transparent pointer-events-none" />
+            {['left-0 top-0 border-l border-t', 'right-0 top-0 border-r border-t', 'left-0 bottom-0 border-l border-b', 'right-0 bottom-0 border-r border-b'].map((corner) => (
+              <span key={corner} aria-hidden="true" className={`pointer-events-none absolute z-10 h-2 w-2 border-bone/50 ${corner}`} />
+            ))}
             
             <FloatingPanelTitle>{title}</FloatingPanelTitle>
             {children}
           </motion.div>
-        </>
+        </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   )
 }
 
@@ -263,14 +264,19 @@ function FloatingPanelTitle({ children }: FloatingPanelTitleProps) {
   return (
     <motion.div
       layoutId={`floating-panel-label-container-${uniqueId}`}
-      className="px-5 py-4 border-b border-emerald-500/20 bg-gradient-to-r from-emerald-500/5 to-transparent shadow-[0_0_25px_4px_rgba(11,16,13,0.35)]"
+      className="border-b border-line-dark bg-surface-1 px-5 py-4"
     >
       <motion.div
         layoutId={`floating-panel-label-${uniqueId}`}
-        className="text-base font-bold bg-gradient-to-r from-white via-emerald-100 to-white/80 bg-clip-text text-transparent"
+        className="type-novel break-words text-2xl text-bone"
         id={`floating-panel-title-${uniqueId}`}
       >
-        {children}
+        {typeof children === 'string' ? (
+          <>
+            {children.slice(0, children.lastIndexOf(' ') + 1)}
+            <span className="type-editorial-alt">{children.slice(children.lastIndexOf(' ') + 1)}</span>
+          </>
+        ) : children}
       </motion.div>
     </motion.div>
   )
@@ -297,7 +303,7 @@ export function FloatingPanelForm({
 
   return (
     <form
-      className={cn("flex h-full flex-col", className)}
+      className={cn("flex h-full min-h-0 min-w-0 flex-col bg-paper text-ink", className)}
       onSubmit={handleSubmit}
     >
       {children}
@@ -323,7 +329,7 @@ export function FloatingPanelLabel({
       htmlFor={htmlFor}
       style={{ opacity: note ? 0 : 1 }}
       className={cn(
-        "block mb-2 text-sm font-medium text-emerald-100",
+        "mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2",
         className
       )}
     >
@@ -347,7 +353,7 @@ export function FloatingPanelTextarea({
     <textarea
       id={id}
       className={cn(
-        "h-full w-full resize-none rounded-md bg-transparent px-4 py-3 text-sm text-white outline-none placeholder:text-emerald-200/40",
+        "h-full min-h-11 w-full resize-none rounded-none border border-line-light bg-paper px-4 py-3 text-base text-ink placeholder:text-ink-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-60",
         className
       )}
       autoFocus
@@ -371,12 +377,12 @@ export function FloatingPanelHeader({
   return (
     <motion.div
       className={cn(
-        "px-5 py-3 font-semibold text-emerald-100",
+        "border-b border-line-dark bg-surface-1 px-5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2",
         className
       )}
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.1 }}
+      initial={false}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.15 }}
     >
       {children}
     </motion.div>
@@ -395,14 +401,12 @@ export function FloatingPanelBody({
   return (
     <motion.div
       className={cn(
-        "p-4 overflow-y-auto overscroll-contain",
-        // Custom scrollbar styling for the emerald theme
-        "scrollbar-thin scrollbar-track-transparent scrollbar-thumb-emerald-500/30 hover:scrollbar-thumb-emerald-500/50",
+        "min-h-0 min-w-0 overflow-y-auto overscroll-contain bg-paper p-4 text-ink [scrollbar-color:var(--ink-3)_var(--paper)]",
         className
       )}
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.2 }}
+      initial={false}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.15 }}
     >
       {children}
     </motion.div>
@@ -421,14 +425,14 @@ export function FloatingPanelFooter({
   return (
     <motion.div
       className={cn(
-        "flex justify-between px-5 py-4 border-t border-emerald-500/20",
+        "flex flex-wrap justify-between gap-3 border-t border-line-dark bg-surface-1 px-5 py-4 text-bone",
         // Add safe area padding for iOS home indicator
         "pb-[max(1rem,env(safe-area-inset-bottom,0px))]",
         className
       )}
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.3 }}
+      initial={false}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.15 }}
     >
       {children}
     </motion.div>
@@ -448,20 +452,17 @@ export function FloatingPanelCloseButton({
     <motion.button
       type="button"
       className={cn(
-        "flex items-center gap-2 px-3 py-1.5 rounded-lg",
-        "text-emerald-200/80 hover:text-emerald-100",
-        "bg-emerald-500/10 hover:bg-emerald-500/20",
-        "border border-emerald-500/20 hover:border-emerald-500/40",
-        "transition-colors",
+        "flex min-h-11 items-center gap-2 rounded-none border border-line-dark bg-surface-1 px-3 py-2 text-bone hover:bg-surface-2",
+        "font-mono text-[11px] uppercase tracking-[0.12em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-60 motion-reduce:transition-none",
         className
       )}
       onClick={closeFloatingPanel}
       aria-label="Close floating panel"
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.98 }}
+      whileHover={{ opacity: 0.9 }}
+      whileTap={{ opacity: 0.8 }}
     >
-      <ArrowLeftIcon size={14} className="text-emerald-300" />
-      <span className="text-xs font-medium hover:scale-[1.02]">Close</span>
+      <ArrowLeftIcon size={14} aria-hidden="true" />
+      <span>Close</span>
     </motion.button>
   )
 }
@@ -476,16 +477,13 @@ export function FloatingPanelSubmitButton({
   return (
     <motion.button
       className={cn(
-        "relative ml-1 flex h-8 shrink-0 select-none items-center justify-center rounded-lg",
-        "border border-emerald-500/30 bg-emerald-500/20 px-3",
-        "text-sm text-emerald-100 font-medium",
-        "transition-colors hover:bg-emerald-500/30 hover:border-emerald-400/50",
-        "focus-visible:ring-2 focus-visible:ring-emerald-400/50",
+        "cta-shape-leaf relative ml-1 flex min-h-11 shrink-0 select-none items-center justify-center border border-ember bg-ember px-4 py-2 text-sm font-semibold text-void hover:bg-[#FF5A1F]",
+        "transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:border-line-dark disabled:bg-surface-1 disabled:text-bone-3 motion-reduce:transition-none",
         className
       )}
       type="submit"
       aria-label="Submit note"
-      whileTap={{ scale: 0.98 }}
+      whileTap={{ opacity: 0.8 }}
     >
       Submit
     </motion.button>
@@ -506,16 +504,13 @@ export function FloatingPanelButton({
   return (
     <motion.button
       className={cn(
-        "flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left",
-        "text-sm text-white/90 font-medium",
-        "bg-emerald-500/5 hover:bg-emerald-500/15",
-        "border border-transparent hover:border-emerald-500/30",
-        "transition-all duration-200",
+        "flex min-h-11 w-full min-w-0 items-center gap-3 rounded-none border border-line-light bg-paper px-4 py-3 text-left text-sm font-medium text-ink hover:bg-paper-2",
+        "break-words transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-60 motion-reduce:transition-none",
         className
       )}
       onClick={onClick}
-      whileHover={{ x: 4 }}
-      whileTap={{ scale: 0.98 }}
+      whileHover={{ opacity: 0.9 }}
+      whileTap={{ opacity: 0.8 }}
     >
       {children}
     </motion.button>

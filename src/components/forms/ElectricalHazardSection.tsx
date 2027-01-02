@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Zap, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Zap, AlertTriangle, CheckCircle2, ChevronDown } from 'lucide-react';
 import { lookupMAD, COMMON_VOLTAGES } from '../../data/madReferenceTable';
 import { useCrewQualifications } from '../../hooks/queries/useWorkerQualifications';
 import { LOTOSection } from './LOTOSection';
@@ -70,14 +70,22 @@ export function ElectricalHazardSection({
   };
 
   return (
-    <div className="space-y-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4" role="region" aria-label="Electrical hazard details (OSHA 1910.269)">
-      <div className="flex items-center gap-2">
-        <Zap className="w-4 h-4 text-amber-400" />
-        <p className="text-sm font-semibold text-amber-200">Electrical Hazard Details</p>
+    <div className="relative w-full min-w-0 max-w-[1320px] space-y-5 rounded-none border border-line-light bg-paper px-5 py-5 text-ink [--canopy-disabled-text:#6A6966] [--line-dark:rgba(39,38,37,0.3)] sm:px-8" role="region" aria-label="Electrical hazard details (OSHA 1910.269)">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-ink-2">
+        <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+        <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+        <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+        <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+      </span>
+      <div className="flex items-center gap-3 border-b border-line-light pb-4">
+        <Zap className="h-5 w-5 shrink-0 text-ink" aria-hidden="true" />
+        <p className="type-novel text-xl text-ink">Electrical Hazard <span className="italic">Details</span></p>
       </div>
 
       <div>
-        <label className="block text-xs text-white/70 mb-1">Voltage</label>
+        <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">Voltage</label>
+        <div className="relative">
+        <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
         <select
           value={data.voltage_kv < 0 ? -1 : data.voltage_kv}
           onChange={(e) => {
@@ -86,8 +94,8 @@ export function ElectricalHazardSection({
           }}
           disabled={disabled}
           className={cn(
-            "w-full rounded border border-white/15 bg-white/5 px-3 py-2 text-sm text-white",
-            "focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+            "min-h-11 w-full min-w-0 appearance-none rounded-none border border-line-light bg-paper py-2 pl-3 pr-9 text-sm text-ink [color-scheme:light] disabled:border-dashed",
+            "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
           )}
         >
           {COMMON_VOLTAGES.map((v) => (
@@ -96,25 +104,26 @@ export function ElectricalHazardSection({
             </option>
           ))}
         </select>
+        </div>
       </div>
 
       {mad && data.voltage_kv > 0 && (
-        <div className="rounded bg-white/5 p-3 space-y-1">
-          <p className="text-xs font-semibold text-amber-200">Minimum Approach Distance (MAD)</p>
-          <p className="text-sm text-white">Phase-to-ground: {mad.phaseToGround}</p>
-          <p className="text-sm text-white">Phase-to-phase: {mad.phaseToPhase}</p>
+        <div className="space-y-2 rounded-none border border-line-dark bg-surface-1 p-4 text-bone [--line-dark:rgba(224,222,215,0.14)]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-blueprint">Minimum Approach Distance (MAD)</p>
+          <p className="text-sm tabular-nums text-bone">Phase-to-ground: {mad.phaseToGround}</p>
+          <p className="text-sm tabular-nums text-bone">Phase-to-phase: {mad.phaseToPhase}</p>
         </div>
       )}
 
-      <label className="flex items-center gap-2">
+      <label className="flex min-h-11 items-center gap-3 border-b border-line-light py-2">
         <input
           type="checkbox"
           checked={data.utility_company_contacted}
           onChange={(e) => handleChange({ utility_company_contacted: e.target.checked })}
           disabled={disabled}
-          className="rounded border-white/20"
+          className="h-5 w-5 shrink-0 rounded-none border-line-light accent-ember focus-visible:outline-ember disabled:border-dashed"
         />
-        <span className="text-sm text-white">Utility company contacted</span>
+        <span className="text-sm text-ink">Utility company contacted</span>
       </label>
 
       {data.utility_company_contacted && (
@@ -125,7 +134,7 @@ export function ElectricalHazardSection({
             value={data.utility_company_name}
             onChange={(e) => handleChange({ utility_company_name: e.target.value })}
             disabled={disabled}
-            className="rounded border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40"
+            className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-2 focus-visible:outline-ember disabled:border-dashed"
           />
           <input
             type="text"
@@ -133,7 +142,7 @@ export function ElectricalHazardSection({
             value={data.utility_contact_name}
             onChange={(e) => handleChange({ utility_contact_name: e.target.value })}
             disabled={disabled}
-            className="rounded border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40"
+            className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-2 focus-visible:outline-ember disabled:border-dashed"
           />
           <input
             type="text"
@@ -141,31 +150,31 @@ export function ElectricalHazardSection({
             value={data.utility_confirmation_time}
             onChange={(e) => handleChange({ utility_confirmation_time: e.target.value })}
             disabled={disabled}
-            className="rounded border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40"
+            className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-2 focus-visible:outline-ember disabled:border-dashed"
           />
         </div>
       )}
 
       {crewMembers.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-white/80">Crew qualification verification</p>
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-2">Crew qualification verification</p>
           {crewQuals.isLoading ? (
-            <p className="text-xs text-white/60">Checking qualifications…</p>
+            <p className="border border-line-light bg-paper-3 p-3 text-sm text-ink-2 motion-safe:animate-pulse">Checking qualifications…</p>
           ) : (
             <ul className="space-y-1">
               {crewMembers.map((c) => {
                 const level = crewQuals.data?.[c.id] ?? 'unqualified';
                 return (
-                  <li key={c.id} className="flex items-center gap-2 text-sm">
+                  <li key={c.id} className="flex min-w-0 items-center gap-3 border-b border-line-light py-3 text-sm">
                     {level === 'unqualified' ? (
                       <>
-                        <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
-                        <span className="text-red-300">{c.name} — unqualified for energized line work (OSHA 1910.269)</span>
+                        <AlertTriangle className="h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
+                        <span className="min-w-0 break-words text-ink">{c.name} — unqualified for energized line work (OSHA 1910.269)</span>
                       </>
                     ) : (
                       <>
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                        <span className="text-white/80">{c.name}</span>
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-ink-2" aria-hidden="true" />
+                        <span className="min-w-0 break-words text-ink">{c.name}</span>
                       </>
                     )}
                   </li>
@@ -174,11 +183,11 @@ export function ElectricalHazardSection({
             </ul>
           )}
           {hasUnqualified && (
-            <p className="text-xs text-red-300 font-medium" role="alert">
+            <p className="border border-danger bg-paper p-3 text-sm font-medium text-ink" role="alert">
               Form cannot be submitted with unqualified crew members on energized work.
             </p>
           )}
-          <label className="flex items-center gap-2">
+          <label className="flex min-h-11 items-center gap-3 py-2">
             <input
               type="checkbox"
               checked={data.crew_qualifications_verified}
@@ -189,23 +198,23 @@ export function ElectricalHazardSection({
                 })
               }
               disabled={disabled || hasUnqualified}
-              className="rounded border-white/20"
+              className="h-5 w-5 shrink-0 rounded-none border-line-light accent-ember focus-visible:outline-ember disabled:border-dashed"
             />
-            <span className="text-sm text-white">Crew qualifications verified (all qualified)</span>
+            <span className="text-sm text-ink">Crew qualifications verified (all qualified)</span>
           </label>
         </div>
       )}
 
       {secondWorkerRequired && (
         <div>
-          <label className="flex items-center gap-2 mb-2">
+          <label className="mb-2 flex min-h-11 items-center gap-3 py-2">
             <input
               type="checkbox"
               checked={true}
               readOnly
-              className="rounded border-white/20"
+              className="h-5 w-5 shrink-0 rounded-none border-line-light accent-ember focus-visible:outline-ember"
             />
-            <span className="text-sm text-white">A second qualified employee is within voice range (required &gt;750V)</span>
+            <span className="text-sm text-ink">A second qualified employee is within voice range (required &gt;750V)</span>
           </label>
           <input
             type="text"
@@ -213,20 +222,20 @@ export function ElectricalHazardSection({
             value={data.second_worker_name}
             onChange={(e) => handleChange({ second_worker_name: e.target.value })}
             disabled={disabled}
-            className="w-full rounded border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40"
+            className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-2 focus-visible:outline-ember disabled:border-dashed"
           />
         </div>
       )}
 
-      <label className="flex items-center gap-2">
+      <label className="flex min-h-11 items-center gap-3 border-t border-line-light py-2">
         <input
           type="checkbox"
           checked={data.loto_required}
           onChange={(e) => handleChange({ loto_required: e.target.checked })}
           disabled={disabled}
-          className="rounded border-white/20"
+          className="h-5 w-5 shrink-0 rounded-none border-line-light accent-ember focus-visible:outline-ember disabled:border-dashed"
         />
-        <span className="text-sm text-white">Work involves de-energization requiring LOTO</span>
+        <span className="text-sm text-ink">Work involves de-energization requiring LOTO</span>
       </label>
 
       {data.loto_required && (

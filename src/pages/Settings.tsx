@@ -1,17 +1,17 @@
 /**
  * User Settings Page
  * 
- * Premium green-themed settings management page featuring:
+ * CANOPY / ORBITAL settings management page featuring:
  * - Saved Contact Templates management
  * - Saved Work Locations management
  * - Digital Signature management
  * - Form Preferences (UI settings)
  * 
- * Matches the ATTS portal premium design language.
+ * Saved data and form preferences, framed for field use.
  */
 
-import { useState, useMemo } from 'react';
-import { motion, AnimatePresence, Variants } from 'framer-motion';
+import { useState, useMemo, useSyncExternalStore } from 'react';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import {
   Settings as SettingsIcon,
   Users,
@@ -32,7 +32,6 @@ import {
 import { toast } from '../lib/toast';
 import DashboardLayout from '../layouts/DashboardLayout';
 import { cn } from '../lib/utils';
-import { TextEffect } from '../components/ui/TextEffect';
 import { getDeviceCapabilities } from '../lib/mobilePerf';
 import {
   useUserPreferences,
@@ -42,87 +41,55 @@ import {
   type ContactTemplate,
 } from '../hooks/user';
 
-// ============================================================================
-// ANIMATION VARIANTS
-// ============================================================================
+// Shared treatments stay local to this settings surface.
+const eyebrowClass = 'font-mono text-[13px] font-medium uppercase tracking-[0.12em]';
+const fieldClass = 'min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper px-3 py-2 text-base text-ink placeholder:text-[#6A6966] [color-scheme:light] sm:text-sm';
+const quietButtonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-transparent px-3 py-2 text-sm font-medium text-bone hover:bg-surface-2 motion-safe:transition-colors disabled:border-dashed disabled:text-bone-2';
+const paperButtonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-light bg-transparent px-3 py-2 text-sm font-medium text-ink hover:bg-ink/5 motion-safe:transition-colors disabled:border-dashed disabled:text-ink-2';
+const primaryButtonClass = 'cta-ember cta-shape-leaf anim-glint inline-flex min-h-11 items-center justify-center gap-2 border px-3 py-2 text-sm font-semibold motion-safe:transition-colors disabled:border-dashed disabled:bg-transparent disabled:text-ink-2';
+const iconButtonClass = 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line-dark text-bone-2 hover:border-ember hover:bg-ember/10 hover:text-ember motion-safe:transition-colors';
+const rowClass = 'anim-lift relative flex min-w-0 flex-wrap items-center justify-between gap-3 border border-line-dark bg-surface-2 p-3 motion-safe:hover:!-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none';
+const paperInsetClass = 'relative border border-line-light bg-paper p-4 text-ink [--canopy-disabled-text:#6A6966] [--line-dark:rgba(39,38,37,0.24)]';
 
-const heroVariants: Variants = {
-  hidden: { 
-    opacity: 0, 
-    scale: 0.92,
-    y: 30,
-    filter: 'blur(20px)',
-  },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    filter: 'blur(0px)',
-    transition: {
-      duration: 0.8,
-      ease: [0.22, 1, 0.36, 1],
-      when: 'beforeChildren',
-      staggerChildren: 0.12,
-    },
-  },
-};
+function FrameTicks({ paper = false }: { paper?: boolean }) {
+  return (
+    <div aria-hidden="true" className={cn('pointer-events-none absolute inset-px', paper ? 'text-ink' : 'text-bone-2')}>
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </div>
+  );
+}
 
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      when: 'beforeChildren',
-      staggerChildren: 0.1,
-      delayChildren: 0.2,
-    },
-  },
-};
+function SettingsSkeleton() {
+  return (
+    <div role="status" aria-label="Loading settings" className="relative space-y-3 border border-line-dark bg-surface-2 p-4 [--line-dark:rgba(224,222,215,0.24)]">
+      <FrameTicks />
+      <span className="sr-only">Loading your saved settings…</span>
+      {[0, 1, 2].map((row) => (
+        <div key={row} aria-hidden="true" className="flex items-center gap-3 border-b border-line-dark pb-3 last:border-0 last:pb-0">
+          <div className="h-11 w-11 shrink-0 border border-line-dark bg-bone/15" />
+          <div className="flex-1 space-y-2">
+            <div className="h-3 w-2/3 bg-bone/20" />
+            <div className="h-3 w-5/6 bg-bone/15" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
-const cardVariants: Variants = {
-  hidden: { 
-    opacity: 0, 
-    y: 40, 
-    scale: 0.95,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      type: 'spring',
-      stiffness: 100,
-      damping: 15,
-    },
-  },
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, x: -20 },
-  visible: {
-    opacity: 1,
-    x: 0,
-    transition: { type: 'spring', stiffness: 120, damping: 14 },
-  },
-};
-
-const orbVariants: Variants = {
-  animate: {
-    x: [0, 20, -10, 0],
-    y: [0, -15, 10, 0],
-    scale: [1, 1.2, 0.9, 1],
-    opacity: [0.3, 0.5, 0.3, 0.3],
-    transition: {
-      duration: 8,
-      repeat: Infinity,
-      ease: 'easeInOut',
-    },
-  },
-};
-
-// ============================================================================
-// SECTION CARD COMPONENT
-// ============================================================================
+function SaveError({ message, onRetry }: { message: string | null; onRetry: () => void }) {
+  if (!message) return null;
+  return (
+    <div role="alert" className="relative mb-4 border border-danger bg-surface-1 p-3 text-sm leading-relaxed text-bone">
+      <FrameTicks />
+      <p>{message}</p>
+      <button type="button" onClick={onRetry} className={cn(quietButtonClass, 'mt-2')}>Try again</button>
+    </div>
+  );
+}
 
 interface SettingsSectionProps {
   title: string;
@@ -131,68 +98,44 @@ interface SettingsSectionProps {
   children: React.ReactNode;
   action?: React.ReactNode;
   badge?: string | number;
+  paper?: boolean;
 }
 
-function SettingsSection({ title, subtitle, icon, children, action, badge }: SettingsSectionProps) {
+const sectionLabels: Record<string, { number: string; id: string }> = {
+  'Contact Templates': { number: '01', id: 'settings-contacts' },
+  'Saved Locations': { number: '02', id: 'settings-locations' },
+  'Saved Signature': { number: '03', id: 'settings-signature' },
+  'Form Preferences': { number: '04', id: 'settings-preferences' },
+};
+
+function SettingsSection({ title, subtitle, icon, children, action, badge, paper = false }: SettingsSectionProps) {
+  const section = sectionLabels[title];
   return (
-    <motion.section
-      variants={cardVariants}
-      className="relative overflow-hidden rounded-xl sm:rounded-leaf-sm md:rounded-leaf border border-emerald-400/20"
-      style={{
-        background: 'linear-gradient(145deg, rgba(11,16,13, 0.95) 0%, rgba(4,6,5, 0.98) 50%, rgba(4,6,5, 1) 100%)',
-        boxShadow: '0 8px 40px -10px rgba(47,164,90, 0.2), 0 4px 20px -8px rgba(0,0,0, 0.5)',
-      }}
+    <section
+      id={section.id}
+      aria-labelledby={`${section.id}-title`}
+      className={cn(
+        'anim-lift relative min-w-0 scroll-mt-[calc(var(--app-header-h)+24px)] border p-4 motion-safe:hover:!-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none sm:p-6',
+        paper ? 'border-line-light bg-paper text-ink [--canopy-disabled-text:#6A6966] [--line-dark:rgba(39,38,37,0.24)]' : 'border-line-dark bg-surface-1 text-bone',
+      )}
     >
-      {/* Top shine line */}
-      <div className="absolute top-0 left-0 right-0 h-[1px] overflow-hidden">
-        <div className="h-full w-full bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent" />
-      </div>
-      
-      {/* Floating orbs - hidden on mobile for performance */}
-      <motion.div 
-        className="absolute -top-16 -right-16 w-40 h-40 rounded-full pointer-events-none hidden sm:block"
-        variants={orbVariants}
-        animate="animate"
-        style={{
-          background: 'radial-gradient(circle, rgba(47,164,90, 0.25) 0%, transparent 70%)',
-          filter: 'blur(25px)',
-        }}
-      />
-      
-      <div className="relative p-3 sm:p-5 md:p-6">
-        {/* Header - more compact on mobile */}
-        <div className="flex items-center justify-between gap-2 sm:gap-3 mb-3 sm:mb-5">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <motion.div 
-              className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl flex items-center justify-center border border-emerald-500/30 flex-shrink-0"
-              style={{
-                background: 'linear-gradient(145deg, rgba(47,164,90, 0.15) 0%, rgba(31,122,68, 0.1) 100%)',
-              }}
-              whileHover={{ scale: 1.1, rotate: 5 }}
-              transition={{ type: 'spring', stiffness: 300 }}
-            >
-              {icon}
-            </motion.div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <h2 className="text-sm sm:text-lg font-bold text-white truncate">{title}</h2>
-                {badge !== undefined && (
-                  <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-[10px] sm:text-xs font-bold text-emerald-300 flex-shrink-0">
-                    {badge}
-                  </span>
-                )}
-              </div>
-              {subtitle && (
-                <p className="text-[10px] sm:text-xs text-emerald-200/50 truncate">{subtitle}</p>
-              )}
-            </div>
+      <FrameTicks paper={paper} />
+      <div className={cn('mb-3 border-b pb-3 sm:mb-5 sm:pb-5', paper ? 'border-line-light' : 'border-line-dark')}>
+        <div className="mb-2 flex items-center justify-between gap-3 sm:mb-4">
+          <p className={cn(eyebrowClass, paper ? 'text-ink-2' : 'text-bone-2')}>{section.number} / Personal setup</p>
+          <span aria-hidden="true" className={cn('flex h-8 w-8 items-center justify-center border', paper ? 'border-line-light' : 'border-line-dark')}>{icon}</span>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <h2 id={`${section.id}-title`} className="font-display text-xl font-semibold leading-tight tracking-[-0.03em] sm:text-2xl">{title}</h2>
+            {badge !== undefined && <span className={cn('border px-2 py-1 font-mono text-sm tabular-nums', paper ? 'border-line-light text-ink-2' : 'border-line-dark text-bone-2')}>{badge}</span>}
           </div>
           {action}
         </div>
-        
-        {children}
+        {subtitle && <p className={cn('mt-2 text-sm leading-relaxed', paper ? 'text-ink-2' : 'text-bone-2')}>{subtitle}</p>}
       </div>
-    </motion.section>
+      {children}
+    </section>
   );
 }
 
@@ -235,10 +178,20 @@ function ContactTemplatesSection() {
   };
 
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<{
+    message: string;
+    data: typeof formData;
+    editingId: string | null;
+  } | null>(null);
+
+  const showSaveError = (message: string) => {
+    setSaveError({ message, data: { ...formData }, editingId });
+  };
 
   const handleSave = async () => {
     if (!formData.name.trim()) return;
 
+    setSaveError(null);
     setIsSaving(true);
     try {
       if (editingId) {
@@ -247,6 +200,7 @@ function ContactTemplatesSection() {
           toast.success('Template Updated', 'Contact template has been updated');
         } else {
           toast.error('Update Failed', 'Could not update the contact template');
+          showSaveError('Could not update the contact template. Your entries are available to try again.');
         }
       } else {
         const result = await createTemplate(formData);
@@ -254,11 +208,13 @@ function ContactTemplatesSection() {
           toast.success('Template Saved', `"${formData.name}" has been saved`);
         } else {
           toast.error('Save Failed', 'Could not save the contact template');
+          showSaveError('Could not save the contact template. Your entries are available to try again.');
         }
       }
       resetForm();
     } catch {
       toast.error('Error', 'Something went wrong. Please try again.');
+      showSaveError('Something went wrong. Check your connection and try saving again.');
     } finally {
       setIsSaving(false);
     }
@@ -288,11 +244,9 @@ function ContactTemplatesSection() {
       <SettingsSection
         title="Contact Templates"
         subtitle="Quick-fill emergency contacts"
-        icon={<Users className="w-5 h-5 text-emerald-400" />}
+        icon={<Users className="w-5 h-5 text-bone" />}
       >
-        <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 text-emerald-400 animate-spin" />
-        </div>
+        <div className="min-w-0"><SettingsSkeleton /></div>
       </SettingsSection>
     );
   }
@@ -301,14 +255,13 @@ function ContactTemplatesSection() {
     <SettingsSection
       title="Contact Templates"
       subtitle="Quick-fill emergency contacts in JSA forms"
-      icon={<Users className="w-5 h-5 text-emerald-400 hover:scale-105" />}
+      icon={<Users className="w-5 h-5 text-bone" />}
       badge={templates.length}
       action={
         !showAddForm && (
           <motion.button
             onClick={() => setShowAddForm(true)}
-            whileTap={{ scale: 0.95 }}
-            className="tap-44 relative flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg bg-emerald-600/80 text-white text-[10px] sm:text-xs font-semibold hover:bg-emerald-500 transition-colors"
+            className={primaryButtonClass}
           >
             <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             <span className="hidden sm:inline">Add Template</span>
@@ -318,60 +271,78 @@ function ContactTemplatesSection() {
       }
     >
       {/* Add/Edit Form */}
+      <SaveError
+        message={saveError?.message ?? null}
+        onRetry={() => {
+          if (!saveError) return;
+          setFormData(saveError.data);
+          setEditingId(saveError.editingId);
+          setSaveError(null);
+          setShowAddForm(true);
+        }}
+      />
       <AnimatePresence>
         {showAddForm && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
+            key="settings-editor"
+            initial={false}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.12 }}
             className="mb-3 sm:mb-4 overflow-hidden"
           >
-            <div className="p-3 sm:p-4 rounded-lg sm:rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-2 sm:space-y-3">
+            <div className={cn(paperInsetClass, 'space-y-3')}>
+              <FrameTicks paper />
               <input
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                aria-label="Template name (e.g., Morning Crew)"
                 placeholder="Template name (e.g., Morning Crew)"
-                className="w-full rounded-md sm:rounded-lg border border-white/10 bg-black/50 px-2.5 sm:px-3 py-2 text-xs sm:text-sm text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/50"
+                className={fieldClass}
               />
               
-              <div className="grid gap-2 sm:gap-3 grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <input
                   type="text"
                   value={formData.oc_contact}
                   onChange={(e) => setFormData({ ...formData, oc_contact: e.target.value })}
+                  aria-label="OC Contact"
                   placeholder="OC Contact"
-                  className="w-full rounded-md sm:rounded-lg border border-white/10 bg-black/50 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/50"
+                  className={fieldClass}
                 />
                 <input
                   type="text"
                   value={formData.doc_contact}
                   onChange={(e) => setFormData({ ...formData, doc_contact: e.target.value })}
+                  aria-label="DOC Contact"
                   placeholder="DOC Contact"
-                  className="w-full rounded-md sm:rounded-lg border border-white/10 bg-black/50 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/50"
+                  className={fieldClass}
                 />
                 <input
                   type="text"
                   value={formData.gf_contact}
                   onChange={(e) => setFormData({ ...formData, gf_contact: e.target.value })}
+                  aria-label="GF Contact"
                   placeholder="GF Contact"
-                  className="w-full rounded-md sm:rounded-lg border border-white/10 bg-black/50 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/50"
+                  className={fieldClass}
                 />
                 <input
                   type="text"
                   value={formData.safety_contact}
                   onChange={(e) => setFormData({ ...formData, safety_contact: e.target.value })}
+                  aria-label="Safety Contact"
                   placeholder="Safety Contact"
-                  className="w-full rounded-md sm:rounded-lg border border-white/10 bg-black/50 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/50"
+                  className={fieldClass}
                 />
               </div>
 
-              <label className="flex items-center gap-2 text-[10px] sm:text-sm text-white/70 cursor-pointer">
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-ink">
                 <input
                   type="checkbox"
                   checked={formData.is_default}
                   onChange={(e) => setFormData({ ...formData, is_default: e.target.checked })}
-                  className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded border-white/20 bg-black/50 text-emerald-500"
+                  className="h-5 w-5 rounded-none border-line-light accent-ember"
                 />
                 <span className="hidden sm:inline">Set as default (auto-fill when starting new JSA)</span>
                 <span className="sm:hidden">Set as default</span>
@@ -383,7 +354,7 @@ function ContactTemplatesSection() {
                   onClick={resetForm}
                   disabled={isSaving}
                   aria-label="Cancel editing contact template"
-                  className="flex-1 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md sm:rounded-lg border border-white/10 bg-white/5 text-xs sm:text-sm text-white/70 hover:bg-white/10 transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+                  className={cn(paperButtonClass, 'flex-1')}
                 >
                   Cancel
                 </button>
@@ -392,17 +363,12 @@ function ContactTemplatesSection() {
                   onClick={handleSave}
                   disabled={!formData.name.trim() || isSaving}
                   aria-label={isSaving ? "Saving template" : editingId ? "Update contact template" : "Save contact template"}
-                  className={cn(
-                    "flex-1 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 sm:gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]",
-                    formData.name.trim() && !isSaving
-                      ? "bg-emerald-600 text-white hover:bg-emerald-500"
-                      : "bg-emerald-600/30 text-white/50 cursor-not-allowed"
-                  )}
+                  className={cn(primaryButtonClass, 'flex-1')}
                 >
                   {isSaving ? (
                     <>
-                      <Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin" aria-hidden />
-                      <span className="hidden sm:inline">Saving...</span>
+                      <Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 motion-safe:animate-spin" aria-hidden />
+                      <span>Saving...</span>
                     </>
                   ) : (
                     <>
@@ -419,40 +385,41 @@ function ContactTemplatesSection() {
 
       {/* Templates List */}
       {templates.length === 0 ? (
-        <div className="text-center py-6 sm:py-8">
-          <Users className="w-10 h-10 sm:w-12 sm:h-12 text-gray-600 mx-auto mb-2 sm:mb-3" />
-          <p className="text-xs sm:text-sm text-gray-400">No contact templates saved yet</p>
-          <p className="text-[10px] sm:text-xs text-gray-500 mt-1">
+        <div className="relative border border-line-dark px-4 py-5 text-left sm:py-8">
+          <FrameTicks />
+          <Users className="w-10 h-10 sm:w-12 sm:h-12 text-bone-2 mb-4" />
+          <p className="text-sm text-bone">No contact templates saved yet</p>
+          <p className="text-sm leading-relaxed text-bone-2 mt-1">
             Add a template to quickly fill contacts in JSA forms
           </p>
         </div>
       ) : (
-        <motion.div className="space-y-1.5 sm:space-y-2" variants={containerVariants}>
+        <motion.div className="anim-stagger space-y-1.5 sm:space-y-2">
           {templates.map((template) => (
             <motion.div
               key={template.id}
-              variants={itemVariants}
-              className="flex items-center justify-between gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors group"
+              className={rowClass}
             >
+              <FrameTicks />
               <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                 {template.is_default && (
-                  <Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 flex-shrink-0" />
+                  <Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-ember flex-shrink-0" />
                 )}
                 <div className="min-w-0">
-                  <p className="text-xs sm:text-sm font-medium text-white truncate">{template.name}</p>
-                  <p className="text-[10px] sm:text-xs text-gray-500">
+                  <p className="text-sm font-medium text-bone break-words">{template.name}</p>
+                  <p className="text-sm leading-relaxed text-bone-2">
                     Used {template.use_count} times
                   </p>
                 </div>
               </div>
               
-              {/* Actions - always visible on mobile, hover on desktop */}
-              <div className="flex items-center gap-0.5 sm:gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex-shrink-0">
+              {/* Actions remain visible for touch and keyboard access. */}
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
                 {!template.is_default && (
                   <button
                     type="button"
                     onClick={() => setAsDefault(template.id)}
-                    className="p-1 sm:p-1.5 rounded-md sm:rounded-lg hover:bg-white/10 text-gray-400 hover:text-amber-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+                    className={iconButtonClass}
                     title="Set as default"
                     aria-label={`Set ${template.name} as default contact template`}
                   >
@@ -462,7 +429,7 @@ function ContactTemplatesSection() {
                 <button
                   type="button"
                   onClick={() => handleEdit(template)}
-                  className="p-1 sm:p-1.5 rounded-md sm:rounded-lg hover:bg-white/10 text-gray-400 hover:text-emerald-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+                  className={iconButtonClass}
                   title="Edit"
                   aria-label={`Edit ${template.name}`}
                 >
@@ -471,7 +438,7 @@ function ContactTemplatesSection() {
                 <button
                   type="button"
                   onClick={() => handleDelete(template.id)}
-                  className="p-1 sm:p-1.5 rounded-md sm:rounded-lg hover:bg-white/10 text-gray-400 hover:text-red-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+                  className={iconButtonClass}
                   title="Delete"
                   aria-label={`Delete ${template.name}`}
                 >
@@ -519,10 +486,12 @@ function SavedLocationsSection() {
   };
 
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const handleSave = async () => {
     if (!formData.name.trim() || !formData.address.trim()) return;
     
+    setSaveError(null);
     setIsSaving(true);
     try {
       const result = await saveLocation(formData);
@@ -531,9 +500,11 @@ function SavedLocationsSection() {
         resetForm();
       } else {
         toast.error('Save Failed', 'Could not save the location');
+        setSaveError('Could not save the location. Check your connection and try saving again.');
       }
     } catch {
       toast.error('Error', 'Something went wrong. Please try again.');
+      setSaveError('Something went wrong. Check your connection and try saving again.');
     } finally {
       setIsSaving(false);
     }
@@ -550,11 +521,9 @@ function SavedLocationsSection() {
       <SettingsSection
         title="Saved Locations"
         subtitle="Quick-select work sites"
-        icon={<MapPin className="w-5 h-5 text-emerald-400" />}
+        icon={<MapPin className="w-5 h-5 text-bone" />}
       >
-        <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 text-emerald-400 animate-spin" />
-        </div>
+        <div className="min-w-0"><SettingsSkeleton /></div>
       </SettingsSection>
     );
   }
@@ -563,14 +532,13 @@ function SavedLocationsSection() {
     <SettingsSection
       title="Saved Locations"
       subtitle="Quick-select work sites with auto-fill"
-      icon={<MapPin className="w-5 h-5 text-emerald-400 hover:scale-105" />}
+      icon={<MapPin className="w-5 h-5 text-bone" />}
       badge={locations.length}
       action={
         !showAddForm && (
           <motion.button
             onClick={() => setShowAddForm(true)}
-            whileTap={{ scale: 0.95 }}
-            className="tap-44 relative flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg bg-emerald-600/80 text-white text-[10px] sm:text-xs font-semibold hover:bg-emerald-500 transition-colors"
+            className={primaryButtonClass}
           >
             <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             <span className="hidden sm:inline">Add Location</span>
@@ -580,51 +548,60 @@ function SavedLocationsSection() {
       }
     >
       {/* Add Form */}
+      <SaveError message={saveError} onRetry={() => { setSaveError(null); setShowAddForm(true); }} />
       <AnimatePresence>
         {showAddForm && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
+            key="settings-editor"
+            initial={false}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.12 }}
             className="mb-3 sm:mb-4 overflow-hidden"
           >
-            <div className="p-3 sm:p-4 rounded-lg sm:rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-2 sm:space-y-3">
+            <div className={cn(paperInsetClass, 'space-y-3')}>
+              <FrameTicks paper />
               <input
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                aria-label="Location name (e.g., Downtown Site)"
                 placeholder="Location name (e.g., Downtown Site)"
-                className="w-full rounded-md sm:rounded-lg border border-white/10 bg-black/50 px-2.5 sm:px-3 py-2 text-xs sm:text-sm text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/50"
+                className={fieldClass}
               />
               <input
                 type="text"
                 value={formData.address}
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                aria-label="Address"
                 placeholder="Address"
-                className="w-full rounded-md sm:rounded-lg border border-white/10 bg-black/50 px-2.5 sm:px-3 py-2 text-xs sm:text-sm text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/50"
+                className={fieldClass}
               />
               
-              <div className="grid gap-2 sm:gap-3 grid-cols-2 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <input
                   type="text"
                   value={formData.nearest_hospital}
                   onChange={(e) => setFormData({ ...formData, nearest_hospital: e.target.value })}
+                  aria-label="Nearest Hospital"
                   placeholder="Nearest Hospital"
-                  className="w-full rounded-md sm:rounded-lg border border-white/10 bg-black/50 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/50"
+                  className={fieldClass}
                 />
                 <input
                   type="text"
                   value={formData.nearest_clinic}
                   onChange={(e) => setFormData({ ...formData, nearest_clinic: e.target.value })}
+                  aria-label="Nearest Clinic"
                   placeholder="Nearest Clinic"
-                  className="w-full rounded-md sm:rounded-lg border border-white/10 bg-black/50 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/50"
+                  className={fieldClass}
                 />
                 <input
                   type="text"
                   value={formData.circuit_number}
                   onChange={(e) => setFormData({ ...formData, circuit_number: e.target.value })}
+                  aria-label="Circuit #"
                   placeholder="Circuit #"
-                  className="w-full rounded-md sm:rounded-lg border border-white/10 bg-black/50 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/50 col-span-2 sm:col-span-1"
+                  className={fieldClass}
                 />
               </div>
 
@@ -634,7 +611,7 @@ function SavedLocationsSection() {
                   onClick={resetForm}
                   disabled={isSaving}
                   aria-label="Cancel editing location"
-                  className="flex-1 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md sm:rounded-lg border border-white/10 bg-white/5 text-xs sm:text-sm text-white/70 hover:bg-white/10 transition-colors disabled:opacity-50 focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+                  className={cn(paperButtonClass, 'flex-1')}
                 >
                   Cancel
                 </button>
@@ -643,17 +620,12 @@ function SavedLocationsSection() {
                   onClick={handleSave}
                   disabled={!formData.name.trim() || !formData.address.trim() || isSaving}
                   aria-label={isSaving ? "Saving location..." : "Save location"}
-                  className={cn(
-                    "flex-1 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 sm:gap-2 focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]",
-                    formData.name.trim() && formData.address.trim() && !isSaving
-                      ? "bg-emerald-600 text-white hover:bg-emerald-500"
-                      : "bg-emerald-600/30 text-white/50 cursor-not-allowed"
-                  )}
+                  className={cn(primaryButtonClass, 'flex-1')}
                 >
                   {isSaving ? (
                     <>
-                      <Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin" aria-hidden />
-                      <span className="hidden sm:inline">Saving...</span>
+                      <Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 motion-safe:animate-spin" aria-hidden />
+                      <span>Saving...</span>
                     </>
                   ) : (
                     <>
@@ -670,35 +642,36 @@ function SavedLocationsSection() {
 
       {/* Locations List */}
       {locations.length === 0 ? (
-        <div className="text-center py-6 sm:py-8">
-          <MapPin className="w-10 h-10 sm:w-12 sm:h-12 text-gray-600 mx-auto mb-2 sm:mb-3" />
-          <p className="text-xs sm:text-sm text-gray-400">No saved locations yet</p>
-          <p className="text-[10px] sm:text-xs text-gray-500 mt-1">
+        <div className="relative border border-line-dark px-4 py-5 text-left sm:py-8">
+          <FrameTicks />
+          <MapPin className="w-10 h-10 sm:w-12 sm:h-12 text-bone-2 mb-4" />
+          <p className="text-sm text-bone">No saved locations yet</p>
+          <p className="text-sm leading-relaxed text-bone-2 mt-1">
             Save work sites for quick selection in forms
           </p>
         </div>
       ) : (
-        <motion.div className="space-y-1.5 sm:space-y-2" variants={containerVariants}>
+        <motion.div className="anim-stagger space-y-1.5 sm:space-y-2">
           {locations.map((location) => (
             <motion.div
               key={location.id}
-              variants={itemVariants}
-              className="flex items-center justify-between gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors group"
+              className={rowClass}
             >
+              <FrameTicks />
               <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                <Navigation className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400 flex-shrink-0" />
+                <Navigation className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-bone flex-shrink-0" />
                 <div className="min-w-0">
-                  <p className="text-xs sm:text-sm font-medium text-white truncate">{location.name}</p>
-                  <p className="text-[10px] sm:text-xs text-gray-500 truncate">{location.address}</p>
+                  <p className="text-sm font-medium text-bone break-words">{location.name}</p>
+                  <p className="text-sm leading-relaxed text-bone-2 break-words">{location.address}</p>
                 </div>
               </div>
               
               {/* Delete button - always visible on mobile */}
-              <div className="flex items-center gap-0.5 sm:gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex-shrink-0">
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
                 <button
                   type="button"
                   onClick={() => handleDelete(location.id)}
-                  className="p-1 sm:p-1.5 rounded-md sm:rounded-lg hover:bg-white/10 text-gray-400 hover:text-red-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+                  className={iconButtonClass}
                   title="Delete"
                   aria-label={`Delete location ${location.name}`}
                 >
@@ -735,12 +708,11 @@ function SignatureSection() {
     return (
       <SettingsSection
         title="Saved Signature"
+        paper
         subtitle="Digital signature for forms"
-        icon={<PenTool className="w-5 h-5 text-emerald-400" />}
+        icon={<PenTool className="w-5 h-5 text-ink" />}
       >
-        <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 text-emerald-400 animate-spin" />
-        </div>
+        <div className="min-w-0"><SettingsSkeleton /></div>
       </SettingsSection>
     );
   }
@@ -748,25 +720,27 @@ function SignatureSection() {
   return (
     <SettingsSection
       title="Saved Signature"
+      paper
       subtitle="Quick-apply in JSA review step"
-      icon={<PenTool className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />}
+      icon={<PenTool className="w-4 h-4 sm:w-5 sm:h-5 text-ink" />}
     >
       {hasSignature && signature ? (
         <div className="space-y-3 sm:space-y-4">
-          <div className="p-3 sm:p-4 rounded-lg sm:rounded-xl border border-emerald-500/30 bg-emerald-500/5">
-            <p className="text-[10px] sm:text-xs text-gray-500 uppercase mb-2">Your Saved Signature</p>
+          <div className="relative border border-line-light bg-paper p-4">
+            <FrameTicks paper />
+            <p className={cn(eyebrowClass, 'mb-4 text-ink-2')}>Your Saved Signature</p>
             {signature.signature_type === 'canvas' ? (
               <img
                 src={signature.signature_data}
                 alt="Your signature"
-                className="h-16 sm:h-20 mx-auto bg-white/5 rounded-lg p-2"
+                className="mx-auto h-20 max-w-full border border-line-light bg-paper p-2 object-contain"
               />
             ) : (
-              <p className="text-base sm:text-lg font-semibold text-white text-center">
+              <p className="break-words text-center text-xl font-semibold text-ink">
                 {signature.typed_name}
               </p>
             )}
-            <p className="text-[10px] sm:text-xs text-gray-500 text-center mt-2">
+            <p className="mt-3 text-center text-sm text-ink-2">
               Saved {new Date(signature.updated_at).toLocaleDateString()}
             </p>
           </div>
@@ -775,17 +749,18 @@ function SignatureSection() {
             type="button"
             onClick={handleDelete}
             aria-label="Delete saved signature"
-            className="w-full flex items-center justify-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg border border-red-500/30 bg-red-500/10 text-red-300 text-xs sm:text-sm font-medium hover:bg-red-500/20 transition-colors focus-visible:outline focus-visible:ring-2 focus-visible:ring-red-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+            className={cn(paperButtonClass, 'w-full')}
           >
             <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden />
             Delete Saved Signature
           </button>
         </div>
       ) : (
-        <div className="text-center py-6 sm:py-8">
-          <PenTool className="w-10 h-10 sm:w-12 sm:h-12 text-gray-600 mx-auto mb-2 sm:mb-3" />
-          <p className="text-xs sm:text-sm text-gray-400">No signature saved</p>
-          <p className="text-[10px] sm:text-xs text-gray-500 mt-1">
+        <div className="relative border border-line-light px-4 py-8 text-left">
+          <FrameTicks paper />
+          <PenTool className="w-10 h-10 sm:w-12 sm:h-12 text-ink-2 mb-4" />
+          <p className="text-sm text-ink">No signature saved</p>
+          <p className="text-sm leading-relaxed text-ink-2 mt-1">
             Draw and save your signature in any JSA form's review step
           </p>
         </div>
@@ -832,12 +807,11 @@ function PreferencesSection() {
     return (
       <SettingsSection
         title="Form Preferences"
+        paper
         subtitle="Customize your experience"
-        icon={<Sliders className="w-5 h-5 text-emerald-400" />}
+        icon={<Sliders className="w-5 h-5 text-ink" />}
       >
-        <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 text-emerald-400 animate-spin" />
-        </div>
+        <div className="min-w-0"><SettingsSkeleton /></div>
       </SettingsSection>
     );
   }
@@ -845,35 +819,34 @@ function PreferencesSection() {
   return (
     <SettingsSection
       title="Form Preferences"
+      paper
       subtitle="Customize your form experience"
-      icon={<Sliders className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 hover:scale-105" />}
+      icon={<Sliders className="w-4 h-4 sm:w-5 sm:h-5 text-ink" />}
       action={
         <motion.button
           type="button"
           onClick={resetToDefaults}
-          whileTap={{ scale: 0.95 }}
           aria-label="Reset form preferences to defaults"
-          className="tap-44 relative flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg border border-white/10 bg-white/5 text-white/70 text-[10px] sm:text-xs font-medium hover:bg-white/10 transition-colors focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+          className={paperButtonClass}
         >
           <RotateCcw className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden />
           Reset
         </motion.button>
       }
     >
-      <motion.div className="space-y-1.5 sm:space-y-2" variants={containerVariants}>
+      <motion.div className="anim-stagger space-y-1.5 sm:space-y-2">
         {toggleItems.map((item) => (
           <motion.div
             key={item.key}
-            variants={itemVariants}
-            className="flex items-center justify-between gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg sm:rounded-xl border border-white/10 bg-white/5"
+            className="flex min-w-0 items-center justify-between gap-3 border-b border-line-light py-4 first:pt-0 last:border-0 last:pb-0"
           >
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-md sm:rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center flex-shrink-0">
-                <item.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400" />
+              <div className="hidden h-9 w-9 shrink-0 items-center justify-center border border-line-light sm:flex">
+                <item.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-ink" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-medium text-white truncate">{item.label}</p>
-                <p className="text-[10px] sm:text-xs text-gray-500 truncate">{item.description}</p>
+                <p className="text-sm font-medium text-ink break-words">{item.label}</p>
+                <p className="text-sm leading-relaxed text-ink-2 break-words">{item.description}</p>
               </div>
             </div>
             
@@ -881,18 +854,13 @@ function PreferencesSection() {
               type="button"
               onClick={() => updatePreference(item.key, !preferences[item.key])}
               aria-label={`${preferences[item.key] ? "Disable" : "Enable"} ${item.label}`}
-              className={cn(
-                "tap-44 relative w-10 h-6 sm:w-12 sm:h-7 rounded-full transition-colors flex-shrink-0 focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]",
-                preferences[item.key]
-                  ? "bg-emerald-600"
-                  : "bg-white/10"
-              )}
+              role="switch"
+              aria-checked={preferences[item.key]}
+              className="group flex h-11 w-14 shrink-0 items-center rounded-none bg-transparent"
             >
-              <motion.div
-                className="absolute top-1 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white shadow-lg"
-                animate={{ left: preferences[item.key] ? '20px' : '4px' }}
-                transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-              />
+              <span aria-hidden="true" className={cn('relative h-7 w-full border motion-safe:transition-colors', preferences[item.key] ? 'border-ember bg-ember/10 group-hover:bg-ember/20' : 'border-ink/40 bg-transparent group-hover:border-ink')}>
+                <span className={cn('absolute left-1 top-1 h-4 w-4 border motion-safe:transition-transform', preferences[item.key] ? 'translate-x-6 border-ember bg-ember/20' : 'border-ink-2 bg-ink-2')} />
+              </span>
             </button>
           </motion.div>
         ))}
@@ -905,93 +873,77 @@ function PreferencesSection() {
 // MAIN SETTINGS PAGE
 // ============================================================================
 
+function subscribeToConnection(onChange: () => void) {
+  window.addEventListener('online', onChange);
+  window.addEventListener('offline', onChange);
+  return () => {
+    window.removeEventListener('online', onChange);
+    window.removeEventListener('offline', onChange);
+  };
+}
+
 export default function Settings() {
   const capsData = useMemo(() => getDeviceCapabilities(), []);
   const enableAnimations = !capsData.prefersReducedMotion && !capsData.isLowEnd;
+  const isOnline = useSyncExternalStore(subscribeToConnection, () => navigator.onLine, () => true);
 
   return (
     <DashboardLayout title="Settings" pageHeading>
-      <div className="w-full max-w-4xl mx-auto px-3 sm:px-6 pb-6 pt-3 sm:pt-6">
-        {/* Compact Hero Header */}
-        <motion.div
-          variants={heroVariants}
-          initial="hidden"
-          animate="visible"
-          className="mb-4 sm:mb-8"
-        >
-          <div 
-            className="relative overflow-hidden rounded-xl sm:rounded-leaf-sm md:rounded-leaf border border-white/[0.08] p-4 sm:p-6 md:p-8"
-            style={{
-              background: 'linear-gradient(145deg, rgba(18,26,21, 0.7) 0%, rgba(11,16,13, 0.6) 50%, rgba(4,6,5, 0.5) 100%)',
-              backdropFilter: 'blur(24px) saturate(180%)',
-              boxShadow: '0 25px 50px -12px rgba(0,0,0, 0.5), 0 0 0 1px rgba(47,164,90, 0.1)',
-            }}
-          >
-            {/* Background orbs - hidden on mobile for performance */}
-            <motion.div
-              className="absolute -top-20 -left-20 w-60 h-60 rounded-full pointer-events-none hidden sm:block"
-              variants={orbVariants}
-              animate="animate"
-              style={{
-                background: 'radial-gradient(circle, rgba(47,164,90, 0.3) 0%, transparent 60%)',
-                filter: 'blur(40px)',
-              }}
-            />
-            
-            <div className="relative flex items-center gap-3 sm:gap-4">
-              <motion.div 
-                className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-leaf-sm flex items-center justify-center border border-emerald-500/30 flex-shrink-0"
-                style={{
-                  background: 'linear-gradient(145deg, rgba(47,164,90, 0.2) 0%, rgba(31,122,68, 0.1) 100%)',
-                }}
-                whileHover={{ scale: 1.1, rotate: 10 }}
-              >
-                <SettingsIcon className="w-5 h-5 sm:w-7 sm:h-7 text-emerald-400" />
-              </motion.div>
-              
+      <MotionConfig reducedMotion="user" transition={{ duration: enableAnimations ? 0.12 : 0 }}>
+        <div className="mx-auto w-full min-w-0 max-w-[1200px] pb-8 pt-2 font-body sm:pt-6">
+          <header className="relative mb-3 border border-line-dark bg-surface-1 p-4 sm:mb-8 sm:p-8">
+            <FrameTicks />
+            <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
-                {enableAnimations ? (
-                  <TextEffect
-                    as="h1"
-                    preset="blurSlide"
-                    per="char"
-                    delay={0.1}
-                    className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]"
-                    segmentWrapperClassName="text-glow"
-                  >
-                    Settings
-                  </TextEffect>
-                ) : (
-                  <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">
-                    Settings
-                  </h1>
-                )}
-                <p className="text-xs sm:text-sm text-emerald-200/50 mt-0.5 sm:mt-1 hidden sm:block">
-                  Manage your saved data and preferences
-                </p>
+                <p className={cn(eyebrowClass, 'mb-2 pr-8 text-bone-2 sm:mb-5 sm:pr-0')}>00 / Field preferences</p>
+                <h1 className="type-novel anim-ink-in text-[clamp(1.75rem,7.7vw,2rem)] text-bone sm:text-[clamp(2.5rem,5vw,4rem)]">Settings, <span className="type-editorial-alt">yours.</span></h1>
+                <p className="mt-4 hidden max-w-[50ch] text-base leading-relaxed text-bone-2 sm:block">Manage your saved data and preferences.</p>
+              </div>
+              <div aria-hidden="true" className="pointer-events-none absolute right-3 top-3 flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden sm:relative sm:right-auto sm:top-auto sm:h-28 sm:w-40">
+                <svg focusable="false" viewBox="0 0 160 112" fill="none" className="pointer-events-none absolute inset-0 h-full w-full text-blueprint">
+                  <g stroke="currentColor" strokeWidth="1">
+                    <path d="M8 12H152V100H8ZM8 36H152M8 76H152M36 12V100M124 12V100" strokeOpacity="0.25" />
+                    <path d="M80 4V108M0 56H160" strokeDasharray="2 5" strokeOpacity="0.4" />
+                    <path d="M48 28H112V84H48Z" strokeOpacity="0.6" />
+                    <path d="M2 12H14M8 6V18M146 100H158M152 94V106" strokeOpacity="0.8" />
+                  </g>
+                </svg>
+                <SettingsIcon className="relative h-4 w-4 text-bone sm:h-8 sm:w-8" />
               </div>
             </div>
-          </div>
-        </motion.div>
+            <nav aria-label="Settings sections" className="mt-3 grid grid-cols-2 gap-2 border-t border-line-dark pt-3 sm:mt-6 sm:flex sm:flex-wrap sm:pt-5">
+              {[
+                ['01', 'Contacts', 'settings-contacts'],
+                ['02', 'Locations', 'settings-locations'],
+                ['03', 'Signature', 'settings-signature'],
+                ['04', 'Preferences', 'settings-preferences'],
+              ].map(([number, label, id]) => (
+                <a key={id} href={`#${id}`} className="anim-underline-draw inline-flex min-h-11 min-w-0 items-center justify-center gap-2 border border-line-dark px-3 text-[13px] text-bone-2 hover:border-ember hover:bg-ember/10 hover:text-ember motion-safe:transition-colors sm:text-sm">
+                  <span className="hidden font-mono text-[13px] sm:inline">{number}</span>{label}
+                </a>
+              ))}
+            </nav>
+          </header>
 
-        {/* Settings Sections - 2 column grid on larger screens */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="space-y-4 sm:space-y-6"
-        >
-          {/* Main content in responsive grid */}
-          <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
-            <ContactTemplatesSection />
-            <SavedLocationsSection />
+          {!isOnline && (
+            <aside role="status" className="mb-6 flex items-start gap-3 border border-line-dark bg-surface-2 p-4 text-sm leading-relaxed text-bone-2">
+              <span aria-hidden="true" className="mt-1.5 h-2 w-2 shrink-0 bg-ember" />
+              <p><strong className="font-medium text-bone">You’re offline.</strong> You can review settings already loaded on this device. Reconnect to save changes or load saved data from your account.</p>
+            </aside>
+          )}
+
+          <div className="space-y-4 sm:space-y-8">
+            <div className="anim-stagger grid items-start gap-4 sm:gap-6 lg:grid-cols-2">
+              <ContactTemplatesSection />
+              <SavedLocationsSection />
+            </div>
+            <div className="anim-stagger grid items-start gap-4 sm:gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+              <SignatureSection />
+              <PreferencesSection />
+            </div>
           </div>
-          <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
-            <SignatureSection />
-            <PreferencesSection />
-          </div>
-        </motion.div>
-      </div>
+        </div>
+      </MotionConfig>
     </DashboardLayout>
   );
 }

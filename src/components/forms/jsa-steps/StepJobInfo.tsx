@@ -38,19 +38,29 @@ interface StepJobInfoProps {
   onJsaPhotoPathsChange?: (paths: string[]) => void;
 }
 
-// Animated checkmark for completed fields
+const FRAME_TICKS = (
+  <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-ink">
+    <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+    <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+    <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+    <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+  </div>
+);
+
+// Completion indicator for filled fields
 function FieldCheckmark({ visible }: { visible: boolean }) {
   return (
     <AnimatePresence>
       {visible && (
         <motion.div
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0, opacity: 0 }}
-          transition={{ type: "spring", stiffness: 400, damping: 20 }}
+          key="field-checkmark"
+          initial={false}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
           className="absolute right-3 top-1/2 -translate-y-1/2"
         >
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+          <CheckCircle2 className="w-4 h-4 text-ember" />
         </motion.div>
       )}
     </AnimatePresence>
@@ -88,20 +98,20 @@ function InputField({
 }: InputFieldProps) {
   const isFilled = value?.trim().length > 0;
   const hasError = !!error;
-  
+
   return (
-    <div className={className}>
-      <label htmlFor={fieldId} className="flex items-center gap-1 text-xs sm:text-sm font-medium text-white/70 mb-0.5 sm:mb-1 uppercase font-mono font-medium tracking-[0.14em]">
+    <div className={cn("min-w-0", className)}>
+      <label htmlFor={fieldId} className="flex items-center gap-1 text-xs font-medium text-ink-2 mb-1.5 uppercase font-mono tracking-[0.14em]">
         <span>
           {label}
-          {required && <span className="text-emerald-400 ml-0.5">*</span>}
+          {required && <span className="text-ember ml-0.5">*</span>}
         </span>
         {/* Mini checkmark next to label when filled */}
         {isFilled && showCheckmark && !hasError && (
           <motion.span
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            className="text-emerald-400"
+            initial={false}
+            animate={{ opacity: 1 }}
+            className="text-ember"
           >
             <CheckCircle2 className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
           </motion.span>
@@ -110,8 +120,8 @@ function InputField({
       <div className="relative">
         {Icon && (
           <Icon className={cn(
-            "absolute left-2.5 sm:left-3 top-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 -translate-y-1/2 transition-colors z-10",
-            hasError ? "text-rose-400" : isFilled ? "text-emerald-500" : "text-emerald-500/50"
+            "absolute left-2.5 sm:left-3 top-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 -translate-y-1/2 transition-colors motion-reduce:transition-none z-10",
+            hasError ? "text-danger" : "text-ink-2"
           )} />
         )}
         <input
@@ -123,13 +133,13 @@ function InputField({
           placeholder={placeholder}
           required={required}
           className={cn(
-            "w-full rounded-lg border bg-black/50 px-2.5 py-2 sm:px-3 sm:py-2.5 text-base sm:text-sm text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 transition-all",
+            "min-h-11 w-full min-w-0 rounded-none border bg-paper px-2.5 py-2 sm:px-3 sm:py-2.5 text-base sm:text-sm text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-1 transition-colors motion-reduce:transition-none",
             Icon ? "pl-8 sm:pl-9" : "",
             hasError
-              ? "border-rose-500/50 focus-visible:ring-rose-500/50 focus-visible:border-rose-500/50"
+              ? "border-danger focus-visible:ring-ember focus-visible:border-danger"
               : isFilled && showCheckmark
-              ? "pr-8 sm:pr-9 border-emerald-500/30 focus-visible:ring-emerald-500/50 focus-visible:border-emerald-500/30"
-              : "border-white/10 focus-visible:ring-emerald-500/50 focus-visible:border-emerald-500/30"
+              ? "pr-8 sm:pr-9 border-line-light focus-visible:ring-ember focus-visible:border-ember"
+              : "border-line-light focus-visible:ring-ember focus-visible:border-ember"
           )}
           aria-invalid={hasError}
           aria-describedby={hasError && fieldId ? `${fieldId}-error` : undefined}
@@ -139,7 +149,7 @@ function InputField({
         {/* Error icon */}
         {hasError && (
           <div className="absolute right-3 top-1/2 -translate-y-1/2">
-            <AlertTriangle className="w-4 h-4 text-rose-400" />
+            <AlertTriangle className="w-4 h-4 text-danger" />
           </div>
         )}
       </div>
@@ -147,12 +157,14 @@ function InputField({
       <AnimatePresence>
         {hasError && (
           <motion.p
+            key="field-error"
+            transition={{ duration: 0.15 }}
             id={fieldId ? `${fieldId}-error` : undefined}
             role="alert"
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            className="text-xs text-rose-400 mt-1 flex items-center gap-1"
+            initial={false}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="text-sm text-danger mt-1 flex items-center gap-1"
           >
             <AlertTriangle className="w-3 h-3" />
             {error}
@@ -181,8 +193,13 @@ function PhotoThumbnail({ path, onRemove, isRemoving, getSignedUrl }: PhotoThumb
 
   useEffect(() => {
     let cancelled = false;
+    let objectUrl: string | null = null;
     getSignedUrl(path)
       .then((signedUrl) => {
+        if (signedUrl?.startsWith('blob:')) {
+          objectUrl = signedUrl;
+          if (cancelled) URL.revokeObjectURL(signedUrl);
+        }
         if (!cancelled) {
           setLoadError(false);
           if (signedUrl) setUrl(signedUrl);
@@ -194,16 +211,16 @@ function PhotoThumbnail({ path, onRemove, isRemoving, getSignedUrl }: PhotoThumb
           logger.error("[StepJobInfo] Photo thumbnail load failed", path, err);
         }
       });
-    return () => { cancelled = true; };
+    return () => { cancelled = true; if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [path, getSignedUrl]);
 
   return (
     <motion.div
-      layout
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.8 }}
-      className="relative group rounded-lg overflow-hidden border border-white/10 bg-black/40 w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0"
+      transition={{ duration: 0.15 }}
+      initial={false}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="relative group rounded-none overflow-hidden border border-line-light bg-paper-2 w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0"
     >
       {url && !loadError ? (
         <img
@@ -216,11 +233,11 @@ function PhotoThumbnail({ path, onRemove, isRemoving, getSignedUrl }: PhotoThumb
         <div className="w-full h-full flex flex-col items-center justify-center gap-0.5 p-1">
           {loadError ? (
             <>
-              <AlertTriangle className="w-5 h-5 text-amber-400/80 shrink-0" aria-hidden />
-              <span className="text-[10px] text-white/50 text-center leading-tight">Load failed</span>
+              <AlertTriangle className="w-5 h-5 text-danger shrink-0" aria-hidden />
+              <span className="text-xs text-ink-2 text-center leading-tight">Load failed</span>
             </>
           ) : (
-            <Loader2 className="w-4 h-4 text-white/30 animate-spin" />
+            <Loader2 className="w-4 h-4 text-ink-2 animate-spin motion-reduce:animate-none" />
           )}
         </div>
       )}
@@ -228,11 +245,11 @@ function PhotoThumbnail({ path, onRemove, isRemoving, getSignedUrl }: PhotoThumb
         type="button"
         onClick={onRemove}
         disabled={isRemoving}
-        className="absolute top-1 right-1 p-0.5 rounded-full bg-black/70 text-white/80 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity hover:bg-rose-600 hover:text-white"
+        className="absolute top-0 right-0 flex min-h-11 min-w-11 items-center justify-center rounded-none border-b border-l border-line-light bg-paper text-ink transition-colors motion-reduce:transition-none hover:bg-paper-3 hover:text-danger"
         aria-label="Remove photo"
       >
         {isRemoving ? (
-          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" />
         ) : (
           <X className="w-3.5 h-3.5" />
         )}
@@ -263,23 +280,20 @@ export function PaperJsaUpload({ photoPaths, onPathsChange, required }: PaperJsa
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
-    // Reset the input so the same file can be selected again if needed
-    if (fileInputRef.current) fileInputRef.current.value = "";
-
     setUploading(true);
     setFailedFiles([]);
 
     try {
-      const result = await uploadMultiple(files, photoPaths);
+      const result = await uploadMultiple(files, photoPaths, true);
 
       if (result.successful.length > 0) {
         const newPaths = [...photoPaths, ...result.successful];
         onPathsChange(newPaths);
         formToast.success(
-          "Photo Uploaded",
+          "Photo Saved on Device",
           result.successful.length === 1
-            ? "Paper JSA photo saved. It will be included when this JSA is exported."
-            : `${result.successful.length} paper JSA photos saved. They will be included when this JSA is exported.`
+            ? "Your photo is ready. Submit the JSA to upload it or queue it for reconnection."
+            : `${result.successful.length} photos are ready to submit with your JSA.`
         );
       }
 
@@ -296,6 +310,8 @@ export function PaperJsaUpload({ photoPaths, onPathsChange, required }: PaperJsa
       const message = err instanceof Error ? err.message : "Photo upload failed. Please try again.";
       formToast.error("Upload Failed", message);
     } finally {
+      // Safari can invalidate a file when its input is cleared before reading.
+      if (fileInputRef.current) fileInputRef.current.value = "";
       setUploading(false);
     }
   }, [photoPaths, onPathsChange, uploadMultiple]);
@@ -314,34 +330,35 @@ export function PaperJsaUpload({ photoPaths, onPathsChange, required }: PaperJsa
   }, [photoPaths, onPathsChange, deletePhoto]);
 
   return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.03] overflow-hidden">
+    <div className="relative rounded-none border border-line-light bg-paper text-ink [--canopy-disabled-text:var(--ink-2)]">
+      {FRAME_TICKS}
       {/* Header / toggle */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between px-3 py-2.5 sm:px-4 sm:py-3 text-left hover:bg-white/[0.02] transition-colors"
+        className="min-h-11 w-full flex items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3 text-left hover:bg-paper-2 transition-colors motion-reduce:transition-none"
       >
-        <div className="flex items-center gap-2">
-          <Camera className="w-4 h-4 text-emerald-400" />
-          <span className="text-xs sm:text-sm font-medium text-white/80">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <Camera className="w-4 h-4 shrink-0 text-ink-2" />
+          <span className="text-sm font-medium text-ink">
             Attach Paper JSA Form
           </span>
           <span className={cn(
-            "text-[10px] sm:text-xs italic",
-            required ? "text-amber-300" : "text-white/40"
+            "border border-line-light px-1.5 py-1 font-mono text-xs uppercase tracking-wide",
+            required ? "text-ember" : "text-ink-2"
           )}>
             {required ? "Required" : "Optional"}
           </span>
           {photoPaths.length > 0 && (
-            <span className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium">
+            <span className="text-sm px-1.5 py-0.5 rounded-none border border-line-light bg-paper-2 text-ink font-mono">
               {photoPaths.length}/{MAX_JSA_PHOTOS}
             </span>
           )}
         </div>
         {isOpen ? (
-          <ChevronUp className="w-4 h-4 text-white/40" />
+          <ChevronUp className="w-4 h-4 text-ink-2" />
         ) : (
-          <ChevronDown className="w-4 h-4 text-white/40" />
+          <ChevronDown className="w-4 h-4 text-ink-2" />
         )}
       </button>
 
@@ -349,38 +366,39 @@ export function PaperJsaUpload({ photoPaths, onPathsChange, required }: PaperJsa
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            key="photo-upload-content"
+            initial={false}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
             className="overflow-hidden"
           >
             <div className="px-3 pb-3 sm:px-4 sm:pb-4 space-y-3">
               {/* Offline guard */}
               {!online && (
-                <div className="flex items-center gap-2 text-amber-200 text-[10px] sm:text-xs p-2 rounded-lg border border-amber-500/30 bg-amber-500/10">
+                <div className="flex items-center gap-2 text-ink text-sm p-2 rounded-none border border-line-light bg-paper-2">
                   <WifiOff className="w-3.5 h-3.5 flex-shrink-0" />
-                  Photo upload requires an internet connection. You can add photos after reconnecting.
+                  Photos are saved on this device and will upload when your JSA syncs.
                 </div>
               )}
 
               {/* Upload button */}
-              {online && remainingSlots > 0 && (
+              {remainingSlots > 0 && (
                 <div className="space-y-1.5">
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={uploading}
                     className={cn(
-                      "w-full flex items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-4 sm:py-5 transition-all text-sm",
+                      "w-full min-h-11 flex items-center justify-center gap-2 rounded-none border border-dashed px-4 py-4 sm:py-5 transition-colors motion-reduce:transition-none text-sm",
                       uploading
-                        ? "border-white/10 text-white/30 cursor-wait"
-                        : "border-white/15 text-white/60 hover:border-emerald-500/40 hover:text-emerald-300 hover:bg-emerald-500/5 cursor-pointer"
+                        ? "border-line-light text-ink-2 cursor-wait"
+                        : "border-line-light text-ink-2 hover:border-ink hover:text-ink hover:bg-paper-3 cursor-pointer"
                     )}
                   >
                     {uploading ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" />
                         Uploading...
                       </>
                     ) : (
@@ -398,10 +416,10 @@ export function PaperJsaUpload({ photoPaths, onPathsChange, required }: PaperJsa
                     multiple
                     onChange={handleFileSelect}
                     className="hidden"
-                    disabled={uploading || !online}
+                    disabled={uploading}
                     aria-label="Add photos for JSA (take photo or choose file)"
                   />
-                  <p className="text-[10px] text-white/30 text-center">
+                  <p className="text-sm leading-relaxed text-ink-2 text-center">
                     Photos are compressed for upload. Retain originals if uncompressed copies are needed.
                   </p>
                 </div>
@@ -409,7 +427,7 @@ export function PaperJsaUpload({ photoPaths, onPathsChange, required }: PaperJsa
 
               {/* Max reached message */}
               {remainingSlots <= 0 && (
-                <p className="text-[10px] sm:text-xs text-white/40 text-center py-2">
+                <p className="text-sm text-ink-2 text-center py-2">
                   Maximum {MAX_JSA_PHOTOS} photos reached.
                 </p>
               )}
@@ -418,15 +436,17 @@ export function PaperJsaUpload({ photoPaths, onPathsChange, required }: PaperJsa
               <AnimatePresence>
                 {failedFiles.length > 0 && (
                   <motion.div
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    key="photo-upload-errors"
+                    transition={{ duration: 0.15 }}
+                    initial={false}
+                    animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     className="space-y-1"
                   >
                     {failedFiles.map((f, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center gap-2 text-[10px] sm:text-xs text-rose-300 p-2 rounded-lg border border-rose-500/20 bg-rose-500/5"
+                        className="flex items-center gap-2 text-sm text-danger p-2 rounded-none border border-danger bg-danger/5"
                       >
                         <AlertTriangle className="w-3 h-3 flex-shrink-0" />
                         <span className="truncate">{f.name}: {f.error}</span>
@@ -439,7 +459,7 @@ export function PaperJsaUpload({ photoPaths, onPathsChange, required }: PaperJsa
               {/* Photo thumbnails */}
               {photoPaths.length > 0 && (
                 <div className="flex flex-wrap gap-2">
-                  <AnimatePresence mode="popLayout">
+                  <AnimatePresence mode="sync">
                     {photoPaths.map((path) => (
                       <PhotoThumbnail
                         key={path}
@@ -466,7 +486,7 @@ export function PaperJsaUpload({ photoPaths, onPathsChange, required }: PaperJsa
 
 export function StepJobInfo({ form, onInputChange, isLoading, errors, onFieldBlur, jsaPhotoPaths, onJsaPhotoPathsChange }: StepJobInfoProps) {
   return (
-    <div className="space-y-3 sm:space-y-4">
+    <div className="space-y-4 text-ink [--canopy-disabled-text:var(--ink-2)]">
       {/* Paper JSA Photo Upload */}
       {onJsaPhotoPathsChange && (
         <PaperJsaUpload
@@ -476,15 +496,16 @@ export function StepJobInfo({ form, onInputChange, isLoading, errors, onFieldBlu
       )}
 
       {isLoading && (
-        <div className="flex items-center gap-2 text-amber-200 text-[10px] sm:text-xs p-2 sm:p-3 rounded-lg border border-amber-500/30 bg-amber-500/10">
-          <Loader2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-spin" />
+        <div className="flex items-center gap-2 text-ink text-sm p-2 sm:p-3 rounded-none border border-line-light bg-paper-2">
+          <Loader2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-spin motion-reduce:animate-none" />
           Loading existing data...
         </div>
       )}
 
       {/* Schedule */}
-      <div className="space-y-2 sm:space-y-3">
-        <p className="text-xs sm:text-sm font-medium text-white/50 uppercase font-mono font-medium tracking-[0.14em]">
+      <div className="relative flex flex-col gap-4 border border-line-light bg-paper p-4 sm:p-5">
+        {FRAME_TICKS}
+        <p className="border-b border-line-light pb-3 font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink-2">
           Schedule
         </p>
         <div className="grid gap-3 sm:gap-4 sm:grid-cols-3">
@@ -511,11 +532,12 @@ export function StepJobInfo({ form, onInputChange, isLoading, errors, onFieldBlu
       </div>
 
       {/* Location */}
-      <div className="space-y-3 sm:space-y-4">
-        <p className="text-xs sm:text-sm font-medium text-white/50 uppercase font-mono font-medium tracking-[0.14em]">
+      <div className="relative flex flex-col gap-4 border border-line-light bg-paper p-4 sm:p-5">
+        {FRAME_TICKS}
+        <p className="border-b border-line-light pb-3 font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink-2">
           Location
         </p>
-        
+
         {/* Saved Locations Quick-Pick */}
         <SavedLocationPicker
           currentValues={{
@@ -570,11 +592,12 @@ export function StepJobInfo({ form, onInputChange, isLoading, errors, onFieldBlu
       </div>
 
       {/* Emergency Contacts */}
-      <div className="space-y-3 sm:space-y-4">
-        <p className="text-xs sm:text-sm font-medium text-white/50 uppercase font-mono font-medium tracking-[0.14em]">
+      <div className="relative flex flex-col gap-4 border border-line-light bg-paper p-4 sm:p-5">
+        {FRAME_TICKS}
+        <p className="border-b border-line-light pb-3 font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink-2">
           Emergency Contacts
         </p>
-        
+
         {/* Contact Template Quick-Fill */}
         <ContactTemplatePicker
           currentContacts={{

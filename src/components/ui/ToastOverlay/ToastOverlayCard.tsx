@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  CheckCircle2, 
-  XCircle, 
-  Loader2, 
-  Info, 
-  X, 
-  ChevronDown, 
+import {
+  CheckCircle2,
+  XCircle,
+  Loader2,
+  Info,
+  X,
+  ChevronDown,
   ChevronUp,
   RotateCcw,
 } from 'lucide-react';
@@ -18,57 +18,37 @@ interface ToastOverlayCardProps {
   onDismiss: () => void;
 }
 
-// Type-specific styling configurations
+// CANOPY / ORBITAL toast tones — no gradients, glow or green fills.
 const typeConfig: Record<ToastType, {
   icon: typeof CheckCircle2;
   iconClass: string;
   borderClass: string;
-  glowClass: string;
-  gradientFrom: string;
-  gradientTo: string;
-  buttonClass: string;
 }> = {
   success: {
     icon: CheckCircle2,
-    iconClass: 'text-emerald-400',
-    borderClass: 'border-emerald-500/40',
-    glowClass: 'shadow-emerald-500/20',
-    gradientFrom: 'from-emerald-500',
-    gradientTo: 'to-teal-400',
-    buttonClass: 'bg-emerald-500 hover:bg-emerald-400 text-emerald-950',
+    iconClass: 'text-ember',
+    borderClass: 'border-ember',
   },
   error: {
     icon: XCircle,
-    iconClass: 'text-red-400',
-    borderClass: 'border-red-500/40',
-    glowClass: 'shadow-red-500/20',
-    gradientFrom: 'from-red-500',
-    gradientTo: 'to-orange-400',
-    buttonClass: 'bg-red-500 hover:bg-red-400 text-white',
+    iconClass: 'text-danger',
+    borderClass: 'border-danger',
   },
   loading: {
     icon: Loader2,
-    iconClass: 'text-amber-400 animate-spin',
-    borderClass: 'border-amber-500/40',
-    glowClass: 'shadow-amber-500/20',
-    gradientFrom: 'from-amber-500',
-    gradientTo: 'to-yellow-400',
-    buttonClass: 'bg-amber-500 hover:bg-amber-400 text-amber-950',
+    iconClass: 'text-bone animate-spin',
+    borderClass: 'border-line-dark',
   },
   info: {
     icon: Info,
-    iconClass: 'text-blue-400',
-    borderClass: 'border-blue-500/40',
-    glowClass: 'shadow-blue-500/20',
-    gradientFrom: 'from-blue-500',
-    gradientTo: 'to-purple-400',
-    buttonClass: 'bg-blue-500 hover:bg-blue-400 text-white',
+    iconClass: 'text-bone',
+    borderClass: 'border-line-dark',
   },
 };
 
 export function ToastOverlayCard({ state, onDismiss }: ToastOverlayCardProps) {
   const [isDetailsExpanded, setIsDetailsExpanded] = useState(false);
-  
+
   const config = typeConfig[state.type];
   const IconComponent = config.icon;
   const isLoading = state.type === 'loading';
@@ -78,103 +58,66 @@ export function ToastOverlayCard({ state, onDismiss }: ToastOverlayCardProps) {
     <motion.div
       layout
       className={cn(
-        'relative overflow-hidden rounded-leaf-sm sm:rounded-leaf',
-        'border',
+        'pointer-events-auto relative mx-auto w-full max-w-md overflow-hidden rounded-none border bg-void text-bone shadow-[0_18px_60px_rgba(0,0,0,0.65)]',
         config.borderClass,
-        'shadow-2xl',
-        config.glowClass,
       )}
+      // Safe area aware placement (bounded card — never a full-screen sheet)
       style={{
-        background: 'linear-gradient(145deg, #0B100D 0%, #121A15 50%, #0B100D 100%)',
-        // Safe area padding
-        padding: 'max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left))',
+        padding: 'max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left))',
+        paddingTop: '18px',
+        paddingBottom: '18px',
       }}
-      // Accessibility: ARIA live region for screen readers
       role="alert"
       aria-live="assertive"
       aria-atomic="true"
     >
-      {/* Gradient accent line at top */}
-      <div 
-        className={cn(
-          'absolute top-0 left-0 right-0 h-1',
-          'bg-gradient-to-r',
-          config.gradientFrom,
-          config.gradientTo,
-        )}
-        aria-hidden="true"
-      />
-
-      {/* Subtle glow effect behind icon */}
-      <div
-        className={cn(
-          'absolute top-6 left-6 w-16 h-16 rounded-full opacity-30 blur-2xl',
-          'bg-gradient-to-br',
-          config.gradientFrom,
-          config.gradientTo,
-        )}
-        aria-hidden="true"
-      />
+      {/* Corner ticks */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-bone-2">
+        <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+        <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+        <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+        <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+      </div>
 
       {/* Close button (hidden during loading if locked) */}
       {canDismiss && (
         <button
           type="button"
           onClick={onDismiss}
-          className={cn(
-            'absolute top-4 right-4 p-2 rounded-xl',
-            'text-white/40 hover:text-white hover:bg-white/10',
-            'transition-colors duration-150',
-            'min-w-[44px] min-h-[44px] flex items-center justify-center',
-            'focus-visible:outline focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent',
-          )}
+          className="absolute right-2 top-2 z-10 flex min-h-11 min-w-11 items-center justify-center rounded-none border border-transparent text-bone-2 transition-colors duration-150 hover:border-line-dark hover:text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
           aria-label="Dismiss notification"
         >
-          <X className="w-5 h-5" aria-hidden />
+          <X className="h-4 w-4" aria-hidden />
         </button>
       )}
 
       {/* Main content */}
-      <div className="relative flex flex-col items-center text-center pt-2">
-        {/* Animated icon */}
+      <div className="relative pr-8 text-left">
         <motion.div
           key={state.type}
-          initial={{ scale: 0.5, opacity: 0 }}
+          initial={{ scale: 0.85, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={{ 
-            type: 'spring', 
-            stiffness: 300, 
-            damping: 20,
-            duration: ANIMATION_DURATION.stateChange / 1000,
-          }}
-          className={cn(
-            'w-16 h-16 sm:w-20 sm:h-20 rounded-leaf-sm',
-            'flex items-center justify-center',
-            'bg-gradient-to-br from-white/5 to-white/[0.02]',
-            'border border-white/10',
-            'mb-5',
-          )}
+          transition={{ duration: ANIMATION_DURATION.stateChange / 1000 }}
+          className="mb-3 flex h-9 w-9 items-center justify-center border border-line-dark bg-surface-1"
         >
-          <IconComponent className={cn('w-8 h-8 sm:w-10 sm:h-10', config.iconClass)} />
+          <IconComponent className={cn('h-4.5 w-4.5', config.iconClass)} />
         </motion.div>
 
-        {/* Title */}
         <AnimatePresence mode="wait">
           {state.title && (
             <motion.h2
               key={`title-${state.id}`}
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
+              exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.15 }}
-              className="text-xl sm:text-2xl font-bold text-white mb-2"
+              className="mb-1.5 font-display text-xl font-semibold leading-tight tracking-[-0.02em] text-bone"
             >
               {state.title}
             </motion.h2>
           )}
         </AnimatePresence>
 
-        {/* Message */}
         <AnimatePresence mode="wait">
           <motion.p
             key={`message-${state.id}`}
@@ -182,31 +125,26 @@ export function ToastOverlayCard({ state, onDismiss }: ToastOverlayCardProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="text-base sm:text-lg text-white/70 max-w-sm leading-relaxed"
+            className="max-w-sm text-sm leading-relaxed text-bone-2"
           >
             {state.message}
           </motion.p>
         </AnimatePresence>
 
-        {/* Expandable details section */}
+        {/* Expandable details */}
         {state.details && (
-          <div className="w-full mt-4">
+          <div className="mt-3 w-full">
             <button
               type="button"
               onClick={() => setIsDetailsExpanded(!isDetailsExpanded)}
-              aria-label={isDetailsExpanded ? "Hide details" : "Show details"}
+              aria-label={isDetailsExpanded ? 'Hide details' : 'Show details'}
               aria-expanded={isDetailsExpanded}
-              className={cn(
-                'flex items-center justify-center gap-2 w-full py-2',
-                'text-sm text-white/50 hover:text-white/70',
-                'transition-colors duration-150',
-                'focus-visible:outline focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent rounded',
-              )}
+              className="flex min-h-11 w-full items-center gap-2 border-t border-line-dark py-2 text-left font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 transition-colors hover:text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
             >
               {isDetailsExpanded ? (
-                <>Hide Details <ChevronUp className="w-4 h-4" aria-hidden /></>
+                <>Hide details <ChevronUp className="h-4 w-4" aria-hidden /></>
               ) : (
-                <>Show Details <ChevronDown className="w-4 h-4" aria-hidden /></>
+                <>Show details <ChevronDown className="h-4 w-4" aria-hidden /></>
               )}
             </button>
             <AnimatePresence>
@@ -218,8 +156,8 @@ export function ToastOverlayCard({ state, onDismiss }: ToastOverlayCardProps) {
                   transition={{ duration: 0.2 }}
                   className="overflow-hidden"
                 >
-                  <div className="mt-2 p-4 rounded-xl bg-black/40 border border-white/5">
-                    <pre className="text-xs text-white/60 whitespace-pre-wrap font-mono text-left">
+                  <div className="mt-2 border border-line-dark bg-surface-1 p-3">
+                    <pre className="whitespace-pre-wrap text-left font-mono text-xs text-bone-2">
                       {state.details}
                     </pre>
                   </div>
@@ -229,94 +167,64 @@ export function ToastOverlayCard({ state, onDismiss }: ToastOverlayCardProps) {
           </div>
         )}
 
-        {/* Action buttons */}
-        <div className="flex flex-col sm:flex-row items-center gap-3 mt-6 w-full">
-          {/* Retry button for errors */}
+        {/* Actions */}
+        <div className="mt-4 flex w-full flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           {state.type === 'error' && state.onRetry && (
-            <motion.button
+            <button
               type="button"
-              whileTap={{ scale: 0.97 }}
               onClick={state.onRetry}
               aria-label="Try again"
-              className={cn(
-                'flex items-center justify-center gap-2',
-                'w-full sm:w-auto px-6 py-3 rounded-xl',
-                'font-semibold text-sm',
-                'bg-white/10 hover:bg-white/15 text-white',
-                'border border-white/10',
-                'transition-colors duration-150',
-                'min-h-[48px]',
-                'focus-visible:outline focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent',
-              )}
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-none border border-line-dark px-4 py-2.5 text-sm font-medium text-bone transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember sm:w-auto"
             >
-              <RotateCcw className="w-4 h-4" aria-hidden />
+              <RotateCcw className="h-4 w-4" aria-hidden />
               Try Again
-            </motion.button>
+            </button>
           )}
 
-          {/* Custom actions */}
           {state.actions?.map((action, index) => (
-            <motion.button
+            <button
               key={index}
               type="button"
-              whileTap={{ scale: 0.97 }}
               onClick={action.onClick}
               aria-label={typeof action.label === 'string' ? action.label : `Action ${index + 1}`}
               className={cn(
-                'flex items-center justify-center gap-2',
-                'w-full sm:w-auto px-6 py-3 rounded-xl',
-                'font-semibold text-sm',
-                'transition-colors duration-150',
-                'min-h-[48px]',
-                'focus-visible:outline focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent',
-                action.variant === 'primary' ? config.buttonClass : 
-                action.variant === 'destructive' ? 'bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30' :
-                'bg-white/10 hover:bg-white/15 text-white border border-white/10',
+                'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-none border px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember sm:w-auto',
+                action.variant === 'primary'
+                  ? 'border-ember bg-ember text-void hover:bg-[#ff5a1f]'
+                  : action.variant === 'destructive'
+                    ? 'border-danger/60 bg-danger/10 text-danger hover:bg-danger/15'
+                    : 'border-line-dark text-bone hover:bg-surface-2',
               )}
             >
               {action.label}
-            </motion.button>
+            </button>
           ))}
 
-          {/* Primary dismiss/continue button */}
           {canDismiss && !isLoading && (
-            <motion.button
+            <button
               type="button"
-              whileTap={{ scale: 0.97 }}
               onClick={onDismiss}
               aria-label="Continue"
               className={cn(
-                'flex items-center justify-center gap-2',
-                'w-full sm:w-auto px-8 py-3 rounded-xl',
-                'font-bold text-sm',
-                'transition-all duration-150',
-                'min-h-[48px]',
-                'focus-visible:outline focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent',
-                config.buttonClass,
-                'shadow-lg',
+                'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-none border px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember sm:w-auto',
+                state.type === 'error'
+                  ? 'border-line-dark text-bone hover:bg-surface-2'
+                  : 'border-ember bg-ember text-void hover:bg-[#ff5a1f]',
               )}
             >
-              {state.type === 'success' ? 'Continue' : 
-               state.type === 'error' ? 'Close' : 
-               'Got It'}
-            </motion.button>
+              {state.type === 'success' ? 'Continue' : state.type === 'error' ? 'Close' : 'Got It'}
+            </button>
           )}
 
-          {/* Loading indicator text */}
           {isLoading && (
-            <p className="text-sm text-white/50 animate-pulse">
-              Please wait...
-            </p>
+            <p className="animate-pulse text-sm text-bone-2">Please wait...</p>
           )}
         </div>
       </div>
 
-      {/* Screen reader only status announcement */}
+      {/* Screen reader only status */}
       <span className="sr-only">
-        {state.type === 'loading' ? 'Loading' : 
-         state.type === 'success' ? 'Success' : 
-         state.type === 'error' ? 'Error' : 
-         'Information'}: {state.title ? `${state.title}. ` : ''}{state.message}
+        {state.type === 'loading' ? 'Loading' : state.type === 'success' ? 'Success' : state.type === 'error' ? 'Error' : 'Information'}: {state.title ? `${state.title}. ` : ''}{state.message}
       </span>
     </motion.div>
   );

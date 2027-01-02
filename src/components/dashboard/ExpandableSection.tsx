@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, ReactNode, memo, cloneElement, isValidElement, useRef } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { DashboardFrameTicks } from './DashboardGrid';
 import { cn } from '../../lib/utils';
-import { canopy } from '../../lib/glass';
 import { getPersistedBool, setPersistedBool } from '../../lib/persistence';
 import {
   getDeviceCapabilities,
@@ -26,23 +26,18 @@ interface ThemeConfig {
   focusRing: string;
 }
 
+const orbitalTheme: ThemeConfig = {
+  eyebrow: 'text-bone-2',
+  accentWord: 'text-bone',
+  chevron: 'border-line-dark bg-surface-1 text-bone-2',
+  chevronOpen: 'border-ember bg-ember/10 text-ember',
+  vein: 'bg-line-dark',
+  focusRing: 'focus-visible:ring-ember',
+};
+
 const themeConfig: Record<ExpandableSectionTheme, ThemeConfig> = {
-  emerald: {
-    eyebrow: 'text-verdant-300',
-    accentWord: 'text-verdant-300',
-    chevron: 'border-bone-50/[0.12] bg-ink-900 text-bone-300',
-    chevronOpen: 'border-verdant-400/50 bg-verdant-500/15 text-verdant-200',
-    vein: 'bg-[linear-gradient(90deg,transparent,#3DDC84,transparent)]',
-    focusRing: 'focus-visible:ring-verdant-400/70',
-  },
-  blue: {
-    eyebrow: 'text-glacier-300',
-    accentWord: 'text-glacier-300',
-    chevron: 'border-bone-50/[0.12] bg-ink-900 text-bone-300',
-    chevronOpen: 'border-glacier-400/50 bg-glacier-500/15 text-glacier-200',
-    vein: 'bg-[linear-gradient(90deg,transparent,#5EE898,transparent)]',
-    focusRing: 'focus-visible:ring-glacier-400/70',
-  },
+  emerald: orbitalTheme,
+  blue: orbitalTheme,
 };
 
 // Props that will be passed to icon components (like DashboardAvatar)
@@ -188,17 +183,16 @@ function ExpandableSectionComponent({
       }
     : { display: isOpen ? 'block' : 'none' };
 
-  const words = title.split(' ');
-
   return (
     <section
-      className={cn(canopy.instrument, 'contain-layout', className)}
+      className={cn('relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone contain-layout', className)}
       style={{ contain: 'layout style' }}
       data-expanded={isOpen ? 'true' : 'false'}
     >
+      <DashboardFrameTicks />
       {/* Header */}
       <div className="relative px-4 py-4 sm:px-6 sm:py-5">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             id={toggleId}
             type="button"
@@ -210,17 +204,16 @@ function ExpandableSectionComponent({
             aria-controls={contentId}
             aria-label={ariaLabel}
             className={cn(
-              'group -m-2 flex min-h-[44px] flex-1 items-center gap-3.5 rounded-leaf-xs p-2 text-left',
-              'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950',
+              'group -m-2 flex min-h-[44px] flex-1 items-center gap-3.5 min-w-0 p-2 text-left',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-1',
               themeStyles.focusRing
             )}
           >
             {enhancedIcon && (
               <span
                 className={cn(
-                  'relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-leaf-xs border border-bone-50/[0.1] bg-ink-950/70 sm:h-14 sm:w-14',
-                  '[&_img]:h-full [&_img]:w-full [&_img]:object-contain [&_img]:transform-none',
-                  shouldAnimate && !caps.isMobile && 'transition-transform duration-500 ease-canopy group-hover:-rotate-3'
+                  'relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden sm:h-12 sm:w-12',
+                  '[&_img]:h-full [&_img]:w-full [&_img]:object-contain [&_img]:transform-none'
                 )}
               >
                 {enhancedIcon}
@@ -230,21 +223,17 @@ function ExpandableSectionComponent({
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-2.5">
                 {index !== undefined && (
-                  <span className={cn('type-instrument tabular-nums opacity-70', themeStyles.eyebrow)}>
+                  <span className={cn('type-instrument tabular-nums', themeStyles.eyebrow)}>
                     {String(index).padStart(2, '0')}
                   </span>
                 )}
-                <span className="type-display truncate text-[1.35rem] font-light leading-none text-bone-50 sm:text-2xl">
-                  {words.map((w, i) => (
-                    <span key={`${w}-${i}`} className={i === words.length - 1 && words.length > 1 ? `italic ${themeStyles.accentWord}` : ''}>
-                      {w}
-                      {i < words.length - 1 && '\u00A0'}
-                    </span>
-                  ))}
+                <span className="type-novel break-words text-xl text-bone">
+                  {title.split(' ').slice(0, -1).join(' ')}{' '}
+                  <em className="type-editorial-alt">{title.split(' ').slice(-1).join(' ')}</em>
                 </span>
               </span>
               {subtitle && (
-                <span className="mt-1.5 block truncate font-mono text-[10px] uppercase tracking-[0.18em] text-bone-400">
+                <span className="mt-1.5 block text-sm leading-relaxed text-bone-2">
                   {subtitle}
                 </span>
               )}
@@ -252,7 +241,7 @@ function ExpandableSectionComponent({
 
             <span
               className={cn(
-                'flex h-9 w-9 shrink-0 items-center justify-center rounded-leaf-xs border transition-[background-color,border-color,color] duration-500 ease-canopy',
+                'flex h-9 w-9 shrink-0 items-center justify-center border transition-colors duration-150 motion-reduce:transition-none',
                 isOpen ? themeStyles.chevronOpen : themeStyles.chevron
               )}
             >
@@ -260,23 +249,23 @@ function ExpandableSectionComponent({
                 className="h-4 w-4"
                 aria-hidden="true"
                 style={{
-                  transform: `rotate(${isOpen ? 180 : 0}deg)`,
+                  transform: caps.prefersReducedMotion ? undefined : `rotate(${isOpen ? 180 : 0}deg)`,
                   transition: shouldAnimate ? 'transform 500ms cubic-bezier(0.16, 1, 0.3, 1)' : 'none',
                 }}
               />
             </span>
           </button>
 
-          {headerAction && <div className="ml-1 shrink-0">{headerAction}</div>}
+          {headerAction && <div className="ml-auto shrink-0">{headerAction}</div>}
         </div>
 
         {/* Hairline that draws when open */}
         <span
           aria-hidden
           className={cn(
-            'pointer-events-none absolute inset-x-4 bottom-0 h-px origin-left transition-transform duration-700 ease-canopy sm:inset-x-6',
+            'pointer-events-none absolute inset-x-4 bottom-0 h-px sm:inset-x-6',
             themeStyles.vein,
-            isOpen ? 'scale-x-100' : 'scale-x-0'
+            isOpen ? 'opacity-100' : 'opacity-0'
           )}
         />
       </div>

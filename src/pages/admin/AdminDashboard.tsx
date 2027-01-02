@@ -1,9 +1,9 @@
-import { useMemo, useState, FormEvent, useEffect, useCallback, type ReactNode } from "react";
+import { useMemo, useState, useRef, FormEvent, useEffect, useCallback, type ComponentProps, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence, type Variants } from "framer-motion";
+import { Link, useNavigate } from "react-router-dom";
+import { motion, AnimatePresence, useReducedMotion, type Variants } from "framer-motion";
 import { useModalOverlay } from "../../hooks/useModalOverlay";
-import { Shield, Megaphone, Inbox, X, Filter, Pencil, Bell, ChevronDown, Radio } from "lucide-react";
+import { Shield, Megaphone, Inbox, X, Filter, Pencil, Bell, ChevronDown, ArrowUpRight } from "lucide-react";
 import IncidentLoggingModal from "../../components/admin/IncidentLoggingModal";
 import SafetyIncidentsList from "../../components/admin/SafetyIncidentsList";
 import DashboardLayout from "../../layouts/DashboardLayout";
@@ -11,40 +11,78 @@ import { ADMIN_CORE_NAV_CARDS, ADMIN_ROLE_DASHBOARDS_NAV_CARDS } from "../../com
 import { getDeviceCapabilities } from "../../lib/mobilePerf";
 import { AdminManualNotifications } from "../../components/admin/AdminManualNotifications";
 import { EnableNotificationsButton } from "../../components/notifications";
-import BrandedNavCard from "../../components/BrandedNavCard";
+import type BrandedNavCard from "../../components/BrandedNavCard";
 import { AvatarDropdownPortal } from "../../components/dashboard/AvatarDropdownPortal";
 import { useAuth } from "../../contexts/AuthContext";
 import { supabase } from "../../lib/supabaseClient";
 import { subscribeToTableChanges } from "../../lib/realtime";
 import { logger } from "../../lib/logger";
+import { useNetworkStore } from "../../lib/networkStatus";
 import { DateField } from "../../components/forms/GlassyPickers";
-import { glass, canopy } from "../../lib/glass";
 import AdminKpiBand from "../../components/dashboard/AdminKpiBand";
 import AdminQuickAccess from "../../components/dashboard/AdminQuickAccess";
-import { Eyebrow } from "../../components/canopy/Eyebrow";
+import AdminMonitorAccess from "../../components/dashboard/AdminMonitorAccess";
 import { SectionRail } from "../../components/canopy/SectionRail";
 import { useActiveSection } from "../../components/canopy/useActiveSection";
-import { TiltCard } from "../../components/canopy/TiltCard";
-import {
-  EASE_CANOPY,
-  riseThroughBlur,
-  unfurlContainer,
-  staggerItem,
-  reducedMotionFade,
-  scrollFadeUp,
-  tweenMedium,
-} from "../../motion/presets";
+import { EASE_CANOPY } from "../../motion/presets";
+
+const PANEL =
+  "relative rounded-none border border-bone/25 border-t-bone/35 bg-[#1a221d]";
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
+const PRIMARY_BUTTON =
+  "cta-ember cta-shape-leaf anim-glint inline-flex min-h-11 items-center justify-center gap-2 border px-5 py-3 font-semibold " +
+  "transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember " +
+  "disabled:cursor-not-allowed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none";
+const SECONDARY_BUTTON =
+  "cta-ink inline-flex min-h-11 items-center justify-center gap-2 rounded-none border px-5 py-3 font-medium " +
+  "transition-colors duration-150 hover:border-ember hover:bg-surface-3 hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
+
+// Scope legacy shared control styling to their dashboard hosts.
+const EMBEDDED_SURFACE =
+  "[&_*]:!rounded-none [&_*]:!shadow-none [&_*]:!backdrop-blur-none [&_*]:!bg-none " +
+  "[&_[class*='border-']]:!border-line-dark [&_[class*='bg-']]:!bg-surface-1 " +
+  "[&_[class*='text-bone-']]:!text-bone-2 [&_[class*='text-gray-']]:!text-bone-2 " +
+  "[&_.text-xs]:!text-sm [&_.type-instrument]:!text-[11px] " +
+  "[&_button]:min-h-11 [&_button]:!text-bone [&_a]:!text-bone [&_input]:!text-bone [&_textarea]:!text-bone " +
+  "[&_button]:focus-visible:!outline-ember [&_a]:focus-visible:!outline-ember [&_input]:focus-visible:!outline-ember " +
+  "[&_button]:focus-visible:!ring-ember [&_a]:focus-visible:!ring-ember [&_input]:focus-visible:!ring-ember " +
+  "[&_input]:placeholder:!text-bone-2 [&_p]:!text-sm [&_p]:!text-bone-2 " +
+  "[&_*]:motion-reduce:!transform-none [&_*]:motion-reduce:!animate-none";
+
+const orbitalItem: Variants = {
+  hidden: { opacity: 1, y: 16 },
+  visible: (staggerIndex: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.55, ease: [0.2, 0.7, 0.2, 1], delay: staggerIndex * 0.07 },
+  }),
+  exit: { opacity: 0, transition: { duration: 0.15 } },
+};
+const orbitalContainer: Variants = {
+  hidden: { opacity: 1 },
+  visible: { opacity: 1, transition: { staggerChildren: 0.07 } },
+};
 
 /** Entrance for control-panel cards revealed by "+N more" (staggered via `custom` index). */
 const revealedNavCard: Variants = {
-  hidden: staggerItem.hidden,
+  hidden: orbitalItem.hidden,
   visible: (i: number = 0) => ({
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { ...tweenMedium, delay: i * 0.06 },
+    transition: { duration: 0.55, ease: [0.2, 0.7, 0.2, 1], delay: i * 0.07 },
   }),
-  exit: staggerItem.exit,
+  exit: orbitalItem.exit,
 };
 import {
   useAnnouncementsQuery,
@@ -78,6 +116,15 @@ const RAIL_IDS = [
   SECTION_IDS.incidents,
 ];
 
+const MOBILE_FIELD_RESOURCES = [
+  { label: "Forms", to: "/forms" },
+  { label: "Announcements", to: "/announcements" },
+  { label: "Settings", to: "/settings" },
+  { label: "Profile", to: "/profile" },
+  { label: "Contact", to: "/contact" },
+  { label: "Team Contacts", to: "/team-contacts" },
+];
+
 type ContactRequest = {
   id: string;
   name: string;
@@ -95,8 +142,125 @@ const CONTACT_TOPIC_LABELS: Record<string, string> = {
 };
 
 const FIELD =
-  "w-full rounded-leaf-xs border border-bone-50/[0.12] bg-ink-950/80 px-3.5 py-3 text-sm text-bone-50 placeholder:text-ink-400 " +
-  "outline-none transition-[border-color,box-shadow] duration-300 ease-canopy focus:border-verdant-400/70 focus:shadow-glow min-h-[44px]";
+  "min-h-[44px] w-full rounded-none border border-line-dark bg-void px-3.5 py-3 text-sm text-bone placeholder:text-bone-2 " +
+  "outline-none transition-colors duration-150 focus:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
+
+function formatDisplayName(name: string) {
+  return name.trim().replace(/\p{L}[\p{L}\p{M}]*/gu, (word) => word.charAt(0).toLocaleUpperCase("en-US") + word.slice(1));
+}
+
+/** Presentation only: keep the original announcement title available to the editor. */
+function briefingDisplay(title: string) {
+  const match = /^Safety Briefing\s*-\s*(.+?)\s*\((\d{1,2}:\d{2}\s*[AP]M)\)$/i.exec(title);
+  if (!match) return null;
+
+  // The title contains a calendar date, not an instant: UTC prevents device-zone shifts.
+  const date = new Date(`${match[1]} UTC`);
+  if (Number.isNaN(date.getTime())) return null;
+
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  }).formatToParts(date);
+  const datePart = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "";
+
+  return {
+    headline: "Safety Briefing",
+    meta: `${datePart("weekday")} · ${datePart("month")} ${datePart("day")} · ${match[2].replace(/\s*([AP]M)$/i, " $1")}`.toUpperCase(),
+  };
+}
+
+/** Full blueprint stays in desktop flow; phone space is reserved for the stats. */
+function CanopyBlueprint({ reduce }: { reduce: boolean }) {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 440 340" fill="none"
+      className="pointer-events-none mx-auto block h-auto w-full max-w-[320px] text-blueprint">
+      <defs>
+        <linearGradient id="admin-canopy-edge" x1="155" y1="44" x2="294" y2="294" gradientUnits="userSpaceOnUse">
+          <stop stopColor="var(--bone)" stopOpacity="0.9" />
+          <stop offset="0.48" stopColor="var(--blueprint)" />
+          <stop offset="1" stopColor="var(--blueprint)" stopOpacity="0.5" />
+        </linearGradient>
+        <linearGradient id="admin-canopy-volume" x1="165" y1="94" x2="280" y2="266" gradientUnits="userSpaceOnUse">
+          <stop stopColor="var(--blueprint)" stopOpacity="0.09" />
+          <stop offset="0.55" stopColor="var(--blueprint)" stopOpacity="0.02" />
+          <stop offset="1" stopColor="var(--blueprint)" stopOpacity="0.07" />
+        </linearGradient>
+        <pattern id="admin-canopy-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="0.8" fill="currentColor" opacity="0.22" />
+        </pattern>
+        <pattern id="admin-canopy-points" width="12" height="12" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="3" r="0.7" fill="currentColor" opacity="0.55" />
+          <circle cx="8" cy="9" r="0.5" fill="var(--bone)" opacity="0.3" />
+        </pattern>
+      </defs>
+      <path fill="url(#admin-canopy-grid)" d="M0 0H440V340H0z" />
+      {/* Receding terrain and rear boughs stay lighter than the front edges. */}
+      <g stroke="currentColor" strokeWidth="0.55" opacity="0.24">
+        <path d="M12 286 62 272 98 281 137 265 177 279 220 269 263 280 311 266 350 278 387 269 428 285" />
+        <path d="M24 310 98 281 171 297 220 283 269 297 350 278 416 309M62 272 80 313M137 265 148 320M311 266 296 320M387 269 368 313" />
+        <path d="M48 319Q220 292 392 319M80 328Q220 308 360 328" strokeDasharray="2 6" />
+        <path d="M180 103 220 87 260 103M159 151 220 130 281 151M135 210 220 182 305 210M114 266 220 231 326 266" />
+        <path d="M220 44 220 87 198 103M220 87 242 103M220 130 184 151M220 130 256 151M220 182 164 210M220 182 276 210M220 231 194 266M220 231 246 266" />
+      </g>
+      <path d="M220 44 180 103 198 103 159 151 184 151 135 210 164 210 114 266 220 294 326 266 276 210H305L256 151H281L242 103H260Z" fill="url(#admin-canopy-volume)" />
+      <path d="M220 44 180 103 198 103 159 151 184 151 135 210 164 210 114 266 220 294 326 266 276 210H305L256 151H281L242 103H260Z" fill="url(#admin-canopy-points)" opacity="0.65" />
+      <path d="M220 44 242 103H260L242 110 256 151H281L256 160 276 210H305L276 220 326 266 220 294Z" fill="url(#admin-canopy-volume)" />
+      <g stroke="currentColor" strokeWidth="0.8">
+        <ellipse cx="220" cy="220" rx="174" ry="65" opacity="0.35" />
+        <ellipse cx="220" cy="220" rx="142" ry="42" strokeDasharray="3 7" opacity="0.3" />
+        <ellipse cx="220" cy="190" rx="90" ry="136" transform="rotate(42 220 190)" opacity="0.25"
+          className={reduce ? undefined : "anim-orbit-slow"} style={{ transformOrigin: "220px 190px" }} />
+        <path d="M38 283H402M220 26V312M72 50V310M368 50V310" strokeDasharray="2 8" opacity="0.3" />
+        <motion.path
+          d="M220 44 180 103 198 103 159 151 184 151 135 210 164 210 114 266H326L276 210H305L256 151H281L242 103H260Z"
+          stroke="url(#admin-canopy-edge)"
+          strokeWidth="1.6"
+          initial={reduce ? false : { pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: reduce ? 0 : 0.9, ease: "easeInOut" }}
+        />
+        <path d="M220 44 201 103 210 103 191 151 203 151 180 210 194 210 171 266H269L246 210H260L237 151H249L230 103H239Z" strokeWidth="0.55" opacity="0.35" />
+        <path d="M180 103 220 117 260 103M159 151 220 172 281 151M135 210 220 238 305 210M114 266 220 294 326 266" strokeWidth="5" opacity="0.05" />
+        <path d="M180 103 220 117 260 103M159 151 220 172 281 151M135 210 220 238 305 210M114 266 220 294 326 266" strokeWidth="1.1" opacity="0.8" />
+        <path d="M220 44V294M208 274V307H232V274M184 151 220 136 256 151M164 210 220 188 276 210" stroke="url(#admin-canopy-edge)" strokeWidth="1.2" opacity="0.75" />
+        <path d="M171 266 220 281 269 266M208 307 220 311 232 307M220 294V311" strokeWidth="0.6" opacity="0.6" />
+        <path d="M88 86H151L174 110M293 159H346V126M285 281H372" opacity="0.7" />
+        <path d="M78 82V90M74 86H82M350 122H358M354 118V126" opacity="0.8" />
+      </g>
+      <g fill="currentColor">
+        {[[201, 103], [239, 103], [191, 151], [249, 151], [180, 210], [260, 210], [171, 266], [269, 266], [220, 117], [220, 172], [220, 238], [220, 294], [98, 281], [350, 278]].map(([cx, cy], index) => (
+          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={index < 8 ? 0.9 : 1.3} opacity={index < 8 ? 0.45 : 0.75} />
+        ))}
+      </g>
+      <g fill="currentColor">
+        <circle cx="220" cy="44" r="2.5" /><circle cx="135" cy="210" r="2" />
+        <circle cx="326" cy="266" r="2" /><circle cx="46" cy="220" r="2" />
+      </g>
+      <path d="M349 259h5v5h-5z" fill="currentColor" />
+      <path d="M174 108h4v4h-4z" fill="currentColor" />
+      <circle cx={reduce ? 46 : undefined} cy={reduce ? 220 : undefined} r="3.5" fill="currentColor">
+        {!reduce && <animateMotion path="M46 220a174 65 0 1 0 348 0a174 65 0 1 0-348 0" dur="22s" repeatCount="indefinite" />}
+      </circle>
+    </svg>
+  );
+}
+
+function DashboardNavCard({ title, description, icon, to, compact }: ComponentProps<typeof BrandedNavCard>) {
+  return (
+    <Link to={to} className={`${PANEL} anim-lift group flex h-full gap-4 p-5 duration-150 hover:border-ember hover:bg-surface-3 active:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:!transform-none motion-reduce:transition-none ${compact ? "flex-col items-start" : "items-center"}`}>
+      <FrameTicks />
+      <span aria-hidden className="flex h-5 w-5 shrink-0 items-center justify-center text-bone-2 [&_svg]:h-5 [&_svg]:w-5 [&_svg]:text-bone-2 group-hover:[&_svg]:text-ember">{icon}</span>
+      <div className="min-w-0 flex-1">
+        <h3 className={`font-display font-semibold leading-tight tracking-tight text-bone group-hover:text-ember ${compact ? "text-base" : "text-xl"}`}>{title}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-bone-2">{description}</p>
+      </div>
+      <ArrowUpRight className={`h-4 w-4 shrink-0 text-bone-2 transition-transform duration-150 group-hover:translate-x-1 group-hover:text-ember motion-reduce:transform-none motion-reduce:transition-none ${compact ? "absolute right-5 top-5" : ""}`} aria-hidden />
+    </Link>
+  );
+}
 
 function ContactRequestModalContent({ request, onClose }: { request: ContactRequest; onClose: () => void }) {
   const { modalRef, zIndex } = useModalOverlay({ isOpen: true, onClose, zIndex: 100 });
@@ -108,54 +272,55 @@ function ContactRequestModalContent({ request, onClose }: { request: ContactRequ
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
+        transition={{ duration: 0.15 }}
         aria-hidden
         onClick={(e) => e.target === e.currentTarget && onClose()}
       >
-        <motion.div className="absolute inset-0 bg-ink-950/80 backdrop-blur-sm" onClick={onClose} />
+        <motion.div className="absolute inset-0 bg-void/80" onClick={onClose} />
         <motion.div
           ref={modalRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="contact-request-title"
-          className={`${glass.elevated} relative w-full max-w-lg space-y-4 p-6 text-bone-100`}
-          initial={{ opacity: 0, scale: 0.96, y: 16, filter: "blur(8px)" }}
-          animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
-          exit={{ opacity: 0, scale: 0.96, y: 16 }}
-          transition={{ duration: 0.5, ease: EASE_CANOPY }}
+          className={`${PANEL} relative w-full max-w-lg space-y-4 p-6 text-bone-100`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15, ease: EASE_CANOPY }}
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p id="contact-request-title" className="type-instrument text-verdant-300">
+              <p id="contact-request-title" className="type-instrument text-bone-2">
                 Contact message
               </p>
-              <p className="type-display mt-1 text-2xl text-bone-50">{request.name}</p>
-              <a href={`mailto:${request.email}`} className="text-xs text-bone-300 transition-colors hover:text-verdant-300">
+              <p className="type-display mt-1 text-2xl text-bone-50">{formatDisplayName(request.name)}</p>
+              <a href={`mailto:${request.email}`} className="text-sm text-bone-2 transition-colors hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none">
                 {request.email}
               </a>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-leaf-xs border border-bone-50/[0.1] bg-bone-50/[0.04] p-2 text-bone-300 transition hover:bg-bone-50/[0.08] hover:text-bone-50"
+              className="min-h-11 min-w-11 rounded-none border border-line-dark bg-surface-2 p-2 text-bone-2 transition-colors duration-150 hover:border-ember hover:bg-surface-3 hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
               aria-label="Close full message"
             >
               <X className="h-4 w-4" aria-hidden />
             </button>
           </div>
-          <div className={`${glass.subtle} space-y-2.5 p-4`}>
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-bone-400">
+          <div className="space-y-2.5 border-t border-line-dark py-4">
+            <div className="type-instrument flex flex-wrap items-center justify-between gap-2 text-bone-2">
               <span>{CONTACT_TOPIC_LABELS[request.topic] ?? request.topic}</span>
               <span>{new Date(request.submitted_at).toLocaleString()}</span>
             </div>
             <p className="whitespace-pre-line text-sm leading-relaxed text-bone-200">{request.message}</p>
           </div>
           <div className="flex justify-end">
-            <button type="button" onClick={onClose} className={`${canopy.buttonPrimary} px-5 py-2.5 text-sm`}>
+            <button type="button" onClick={onClose} className={`${SECONDARY_BUTTON} px-5 py-2.5 text-sm`}>
               Close
             </button>
           </div>
+          <FrameTicks />
         </motion.div>
       </motion.div>
     </AnimatePresence>
@@ -180,17 +345,21 @@ function SectionShell({
   return (
     <motion.section
       id={id}
-      className="scroll-mt-6 space-y-4"
+      className={`scroll-mt-[calc(var(--app-header-h)_+_24px)] last:pb-6 sm:space-y-4 sm:last:pb-8 ${index === 1 ? "space-y-0" : "space-y-3"}`}
       aria-label={label}
-      variants={reduce ? reducedMotionFade : scrollFadeUp}
-      initial="hidden"
+      variants={reduce ? undefined : orbitalItem}
+      initial={reduce ? false : "hidden"}
       whileInView="visible"
       viewport={{ once: true, amount: 0.05 }}
+      custom={reduce ? 0 : (index - 1) % 3}
     >
-      <div className="flex items-center gap-3">
-        <Eyebrow index={index} tone="bone" className="flex-1">
-          {label}
-        </Eyebrow>
+      {/* The phone rail already names the opening section; retain its heading for assistive technology. */}
+      <div className={index === 1 ? "sr-only sm:not-sr-only sm:flex sm:items-center sm:gap-3" : "flex items-center gap-3"}>
+        <h2 className="type-instrument flex min-w-0 flex-1 items-center gap-3 text-bone-2">
+          <span className="shrink-0 tabular-nums">{String(index).padStart(2, "0")} /</span>
+          <span>{label}</span>
+          <span aria-hidden className="h-px min-w-3 flex-1 bg-line-dark" />
+        </h2>
         {action}
       </div>
       {children}
@@ -201,6 +370,7 @@ function SectionShell({
 export default function AdminDashboard() {
   const navigate = useNavigate();
   const { session, role, signOut, setSession, avatarUrl, fullName } = useAuth();
+  const isOnline = useNetworkStore((state) => state.isOnline);
   const isAdmin = role === "admin";
 
   const handleSignOut = useCallback(async () => {
@@ -228,6 +398,25 @@ export default function AdminDashboard() {
   const [contactError, setContactError] = useState<string | null>(null);
   const [expandedRequest, setExpandedRequest] = useState<ContactRequest | null>(null);
   const [contactTopicFilter, setContactTopicFilter] = useState<string>("all");
+  const inboxFiltersRef = useRef<HTMLDivElement>(null);
+  const [filterEdges, setFilterEdges] = useState({ left: false, right: false });
+  const updateFilterEdges = useCallback(() => {
+    const row = inboxFiltersRef.current;
+    if (!row) return;
+    const left = row.scrollLeft > 1;
+    const right = row.scrollWidth - row.clientWidth - row.scrollLeft > 1;
+    setFilterEdges((previous) => previous.left === left && previous.right === right ? previous : { left, right });
+  }, []);
+
+  useEffect(() => {
+    const row = inboxFiltersRef.current;
+    if (!row) return;
+    updateFilterEdges();
+    const observer = new ResizeObserver(updateFilterEdges);
+    observer.observe(row);
+    if (row.firstElementChild) observer.observe(row.firstElementChild);
+    return () => observer.disconnect();
+  }, [contactRequests.length, contactTopicFilter, updateFilterEdges]);
 
   const [isEditMode, setIsEditMode] = useState(false);
   const [editingAnnouncement, setEditingAnnouncement] = useState<Announcement | null>(null);
@@ -240,10 +429,11 @@ export default function AdminDashboard() {
   const updateAnnouncement = useUpdateAnnouncement();
 
   const caps = useMemo(() => getDeviceCapabilities(), []);
-  const reduce = caps.prefersReducedMotion || caps.isLowEnd;
+  const prefersReducedMotion = useReducedMotion();
+  const reduce = (prefersReducedMotion ?? caps.prefersReducedMotion) || caps.isLowEnd;
 
   const displayName = useMemo(
-    () => fullName?.split(" ")[0] || session?.user?.email?.split("@")[0] || "Admin",
+    () => formatDisplayName(fullName?.trim() || session?.user?.email?.split("@")[0] || "Admin"),
     [fullName, session?.user?.email]
   );
 
@@ -393,116 +583,121 @@ export default function AdminDashboard() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-ink-950">
         <div className="text-center">
-          <Shield className="mx-auto mb-4 h-16 w-16 text-rose-400" aria-hidden />
+          <Shield className="mx-auto mb-4 h-16 w-16 text-danger" aria-hidden />
           <h2 className="type-display mb-2 text-3xl text-bone-50">Access Denied</h2>
-          <p className="text-bone-400">You do not have permission to view this page.</p>
+          <p className="text-bone-2">You do not have permission to view this page.</p>
         </div>
       </div>
     );
   }
 
-  const headline = `Welcome back, ${displayName}`;
-  const headlineWords = headline.split(" ");
-
   return (
     <DashboardLayout title="Admin Panel" pageHeading>
       <>
-        <div className="relative mx-auto w-full max-w-[1400px] pb-6">
-          <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10">
+        <div data-admin-orbital className="relative mx-auto w-full max-w-[1400px]">
+          <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8">
             {/* Section rail */}
-            <aside className="sticky top-0 z-20 -mx-4 mb-4 bg-ink-950/60 px-4 py-2 backdrop-blur-md lg:static lg:mx-0 lg:mb-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none">
-              <div className="lg:sticky lg:top-2">
-                <p className="type-instrument mb-3 hidden text-bone-50/40 lg:block">Command Canopy</p>
-                <SectionRail sections={railSections} active={activeSection} onJump={jumpTo} />
+            <aside className="relative z-40 -ml-[max(1.25rem,env(safe-area-inset-left))] -mr-[max(1.25rem,env(safe-area-inset-right))] mb-3 border-y border-line-dark bg-void sm:mb-4 sm:py-2 lg:sticky lg:top-[calc(var(--app-header-h)_+_16px)] lg:mx-0 lg:mb-0 lg:self-start lg:border-y-0 lg:border-r lg:pl-0 lg:pr-5 lg:pt-0">
+              <div>
+                <p className="type-instrument mb-5 hidden text-bone-2 lg:block">Command Canopy</p>
+                <div className="lg:[&_button]:text-sm lg:[&_a]:text-sm">
+                  <SectionRail
+                    sections={railSections}
+                    active={activeSection}
+                    onJump={jumpTo}
+                    mobileResources={MOBILE_FIELD_RESOURCES}
+                    className="[&>div]:scroll-px-5 [&>div]:overscroll-x-contain [&>div]:pl-[max(1.25rem,env(safe-area-inset-left))] [&>div]:pr-[max(1.25rem,env(safe-area-inset-right))] [&>div>button]:px-2.5 [&_button[aria-current=true]]:border-ember [&_button[aria-current=true]]:bg-ember/10 [&_button[aria-current=true]]:text-ember"
+                  />
+                </div>
               </div>
+              <nav aria-label="Field resources" className="relative mt-6 hidden border border-bone/25 border-t-bone/35 bg-[#121814] p-3 lg:block">
+                <FrameTicks />
+                <p className="type-instrument mb-2 text-bone-2">Field resources</p>
+                <Link to="/forms" className="cta-blueprint flex min-h-11 items-center justify-between gap-2 border px-3 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none">
+                  Forms <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden />
+                </Link>
+                <Link to="/announcements" className="flex min-h-11 items-center justify-between gap-2 text-sm text-bone-2 transition-colors hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none">
+                  Announcements <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden />
+                </Link>
+              </nav>
             </aside>
 
-            <div className="space-y-12 md:space-y-16">
+            <div className="min-w-0 space-y-16 md:space-y-20">
               {/* ------------------------------------------------------------ */}
               {/* 01 · Hero + At a glance                                        */}
               {/* ------------------------------------------------------------ */}
-              <section id={SECTION_IDS.glance} className="scroll-mt-6" aria-label="At a glance">
+              <SectionShell id={SECTION_IDS.glance} index={1} label="At a glance" reduce={reduce}>
                 <motion.div
-                  className={`${canopy.hero} p-6 sm:p-8 lg:p-10`}
-                  initial={reduce ? false : { opacity: 0, y: 28, filter: "blur(12px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ duration: 1, ease: EASE_CANOPY }}
+                  className={`${PANEL} isolate overflow-hidden !bg-void p-4 sm:p-8 lg:p-10`}
+                  initial={reduce ? false : { opacity: 1, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
                 >
-                  {/* seed orb — 3D hero object */}
-                  {!caps.isLowEnd && !caps.isMobile && (
-                    <motion.img
-                      src="/assets/canopy/orb.webp"
-                      alt=""
-                      aria-hidden
-                      width={1024}
-                      height={1024}
-                      decoding="async"
-                      className={`pointer-events-none absolute -right-24 -top-24 hidden w-[420px] select-none mix-blend-screen md:block lg:-right-16 lg:-top-28 lg:w-[500px] ${reduce ? "" : "animate-drift"}`}
-                      style={{
-                        maskImage: "radial-gradient(50% 50% at 50% 50%, black 45%, transparent 100%)",
-                        WebkitMaskImage: "radial-gradient(50% 50% at 50% 50%, black 45%, transparent 100%)",
-                      }}
-                      initial={reduce ? false : { opacity: 0, scale: 0.85, rotate: 8 }}
-                      animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                      transition={{ duration: 1.8, ease: EASE_CANOPY, delay: 0.2 }}
-                    />
-                  )}
-
-                  <div className="relative flex items-start justify-between gap-4">
-                    <div className="min-w-0 flex-1">
-                      <Eyebrow tone="verdant" rule={false}>
-                        <span className="inline-flex items-center gap-2">
-                          <Radio className="h-3 w-3 animate-pulse" aria-hidden />
-                          Command Canopy · {role}
-                        </span>
-                      </Eyebrow>
-
-                      <h1 className="type-display mt-5 max-w-3xl text-balance text-[clamp(2.25rem,6vw,4.75rem)] font-light text-bone-50">
-                        {headlineWords.map((w, i) => (
-                          <motion.span
-                            key={`${w}-${i}`}
-                            className={`inline-block ${i === headlineWords.length - 1 ? "italic text-verdant-300 text-glow" : ""}`}
-                            variants={reduce ? reducedMotionFade : riseThroughBlur}
-                            initial="hidden"
-                            animate="visible"
-                            transition={{ delay: reduce ? 0 : 0.2 + i * 0.08 }}
-                          >
-                            {w}
-                            {i < headlineWords.length - 1 && "\u00A0"}
-                          </motion.span>
-                        ))}
-                      </h1>
-
-                      <motion.p
-                        className="mt-4 max-w-xl text-pretty text-base text-bone-300 sm:text-lg"
-                        initial={reduce ? false : { opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, ease: EASE_CANOPY, delay: 0.55 }}
-                      >
-                        Every instrument of the operation on one surface — people, broadcasts, requests and safety.
-                      </motion.p>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 hidden opacity-[0.08] md:block"
+                    style={{
+                      backgroundImage: "radial-gradient(circle, var(--blueprint) 0.7px, transparent 1px), linear-gradient(var(--blueprint) 1px, transparent 1px), linear-gradient(90deg, var(--blueprint) 1px, transparent 1px)",
+                      backgroundSize: "29px 29px, 116px 116px, 116px 116px",
+                      maskImage: "radial-gradient(ellipse at 80% 30%, black, transparent 75%)",
+                      WebkitMaskImage: "radial-gradient(ellipse at 80% 30%, black, transparent 75%)",
+                    }}
+                  />
+                  <FrameTicks />
+                  <div className="relative">
+                    <div className="flex min-h-11 items-center justify-between gap-3">
+                      <p className="type-instrument flex min-w-0 flex-1 items-start gap-2 text-[13px] leading-5 tracking-normal text-bone-2 sm:tracking-[0.12em]">
+                        <span aria-hidden className="mt-1 h-2 w-2 shrink-0 bg-bone-2" />
+                        Command Canopy / {role}
+                      </p>
+                      <div className="max-w-[40%] shrink-0 [&_button]:min-h-11 [&_button]:max-w-full [&_button]:gap-2 [&_button]:px-2 [&_button>span]:min-w-0 [&_button>span]:truncate sm:max-w-none sm:[&_button]:px-3">
+                        <AvatarDropdownPortal
+                          email={session?.user?.email}
+                          role={role}
+                          fullName={displayName}
+                          avatarUrl={avatarUrl}
+                          theme="ember"
+                          onSignOut={handleSignOut}
+                        />
+                      </div>
                     </div>
-
-                    <div className="relative z-10 shrink-0">
-                      <AvatarDropdownPortal
-                        email={session?.user?.email}
-                        role={role}
-                        fullName={displayName}
-                        avatarUrl={avatarUrl}
-                        theme="gold"
-                        onSignOut={handleSignOut}
-                      />
+                    <div className="relative mt-2 grid items-center sm:mt-4 md:mt-7 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-6">
+                      <div className="relative z-10 min-w-0">
+                        <h1 className={`${reduce ? "" : "anim-ink-in"} text-[clamp(1.875rem,8vw,2rem)] leading-none text-bone sm:text-[clamp(2.25rem,5vw,4rem)]`}>
+                          <span className="type-novel">Welcome back,</span><br />
+                          <span className="type-editorial-alt block break-words">{displayName}</span>
+                        </h1>
+                        <p className="mt-2 max-w-lg text-pretty text-[13px] leading-5 text-bone-2 sm:mt-3 sm:text-sm sm:leading-relaxed md:mt-5 md:text-base">
+                          Every instrument of the operation on one surface — people, broadcasts, requests and safety.
+                        </p>
+                      </div>
+                      <div className="pointer-events-none relative hidden md:block md:w-full md:pb-4">
+                        <div className={`${reduce ? "" : "anim-float-slow"} w-full`}>
+                          <CanopyBlueprint reduce={reduce} />
+                        </div>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="relative mt-8">
-                    <AdminKpiBand pendingRequests={contactRequests.length} onShowRequests={() => jumpTo(SECTION_IDS.inbox)} />
+                  <div className="relative mt-2 border-t border-line-dark pt-2 sm:mt-4 sm:pt-4 md:mt-8 md:pt-8">
+                    <div role="status" aria-live="polite" aria-atomic="true">
+                      {!isOnline && (
+                        <span className="mb-3 inline-block max-w-full rounded-none border border-line-dark px-3 py-2 font-mono text-sm leading-relaxed text-bone-2">
+                          OFFLINE · values may be out of date
+                        </span>
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <AdminKpiBand pendingRequests={contactRequests.length} pendingRequestsLoading={contactLoading} onShowRequests={() => jumpTo(SECTION_IDS.inbox)} />
+                    </div>
+                    <p className="mt-2 text-[13px] leading-5 text-bone-2 sm:mt-3 sm:text-sm sm:leading-relaxed">Team count: portal users. Directory count: contact entries.</p>
                   </div>
                 </motion.div>
-              </section>
+              </SectionShell>
 
               {/* 02 · Quick access */}
               <SectionShell id={SECTION_IDS.quick} index={2} label="Quick access" reduce={reduce}>
+                <AdminMonitorAccess key={session?.user.id} />
                 <AdminQuickAccess />
               </SectionShell>
 
@@ -510,14 +705,14 @@ export default function AdminDashboard() {
               <SectionShell id={SECTION_IDS.navigate} index={3} label="Navigate the app" reduce={reduce}>
                 <motion.div
                   className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0 lg:grid-cols-5 [&::-webkit-scrollbar]:hidden"
-                  variants={reduce ? reducedMotionFade : unfurlContainer}
-                  initial="hidden"
+                  variants={reduce ? undefined : orbitalContainer}
+                  initial={reduce ? false : "hidden"}
                   whileInView="visible"
                   viewport={{ once: true, amount: 0.2 }}
                 >
                   {ADMIN_ROLE_DASHBOARDS_NAV_CARDS.map((card) => (
-                    <motion.div key={card.to} variants={reduce ? reducedMotionFade : staggerItem} className="w-[68%] flex-none snap-center sm:w-auto">
-                      <BrandedNavCard
+                    <motion.div key={card.to} variants={reduce ? undefined : orbitalItem} className="w-[68%] flex-none snap-center sm:w-auto">
+                      <DashboardNavCard
                         title={card.title.replace(/ Dashboard$/, "")}
                         description={card.description}
                         icon={card.icon}
@@ -541,10 +736,10 @@ export default function AdminDashboard() {
                     <button
                       type="button"
                       onClick={() => setShowAllNavCards((p) => !p)}
-                      className="tap-44 relative inline-flex items-center gap-1.5 rounded-full border border-bone-50/[0.12] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-bone-300 transition-colors hover:border-verdant-400/50 hover:text-verdant-200"
+                      className="relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-none border border-line-dark px-3 py-1.5 text-sm text-bone-2 transition-colors duration-150 hover:border-ember hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
                     >
                       {showAllNavCards ? "Show less" : `+${hiddenCount} more`}
-                      <motion.span animate={{ rotate: showAllNavCards ? 180 : 0 }} transition={{ duration: 0.4, ease: EASE_CANOPY }}>
+                      <motion.span animate={{ rotate: reduce ? 0 : showAllNavCards ? 180 : 0 }} transition={{ duration: 0.4, ease: EASE_CANOPY }}>
                         <ChevronDown className="h-3 w-3" aria-hidden />
                       </motion.span>
                     </button>
@@ -553,8 +748,8 @@ export default function AdminDashboard() {
               >
                 <motion.div
                   className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
-                  variants={reduce ? reducedMotionFade : unfurlContainer}
-                  initial="hidden"
+                  variants={reduce ? undefined : orbitalContainer}
+                  initial={reduce ? false : "hidden"}
                   whileInView="visible"
                   viewport={{ once: true, amount: 0.1 }}
                 >
@@ -567,16 +762,14 @@ export default function AdminDashboard() {
                       return (
                         <motion.div
                           key={card.to}
-                          variants={reduce ? reducedMotionFade : revealedLater ? revealedNavCard : staggerItem}
+                          variants={reduce ? undefined : revealedLater ? revealedNavCard : orbitalItem}
                           {...(revealedLater
-                            ? { initial: "hidden", animate: "visible", custom: index - VISIBLE_NAV_CARD_COUNT }
+                            ? { initial: reduce ? false : "hidden", animate: "visible", custom: index - VISIBLE_NAV_CARD_COUNT }
                             : {})}
-                          layout
-                          exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.2 } }}
+                          layout={!reduce}
+                          exit={{ opacity: 0, transition: { duration: 0.15 } }}
                         >
-                          <TiltCard max={5} className="h-full rounded-leaf">
-                            <BrandedNavCard title={card.title} description={card.description} icon={card.icon} to={card.to} variant={card.variant ?? "gold"} />
-                          </TiltCard>
+                          <DashboardNavCard title={card.title} description={card.description} icon={card.icon} to={card.to} variant={card.variant ?? "gold"} />
                         </motion.div>
                       );
                     })}
@@ -596,7 +789,7 @@ export default function AdminDashboard() {
                     onClick={() => setComposerOpen(true)}
                     disabled={composerOpen}
                     aria-expanded={composerOpen}
-                    className={`${canopy.buttonPrimary} px-4 py-2 text-xs`}
+                    className={`${composerOpen ? SECONDARY_BUTTON : PRIMARY_BUTTON} px-4 py-2 text-sm`}
                   >
                     <Megaphone className="h-3.5 w-3.5" aria-hidden />
                     <span className="sm:hidden">New</span>
@@ -606,12 +799,13 @@ export default function AdminDashboard() {
               >
                 <div className="grid items-start gap-4 lg:grid-cols-[1.1fr_0.9fr]">
                   {/* Composer */}
-                  <div className={`${glass.cardGold} relative self-start p-5 sm:p-6`}>
+                  <div className={`${PANEL} flex h-auto min-w-0 flex-col self-start p-5 sm:p-6`}>
+                    <FrameTicks />
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="type-instrument text-verdant-300">{isEditMode ? "Edit" : "Publish"}</p>
+                        <p className={`type-instrument ${isEditMode ? "text-ember" : "text-bone-2"}`}>{isEditMode ? "Edit" : "Publish"}</p>
                         <h3 className="type-display mt-1 text-2xl text-bone-50 sm:text-3xl">{isEditMode ? "Edit announcement" : "Create announcement"}</h3>
-                        <p className="mt-2 max-w-md text-sm text-bone-300">
+                        <p className="mt-2 max-w-md text-sm text-bone-2">
                           {isEditMode ? "Update the details below and save your changes." : "Publish news that appears instantly on the announcements page."}
                         </p>
                       </div>
@@ -621,29 +815,29 @@ export default function AdminDashboard() {
                       {composerOpen ? (
                         <motion.div
                           key="composer"
-                          initial={reduce ? false : { opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.5, ease: EASE_CANOPY }}
-                          className="overflow-hidden"
+                          initial={false}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }}
+                          className="flex flex-col"
                         >
-                          <div className="mt-5 space-y-4">
+                          <div className="mt-5 flex flex-col gap-4">
                             {feedback && (
                               <div
                                 role={feedback.type === "error" ? "alert" : "status"}
-                                className={`rounded-leaf-xs border px-3.5 py-2.5 text-sm ${
+                                className={`rounded-none border px-3.5 py-2.5 text-sm ${
                                   feedback.type === "success"
-                                    ? "border-verdant-500/30 bg-verdant-500/10 text-verdant-100"
-                                    : "border-rose-500/30 bg-rose-500/10 text-rose-100"
+                                    ? "border-line-dark bg-surface-2 text-bone"
+                                    : "border-danger/40 bg-danger/10 text-bone"
                                 }`}
                               >
                                 {feedback.message}
                               </div>
                             )}
 
-                            <form aria-label={isEditMode ? "Edit announcement form" : "Create announcement form"} className="space-y-4" onSubmit={handleCreateAnnouncement}>
+                            <form aria-label={isEditMode ? "Edit announcement form" : "Create announcement form"} className="flex flex-col gap-4" onSubmit={handleCreateAnnouncement}>
                               {isEditMode && editingAnnouncement && (
-                                <div className="flex items-center gap-2 border-b border-bone-50/[0.08] pb-2 font-mono text-[11px] text-verdant-300">
+                                <div className="type-instrument flex items-center gap-2 border-b border-line-dark pb-2 text-ember">
                                   <Pencil className="h-3 w-3" aria-hidden />
                                   <span className="truncate">
                                     Editing: <strong className="text-bone-50">{editingAnnouncement.title}</strong>
@@ -651,13 +845,13 @@ export default function AdminDashboard() {
                                 </div>
                               )}
                               <div className="space-y-2">
-                                <label htmlFor="ann-title" className="type-instrument block text-bone-300">
+                                <label htmlFor="ann-title" className="block text-sm text-bone-2">
                                   Title
                                 </label>
                                 <input id="ann-title" type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. New safety protocols" className={FIELD} />
                               </div>
-                              <div className="space-y-2">
-                                <label htmlFor="ann-message" className="type-instrument block text-bone-300">
+                              <div className="flex flex-col gap-2">
+                                <label htmlFor="ann-message" className="block text-sm text-bone-2">
                                   Message
                                 </label>
                                 <textarea
@@ -666,13 +860,13 @@ export default function AdminDashboard() {
                                   onChange={(e) => setMessage(e.target.value)}
                                   placeholder="Share the details your team should know..."
                                   rows={4}
-                                  className={`${FIELD} resize-none`}
+                                  className={`${FIELD} min-h-[160px] resize-y`}
                                 />
                               </div>
 
                               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                                <label className="inline-flex items-center gap-2 text-xs text-bone-300">
-                                  <input type="checkbox" checked={scheduleLater} onChange={(e) => setScheduleLater(e.target.checked)} className="h-4 w-4 accent-verdant-400" />
+                                <label className="inline-flex items-center gap-2 text-sm text-bone-2">
+                                  <input type="checkbox" checked={scheduleLater} onChange={(e) => setScheduleLater(e.target.checked)} className="h-4 w-4 accent-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember" />
                                   Schedule publish date
                                 </label>
                                 {scheduleLater && (
@@ -682,8 +876,8 @@ export default function AdminDashboard() {
                                       value={publishDate}
                                       onChange={(e) => setPublishDate(e.target.value)}
                                       helperText="Goes live at 12:01 AM"
-                                      containerClassName="text-bone-50"
-                                      labelClassName="type-instrument text-bone-300"
+                                      containerClassName={`text-bone ${EMBEDDED_SURFACE}`}
+                                      labelClassName="text-sm text-bone-2"
                                       variant="gold"
                                     />
                                   </div>
@@ -691,7 +885,7 @@ export default function AdminDashboard() {
                               </div>
 
                               <div className="flex gap-2 pt-1">
-                                <button type="submit" disabled={!isValid || isSaving} className={`${canopy.buttonPrimary} flex-1 text-sm`}>
+                                <button type="submit" disabled={!isValid || isSaving} className={`${PRIMARY_BUTTON} flex-1 text-sm`}>
                                   {isSaving ? (isEditMode ? "Updating..." : "Publishing...") : isEditMode ? "Update" : "Publish"}
                                 </button>
                                 <button
@@ -700,65 +894,80 @@ export default function AdminDashboard() {
                                     setComposerOpen(false);
                                     if (isEditMode) resetToCreateMode();
                                   }}
-                                  className={`${canopy.buttonGhost} text-sm`}
+                                  className={`${SECONDARY_BUTTON} text-sm`}
                                 >
                                   {isEditMode ? "Cancel" : "Hide"}
                                 </button>
                               </div>
-                              {isSaving && <div className="vein" />}
+                              {isSaving && <div className="h-px bg-ember" />}
                             </form>
                           </div>
                         </motion.div>
                       ) : (
-                        <motion.p key="closed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-5 border-t border-bone-50/[0.08] pt-4 text-xs text-bone-400">
+                        <motion.p key="closed" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0.15 : 0.45, ease: EASE_CANOPY }} className="mt-5 border-t border-line-dark pt-5 text-sm leading-relaxed text-bone-2">
                           Open the composer to publish an update.
                         </motion.p>
                       )}
                     </AnimatePresence>
+                    <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-line-dark pt-5">
+                      <div>
+                        <dt className="text-sm text-bone-2">Recent broadcasts</dt>
+                        <dd className="mt-2 font-mono text-xl tabular-nums text-bone">{announcementsLoading ? "—" : announcements?.length ?? 0}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-sm text-bone-2">Delivery</dt>
+                        <dd className="mt-2 text-sm leading-relaxed text-bone-2">Announcements page</dd>
+                      </div>
+                    </dl>
                   </div>
 
                   {/* Recent */}
-                  <div className={`${glass.card} flex flex-col p-5 sm:p-6`}>
+                  <div className={`${PANEL} flex h-auto min-w-0 flex-col self-start p-5 sm:p-6`}>
+                    <FrameTicks />
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="type-instrument text-bone-300">Recent</p>
+                        <p className="type-instrument text-bone-2">Recent</p>
                         <h3 className="type-display mt-1 text-2xl text-bone-50">Broadcast log</h3>
                       </div>
-                      <Megaphone className="h-4 w-4 text-verdant-300" aria-hidden />
+                      <Megaphone className="h-4 w-4 text-bone-2" aria-hidden />
                     </div>
-                    <div className="mt-4 flex-1">
+                    <div className="mt-4">
                       {announcementsLoading ? (
                         <div className="space-y-2">
                           {Array.from({ length: 4 }).map((_, i) => (
-                            <div key={i} className="h-14 animate-pulse rounded-leaf-xs bg-bone-50/5" />
+                            <div key={i} className="h-14 rounded-none bg-bone-50/5" />
                           ))}
                         </div>
                       ) : !announcements || announcements.length === 0 ? (
-                        <p className="text-xs text-bone-400">No announcements yet.</p>
+                        <p className="text-sm text-bone-2">No announcements yet.</p>
                       ) : (
-                        <ul className="max-h-[420px] space-y-1.5 overflow-y-auto pr-1">
+                        <ul className="grid gap-1.5">
                           {announcements.map((announcement, i) => {
                             const isEditing = editingAnnouncement?.id === announcement.id;
-                            const authorDisplay = announcement.author.includes("@") ? announcement.author.split("@")[0] : announcement.author;
+                            const authorDisplay = formatDisplayName(announcement.author.includes("@") ? announcement.author.split("@")[0] : announcement.author);
+                            const briefing = briefingDisplay(announcement.title);
                             return (
                               <li
                                 key={announcement.id}
-                                className={`group relative flex items-center gap-3 rounded-leaf-xs border px-3 py-2.5 transition-colors duration-300 ${
-                                  isEditing ? "border-verdant-400/50 bg-verdant-500/10" : "border-bone-50/[0.06] bg-ink-950/50 hover:border-verdant-400/30"
+                                className={`group relative flex items-center gap-3 rounded-none border px-3 py-2.5 transition-colors duration-150 motion-reduce:transition-none ${
+                                  isEditing ? "border-ember bg-ember/10" : "border-line-dark bg-void hover:border-ember hover:bg-surface-3"
                                 }`}
                               >
-                                <span className="type-instrument w-5 text-bone-50/30">{String(i + 1).padStart(2, "0")}</span>
+                                <FrameTicks />
+                                <span className="type-instrument w-5 text-bone-2">{String(i + 1).padStart(2, "0")}</span>
                                 <div className="min-w-0 flex-1">
-                                  <p className="truncate text-sm font-medium text-bone-50">{announcement.title}</p>
-                                  <p className="mt-0.5 truncate font-mono text-[10px] text-bone-400">
-                                    {announcement.date} · {authorDisplay}
+                                  <p className={briefing ? "type-display break-words text-xl text-bone" : "line-clamp-2 break-words text-sm font-medium text-bone-50"}>{briefing?.headline ?? announcement.title}</p>
+                                  {briefing && <p className="type-instrument mt-1 leading-relaxed text-bone-2">{briefing.meta}</p>}
+                                  <p className="mt-1 flex min-w-0 flex-wrap gap-x-1 font-mono text-sm text-bone-2">
+                                    {!briefing && <span className="shrink-0">{announcement.date}</span>}
+                                    <span className="min-w-0 truncate">{!briefing && "· "}{authorDisplay}</span>
                                   </p>
                                 </div>
                                 <button
                                   type="button"
                                   onClick={() => handleEditAnnouncement(announcement)}
-                                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-leaf-xs border transition-colors ${
-                                    isEditing ? "border-verdant-400/50 bg-verdant-500/20 text-verdant-200" : "border-bone-50/[0.1] text-bone-300 hover:border-verdant-400/40 hover:text-verdant-200"
+                                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-none border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ${
+                                    isEditing ? "border-ember bg-ember/10 text-ember" : "border-line-dark text-bone-2 hover:border-ember hover:bg-surface-3 hover:text-ember"
                                   }`}
                                   aria-label={`Edit announcement: ${announcement.title}`}
                                 >
@@ -781,117 +990,126 @@ export default function AdminDashboard() {
                 label="Inbox"
                 reduce={reduce}
                 action={
-                  <span className={canopy.pillLive}>
-                    <span className="h-1.5 w-1.5 rounded-full bg-verdant-400 animate-pulse" />
-                    <span className="font-mono text-[10px] uppercase tracking-[0.15em]">{contactRequests.length} live</span>
+                  <span className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-none border border-line-dark bg-surface-1 px-3 py-2 text-bone-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-verdant-500" />
+                    <span className="type-instrument">{contactRequests.length} live</span>
                   </span>
                 }
               >
-                <div className={`${glass.cardGold} space-y-4 p-5 sm:p-6`}>
+                <div className={`${PANEL} space-y-4 p-5 sm:p-6`}>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="type-instrument text-verdant-300">Contact requests</p>
+                      <p className="type-instrument text-bone-2">Contact requests</p>
                       <h3 className="type-display mt-1 text-2xl text-bone-50 sm:text-3xl">Messages from the field</h3>
-                      <p className="mt-2 max-w-lg text-sm text-bone-300">Routed here from the Contact page for follow-up.</p>
+                      <p className="mt-2 max-w-lg text-sm text-bone-2">Routed here from the Contact page for follow-up.</p>
                     </div>
-                    <Inbox className="hidden h-5 w-5 text-verdant-300 sm:block" aria-hidden />
+                    <Inbox className="hidden h-5 w-5 text-bone-2 sm:block" aria-hidden />
                   </div>
 
                   {contactRequests.length > 0 && (
-                    <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                      <Filter className="h-3 w-3 shrink-0 text-bone-400" aria-hidden />
-                      <div className="flex gap-1.5">
-                        {["all", "general", "hr", "safety", "payroll"].map((topic) => {
-                          const active = contactTopicFilter === topic;
-                          return (
-                            <button
-                              key={topic}
-                              type="button"
-                              onClick={() => setContactTopicFilter(topic)}
-                              aria-pressed={active}
-                              className={`tap-44 relative whitespace-nowrap rounded-full border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.15em] transition-colors duration-300 ${
-                                active ? "border-verdant-400 bg-verdant-400 text-ink-950" : "border-bone-50/[0.12] text-bone-300 hover:border-verdant-400/40 hover:text-bone-50"
-                              }`}
-                            >
-                              {topic === "all" ? "All" : CONTACT_TOPIC_LABELS[topic] ?? topic}
+                    <div className="relative min-w-0">
+                      <div ref={inboxFiltersRef} onScroll={updateFilterEdges} role="group" aria-label="Filter contact requests" className="overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                        <div className="flex w-max min-w-full items-center gap-2">
+                          <Filter className="h-3 w-3 shrink-0 text-bone-2" aria-hidden />
+                          <div className="flex gap-1.5">
+                            {["all", "general", "hr", "safety", "payroll"].map((topic) => {
+                              const active = contactTopicFilter === topic;
+                              return (
+                                <button
+                                  key={topic}
+                                  type="button"
+                                  onClick={() => setContactTopicFilter(topic)}
+                                  aria-pressed={active}
+                                  className={`tap-44 relative whitespace-nowrap min-h-11 rounded-none border px-3 py-1.5 text-sm transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ${
+                                    active ? "border-ember bg-ember/10 text-ember" : "border-line-dark text-bone-2 hover:border-ember hover:bg-surface-3 hover:text-bone-50"
+                                  }`}
+                                >
+                                  {topic === "all" ? "All" : CONTACT_TOPIC_LABELS[topic] ?? topic}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          {contactTopicFilter !== "all" && (
+                            <button type="button" onClick={() => setContactTopicFilter("all")} className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm text-bone-2 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember">
+                              <X className="h-3 w-3" aria-hidden />
+                              Reset
                             </button>
-                          );
-                        })}
+                          )}
+                        </div>
                       </div>
-                      {contactTopicFilter !== "all" && (
-                        <button type="button" onClick={() => setContactTopicFilter("all")} className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] uppercase tracking-[0.15em] text-bone-400 hover:text-bone-50">
-                          <X className="h-3 w-3" aria-hidden />
-                          Reset
-                        </button>
-                      )}
+                      {filterEdges.left && <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-[#1a221d] to-transparent" />}
+                      {filterEdges.right && <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-[#1a221d] to-transparent" />}
                     </div>
                   )}
 
                   {contactError && (
-                    <div role="alert" className="rounded-leaf-xs border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-100">
+                    <div role="alert" className="rounded-none border border-danger/40 bg-danger/10 px-3.5 py-2.5 text-sm text-bone">
                       {contactError}
                     </div>
                   )}
 
                   {contactLoading ? (
-                    <div className="grid gap-2.5 sm:grid-cols-2">
+                    <div className="grid gap-2.5 pb-4 sm:grid-cols-2">
                       {Array.from({ length: 4 }).map((_, i) => (
-                        <div key={i} className="h-28 animate-pulse rounded-leaf-sm bg-bone-50/5" />
+                        <div key={i} className="h-28 rounded-none bg-bone-50/5" />
                       ))}
                     </div>
                   ) : filteredContactRequests.length === 0 ? (
-                    <p className="py-2 text-sm text-bone-400">{contactRequests.length === 0 ? "No contact requests yet." : "No requests match this filter."}</p>
+                    <p className="py-2 text-sm text-bone-2">{contactRequests.length === 0 ? "No contact requests yet." : "No requests match this filter."}</p>
                   ) : (
-                    <div className="grid gap-2.5 sm:grid-cols-2">
+                    <div className="grid gap-2.5 pb-4 sm:grid-cols-2">
                       {filteredContactRequests.map((request, index) => (
                         <motion.article
                           key={request.id}
-                          initial={reduce ? false : { opacity: 0, y: 14, filter: "blur(4px)" }}
-                          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                          transition={{ duration: 0.6, ease: EASE_CANOPY, delay: index * 0.05 }}
-                          whileTap={{ scale: 0.985 }}
+                          initial={reduce ? false : { opacity: 1, y: 14 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: reduce ? 0.15 : 0.55, ease: [0.2, 0.7, 0.2, 1], delay: reduce ? 0 : index * 0.07 }}
+                          whileTap={reduce ? undefined : { scale: 0.985 }}
                           onClick={() => setExpandedRequest(request)}
-                          className="group cursor-pointer space-y-2 rounded-leaf-sm border border-bone-50/[0.08] bg-ink-950/50 p-4 transition-colors duration-300 hover:border-verdant-400/40 hover:bg-ink-900/70"
+                          className="group relative cursor-pointer space-y-2 rounded-none border border-line-dark bg-void p-4 transition-colors duration-150 hover:border-ember hover:bg-surface-2 motion-reduce:transition-none sm:last:odd:col-span-2"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-semibold text-bone-50">{request.name}</p>
-                              <a href={`mailto:${request.email}`} onClick={(e) => e.stopPropagation()} className="block truncate text-[11px] text-bone-400 transition-colors hover:text-verdant-300">
+                              <p className="truncate text-sm font-semibold text-bone-50">{formatDisplayName(request.name)}</p>
+                              <a href={`mailto:${request.email}`} onClick={(e) => e.stopPropagation()} className="block truncate text-sm text-bone-2 transition-colors hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none">
                                 {request.email}
                               </a>
                             </div>
-                            <span className="shrink-0 rounded-full border border-bone-50/[0.12] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.15em] text-bone-300">
+                            <span className="type-instrument shrink-0 rounded-none border border-line-dark px-2 py-0.5 text-bone-2">
                               {CONTACT_TOPIC_LABELS[request.topic] ?? request.topic}
                             </span>
                           </div>
-                          <p className="line-clamp-2 text-xs leading-relaxed text-bone-300">{request.message}</p>
-                          <div className="flex items-center justify-between font-mono text-[10px]">
-                            <span className="text-bone-400">{new Date(request.submitted_at).toLocaleString()}</span>
-                            <span className="text-verdant-300 opacity-70 transition-opacity group-hover:opacity-100">Open ↗</span>
+                          <p className="line-clamp-2 text-sm leading-relaxed text-bone-2">{request.message}</p>
+                          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-sm">
+                            <span className="text-bone-2">{new Date(request.submitted_at).toLocaleString()}</span>
+                            <span className="text-bone-2 transition-colors duration-150 group-hover:text-ember motion-reduce:transition-none">Open ↗</span>
                           </div>
+                          <FrameTicks />
                         </motion.article>
                       ))}
                     </div>
                   )}
+                  <FrameTicks />
                 </div>
               </SectionShell>
 
               {/* 07 · Push */}
               <SectionShell id={SECTION_IDS.push} index={7} label="Push notifications" reduce={reduce}>
-                <div className={`${glass.cardGold} space-y-5 p-5 sm:p-6`}>
+                <div className={`${PANEL} space-y-5 p-5 sm:p-6`}>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="type-instrument text-verdant-300">Push</p>
+                      <p className="type-instrument text-bone-2">Push</p>
                       <h3 className="type-display mt-1 text-2xl text-bone-50 sm:text-3xl">Send a push notification</h3>
-                      <p className="mt-2 max-w-lg text-sm text-bone-300">Broadcast directly to users' devices. Target everyone, specific roles, or job crews.</p>
+                      <p className="mt-2 max-w-lg text-sm text-bone-2">Broadcast directly to users' devices. Target everyone, specific roles, or job crews.</p>
                     </div>
-                    <Bell className="hidden h-5 w-5 text-verdant-300 sm:block" aria-hidden />
+                    <Bell className="hidden h-5 w-5 text-bone-2 sm:block" aria-hidden />
                   </div>
-                  <div className="border-t border-bone-50/[0.08] pt-5">
+                  <div className="border-t border-line-dark pt-5">
                     <AdminManualNotifications />
                   </div>
+                  <FrameTicks />
                 </div>
-                <div className="flex justify-center">
+                <div className={`flex justify-center ${EMBEDDED_SURFACE}`}>
                   <EnableNotificationsButton variant="gold" />
                 </div>
               </SectionShell>

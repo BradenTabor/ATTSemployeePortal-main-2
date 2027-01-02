@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Calendar, CheckCircle, XCircle, AlertTriangle, CalendarOff } from 'lucide-react';
+import { Calendar, ChevronDown, CheckCircle, XCircle, AlertTriangle, CalendarOff } from 'lucide-react';
 import { getTodayDateString } from '../../../lib/complianceHelpers';
 import { startOfMonth, endOfMonth } from 'date-fns';
 import {
@@ -10,7 +10,6 @@ import {
   format,
 } from '../../../lib/dateUtils';
 import { useAttendanceSummary } from '../../../hooks/queries/useAttendanceSummaryQuery';
-import { ScrollReveal } from '../../../motion';
 import AttendanceSummaryTable from './AttendanceSummaryTable';
 import AiAttendanceSummary from './AiAttendanceSummary';
 
@@ -71,10 +70,10 @@ export default function AttendanceSummaryView() {
   const aggregates = data?.aggregates;
 
   return (
-    <div className="space-y-5">
-      <ScrollReveal variant="fadeUp" delay={0}>
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap gap-2">
+    <div className="min-w-0 space-y-6 text-bone">
+      <div>
+        <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             {PRESETS.map((p) => (
               <button
                 key={p.id}
@@ -83,10 +82,10 @@ export default function AttendanceSummaryView() {
                   setUseCustom(false);
                   setPreset(p.id);
                 }}
-                className={`px-3 py-2 rounded-xl text-sm font-medium border transition-colors ${
+                className={`min-h-11 px-3 py-2 font-mono text-[11px] uppercase tracking-wide border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none ${
                   !useCustom && preset === p.id
-                    ? 'bg-[#5EE898]/20 border-[#5EE898]/40 text-[#C8FFD4]'
-                    : 'bg-white/[0.03] border-white/10 text-gray-400 hover:text-white hover:border-white/20'
+                    ? 'bg-ember/10 border-ember text-ember'
+                    : 'bg-surface-1 border-line-dark text-bone-2 hover:text-bone hover:border-bone-2'
                 }`}
               >
                 {p.label}
@@ -95,84 +94,102 @@ export default function AttendanceSummaryView() {
             <button
               type="button"
               onClick={() => setUseCustom(true)}
-              className={`px-3 py-2 rounded-xl text-sm font-medium border transition-colors flex items-center gap-1.5 ${
+              className={`min-h-11 px-3 py-2 font-mono text-[11px] uppercase tracking-wide border transition-colors flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none ${
                 useCustom
-                  ? 'bg-[#5EE898]/20 border-[#5EE898]/40 text-[#C8FFD4]'
-                  : 'bg-white/[0.03] border-white/10 text-gray-400 hover:text-white hover:border-white/20'
+                  ? 'bg-ember/10 border-ember text-ember'
+                  : 'bg-surface-1 border-line-dark text-bone-2 hover:text-bone hover:border-bone-2'
               }`}
             >
-              <Calendar className="w-3.5 h-3.5" />
+              <Calendar className="w-4 h-4" aria-hidden="true" />
               Custom
             </button>
           </div>
           {useCustom && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="grid min-w-0 grid-cols-1 gap-3 border border-line-light bg-paper p-3 text-ink sm:grid-cols-2 sm:p-4">
+              <label className="min-w-0">
+                <span className="mb-2 block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">From</span>
+                <span className="relative block">
               <input
                 type="date"
                 value={customStart}
                 onChange={(e) => setCustomStart(e.target.value)}
                 max={customEnd}
-                className="px-3 py-2 rounded-xl text-sm bg-white/[0.03] border border-white/10 text-white focus:outline-none focus-visible:border-[#5EE898]/40"
+                className="min-h-11 w-full min-w-0 appearance-none rounded-none pl-3 pr-9 py-2.5 text-sm bg-paper border border-line-light text-ink focus:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember [&::-webkit-calendar-picker-indicator]:opacity-0"
               />
-              <span className="text-gray-500">–</span>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden="true" />
+                </span>
+              </label>
+              <label className="min-w-0">
+                <span className="mb-2 block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">To</span>
+                <span className="relative block">
               <input
                 type="date"
                 value={customEnd}
                 onChange={(e) => setCustomEnd(e.target.value)}
                 min={customStart}
                 max={today}
-                className="px-3 py-2 rounded-xl text-sm bg-white/[0.03] border border-white/10 text-white focus:outline-none focus-visible:border-[#5EE898]/40"
+                className="min-h-11 w-full min-w-0 appearance-none rounded-none pl-3 pr-9 py-2.5 text-sm bg-paper border border-line-light text-ink focus:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember [&::-webkit-calendar-picker-indicator]:opacity-0"
               />
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden="true" />
+                </span>
+              </label>
             </div>
           )}
-          <p className="text-xs text-gray-500">
+          <p className="font-mono text-[11px] tracking-wide text-bone-2">
             {start} – {end}
           </p>
         </div>
-      </ScrollReveal>
+      </div>
 
       {aggregates && (
-        <ScrollReveal variant="fadeUp" delay={0.05}>
-          <div className="flex flex-wrap gap-2">
-            <div className="flex items-center gap-1.5 bg-white/[0.03] border border-white/[0.06] rounded-xl px-3 py-2">
-              <div className="w-2 h-2 rounded-full bg-[#5EE898]" />
-              <span className="text-xs text-gray-400">Overall</span>
-              <span className="text-sm font-bold text-white tabular-nums">{aggregates.overallRate}%</span>
+        <div>
+          <div className="grid grid-cols-2 gap-px border border-line-dark bg-line-dark sm:grid-cols-5">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 bg-surface-1 p-3 sm:p-4">
+              <div className="w-2 h-2 rounded-full bg-verdant-500" aria-hidden="true" />
+              <span className="font-mono text-[11px] uppercase tracking-wide text-bone-2">Overall</span>
+              <span className="w-full text-2xl font-semibold text-bone tabular-nums">{aggregates.overallRate}%</span>
             </div>
-            <div className="flex items-center gap-1.5 bg-white/[0.03] border border-white/[0.06] rounded-xl px-3 py-2">
-              <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="text-xs text-gray-400">Present</span>
-              <span className="text-sm font-bold text-white tabular-nums">{aggregates.totalPresent}</span>
+            <div className="flex min-w-0 flex-wrap items-center gap-2 bg-surface-1 p-3 sm:p-4">
+              <CheckCircle className="w-3.5 h-3.5 text-bone-2" aria-hidden="true" />
+              <span className="font-mono text-[11px] uppercase tracking-wide text-bone-2">Present</span>
+              <span className="w-full text-2xl font-semibold text-bone tabular-nums">{aggregates.totalPresent}</span>
             </div>
-            <div className="flex items-center gap-1.5 bg-white/[0.03] border border-white/[0.06] rounded-xl px-3 py-2">
-              <XCircle className="w-3.5 h-3.5 text-red-400" />
-              <span className="text-xs text-gray-400">Absent</span>
-              <span className="text-sm font-bold text-white tabular-nums">{aggregates.totalAbsent}</span>
+            <div className="flex min-w-0 flex-wrap items-center gap-2 bg-surface-1 p-3 sm:p-4">
+              <XCircle className="w-3.5 h-3.5 text-bone-2" aria-hidden="true" />
+              <span className="font-mono text-[11px] uppercase tracking-wide text-bone-2">Absent</span>
+              <span className="w-full text-2xl font-semibold text-bone tabular-nums">{aggregates.totalAbsent}</span>
             </div>
-            <div className="flex items-center gap-1.5 bg-white/[0.03] border border-white/[0.06] rounded-xl px-3 py-2">
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
-              <span className="text-xs text-gray-400">NCNS</span>
-              <span className="text-sm font-bold text-white tabular-nums">{aggregates.totalNcns}</span>
+            <div className="flex min-w-0 flex-wrap items-center gap-2 bg-surface-1 p-3 sm:p-4">
+              <AlertTriangle className="w-3.5 h-3.5 text-bone-2" aria-hidden="true" />
+              <span className="font-mono text-[11px] uppercase tracking-wide text-bone-2">NCNS</span>
+              <span className="w-full text-2xl font-semibold text-bone tabular-nums">{aggregates.totalNcns}</span>
             </div>
-            <div className="flex items-center gap-1.5 bg-white/[0.03] border border-white/[0.06] rounded-xl px-3 py-2">
-              <CalendarOff className="w-3.5 h-3.5 text-blue-400" />
-              <span className="text-xs text-gray-400">RTO</span>
-              <span className="text-sm font-bold text-white tabular-nums">{aggregates.totalRto}</span>
+            <div className="flex min-w-0 flex-wrap items-center gap-2 bg-surface-1 p-3 sm:p-4">
+              <CalendarOff className="w-3.5 h-3.5 text-bone-2" aria-hidden="true" />
+              <span className="font-mono text-[11px] uppercase tracking-wide text-bone-2">RTO</span>
+              <span className="w-full text-2xl font-semibold text-bone tabular-nums">{aggregates.totalRto}</span>
             </div>
           </div>
-        </ScrollReveal>
+        </div>
       )}
 
-      <ScrollReveal variant="fadeUp" delay={0.08}>
-        <div className="bg-gray-900 border border-white/[0.06] rounded-leaf-sm p-4 overflow-hidden">
-          <h3 className="text-sm font-semibold text-white mb-3">Attendance by employee</h3>
+      <div>
+        <div className="relative min-w-0 bg-paper text-ink border border-line-light p-4 sm:p-5">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-px text-ink-2">
+            <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+            <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+            <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+            <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+          </span>
+          <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">02 / Attendance ledger</p>
+          <h2 className="type-novel text-2xl text-ink mb-5">Attendance by <span className="type-editorial-alt">employee</span></h2>
           <AttendanceSummaryTable rows={rows} isLoading={isLoading} />
         </div>
-      </ScrollReveal>
+      </div>
 
-      <ScrollReveal variant="fadeUp" delay={0.1}>
+      <div>
         <AiAttendanceSummary startDate={start} endDate={end} />
-      </ScrollReveal>
+      </div>
     </div>
   );
 }

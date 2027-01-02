@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "concurrency": 1,
+  "contract": "coordination/design-contract-r18.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "offline-r18b",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 18 offline style/guidance fix for ATTS CANOPY/ORBITAL (round-16 feedback docs/design/review/round16-feedback.md \u2014 Opus D3/D6: offline 'Sync Feed' ghosted/illegible vs dashed profile buttons; Astra F4: offline forms/dashboard need explicit availability guidance). Read coordination/design-contract-r18.md, docs/design/review/round16-feedback.md, src/components/OfflineModeBanner.tsx, src/components/OfflineFormIndicator.tsx, src/components/OfflineSyncIndicator.tsx, src/index.css and src/pages/forms/Forms.tsx (for guidance placement) first.\n\nEdit ONLY src/components/OfflineModeBanner.tsx, src/components/OfflineFormIndicator.tsx, src/components/OfflineSyncIndicator.tsx.\n\n1) Unified disabled style for offline actions (Sync Feed / Sync now / Retry while offline): transparent/void fill, VISIBLE dashed 1px hairline border (line-dark or bone-2 at 40%), readable muted label >=0.72 opacity (not near-invisible), cursor-not-allowed, disabled attr + aria; visible on both paper and dark contexts. When online/idle, normal square ember-hairline action.\n2) Offline guidance: OfflineFormIndicator should clearly explain what still works offline (editable/submitted later & synced) vs what needs connectivity (e.g. external links, file uploads, sign-in); OfflineModeBanner should state data may be cached/synced pending and show last-synced/freshness note if a timestamp exists (do not invent one if none). Keep single ember square marker, one message per page (global floating toast hidden offline).\n3) Ensure offline dashboard metrics banner (if rendered via OfflineModeBanner) explains cached freshness/availability without fake data; keep retry/sync handlers intact.\n4) Keep all aria/live regions/hooks/handlers; contrast >=4.5:1 for small text.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r18.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round16-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/OfflineModeBanner.tsx",
+        "src/components/OfflineFormIndicator.tsx",
+        "src/components/OfflineSyncIndicator.tsx",
+        "tests/unit/components/offline/OfflineFormIndicator.test.tsx",
+        "tests/unit/components/offline/OfflineModeBanner.test.tsx",
+        "src/pages/forms/Forms.tsx"
+      ],
+      "outputs": [
+        "src/components/OfflineModeBanner.tsx",
+        "src/components/OfflineFormIndicator.tsx",
+        "src/components/OfflineSyncIndicator.tsx"
+      ]
+    }
+  ]
+}

@@ -6,6 +6,7 @@
  */
 
 import { useRef, useEffect } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { MapPin, Star, Clock, Building2, MapPinOff, Search, ArrowUp } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import type { PlaceLocation } from '../../../types/location.types';
@@ -34,15 +35,16 @@ export function ResultsList({
   error,
   showRecent,
 }: ResultsListProps) {
+  const reduceMotion = useReducedMotion();
   const listRef = useRef<HTMLDivElement>(null);
   const selectedRef = useRef<HTMLButtonElement>(null);
 
   // Scroll selected item into view
   useEffect(() => {
     if (selectedRef.current) {
-      selectedRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      selectedRef.current.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
     }
-  }, [selectedLocation]);
+  }, [selectedLocation, reduceMotion]);
 
   // Show recent locations when no search
   const displayResults = showRecent && results.length === 0 && !error
@@ -53,10 +55,13 @@ export function ResultsList({
 
   if (isSearching) {
     return (
-      <div className="flex-1 flex items-center justify-center py-8">
-        <div className="flex flex-col items-center gap-2 text-gray-400">
-          <div className="w-6 h-6 border-2 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin" />
-          <span className="text-sm">Searching...</span>
+      <div className="flex h-full min-h-36 flex-1 items-center justify-center border border-line-light bg-paper px-4 py-8" role="status">
+        <div className="w-full space-y-3 text-ink-2">
+          <div aria-hidden="true" className="space-y-2 motion-safe:animate-pulse">
+            <div className="h-10 border border-line-light bg-paper-3" />
+            <div className="h-10 border border-line-light bg-paper-2" />
+          </div>
+          <p className="type-instrument text-center">Searching...</p>
         </div>
       </div>
     );
@@ -65,33 +70,32 @@ export function ResultsList({
   // Special handling for permission denied errors - more helpful UX
   if (error && isPermissionDeniedError(error)) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center py-6 px-4 gap-4">
+      <div className="flex h-full min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto border border-line-light bg-paper px-4 py-6 text-ink" role="alert">
         {/* Permission denied notice */}
         <div className="flex flex-col items-center gap-3 text-center">
           <div className="relative">
-            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
-              <MapPinOff className="h-6 w-6 text-amber-400" />
+            <div className="border border-danger/40 bg-paper-2 p-3">
+              <MapPinOff className="h-6 w-6 text-[#AD232A]" />
             </div>
-            <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-400 animate-pulse" />
           </div>
           <div className="space-y-1">
-            <p className="text-sm font-medium text-amber-200">Location Access Blocked</p>
-            <p className="text-xs text-gray-400 max-w-[200px]">
+            <p className="text-sm font-medium text-ink">Location Access Blocked</p>
+            <p className="max-w-[200px] text-sm text-ink-2">
               Enable in browser settings or search below
             </p>
           </div>
         </div>
 
-        {/* Search prompt with animated arrow */}
+        {/* Search prompt */}
         <div className="flex flex-col items-center gap-2 mt-2">
-          <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-            <Search className="h-4 w-4 text-emerald-400" />
-            <span className="text-sm text-emerald-300 font-medium">
+          <div className="flex items-center gap-2 border border-line-light bg-paper-2 px-4 py-2.5">
+            <Search className="h-4 w-4 shrink-0 text-ink-2" />
+            <span className="text-sm font-medium text-ink">
               Search for a hospital or clinic
             </span>
           </div>
-          <ArrowUp className="h-4 w-4 text-emerald-400/60 animate-bounce" />
-          <p className="text-[10px] text-gray-500 uppercase font-mono font-medium tracking-[0.14em]">
+          <ArrowUp className="h-4 w-4 text-ink-2" />
+          <p className="type-instrument text-center text-ink-2">
             Type above to search
           </p>
         </div>
@@ -102,10 +106,10 @@ export function ResultsList({
   // Standard error display
   if (error) {
     return (
-      <div className="flex-1 flex items-center justify-center py-8">
+      <div className="flex h-full min-h-0 flex-1 items-center justify-center overflow-y-auto border border-danger/40 bg-paper py-8" role="alert">
         <div className="flex flex-col items-center gap-2 text-center px-4">
-          <MapPin className="h-8 w-8 text-gray-500" />
-          <p className="text-sm text-gray-400">{error}</p>
+          <MapPin className="h-8 w-8 text-[#AD232A]" />
+          <p className="break-words text-sm text-[#AD232A]">{error}</p>
         </div>
       </div>
     );
@@ -113,10 +117,10 @@ export function ResultsList({
 
   if (displayResults.length === 0) {
     return (
-      <div className="flex-1 flex items-center justify-center py-8">
+      <div className="flex h-full min-h-0 flex-1 items-center justify-center overflow-y-auto border border-line-light bg-paper py-8">
         <div className="flex flex-col items-center gap-2 text-center px-4">
-          <Building2 className="h-8 w-8 text-gray-500" />
-          <p className="text-sm text-gray-400">
+          <Building2 className="h-8 w-8 text-ink-2" />
+          <p className="text-sm text-ink-2">
             Search for a location above or use your current location
           </p>
         </div>
@@ -128,15 +132,15 @@ export function ResultsList({
     <div
       ref={listRef}
       className={cn(
-        "h-full overflow-y-auto space-y-1.5 sm:space-y-1 pr-1",
+        "h-full min-w-0 space-y-2 overflow-y-auto bg-surface-1 pr-1",
         "overscroll-contain", // Prevent scroll chaining
-        "-webkit-overflow-scrolling: touch" // Smooth scroll on iOS
+        "[-webkit-overflow-scrolling:touch]" // Smooth scroll on iOS
       )}
       role="listbox"
       aria-label="Location search results"
     >
       {isShowingRecent && (
-        <p className="text-[10px] uppercase text-gray-500 font-medium px-2 py-1.5 font-mono font-medium tracking-[0.14em]">
+        <p className="type-instrument px-2 py-2 text-bone-2">
           Recent Selections
         </p>
       )}
@@ -153,51 +157,52 @@ export function ResultsList({
             aria-selected={isSelected}
             onClick={() => onSelectLocation(location)}
             className={cn(
-              "w-full text-left p-3 sm:p-3 rounded-xl sm:rounded-lg transition-all duration-200",
-              "focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30",
-              "hover:bg-white/5 active:bg-white/10",
+              "w-full min-w-0 rounded-none border p-3 text-left transition-colors duration-150 motion-reduce:transition-none",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember",
+              "hover:border-ember/60 active:border-ember",
               "min-h-[56px]", // Touch-friendly minimum height
               isSelected
-                ? "bg-emerald-500/20 border border-emerald-500/30"
-                : "bg-black/20 border border-transparent"
+                ? "border-ember bg-ember/10 text-ember"
+                : "border-line-light bg-paper text-ink hover:bg-paper-2"
             )}
           >
             <div className="flex items-start gap-3">
               <div className={cn(
-                "flex-shrink-0 mt-0.5 p-2 rounded-xl sm:rounded-lg",
-                isSelected ? "bg-emerald-500/30" : "bg-white/5"
+                "mt-0.5 shrink-0 border p-2",
+                isSelected ? "border-ember/40" : "border-line-light bg-paper-2"
               )}>
                 <MapPin className={cn(
                   "h-5 w-5 sm:h-4 sm:w-4",
-                  isSelected ? "text-emerald-400" : "text-gray-400"
+                  isSelected ? "text-ember" : "text-ink-2"
                 )} />
               </div>
               
               <div className="flex-1 min-w-0">
                 <p className={cn(
                   "font-medium text-sm truncate",
-                  isSelected ? "text-emerald-300" : "text-white"
+                  isSelected ? "text-ember" : "text-ink"
                 )}>
                   {location.name}
                 </p>
-                <p className="text-xs text-gray-400 truncate mt-0.5 sm:mt-0.5">
+                <p className={cn("mt-1 break-words text-sm", isSelected ? "text-bone-2" : "text-ink-2")}>
                   {location.address}
                 </p>
                 
                 {/* Additional info */}
-                <div className="flex items-center gap-3 mt-1.5 sm:mt-1.5">
+                <div className="mt-2 flex flex-wrap items-center gap-2">
                   {location.rating && (
-                    <span className="flex items-center gap-1 text-[11px] sm:text-[10px] text-amber-400">
+                    <span className={cn("flex items-center gap-1 font-mono text-[11px]", isSelected ? "text-bone-2" : "text-ink-2")}>
                       <Star className="h-3.5 w-3.5 sm:h-3 sm:w-3 fill-current" />
                       {location.rating.toFixed(1)}
                     </span>
                   )}
                   {location.isOpen !== undefined && (
                     <span className={cn(
-                      "flex items-center gap-1 text-[11px] sm:text-[10px]",
-                      location.isOpen ? "text-emerald-400" : "text-red-400"
+                      "flex items-center gap-1 border px-1.5 py-1 font-mono text-[11px]",
+                      isSelected ? "border-line-dark text-bone" : "border-line-light text-ink"
                     )}>
                       <Clock className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
+                      <span aria-hidden="true" className={cn("h-1.5 w-1.5 shrink-0 rounded-full", location.isOpen ? "bg-verdant-500" : "bg-danger")} />
                       {location.isOpen ? 'Open' : 'Closed'}
                     </span>
                   )}
@@ -206,7 +211,7 @@ export function ResultsList({
               
               {isSelected && (
                 <div className="flex-shrink-0 self-center">
-                  <div className="w-2.5 h-2.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <div className="h-2.5 w-2.5 border border-ember" />
                 </div>
               )}
             </div>

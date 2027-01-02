@@ -28,20 +28,20 @@ const OPTIONS: TriOption[] = [
     label: "Pass",
     icon: Check,
     selected:
-      "bg-emerald-500/20 border-emerald-400/50 text-emerald-200 shadow-[inset_0_1px_0_rgba(141,245,168,0.1)]",
+      "border-ember bg-ember/10 text-ember",
   },
   {
     value: "F",
     label: "Fail",
     icon: X,
     selected:
-      "bg-rose-500/20 border-rose-400/50 text-rose-200 shadow-[inset_0_1px_0_rgba(253,164,175,0.12)]",
+      "border-ember bg-ember/10 text-ember",
   },
   {
     value: "NA",
     label: "N/A",
     icon: Minus,
-    selected: "bg-slate-500/20 border-slate-400/40 text-slate-200",
+    selected: "border-ember bg-ember/10 text-ember",
   },
 ];
 
@@ -65,7 +65,7 @@ export default function ChecklistTriState({
     <div
       role="radiogroup"
       aria-label={ariaLabel}
-      className={`inline-flex items-stretch gap-1.5 ${className}`}
+      className={`inline-flex min-w-0 items-stretch gap-1.5 ${className}`}
     >
       {OPTIONS.map((opt) => {
         const isSelected = value === opt.value;
@@ -80,12 +80,12 @@ export default function ChecklistTriState({
             disabled={disabled}
             onClick={() => onChange(opt.value)}
             className={[
-              "inline-flex flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-all duration-150",
-              "min-h-[40px] min-w-[3.25rem] active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100",
-              "focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50",
+              "inline-flex flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-none border px-3 py-2 font-mono text-[11px] font-medium transition-colors duration-150 motion-reduce:transition-none",
+              "min-h-11 min-w-[3.25rem] disabled:border-dashed disabled:cursor-not-allowed",
+              "focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember",
               isSelected
                 ? opt.selected
-                : "border-white/10 bg-white/[0.03] text-white/45 hover:text-white/80 hover:bg-white/[0.06]",
+                : "border-line-light bg-paper-2 text-ink-2 hover:border-ink-2 hover:bg-paper-3 hover:text-ink",
             ].join(" ")}
           >
             <Icon className="w-3.5 h-3.5" aria-hidden />

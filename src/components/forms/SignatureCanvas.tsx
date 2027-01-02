@@ -13,7 +13,7 @@
  */
 
 import { useRef, useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Pencil,
   Eraser,
@@ -71,6 +71,17 @@ function getCoordinates(
 // MAIN COMPONENT
 // =============================================================================
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px z-10 text-ink-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 export function SignatureCanvas({
   value,
   onChange,
@@ -78,6 +89,7 @@ export function SignatureCanvas({
   required,
   className,
 }: SignatureCanvasProps) {
+  const reduceMotion = useReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [hasDrawn, setHasDrawn] = useState(false);
@@ -106,7 +118,7 @@ export function SignatureCanvas({
     ctx.scale(dpr, dpr);
 
     // Style setup
-    ctx.strokeStyle = '#3DDC84'; // emerald-500
+    ctx.strokeStyle = '#272625'; // CANOPY ink on the paper signing surface
     ctx.lineWidth = 2;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -221,17 +233,17 @@ export function SignatureCanvas({
   }, [saveCanvasSignature]);
 
   return (
-    <div className={cn("space-y-2", className)}>
+    <div className={cn("min-w-0 space-y-3 text-bone", className)}>
       {/* Label */}
-      <div className="flex items-center justify-between">
-        <label className="block text-[10px] font-medium text-white/50 uppercase font-mono font-medium tracking-[0.14em]">
-          Signature {required && <span className="text-emerald-400">*</span>}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label className="type-instrument block text-bone-2">
+          Signature {required && <span className="text-danger">*</span>}
         </label>
         {hasDrawn && !signatureLoading && (
           <button
             type="button"
             onClick={saveForReuse}
-            className="text-[10px] text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1"
+            className="flex min-h-11 items-center gap-2 rounded-none border border-line-dark bg-surface-2 px-3 py-2 text-sm text-bone transition-colors duration-150 hover:border-bone/40 hover:bg-surface-3 focus-visible:outline-ember motion-reduce:transition-none"
           >
             <Save className="w-3 h-3" />
             Save for reuse
@@ -243,16 +255,18 @@ export function SignatureCanvas({
       <AnimatePresence>
         {hasSignature && showSavedOption && !hasDrawn && (
           <motion.button
+            key="saved-signature"
             type="button"
-            initial={{ opacity: 0, y: -10 }}
+            initial={reduceMotion ? false : { opacity: 1, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
             onClick={useSavedSignature}
-            className="w-full p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 transition-all"
+            className="min-h-11 w-full rounded-none border border-line-light bg-paper p-4 text-ink transition-colors duration-150 hover:border-ember hover:bg-paper-2 focus-visible:outline-ember motion-reduce:transition-none"
           >
             <div className="flex items-center justify-center gap-2 mb-2">
-              <Check className="w-4 h-4 text-emerald-400" />
-              <span className="text-sm font-medium text-emerald-300">
+              <Check className="h-4 w-4 text-ink-2" />
+              <span className="text-sm font-medium text-ink">
                 Use Saved Signature
               </span>
             </div>
@@ -260,7 +274,7 @@ export function SignatureCanvas({
               <img
                 src={savedSignature.signature_data}
                 alt="Your saved signature"
-                className="h-12 mx-auto opacity-80"
+                className="mx-auto h-12 max-w-full object-contain [filter:grayscale(1)_brightness(0.25)]"
               />
             )}
           </motion.button>
@@ -270,18 +284,19 @@ export function SignatureCanvas({
       {/* Canvas Container */}
       <div
         className={cn(
-          "relative rounded-xl border-2 border-dashed overflow-hidden transition-all",
+          "relative overflow-hidden rounded-none border bg-paper transition-colors duration-150 motion-reduce:transition-none",
           isDrawing
-            ? "border-emerald-500/60 bg-emerald-500/5"
+            ? "border-ember"
             : hasDrawn
-            ? "border-emerald-500/40 bg-black/40"
-            : "border-white/20 bg-black/40"
+            ? "border-ink-2"
+            : "border-line-light"
         )}
       >
+        <FrameTicks />
         {/* Placeholder */}
         {!hasDrawn && !isDrawing && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="flex items-center gap-2 text-gray-500">
+            <div className="flex items-center gap-2 text-ink-2">
               <Pencil className="w-4 h-4" />
               <span className="text-sm">{placeholder}</span>
             </div>
@@ -291,7 +306,7 @@ export function SignatureCanvas({
         {/* Canvas */}
         <canvas
           ref={canvasRef}
-          className="w-full h-24 touch-none cursor-crosshair"
+          className="block h-32 w-full touch-none cursor-crosshair [filter:grayscale(1)_brightness(0.25)]"
           onMouseDown={startDrawing}
           onMouseMove={draw}
           onMouseUp={stopDrawing}
@@ -305,10 +320,11 @@ export function SignatureCanvas({
         {hasDrawn && (
           <motion.button
             type="button"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
             onClick={clearCanvas}
-            className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 border border-white/20 text-gray-400 hover:text-white hover:bg-black/80 transition-colors"
+            className="absolute right-2 top-2 flex min-h-11 min-w-11 items-center justify-center rounded-none border border-line-light bg-paper-2 p-2 text-ink-2 transition-colors duration-150 hover:border-ink-2 hover:bg-paper-3 hover:text-ink focus-visible:outline-ember motion-reduce:transition-none"
             title="Clear signature"
           >
             <Eraser className="w-4 h-4" />
@@ -317,13 +333,13 @@ export function SignatureCanvas({
       </div>
 
       {/* Bottom Actions */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           {hasDrawn && (
             <button
               type="button"
               onClick={clearCanvas}
-              className="text-[10px] text-red-400 hover:text-red-300 transition-colors flex items-center gap-1"
+              className="flex min-h-11 items-center gap-2 rounded-none border border-line-dark px-3 py-2 text-sm text-danger transition-colors duration-150 hover:border-danger hover:bg-danger/10 focus-visible:outline-ember motion-reduce:transition-none"
             >
               <Trash2 className="w-3 h-3" />
               Clear
@@ -332,14 +348,15 @@ export function SignatureCanvas({
         </div>
 
         {/* Signature status */}
-        <div className="flex items-center gap-1 text-[10px]">
+        <div className="flex items-center gap-1 font-mono text-[11px]">
           {hasDrawn ? (
-            <span className="text-emerald-400 flex items-center gap-1">
+            <span className="flex items-center gap-2 border border-line-dark px-2 py-1 text-bone">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-verdant-500" />
               <Check className="w-3 h-3" />
               Signed
             </span>
           ) : (
-            <span className="text-gray-500">
+            <span className="text-bone-2">
               Draw your signature above
             </span>
           )}
@@ -348,7 +365,7 @@ export function SignatureCanvas({
 
       {/* Device Info (for audit trail) */}
       {hasDrawn && (
-        <p className="text-[9px] text-gray-600 text-right">
+        <p className="text-right font-mono text-[11px] text-bone-2">
           {new Date().toLocaleString(undefined, {
             month: 'short',
             day: 'numeric',

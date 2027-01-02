@@ -13,7 +13,6 @@ import {
   ChevronRight,
   Database,
   BookOpen,
-  Loader2,
   FileDown,
   FileText,
   Calendar,
@@ -46,6 +45,53 @@ import {
 } from "../../hooks/queries/useComplianceAuditReports";
 
 const PAGE_SIZE = 50;
+
+const DOCUMENT_PANEL = "relative min-w-0 rounded-none border border-line-dark bg-paper text-ink overflow-hidden";
+const PANEL_HEADER = "flex flex-wrap items-center justify-between gap-3 border-b border-line-dark bg-surface-1 p-4 text-bone sm:px-5";
+const SECONDARY_BUTTON = "cta-ink rounded-none anim-lift inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:bg-transparent disabled:cursor-not-allowed motion-reduce:transition-none";
+const PRIMARY_BUTTON = "cta-ember rounded-none inline-flex min-h-11 items-center justify-center gap-2 border px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:bg-transparent disabled:cursor-not-allowed motion-reduce:transition-none";
+const EXPORT_BUTTON = "cta-paper rounded-none anim-lift inline-flex min-h-11 flex-1 items-center justify-center gap-2 border px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:bg-transparent disabled:cursor-not-allowed sm:flex-initial motion-reduce:transition-none";
+const DATE_FIELD = "min-h-11 w-full min-w-0 rounded-none border border-line-dark bg-surface-2 px-3 py-2 text-sm text-bone [color-scheme:dark] focus:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current text-bone" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current text-bone" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
+/** Static placeholders follow the mobile cards and desktop record columns. */
+function AuditLoading({ columns = 6 }: { columns?: number }) {
+  return (
+    <div role="status" aria-label="Loading compliance records" className="bg-paper text-ink">
+      <span className="sr-only">Loading compliance records</span>
+      <div aria-hidden="true" className="divide-y divide-line-light md:hidden">
+        {[0, 1, 2].map((row) => (
+          <div key={row} className="space-y-3 p-4">
+            {Array.from({ length: columns }, (_, column) => (
+              <div key={column} className="grid grid-cols-[5rem_1fr] gap-4">
+                <span className="h-3 bg-ink/10" /><span className="h-3 w-3/4 bg-ink/10" />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div aria-hidden="true" className="hidden divide-y divide-line-light md:block">
+        {[0, 1, 2, 3, 4].map((row) => (
+          <div key={row} className="grid gap-5 p-4" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+            {Array.from({ length: columns }, (_, column) => (
+              <span key={column} className={cn("h-4", row === 0 ? "bg-ink/15" : "bg-ink/10")} />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 interface SafetyAuditLogRow {
   id: string;
@@ -227,11 +273,13 @@ export type ComplianceAuditTabId = "audit" | "mapping" | "reports" | "weekly" | 
 export interface ComplianceAuditContentProps {
   tab: ComplianceAuditTabId;
   setTab: (tab: ComplianceAuditTabId) => void;
-  /** When provided, used instead of AdminSegmentedControl (e.g. underline tabs in hub). */
+  /** The hub owns the editorial page heading when embedded. */
+  embedded?: boolean;
+  /** When provided, used instead of AdminSegmentedControl. */
   renderTabs?: (tab: ComplianceAuditTabId, setTab: (t: ComplianceAuditTabId) => void) => React.ReactNode;
 }
 
-export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAuditContentProps) {
+export function ComplianceAuditContent({ tab, setTab, renderTabs, embedded = false }: ComplianceAuditContentProps) {
   const { user, role } = useAuth();
   const defaultRange = getDefaultDateRange();
   const [auditPage, setAuditPage] = useState(1);
@@ -388,23 +436,22 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
   );
 
   return (
-    <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6 w-full min-w-0">
-      {/* Header - compressed on mobile */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-amber-500/10 border border-amber-500/20">
-            <Shield className="w-6 h-6 sm:w-8 sm:h-8 text-amber-400" aria-hidden />
-          </div>
-          <div>
-            <h2 className="text-lg sm:text-xl font-semibold text-white">Compliance Audit</h2>
-            <p className="text-xs sm:text-sm text-white/60">
-              Safety audit log and OSHA regulation mapping (read-only)
-            </p>
-          </div>
+    <div className="anim-stagger mx-auto w-full min-w-0 max-w-[1320px] space-y-4 text-bone sm:space-y-6">
+      {!embedded && <header className="relative flex min-w-0 items-start gap-3 border border-line-dark bg-surface-1 p-4 text-bone sm:gap-5 sm:p-6">
+        <FrameTicks />
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-line-dark bg-surface-2">
+          <Shield className="h-6 w-6 text-bone-2" aria-hidden />
         </div>
-      </div>
+        <div className="min-w-0 space-y-2">
+          <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-bone">Compliance <span className="type-editorial-alt">Audit</span></h1>
+          <p className="max-w-prose text-sm leading-relaxed text-bone-2">
+            Safety audit log and OSHA regulation mapping (read-only)
+          </p>
+        </div>
+      </header>}
 
-      {/* Tabs: custom (e.g. underline) or AdminSegmentedControl */}
+      {embedded && <p className="text-sm text-bone-2">Safety audit log and OSHA regulation mapping (read-only)</p>}
+      {/* Both tab renderers share the square ember selection treatment. */}
       {renderTabs ? (
         renderTabs(tab, setTab)
       ) : (
@@ -422,14 +469,15 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                 id="panel-audit"
                 role="tabpanel"
                 aria-labelledby="tab-audit"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.2 }}
-                className="rounded-xl sm:rounded-leaf-sm border border-white/10 bg-white/[0.02] overflow-hidden"
+                initial={false}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className={DOCUMENT_PANEL}
               >
-                <div className="p-3 sm:p-4 border-b border-white/10 flex items-center justify-between flex-wrap gap-2">
-                  <span className="text-xs sm:text-sm text-white/70">
+                <FrameTicks />
+                <div className={PANEL_HEADER}>
+                  <span className="text-sm text-bone-2">
                     Safety audit log (submissions and report exports)
                   </span>
                   <button
@@ -437,7 +485,7 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                     onClick={() => auditQuery.refetch()}
                     disabled={auditQuery.isFetching}
                     aria-label="Refresh audit log"
-                    className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs sm:text-sm text-white/80 disabled:opacity-50 min-h-[44px] sm:min-h-0"
+                    className={SECONDARY_BUTTON}
                   >
                     <RefreshCw
                       className={cn("w-4 h-4", auditQuery.isFetching && "animate-spin")}
@@ -446,65 +494,63 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                   </button>
                 </div>
                 {auditQuery.isLoading && (
-                  <div className="flex items-center justify-center py-12 sm:py-16">
-                    <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 animate-spin text-amber-400" />
-                  </div>
+                  <AuditLoading />
                 )}
                 {auditQuery.error && (
-                  <div className="p-4 sm:p-6 text-center text-red-400 text-sm">
+                  <div role="alert" className="border-t border-line-dark bg-surface-1 p-4 text-sm text-danger sm:p-6">
                     {auditQuery.error.message}
                   </div>
                 )}
                 {auditQuery.data && auditQuery.data.rows.length === 0 && (
-                  <div className="p-4 sm:p-6 text-center text-white/50 text-sm">
+                  <div className="border-b border-line-light p-6 text-sm leading-relaxed text-ink-2 sm:p-8">
                     No audit entries yet.
                   </div>
                 )}
                 {auditQuery.data && auditQuery.data.rows.length > 0 && (
                   <>
                     {/* Mobile: card layout; Desktop: scrollable table */}
-                    <div className="md:hidden divide-y divide-white/5">
+                    <div className="divide-y divide-line-light bg-paper md:hidden">
                       {auditQuery.data.rows.map((row) => (
                         <div
                           key={row.id}
-                          className="p-3 sm:p-4 space-y-2 border-b border-white/5 last:border-b-0"
+                          className="min-w-0 space-y-3 border-b border-line-light p-4 last:border-b-0 [overflow-wrap:anywhere]"
                         >
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm">
-                            <span className="text-white/50 shrink-0">When</span>
-                            <span className="text-white/80">
+                            <span className="type-instrument shrink-0">When</span>
+                            <span className="text-ink">
                               {new Date(row.occurred_at).toLocaleString()}
                             </span>
                           </div>
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm">
-                            <span className="text-white/50 shrink-0">User</span>
-                            <span className="text-white/80" title={row.actor_email ?? undefined}>
+                            <span className="type-instrument shrink-0">User</span>
+                            <span className="text-ink" title={row.actor_email ?? undefined}>
                               {formatAuditActor(row)}
                             </span>
                           </div>
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm">
-                            <span className="text-white/50 shrink-0">Event</span>
-                            <span className="text-amber-300/90 font-medium">
+                            <span className="type-instrument shrink-0">Event</span>
+                            <span className="border border-line-light px-2 py-1 font-mono text-[11px] uppercase tracking-wide text-ink">
                               {formatEventType(row.event_type)}
                             </span>
                           </div>
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm">
-                            <span className="text-white/50 shrink-0">Table</span>
-                            <span className="text-white/70 break-all">{row.table_name}</span>
+                            <span className="type-instrument shrink-0">Table</span>
+                            <span className="text-ink-2 break-all">{row.table_name}</span>
                           </div>
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm">
-                            <span className="text-white/50 shrink-0">Record ID</span>
-                            <span className="text-white/50 font-mono break-all">
+                            <span className="type-instrument shrink-0">Record ID</span>
+                            <span className="text-ink-2 font-mono break-all">
                               {row.record_id ?? "—"}
                             </span>
                           </div>
                           <div className="flex flex-col gap-1 text-xs sm:text-sm">
-                            <span className="text-white/50 shrink-0">Payload</span>
+                            <span className="type-instrument shrink-0">Payload</span>
                             {row.payload_snapshot ? (
-                              <pre className="text-xs text-white/50 break-words whitespace-pre-wrap overflow-hidden max-h-24 overflow-y-auto rounded bg-white/5 px-2 py-1.5">
+                              <pre className="text-xs text-ink-2 break-words whitespace-pre-wrap overflow-hidden max-h-24 overflow-y-auto rounded-none border border-line-light bg-paper-2 px-2 py-1.5">
                                 {JSON.stringify(row.payload_snapshot)}
                               </pre>
                             ) : (
-                              <span className="text-white/40">—</span>
+                              <span className="text-ink-2">—</span>
                             )}
                           </div>
                         </div>
@@ -512,8 +558,8 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                     </div>
                     <div className="hidden md:block w-full min-w-0 overflow-x-auto">
                       <table className="w-full text-left text-sm min-w-[560px]">
-                        <thead>
-                          <tr className="border-b border-white/10 text-white/60">
+                        <thead className="bg-paper-2">
+                          <tr className="border-b border-line-light font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">
                             <th className="p-2 sm:p-3 font-medium whitespace-nowrap">When</th>
                             <th className="p-2 sm:p-3 font-medium whitespace-nowrap">User</th>
                             <th className="p-2 sm:p-3 font-medium whitespace-nowrap">Event</th>
@@ -526,24 +572,24 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                           {auditQuery.data.rows.map((row) => (
                             <tr
                               key={row.id}
-                              className="border-b border-white/5 hover:bg-white/[0.02]"
+                              className="border-b border-line-light hover:bg-paper-2"
                             >
-                              <td className="p-2 sm:p-3 text-white/80 whitespace-nowrap">
+                              <td className="p-2 sm:p-3 text-ink whitespace-nowrap">
                                 {new Date(row.occurred_at).toLocaleString()}
                               </td>
-                              <td className="p-2 sm:p-3 text-white/80 max-w-[140px] truncate" title={row.actor_email ?? undefined}>
+                              <td className="p-2 sm:p-3 text-ink max-w-[140px] truncate" title={row.actor_email ?? undefined}>
                                 {formatAuditActor(row)}
                               </td>
-                              <td className="p-2 sm:p-3 text-amber-300/90 font-medium whitespace-nowrap">
+                              <td className="p-2 sm:p-3 text-ink font-medium whitespace-nowrap">
                                 {formatEventType(row.event_type)}
                               </td>
-                              <td className="p-2 sm:p-3 text-white/70 whitespace-nowrap">{row.table_name}</td>
-                              <td className="p-2 sm:p-3 text-white/50 font-mono text-xs max-w-[120px] truncate" title={row.record_id ?? undefined}>
+                              <td className="p-2 sm:p-3 text-ink-2 whitespace-nowrap">{row.table_name}</td>
+                              <td className="p-2 sm:p-3 text-ink-2 font-mono text-xs max-w-[120px] truncate" title={row.record_id ?? undefined}>
                                 {row.record_id ? `${String(row.record_id).slice(0, 8)}…` : "—"}
                               </td>
                               <td className="p-2 sm:p-3 max-w-[180px]">
                                 {row.payload_snapshot ? (
-                                  <pre className="text-xs text-white/50 truncate" title={JSON.stringify(row.payload_snapshot)}>
+                                  <pre className="text-xs text-ink-2 truncate" title={JSON.stringify(row.payload_snapshot)}>
                                     {JSON.stringify(row.payload_snapshot).slice(0, 60)}…
                                   </pre>
                                 ) : (
@@ -555,9 +601,9 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                         </tbody>
                       </table>
                     </div>
-                    <div className="p-2.5 sm:p-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs text-white/50 order-2 sm:order-1">
-                        Page {auditPage} of {totalPages} ({auditQuery.data.total} total)
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-dark bg-surface-1 p-3 text-bone sm:px-5">
+                      <span className="type-instrument order-2 text-bone-2 sm:order-1">
+                        Page <span className="type-numeric">{auditPage}</span> of <span className="type-numeric">{totalPages}</span> (<span className="type-numeric">{auditQuery.data.total}</span> total)
                       </span>
                       <div className="flex gap-2 order-1 sm:order-2">
                         <button
@@ -565,7 +611,7 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                           onClick={() => setAuditPage((p) => Math.max(1, p - 1))}
                           disabled={auditPage <= 1}
                           aria-label="Previous page"
-                          className="p-2 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none min-h-[44px] min-w-[44px] flex items-center justify-center"
+                          className={SECONDARY_BUTTON}
                         >
                           <ChevronLeft className="w-4 h-4" />
                         </button>
@@ -574,7 +620,7 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                           onClick={() => setAuditPage((p) => Math.min(totalPages, p + 1))}
                           disabled={auditPage >= totalPages}
                           aria-label="Next page"
-                          className="p-2 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none min-h-[44px] min-w-[44px] flex items-center justify-center"
+                          className={SECONDARY_BUTTON}
                         >
                           <ChevronRight className="w-4 h-4" />
                         </button>
@@ -591,14 +637,15 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                 id="panel-mapping"
                 role="tabpanel"
                 aria-labelledby="tab-mapping"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.2 }}
-                className="rounded-xl sm:rounded-leaf-sm border border-white/10 bg-white/[0.02] overflow-hidden"
+                initial={false}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className={DOCUMENT_PANEL}
               >
-                <div className="p-3 sm:p-4 border-b border-white/10 flex items-center justify-between flex-wrap gap-2">
-                  <span className="text-xs sm:text-sm text-white/70">
+                <FrameTicks />
+                <div className={PANEL_HEADER}>
+                  <span className="text-sm text-bone-2">
                     OSHA regulation → data source mapping
                   </span>
                   <button
@@ -606,7 +653,7 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                     onClick={() => mappingQuery.refetch()}
                     disabled={mappingQuery.isFetching}
                     aria-label="Refresh OSHA mapping"
-                    className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs sm:text-sm text-white/80 disabled:opacity-50 min-h-[44px] sm:min-h-0"
+                    className={SECONDARY_BUTTON}
                   >
                     <RefreshCw
                       className={cn(
@@ -618,51 +665,49 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                   </button>
                 </div>
                 {mappingQuery.isLoading && (
-                  <div className="flex items-center justify-center py-12 sm:py-16">
-                    <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 animate-spin text-amber-400" />
-                  </div>
+                  <AuditLoading columns={4} />
                 )}
                 {mappingQuery.error && (
-                  <div className="p-4 sm:p-6 text-center text-red-400 text-sm">
+                  <div role="alert" className="border-t border-line-dark bg-surface-1 p-4 text-sm text-danger sm:p-6">
                     {mappingQuery.error.message}
                   </div>
                 )}
                 {mappingQuery.data && mappingQuery.data.length === 0 && (
-                  <div className="p-4 sm:p-6 text-center text-white/50 text-sm">
+                  <div className="border-b border-line-light p-6 text-sm leading-relaxed text-ink-2 sm:p-8">
                     No OSHA mapping entries. Run migration seed.
                   </div>
                 )}
                 {mappingQuery.data && mappingQuery.data.length > 0 && (
                   <>
-                    <div className="md:hidden divide-y divide-white/5">
+                    <div className="divide-y divide-line-light bg-paper md:hidden">
                       {mappingQuery.data.map((row) => (
                         <div
                           key={row.id}
-                          className="p-3 sm:p-4 space-y-2 border-b border-white/5 last:border-b-0"
+                          className="min-w-0 space-y-3 border-b border-line-light p-4 last:border-b-0 [overflow-wrap:anywhere]"
                         >
                           <div className="flex flex-col gap-1 text-xs sm:text-sm">
-                            <span className="text-white/50">Regulation</span>
-                            <span className="text-amber-300/90 font-medium font-mono">{row.osha_regulation}</span>
+                            <span className="type-instrument text-ink-2">Regulation</span>
+                            <span className="text-ink font-medium font-mono">{row.osha_regulation}</span>
                           </div>
                           <div className="flex flex-col gap-1 text-xs sm:text-sm">
-                            <span className="text-white/50">Requirement</span>
-                            <span className="text-white/80 break-words">{row.requirement_description}</span>
+                            <span className="type-instrument text-ink-2">Requirement</span>
+                            <span className="text-ink break-words">{row.requirement_description}</span>
                           </div>
                           <div className="flex flex-col gap-1 text-xs sm:text-sm">
-                            <span className="text-white/50">Data Source</span>
-                            <span className="text-white/70 break-words">{row.data_source}</span>
+                            <span className="type-instrument text-ink-2">Data Source</span>
+                            <span className="text-ink-2 break-words">{row.data_source}</span>
                           </div>
                           <div className="flex flex-col gap-1 text-xs sm:text-sm">
-                            <span className="text-white/50">Validation</span>
-                            <span className="text-white/50 break-words">{row.validation_rule ?? "—"}</span>
+                            <span className="type-instrument text-ink-2">Validation</span>
+                            <span className="text-ink-2 break-words">{row.validation_rule ?? "—"}</span>
                           </div>
                         </div>
                       ))}
                     </div>
                     <div className="hidden md:block w-full min-w-0 overflow-x-auto">
                       <table className="w-full text-left text-sm min-w-[520px]">
-                        <thead>
-                          <tr className="border-b border-white/10 text-white/60">
+                        <thead className="bg-paper-2">
+                          <tr className="border-b border-line-light font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">
                             <th className="p-2 sm:p-3 font-medium whitespace-nowrap">Regulation</th>
                             <th className="p-2 sm:p-3 font-medium">Requirement</th>
                             <th className="p-2 sm:p-3 font-medium whitespace-nowrap">Data Source</th>
@@ -673,14 +718,14 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                           {mappingQuery.data.map((row) => (
                             <tr
                               key={row.id}
-                              className="border-b border-white/5 hover:bg-white/[0.02]"
+                              className="border-b border-line-light hover:bg-paper-2"
                             >
-                              <td className="p-2 sm:p-3 text-amber-300/90 font-medium font-mono whitespace-nowrap">
+                              <td className="p-2 sm:p-3 text-ink font-medium font-mono whitespace-nowrap">
                                 {row.osha_regulation}
                               </td>
-                              <td className="p-2 sm:p-3 text-white/80">{row.requirement_description}</td>
-                              <td className="p-2 sm:p-3 text-white/70 text-xs whitespace-nowrap">{row.data_source}</td>
-                              <td className="p-2 sm:p-3 text-white/50 text-xs">
+                              <td className="p-2 sm:p-3 text-ink">{row.requirement_description}</td>
+                              <td className="p-2 sm:p-3 text-ink-2 text-xs whitespace-nowrap">{row.data_source}</td>
+                              <td className="p-2 sm:p-3 text-ink-2 text-xs">
                                 {row.validation_rule ?? "—"}
                               </td>
                             </tr>
@@ -699,36 +744,37 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                 id="panel-reports"
                 role="tabpanel"
                 aria-labelledby="tab-reports"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.2 }}
-                className="rounded-xl sm:rounded-leaf-sm border border-white/10 bg-white/[0.02] overflow-hidden"
+                initial={false}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className={DOCUMENT_PANEL}
               >
+                <FrameTicks />
                 {/* Compliance Summary Section */}
-                <div className="p-3 sm:p-4 border-b border-white/10 space-y-3 sm:space-y-4">
-                  <p className="text-xs sm:text-sm text-white/70">
+                <div className="space-y-4 border-b border-line-dark bg-surface-1 p-4 text-bone sm:p-5">
+                  <p className="text-sm text-bone-2">
                     Compliance Summary by Day — daily DVIR, Equipment, and JSA submission counts (max 366 days).
                   </p>
                   {/* Stacked on mobile: date inputs + Load in one row, Export buttons in next row */}
                   <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-                    <div className="flex flex-wrap items-end gap-2 sm:gap-3">
-                      <div className="flex-1 min-w-[130px]">
-                        <label className="text-xs text-white/50 block mb-1">From</label>
+                    <div className="grid min-w-0 grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap sm:gap-3">
+                      <div className="min-w-0 flex-1">
+                        <label className="type-instrument mb-2 block text-bone-2">From</label>
                         <input
                           type="date"
                           value={reportDateFrom}
                           onChange={(e) => setReportDateFrom(e.target.value)}
-                          className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-white/5 border border-white/10 text-white text-sm min-h-[44px]"
+                          className={DATE_FIELD}
                         />
                       </div>
-                      <div className="flex-1 min-w-[130px]">
-                        <label className="text-xs text-white/50 block mb-1">To</label>
+                      <div className="min-w-0 flex-1">
+                        <label className="type-instrument mb-2 block text-bone-2">To</label>
                         <input
                           type="date"
                           value={reportDateTo}
                           onChange={(e) => setReportDateTo(e.target.value)}
-                          className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-white/5 border border-white/10 text-white text-sm min-h-[44px]"
+                          className={DATE_FIELD}
                         />
                       </div>
                       <button
@@ -736,7 +782,7 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                         onClick={() => summaryQuery.refetch()}
                         disabled={summaryQuery.isFetching}
                         aria-label="Load compliance summary data"
-                        className="flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 text-sm font-medium disabled:opacity-50 min-h-[44px]"
+                        className={PRIMARY_BUTTON}
                       >
                         <RefreshCw
                           className={cn("w-4 h-4", summaryQuery.isFetching && "animate-spin")}
@@ -751,7 +797,7 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                           onClick={() => handleExportComplianceSummary("csv")}
                           disabled={isExporting}
                           aria-label="Export compliance summary as CSV"
-                          className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-white/10 text-white text-sm font-medium hover:bg-white/15 disabled:opacity-50 min-h-[44px]"
+                          className={EXPORT_BUTTON}
                         >
                           <FileDown className="w-4 h-4" />
                           <span className="hidden xs:inline">Export</span> CSV
@@ -761,7 +807,7 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                           onClick={() => handleExportComplianceSummary("pdf")}
                           disabled={isExporting}
                           aria-label="Export compliance summary as PDF"
-                          className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-white/10 text-white text-sm font-medium hover:bg-white/15 disabled:opacity-50 min-h-[44px]"
+                          className={EXPORT_BUTTON}
                         >
                           <FileDown className="w-4 h-4" />
                           <span className="hidden xs:inline">Export</span> PDF
@@ -771,48 +817,46 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                   </div>
                 </div>
                 {summaryQuery.isLoading && (
-                  <div className="flex items-center justify-center py-12 sm:py-16">
-                    <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 animate-spin text-amber-400" />
-                  </div>
+                  <AuditLoading columns={7} />
                 )}
                 {summaryQuery.error && (
-                  <div className="p-4 sm:p-6 text-center text-red-400 text-sm">
+                  <div role="alert" className="border-t border-line-dark bg-surface-1 p-4 text-sm text-danger sm:p-6">
                     {summaryQuery.error.message}
                   </div>
                 )}
                 {summaryQuery.data && summaryQuery.data.length === 0 && !summaryQuery.isLoading && (
-                  <div className="p-4 sm:p-6 text-center text-white/50 text-sm">
+                  <div className="border-b border-line-light p-6 text-sm leading-relaxed text-ink-2 sm:p-8">
                     No data for this date range. Adjust dates and Load.
                   </div>
                 )}
                 {summaryQuery.data && summaryQuery.data.length > 0 && (
                   <>
-                    <div className="md:hidden max-h-[40vh] overflow-y-auto divide-y divide-white/5">
+                    <div className="md:hidden max-h-[40vh] overflow-y-auto divide-y divide-line-light">
                       {summaryQuery.data.map((row) => (
                         <div
                           key={row.date}
                           className="p-3 grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1 text-xs sm:text-sm py-2.5"
                         >
-                          <span className="text-white/50 col-span-2 sm:col-span-4">{row.date}</span>
-                          <span className="text-white/70">DVIR</span>
-                          <span className="text-white/80">{row.dvir_count}</span>
-                          <span className="text-white/70">DVIR Users</span>
-                          <span className="text-white/80">{row.dvir_users}</span>
-                          <span className="text-white/70">Equip</span>
-                          <span className="text-white/80">{row.equipment_count}</span>
-                          <span className="text-white/70">Equip Users</span>
-                          <span className="text-white/80">{row.equipment_users}</span>
-                          <span className="text-white/70">JSA</span>
-                          <span className="text-white/80">{row.jsa_count}</span>
-                          <span className="text-white/70">JSA Users</span>
-                          <span className="text-white/80">{row.jsa_users}</span>
+                          <span className="text-ink-2 col-span-2 sm:col-span-4">{row.date}</span>
+                          <span className="text-ink-2">DVIR</span>
+                          <span className="type-numeric text-ink">{row.dvir_count}</span>
+                          <span className="text-ink-2">DVIR Users</span>
+                          <span className="type-numeric text-ink">{row.dvir_users}</span>
+                          <span className="text-ink-2">Equip</span>
+                          <span className="type-numeric text-ink">{row.equipment_count}</span>
+                          <span className="text-ink-2">Equip Users</span>
+                          <span className="type-numeric text-ink">{row.equipment_users}</span>
+                          <span className="text-ink-2">JSA</span>
+                          <span className="type-numeric text-ink">{row.jsa_count}</span>
+                          <span className="text-ink-2">JSA Users</span>
+                          <span className="type-numeric text-ink">{row.jsa_users}</span>
                         </div>
                       ))}
                     </div>
                     <div className="hidden md:block w-full min-w-0 overflow-x-auto max-h-[35vh] sm:max-h-[40vh] overflow-y-auto">
                       <table className="w-full text-left text-sm min-w-[480px]">
-                        <thead className="sticky top-0 bg-gray-900/95 z-10">
-                          <tr className="border-b border-white/10 text-white/60">
+                        <thead className="sticky top-0 bg-paper-2 z-10">
+                          <tr className="border-b border-line-light font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">
                             <th className="p-2 sm:p-3 font-medium whitespace-nowrap">Date</th>
                             <th className="p-2 sm:p-3 font-medium whitespace-nowrap">DVIR</th>
                             <th className="p-2 sm:p-3 font-medium whitespace-nowrap">DVIR Users</th>
@@ -826,15 +870,15 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                           {summaryQuery.data.map((row) => (
                             <tr
                               key={row.date}
-                              className="border-b border-white/5 hover:bg-white/[0.02]"
+                              className="border-b border-line-light hover:bg-paper-2"
                             >
-                              <td className="p-2 sm:p-3 text-white/80 whitespace-nowrap">{row.date}</td>
-                              <td className="p-2 sm:p-3 text-white/70">{row.dvir_count}</td>
-                              <td className="p-2 sm:p-3 text-white/70">{row.dvir_users}</td>
-                              <td className="p-2 sm:p-3 text-white/70">{row.equipment_count}</td>
-                              <td className="p-2 sm:p-3 text-white/70">{row.equipment_users}</td>
-                              <td className="p-2 sm:p-3 text-white/70">{row.jsa_count}</td>
-                              <td className="p-2 sm:p-3 text-white/70">{row.jsa_users}</td>
+                              <td className="p-2 sm:p-3 text-ink whitespace-nowrap">{row.date}</td>
+                              <td className="p-2 sm:p-3 type-numeric text-ink">{row.dvir_count}</td>
+                              <td className="p-2 sm:p-3 type-numeric text-ink">{row.dvir_users}</td>
+                              <td className="p-2 sm:p-3 type-numeric text-ink">{row.equipment_count}</td>
+                              <td className="p-2 sm:p-3 type-numeric text-ink">{row.equipment_users}</td>
+                              <td className="p-2 sm:p-3 type-numeric text-ink">{row.jsa_count}</td>
+                              <td className="p-2 sm:p-3 type-numeric text-ink">{row.jsa_users}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -844,29 +888,29 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                 )}
 
                 {/* Incident Log (OSHA 300/301) */}
-                <div className="p-3 sm:p-4 border-t border-white/10 space-y-3 sm:space-y-4 mt-0">
-                  <p className="text-xs sm:text-sm text-white/70">
+                <div className="space-y-4 border-y border-line-dark bg-surface-1 p-4 text-bone sm:p-5">
+                  <p className="text-sm text-bone-2">
                     Incident Log (OSHA 300/301) — injuries/illnesses with job, crew, and supervisor traceability (max 366 days).
                   </p>
                   {/* Stacked on mobile: date inputs + Load in one row, Export buttons in next row */}
                   <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-                    <div className="flex flex-wrap items-end gap-2 sm:gap-3">
-                      <div className="flex-1 min-w-[130px]">
-                        <label className="text-xs text-white/50 block mb-1">From</label>
+                    <div className="grid min-w-0 grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap sm:gap-3">
+                      <div className="min-w-0 flex-1">
+                        <label className="type-instrument mb-2 block text-bone-2">From</label>
                         <input
                           type="date"
                           value={incidentDateFrom}
                           onChange={(e) => setIncidentDateFrom(e.target.value)}
-                          className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-white/5 border border-white/10 text-white text-sm min-h-[44px]"
+                          className={DATE_FIELD}
                         />
                       </div>
-                      <div className="flex-1 min-w-[130px]">
-                        <label className="text-xs text-white/50 block mb-1">To</label>
+                      <div className="min-w-0 flex-1">
+                        <label className="type-instrument mb-2 block text-bone-2">To</label>
                         <input
                           type="date"
                           value={incidentDateTo}
                           onChange={(e) => setIncidentDateTo(e.target.value)}
-                          className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-white/5 border border-white/10 text-white text-sm min-h-[44px]"
+                          className={DATE_FIELD}
                         />
                       </div>
                       <button
@@ -874,7 +918,7 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                         onClick={() => incidentLogQuery.refetch()}
                         disabled={incidentLogQuery.isFetching}
                         aria-label="Load incident log data"
-                        className="flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 text-sm font-medium disabled:opacity-50 min-h-[44px]"
+                        className={PRIMARY_BUTTON}
                       >
                         <RefreshCw
                           className={cn("w-4 h-4", incidentLogQuery.isFetching && "animate-spin")}
@@ -889,7 +933,7 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                           onClick={() => handleExportIncidentLog("csv")}
                           disabled={isExportingIncident}
                           aria-label="Export incident log as CSV"
-                          className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-white/10 text-white text-sm font-medium hover:bg-white/15 disabled:opacity-50 min-h-[44px]"
+                          className={EXPORT_BUTTON}
                         >
                           <FileDown className="w-4 h-4" />
                           <span className="hidden xs:inline">Export</span> CSV
@@ -899,7 +943,7 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                           onClick={() => handleExportIncidentLog("pdf")}
                           disabled={isExportingIncident}
                           aria-label="Export incident log as PDF"
-                          className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-white/10 text-white text-sm font-medium hover:bg-white/15 disabled:opacity-50 min-h-[44px]"
+                          className={EXPORT_BUTTON}
                         >
                           <FileDown className="w-4 h-4" />
                           <span className="hidden xs:inline">Export</span> PDF
@@ -909,59 +953,57 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                   </div>
                 </div>
                 {incidentLogQuery.isLoading && (
-                  <div className="flex flex-wrap justify-center py-6 sm:py-8 gap-4">
-                    <Loader2 className="w-6 h-6 animate-spin text-amber-400" />
-                  </div>
+                  <AuditLoading columns={8} />
                 )}
                 {incidentLogQuery.error && (
-                  <div className="p-3 sm:p-4 text-center text-red-400 text-sm">
+                  <div role="alert" className="border-t border-line-dark bg-surface-1 p-4 text-sm text-danger">
                     {incidentLogQuery.error.message}
                   </div>
                 )}
                 {incidentLogQuery.data && incidentLogQuery.data.length === 0 && !incidentLogQuery.isLoading && (
-                  <div className="p-3 sm:p-4 text-center text-white/50 text-sm">
+                  <div className="p-3 sm:p-4 text-center text-ink-2 text-sm">
                     No incidents for this date range. Adjust dates and Load.
                   </div>
                 )}
                 {incidentLogQuery.data && incidentLogQuery.data.length > 0 && (
                   <>
-                    <div className="md:hidden max-h-[40vh] overflow-y-auto divide-y divide-white/5 border-t border-white/10">
+                    <div className="md:hidden max-h-[40vh] overflow-y-auto divide-y divide-line-light border-t border-line-light">
                       {incidentLogQuery.data.map((row, idx) => (
                         <div
                           key={`${row.case_number ?? row.incident_date}-${idx}`}
                           className="p-3 space-y-2 py-2.5"
                         >
                           <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs sm:text-sm">
-                            <span className="text-white/50">Case #</span>
-                            <span className="text-white/80 font-mono">{row.case_number ?? "—"}</span>
-                            <span className="text-white/50">Date</span>
-                            <span className="text-white/80">{row.incident_date}</span>
+                            <span className="type-instrument text-ink-2">Case #</span>
+                            <span className="text-ink font-mono">{row.case_number ?? "—"}</span>
+                            <span className="type-instrument text-ink-2">Date</span>
+                            <span className="text-ink">{row.incident_date}</span>
                           </div>
                           <div className="flex flex-col gap-1 text-xs sm:text-sm">
-                            <span className="text-white/50">Employee</span>
-                            <span className="text-white/70 break-words">{row.employee_name ?? "—"}</span>
+                            <span className="type-instrument text-ink-2">Employee</span>
+                            <span className="text-ink-2 break-words">{row.employee_name ?? "—"}</span>
                           </div>
                           <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs sm:text-sm">
-                            <span className="text-white/50">Severity</span>
-                            <span className="text-amber-300/90">{row.severity ?? "—"}</span>
-                            <span className="text-white/50">Where</span>
-                            <span className="text-white/60 break-words">{row.work_site_name ?? "—"}</span>
+                            <span className="type-instrument text-ink-2">Severity</span>
+                            <span className="text-ink">{row.severity ?? "—"}</span>
+                            <span className="type-instrument text-ink-2">Where</span>
+                            <span className="text-ink-2 break-words">{row.work_site_name ?? "—"}</span>
                           </div>
                           <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs sm:text-sm">
-                            <span className="text-white/50">Job</span>
-                            <span className="text-white/60 break-words">{row.job_name ?? "—"}</span>
-                            <span className="text-white/50">Crew</span>
-                            <span className="text-white/60">{row.crew_name ?? "—"}</span>
-                            <span className="text-white/50">Supervisor</span>
-                            <span className="text-white/60">{row.supervisor_name ?? "—"}</span>
+                            <span className="type-instrument text-ink-2">Job</span>
+                            <span className="text-ink-2 break-words">{row.job_name ?? "—"}</span>
+                            <span className="type-instrument text-ink-2">Crew</span>
+                            <span className="text-ink-2">{row.crew_name ?? "—"}</span>
+                            <span className="type-instrument text-ink-2">Supervisor</span>
+                            <span className="text-ink-2">{row.supervisor_name ?? "—"}</span>
                           </div>
                         </div>
                       ))}
                     </div>
-                    <div className="hidden md:block w-full min-w-0 overflow-x-auto max-h-[40vh] sm:max-h-[50vh] overflow-y-auto border-t border-white/10">
+                    <div className="hidden md:block w-full min-w-0 overflow-x-auto max-h-[40vh] sm:max-h-[50vh] overflow-y-auto border-t border-line-light">
                       <table className="w-full text-left text-sm min-w-[700px]">
-                        <thead className="sticky top-0 bg-gray-900/95 z-10">
-                          <tr className="border-b border-white/10 text-white/60">
+                        <thead className="sticky top-0 bg-paper-2 z-10">
+                          <tr className="border-b border-line-light font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">
                             <th className="p-1.5 sm:p-2 font-medium whitespace-nowrap">Case #</th>
                             <th className="p-1.5 sm:p-2 font-medium whitespace-nowrap">Date</th>
                             <th className="p-1.5 sm:p-2 font-medium whitespace-nowrap">Employee</th>
@@ -976,16 +1018,16 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                           {incidentLogQuery.data.map((row, idx) => (
                             <tr
                               key={`${row.case_number ?? row.incident_date}-${idx}`}
-                              className="border-b border-white/5 hover:bg-white/[0.02]"
+                              className="border-b border-line-light hover:bg-paper-2"
                             >
-                              <td className="p-1.5 sm:p-2 text-white/80 font-mono text-xs whitespace-nowrap">{row.case_number ?? "—"}</td>
-                              <td className="p-1.5 sm:p-2 text-white/80 whitespace-nowrap">{row.incident_date}</td>
-                              <td className="p-1.5 sm:p-2 text-white/70 max-w-[140px] truncate" title={row.employee_name ?? undefined}>{row.employee_name ?? "—"}</td>
-                              <td className="p-1.5 sm:p-2 text-amber-300/90 whitespace-nowrap">{row.severity ?? "—"}</td>
-                              <td className="p-1.5 sm:p-2 text-white/60 max-w-[120px] truncate" title={row.work_site_name ?? undefined}>{row.work_site_name ?? "—"}</td>
-                              <td className="p-1.5 sm:p-2 text-white/60 max-w-[120px] truncate" title={row.job_name ?? undefined}>{row.job_name ?? "—"}</td>
-                              <td className="p-1.5 sm:p-2 text-white/60 max-w-[100px] truncate" title={row.crew_name ?? undefined}>{row.crew_name ?? "—"}</td>
-                              <td className="p-1.5 sm:p-2 text-white/60 max-w-[100px] truncate" title={row.supervisor_name ?? undefined}>{row.supervisor_name ?? "—"}</td>
+                              <td className="p-1.5 sm:p-2 text-ink font-mono text-xs whitespace-nowrap">{row.case_number ?? "—"}</td>
+                              <td className="p-1.5 sm:p-2 text-ink whitespace-nowrap">{row.incident_date}</td>
+                              <td className="p-1.5 sm:p-2 text-ink-2 max-w-[140px] truncate" title={row.employee_name ?? undefined}>{row.employee_name ?? "—"}</td>
+                              <td className="p-1.5 sm:p-2 text-ink whitespace-nowrap">{row.severity ?? "—"}</td>
+                              <td className="p-1.5 sm:p-2 text-ink-2 max-w-[120px] truncate" title={row.work_site_name ?? undefined}>{row.work_site_name ?? "—"}</td>
+                              <td className="p-1.5 sm:p-2 text-ink-2 max-w-[120px] truncate" title={row.job_name ?? undefined}>{row.job_name ?? "—"}</td>
+                              <td className="p-1.5 sm:p-2 text-ink-2 max-w-[100px] truncate" title={row.crew_name ?? undefined}>{row.crew_name ?? "—"}</td>
+                              <td className="p-1.5 sm:p-2 text-ink-2 max-w-[100px] truncate" title={row.supervisor_name ?? undefined}>{row.supervisor_name ?? "—"}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -1002,14 +1044,15 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                 id="panel-weekly"
                 role="tabpanel"
                 aria-labelledby="tab-weekly"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.2 }}
-                className="rounded-xl sm:rounded-leaf-sm border border-white/10 bg-white/[0.02] overflow-hidden"
+                initial={false}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className={DOCUMENT_PANEL}
               >
-                <div className="p-3 sm:p-4 border-b border-white/10 flex items-center justify-between flex-wrap gap-2">
-                  <span className="text-xs sm:text-sm text-white/70">
+                <FrameTicks />
+                <div className={PANEL_HEADER}>
+                  <span className="text-sm text-bone-2">
                     Weekly Safety Audit Report runs (Friday 5 PM CST). Email + optional Google Sheets.
                   </span>
                   <button
@@ -1017,7 +1060,7 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                     onClick={() => weeklyReportsQuery.refetch()}
                     disabled={weeklyReportsQuery.isFetching}
                     aria-label="Refresh weekly reports"
-                    className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs sm:text-sm text-white/80 disabled:opacity-50 min-h-[44px] sm:min-h-0"
+                    className={SECONDARY_BUTTON}
                   >
                     <RefreshCw
                       className={cn("w-4 h-4", weeklyReportsQuery.isFetching && "animate-spin")}
@@ -1026,23 +1069,21 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                   </button>
                 </div>
                 {weeklyReportsQuery.isLoading && (
-                  <div className="flex items-center justify-center py-12 sm:py-16">
-                    <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 animate-spin text-amber-400" />
-                  </div>
+                  <AuditLoading />
                 )}
                 {weeklyReportsQuery.error && (
-                  <div className="p-4 sm:p-6 text-center text-red-400 text-sm">
+                  <div role="alert" className="border-t border-line-dark bg-surface-1 p-4 text-sm text-danger sm:p-6">
                     {weeklyReportsQuery.error.message}
                   </div>
                 )}
                 {weeklyReportsQuery.data && weeklyReportsQuery.data.length === 0 && (
-                  <div className="p-4 sm:p-6 text-center text-white/50 text-sm">
+                  <div className="border-b border-line-light p-6 text-sm leading-relaxed text-ink-2 sm:p-8">
                     No weekly report runs yet. Reports are generated every Friday at 5 PM CST.
                   </div>
                 )}
                 {weeklyReportsQuery.data && weeklyReportsQuery.data.length > 0 && (
                   <>
-                    <div className="md:hidden divide-y divide-white/5">
+                    <div className="divide-y divide-line-light bg-paper md:hidden">
                       {weeklyReportsQuery.data.map((row) => {
                         const rd = row.report_data as {
                           compliance?: { dvirComplianceRate?: number; jsaComplianceRate?: number; equipmentComplianceRate?: number; activeUsers?: number };
@@ -1051,42 +1092,42 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                         } | null;
                         const isExpanded = expandedWeeklyId === row.id;
                         return (
-                          <div key={row.id} className="p-3 sm:p-4 space-y-2 border-b border-white/5 last:border-b-0">
+                          <div key={row.id} className="min-w-0 space-y-3 border-b border-line-light p-4 last:border-b-0 [overflow-wrap:anywhere]">
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm">
-                              <span className="text-white/80">
+                              <span className="text-ink">
                                 {row.week_start_date} → {row.week_end_date}
                               </span>
-                              <span className="text-white/50">
+                              <span className="text-ink-2">
                                 {row.generated_at ? new Date(row.generated_at).toLocaleString() : "—"}
                               </span>
                             </div>
                             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm">
                               {row.email_sent ? (
-                                <span className="inline-flex items-center gap-1 text-emerald-400">
+                                <span className="inline-flex items-center gap-1.5 rounded-none border border-line-light px-2 py-1 text-ink before:h-1.5 before:w-1.5 before:shrink-0 before:rounded-full before:bg-verdant-500 before:content-['']">
                                   <Check className="w-3.5 h-3.5" /> Email sent
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 text-amber-400">
+                                <span className="inline-flex items-center gap-1.5 rounded-none border border-line-light px-2 py-1 text-ink-2">
                                   <X className="w-3.5 h-3.5" /> Email no
                                 </span>
                               )}
                               {row.sheets_updated ? (
-                                <span className="inline-flex items-center gap-1 text-emerald-400">
+                                <span className="inline-flex items-center gap-1.5 rounded-none border border-line-light px-2 py-1 text-ink before:h-1.5 before:w-1.5 before:shrink-0 before:rounded-full before:bg-verdant-500 before:content-['']">
                                   <Check className="w-3.5 h-3.5" /> Sheets
                                 </span>
                               ) : (
-                                <span className="text-white/50">Sheets —</span>
+                                <span className="text-ink-2">Sheets —</span>
                               )}
                             </div>
                             {row.error && (
-                              <p className="text-xs text-red-400/90 break-words">{row.error}</p>
+                              <p className="text-xs text-[#AD2429] break-words">{row.error}</p>
                             )}
                             {rd && (
                               <>
                                 <button
                                   type="button"
                                   onClick={() => setExpandedWeeklyId(isExpanded ? null : row.id)}
-                                  className="flex items-center gap-1.5 text-xs text-white/60 hover:text-white"
+                                  className={cn("rounded-none inline-flex min-h-11 items-center gap-2 border px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember", isExpanded ? "border-ember bg-ember/10 text-ember" : "border-line-light text-ink hover:bg-paper-2")}
                                   aria-expanded={isExpanded}
                                   aria-label={isExpanded ? "Collapse report details" : "Expand report details"}
                                 >
@@ -1094,7 +1135,7 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                                   {isExpanded ? "Hide" : "Show"} summary
                                 </button>
                                 {isExpanded && (
-                                  <div className="grid grid-cols-2 gap-2 text-xs text-white/70 rounded-lg bg-white/5 p-3">
+                                  <div className="grid min-w-0 grid-cols-2 gap-3 border border-line-light bg-paper-2 p-3 text-sm tabular-nums [overflow-wrap:anywhere]">
                                     {rd.compliance && (
                                       <>
                                         <span>DVIR: {rd.compliance.dvirComplianceRate ?? "—"}%</span>
@@ -1126,8 +1167,8 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                     </div>
                     <div className="hidden md:block w-full min-w-0 overflow-x-auto">
                       <table className="w-full text-left text-sm min-w-[520px]">
-                        <thead className="bg-white/5">
-                          <tr className="border-b border-white/10 text-white/60">
+                        <thead className="bg-paper-2">
+                          <tr className="border-b border-line-light font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">
                             <th className="w-10 p-1.5 sm:p-2" aria-label="Expand" />
                             <th className="p-2 sm:p-3 font-medium whitespace-nowrap">Week</th>
                             <th className="p-2 sm:p-3 font-medium whitespace-nowrap">Generated</th>
@@ -1146,52 +1187,52 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                             const isExpanded = expandedWeeklyId === row.id;
                             return (
                               <Fragment key={row.id}>
-                                <tr className="border-b border-white/5 hover:bg-white/[0.02]">
+                                <tr className="border-b border-line-light hover:bg-paper-2">
                                   <td className="p-1.5 sm:p-2">
                                     <button
                                       type="button"
                                       onClick={() => setExpandedWeeklyId(isExpanded ? null : row.id)}
-                                      className="p-1.5 sm:p-1 rounded text-white/50 hover:text-white hover:bg-white/10 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 flex items-center justify-center"
+                                      className={cn("flex min-h-11 min-w-11 items-center justify-center rounded-none border p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember", isExpanded ? "border-ember bg-ember/10 text-ember" : "border-line-light text-ink hover:bg-paper-2")}
                                       aria-expanded={isExpanded}
                                       aria-label={isExpanded ? "Collapse report details" : "Expand report details"}
                                     >
                                       {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                                     </button>
                                   </td>
-                                  <td className="p-2 sm:p-3 text-white/80 whitespace-nowrap text-xs sm:text-sm">
+                                  <td className="p-2 sm:p-3 text-ink whitespace-nowrap text-xs sm:text-sm">
                                     {row.week_start_date} → {row.week_end_date}
                                   </td>
-                                  <td className="p-2 sm:p-3 text-white/70 text-xs whitespace-nowrap">
+                                  <td className="p-2 sm:p-3 text-ink-2 text-xs whitespace-nowrap">
                                     {row.generated_at ? new Date(row.generated_at).toLocaleString() : "—"}
                                   </td>
                                   <td className="p-2 sm:p-3">
                                     {row.email_sent ? (
-                                      <span className="inline-flex items-center gap-1 text-emerald-400 text-xs sm:text-sm">
+                                      <span className="inline-flex items-center gap-1.5 rounded-none border border-line-light px-2 py-1 text-ink before:h-1.5 before:w-1.5 before:shrink-0 before:rounded-full before:bg-verdant-500 before:content-[''] text-xs sm:text-sm">
                                         <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> <span className="hidden xs:inline">Sent</span>
                                       </span>
                                     ) : (
-                                      <span className="inline-flex items-center gap-1 text-amber-400 text-xs sm:text-sm">
+                                      <span className="inline-flex items-center gap-1.5 rounded-none border border-line-light px-2 py-1 text-ink-2 text-xs sm:text-sm">
                                         <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> <span className="hidden xs:inline">No</span>
                                       </span>
                                     )}
                                   </td>
                                   <td className="p-2 sm:p-3">
                                     {row.sheets_updated ? (
-                                      <span className="inline-flex items-center gap-1 text-emerald-400 text-xs sm:text-sm">
+                                      <span className="inline-flex items-center gap-1.5 rounded-none border border-line-light px-2 py-1 text-ink before:h-1.5 before:w-1.5 before:shrink-0 before:rounded-full before:bg-verdant-500 before:content-[''] text-xs sm:text-sm">
                                         <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> <span className="hidden xs:inline">Yes</span>
                                       </span>
                                     ) : (
-                                      <span className="text-white/50">—</span>
+                                      <span className="text-ink-2">—</span>
                                     )}
                                   </td>
-                                  <td className="p-2 sm:p-3 text-red-400/90 max-w-[120px] sm:max-w-[200px] truncate text-xs sm:text-sm" title={row.error ?? undefined}>
+                                  <td className="p-2 sm:p-3 text-[#AD2429] max-w-[120px] sm:max-w-[200px] truncate text-xs sm:text-sm" title={row.error ?? undefined}>
                                     {row.error ?? "—"}
                                   </td>
                                 </tr>
                                 {isExpanded && rd && (
-                                  <tr className="border-b border-white/5 bg-white/[0.02]">
-                                    <td colSpan={6} className="p-3 sm:p-4 text-xs text-white/70">
-                                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+                                  <tr className="border-b border-line-light bg-paper-2">
+                                    <td colSpan={6} className="p-3 sm:p-4 text-xs text-ink-2">
+                                      <div className="grid grid-cols-2 gap-3 tabular-nums sm:grid-cols-4">
                                         {rd.compliance && (
                                           <>
                                             <span>DVIR: {rd.compliance.dvirComplianceRate ?? "—"}%</span>
@@ -1234,18 +1275,19 @@ export function ComplianceAuditContent({ tab, setTab, renderTabs }: ComplianceAu
                 id="panel-export"
                 role="tabpanel"
                 aria-labelledby="tab-export"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.2 }}
-                className="rounded-xl sm:rounded-leaf-sm border border-white/10 bg-white/[0.02] overflow-hidden"
+                initial={false}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className={DOCUMENT_PANEL}
               >
-                <div className="p-3 sm:p-4 border-b border-white/10">
-                  <span className="text-xs sm:text-sm text-white/70">
+                <FrameTicks />
+                <div className={PANEL_HEADER}>
+                  <span className="text-sm text-bone-2">
                     Review and export each compliance dataset. Load with a date range, then export as CSV or PDF.
                   </span>
                 </div>
-                <div className="p-3 sm:p-4 sm:p-6">
+                <div className="bg-surface-1 p-3 text-bone sm:p-6">
                   <ComplianceDataExportPanel />
                 </div>
               </motion.div>
@@ -1259,7 +1301,7 @@ export default function AdminComplianceAudit() {
   const [tab, setTab] = useState<ComplianceAuditTabId>("audit");
   return (
     <DashboardLayout>
-      <div className="min-h-screen rounded-[25px] bg-gradient-to-b from-gray-950 via-gray-900 to-gray-950 text-white px-3 py-4 sm:px-4 sm:py-6 pb-20 sm:pb-24 w-full min-w-0">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] pt-5 text-bone sm:pt-8">
         <ComplianceAuditContent tab={tab} setTab={setTab} />
       </div>
     </DashboardLayout>

@@ -1,0 +1,64 @@
+{
+  "install": "/Users/bean/.project-swarm",
+  "version": "1.167.37",
+  "stack": [
+    {
+      "name": "node",
+      "packageManager": "npm"
+    }
+  ],
+  "profile": {
+    "sensitive": false,
+    "protectedPaths": [
+      ".env.example",
+      ".env.test.example",
+      "node_modules/eciesjs/dist/keys/"
+    ],
+    "budget": {
+      "maxUsd": 5,
+      "maxTokens": 2000000
+    },
+    "baseCheck": {
+      "status": "green",
+      "ranAt": "2026-12-31T23:01:24.206Z",
+      "head": "a1b2bebb9e6baba51fe159034faa378a997348ee",
+      "checks": [
+        {
+          "name": "typecheck",
+          "ok": true,
+          "exitCode": 0,
+          "tail": "\n> atts-employee-portal@1.1.0 typecheck\n> tsc --noEmit -p tsconfig.app.json && tsc -p supabase/functions/tsconfig.shared.json\n\n"
+        },
+        {
+          "name": "lint",
+          "ok": true,
+          "exitCode": 0,
+          "tail": "\n> atts-employee-portal@1.1.0 lint\n> eslint .\n\n"
+        },
+        {
+          "name": "unit",
+          "ok": true,
+          "exitCode": 0,
+          "tail": "2m [2m |  [22m [33m2 skipped [39m [90m (84) [39m\n [2m      Tests  [22m  [1m [32m976 passed [39m [22m [2m |  [22m [33m43 skipped [39m [90m (1019) [39m\n [2m   Start at  [22m 17:01:57\n [2m   Duration  [22m 13.60s [2m (transform 6.30s, setup 5.94s, import 39.12s, tests 20.60s, environment 34.58s) [22m\n\n"
+        },
+        {
+          "name": "build",
+          "ok": true,
+          "exitCode": 0,
+          "tail": "\ncomputing gzip size...\ndist/sw.mjs  27.70 kB │ gzip: 9.07 kB\n✓ built in 63ms\n\nPWA v1.2.0\nmode      injectManifest\nformat:   es\nprecache  157 entries (5781.58 KiB)\nfiles generated\n  dist/sw.js\n\n> atts-employee-portal@1.1.0 bundle:check\n> node scripts/checkBundleSize.mjs\n\n✅ Bundle size check passed.\n"
+        }
+      ]
+    },
+    "stack": [
+      {
+        "name": "node",
+        "packageManager": "npm"
+      }
+    ],
+    "migrations": {
+      "dir": "supabase/migrations",
+      "down": "dir",
+      "downDir": "supabase/migrations_down"
+    }
+  }
+}

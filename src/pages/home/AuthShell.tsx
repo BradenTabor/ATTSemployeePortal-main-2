@@ -1,40 +1,25 @@
 import React from "react";
+import { AUTH_INTERFACE } from "./authCopy";
 
 interface AuthShellProps {
-  /** Brand panel content (logo, headline, trust signals). */
   brand: React.ReactNode;
-  /** The form panel content. */
   children: React.ReactNode;
-  /** Optional small footer rendered beneath the form. */
   footer?: React.ReactNode;
 }
 
-/**
- * CANOPY auth layout.
- *  - < xl: single column over the Understory. Brand above the form slab.
- *  - >= xl: asymmetric split. Left = brand + obsidian leaf hero floating in the
- *           atmosphere. Right = a calm ink panel with a hairline seam.
- *
- * The Understory atmosphere is rendered once at the app shell (App.tsx), so
- * this layout is transparent and simply sits on top of it.
- */
-export const AuthShell: React.FC<AuthShellProps> = ({ brand, children, footer }) => {
-  return (
-    <main className="relative min-h-dvh-safe w-full overflow-hidden text-bone-100">
-      <div className="relative z-20 grid min-h-dvh-safe grid-cols-1 xl:grid-cols-[1.1fr_0.9fr]">
-        <section className="flex flex-col items-center justify-center px-6 pb-4 pt-[max(2.5rem,calc(env(safe-area-inset-top)+1rem))] text-center xl:items-start xl:px-16 xl:py-16 xl:text-left 2xl:px-24">
-          {brand}
-        </section>
-
-        <section className="relative flex flex-col items-center justify-center px-4 pb-12 pt-2 xl:px-16 xl:py-16 2xl:px-24 xl:bg-ink-950/70 xl:backdrop-blur-[2px]">
-          {/* seam */}
-          <span aria-hidden className="pointer-events-none absolute inset-y-10 left-0 hidden w-px bg-[linear-gradient(180deg,transparent,rgba(61,220,132,0.45),transparent)] xl:block" />
-          <div className="flex w-full max-w-md flex-col items-center">
-            {children}
-            {footer && <div className="mt-6 w-full">{footer}</div>}
-          </div>
-        </section>
-      </div>
-    </main>
-  );
-};
+/** Opaque surfaces keep this scene independent of the app atmosphere. */
+export const AuthShell: React.FC<AuthShellProps> = ({ brand, children, footer }) => (
+  <main className="relative isolate min-h-dvh-safe w-full overflow-x-clip bg-[var(--void,#040605)] [font-family:'Bricolage_Grotesque',sans-serif] text-[var(--bone,#E4EAE1)]">
+    <div className="grid min-h-dvh-safe grid-cols-1 xl:grid-cols-[minmax(0,1.38fr)_minmax(0,1fr)]">
+      <section aria-label={AUTH_INTERFACE.fieldOperations} className="relative flex min-w-0 flex-col overflow-hidden px-5 pb-0 pt-[max(.75rem,env(safe-area-inset-top))] sm:px-10 sm:pt-5 xl:px-[clamp(2rem,4vw,5rem)] xl:pb-10 xl:pt-8">
+        {brand}
+      </section>
+      <section aria-label={AUTH_INTERFACE.accessLabel} className="relative flex min-w-0 flex-col justify-center border-t border-[var(--line-light,rgba(39,38,37,.16))] bg-[var(--paper,#EFEEEA)] px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-3 text-[var(--ink,#272625)] [color-scheme:light] sm:px-10 sm:py-8 xl:py-6 xl:border-l xl:border-t-0 xl:px-[clamp(2rem,3.5vw,4rem)]">
+        <div className="mx-auto w-full max-w-[28rem]">
+          {children}
+          {footer && <footer className="mt-4 border-t border-[var(--line-light,rgba(39,38,37,.16))] pt-3">{footer}</footer>}
+        </div>
+      </section>
+    </div>
+  </main>
+);

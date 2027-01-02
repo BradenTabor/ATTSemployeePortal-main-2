@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "concurrency": 1,
+  "contract": "coordination/design-contract.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "auth-polish",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 2 fix pass for the ATTS auth experience, driven by the independent Opus 5.6 design grader's round-1 report (docs/design/review/round1/opus-scores.json, overall 3.63 fail; D5=3 D6=3 D8=3). Read coordination/design-contract.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round1/opus-scores.json, src/pages/Home.tsx, all of src/pages/home/*, src/components/LoadingScreen.tsx, src/components/SessionOverlay.tsx and index.html before editing.\n\nEdit ONLY: src/pages/Home.tsx, files under src/pages/home/ (scope open), src/components/LoadingScreen.tsx, src/components/SessionOverlay.tsx, index.html. Do not touch src/components/design/*, src/index.css, tailwind.config.js or any other page.\n\nFix these specific items, in priority order:\n\n1) D5 MOTION + ATTS-SPECIFIC HERO: Make the left hero visibly alive over time so screenshots at 0s/3s/5s differ: slow continuous orbit rotation (CSS/framer motion loop 40-90s), a node travelling along the orbit path, very subtle star drift/parallax (canvas or CSS transform loops are fine, keep GPU-light and <=30fps feel), and a gentle breathing glow. Raise the blueprint orbit opacity/brightness from ~0.24 to ~0.38-0.5 so it reads like Endurosat's glowing linework. Add atmospheric radial glow (blueprint/verdant at low opacity) behind the orbit. Add an ATTS-specific blueprint motif so it is not a generic orbit: e.g. a fine-lined canopy/tree-ring/ridge/utility-line contour or small constellation forming a tree inside the orbital field, plus tiny mono HUD annotations (e.g. 'FIELD GRID / 01', 'CANOPY LAYER', 'ALT 000m') placed along the lines. Keep it restrained and premium. Under prefers-reduced-motion all motion must freeze into a composed static frame.\n\n2) SPLASH OVERLAP: Restyle the boot/splash screen (index.html inline .boot CSS + src/components/LoadingScreen.tsx) into CANOPY / ORBITAL: void background, square 1px hairline frame with 8px corner ticks (no glowing rounded tile, no green gradient progress bar), mono eyebrow 'ATTS / PORTAL', display 'All Terrain' with Fraunces italic accent, thin 1px hairline progress track with an ember or verdant sweep, readable microcopy (>=11px). Keep the help text reveal. Eliminate the cross-fade overlap Opus saw: finish the splash fade before the hero entrance begins (e.g. delay the hero stagger ~0.35s after mount so SessionOverlay's 0.18s exit completes first; or hold the hero initial state until overlay is gone). The splash and the hero must never both be visible semi-transparently at once.\n\n3) D6 STATES + CUSTOM CONTROLS: Add visible, accessible interaction states: input focus-visible 2px solid ring (ember on paper) with no outline suppression, inline field validation messages (danger color, aria-describedby/aria-invalid) for invalid email, short password, and required signup fields, submit loading state with spinner + pending label + aria-busy, disabled state, auth failure alert styling (keep it readable), and a clear CTA hover state. Replace the native browser chrome on signup: License Class select -> appearance-none square control with your own custom chevron SVG (native dropdown may stay), License Expiration date -> custom square hairline text field with placeholder YYYY-MM-DD, inputMode numeric, custom calendar icon, pattern validation, and the SAME value format written to auth.driversLicenseExpiration. No native calendar-picker/chrome visible in screenshots.\n\n4) D2/D3 CONTRAST + MICROCOPY: Raise all microcopy below 10px (footer, meta, 'Min. 6 characters', secure portal line) to at least 10px mobile / 11px desktop and ensure dark-surface footer/meta text uses at least rgba(224,222,215,0.66); keep the mono/eyebrow character. Check contrast of footer text on both dark and paper surfaces.\n\n5) D4 SIGNUP FIT: At 1440x900 the Sign Up panel must fit without the footer/bottom being cut off at the fold; reduce vertical padding/gaps and field heights modestly (keep >=48px controls) and keep the right-panel content vertically centered/compact. Also avoid leaving a bare cutoff rule at the bottom.\n\nMUST preserve: #auth-email, #auth-password, button[type=submit], aria-label='Authentication mode', Show password/Hide password aria-labels, forgot password flow, online/offline notice, signup field ids/values (auth-phone, license-class, license-expiration), and all useAuthForm logic. Use only existing deps. Run `bash scripts/design/check.sh typecheck`, `lint`, `unit`, `build` and fix until all four pass. Report what changed in 6 bullets or fewer.",
+      "context": [
+        "coordination/design-contract.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round1/opus-scores.json",
+        "src/pages/Home.tsx",
+        "src/pages/home/AuthShell.tsx",
+        "src/pages/home/AuthBrandPanel.tsx",
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/authCopy.ts",
+        "src/pages/home/useAuthForm.ts",
+        "src/components/LoadingScreen.tsx",
+        "src/components/SessionOverlay.tsx",
+        "index.html",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "tests/e2e/helpers/auth.ts",
+        "src/components/canopy/BrandMark.tsx",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md"
+      ],
+      "outputs": [
+        "src/pages/Home.tsx",
+        "src/components/LoadingScreen.tsx",
+        "src/components/SessionOverlay.tsx",
+        "index.html"
+      ],
+      "scope": "open",
+      "outputDirs": [
+        "src/pages/home"
+      ]
+    }
+  ]
+}

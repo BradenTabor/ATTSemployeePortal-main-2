@@ -16,7 +16,7 @@ export function WorkerExternalCertsBadge({
   if (total === 0) {
     return (
       <span
-        className="text-xs text-gray-500 italic"
+        className="border border-line-light bg-paper px-2 py-1 text-xs text-ink-2"
         data-testid="worker-ext-certs-badge"
       >
         None
@@ -29,20 +29,20 @@ export function WorkerExternalCertsBadge({
       type="button"
       onClick={onClick}
       data-testid="worker-ext-certs-badge"
-      className="inline-flex items-center gap-1.5 min-h-[32px] rounded-full px-2.5 py-1 text-xs font-medium transition hover:bg-white/10 focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+      className="inline-flex min-h-11 max-w-full items-center gap-1.5 border border-line-light bg-paper px-2 py-2 text-xs font-medium text-ink transition-colors motion-reduce:transition-none hover:bg-paper-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
     >
-      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 text-emerald-400 px-2 py-0.5">
+      <span className="inline-flex items-center gap-1 whitespace-normal font-mono tabular-nums text-ink">
         {total} cert{total !== 1 && "s"}
       </span>
 
       {expiringCount > 0 && (
-        <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-amber-500/20 text-[10px] font-bold text-amber-400">
+        <span className="inline-flex min-h-5 min-w-5 items-center justify-center border border-line-light bg-paper-2 px-1 font-mono text-[10px] font-bold text-ink">
           {expiringCount}
         </span>
       )}
 
       {expiredCount > 0 && (
-        <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-red-500/20 text-[10px] font-bold text-red-400">
+        <span className="inline-flex min-h-5 min-w-5 items-center justify-center border border-ink bg-ink px-1 font-mono text-[10px] font-bold text-paper">
           {expiredCount}
         </span>
       )}

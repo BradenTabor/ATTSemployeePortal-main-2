@@ -10,14 +10,22 @@ import { ArrowUpRight, Target, TreePine } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserLevel, useWeeklyStreak } from '@/hooks/gamification';
 import { getDeviceCapabilities } from '@/lib/mobilePerf';
-import { canopy } from '@/lib/glass';
-import { Eyebrow } from '@/components/canopy/Eyebrow';
-import { LeafGlyph } from '@/components/canopy/LeafGlyph';
 import { EASE_CANOPY } from '@/motion/presets';
 import { cn } from '@/lib/utils';
-import { formatTierLabel, getTierTheme, GROWTH_TEXTURE_STYLE } from '@/lib/gamification/tiers';
+import { formatTierLabel } from '@/lib/gamification/tiers';
 import { TierProgressBar } from './TierProgressBar';
 import { WeeklyStreakChip } from './WeeklyStreakChip';
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone/50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 const Phase2DashboardChallengeStrip = lazy(
   () => import('./Phase2DashboardChallengeStrip'),
@@ -32,15 +40,15 @@ export interface ProgressWidgetProps {
 function ProgressWidgetSkeleton() {
   return (
     <div
-      className={cn('animate-pulse p-4', canopy.instrument)}
+      className="min-w-0 animate-pulse border border-line-dark bg-surface-2 p-5 motion-reduce:animate-none"
       aria-busy="true"
       aria-label="Loading progress"
     >
       <div className="flex gap-3">
-        <div className="h-12 w-12 rounded-leaf-xs bg-white/5" />
+        <div className="h-12 w-12 bg-bone/15" />
         <div className="flex-1 space-y-2">
-          <div className="h-4 w-32 rounded bg-white/10" />
-          <div className="h-2.5 w-full rounded-full bg-white/5" />
+          <div className="h-4 w-32 bg-bone/20" />
+          <div className="h-2.5 w-full bg-bone/15" />
         </div>
       </div>
     </div>
@@ -59,7 +67,7 @@ function ProgressWidgetComponent({ className }: ProgressWidgetProps) {
   if (isError || !level) {
     return (
       <div
-        className={cn(canopy.instrument, 'p-4 text-sm text-red-300/90', className)}
+        className={cn('border border-danger/40 bg-surface-1 p-5 text-sm text-danger', className)}
         role="alert"
       >
         Could not load your progress. Try again shortly.
@@ -67,7 +75,6 @@ function ProgressWidgetComponent({ className }: ProgressWidgetProps) {
     );
   }
 
-  const tierTheme = getTierTheme(level.tierKey);
   const nextThing =
     level.nextThreshold != null
       ? `${level.nextThreshold - level.lifetimeEarned} pts to next sub-level`
@@ -77,31 +84,31 @@ function ProgressWidgetComponent({ className }: ProgressWidgetProps) {
     <motion.section
       initial={reducedMotion ? undefined : { opacity: 0, y: 12 }}
       animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease: EASE_CANOPY }}
-      className={cn(canopy.instrument, 'p-4 sm:p-5', className)}
-      style={{ ...GROWTH_TEXTURE_STYLE, boxShadow: `0 18px 40px -20px ${tierTheme.glow}` }}
+      transition={{ duration: reducedMotion ? 0.15 : 0.45, ease: EASE_CANOPY }}
+      className={cn('relative min-w-0 border border-line-dark bg-surface-1 p-5 text-bone', className)}
       data-testid="progress-widget"
       aria-labelledby="progress-widget-heading"
     >
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <Eyebrow tone="verdant" rule={false}>Growth</Eyebrow>
+      <FrameTicks />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">Growth</span>
         <WeeklyStreakChip weeks={streak?.currentStreakWeeks ?? 0} />
       </div>
 
       <div className="relative flex items-start gap-3.5">
-        <LeafGlyph tone="verdant" size={44} live>
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-line-dark bg-void text-ember">
           <TreePine className="h-5 w-5" strokeWidth={2.2} aria-hidden />
-        </LeafGlyph>
+        </div>
 
         <div className="min-w-0 flex-1">
-          <h2 id="progress-widget-heading" className="type-display text-xl leading-none text-bone-50 sm:text-2xl">
+          <h2 id="progress-widget-heading" className="type-novel text-xl leading-tight text-bone sm:text-2xl">
             {formatTierLabel(level.tierName, level.subLevelLabel)}
           </h2>
 
           <TierProgressBar level={level} compact showLabels={false} className="mb-2 mt-3" />
 
-          <div className="flex items-start gap-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-bone-400">
-            <Target className="mt-px h-3 w-3 shrink-0 text-verdant-300" aria-hidden />
+          <div className="flex items-start gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">
+            <Target className="mt-px h-3 w-3 shrink-0 text-bone-2" aria-hidden />
             <span>{nextThing}</span>
           </div>
         </div>
@@ -113,11 +120,11 @@ function ProgressWidgetComponent({ className }: ProgressWidgetProps) {
 
       <Link
         to="/my-points"
-        className="group mt-4 flex items-center justify-between gap-2 rounded-leaf-xs border border-bone-50/[0.1] bg-ink-950/60 px-3.5 py-2.5 transition-[border-color,background-color] duration-500 ease-canopy hover:border-verdant-400/50 hover:bg-ink-900/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-verdant-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950"
+        className="group mt-4 flex min-h-11 items-center justify-between gap-2 border border-line-dark bg-surface-2 px-3.5 py-3 text-bone transition-colors duration-150 hover:border-ember hover:bg-ember/10 hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
         data-testid="progress-widget-my-progress-link"
       >
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-bone-200">My progress</span>
-        <ArrowUpRight className="h-4 w-4 text-bone-50/40 transition-all duration-300 ease-canopy group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-verdant-300" aria-hidden />
+        <span className="font-mono text-[11px] uppercase tracking-[0.12em]">My progress</span>
+        <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden />
       </Link>
     </motion.section>
   );

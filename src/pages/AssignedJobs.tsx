@@ -48,6 +48,17 @@ import { Z } from "@/lib/zIndex";
 // CONSTANTS
 // ============================================================================
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 const JOBS_PER_PAGE = 6;
 
 // ============================================================================
@@ -57,27 +68,27 @@ const JOBS_PER_PAGE = 6;
 const statusConfig: typeof JOB_STATUS_CONFIG = {
   active: {
     label: 'Active',
-    bgColor: 'bg-emerald-500/15',
-    borderColor: 'border-emerald-500/30',
-    textColor: 'text-emerald-400',
+    bgColor: 'bg-surface-2',
+    borderColor: 'border-line-dark',
+    textColor: 'text-bone-2',
   },
   completed: {
     label: 'Completed',
-    bgColor: 'bg-[#F4F7F2]/15',
-    borderColor: 'border-[#F4F7F2]/30',
-    textColor: 'text-[#F4F7F2]',
+    bgColor: 'bg-surface-1',
+    borderColor: 'border-line-dark',
+    textColor: 'text-bone-2',
   },
   paused: {
     label: 'Paused',
-    bgColor: 'bg-amber-500/15',
-    borderColor: 'border-amber-500/30',
-    textColor: 'text-amber-400',
+    bgColor: 'bg-surface-2',
+    borderColor: 'border-line-dark',
+    textColor: 'text-bone-2',
   },
   cancelled: {
     label: 'Cancelled',
-    bgColor: 'bg-red-500/15',
-    borderColor: 'border-red-500/30',
-    textColor: 'text-red-400',
+    bgColor: 'bg-danger/10',
+    borderColor: 'border-danger/40',
+    textColor: 'text-danger',
   },
 };
 
@@ -87,13 +98,13 @@ const statusConfig: typeof JOB_STATUS_CONFIG = {
 
 const JobCardSkeleton = memo(function JobCardSkeleton() {
   return (
-    <div className="rounded-xl border border-emerald-500/20 bg-[#0B100D]/80 p-3 sm:p-4 animate-pulse min-h-[60px]">
+    <div className="rounded-none border border-line-dark bg-surface-1 p-3 sm:p-4 motion-safe:animate-pulse motion-reduce:animate-none min-h-[60px]">
       <div className="flex items-center justify-between gap-2 sm:gap-3">
         <div className="flex-1">
-          <div className="h-4 w-28 sm:w-32 bg-white/10 rounded mb-1.5" />
-          <div className="h-3 w-16 sm:w-20 bg-white/5 rounded" />
+          <div className="h-4 w-28 sm:w-32 bg-bone/15 rounded-none mb-1.5" />
+          <div className="h-3 w-16 sm:w-20 bg-bone/15 rounded-none" />
         </div>
-        <div className="h-6 sm:h-7 w-10 sm:w-12 bg-emerald-500/10 rounded-lg" />
+        <div className="h-6 sm:h-7 w-10 sm:w-12 bg-bone/15 rounded-none" />
       </div>
     </div>
   );
@@ -108,25 +119,25 @@ const EmptyJobsState = memo(function EmptyJobsState() {
   return (
     <div className="flex flex-col items-center justify-center py-12 sm:py-16 px-4 text-center">
       <motion.div
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 flex items-center justify-center mb-4 sm:mb-5 border border-emerald-500/30"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="w-16 h-16 sm:w-20 sm:h-20 rounded-none    flex items-center justify-center mb-4 sm:mb-5 border border-line-dark"
       >
-        <Inbox className="w-8 h-8 sm:w-10 sm:h-10 text-emerald-400/60" />
+        <Inbox className="w-8 h-8 sm:w-10 sm:h-10 text-bone-2" />
       </motion.div>
       <motion.p
-        initial={{ y: 10, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.1 }}
-        className="text-base sm:text-lg text-white/70 font-semibold"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.15 }}
+        className="text-base sm:text-lg text-bone-2 font-semibold"
       >
         No Active Assignments
       </motion.p>
       <motion.p
-        initial={{ y: 10, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.2 }}
-        className="text-sm text-white/40 mt-1.5 sm:mt-2 max-w-[280px] sm:max-w-xs"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.15 }}
+        className="text-sm text-bone-2 mt-1.5 sm:mt-2 max-w-[280px] sm:max-w-xs"
       >
         Jobs assigned to you will appear here. Check back later!
       </motion.p>
@@ -142,15 +153,15 @@ interface ErrorStateProps {
 const ErrorState = memo(function ErrorState({ message, onRetry }: ErrorStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-10 sm:py-12 px-4 text-center">
-      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-red-500/10 flex items-center justify-center mb-3 sm:mb-4 border border-red-500/30">
-        <AlertTriangle className="w-7 h-7 sm:w-8 sm:h-8 text-red-400" />
+      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-none bg-danger/10 flex items-center justify-center mb-3 sm:mb-4 border border-danger/40">
+        <AlertTriangle className="w-7 h-7 sm:w-8 sm:h-8 text-danger" />
       </div>
-      <p className="text-sm sm:text-base text-red-400 font-semibold max-w-[280px] sm:max-w-none">{message}</p>
+      <p className="text-sm sm:text-base text-danger font-semibold max-w-[280px] sm:max-w-none">{message}</p>
       {onRetry && (
         <motion.button
-          whileTap={{ scale: 0.95 }}
+          whileTap={{ opacity: 0.85 }}
           onClick={onRetry}
-          className="mt-4 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-medium min-h-[48px] touch-manipulation active:bg-red-500/20 active:brightness-110"
+          className="mt-4 inline-flex items-center gap-2 px-5 py-3 rounded-none bg-danger/10 border border-danger/40 text-danger text-sm font-medium min-h-[48px] touch-manipulation active:bg-danger/10"
         >
           <RefreshCw className="w-4 h-4" />
           Try Again
@@ -178,19 +189,19 @@ const CircuitFilter = memo(function CircuitFilter({
   if (circuits.length <= 1) return null;
 
   return (
-    <div className="overflow-x-auto -mx-3 sm:-mx-1 px-3 sm:px-1 pb-1.5 scrollbar-hide overscroll-x-contain snap-x snap-mandatory">
-      <div className="flex gap-1.5 sm:gap-2.5 min-w-max">
+    <div className="w-full min-w-0 pb-2">
+      <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => onChange('All')}
           aria-label="Show all circuits"
           aria-pressed={activeCircuit === 'All'}
           className={cn(
-            'flex items-center gap-1 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-lg sm:rounded-xl border text-[11px] sm:text-sm font-medium transition-all min-h-[40px] sm:min-h-[44px] touch-manipulation whitespace-nowrap snap-start',
-            'active:scale-[0.97] active:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]',
+            'flex items-center gap-1 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-none border text-[11px] sm:text-sm font-medium transition-colors min-h-[44px] sm:min-h-[44px] touch-manipulation whitespace-nowrap snap-start',
+            '  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]',
             activeCircuit === 'All'
-              ? 'bg-emerald-500/25 text-emerald-300 border-emerald-500/50 shadow-lg shadow-emerald-500/10'
-              : 'bg-white/5 text-white/60 border-white/10 active:bg-white/15'
+              ? 'bg-ember/10 text-ember border-ember'
+              : 'bg-surface-2 text-bone-2 border-line-dark active:bg-surface-2'
           )}
         >
           <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden />
@@ -204,11 +215,11 @@ const CircuitFilter = memo(function CircuitFilter({
             aria-label={`Filter by circuit ${circuit}`}
             aria-pressed={activeCircuit === circuit}
             className={cn(
-              'flex items-center gap-1 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-lg sm:rounded-xl border text-[11px] sm:text-sm font-medium transition-all min-h-[40px] sm:min-h-[44px] touch-manipulation whitespace-nowrap snap-start',
-              'active:scale-[0.97] active:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]',
+              'flex items-center gap-1 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-none border text-[11px] sm:text-sm font-medium transition-colors min-h-[44px] sm:min-h-[44px] touch-manipulation whitespace-nowrap snap-start',
+              '  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]',
               activeCircuit === circuit
-                ? 'bg-emerald-500/25 text-emerald-300 border-emerald-500/50 shadow-lg shadow-emerald-500/10'
-                : 'bg-white/5 text-white/60 border-white/10 active:bg-white/15'
+                ? 'bg-ember/10 text-ember border-ember'
+                : 'bg-surface-2 text-bone-2 border-line-dark active:bg-surface-2'
             )}
           >
             <MapPin className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 flex-shrink-0" aria-hidden />
@@ -247,8 +258,8 @@ const Pagination = memo(function Pagination({
   const endItem = Math.min(currentPage * pageSize, totalItems);
 
   return (
-    <div className="flex items-center justify-between pt-3 sm:pt-4 mt-2 sm:mt-3 border-t border-white/10">
-      <span className="text-[11px] sm:text-xs text-white/50">
+    <div className="flex items-center justify-between pt-3 sm:pt-4 mt-2 sm:mt-3 border-t border-line-dark">
+      <span className="text-[11px] sm:text-xs text-bone-2">
         {startItem}–{endItem} of {totalItems}
       </span>
       <div className="flex items-center gap-1.5 sm:gap-2">
@@ -258,16 +269,16 @@ const Pagination = memo(function Pagination({
           disabled={currentPage === 1}
           aria-label="Previous page"
           className={cn(
-            'p-2 sm:p-2.5 rounded-xl border transition-all min-h-[44px] min-w-[44px] flex items-center justify-center touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D] disabled:focus-visible:ring-0',
-            'active:scale-[0.95]',
+            'p-2 sm:p-2.5 rounded-none border transition-all min-h-[44px] min-w-[44px] flex items-center justify-center touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D] disabled:focus-visible:ring-0',
+            '',
             currentPage === 1
-              ? 'border-white/5 text-white/20 cursor-not-allowed'
-              : 'border-white/20 text-white/70 active:bg-white/15 active:border-white/30'
+              ? 'border-dashed border-line-dark text-bone-2 cursor-not-allowed'
+              : 'border-line-dark text-bone-2 active:bg-surface-2 active:border-line-dark'
           )}
         >
           <ChevronLeft className="w-5 h-5" aria-hidden />
         </button>
-        <span className="text-xs sm:text-sm text-white/70 px-1.5 sm:px-2 tabular-nums font-medium min-w-[40px] sm:min-w-[48px] text-center" aria-live="polite">
+        <span className="text-xs sm:text-sm text-bone-2 px-1.5 sm:px-2 tabular-nums font-medium min-w-[44px] sm:min-w-[48px] text-center" aria-live="polite">
           {currentPage}/{totalPages}
         </span>
         <button
@@ -276,11 +287,11 @@ const Pagination = memo(function Pagination({
           disabled={currentPage === totalPages}
           aria-label="Next page"
           className={cn(
-            'p-2 sm:p-2.5 rounded-xl border transition-all min-h-[44px] min-w-[44px] flex items-center justify-center touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D] disabled:focus-visible:ring-0',
-            'active:scale-[0.95]',
+            'p-2 sm:p-2.5 rounded-none border transition-all min-h-[44px] min-w-[44px] flex items-center justify-center touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D] disabled:focus-visible:ring-0',
+            '',
             currentPage === totalPages
-              ? 'border-white/5 text-white/20 cursor-not-allowed'
-              : 'border-white/20 text-white/70 active:bg-white/15 active:border-white/30'
+              ? 'border-dashed border-line-dark text-bone-2 cursor-not-allowed'
+              : 'border-line-dark text-bone-2 active:bg-surface-2 active:border-line-dark'
           )}
         >
           <ChevronRight className="w-5 h-5" aria-hidden />
@@ -340,15 +351,15 @@ const JobListItem = memo(function JobListItem({
       aria-label={`View job ${job.job_name}${job.circuit ? `, circuit ${job.circuit}` : ''}${isSelected ? ', selected' : ''}`}
       aria-pressed={isSelected}
       className={cn(
-        'w-full text-left rounded-lg sm:rounded-xl border p-2.5 sm:p-3 transition-all min-h-[52px] touch-manipulation overflow-hidden',
-        'bg-gradient-to-br active:scale-[0.98] active:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]',
+        'w-full text-left rounded-none border p-2.5 sm:p-3 transition-all min-h-[52px] touch-manipulation overflow-hidden',
+        '   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]',
         isSelected
-          ? 'border-emerald-400/60 from-[#121A15]/90 via-[#0B100D]/95 to-[#0B100D]/90 shadow-lg shadow-emerald-500/20 ring-2 ring-emerald-400/40'
+          ? 'border-ember bg-ember/10 text-ember'
           : isSpanBased
-            ? 'border-blue-500/20 from-[#0B100D]/80 via-[#040605]/90 to-[#040605] active:border-blue-400/40'
+            ? 'border-line-dark bg-surface-1 hover:border-ember'
             : isExceeded
-              ? 'border-red-500/30 from-[#132308]/80 via-[#040605]/90 to-[#040605] active:border-red-500/50'
-              : 'border-emerald-500/20 from-[#0B100D]/80 via-[#040605]/90 to-[#040605] active:border-emerald-400/40'
+              ? 'border-danger/40 bg-surface-1 hover:border-danger'
+              : 'border-line-dark bg-surface-1 hover:border-ember'
       )}
     >
       <div className="flex items-center justify-between gap-1.5 sm:gap-2">
@@ -357,21 +368,21 @@ const JobListItem = memo(function JobListItem({
             <Briefcase
               className={cn(
                 'w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0',
-                isSelected ? 'text-emerald-300' : isExceeded && !isSpanBased ? 'text-red-400' : ''
+                isSelected ? 'text-ember' : isExceeded && !isSpanBased ? 'text-danger' : ''
               )}
               style={{
-                color: isSelected ? undefined : (isSpanBased ? 'rgb(141, 181, 42)' : isExceeded ? undefined : 'rgb(47, 164, 90)')
+                color: isSelected || isExceeded ? undefined : 'var(--bone-2)'
               }}
             />
-            <h4 className="font-semibold text-[12px] sm:text-sm text-white truncate leading-snug flex-1 min-w-0">
+            <h4 className="font-semibold text-[12px] sm:text-sm text-inherit truncate leading-snug flex-1 min-w-0">
               {job.job_name}
             </h4>
           </div>
           {(job.job_location || (canViewProgress && isSpanBased && spanProgress)) && (
-            <div className="flex items-center gap-1 mt-0.5 ml-4 sm:ml-5 text-[10px] sm:text-[11px] text-white/50">
+            <div className="flex items-center gap-1 mt-0.5 ml-4 sm:ml-5 text-[10px] sm:text-[11px] text-bone-2">
               {job.job_location && <span className="truncate">{job.job_location}</span>}
               {canViewProgress && isSpanBased && spanProgress && (
-                <span className="text-white/40 flex-shrink-0">
+                <span className="text-bone-2 flex-shrink-0">
                   • {spanProgress.completed}/{spanProgress.total > 0 ? spanProgress.total : '?'}
                 </span>
               )}
@@ -382,19 +393,19 @@ const JobListItem = memo(function JobListItem({
         {canViewProgress ? (
           <div
             className={cn(
-              'flex-shrink-0 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs font-bold tabular-nums',
+              'flex-shrink-0 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-none text-[10px] sm:text-xs font-bold tabular-nums',
               isSpanBased && spanProgressColors
-                ? cn(spanProgressColors.bg, 'border', spanProgressColors.border, spanProgressColors.text)
+                ? 'border border-line-dark bg-surface-2 text-bone'
                 : isExceeded
-                  ? 'bg-red-500/15 border border-red-500/30 text-red-400'
-                  : 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400'
+                  ? 'bg-danger/10 border border-danger/40 text-danger'
+                  : 'bg-surface-2 border border-line-dark text-bone-2'
             )}
           >
             {isSpanBased && spanProgress ? spanProgress.percentage : progress.percentage}%
           </div>
         ) : (
-          <div className="flex-shrink-0 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20">
-            <Lock className="w-3 h-3 text-emerald-400/60" />
+          <div className="flex-shrink-0 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-none bg-surface-2 border border-line-dark">
+            <Lock className="w-3 h-3 text-bone-2" />
           </div>
         )}
       </div>
@@ -459,8 +470,8 @@ const JobDetailPanel = memo(function JobDetailPanel({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-      className="fixed inset-0 bg-black/85 backdrop-blur-md"
+      transition={{ duration: 0.15 }}
+      className="fixed inset-0 bg-void/80"
       style={{ zIndex: Z.modal, 
         position: 'fixed',
         top: 0,
@@ -477,25 +488,22 @@ const JobDetailPanel = memo(function JobDetailPanel({
       onClick={onClose}
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        transition={{ duration: 0.2, ease: [0.25, 0.8, 0.25, 1] }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.15, ease: [0.25, 0.8, 0.25, 1] }}
         onClick={(e) => e.stopPropagation()}
         className={cn(
           'w-full max-w-md sm:max-w-lg overflow-hidden flex flex-col',
-          'rounded-leaf-sm border shadow-2xl',
-          isSpanBased ? 'border-emerald-500/30' : isExceeded ? 'border-red-500/30' : 'border-emerald-500/30'
+          'relative rounded-none border bg-void',
+          isSpanBased ? 'border-line-dark' : isExceeded ? 'border-danger/40' : 'border-line-dark'
         )}
         style={{
           maxHeight: 'calc(100dvh - 48px)',
-          background: isSpanBased
-            ? 'linear-gradient(135deg, rgba(11,16,13, 0.99) 0%, rgba(11,16,13, 0.98) 50%, rgba(11,16,13, 0.99) 100%)'
-            : isExceeded
-              ? 'linear-gradient(to bottom right, #132308, #0B100D, #040605)'
-              : 'linear-gradient(to bottom right, #0B100D, #0B100D, #0B100D)',
+          background: 'var(--void)',
         }}
       >
+        <FrameTicks />
         {/* Scrollable content */}
         <div className="flex-1 overflow-y-auto overscroll-contain">
           <div className="p-3.5 sm:p-5">
@@ -504,10 +512,10 @@ const JobDetailPanel = memo(function JobDetailPanel({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-2 sm:p-2.5 rounded-xl bg-white/5 border border-white/10 active:bg-white/15 active:border-white/25 transition-colors min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] flex items-center justify-center touch-manipulation focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+                className="p-2 sm:p-2.5 rounded-none bg-surface-2 border border-line-dark active:bg-surface-2 active:border-line-dark transition-colors min-h-[44px] min-w-[44px] sm:min-h-[44px] sm:min-w-[44px] flex items-center justify-center touch-manipulation focus-visible:outline focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
                 aria-label="Close job detail"
               >
-                <X className="w-4 h-4 sm:w-5 sm:h-5 text-white/60" aria-hidden />
+                <X className="w-4 h-4 sm:w-5 sm:h-5 text-bone-2" aria-hidden />
               </button>
             </div>
           
@@ -516,31 +524,32 @@ const JobDetailPanel = memo(function JobDetailPanel({
             <div className="flex items-center flex-wrap gap-2 mb-3">
               <span
                 className={cn(
-                  'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border',
+                  'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-none text-xs font-semibold border',
                   status.bgColor, status.borderColor, status.textColor
                 )}
               >
+                {(job.status === 'active' || job.status === 'completed') && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-verdant-500" />}
                 <Briefcase className="w-3 h-3" />
                 {status.label}
               </span>
               {isSpanBased && (
-                <span className="inline-flex items-center px-2 py-1 rounded-full text-[10px] font-semibold border border-blue-500/40 bg-blue-500/10 text-blue-200">
+                <span className="inline-flex items-center px-2 py-1 rounded-none text-[10px] font-semibold border border-blueprint/30 bg-blueprint/10 text-blueprint">
                   SPAN TRACKING
                 </span>
               )}
               {!isSpanBased && isExceeded && (
-                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-400 text-xs font-semibold">
+                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-none bg-danger/10 border border-danger/40 text-danger text-xs font-semibold">
                   <AlertTriangle className="w-3 h-3" />
                   Exceeded
                 </span>
               )}
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-white leading-tight mb-1">
+            <h2 className="type-novel text-2xl text-bone leading-tight mb-1">
               {job.job_name}
             </h2>
             {job.job_location && (
-              <p className="flex items-center gap-2 text-sm text-white/50">
-                <MapPin className="w-3.5 h-3.5 text-emerald-400/70" />
+              <p className="flex items-center gap-2 text-sm text-bone-2">
+                <MapPin className="w-3.5 h-3.5 text-bone-2" />
                 {job.job_location}
               </p>
             )}
@@ -548,47 +557,46 @@ const JobDetailPanel = memo(function JobDetailPanel({
 
         {/* Span-based Progress */}
         {isSpanBased && spanProgress && spanProgressColors && (
-          <div className={cn('rounded-xl border p-4 mb-4', canViewProgress ? cn(spanProgressColors.border, spanProgressColors.bg) : 'border-gray-500/30 bg-gray-500/15')}>
+          <div className={cn('rounded-none border p-4 mb-4', canViewProgress ? 'border-line-dark bg-surface-1' : 'border-line-dark bg-surface-1')}>
             {canViewProgress ? (
               <>
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
-                    <Ruler className="w-4 h-4 text-blue-400" />
-                    <span className="text-sm font-medium text-white/70">
+                    <Ruler className="w-4 h-4 text-blueprint" />
+                    <span className="text-sm font-medium text-bone-2">
                       {formatSpanProgressLabel(spanProgress)}
                     </span>
                   </div>
-                  <span className={cn('text-lg font-bold', spanProgressColors.text)}>
+                  <span className={cn('text-lg font-bold', 'text-bone')}>
                     {spanProgress.percentage}%
                   </span>
                 </div>
-                <div className={cn('relative w-full h-3 rounded-full overflow-hidden', spanProgressColors.bg)}>
+                <div className={cn('relative w-full h-3 rounded-none overflow-hidden', 'bg-surface-2')}>
                   <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${spanProgress.percentage}%` }}
-                    transition={{ duration: 0.4 }}
-                    className={cn('absolute inset-y-0 left-0 rounded-full bg-gradient-to-r', spanProgressColors.gradient)}
+                    initial={false} style={{ width: `${spanProgress.percentage}%` }}
+                    transition={{ duration: 0.15 }}
+                    className={cn('absolute inset-y-0 left-0 rounded-none ', 'bg-bone')}
                   />
                 </div>
                 <div className="grid grid-cols-3 gap-3 mt-4">
-                  <div className="text-center p-2 rounded-lg bg-white/5">
-                    <p className="text-[11px] text-white/50 mb-0.5">Done</p>
-                    <p className="text-base font-bold text-emerald-400">{spanProgress.completed.toLocaleString()}</p>
+                  <div className="text-center p-2 rounded-none bg-surface-2">
+                    <p className="text-[11px] text-bone-2 mb-0.5">Done</p>
+                    <p className="text-base font-bold text-bone-2">{spanProgress.completed.toLocaleString()}</p>
                   </div>
-                  <div className="text-center p-2 rounded-lg bg-white/5">
-                    <p className="text-[11px] text-white/50 mb-0.5">Goal</p>
-                    <p className="text-base font-bold text-[#F4F7F2]">{spanProgress.total > 0 ? spanProgress.total.toLocaleString() : '—'}</p>
+                  <div className="text-center p-2 rounded-none bg-surface-2">
+                    <p className="text-[11px] text-bone-2 mb-0.5">Goal</p>
+                    <p className="text-base font-bold text-bone-2">{spanProgress.total > 0 ? spanProgress.total.toLocaleString() : '—'}</p>
                   </div>
-                  <div className="text-center p-2 rounded-lg bg-white/5">
-                    <p className="text-[11px] text-white/50 mb-0.5">Left</p>
-                    <p className="text-base font-bold text-white/70">{spanProgress.total > 0 ? spanProgress.remaining.toLocaleString() : '—'}</p>
+                  <div className="text-center p-2 rounded-none bg-surface-2">
+                    <p className="text-[11px] text-bone-2 mb-0.5">Left</p>
+                    <p className="text-base font-bold text-bone-2">{spanProgress.total > 0 ? spanProgress.remaining.toLocaleString() : '—'}</p>
                   </div>
                 </div>
               </>
             ) : (
               <div className="flex items-center justify-center gap-2 py-3">
-                <Lock className="w-4 h-4 text-emerald-400/60" />
-                <span className="text-sm text-emerald-400/70 font-medium">
+                <Lock className="w-4 h-4 text-bone-2" />
+                <span className="text-sm text-bone-2 font-medium">
                   Progress visible to management only
                 </span>
               </div>
@@ -596,14 +604,9 @@ const JobDetailPanel = memo(function JobDetailPanel({
             
             {/* Add Update Button */}
             <motion.button
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ opacity: 0.85 }}
               onClick={() => setShowProgressForm(true)}
-              className="w-full mt-4 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold min-h-[48px] touch-manipulation"
-              style={{
-                background: 'linear-gradient(135deg, rgba(236,255,174, 1) 0%, rgba(221,255,133, 0.85) 50%, rgba(174,219,63, 1) 100%)',
-                color: '#040605',
-                boxShadow: '0 4px 16px rgba(221,255,133, 0.3)',
-              }}
+              className="w-full mt-4 inline-flex items-center justify-center gap-2 cta-ember cta-shape-leaf border px-4 py-3 text-sm font-semibold min-h-[48px] touch-manipulation focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
             >
               <Plus className="w-4 h-4" />
               Add Progress Update
@@ -613,21 +616,21 @@ const JobDetailPanel = memo(function JobDetailPanel({
 
         {/* Timeline-based Progress */}
         {!isSpanBased && (
-          <div className={cn('rounded-xl border p-4 mb-4', canViewProgress ? (isExceeded ? 'border-red-500/20 bg-red-500/5' : 'border-emerald-500/20 bg-emerald-500/5') : 'border-gray-500/30 bg-gray-500/15')}>
+          <div className={cn('rounded-none border p-4 mb-4', canViewProgress ? (isExceeded ? 'border-danger/40 bg-danger/10' : 'border-line-dark bg-surface-2') : 'border-line-dark bg-surface-1')}>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-sm font-medium text-white/70">Timeline</span>
+              <span className="text-sm font-medium text-bone-2">Timeline</span>
               {canViewProgress ? (
-                <span className={cn('text-lg font-bold', isExceeded ? 'text-red-400' : 'text-emerald-400')}>
+                <span className={cn('text-lg font-bold', isExceeded ? 'text-danger' : 'text-bone-2')}>
                   {progress.percentage}%
                 </span>
               ) : (
-                <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                  <Lock className="w-3 h-3 text-emerald-400/60" />
+                <div className="flex items-center gap-1.5 px-2 py-1 rounded-none bg-surface-2 border border-line-dark">
+                  <Lock className="w-3 h-3 text-bone-2" />
                 </div>
               )}
             </div>
-            <JobProgressBar startDate={job.start_date} endDate={job.end_date} size="md" showLabel={false} showExceededBadge={false} />
-            <div className="flex items-center justify-between mt-3 text-xs text-white/50">
+            <div className="[&_*]:!rounded-none [&_*]:!bg-none [&_[class*='bg-emerald']]:!bg-bone [&_[class*='bg-green']]:!bg-bone [&_[class*='text-emerald']]:!text-bone-2"><JobProgressBar startDate={job.start_date} endDate={job.end_date} size="md" showLabel={false} showExceededBadge={false} /></div>
+            <div className="flex items-center justify-between mt-3 text-xs text-bone-2">
               <span>{formatDateForDisplay(job.start_date)}</span>
               <span>{formatDateForDisplay(job.end_date)}</span>
             </div>
@@ -637,37 +640,37 @@ const JobDetailPanel = memo(function JobDetailPanel({
         {/* Info Sections */}
         <div className="space-y-3">
           {job.job_description && (
-            <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-              <div className="flex items-center gap-2 text-xs text-white/50 mb-2">
+            <div className="relative rounded-none border border-line-light bg-paper p-4">
+              <FrameTicks /><div className="flex items-center gap-2 type-instrument text-ink-2 mb-2">
                 <FileText className="w-3.5 h-3.5" />
                 Description
               </div>
-              <p className="text-sm text-white/70 leading-relaxed">
+              <p className="text-sm text-ink-2 leading-relaxed">
                 {job.job_description}
               </p>
             </div>
           )}
 
           {job.job_specs && (
-            <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-              <div className="flex items-center gap-2 text-xs text-white/50 mb-2">
+            <div className="relative rounded-none border border-line-light bg-paper p-4">
+              <FrameTicks /><div className="flex items-center gap-2 type-instrument text-ink-2 mb-2">
                 <Wrench className="w-3.5 h-3.5" />
                 Specifications
               </div>
-              <p className="text-sm text-white/70 leading-relaxed whitespace-pre-wrap">
+              <p className="text-sm text-ink-2 leading-relaxed whitespace-pre-wrap">
                 {job.job_specs}
               </p>
             </div>
           )}
 
           {job.milestones && job.milestones.length > 0 && (
-            <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+            <div className="relative rounded-none border border-line-light bg-paper p-4">
               <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2 text-xs text-white/50">
+                <FrameTicks /><div className="flex items-center gap-2 type-instrument text-ink-2">
                   <Target className="w-3.5 h-3.5" />
                   Milestones
                 </div>
-                <span className="text-xs font-semibold text-emerald-400">
+                <span className="text-xs font-semibold text-ink-2">
                   {milestoneProgress.completed}/{milestoneProgress.total}
                 </span>
               </div>
@@ -676,16 +679,16 @@ const JobDetailPanel = memo(function JobDetailPanel({
                   <div
                     key={milestone.id}
                     className={cn(
-                      'flex items-center gap-3 py-2 px-3 rounded-lg text-sm',
-                      milestone.is_completed ? 'bg-emerald-500/10' : 'bg-white/5'
+                      'flex items-center gap-3 py-2 px-3 rounded-none text-sm',
+                      milestone.is_completed ? 'bg-paper' : 'bg-paper'
                     )}
                   >
                     {milestone.is_completed ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                      <span className="inline-flex items-center gap-2"><span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" /><CheckCircle2 className="w-4 h-4 text-ink-2 flex-shrink-0" /></span>
                     ) : (
-                      <Circle className="w-4 h-4 text-white/30 flex-shrink-0" />
+                      <Circle className="w-4 h-4 text-ink-2 flex-shrink-0" />
                     )}
-                    <span className={cn(milestone.is_completed ? 'text-white/50 line-through' : 'text-white/80')}>
+                    <span className={cn(milestone.is_completed ? 'text-ink-2 line-through' : 'text-ink-2')}>
                       {milestone.title}
                     </span>
                   </div>
@@ -697,7 +700,7 @@ const JobDetailPanel = memo(function JobDetailPanel({
                   onClick={() => setShowAllMilestones(!showAllMilestones)}
                   aria-label={showAllMilestones ? "Show less milestones" : `Show ${job.milestones.length - 3} more milestones`}
                   aria-expanded={showAllMilestones}
-                  className="mt-3 text-xs text-emerald-400 active:text-emerald-300 min-h-[44px] px-3 -mx-3 touch-manipulation focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D] rounded"
+                  className="mt-3 text-xs text-ink-2 active:text-ink-2 min-h-[44px] px-3 -mx-3 touch-manipulation focus-visible:outline focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D] rounded-none"
                 >
                   {showAllMilestones ? 'Show less' : `Show ${job.milestones.length - 3} more`}
                 </button>
@@ -706,12 +709,12 @@ const JobDetailPanel = memo(function JobDetailPanel({
           )}
 
           {job.notes && (
-            <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-              <div className="flex items-center gap-2 text-xs text-white/50 mb-2">
+            <div className="relative rounded-none border border-line-light bg-paper p-4">
+              <FrameTicks /><div className="flex items-center gap-2 type-instrument text-ink-2 mb-2">
                 <ClipboardList className="w-3.5 h-3.5" />
                 Notes
               </div>
-              <p className="text-sm text-white/60 leading-relaxed">
+              <p className="text-sm text-ink-2 leading-relaxed">
                 {job.notes}
               </p>
             </div>
@@ -721,6 +724,7 @@ const JobDetailPanel = memo(function JobDetailPanel({
         </div>
 
         {showProgressForm && (
+          <div className="border-t border-line-dark bg-paper p-5 text-ink [&_*]:!rounded-none [&_*]:!shadow-none [&_*]:!bg-none [&_input]:!bg-paper [&_input]:!text-ink [&_textarea]:!bg-paper [&_textarea]:!text-ink [&_label]:!text-ink [&_p]:!text-ink-2 [&_button]:min-h-11 [&_button]:!border-line-light [&_button]:!bg-paper [&_button]:!text-ink [&_button[type=submit]]:!bg-ember [&_button[type=submit]]:!text-void [&_[class*='border-emerald']]:!border-line-light [&_[class*='text-emerald']]:!text-ink [&_[class*='bg-emerald']]:!bg-transparent [&_select]:!text-ink">
           <JobProgressUpdateForm
             job={job}
             onSubmit={() => {
@@ -729,6 +733,7 @@ const JobDetailPanel = memo(function JobDetailPanel({
             }}
             onCancel={() => setShowProgressForm(false)}
           />
+          </div>
         )}
       </motion.div>
     </motion.div>,
@@ -896,82 +901,39 @@ function AssignedJobs() {
 
   return (
     <DashboardLayout title="My Jobs" pageHeading>
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pb-4 pt-4 sm:pt-6">
-        {/* Premium Glass Header - Emerald Theme */}
-        <div className="mb-5 md:mb-6">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="relative"
-          >
-            <div 
-              className="relative overflow-hidden rounded-leaf-sm md:rounded-leaf border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
-              style={{
-                backdropFilter: 'blur(24px) saturate(180%)',
-                WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-                background: 'linear-gradient(145deg, rgba(11,16,13, 0.6) 0%, rgba(4,6,5, 0.5) 50%, rgba(4,6,5, 0.4) 100%)',
-                boxShadow: 'inset 0 0 15px rgba(94,232,152, 0.05), 0 8px 32px rgba(0,0,0,0.4)',
-              }}
-            >
-              <div className="absolute inset-0 opacity-70 pointer-events-none" style={{ background: 'linear-gradient(125deg, rgba(255,255,255,0.15) 0%, transparent 30%, transparent 70%, rgba(255,255,255,0.05) 100%)' }} />
-              <div className="absolute inset-0 opacity-50 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 50%)' }} />
-              <div className="absolute top-0 left-0 w-24 h-24 rounded-full opacity-30 pointer-events-none" style={{ background: 'radial-gradient(circle at 50% 50%, rgba(94,232,152,0.3) 0%, transparent 70%)', filter: 'blur(15px)' }} />
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-white/[0.15] to-transparent" />
-              <div className="absolute top-0 bottom-0 left-0 w-[1px] bg-gradient-to-b from-transparent via-white/[0.1] to-transparent" />
-              <div className="absolute top-0 bottom-0 right-0 w-[1px] bg-gradient-to-b from-transparent via-black/[0.1] to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-black/[0.15] to-transparent" />
-
-              <div className="relative px-5 py-4 md:px-7 md:py-5">
-                <div className="flex items-center gap-3 mb-3">
-                  <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, delay: 0.2 }} className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30">
-                    <Briefcase className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="text-[10px] uppercase text-emerald-200 font-mono font-medium tracking-[0.14em]">My Jobs</span>
-                  </motion.div>
-                  {assignedJobs.length > 0 && (
-                    <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, delay: 0.3 }} className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0B100D]/60 border border-emerald-500/20">
-                      <Sparkles className="w-3 h-3 text-emerald-400" />
-                      <span className="text-[9px] uppercase text-emerald-200/70 font-mono font-medium tracking-[0.14em]">{assignedJobs.length} Active</span>
-                    </motion.div>
-                  )}
-                </div>
-                <div className="flex items-center gap-4">
-                  <motion.div initial={{ scaleY: 0, opacity: 0 }} animate={{ scaleY: 1, opacity: 1 }} transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} className="w-1 h-14 md:h-16 rounded-full bg-gradient-to-b from-emerald-400 via-emerald-500 to-emerald-600 origin-top flex-shrink-0" style={{ boxShadow: '0 0 20px rgba(47,164,90, 0.4), 0 0 40px rgba(47,164,90, 0.2)' }} />
-                  <div className="flex-1 min-w-0">
-                    {enableAnimations ? (
-                      <TextEffect as="h1" preset="blurSlide" per="char" delay={0.15} className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]" segmentWrapperClassName="text-glow">
-                        Your Jobs
-                      </TextEffect>
-                    ) : (
-                      <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">Your Jobs</h1>
-                    )}
-                    <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.7 }} className="mt-1.5 md:mt-2 text-xs sm:text-sm text-emerald-200/50 font-medium leading-relaxed max-w-xl">
-                      View details and submit progress
-                    </motion.p>
-                  </div>
-                  {/* Quick Add Progress Button */}
-                  <motion.button
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.4, delay: 0.5 }}
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => setShowQuickProgress(true)}
-                    className="flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold min-h-[44px] touch-manipulation"
-                    style={{
-                      background: 'linear-gradient(135deg, rgba(236,255,174, 1) 0%, rgba(221,255,133, 0.85) 50%, rgba(174,219,63, 1) 100%)',
-                      color: '#040605',
-                      boxShadow: '0 4px 16px rgba(221,255,133, 0.3)',
-                    }}
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span className="hidden sm:inline">Add Progress</span>
-                    <span className="sm:hidden">Add</span>
-                  </motion.button>
-                </div>
-              </div>
+      <div className="w-full max-w-[1320px] mx-auto pb-4 pt-4 sm:pt-6">
+        <header className="relative mb-6 border border-line-dark bg-surface-1 p-5 text-bone sm:p-8">
+          <FrameTicks />
+          <div className="mb-5 flex flex-wrap items-center gap-3">
+            <span className="type-instrument text-bone-2">My Jobs</span>
+            {assignedJobs.length > 0 && (
+              <span className="type-instrument inline-flex items-center gap-2 border border-line-dark px-2.5 py-1.5 text-bone-2">
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-verdant-500" />
+                {assignedJobs.length} Active
+              </span>
+            )}
+          </div>
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <div className="min-w-0">
+              <h1 className="type-novel text-[clamp(2rem,5vw,4rem)]">
+                {enableAnimations ? (
+                  <TextEffect as="span" preset="blurSlide" per="char" delay={0.15}>Your</TextEffect>
+                ) : 'Your'}{' '}
+                <span className="type-editorial-alt">Jobs</span>
+              </h1>
+              <p className="mt-3 text-sm text-bone-2">View details and submit progress</p>
             </div>
-          </motion.div>
-        </div>
+            <motion.button
+              whileTap={{ opacity: 0.85 }}
+              onClick={() => setShowQuickProgress(true)}
+              className="cta-ember cta-shape-leaf inline-flex min-h-11 items-center gap-2 border px-5 py-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
+            >
+              <Plus className="h-4 w-4" aria-hidden />
+              <span className="hidden sm:inline">Add Progress</span>
+              <span className="sm:hidden">Add</span>
+            </motion.button>
+          </div>
+        </header>
 
         <div className="space-y-4">
           {error && <ErrorState message={error} onRetry={refetch} />}
@@ -997,23 +959,23 @@ function AssignedJobs() {
                 />
               )}
 
-              {/* Job List Container - Ultra compact on small screens */}
-              <div className="rounded-lg sm:rounded-leaf-sm border border-emerald-500/20 bg-gradient-to-br from-[#0B100D]/95 via-[#0B100D]/90 to-[#0B100D]/95 p-2.5 sm:p-4">
+              {/* Assignment ledger */}
+              <div className="relative rounded-none border border-line-dark bg-surface-1 p-3 sm:p-5">
                 <div className="flex items-center justify-between mb-2 sm:mb-3">
                   <div className="flex items-center gap-1 sm:gap-2">
-                    <Briefcase className="w-3 h-3 sm:w-4 sm:h-4 text-emerald-400" />
-                    <span className="text-[9px] sm:text-xs uppercase text-emerald-200/70 font-medium font-mono font-medium tracking-[0.14em]">
+                    <Briefcase className="w-3 h-3 sm:w-4 sm:h-4 text-bone-2" />
+                    <span className="type-instrument text-bone-2">
                       Select Job
                     </span>
                   </div>
-                  <span className="text-[9px] sm:text-xs text-white/40">
+                  <span className="text-[9px] sm:text-xs text-bone-2">
                     {filteredJobs.length} job{filteredJobs.length !== 1 ? 's' : ''}
                   </span>
                 </div>
 
                 {displayItems.length > 0 ? (
                   <>
-                    <div className="space-y-2 sm:space-y-2.5">
+                    <div className="space-y-2 sm:space-y-2.5 [&_*]:!rounded-none [&_*]:!shadow-none [&_*]:!bg-none [&_[class*='border-emerald']]:!border-line-dark [&_[class*='text-emerald']]:!text-bone-2 [&_[class*='bg-emerald']]:!bg-surface-2 [&_*]:motion-reduce:!transform-none" >
                       {paginatedDisplayItems.map((item) => {
                         if (item.type === 'group') {
                           // Render stacked job card for grouped jobs
@@ -1049,7 +1011,7 @@ function AssignedJobs() {
                   </>
                 ) : (
                   <div className="py-10 sm:py-8 text-center">
-                    <p className="text-sm text-white/50">No jobs in this circuit</p>
+                    <p className="text-sm text-bone-2">No jobs in this circuit</p>
                   </div>
                 )}
               </div>

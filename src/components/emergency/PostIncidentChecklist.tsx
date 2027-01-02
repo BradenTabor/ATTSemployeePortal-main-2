@@ -1,38 +1,35 @@
-import { motion } from 'framer-motion';
 import type { EmergencyActionPlanConfig } from '../../config/emergency/types';
 import { getTelUri } from '../../lib/emergency';
 
 const FOCUS_RING =
-  'focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900';
+  'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember';
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 interface PostIncidentChecklistProps {
   config: EmergencyActionPlanConfig;
 }
 
-const itemVariants = {
-  hidden: { opacity: 0, x: -8 },
-  visible: (i: number) => ({
-    opacity: 1,
-    x: 0,
-    transition: { delay: i * 0.07, duration: 0.4, ease: [0.25, 0.1, 0.25, 1] as const },
-  }),
-};
-
 function ChecklistStep({ step, children }: { step: number; children: React.ReactNode }) {
   return (
-    <motion.li
-      className="flex gap-4"
-      variants={itemVariants}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: '-20px' }}
-      custom={step - 1}
+    <li
+      className="relative flex min-w-0 gap-3 border border-line-light bg-paper p-4 text-ink sm:gap-4 sm:p-5"
     >
-      <span className="flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-b from-slate-600 to-slate-700 border border-slate-500/50 text-white font-bold text-sm flex items-center justify-center shadow-[0_2px_6px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.08)]">
+      <FrameTicks />
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-line-light font-mono text-[11px] tabular-nums text-ink">
         {step}
       </span>
-      <div className="flex-1 pt-0.5">{children}</div>
-    </motion.li>
+      <div className="min-w-0 flex-1 pt-0.5">{children}</div>
+    </li>
   );
 }
 
@@ -43,99 +40,98 @@ export default function PostIncidentChecklist({ config }: PostIncidentChecklistP
 
   return (
     <section
-      className="mt-8 pt-8"
+      className="mx-auto mt-8 w-full min-w-0 max-w-[1320px] pt-8 [overflow-wrap:anywhere]"
       aria-labelledby="post-incident-heading"
     >
-      <div className="border-t border-slate-700/60 mb-6" />
+      <div className="border-t border-line-dark mb-6" />
 
       <h2
         id="post-incident-heading"
-        className="text-xl font-bold text-white mb-6 flex items-center gap-3"
+        className="type-novel mb-6 text-[clamp(1.5rem,4vw,2rem)] leading-tight text-bone"
       >
-        <span className="w-10 h-10 rounded-xl bg-gradient-to-b from-slate-700 to-slate-800 border border-slate-600/50 flex items-center justify-center shadow-[0_2px_8px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.05)]" aria-hidden="true">
-          📋
-        </span>
-        When the emergency is under control
+        When the emergency is under <em className="type-editorial-alt font-normal">control</em>
       </h2>
 
-      <ol className="space-y-5 list-none p-0 m-0">
+      <ol className="m-0 list-none space-y-3 p-0">
         <ChecklistStep step={1}>
-          <p className="font-semibold text-white text-sm sm:text-base">Account for everyone.</p>
-          {primaryMuster && (
-            <p className="text-slate-400 text-sm mt-1.5">
+          <p className="font-semibold text-ink text-sm sm:text-base">Account for everyone.</p>
+          {config.siteDataVerified && primaryMuster && (
+            <p className="text-ink-2 text-sm mt-1.5">
               Report to muster point:{' '}
-              <span className="text-white font-medium">{primaryMuster.name}</span>
+              <span className="text-ink font-medium">{primaryMuster.name}</span>
             </p>
           )}
-          <p className="text-slate-400 text-sm mt-1">
-            Accountability Officer:{' '}
-            <span className="text-white font-medium">
-              {accountability.name} ({accountability.title})
-            </span>
-            {getTelUri(accountability.phone) && (
-              <>
-                {' — '}
-                <a
-                  href={getTelUri(accountability.phone)!}
-                  className={`text-red-300 hover:text-red-200 underline underline-offset-2 decoration-red-400/40 transition-colors ${FOCUS_RING}`}
-                  aria-label={`Call ${accountability.name}, Accountability Officer`}
-                >
-                  {accountability.phone}
-                </a>
-              </>
-            )}
-          </p>
+          {config.siteDataVerified && (
+            <p className="text-ink-2 text-sm mt-1">
+              Accountability Officer:{' '}
+              <span className="text-ink font-medium">
+                {accountability.name} ({accountability.title})
+              </span>
+              {getTelUri(accountability.phone) && (
+                <>
+                  {' — '}
+                  <a
+                    href={getTelUri(accountability.phone)!}
+                    className={`inline-flex min-h-11 items-center text-ink hover:text-ink underline underline-offset-2 decoration-ink/40 transition-colors motion-reduce:transition-none ${FOCUS_RING}`}
+                    aria-label={`Call ${accountability.name}, Accountability Officer`}
+                  >
+                    {accountability.phone}
+                  </a>
+                </>
+              )}
+            </p>
+          )}
         </ChecklistStep>
 
         <ChecklistStep step={2}>
-          <p className="font-semibold text-white text-sm sm:text-base">Preserve the scene.</p>
-          <p className="text-slate-400 text-sm mt-1.5 leading-relaxed">
+          <p className="font-semibold text-ink text-sm sm:text-base">Preserve the scene.</p>
+          <p className="text-ink-2 text-sm mt-1.5 leading-relaxed">
             Do not clean up, move equipment, or disturb the area until cleared by the Safety
             Officer and, if applicable, an OSHA investigator.
           </p>
         </ChecklistStep>
 
         <ChecklistStep step={3}>
-          <p className="font-semibold text-white text-sm sm:text-base">Document now, while it is fresh.</p>
-          <p className="text-slate-400 text-sm mt-1.5 leading-relaxed">
+          <p className="font-semibold text-ink text-sm sm:text-base">Document now, while it is fresh.</p>
+          <p className="text-ink-2 text-sm mt-1.5 leading-relaxed">
             Write down what happened: time, location, who was involved, what you saw. Take
             photos of the scene if it is safe to do so.
           </p>
         </ChecklistStep>
 
         <ChecklistStep step={4}>
-          <p className="font-semibold text-white text-sm sm:text-base">OSHA reporting deadlines:</p>
+          <p className="font-semibold text-ink text-sm sm:text-base">OSHA reporting deadlines:</p>
           <div className="mt-2 space-y-2">
-            <div className="bg-gradient-to-r from-red-950/60 to-red-950/30 border border-red-800/30 rounded-lg px-4 py-2.5">
-              <p className="text-red-200 text-sm font-medium">
+            <div className="bg-paper-2 border border-line-light px-4 py-2.5">
+              <p className="text-ink text-sm font-medium">
                 Fatality → {config.contacts.osha.reportingDeadlines.fatality}
               </p>
             </div>
-            <div className="bg-gradient-to-r from-amber-950/60 to-amber-950/30 border border-amber-800/30 rounded-lg px-4 py-2.5">
-              <p className="text-amber-200 text-sm font-medium">
+            <div className="bg-paper-2 border border-line-light px-4 py-2.5">
+              <p className="text-ink text-sm font-medium">
                 Hospitalization, amputation, or eye loss →{' '}
                 {config.contacts.osha.reportingDeadlines.hospitalization}
               </p>
             </div>
-            <p className="text-slate-400 text-sm mt-2">
+            <p className="text-ink-2 text-sm mt-2">
               Call OSHA:{' '}
               {getTelUri(oshaPhone) ? (
                 <a
                   href={getTelUri(oshaPhone)!}
-                  className={`text-red-300 hover:text-red-200 underline underline-offset-2 decoration-red-400/40 transition-colors ${FOCUS_RING}`}
+                  className={`inline-flex min-h-11 items-center text-ink hover:text-ink underline underline-offset-2 decoration-ink/40 transition-colors motion-reduce:transition-none ${FOCUS_RING}`}
                   aria-label="Call OSHA to report incident"
                 >
                   {oshaPhone}
                 </a>
               ) : (
-                <span className="text-white">{oshaPhone}</span>
+                <span className="text-ink">{oshaPhone}</span>
               )}{' '}
               or{' '}
               <a
                 href={config.contacts.osha.reportUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`text-red-300 hover:text-red-200 underline underline-offset-2 decoration-red-400/40 transition-colors ${FOCUS_RING}`}
+                className={`inline-flex min-h-11 items-center text-ink hover:text-ink underline underline-offset-2 decoration-ink/40 transition-colors motion-reduce:transition-none ${FOCUS_RING}`}
                 aria-label="Report incident to OSHA online"
               >
                 report online
@@ -145,16 +141,18 @@ export default function PostIncidentChecklist({ config }: PostIncidentChecklistP
         </ChecklistStep>
 
         <ChecklistStep step={5}>
-          <p className="font-semibold text-white text-sm sm:text-base">Check on your people.</p>
-          <p className="text-slate-400 text-sm mt-1.5 leading-relaxed">
+          <p className="font-semibold text-ink text-sm sm:text-base">Check on your people.</p>
+          <p className="text-ink-2 text-sm mt-1.5 leading-relaxed">
             Witnessing a serious incident is traumatic. Check in with workers who were nearby.
             It is normal to feel shaken, anxious, or upset. Encourage anyone struggling to
             speak with a supervisor or contact the Employee Assistance Program (EAP).
           </p>
-          <p className="text-slate-600 text-xs mt-3 italic">
-            Information outdated? Contact {config.contacts.safetyOfficer.name} (
-            {config.contacts.safetyOfficer.phone})
-          </p>
+          {config.siteDataVerified && (
+            <p className="text-ink-2 text-xs mt-3 italic">
+              Information outdated? Contact {config.contacts.safetyOfficer.name} (
+              {config.contacts.safetyOfficer.phone})
+            </p>
+          )}
         </ChecklistStep>
       </ol>
     </section>

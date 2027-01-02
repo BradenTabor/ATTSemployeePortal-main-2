@@ -7,7 +7,7 @@ import { AwardPointsModal } from '../admin/manual-awards/AwardPointsModal';
 import { useManualAwardsModal } from '../../hooks/useManualAwardsModal';
 import { Z } from '../../lib/zIndex';
 
-/** Floating entry for granted non-admins (and admins outside /admin/rewards). */
+/** Dock entry for granted non-admins (and admins outside /admin/rewards). */
 export function ManualAwardsGlobalEntry() {
   const { canAward, isOpen, initialRecipient, openAwardModal, closeAwardModal } =
     useManualAwardsModal();
@@ -19,13 +19,15 @@ export function ManualAwardsGlobalEntry() {
       <button
         type="button"
         onClick={() => openAwardModal()}
-        className="group fixed bottom-safe-4 right-4 sm:bottom-safe-6 sm:right-6 flex h-12 items-center gap-2.5 rounded-leaf-r-sm border border-bone-50/30 bg-[linear-gradient(135deg,#F4F7F2_0%,#C8FFD4_100%)] px-4 font-semibold text-ink-950 shadow-[0_2px_6px_rgba(0,0,0,0.5),0_18px_36px_-18px_rgba(61,220,132,0.8)] transition-[transform,box-shadow] duration-500 ease-canopy hover:-translate-y-0.5 hover:shadow-glow active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verdant-400"
-        style={{ zIndex: Z.nav }}
+        data-canopy-award-shortcut
+        className="bg-surface-1 text-bone border-line-dark hover:bg-surface-2 hover:border-bone/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember !fixed bottom-[var(--canopy-dock-inset)] right-[max(12px,env(safe-area-inset-right,0px))] flex h-11 w-11 items-center justify-center rounded-none border transition-colors duration-150 active:brightness-95 motion-reduce:transition-none"
+        style={{ zIndex: Math.max(Z.nav, 41) }}
         aria-label="Award points to a teammate"
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
       >
-        <span aria-hidden className="pointer-events-none absolute -inset-1 -z-10 rounded-leaf-r-sm bg-verdant-400/30 blur-md animate-breathe" />
-        <Gift className="h-4 w-4 transition-transform duration-500 ease-canopy group-hover:-rotate-12" aria-hidden />
-        <span className="hidden font-mono text-[11px] uppercase tracking-[0.18em] sm:inline">Award</span>
+        <Gift className="h-5 w-5 shrink-0" aria-hidden />
+        <span aria-hidden className="sr-only">Award</span>
       </button>
       <AwardPointsModal
         isOpen={isOpen}

@@ -1,5 +1,4 @@
 import { useState, useCallback, useMemo } from "react";
-import { motion } from "framer-motion";
 import {
   Shield,
   Save,
@@ -172,24 +171,26 @@ Bad output (violates rules — DO NOT imitate):
 Why it's bad: includes statistics, reads like a system log, no warmth, no greeting, no sign-off.`;
 }
 
-// ─── Animation variants ──────────────────────────────────────────────────────
+// ─── Presentation primitives ─────────────────────────────────────────────────
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.06, delayChildren: 0.05 },
-  },
-};
+const FIELD =
+  "min-h-11 min-w-0 max-w-full rounded-none border border-line-light bg-[#F7F6F2] px-3 py-2.5 text-base text-ink placeholder:text-ink-2 " +
+  "[color-scheme:light] transition-colors focus:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
+const FIELD_LABEL = "type-instrument text-ink-2";
+const PAPER_SECONDARY =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-light bg-paper px-4 py-2.5 text-sm font-medium text-ink " +
+  "transition-colors hover:bg-[#DDDAD3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed motion-reduce:transition-none";
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.35, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] },
-  },
-};
+function FrameTicks({ paper = false }: { paper?: boolean }) {
+  return (
+    <span aria-hidden="true" className={`pointer-events-none absolute inset-px !m-0 ${paper ? "text-ink-2" : "text-bone-2"}`}>
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 // ─── Shared sub-components ───────────────────────────────────────────────────
 
@@ -198,31 +199,33 @@ function BasePromptViewer() {
   const promptText = useMemo(() => getBaseSystemPrompt(), []);
 
   return (
-    <div className="rounded-lg border border-white/10 bg-white/[0.02] overflow-hidden">
+    <div className="min-w-0 border border-line-light bg-[#E6E4DF]">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-4 py-3 text-left group hover:bg-white/[0.02] transition-colors"
+        aria-expanded={open}
+        className="group flex min-h-11 w-full items-center justify-between gap-2 px-3 py-3 text-left transition-colors hover:bg-[#DDDAD3] focus-visible:outline-ember motion-reduce:transition-none sm:px-4"
       >
-        <div className="flex items-center gap-2">
-          <Eye className="w-4 h-4 text-[#F4F7F2]/60" />
-          <span className="text-sm font-medium text-white/80">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <Eye className="h-4 w-4 shrink-0 text-ink-2" aria-hidden />
+          <span className="text-sm font-medium text-ink">
             Current Base Prompt
           </span>
-          <span className="text-xs text-white/30">
+          <span className="text-xs text-ink-2">
             (read-only)
           </span>
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-white/40 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          className={`h-4 w-4 shrink-0 text-ink-2 transition-transform duration-150 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+          aria-hidden
         />
       </button>
       {open && (
-        <div className="px-4 pb-4 border-t border-white/5">
-          <p className="text-xs text-white/40 mt-3 mb-2">
+        <div className="border-t border-line-light px-3 pb-4 sm:px-4">
+          <p className="mb-3 mt-3 text-sm leading-relaxed text-ink-2">
             This is the system prompt sent to the AI. It asks for 230–280 character messages. Your AI Parameters (body max) set the truncation ceiling if the model overshoots. Review it to decide if you need to add custom instructions below.
           </p>
-          <pre className="whitespace-pre-wrap text-xs text-white/60 font-mono leading-relaxed bg-black/30 rounded-lg p-3 max-h-[400px] overflow-y-auto border border-white/5 select-all">
+          <pre className="max-h-[400px] max-w-full select-all overflow-y-auto whitespace-pre-wrap break-words border border-line-light bg-paper p-3 font-mono text-xs leading-relaxed text-ink">
             {promptText}
           </pre>
         </div>
@@ -233,15 +236,15 @@ function BasePromptViewer() {
 
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <motion.div
-      variants={itemVariants}
-      className="rounded-xl border border-[#E4EAE1]/15 bg-white/[0.03] p-4 sm:p-5 space-y-4"
-    >
-      <h3 className="text-sm font-semibold text-[#E4EAE1]/80 uppercase tracking-wider">
+    <section className="relative min-w-0 border border-line-dark bg-surface-1">
+      <FrameTicks paper />
+      <h3 className="border-b border-line-dark px-4 py-3 font-display text-xl font-semibold leading-tight tracking-tight text-bone sm:px-6 sm:py-4 sm:text-2xl">
         {title}
       </h3>
-      {children}
-    </motion.div>
+      <div className="space-y-4 bg-paper p-4 text-ink [--canopy-disabled-text:#6A6966] [--line-dark:rgba(39,38,37,0.16)] sm:p-6">
+        {children}
+      </div>
+    </section>
   );
 }
 
@@ -257,21 +260,22 @@ function Toggle({
   description?: string;
 }) {
   return (
-    <label className="flex items-start gap-3 cursor-pointer group">
-      <div className="relative mt-0.5">
+    <label className="group flex min-h-11 cursor-pointer items-start gap-3">
+      <div className="relative flex h-11 w-12 shrink-0 items-center">
         <input
           type="checkbox"
+          role="switch"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
           className="sr-only peer"
         />
-        <div className="w-11 h-6 rounded-full transition-colors peer-checked:bg-[#F4F7F2]/80 bg-white/10 peer-focus-visible:ring-2 peer-focus-visible:ring-[#F4F7F2]/60" />
-        <div className="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+        <div className="h-7 w-12 border border-ink-2 bg-[#DDDAD3] transition-colors peer-checked:border-ember peer-checked:bg-ember/10 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ember motion-reduce:transition-none" />
+        <div className="absolute left-1 top-3 h-5 w-5 bg-ink-2 transition-transform peer-checked:translate-x-5 peer-checked:bg-ink motion-reduce:transition-none" />
       </div>
-      <div>
-        <span className="text-sm font-medium text-white/90">{label}</span>
+      <div className="min-w-0 py-1">
+        <span className="text-base font-medium text-ink">{label}</span>
         {description && (
-          <p className="text-xs text-white/40 mt-0.5">{description}</p>
+          <p className="mt-1 text-sm leading-relaxed text-ink-2">{description}</p>
         )}
       </div>
     </label>
@@ -294,9 +298,9 @@ function NumberInput({
   suffix?: string;
 }) {
   return (
-    <div className="flex flex-col gap-1">
-      <label className="text-xs font-medium text-white/60">{label}</label>
-      <div className="flex items-center gap-2">
+    <div className="flex min-w-0 flex-col gap-2">
+      <label className={FIELD_LABEL}>{label}</label>
+      <div className="flex min-w-0 items-center gap-2">
         <input
           type="number"
           value={value}
@@ -306,9 +310,9 @@ function NumberInput({
           }}
           min={min}
           max={max}
-          className="w-24 rounded-lg border border-white/10 bg-white/[0.05] px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F7F2]/60"
+          className={`${FIELD} w-full tabular-nums sm:w-24`}
         />
-        {suffix && <span className="text-xs text-white/40">{suffix}</span>}
+        {suffix && <span className="type-instrument shrink-0 text-ink-2">{suffix}</span>}
       </div>
     </div>
   );
@@ -324,15 +328,15 @@ function HourPicker({
   onChange: (v: number) => void;
 }) {
   return (
-    <div className="flex flex-col gap-1">
-      <label className="text-xs font-medium text-white/60">{label}</label>
+    <div className="flex min-w-0 flex-col gap-2">
+      <label className={FIELD_LABEL}>{label}</label>
       <select
         value={value}
         onChange={(e) => onChange(parseInt(e.target.value, 10))}
-        className="rounded-lg border border-white/10 bg-white/[0.05] px-3 py-2 text-sm text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F7F2]/60"
+        className={`${FIELD} w-full`}
       >
         {HOUR_OPTIONS.map((h) => (
-          <option key={h} value={h} className="bg-[#121A15] text-white">
+          <option key={h} value={h} className="bg-paper text-ink">
             {formatCentralTime(h)}
           </option>
         ))}
@@ -353,26 +357,26 @@ function SaveBar({
   hasChanges: boolean;
 }) {
   return (
-    <motion.div variants={itemVariants} className="flex items-center gap-3 pt-2">
+    <div className="grid gap-3 border-t border-line-dark pt-4 sm:flex sm:items-center">
       <button
         type="button"
         onClick={onSave}
         disabled={isPending || !hasChanges}
-        className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#F4F7F2] to-[#8DF5A8] px-5 py-2.5 text-sm font-semibold text-[#040605] shadow-lg shadow-[#F4F7F2]/20 transition-all hover:shadow-[#F4F7F2]/30 disabled:opacity-40 disabled:cursor-not-allowed"
+        className="cta-ember cta-shape-leaf anim-lift inline-flex min-h-11 items-center justify-center gap-2 border px-5 py-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed motion-reduce:transition-none"
       >
-        <Save className="w-4 h-4" />
+        <Save className="h-4 w-4 shrink-0" aria-hidden />
         {isPending ? "Saving..." : "Save Changes"}
       </button>
       <button
         type="button"
         onClick={onReset}
         disabled={isPending}
-        className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-white/60 transition-all hover:text-white/90 hover:border-white/20 disabled:opacity-40"
+        className="cta-paper inline-flex min-h-11 items-center justify-center gap-2 rounded-none border px-4 py-3 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed motion-reduce:transition-none"
       >
-        <RotateCcw className="w-4 h-4" />
+        <RotateCcw className="h-4 w-4 shrink-0" aria-hidden />
         Reset to Defaults
       </button>
-    </motion.div>
+    </div>
   );
 }
 
@@ -429,7 +433,7 @@ function AnnouncementsTab() {
   if (isLoading) return <SettingsLoader />;
 
   return (
-    <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-4">
+    <div className="anim-stagger min-w-0 space-y-4 sm:space-y-6">
       <SectionCard title="Auto-Generation">
         <Toggle
           label="Enable AI Safety Announcements"
@@ -457,6 +461,7 @@ function AnnouncementsTab() {
               <button
                 key={key}
                 type="button"
+                aria-pressed={active}
                 onClick={() =>
                   patch({
                     schedule_days: active
@@ -464,10 +469,10 @@ function AnnouncementsTab() {
                       : [...config.schedule_days, key],
                   })
                 }
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                className={`min-h-11 min-w-11 rounded-none border px-3 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] transition-colors focus-visible:outline-ember motion-reduce:transition-none ${
                   active
-                    ? "bg-[#F4F7F2]/20 text-[#F4F7F2] border border-[#F4F7F2]/40"
-                    : "bg-white/[0.03] text-white/40 border border-white/10 hover:text-white/60"
+                    ? "border-ember bg-ember/10 text-ink"
+                    : "border-line-light bg-paper text-ink-2 hover:bg-[#DDDAD3] hover:text-ink"
                 }`}
               >
                 {label}
@@ -478,7 +483,7 @@ function AnnouncementsTab() {
       </SectionCard>
 
       <SectionCard title="AI Parameters">
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <NumberInput label="Data Window" value={config.window_hours} onChange={(v) => patch({ window_hours: v })} min={1} max={168} suffix="hours" />
           <NumberInput label="Min Submissions" value={config.min_submissions} onChange={(v) => patch({ min_submissions: v })} min={0} max={100} />
           <NumberInput label="Body Max Chars" value={config.body_max_chars} onChange={(v) => patch({ body_max_chars: v })} min={50} max={1000} />
@@ -490,18 +495,19 @@ function AnnouncementsTab() {
       <SectionCard title="AI System Prompt">
         <BasePromptViewer />
 
-        <div className="mt-5 pt-4 border-t border-white/10">
+        <div className="mt-5 border-t border-line-light pt-4">
           <div className="flex items-center gap-2 mb-2">
-            <h4 className="text-xs text-[#E4EAE1]/80 uppercase font-mono font-medium tracking-[0.14em]">
+            <h4 className={FIELD_LABEL}>
               Custom Instructions
             </h4>
             {config.custom_prompt_instructions.length > 0 && (
-              <span className="px-1.5 py-0.5 rounded bg-[#F4F7F2]/20 text-[10px] font-semibold text-[#F4F7F2]">
+              <span className="type-instrument inline-flex items-center gap-1.5 border border-line-light bg-paper px-2 py-1 text-ink">
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-verdant-500" />
                 Active
               </span>
             )}
           </div>
-          <p className="text-xs text-white/40 mb-2">
+          <p className="mb-2 text-sm leading-relaxed text-ink-2">
             These instructions are appended to the base prompt above. The AI will follow both sets of instructions when generating announcements.
           </p>
           <textarea
@@ -510,21 +516,21 @@ function AnnouncementsTab() {
             maxLength={2000}
             rows={4}
             placeholder="e.g. Focus on heat safety during summer months, always mention hydration breaks..."
-            className="w-full rounded-lg border border-white/10 bg-white/[0.05] px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F7F2]/60 resize-y"
+            className={`${FIELD} w-full resize-y`}
           />
-          <div className="flex items-center justify-between mt-1">
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <div>
               {config.custom_prompt_instructions.length > 0 && (
                 <button
                   type="button"
                   onClick={() => patch({ custom_prompt_instructions: "" })}
-                  className="text-xs text-red-400/70 hover:text-red-400 transition-colors"
+                  className="min-h-11 text-left text-sm text-ink underline decoration-danger underline-offset-4 transition-colors hover:text-danger focus-visible:outline-ember motion-reduce:transition-none"
                 >
                   Clear custom instructions
                 </button>
               )}
             </div>
-            <p className="text-xs text-white/30">
+            <p className="font-mono text-[11px] tabular-nums text-ink-2">
               {config.custom_prompt_instructions.length}/2000
             </p>
           </div>
@@ -532,7 +538,7 @@ function AnnouncementsTab() {
       </SectionCard>
 
       <SaveBar onSave={handleSave} onReset={handleReset} isPending={saveMutation.isPending} hasChanges={draft !== null} />
-    </motion.div>
+    </div>
   );
 }
 
@@ -602,7 +608,7 @@ function BriefingsTab() {
   if (isLoading) return <SettingsLoader />;
 
   return (
-    <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-4">
+    <div className="anim-stagger min-w-0 space-y-4 sm:space-y-6">
       <SectionCard title="Briefing Requirement">
         <Toggle
           label="Enable Daily Safety Briefing"
@@ -613,14 +619,14 @@ function BriefingsTab() {
       </SectionCard>
 
       <SectionCard title="Required Roles">
-        <p className="text-xs text-white/40 mb-3">
+        <p className="mb-3 text-sm leading-relaxed text-ink-2">
           Only users with these roles will be required to complete the daily briefing.
         </p>
         <div className="flex flex-wrap gap-3">
           {ALL_ROLES.map(({ key, label }) => {
             const active = config.required_roles.includes(key);
             return (
-              <label key={key} className="flex items-center gap-2 cursor-pointer">
+              <label key={key} className="flex min-h-11 cursor-pointer items-center gap-3 border border-line-light px-3 py-2 transition-colors hover:bg-[#DDDAD3] motion-reduce:transition-none">
                 <input
                   type="checkbox"
                   checked={active}
@@ -631,9 +637,9 @@ function BriefingsTab() {
                         : [...config.required_roles, key],
                     })
                   }
-                  className="rounded border-white/20 bg-white/[0.05] text-[#F4F7F2] focus-visible:ring-[#F4F7F2]/60"
+                  className="h-5 w-5 shrink-0 rounded-none accent-ember focus-visible:outline-ember"
                 />
-                <span className="text-sm text-white/80">{label}</span>
+                <span className="text-sm text-ink">{label}</span>
               </label>
             );
           })}
@@ -670,14 +676,14 @@ function BriefingsTab() {
       </SectionCard>
 
       <SectionCard title="Questions (JSON Editor)">
-        <p className="text-xs text-white/40 mb-2">
+        <p className="mb-2 text-sm leading-relaxed text-ink-2">
           Edit the question pool as JSON. Knowledge questions need correctOptionId and explanation so
           workers see the right answer. Check-ins use kind: "checkin" plus optional coaching. Questions
           rotate daily by day-of-year; a live hazard/PPE question is injected when field data exists.
         </p>
         {questionsJsonError && (
-          <div className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300 mb-2">
-            <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+          <div role="alert" className="mb-2 flex items-start gap-2 border border-danger/50 bg-danger/10 px-3 py-3 text-sm text-ink">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden />
             {questionsJsonError}
           </div>
         )}
@@ -698,7 +704,7 @@ function BriefingsTab() {
             }
           }}
           rows={16}
-          className="w-full rounded-lg border border-white/10 bg-white/[0.05] px-3 py-2 text-xs font-mono text-white placeholder-white/30 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F7F2]/60 resize-y"
+          className={`${FIELD} w-full resize-y font-mono sm:text-sm`}
           spellCheck={false}
         />
       </SectionCard>
@@ -706,38 +712,38 @@ function BriefingsTab() {
       <SectionCard title="Static Content">
         <div className="space-y-4">
           <div>
-            <label className="text-xs font-medium text-white/60 block mb-1">Tree Service Safety Standards</label>
+            <label className={`${FIELD_LABEL} mb-2 block`}>Tree Service Safety Standards</label>
             <textarea
               value={config.tree_service_standard_text}
               onChange={(e) => patch({ tree_service_standard_text: e.target.value })}
               rows={5}
-              className="w-full rounded-lg border border-white/10 bg-white/[0.05] px-3 py-2 text-sm text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F7F2]/60 resize-y"
+              className={`${FIELD} w-full resize-y`}
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-white/60 block mb-1">Personalized Fallback Text</label>
+            <label className={`${FIELD_LABEL} mb-2 block`}>Personalized Fallback Text</label>
             <textarea
               value={config.personalized_fallback_text}
               onChange={(e) => patch({ personalized_fallback_text: e.target.value })}
               rows={2}
-              className="w-full rounded-lg border border-white/10 bg-white/[0.05] px-3 py-2 text-sm text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F7F2]/60 resize-y"
+              className={`${FIELD} w-full resize-y`}
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-white/60 block mb-1">Safety Tips (one per line)</label>
+            <label className={`${FIELD_LABEL} mb-2 block`}>Safety Tips (one per line)</label>
             <textarea
               value={config.safety_tips.join("\n")}
               onChange={(e) => patch({ safety_tips: e.target.value.split("\n").filter((s) => s.trim().length > 0) })}
               rows={6}
-              className="w-full rounded-lg border border-white/10 bg-white/[0.05] px-3 py-2 text-sm text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F7F2]/60 resize-y"
+              className={`${FIELD} w-full resize-y`}
             />
-            <p className="text-xs text-white/30 text-right mt-1">{config.safety_tips.length} tips</p>
+            <p className="mt-1 text-right font-mono text-[11px] tabular-nums text-ink-2">{config.safety_tips.length} tips</p>
           </div>
         </div>
       </SectionCard>
 
       <SaveBar onSave={handleSave} onReset={handleReset} isPending={saveMutation.isPending} hasChanges={draft !== null} />
-    </motion.div>
+    </div>
   );
 }
 
@@ -791,7 +797,7 @@ function RewardsTab() {
   if (isLoading) return <SettingsLoader />;
 
   return (
-    <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-4">
+    <div className="anim-stagger min-w-0 space-y-4 sm:space-y-6">
       <SectionCard title="Rewards System">
         <Toggle
           label="Enable Reward Points"
@@ -802,7 +808,7 @@ function RewardsTab() {
       </SectionCard>
 
       <SectionCard title="Claim Window (Central Time)">
-        <p className="text-xs text-white/40 mb-3">
+        <p className="mb-3 text-sm leading-relaxed text-ink-2">
           Users can claim announcement reward points during this daily window. The DB trigger enforces these hours.
         </p>
         <div className="flex flex-col sm:flex-row gap-4">
@@ -818,15 +824,15 @@ function RewardsTab() {
           />
         </div>
         {config.claim_window_start_hour_central >= config.claim_window_end_hour_central && (
-          <div className="flex items-center gap-2 mt-2 text-xs text-amber-400">
-            <AlertTriangle className="w-4 h-4" />
+          <div role="alert" className="mt-2 flex items-start gap-2 border border-danger/50 bg-danger/10 px-3 py-3 text-sm text-ink">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden />
             Start hour must be before end hour.
           </div>
         )}
       </SectionCard>
 
       <SectionCard title="Point Values">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <NumberInput label="Announcement Claim" value={config.announcement_points} onChange={(v) => patch({ announcement_points: v })} min={0} max={100} suffix="pts" />
           <NumberInput label="Full Compliance" value={config.full_compliance_points} onChange={(v) => patch({ full_compliance_points: v })} min={0} max={100} suffix="pts" />
           <NumberInput label="Partial Compliance" value={config.partial_compliance_points} onChange={(v) => patch({ partial_compliance_points: v })} min={0} max={100} suffix="pts" />
@@ -836,43 +842,43 @@ function RewardsTab() {
       </SectionCard>
 
       <SectionCard title="Override Dates">
-        <p className="text-xs text-white/40 mb-3">
+        <p className="mb-3 text-sm leading-relaxed text-ink-2">
           On these dates, the claim window is open all day (e.g., when the cron ran late).
         </p>
-        <div className="flex items-center gap-2 mb-3">
+        <div className="mb-3 flex min-w-0 items-center gap-2">
           <input
             type="date"
             value={newOverrideDate}
             onChange={(e) => setNewOverrideDate(e.target.value)}
-            className="rounded-lg border border-white/10 bg-white/[0.05] px-3 py-2 text-sm text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F7F2]/60"
+            className={`${FIELD} w-full flex-1`}
           />
           <button
             type="button"
             onClick={addOverrideDate}
             disabled={!newOverrideDate}
-            className="flex items-center gap-1 rounded-lg bg-[#F4F7F2]/20 px-3 py-2 text-sm font-medium text-[#F4F7F2] transition-all hover:bg-[#F4F7F2]/30 disabled:opacity-40"
+            className={`${PAPER_SECONDARY} shrink-0`}
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden />
             Add
           </button>
         </div>
         {config.override_dates.length === 0 ? (
-          <p className="text-xs text-white/30 italic">No override dates configured.</p>
+          <p className="border border-dashed border-line-light bg-[#E6E4DF] p-4 text-sm leading-relaxed text-ink-2">No override dates configured.</p>
         ) : (
           <div className="flex flex-wrap gap-2">
             {config.override_dates.map((date) => (
               <span
                 key={date}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#F4F7F2]/20 bg-[#F4F7F2]/10 px-2.5 py-1 text-xs font-medium text-[#F4F7F2]"
+                className="inline-flex max-w-full items-center gap-2 border border-line-light bg-[#E6E4DF] pl-3 font-mono text-[11px] tabular-nums text-ink"
               >
                 {date}
                 <button
                   type="button"
                   onClick={() => patch({ override_dates: config.override_dates.filter((d) => d !== date) })}
-                  className="text-[#F4F7F2]/60 hover:text-[#F4F7F2] transition-colors"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center border-l border-line-light text-ink-2 transition-colors hover:bg-paper hover:text-danger focus-visible:outline-ember motion-reduce:transition-none"
                   aria-label={`Remove override ${date}`}
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="h-4 w-4" aria-hidden />
                 </button>
               </span>
             ))}
@@ -881,7 +887,7 @@ function RewardsTab() {
       </SectionCard>
 
       <SaveBar onSave={handleSave} onReset={handleReset} isPending={saveMutation.isPending} hasChanges={draft !== null} />
-    </motion.div>
+    </div>
   );
 }
 
@@ -889,11 +895,17 @@ function RewardsTab() {
 
 function SettingsLoader() {
   return (
-    <div className="space-y-4">
+    <div role="status" aria-label="Loading safety settings" className="space-y-4">
       {[1, 2, 3].map((i) => (
-        <div key={i} className="rounded-xl border border-white/5 bg-white/[0.02] p-5 animate-pulse">
-          <div className="h-3 w-32 rounded bg-white/10 mb-4" />
-          <div className="h-8 w-full rounded bg-white/5" />
+        <div key={i} className="relative border border-line-dark bg-surface-1">
+          <FrameTicks paper />
+          <div aria-hidden className="border-b border-line-dark px-4 py-4 sm:px-6">
+            <div className="h-5 w-40 max-w-full bg-bone/25" />
+          </div>
+          <div aria-hidden className="space-y-3 bg-paper p-4 sm:p-6">
+            <div className="h-3 w-3/5 bg-ink/20" />
+            <div className="h-11 w-full border border-line-light bg-ink/10" />
+          </div>
         </div>
       ))}
     </div>
@@ -920,33 +932,30 @@ function AdminSafetySettings() {
 
   return (
     <DashboardLayout title="Safety Settings" pageHeading>
-      <div className="max-w-4xl mx-auto space-y-6 pb-8">
-        {/* Premium header */}
-        <motion.div
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="rounded-leaf-sm border border-[#E4EAE1]/20 bg-gradient-to-br from-[#F4F7F2]/10 via-[#8DF5A8]/5 to-transparent p-5 sm:p-6"
-        >
-          <div className="flex items-center gap-3 mb-1">
-            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#F4F7F2]/20">
-              <Shield className="w-5 h-5 text-[#F4F7F2]" />
-            </div>
-            <div>
-              <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">Safety Feature Settings</h1>
-              <p className="text-sm text-white/50">
-                Configure announcements, briefings, and reward points. Changes take effect immediately.
-              </p>
-            </div>
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-4 text-bone sm:space-y-6">
+        {/* Compact editorial header keeps the first settings in view on phones. */}
+        <header className="relative border border-line-dark bg-surface-1 p-4 sm:p-8">
+          <FrameTicks />
+          <div className="mb-3 flex items-center gap-2 border-b border-line-dark pb-3 text-bone-2">
+            <Shield className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="type-instrument">Safety Settings</span>
           </div>
-        </motion.div>
+          <div className="min-w-0">
+            <h1 className="type-novel max-w-2xl text-balance text-[clamp(1.75rem,6.5vw,3.25rem)] text-bone">Safety Feature <span className="type-editorial-alt">Settings</span></h1>
+            <p className="mt-3 max-w-2xl text-pretty text-sm leading-relaxed text-bone-2 sm:text-base">
+              Configure announcements, briefings, and reward points. Changes take effect immediately.
+            </p>
+          </div>
+        </header>
 
         {/* Tab control */}
-        <AdminSegmentedControl
-          tabs={TABS}
-          activeTab={activeTab}
-          onChange={handleTabChange}
-        />
+        <div className="min-w-0 [&_[role=tablist]]:!rounded-none [&_[role=tablist]]:!border-line-dark [&_[role=tablist]]:!bg-surface-1 [&_[role=tab]]:!min-h-11 [&_[role=tab]]:!rounded-none [&_[role=tab]]:!bg-transparent [&_[role=tab]]:!text-bone-2 [&_[role=tab]]:!shadow-none [&_[role=tab][aria-selected=true]]:!border-ember [&_[role=tab][aria-selected=true]]:!bg-ember/10 [&_[role=tab][aria-selected=true]]:!text-ember [&_[role=tab]_svg]:!text-current">
+          <AdminSegmentedControl
+            tabs={TABS}
+            activeTab={activeTab}
+            onChange={handleTabChange}
+          />
+        </div>
 
         {/* Tab content */}
         <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>

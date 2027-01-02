@@ -1,12 +1,22 @@
 import { memo } from 'react';
 import { Medal, Sparkles } from 'lucide-react';
 import { UserAvatar } from '@/components/ui/UserAvatar';
-import { glass } from '@/lib/glass';
 import { cn } from '@/lib/utils';
-import { formatTierLabel, getPrestigeLabel, getTierTheme } from '@/lib/gamification/tiers';
+import { formatTierLabel, getPrestigeLabel } from '@/lib/gamification/tiers';
 import { TierProgressBar } from './TierProgressBar';
 import { WeeklyStreakChip } from './WeeklyStreakChip';
 import type { PublicGamificationProfile } from '@/lib/gamification/types';
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone/50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 interface PublicRankCardProps {
   profile: PublicGamificationProfile | null | undefined;
@@ -29,19 +39,18 @@ export const PublicRankCard = memo(function PublicRankCard({
 }: PublicRankCardProps) {
   if (isLoading) {
     return (
-      <div className={cn(glass.subtle, 'h-40 animate-pulse rounded-xl', className)} aria-busy="true" />
+      <div className={cn('relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone', 'h-40 animate-pulse bg-bone/15 motion-reduce:animate-none', className)} aria-busy="true" />
     );
   }
 
   if (!profile?.eligible || !profile.level) {
     return (
-      <div className={cn(glass.subtle, 'rounded-xl p-4 text-sm text-white/50', className)} role="status">
+      <div className={cn('relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone', 'rounded-none p-4 text-sm text-bone-2', className)} role="status">
         Profile not available for standings.
       </div>
     );
   }
 
-  const theme = getTierTheme(profile.level.tierKey);
   const badges = topBadges(profile);
   const tenureBadge = profile.badges.find((b) =>
     ['one_ring', 'five_rings', 'old_timber'].includes(b.badgeKey),
@@ -50,19 +59,16 @@ export const PublicRankCard = memo(function PublicRankCard({
   return (
     <article
       className={cn(
-        'relative overflow-hidden rounded-xl border border-white/10 p-4',
+        'relative min-w-0 overflow-hidden border border-line-dark bg-surface-1 p-4 text-bone',
         className,
       )}
-      style={{
-        boxShadow: `0 4px 24px ${theme.glow}`,
-        backgroundColor: 'rgba(4,6,5, 0.95)',
-      }}
       data-testid={rank != null ? `rank-card-${rank}` : 'public-rank-card'}
     >
-      <div className="flex items-start gap-3">
+      <FrameTicks />
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:flex">
         {rank != null && (
           <div
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5 text-sm font-bold text-amber-300"
+            className="col-span-2 flex h-8 w-8 shrink-0 items-center justify-center border border-line-dark bg-void font-mono text-[11px] font-medium text-bone-2"
             aria-label={`Rank ${rank}`}
           >
             #{rank}
@@ -73,16 +79,16 @@ export const PublicRankCard = memo(function PublicRankCard({
           name={profile.fullName}
           size="md"
         />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold text-white">{profile.fullName ?? 'Crew member'}</p>
-          <p className={cn('text-xs font-semibold', theme.accentClass)}>
+        <div className="min-w-0 flex-1 break-words">
+          <p className="type-novel break-words text-lg font-semibold text-bone">{profile.fullName ?? 'Crew member'}</p>
+          <p className="font-mono text-[11px] leading-relaxed text-bone-2">
             {formatTierLabel(profile.level.tierName, profile.level.subLevelLabel)}
           </p>
           <div className="mt-1 flex flex-wrap gap-1.5">
             <WeeklyStreakChip weeks={profile.weeklyStreak?.currentStreakWeeks ?? 0} />
             {tenureBadge?.title && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-200">
-                <Medal className="h-3 w-3" aria-hidden />
+              <span className="inline-flex max-w-full flex-wrap items-center gap-1 border border-line-dark bg-surface-2 px-2 py-0.5 font-mono text-[11px] font-medium text-bone-2">
+                <Medal className="h-3 w-3 shrink-0" aria-hidden />
                 {tenureBadge.title}
               </span>
             )}
@@ -97,12 +103,12 @@ export const PublicRankCard = memo(function PublicRankCard({
           {badges.map((b) => (
             <li
               key={`${b.badgeKey}-${b.prestigeTier}`}
-              className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] text-white/75"
+              className="inline-flex max-w-full flex-wrap items-center gap-1 border border-line-dark bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-bone-2"
             >
-              <Sparkles className="h-3 w-3 text-amber-300/80" aria-hidden />
+              <Sparkles className="h-3 w-3 shrink-0 text-bone-2" aria-hidden />
               {b.title}
               {(b.prestigeMax ?? 1) > 1 && (
-                <span className="text-amber-300/90">{getPrestigeLabel(b.prestigeTier)}</span>
+                <span className="text-bone-2">{getPrestigeLabel(b.prestigeTier)}</span>
               )}
             </li>
           ))}

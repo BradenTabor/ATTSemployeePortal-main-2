@@ -64,18 +64,18 @@ function isCritical(items: string[]): boolean {
 /**
  * Fetch pending defects from the last 7 days
  */
-async function fetchPendingDefects(): Promise<DefectSummary> {
+export async function fetchPendingDefects(): Promise<DefectSummary> {
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
   const cutoffDate = sevenDaysAgo.toISOString().split('T')[0];
   
-  const items: DefectItem[] = [];
+  const items: (DefectItem & { reporter_id?: string | null })[] = [];
   
   // Fetch DVIR defects (vehicle_trailer_checklist or aerial_checklist with "F" values)
   try {
     const { data: dvirData, error: dvirError } = await supabase
       .from('dvir_reports')
-      .select('id, truck_number, vehicle_trailer_checklist, aerial_checklist, notes, created_at, user_id, app_users(full_name)')
+      .select('id, truck_number, vehicle_trailer_checklist, aerial_checklist, notes, created_at, user_id')
       .gte('report_date', cutoffDate)
       .order('created_at', { ascending: false })
       .limit(50);
@@ -95,10 +95,8 @@ async function fetchPendingDefects(): Promise<DefectSummary> {
             truck_number: dvir.truck_number,
             defect_items: allDefects,
             severity: isCritical(allDefects) ? 'critical' : 'warning',
-            reporter_name: (() => {
-              const u = Array.isArray(dvir.app_users) ? dvir.app_users[0] : dvir.app_users;
-              return (u as { full_name?: string } | null)?.full_name ?? 'Unknown';
-            })(),
+            reporter_name: 'Unknown',
+            reporter_id: dvir.user_id,
             reported_at: dvir.created_at,
           });
         }
@@ -106,13 +104,15 @@ async function fetchPendingDefects(): Promise<DefectSummary> {
     }
   } catch (error) {
     logger.error('[usePendingDefects] Failed to fetch DVIR defects', error);
+    // An empty list reads as "no defects", so a failed check must surface as an error.
+    throw error;
   }
   
   // Fetch Equipment Inspection defects (any false values in checklist)
   try {
     const { data: equipData, error: equipError } = await supabase
       .from('daily_equipment_inspections')
-      .select('id, equipment_number, equipment_type, general_checklist, specific_checklist, notes, created_at, user_id, app_users(full_name)')
+      .select('id, equipment_number, equipment_type, general_checklist, specific_checklist, notes, created_at, user_id')
       .gte('inspection_date', cutoffDate)
       .order('created_at', { ascending: false })
       .limit(50);
@@ -132,10 +132,8 @@ async function fetchPendingDefects(): Promise<DefectSummary> {
             equipment_type: equip.equipment_type || equip.equipment_number || 'Equipment',
             defect_items: allDefects,
             severity: isCritical(allDefects) ? 'critical' : 'warning',
-            reporter_name: (() => {
-              const u = Array.isArray(equip.app_users) ? equip.app_users[0] : equip.app_users;
-              return (u as { full_name?: string } | null)?.full_name ?? 'Unknown';
-            })(),
+            reporter_name: 'Unknown',
+            reporter_id: equip.user_id,
             reported_at: equip.created_at,
           });
         }
@@ -143,8 +141,23 @@ async function fetchPendingDefects(): Promise<DefectSummary> {
     }
   } catch (error) {
     logger.error('[usePendingDefects] Failed to fetch equipment defects', error);
+    // An empty list reads as "no defects", so a failed check must surface as an error.
+    throw error;
   }
   
+  // Reports reference auth.users, which PostgREST cannot embed, so resolve names
+  // separately. A missing name must never hide the defect itself.
+  const reporterIds = [...new Set(items.map((i) => i.reporter_id).filter((id): id is string => !!id))];
+  if (reporterIds.length > 0) {
+    const { data: reporters, error: reportersError } = await supabase
+      .from('app_users')
+      .select('user_id, full_name')
+      .in('user_id', reporterIds);
+    if (reportersError) logger.warn('[usePendingDefects] Could not resolve reporter names', reportersError);
+    const names = new Map((reporters ?? []).map((u) => [u.user_id, u.full_name]));
+    for (const item of items) item.reporter_name = (item.reporter_id && names.get(item.reporter_id)) || 'Unknown';
+  }
+
   // Sort by severity (critical first) then by date (newest first)
   items.sort((a, b) => {
     if (a.severity !== b.severity) {

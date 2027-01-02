@@ -19,6 +19,17 @@ import { X, Check, RotateCcw, Crop as CropIcon, Loader2, ImageIcon } from 'lucid
 import 'react-image-crop/dist/ReactCrop.css';
 import { logger } from '../../lib/logger';
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px z-10 !m-0 text-bone-3">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 // ============================================================================
 // TYPES
 // ============================================================================
@@ -243,67 +254,27 @@ export default function ImageCropper({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[9999] flex flex-col"
-        style={{ background: 'linear-gradient(180deg, #040605 0%, #040605 100%)' }}
+        className="fixed inset-0 z-[9999] flex flex-col text-bone [&_button]:motion-reduce:transition-none"
+        style={{ background: 'var(--void)' }}
       >
-        {/* Full-page backdrop with blur */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="absolute inset-0"
-          style={{
-            background: 'radial-gradient(ellipse at 50% 0%, rgba(47,164,90, 0.15) 0%, transparent 50%)',
-          }}
-        />
-        
-        {/* Decorative orbs */}
-        <motion.div
-          className="absolute top-20 left-10 w-64 h-64 rounded-full pointer-events-none"
-          animate={{
-            x: [0, 20, 0],
-            y: [0, -15, 0],
-            scale: [1, 1.1, 1],
-          }}
-          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-          style={{
-            background: 'radial-gradient(circle, rgba(47,164,90, 0.2) 0%, transparent 70%)',
-            filter: 'blur(40px)',
-          }}
-        />
-        <motion.div
-          className="absolute bottom-20 right-10 w-48 h-48 rounded-full pointer-events-none"
-          animate={{
-            x: [0, -15, 0],
-            y: [0, 10, 0],
-            scale: [1, 1.15, 1],
-          }}
-          transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
-          style={{
-            background: 'radial-gradient(circle, rgba(61,220,132, 0.15) 0%, transparent 70%)',
-            filter: 'blur(35px)',
-          }}
-        />
-        
         {/* Header */}
         <motion.header
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="relative flex items-center justify-between px-4 sm:px-6 py-4 border-b border-emerald-500/10 bg-black/30 backdrop-blur-sm"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.15 }}
+          className="relative mx-auto flex w-full max-w-[1320px] items-center justify-between gap-3 border-b border-line-dark bg-surface-1 px-5 py-4 sm:px-8"
         >
           <div className="flex items-center gap-3">
             <motion.div 
-              className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20"
-              whileHover={{ scale: 1.05, rotate: 5 }}
+              className="border border-line-dark bg-surface-2 p-2.5 text-bone"
             >
-              <CropIcon className="w-5 h-5 text-emerald-400" />
+              <CropIcon className="w-5 h-5 text-bone-2" />
             </motion.div>
             <div>
-              <h2 id="cropper-title" className="text-lg sm:text-xl font-bold text-white">
-                Crop Photo
+              <h2 id="cropper-title" className="type-novel text-2xl text-bone">
+                Crop <span className="type-editorial-alt">Photo</span>
               </h2>
-              <p className="text-xs text-emerald-300/50 hidden sm:block hover:scale-110">
+              <p className="mt-1 hidden font-mono text-[11px] text-bone-2 sm:block">
                 Drag to adjust • Square crop
               </p>
             </div>
@@ -311,21 +282,20 @@ export default function ImageCropper({
           
           <motion.button
             onClick={onCancel}
-            whileTap={{ scale: 0.9 }}
-            className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+            className="flex h-11 w-11 shrink-0 items-center justify-center border border-line-dark bg-surface-2 text-bone transition-colors hover:border-ember hover:text-ember"
             aria-label="Close cropper"
           >
-            <X className="w-5 h-5 text-white/70" />
+            <X className="w-5 h-5 text-bone-2" />
           </motion.button>
         </motion.header>
         
         {/* Main content area - crop preview */}
         <motion.div
           ref={modalRef}
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2, type: 'spring', damping: 25 }}
-          className="relative flex-1 flex flex-col items-center justify-center p-4 sm:p-8 overflow-hidden"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.15 }}
+          className="relative mx-auto flex w-full max-w-[1320px] min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-5 py-4 sm:px-8"
           role="dialog"
           aria-modal="true"
           aria-labelledby="cropper-title"
@@ -333,47 +303,30 @@ export default function ImageCropper({
         >
           {/* Loading state */}
           {!imageLoaded && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50">
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-surface-1">
               <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.15 }}
               >
-                <Loader2 className="w-10 h-10 text-emerald-400" />
+                <Loader2 className="w-10 h-10 text-bone-2" />
               </motion.div>
-              <p className="mt-4 text-sm text-emerald-300/60">Loading image...</p>
+              <p className="mt-4 font-mono text-[11px] text-bone-2">Loading image...</p>
             </div>
           )}
           
-          {/* Crop container with premium frame */}
+          {/* Crop preview frame */}
           <div className="relative max-w-2xl w-full">
-            {/* Frame glow */}
-            <div 
-              className="absolute -inset-4 rounded-leaf pointer-events-none"
-              style={{
-                background: 'linear-gradient(145deg, rgba(47,164,90, 0.15) 0%, transparent 50%, rgba(61,220,132, 0.1) 100%)',
-                filter: 'blur(20px)',
-              }}
-            />
-            
-            {/* Crop area frame */}
-            <div 
-              className="relative rounded-leaf-sm overflow-hidden border border-emerald-500/30 shadow-2xl shadow-emerald-900/50"
-              style={{
-                background: 'linear-gradient(145deg, rgba(11,16,13, 0.9) 0%, rgba(4,6,5, 0.95) 100%)',
-              }}
-            >
-              {/* Top shine */}
-              <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent z-10" />
-              
+            <div className="relative border border-line-dark bg-surface-1">
+              <FrameTicks />
               <div className="p-3 sm:p-4">
-                <div className="relative bg-black/60 rounded-xl overflow-hidden">
+                <div className="relative overflow-hidden bg-void">
                   <ReactCrop
                     crop={crop}
                     onChange={handleCropChange}
                     onComplete={(c) => setCompletedCrop(c)}
                     aspect={1}
                     circularCrop={false}
-                    className="max-h-[50vh] sm:max-h-[60vh] mx-auto [&_.ReactCrop__crop-selection]:border-emerald-400 [&_.ReactCrop__crop-selection]:border-2 [&_.ReactCrop__drag-handle]:bg-emerald-400 [&_.ReactCrop__drag-handle]:border-emerald-300"
+                    className="max-h-[50vh] sm:max-h-[60vh] mx-auto [&_.ReactCrop__crop-selection]:border-ember [&_.ReactCrop__crop-selection]:rounded-none [&_.ReactCrop__crop-selection]:animate-none [&_.ReactCrop__drag-handle]:bg-ember [&_.ReactCrop__drag-handle]:border-ember"
                   >
                     <img
                       ref={imgRef}
@@ -390,10 +343,10 @@ export default function ImageCropper({
             
             {/* Instructions */}
             <motion.p 
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="mt-4 text-center text-xs sm:text-sm text-emerald-300/40 flex items-center justify-center gap-2"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.15 }}
+              className="mt-4 flex items-start justify-center gap-2 text-xs leading-relaxed text-bone-2 sm:text-sm"
             >
               <ImageIcon className="w-4 h-4" />
               Drag the corners or edges to adjust the crop area
@@ -403,16 +356,15 @@ export default function ImageCropper({
         
         {/* Footer with actions */}
         <motion.footer
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="relative flex flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-6 py-4 border-t border-emerald-500/10 bg-black/40 backdrop-blur-sm hover:scale-[1.02]"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.15 }}
+          className="relative mx-auto flex w-full max-w-[1320px] flex-col items-stretch justify-between gap-3 border-t border-line-dark bg-surface-1 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:px-8"
         >
           {/* Reset Button - left side */}
           <motion.button
             onClick={handleReset}
-            whileTap={{ scale: 0.98 }}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-emerald-300/70 hover:text-emerald-300 bg-emerald-500/5 hover:bg-emerald-500/10 border border-emerald-500/20 hover:border-emerald-500/40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 order-2 sm:order-1"
+            className="order-2 flex min-h-11 items-center justify-center gap-2 border border-line-dark bg-surface-2 px-4 py-2.5 text-sm text-bone transition-colors hover:border-ember hover:text-ember sm:order-1"
             aria-label="Reset crop to center"
           >
             <RotateCcw className="w-4 h-4" />
@@ -420,12 +372,11 @@ export default function ImageCropper({
           </motion.button>
           
           {/* Main action buttons - right side */}
-          <div className="flex items-center gap-3 w-full sm:w-auto order-1 sm:order-2 hover:scale-[1.02]">
+          <div className="flex items-center gap-3 w-full sm:w-auto order-1 sm:order-2">
             {/* Cancel Button */}
             <motion.button
               onClick={onCancel}
-              whileTap={{ scale: 0.98 }}
-              className="flex-1 sm:flex-none px-6 py-3 rounded-xl text-sm font-semibold text-white/70 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
+              className="min-h-11 flex-1 border border-line-dark bg-surface-2 px-5 py-3 text-sm text-bone transition-colors hover:border-ember hover:text-ember sm:flex-none"
             >
               Cancel
             </motion.button>
@@ -434,20 +385,12 @@ export default function ImageCropper({
             <motion.button
               onClick={handleConfirm}
               disabled={isProcessing || !completedCrop || !imageLoaded}
-              whileHover={{ scale: isProcessing ? 1 : 1.02 }}
-              whileTap={{ scale: isProcessing ? 1 : 0.98 }}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
-              style={{
-                background: isProcessing 
-                  ? 'linear-gradient(135deg, #1F7A44 0%, #12482A 100%)'
-                  : 'linear-gradient(135deg, #3DDC84 0%, #2FA45A 50%, #1F7A44 100%)',
-                boxShadow: '0 10px 30px -10px rgba(47,164,90, 0.5), 0 0 0 1px rgba(47,164,90, 0.2)',
-              }}
+              className="flex min-h-11 flex-1 items-center justify-center gap-2 border border-ember bg-ember px-5 py-3 text-sm font-semibold text-void transition-colors hover:bg-ember/90 disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-dark disabled:bg-transparent disabled:text-bone-2 sm:flex-none"
               aria-label={isProcessing ? 'Processing...' : 'Confirm crop'}
             >
               {isProcessing ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" />
                   Processing...
                 </>
               ) : (

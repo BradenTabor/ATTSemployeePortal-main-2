@@ -39,55 +39,121 @@
     <!--
       Pre-hydration splash. The app is a SPA, so nothing paints until ~230 KB of
       JS arrives — on a slow cell link that is 2–3 s of black screen. This inline,
-      CSS-only shell (mirrors components/LoadingScreen) paints with the HTML and
-      is replaced wholesale by React's first render.
+      CSS-only shell paints with the HTML and stays outside the React root
+      until React mounts its first content. No fonts or images are needed.
     -->
     <style>
-      html, body { margin: 0; background: #040605; }
-      .boot {
-        position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
-        justify-content: center; overflow: hidden; background: #040605; color: #F4F7F2;
-        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      html, body { margin: 0; background: #070B0A; }
+      /* Shared with SessionOverlay so hydration keeps the same lit shell.
+         Local loading tokens retain their contrast after app CSS arrives. */
+      .boot-shell {
+        --boot-gutter: clamp(20px, 4vw, 60px);
+        --boot-base: #070B0A;
+        --boot-surface: #161D19;
+        --boot-line: rgba(224,222,215,.18);
+        min-height: 100vh; min-height: 100dvh;
+        background: var(--boot-base); color: var(--bone, #E4EAE1);
+        font-family: var(--font-display, 'Bricolage Grotesque', system-ui, sans-serif);
         -webkit-font-smoothing: antialiased;
       }
-      .boot-glow {
-        position: absolute; left: 50%; top: 50%; width: 70vmin; height: 70vmin; border-radius: 9999px;
-        transform: translate(-50%, -50%);
-        background: radial-gradient(circle, rgba(61,220,132,0.14), rgba(61,220,132,0.04) 45%, transparent 70%);
-        animation: boot-breathe 4s ease-in-out infinite;
-      }
-      .boot-tile {
-        position: relative; display: grid; place-items: center; width: 84px; height: 84px;
-        border-radius: 26px 8px 26px 8px; border: 1px solid rgba(244,247,242,0.4);
-        background: linear-gradient(160deg, #FFFFFF 0%, #E4EAE1 100%);
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 18px -6px rgba(61,220,132,0.45);
-        color: #040605; font-weight: 800; font-size: 22px; letter-spacing: 0.08em;
-        animation: boot-pulse 3.2s ease-in-out infinite;
-      }
-      .boot-name { margin: 32px 0 0; font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 300; line-height: 1; }
-      .boot-sub { margin: 10px 0 0; font-family: ui-monospace, Menlo, monospace; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: #8DF5A8; }
-      .boot-track { position: relative; margin-top: 32px; width: 176px; height: 1px; overflow: hidden; background: rgba(244,247,242,0.08); }
+      #portal-boot { position: fixed; inset: 0; z-index: 2147483646; overflow: auto; }
+      .boot-shell, .boot-shell * { box-sizing: border-box; }
+      .boot-container { width: calc(100% - 2 * var(--boot-gutter)); max-width: 1320px; margin-inline: auto; }
+      .boot-header { padding-top: env(safe-area-inset-top, 0px); border-bottom: 1px solid var(--boot-line); background: var(--boot-surface); }
+      .boot-header-inner { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+      .boot-brand { display: flex; align-items: center; gap: 12px; }
+      .boot-mark { display: block; width: 36px; height: 36px; flex-shrink: 0; }
+      .boot-mark svg { display: block; width: 100%; height: 100%; }
+      .boot-wordmark { font-size: clamp(18px, 2vw, 24px); font-weight: 700; letter-spacing: -.03em; }
+      .boot-loading { width: max-content; min-width: 80px; flex-shrink: 0; }
+      .boot-label { margin: 0 0 8px; font-family: var(--font-mono, 'Martian Mono', ui-monospace, monospace); font-size: 11px; font-weight: 500; line-height: 1.4; letter-spacing: .12em; color: var(--bone-2, rgba(224,222,215,.82)); }
+      .boot-track { position: relative; height: 1px; overflow: hidden; background: var(--boot-line); }
       .boot-track::after {
-        content: ""; position: absolute; inset: 0 auto 0 0; width: 33%;
-        background: linear-gradient(90deg, transparent, #B8FF7A, #3DDC84, transparent);
-        animation: boot-sweep 1.6s cubic-bezier(0.16,1,0.3,1) infinite;
+        content: ""; position: absolute; inset: 0 auto 0 0; width: 40%;
+        background: var(--ember, #FF3D00); animation: boot-sweep 1.8s ease-in-out infinite alternate;
       }
-      @keyframes boot-breathe { 0%,100% { opacity: .7; transform: translate(-50%,-50%) scale(1); } 50% { opacity: 1; transform: translate(-50%,-50%) scale(1.06); } }
-      @keyframes boot-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
-      @keyframes boot-sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }
-      @media (prefers-reduced-motion: reduce) { .boot *, .boot-track::after { animation: none !important; } }
+      .boot-main { padding-block: clamp(24px, 4vw, 48px) max(32px, env(safe-area-inset-bottom, 0px)); }
+      .boot-heading { display: grid; gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--boot-line); }
+      .boot-line { height: 10px; border: 1px solid var(--boot-line); background: var(--boot-surface); }
+      .boot-line-label { width: 32%; max-width: 128px; background: var(--surface-3, #1E2A23); }
+      .boot-line-title { width: 75%; max-width: 512px; height: clamp(32px, 4vw, 56px); background: var(--surface-3, #1E2A23); }
+      .boot-line-short { width: 60%; max-width: 320px; }
+      .boot-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-block: 24px; }
+      .boot-stat, .boot-panel { min-width: 0; border: 1px solid var(--boot-line); background: var(--boot-surface); }
+      .boot-stat { display: grid; gap: 20px; padding: 20px; }
+      .boot-stat .boot-line-label { width: 70%; }
+      .boot-line-value { width: 50%; height: 32px; background: var(--surface-3, #1E2A23); }
+      .boot-panels { display: grid; gap: 24px; }
+      .boot-row { display: grid; gap: 16px; padding: 20px; }
+      .boot-row + .boot-row { border-top: 1px solid var(--boot-line); }
+      .boot-row .boot-line-label { width: 45%; max-width: 192px; }
+      .boot-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+      @keyframes boot-sweep { from { transform: translateX(0); } to { transform: translateX(150%); } }
+      @media (min-width: 1024px) {
+        .boot-header-inner { min-height: 64px; }
+        .boot-mark { width: 40px; height: 40px; font-size: 15px; }
+        .boot-loading { min-width: 128px; }
+        .boot-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+        .boot-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .boot-row { padding: 24px; }
+      }
+      @media (max-width: 374px) {
+        .boot-brand { gap: 8px; }
+        .boot-header-inner { gap: 8px; }
+        .boot-wordmark { font-size: 16px; }
+      }
+      @media (prefers-reduced-motion: reduce) { .boot-track::after { animation: none; transform: none; left: 30%; } }
     </style>
   </head>
   <body>
-    <div id="root"
-      ><div class="boot" role="status" aria-label="Loading the All Terrain Tree Service portal">
-        <div class="boot-glow" aria-hidden="true"></div>
-        <div class="boot-tile" aria-hidden="true">ATTS</div>
-        <p class="boot-name">All Terrain</p>
-        <p class="boot-sub">Tree Service · Employee Portal</p>
-        <div class="boot-track" aria-hidden="true"></div>
-      </div
-    ></div>
+    <div id="root"></div>
+    <div id="portal-boot" class="boot-shell">
+      <p class="boot-sr" role="status" aria-live="polite">Loading portal</p>
+      <div aria-hidden="true">
+        <div class="boot-header">
+          <div class="boot-container boot-header-inner">
+            <div class="boot-brand"><span class="boot-mark" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><rect x="0.75" y="0.75" width="62.5" height="62.5" fill="#040605" stroke="rgba(224,222,215,.26)" stroke-width="1.5"/><path d="M4 12V4h8M52 4h8v8M60 52v8h-8M12 60H4v-8" fill="none" stroke="#E4EAE1" stroke-width="1.6" stroke-opacity=".85"/><path d="M10 54 L19 49.5 L27 52.5 L36 47.5 L54 53.5" fill="none" stroke="#00A1FF" stroke-width="1.7" stroke-linejoin="miter" stroke-opacity=".9"/><circle cx="46.5" cy="15" r="3.7" fill="#FF3D00"/><path d="M32 8 L22 21 H42 Z" fill="#E4EAE1" stroke="#040605" stroke-width="2.2" stroke-linejoin="miter"/><path d="M32 16 L18 33 H46 Z" fill="#E4EAE1" stroke="#040605" stroke-width="2.2" stroke-linejoin="miter"/><path d="M32 25 L14 46 H50 Z" fill="#E4EAE1" stroke="#040605" stroke-width="2.2" stroke-linejoin="miter"/><path d="M32 46 V56" stroke="#FF3D00" stroke-width="2.8"/></svg></span><span class="boot-wordmark">ATTS</span></div>
+            <div class="boot-loading"><p class="boot-label">LOADING</p><div class="boot-track"></div></div>
+          </div>
+        </div>
+        <div class="boot-container boot-main">
+          <div class="boot-heading">
+            <div class="boot-line boot-line-label"></div><div class="boot-line boot-line-title"></div><div class="boot-line boot-line-short"></div>
+          </div>
+          <div class="boot-stats">
+            <div class="boot-stat"><div class="boot-line boot-line-label"></div><div class="boot-line boot-line-value"></div><div class="boot-line boot-line-short"></div></div>
+            <div class="boot-stat"><div class="boot-line boot-line-label"></div><div class="boot-line boot-line-value"></div><div class="boot-line boot-line-short"></div></div>
+            <div class="boot-stat"><div class="boot-line boot-line-label"></div><div class="boot-line boot-line-value"></div><div class="boot-line boot-line-short"></div></div>
+            <div class="boot-stat"><div class="boot-line boot-line-label"></div><div class="boot-line boot-line-value"></div><div class="boot-line boot-line-short"></div></div>
+          </div>
+          <div class="boot-panels">
+            <div class="boot-panel">
+              <div class="boot-row"><div class="boot-line boot-line-label"></div><div class="boot-line"></div><div class="boot-line boot-line-short"></div></div>
+              <div class="boot-row"><div class="boot-line boot-line-label"></div><div class="boot-line"></div><div class="boot-line boot-line-short"></div></div>
+              <div class="boot-row"><div class="boot-line boot-line-label"></div><div class="boot-line"></div><div class="boot-line boot-line-short"></div></div>
+            </div>
+            <div class="boot-panel">
+              <div class="boot-row"><div class="boot-line boot-line-label"></div><div class="boot-line"></div><div class="boot-line boot-line-short"></div></div>
+              <div class="boot-row"><div class="boot-line boot-line-label"></div><div class="boot-line"></div><div class="boot-line boot-line-short"></div></div>
+              <div class="boot-row"><div class="boot-line boot-line-label"></div><div class="boot-line"></div><div class="boot-line boot-line-short"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      // Hand off before the next paint as soon as React mounts content.
+      (() => {
+        const root = document.getElementById('root');
+        const splash = document.getElementById('portal-boot');
+        const observer = new MutationObserver(() => {
+          if (!root.children.length) return;
+          observer.disconnect();
+          splash.remove();
+        });
+        observer.observe(root, { childList: true, subtree: true });
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

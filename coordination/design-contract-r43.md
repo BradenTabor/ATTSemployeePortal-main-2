@@ -1,0 +1,5 @@
+# Design contract — round 43 (CertificationsHub + sections, RTO/Activity/Compliance/WorkSites fixes, PPE reconciliation)
+
+Spec: docs/design/design-system.md + docs/design/tokens.json. Feedback: round-41 grader notes.
+Ownership: certshub-r43 = CertificationsHub.tsx, PendingReviewCard.tsx, WorkerCertificationsCard.tsx, WorkerCertsSummaryCell.tsx, WorkerExternalCertsBadge.tsx, WorkerInternalCertsList.tsx; certsections-r43 = CertificationsManagementSection.tsx, CertificationsReportsSection.tsx, CertificationAuditLogPanel.tsx; fixes-r43 = AdminRTO.tsx, AdminUserActivity.tsx, SafetyComplianceHub.tsx, AdminWorkSites.tsx; ppe-r43 = StepSafetyPpe.tsx, StepReview.tsx, StepSpans.tsx.
+Invariants: CANOPY/ORBITAL; ember #FF3D00 single solid primary; neutral secondary buttons; blueprint info only; verdant status dots only (NO lime/emerald/green fills or active tabs); square corners + ticks; warm paper; dark chrome; single header; selected = ember border + ember text + ember/10 tint; preserve hooks/queries/mutations/handlers/ids/aria/testids/routes; corrected calculations only when clearly buggy; reduced-motion; gates = bash scripts/design/check.sh typecheck|lint|unit|build.

@@ -8,6 +8,7 @@
  */
 
 import { memo, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { RefreshCw, X, Download } from 'lucide-react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
@@ -15,6 +16,17 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 interface PWAUpdatePromptProps {
   /** Position of the prompt */
   position?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
+}
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
 }
 
 function PWAUpdatePromptComponent({ position = 'bottom-right' }: PWAUpdatePromptProps) {
@@ -43,74 +55,48 @@ function PWAUpdatePromptComponent({ position = 'bottom-right' }: PWAUpdatePrompt
   };
 
   const positionClasses = {
-    'bottom-right': 'bottom-4 right-4',
-    'bottom-left': 'bottom-4 left-4',
-    'top-right': 'top-4 right-4',
-    'top-left': 'top-4 left-4',
+    'bottom-right': 'bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] right-5 sm:right-8',
+    'bottom-left': 'bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] left-5 sm:left-8',
+    'top-right': 'top-[calc(1.25rem+env(safe-area-inset-top,0px))] right-5 sm:right-8',
+    'top-left': 'top-[calc(1.25rem+env(safe-area-inset-top,0px))] left-5 sm:left-8',
   };
 
-  // Only show when there's an update available (not for offline ready)
-  if (!needRefresh) {
-    return null;
-  }
-
-  return (
+  return createPortal(
     <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0, y: 50, scale: 0.9 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 50, scale: 0.9 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-        className={`fixed ${positionClasses[position]} z-50 max-w-sm`}
-      >
-        <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 rounded-leaf-sm shadow-2xl border border-white/10 overflow-hidden">
-          {/* Header gradient */}
-          <div className="h-1 bg-gradient-to-r from-emerald-500 via-blue-500 to-purple-500" />
-          
-          <div className="p-4 space-y-3">
+      {needRefresh && (
+        <motion.div
+          key="pwa-update"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
+          className={"fixed " + positionClasses[position] + " z-50 w-[calc(100%-2.5rem)] max-w-sm"}
+        >
+          <div className="relative border border-line-dark bg-surface-1 p-5 text-bone">
+            <FrameTicks />
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center flex-shrink-0">
-                <Download className="w-5 h-5 text-blue-400" />
+              <Download className="mt-1 h-5 w-5 shrink-0 text-bone-2" aria-hidden />
+              <div className="min-w-0 flex-1">
+                <p className="type-instrument text-bone-2">ATTS / App update</p>
+                <h3 className="type-novel mt-2 text-2xl">Update <span className="type-editorial-alt">available</span></h3>
+                <p className="mt-3 text-sm leading-relaxed text-bone-2">A new version of ATTS Portal is ready.</p>
               </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="text-sm font-semibold text-white">
-                  Update Available
-                </h3>
-                <p className="text-xs text-gray-400 mt-0.5">
-                  A new version of ATTS Portal is ready.
-                </p>
-              </div>
-              <button
-                onClick={close}
-                className="p-1.5 rounded-lg text-gray-500 hover:text-white hover:bg-white/10 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
-                aria-label="Dismiss update prompt"
-              >
-                <X className="w-4 h-4" aria-hidden />
+              <button onClick={close} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line-dark bg-surface-1 text-bone-2 transition-colors hover:bg-surface-3 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none" aria-label="Dismiss update prompt">
+                <X className="h-4 w-4" aria-hidden />
               </button>
             </div>
-            
-            <div className="flex gap-2 hover:scale-[1.02]">
-              <motion.button
-                onClick={() => updateServiceWorker(true)}
-                whileTap={{ scale: 0.98 }}
-                aria-label="Update app now"
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-white text-sm font-medium transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
-              >
-                <RefreshCw className="w-4 h-4" aria-hidden />
+            <div className="mt-5 flex flex-wrap gap-2 border-t border-line-dark pt-4">
+              <motion.button onClick={() => updateServiceWorker(true)} aria-label="Update app now" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-5 py-3 text-sm font-semibold text-void transition-colors hover:bg-paper hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-wait disabled:border-dashed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none flex-1">
+                <RefreshCw className="h-4 w-4" aria-hidden />
                 Update Now
               </motion.button>
-              <button
-                onClick={close}
-                aria-label="Remind me later"
-                className="px-4 py-2.5 rounded-xl border border-white/10 text-gray-400 hover:text-white hover:bg-white/5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
-              >
-                Later
-              </button>
+              <button onClick={close} aria-label="Remind me later" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-1 px-4 py-3 text-sm text-bone-2 transition-colors hover:bg-surface-3 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-wait disabled:border-dashed disabled:text-bone-2 motion-reduce:transition-none">Later</button>
             </div>
           </div>
-        </div>
-      </motion.div>
-    </AnimatePresence>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
   );
 }
 

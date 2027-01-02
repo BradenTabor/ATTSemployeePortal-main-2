@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "concurrency": 3,
+  "contract": "coordination/design-contract-r13.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "offline-r13",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 13 offline-state fixes for ATTS CANOPY/ORBITAL (round-11 feedback docs/design/review/round11-feedback.md \u2014 Opus 4.00 PASS, Astra 3.50). Read coordination/design-contract-r13.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round11-feedback.md, src/components/OfflineSyncIndicator.tsx, OfflineModeBanner.tsx, OfflineFormIndicator.tsx and src/index.css first.\n\nEdit ONLY src/components/OfflineSyncIndicator.tsx, src/components/OfflineModeBanner.tsx, src/components/OfflineFormIndicator.tsx.\n\nGraders saw: a rounded olive-green 'You're offline' pill that is off-palette and crowds 'ATTS / PORTAL' on sign-in; duplicated offline messaging (toast + header chip + inline banner); offline screens keep network-dependent actions looking enabled.\n\nRequirements:\n1) OfflineSyncIndicator: rebuild as a compact square hairline system chip (0px radius, 1px border-line-dark, bg-void, ember/amber square dot + Martian Mono uppercase 11px text 'OFFLINE' / 'SYNCING N', no emerald/green pill, no blur/glow). Position it so it never crowds the top-left brand on sign-in or the header: e.g. desktop bottom-center above the dock or top-right below header; mobile bottom-center above dock; ensure it doesn't overlap content/controls. Keep queue/processQueueNow behavior and aria-live.\n2) Deduplicate messaging: if an inline OfflineModeBanner is present on the page, OfflineSyncIndicator should not also render (e.g. OfflineModeBanner adds data-offline-banner attribute; OfflineSyncIndicator checks document.querySelector('[data-offline-banner]') on render/effect and hides when present). Keep exactly one clear offline surface per page.\n3) OfflineModeBanner: restyle to square hairline banner (void/surface-1, 1px border, amber/ember indicator, readable text >=13px, contrast >=0.72; square buttons 'Retry'/'Sync now'; no rounded pills/emerald). Add data-offline-banner attribute. Ensure network-dependent actions inside offline state are visually disabled or clearly explained where this component controls them (e.g. retry disabled while offline with readable label). Keep all handlers/logic/aria.\n4) OfflineFormIndicator: restyle to square hairline inline notice (amber/ember accent, 13px text, no rounded/emerald); mention queued sync; keep behavior. Ensure avatar/presence dots inside these components don't stay green while offline if present.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r13.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round11-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/components/OfflineSyncIndicator.tsx",
+        "src/components/OfflineModeBanner.tsx",
+        "src/components/OfflineFormIndicator.tsx",
+        "tests/unit/components/offline/OfflineFormIndicator.test.tsx",
+        "tests/unit/components/offline/OfflineModeBanner.test.tsx"
+      ],
+      "outputs": [
+        "src/components/OfflineSyncIndicator.tsx",
+        "src/components/OfflineModeBanner.tsx",
+        "src/components/OfflineFormIndicator.tsx"
+      ]
+    },
+    {
+      "id": "announcements-r13",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 13 Announcements polish for ATTS CANOPY/ORBITAL (round-11 feedback docs/design/review/round11-feedback.md \u2014 Opus 4.00 PASS, Astra 3.50). Read coordination/design-contract-r13.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round11-feedback.md, src/pages/Announcements.tsx and src/index.css first.\n\nEdit ONLY src/pages/Announcements.tsx.\n\n1) Mobile announcement titles truncate to 'December 3...' \u2014 let titles wrap fully (no truncate/ellipsis on mobile) OR move date/time into a separate meta row and allow 2 lines for the title so no title is cut to an unreadable stub. Ensure the date/meta remains readable at 390px.\n2) Shorten the mobile search placeholder so it does not clip at 'author' (e.g. 'Search the brief\u2026' or 'Search announcements'); ensure the input layout works at 390px.\n3) Offline messaging in this page: keep one clear offline/cached notice (square hairline, no rounded/emerald), consistent with the unified offline system; don't duplicate with global indicator.\n4) Keep contrast/typography (desktop secondary >=14px where appropriate, dark secondary >=0.72), ember single accent, square corners; keep all hooks/handlers/ids/aria/labels intact.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r13.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round11-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/Announcements.tsx",
+        "src/components/AnnouncementDetailModal.tsx"
+      ],
+      "outputs": [
+        "src/pages/Announcements.tsx"
+      ]
+    },
+    {
+      "id": "shell-r13",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 13 bottom-dock polish for ATTS CANOPY/ORBITAL (round-11 feedback docs/design/review/round11-feedback.md \u2014 Opus 4.00 PASS). Read coordination/design-contract-r13.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round11-feedback.md, src/components/ReturnButton.tsx, src/components/manual-awards/ManualAwardsShell.tsx, src/components/CollectPointsButton.tsx and src/layouts/DashboardLayout.tsx first.\n\nEdit ONLY src/components/ReturnButton.tsx, src/components/manual-awards/ManualAwardsShell.tsx, src/components/CollectPointsButton.tsx.\n\nGrader: the fixed bottom bar takes ~68px and slices through content/headings on desktop. Requirements:\n1) On desktop (lg+), reduce visual weight: keep the dock controls as compact square hairline buttons in the outer bottom corners (not a full-width bar), keep them below the content column or add generous scroll padding so the last rows/headings are never obscured; add a subtle bottom fade (gradient from transparent to void) behind the corner controls if helpful; keep min 44px targets. On mobile keep the solid full-width bottom dock bar with safe-area padding.\n2) Ensure ReturnButton reserves bottom space (existing spacer) and the admin/forms/profile pages have bottom padding to never be covered; if needed adjust the spacer height to match mobile bar / desktop corner controls.\n3) Keep everything square/hairline/ember (no rounded-full/mint/glow); keep all handlers/routes/aria/data-testids.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r13.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round11-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/components/ReturnButton.tsx",
+        "src/components/manual-awards/ManualAwardsShell.tsx",
+        "src/components/CollectPointsButton.tsx",
+        "src/layouts/DashboardLayout.tsx"
+      ],
+      "outputs": [
+        "src/components/ReturnButton.tsx",
+        "src/components/manual-awards/ManualAwardsShell.tsx",
+        "src/components/CollectPointsButton.tsx"
+      ]
+    }
+  ]
+}

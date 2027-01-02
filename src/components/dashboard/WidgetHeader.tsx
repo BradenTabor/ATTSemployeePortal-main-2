@@ -2,9 +2,9 @@
  * WidgetHeader — shared premium header for dashboard widget cards.
  *
  * Standardizes the icon chip + title (+ optional trailing action/value) row so
- * every card on a dashboard reads with the same hierarchy. Defaults to the
- * Safety Officer rose accent; pass `iconClassName` / `chipClassName` to retint
- * for other roles. Keeps the title in an <h3> so existing text-based tests and
+ * every card on a dashboard reads with the same hierarchy. Neutral instrument
+ * chrome leaves signal colors available for status and selection.
+ * Keeps the title in an <h3> so existing text-based tests and
  * the accessibility tree are unchanged.
  */
 
@@ -14,9 +14,9 @@ import type { LucideIcon } from 'lucide-react';
 interface WidgetHeaderProps {
   title: string;
   icon?: LucideIcon;
-  /** Tailwind text color for the icon (default rose). */
+  /** Tailwind text color for the icon. */
   iconClassName?: string;
-  /** Tailwind bg/border classes for the icon chip (default rose). */
+  /** Tailwind bg/border classes for the icon chip. */
   chipClassName?: string;
   /** Optional right-aligned content (value, badge, button). */
   action?: ReactNode;
@@ -27,23 +27,35 @@ interface WidgetHeaderProps {
 export default function WidgetHeader({
   title,
   icon: Icon,
-  iconClassName = 'text-rose-300',
-  chipClassName = 'bg-rose-500/10 border-rose-500/20',
+  iconClassName = 'text-bone-2',
+  chipClassName = 'bg-surface-2 border-line-dark',
   action,
   className = '',
 }: WidgetHeaderProps) {
   return (
-    <div className={`flex items-center gap-2.5 mb-4 ${className}`}>
+    <div className={`mb-4 flex min-w-0 flex-wrap items-center gap-2.5 border-b border-line-dark pb-4 ${className}`}>
       {Icon && (
         <div
-          className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${chipClassName}`}
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-none border ${chipClassName}`}
           aria-hidden
         >
           <Icon className={`w-4 h-4 ${iconClassName}`} />
         </div>
       )}
-      <h3 className="text-sm font-semibold text-white truncate min-w-0 flex-1">{title}</h3>
-      {action != null && <div className="shrink-0">{action}</div>}
+      <h3 className="type-novel min-w-0 flex-1 break-words text-lg leading-tight text-bone">{title}</h3>
+      {action != null && <div className="min-w-0 max-w-full [&_a]:min-h-11 [&_button]:min-h-11">{action}</div>}
     </div>
+  );
+}
+
+/** Shared four-corner instrument frame for dashboard panels. */
+export function WidgetFrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
   );
 }

@@ -41,25 +41,26 @@ export class JobTrackerErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="rounded-leaf border border-red-500/20 bg-gradient-to-br from-[#132308] via-[#040605] to-[#040605] p-8 shadow-[0_25px_50px_rgba(0,0,0,0.55)]">
-          <div className="flex flex-col items-center justify-center text-center space-y-4">
-            <div className="w-16 h-16 rounded-leaf-sm bg-red-500/10 border border-red-500/30 flex items-center justify-center">
-              <AlertTriangle className="w-8 h-8 text-red-400" />
+        <div role="alert" className="relative min-w-0 border border-danger/50 bg-surface-1 p-5 text-bone sm:p-8">
+          <FrameTicks />
+          <div className="flex flex-col items-start space-y-4">
+            <div className="w-16 h-16 bg-danger/10 border border-danger/50 flex items-center justify-center">
+              <AlertTriangle className="w-8 h-8 text-danger" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-white mb-2">Something went wrong</h3>
-              <p className="text-sm text-white/60 max-w-md">
+              <h3 className="type-novel text-2xl text-bone mb-2">Something went <span className="type-editorial-alt">wrong</span></h3>
+              <p className="text-sm text-bone-2 max-w-md">
                 We encountered an error while loading the job tracker. Please try refreshing the page.
               </p>
               {this.state.error && (
-                <p className="text-xs text-red-400/60 mt-2 font-mono">
+                <p className="break-words text-xs text-danger mt-2 font-mono [overflow-wrap:anywhere]">
                   {this.state.error.message}
                 </p>
               )}
             </div>
             <button
               onClick={this.handleRetry}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-red-500/30 text-red-400 text-sm font-semibold hover:bg-red-500/10 transition-colors"
+              className="inline-flex min-h-11 items-center gap-2 px-5 py-2.5 border border-line-dark bg-surface-2 text-bone text-sm font-medium hover:border-bone-2 hover:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
             >
               <RefreshCw className="w-4 h-4" />
               Try Again
@@ -73,3 +74,14 @@ export class JobTrackerErrorBoundary extends Component<Props, State> {
   }
 }
 
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+    </span>
+  );
+}

@@ -9,6 +9,17 @@ import { supabase } from "../../lib/supabaseClient";
 import { useDashboardCardTheme } from "../../contexts/dashboardCardTheme";
 import WidgetHeader from "./WidgetHeader";
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 const TZ = "America/Chicago";
 
 function getTodayStr(): string {
@@ -82,10 +93,11 @@ export default function OverdueFormAlerts() {
 
   if (runQuery.isLoading || (hasRun && items.length === 0 && !withNamesQuery.isFetched)) {
     return (
-      <div className={`${cardClass} p-4`}>
-        <WidgetHeader title="Overdue form alerts" icon={ClipboardList} />
-        <div className="flex items-center justify-center py-6">
-          <Loader2 className="w-6 h-6 animate-spin text-rose-300/80" aria-hidden />
+      <div className={`${cardClass} !relative !min-w-0 !rounded-none !border !border-line-dark !bg-surface-1 !bg-none !shadow-none !backdrop-blur-none [&_h3]:type-novel [&_h3]:!text-bone [&_h3]:!text-lg p-5 sm:p-6`}>
+        <FrameTicks />
+      <WidgetHeader title="Overdue form alerts" icon={ClipboardList} />
+        <div role="status" aria-label="Loading" className="flex items-center justify-center border border-line-dark bg-bone/10 py-6">
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-danger" aria-hidden />
         </div>
       </div>
     );
@@ -93,9 +105,10 @@ export default function OverdueFormAlerts() {
 
   if (runQuery.error) {
     return (
-      <div className={`${cardClass} p-4`}>
-        <WidgetHeader title="Overdue form alerts" icon={ClipboardList} />
-        <div className="flex items-center gap-2 py-4 text-red-300 text-sm">
+      <div className={`${cardClass} !relative !min-w-0 !rounded-none !border !border-line-dark !bg-surface-1 !bg-none !shadow-none !backdrop-blur-none [&_h3]:type-novel [&_h3]:!text-bone [&_h3]:!text-lg p-5 sm:p-6`}>
+        <FrameTicks />
+      <WidgetHeader title="Overdue form alerts" icon={ClipboardList} />
+        <div role="alert" className="flex items-center gap-2 py-4 text-danger text-sm break-words">
           <AlertTriangle className="w-5 h-5 flex-shrink-0" />
           <span>{runQuery.error.message}</span>
         </div>
@@ -105,28 +118,30 @@ export default function OverdueFormAlerts() {
 
   if (!hasRun) {
     return (
-      <div className={`${cardClass} p-4`}>
-        <WidgetHeader title="Overdue form alerts" icon={ClipboardList} />
-        <p className="text-sm text-white/80 py-4">Compliance check hasn&apos;t run yet today.</p>
+      <div className={`${cardClass} !relative !min-w-0 !rounded-none !border !border-line-dark !bg-surface-1 !bg-none !shadow-none !backdrop-blur-none [&_h3]:type-novel [&_h3]:!text-bone [&_h3]:!text-lg p-5 sm:p-6`}>
+        <FrameTicks />
+      <WidgetHeader title="Overdue form alerts" icon={ClipboardList} />
+        <p className="text-sm text-bone-2 py-4">Compliance check hasn&apos;t run yet today.</p>
       </div>
     );
   }
 
   return (
-    <div className={`${cardClass} p-4`}>
+    <div className={`${cardClass} !relative !min-w-0 !rounded-none !border !border-line-dark !bg-surface-1 !bg-none !shadow-none !backdrop-blur-none [&_h3]:type-novel [&_h3]:!text-bone [&_h3]:!text-lg p-5 sm:p-6`}>
+      <FrameTicks />
       <WidgetHeader title="Overdue form alerts" icon={ClipboardList} />
       {items.length === 0 ? (
-        <p className="text-sm text-emerald-400/90 py-2">All required forms submitted today.</p>
+        <p className="border border-line-dark bg-surface-2 p-3 text-sm text-bone">All required forms submitted today.</p>
       ) : (
-        <ul className="space-y-2 max-h-48 overflow-y-auto">
+        <ul className="max-h-64 overflow-y-auto border border-line-light bg-paper text-ink">
           {items.map((r, i) => (
             <li
               key={`${r.user_id}-${r.missing_form}-${i}`}
-              className="flex items-center gap-2 text-sm py-1.5 border-b border-white/5 last:border-0"
+              className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-line-light px-3 py-3 text-sm last:border-0"
             >
-              <ClipboardList className="w-4 h-4 text-amber-400 flex-shrink-0" aria-hidden />
-              <span className="text-white/90 truncate">{r.full_name}</span>
-              <span className="text-white/50 text-xs flex-shrink-0">— Missing: {r.missing_form}</span>
+              <ClipboardList className="w-4 h-4 text-ink-2 flex-shrink-0" aria-hidden />
+              <span className="min-w-0 flex-1 truncate text-ink">{r.full_name}</span>
+              <span className="w-full border border-line-light px-2 py-1 font-mono text-[11px] text-ink-2 sm:w-auto">— Missing: {r.missing_form}</span>
             </li>
           ))}
         </ul>

@@ -1,7 +1,7 @@
 import { memo, useState, useMemo, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Briefcase, Search, Filter, SlidersHorizontal, Layers } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { Briefcase, Search, Filter, SlidersHorizontal, Layers, ChevronDown } from 'lucide-react';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { ReadOnlyJobCard } from './ReadOnlyJobCard';
 import type { JobProgressTracker, JobStatus, TrackingType } from '../../types/jobs';
@@ -37,6 +37,7 @@ function CrewOversightJobListComponent({
   jobs,
   loading,
 }: CrewOversightJobListProps) {
+  const reduceMotion = useReducedMotion();
   const [searchParams, setSearchParams] = useSearchParams();
   
   // Initialize state from URL params
@@ -165,13 +166,13 @@ function CrewOversightJobListComponent({
   // Loading skeleton - Compact
   if (loading) {
     return (
-      <div className="space-y-3 sm:space-y-4">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-3 px-5 sm:space-y-4 sm:px-8">
         {/* Filter skeleton */}
-        <div className="rounded-leaf-sm sm:rounded-leaf border border-[#5EE898]/20 bg-gradient-to-br from-[#12482A]/60 via-[#0A2A19] to-[#05170E] p-3 sm:p-4">
+        <div className="relative border border-line-light bg-paper p-4 text-ink">
           <div className="space-y-2 sm:grid sm:grid-cols-3 sm:gap-3 sm:space-y-0">
-            <div className="h-10 rounded-xl bg-[#5EE898]/10 animate-pulse" />
-            <div className="h-10 rounded-xl bg-[#5EE898]/10 animate-pulse" />
-            <div className="h-10 rounded-xl bg-[#5EE898]/10 animate-pulse" />
+            <div className="h-11 rounded-none bg-ink/15 motion-safe:animate-pulse" />
+            <div className="h-11 rounded-none bg-ink/15 motion-safe:animate-pulse" />
+            <div className="h-11 rounded-none bg-ink/15 motion-safe:animate-pulse" />
           </div>
         </div>
 
@@ -180,7 +181,7 @@ function CrewOversightJobListComponent({
           {Array.from({ length: 3 }).map((_, i) => (
             <div
               key={i}
-              className="rounded-leaf-sm border border-[#5EE898]/15 bg-[#12482A]/30 h-40 animate-pulse"
+              className="rounded-none border border-line-dark bg-bone/15 h-40 motion-safe:animate-pulse"
             />
           ))}
         </div>
@@ -189,39 +190,40 @@ function CrewOversightJobListComponent({
   }
 
   return (
-    <div className="space-y-3 sm:space-y-4">
-      {/* Filters - Compact Purple Theme */}
+    <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-3 px-5 sm:space-y-4 sm:px-8">
+      {/* Filters */}
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="rounded-leaf-sm sm:rounded-leaf border border-[#5EE898]/25 bg-gradient-to-br from-[#12482A]/60 via-[#0A2A19] to-[#05170E] p-3 sm:p-4 shadow-[0_15px_30px_rgba(0,0,0,0.4)]"
+        initial={false}
+        animate={{ opacity: 1 }}
+        transition={{ duration: reduceMotion ? 0 : 0.15 }}
+        className="relative border border-line-light bg-paper p-4 text-ink"
       >
+        <FrameTicks />
         <div className="flex items-center gap-1.5 mb-2.5 sm:mb-3">
-          <SlidersHorizontal className="w-3.5 h-3.5 text-[#5EE898]" />
-          <span className="text-[10px] sm:text-xs uppercase text-[#5EE898]/70 font-mono font-medium tracking-[0.14em]">Filters</span>
+          <SlidersHorizontal className="w-3.5 h-3.5 text-ink-2" />
+          <span className="font-mono text-[11px] uppercase text-ink-2 font-medium tracking-[0.14em]">Filters</span>
         </div>
 
         <div className="space-y-2 sm:grid sm:grid-cols-3 sm:gap-3 sm:space-y-0">
           {/* Search */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-[#5EE898] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search aria-hidden="true" className="w-3.5 h-3.5 text-ink-2 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search jobs..."
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full rounded-xl bg-[#05170E]/70 border border-[#5EE898]/25 pl-9 pr-3 py-2.5 text-xs sm:text-sm text-[#D9FFE3] placeholder:text-[#5EE898]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5EE898]/60"
+              className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper pl-9 pr-9 py-2.5 text-base text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
             />
           </div>
 
           {/* Status filter */}
           <div className="relative">
-            <Filter className="w-3.5 h-3.5 text-[#5EE898] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Filter aria-hidden="true" className="w-3.5 h-3.5 text-ink-2 absolute left-3 top-1/2 -translate-y-1/2" />
             <select
               value={statusFilter}
               onChange={(e) => handleStatusChange(e.target.value as JobStatus | 'all')}
-              className="w-full rounded-xl bg-[#05170E]/70 border border-[#5EE898]/25 pl-9 pr-3 py-2.5 text-xs sm:text-sm text-[#D9FFE3] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5EE898]/60 appearance-none cursor-pointer"
+              className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper pl-9 pr-9 py-2.5 text-base text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember appearance-none cursor-pointer"
             >
               {STATUS_OPTIONS.map(option => (
                 <option key={option.value} value={option.value}>
@@ -229,15 +231,16 @@ function CrewOversightJobListComponent({
                 </option>
               ))}
             </select>
+            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
           </div>
 
           {/* Tracking filter */}
           <div className="relative">
-            <Filter className="w-3.5 h-3.5 text-[#5EE898] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Filter aria-hidden="true" className="w-3.5 h-3.5 text-ink-2 absolute left-3 top-1/2 -translate-y-1/2" />
             <select
               value={trackingFilter}
               onChange={(e) => handleTrackingChange(e.target.value as TrackingType | 'all')}
-              className="w-full rounded-xl bg-[#05170E]/70 border border-[#5EE898]/25 pl-9 pr-3 py-2.5 text-xs sm:text-sm text-[#D9FFE3] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5EE898]/60 appearance-none cursor-pointer"
+              className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper pl-9 pr-9 py-2.5 text-base text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember appearance-none cursor-pointer"
             >
               {TRACKING_OPTIONS.map(option => (
                 <option key={option.value} value={option.value}>
@@ -245,47 +248,48 @@ function CrewOversightJobListComponent({
                 </option>
               ))}
             </select>
+            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
           </div>
         </div>
 
         {/* Active filters - Compact */}
         {(searchQuery || statusFilter !== 'all' || trackingFilter !== 'all') && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            className="flex flex-wrap gap-1.5 pt-2.5 mt-2.5 border-t border-[#5EE898]/10"
+            initial={false}
+            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
+            className="flex flex-wrap gap-1.5 pt-2.5 mt-2.5 border-t border-line-light"
           >
             {searchQuery && (
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-[#5EE898]/30 bg-[#5EE898]/10 text-[10px] sm:text-xs text-[#C8FFD4]">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-none border border-ember bg-ember/10 font-mono text-[11px] text-ember">
                 <span className="truncate max-w-[80px]">{searchQuery}</span>
                 <button
                   type="button"
                   onClick={clearSearch}
-                  className="hover:text-white text-[10px]"
+                  className="flex min-h-11 min-w-11 items-center justify-center text-ember hover:bg-ember/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                 >
                   ✕
                 </button>
               </span>
             )}
             {statusFilter !== 'all' && (
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-[#5EE898]/30 bg-[#5EE898]/10 text-[10px] sm:text-xs text-[#C8FFD4]">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-none border border-ember bg-ember/10 font-mono text-[11px] text-ember">
                 <span>{statusFilter}</span>
                 <button
                   type="button"
                   onClick={clearStatusFilter}
-                  className="hover:text-white text-[10px]"
+                  className="flex min-h-11 min-w-11 items-center justify-center text-ember hover:bg-ember/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                 >
                   ✕
                 </button>
               </span>
             )}
             {trackingFilter !== 'all' && (
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-[#5EE898]/30 bg-[#5EE898]/10 text-[10px] sm:text-xs text-[#C8FFD4]">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-none border border-ember bg-ember/10 font-mono text-[11px] text-ember">
                 <span>{trackingFilter === 'job_progress' ? 'Span' : 'Time'}</span>
                 <button
                   type="button"
                   onClick={clearTrackingFilter}
-                  className="hover:text-white text-[10px]"
+                  className="flex min-h-11 min-w-11 items-center justify-center text-ember hover:bg-ember/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                 >
                   ✕
                 </button>
@@ -298,16 +302,17 @@ function CrewOversightJobListComponent({
       {/* Jobs Display */}
       {displayItems.length === 0 ? (
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="rounded-leaf-sm sm:rounded-leaf border border-[#5EE898]/20 bg-gradient-to-br from-[#12482A]/60 via-[#0A2A19] to-[#05170E] py-12 sm:py-16"
+          initial={false}
+          animate={{ opacity: 1 }}
+          className="relative border border-line-dark bg-surface-1 px-4 py-12 text-bone sm:py-16"
         >
+          <FrameTicks />
           <div className="text-center space-y-2">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#12482A] border border-[#5EE898]/30 mx-auto">
-              <Briefcase className="w-5 h-5 text-[#5EE898]" />
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-none bg-surface-2 border border-line-dark mx-auto">
+              <Briefcase className="w-5 h-5 text-ink-2" />
             </div>
-            <h3 className="text-base sm:text-lg font-semibold text-white">No Jobs Found</h3>
-            <p className="text-xs sm:text-sm text-[#C8FFD4]/60 max-w-xs mx-auto px-4">
+            <h3 className="type-novel text-xl font-semibold text-bone">No <em className="type-editorial-alt">Jobs</em> Found</h3>
+            <p className="text-xs sm:text-sm text-ember/60 max-w-xs mx-auto px-4">
               {searchQuery || statusFilter !== 'all' || trackingFilter !== 'all'
                 ? 'Adjust your filters to see more jobs.'
                 : 'No jobs are currently available.'}
@@ -316,7 +321,7 @@ function CrewOversightJobListComponent({
         </motion.div>
       ) : (
         <motion.div
-          initial={{ opacity: 0 }}
+          initial={false}
           animate={{ opacity: 1 }}
           className="space-y-3"
         >
@@ -328,18 +333,19 @@ function CrewOversightJobListComponent({
                 return (
                   <motion.div
                     key={`group-${item.groupId}`}
-                    layout
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ delay: index * 0.02 }}
+                    layout={!reduceMotion}
+                    initial={false}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.15 }}
                   >
                     {/* Stacked group container */}
-                    <div className="rounded-leaf-sm sm:rounded-leaf border border-[#5EE898]/30 bg-gradient-to-br from-[#12482A]/50 via-[#0A2A19]/70 to-[#05170E]/80 overflow-hidden shadow-md shadow-[#5EE898]/5">
+                    <div className="relative overflow-hidden border border-line-dark bg-surface-1 text-bone">
+                      <FrameTicks />
                       {/* Stack header */}
-                      <div className="flex items-center gap-1.5 px-3 py-2 border-b border-[#5EE898]/20 bg-[#5EE898]/5">
-                        <Layers className="w-3.5 h-3.5 text-[#5EE898]" />
-                        <span className="text-[10px] sm:text-xs text-[#5EE898] uppercase font-mono font-medium tracking-[0.14em]">
+                      <div className="flex items-center gap-1.5 px-3 py-2 border-b border-line-dark bg-surface-2">
+                        <Layers className="w-3.5 h-3.5 text-bone-2" />
+                        <span className="font-mono text-[11px] text-bone-2 uppercase font-mono font-medium tracking-[0.14em]">
                           {groupJobs.length} Stacked
                         </span>
                       </div>
@@ -362,11 +368,11 @@ function CrewOversightJobListComponent({
                 return (
                   <motion.div
                     key={item.job.id}
-                    layout
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ delay: index * 0.02 }}
+                    layout={!reduceMotion}
+                    initial={false}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.15 }}
                   >
                     <ReadOnlyJobCard
                       job={item.job}
@@ -384,13 +390,24 @@ function CrewOversightJobListComponent({
       {(() => {
         const stackedCount = displayItems.filter(i => i.type === 'group').length;
         return (
-          <div className="text-center text-[10px] sm:text-xs text-[#C8FFD4]/40 pt-1">
+          <div className="text-center font-mono text-[11px] text-ember/40 pt-1">
             {filteredJobs.length} job{filteredJobs.length !== 1 ? 's' : ''}
             {stackedCount > 0 && <span> · {stackedCount} stacked</span>}
           </div>
         );
       })()}
     </div>
+  );
+}
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+    </span>
   );
 }
 

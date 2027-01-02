@@ -11,6 +11,17 @@ import { useAuth } from "../../contexts/AuthContext";
 import { toast } from "../../lib/toast";
 import { Z } from "@/lib/zIndex";
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 export type SafetyFlagFormType = "jsa" | "dvir" | "equipment" | "incident" | "near_miss";
 
 interface FlagForReviewButtonProps {
@@ -68,7 +79,7 @@ export default function FlagForReviewButton({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className={className || "p-2 rounded-lg border border-white/10 hover:bg-white/5 text-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"}
+          className={className || "min-h-11 inline-flex items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-3 py-2 text-sm text-bone hover:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember disabled:border-dashed min-w-11 p-2"}
           aria-label="Flag for review"
         >
           <Flag className="w-4 h-4" />
@@ -77,7 +88,7 @@ export default function FlagForReviewButton({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className={className || "inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-400 text-sm hover:bg-amber-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"}
+          className={className || "min-h-11 inline-flex items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-3 py-2 text-sm text-bone hover:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember disabled:border-dashed"}
         >
           <Flag className="w-4 h-4" />
           Flag for review
@@ -87,23 +98,24 @@ export default function FlagForReviewButton({
       {open &&
         createPortal(
           <div style={{ zIndex: Z.modal }}
-            className="fixed inset-0 flex items-center justify-center p-4 bg-black/60"
+            className="fixed inset-0 flex items-center justify-center p-4 bg-void/90"
             role="dialog"
             aria-modal="true"
             aria-labelledby="flag-dialog-title"
           >
-            <div className="rounded-xl border border-white/10 bg-gray-900 p-4 w-full max-w-md shadow-xl">
-              <h2 id="flag-dialog-title" className="text-lg font-semibold text-white mb-3">
-                Flag for review
+            <div className="relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone p-5 w-full max-w-md max-h-[90dvh] overflow-y-auto">
+              <FrameTicks />
+              <h2 id="flag-dialog-title" className="type-novel text-2xl text-bone mb-3">
+                Flag for <span className="type-editorial-alt">review</span>
               </h2>
-              <p className="text-sm text-white/60 mb-3">
+              <p className="text-sm text-bone-2 mb-3">
                 This will notify safety officers. Provide a brief reason.
               </p>
               <textarea
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="e.g. Needs follow-up on hazard control"
-                className="w-full rounded-lg border border-white/10 bg-white/5 text-white placeholder:text-white/40 px-3 py-2 text-sm min-h-[80px] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
+                className="w-full rounded-none border border-line-light bg-paper text-ink placeholder:text-ink-2 px-3 py-2 text-base min-h-[80px] focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
                 rows={3}
               />
               <div className="flex justify-end gap-2 mt-4">
@@ -111,7 +123,7 @@ export default function FlagForReviewButton({
                   type="button"
                   onClick={handleClose}
                   disabled={submitting}
-                  className="px-3 py-1.5 rounded-lg border border-white/10 text-white/80 hover:bg-white/5 disabled:opacity-50"
+                  className="min-h-11 inline-flex items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-3 py-2 text-sm text-bone hover:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember disabled:border-dashed"
                 >
                   Cancel
                 </button>
@@ -119,9 +131,9 @@ export default function FlagForReviewButton({
                   type="button"
                   onClick={handleSubmit}
                   disabled={submitting || !reason.trim()}
-                  className="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/30 text-amber-400 hover:bg-amber-500/30 disabled:opacity-50 inline-flex items-center gap-2"
+                  className="cta-ember cta-shape-leaf min-h-11 inline-flex items-center justify-center gap-2 border px-4 py-2 text-sm font-semibold disabled:border-dashed focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
                 >
-                  {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Flag className="w-4 h-4" />}
+                  {submitting ? <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : <Flag className="w-4 h-4" />}
                   Submit
                 </button>
               </div>

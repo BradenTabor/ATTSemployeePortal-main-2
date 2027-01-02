@@ -55,6 +55,131 @@ const ProgressWidget = lazy(
   () => import('../components/gamification/ProgressWidget')
 );
 
+// Local presentation boundary for independently owned dashboard widgets.
+const DASHBOARD_STYLES = `
+  .employee-orbital {
+    --dashboard-panel: var(--surface-1);
+    --dashboard-text: var(--bone);
+    --dashboard-muted: var(--bone-2);
+    --dashboard-line: var(--line-dark);
+    color: var(--dashboard-text);
+  }
+  .employee-orbital .orbital-paper {
+    --dashboard-panel: var(--paper);
+    --dashboard-text: var(--ink);
+    --dashboard-muted: var(--ink-2);
+    --dashboard-line: var(--line-light);
+    color: var(--dashboard-text);
+    background-color: var(--dashboard-panel);
+  }
+  .employee-orbital :where([class*="rounded-"]) { border-radius: 0 !important; }
+  .employee-orbital :where(img[class*="rounded-full"], .orbital-status) { border-radius: 50% !important; }
+  .employee-orbital :where([class*="shadow"], [class*="backdrop-blur"]) {
+    box-shadow: none !important; backdrop-filter: none !important;
+  }
+  .employee-orbital :where([class*="gradient"], [style*="gradient"], .animate-shimmer) {
+    background-image: none !important;
+  }
+  .employee-orbital :where([class*="bg-["], [class*="bg-purple"], [class*="bg-rose"], [class*="bg-emerald"], [class*="bg-green"], [class*="bg-verdant"], [class*="bg-lime"], [class*="bg-orange"], [class*="bg-amber"], [class*="bg-yellow"], [class*="bg-blue"], [class*="bg-white"], [class*="bg-ink"], [class*="bg-black"], [class*="bg-surface"]) {
+    background-color: var(--dashboard-panel) !important;
+  }
+  .employee-orbital :where([class*="border-"]) { border-color: var(--dashboard-line); }
+  .employee-orbital :where([class*="text-white"], [class*="text-bone"], [class*="text-gray"], [class*="text-slate"], [class*="text-purple"], [class*="text-emerald"], [class*="text-green"], [class*="text-verdant"], [class*="text-lime"], [class*="text-orange"], [class*="text-amber"], [class*="text-yellow"]) {
+    color: var(--dashboard-muted) !important;
+  }
+  .employee-orbital :where(.text-transparent, [class*="title-gradient"]) {
+    color: var(--dashboard-text) !important; -webkit-text-fill-color: currentColor;
+  }
+  .employee-orbital :where(h1, h2, h3, h4, strong) { color: var(--dashboard-text) !important; }
+  .employee-orbital :where([class*="text-rose"], [class*="text-red"], .text-danger) { color: var(--danger) !important; }
+  .employee-orbital :where([class*="text-blue"], [class*="text-sky"], .text-blueprint) { color: var(--blueprint) !important; }
+  .employee-orbital :where(.font-mono, .type-instrument, [class*="text-[10px]"], [class*="text-[11px]"]) {
+    font-family: var(--font-mono); font-size: 11px; line-height: 1.5;
+    letter-spacing: .1em;
+  }
+  .employee-orbital :where(.type-numeric, .tabular-nums, [class*="text-3xl"], [class*="text-4xl"], [class*="text-5xl"], [class*="text-6xl"]):not(h1):not(h2):not(h3) {
+    font-family: var(--font-numeric); font-variant-numeric: tabular-nums;
+    letter-spacing: -.03em;
+  }
+  .employee-orbital .orbital-welcome :is(h1, h2) {
+    font-family: var(--font-novel); font-size: clamp(1.75rem, 4vw, 3.25rem);
+    font-weight: 700; letter-spacing: -.035em; line-height: 1.05;
+  }
+  .employee-orbital .orbital-welcome :is(.type-editorial, .type-editorial-alt, em) {
+    font-family: var(--font-editorial-alt); font-style: italic; font-weight: 400;
+  }
+  .employee-orbital :where(button, a) {
+    min-height: 44px; touch-action: manipulation;
+    transition-property: color, background-color, border-color;
+  }
+  .employee-orbital :where(button) { color: var(--dashboard-text); border-color: var(--dashboard-line); }
+  .employee-orbital :where(button, a):hover { border-color: var(--ember); }
+  .employee-orbital .orbital-primary:hover { background-color: #ff5a1f !important; }
+  .employee-orbital .orbital-status { background-color: var(--verdant) !important; }
+  .employee-orbital .orbital-status-warning { background-color: var(--amber) !important; }
+  .employee-orbital .orbital-status-danger { background-color: var(--danger) !important; }
+  .employee-orbital .orbital-frame { position: relative; }
+  .employee-orbital .orbital-frame::after {
+    content: ''; pointer-events: none; position: absolute; inset: -1px;
+    border: 1px solid currentColor; opacity: .55;
+    clip-path: polygon(0 0, 8px 0, 8px 1px, calc(100% - 8px) 1px, calc(100% - 8px) 0, 100% 0, 100% 8px, calc(100% - 1px) 8px, calc(100% - 1px) calc(100% - 8px), 100% calc(100% - 8px), 100% 100%, calc(100% - 8px) 100%, calc(100% - 8px) calc(100% - 1px), 8px calc(100% - 1px), 8px 100%, 0 100%, 0 calc(100% - 8px), 1px calc(100% - 8px), 1px 8px, 0 8px);
+  }
+  .employee-orbital .orbital-skeleton :where([class*="bg-"]) { background-color: var(--surface-3) !important; }
+  .employee-orbital .orbital-skeleton, .employee-orbital .orbital-skeleton * { animation: none !important; }
+  .employee-orbital .orbital-paper :where([class*="bg-"]) { background-color: var(--paper) !important; }
+  .employee-orbital .orbital-paper :where(p, span, a, button, label, li) { color: var(--dashboard-text); }
+
+  .employee-orbital :is(.anim-glint, .emergency-glow-pulse)::after { display: none; }
+  .employee-orbital .orbital-paper :where([class*="border-"]) { border-color: var(--line-light) !important; }
+  .employee-orbital :is(.cta-ember, .orbital-primary) {
+    background-color: var(--ember) !important; border-color: var(--ember) !important;
+    color: var(--void) !important;
+  }
+  .employee-orbital :is(.cta-ember, .orbital-primary) * { color: inherit !important; }
+  .employee-orbital :is([aria-selected="true"], [aria-pressed="true"]) {
+    background-color: rgb(255 61 0 / .1) !important; border-color: var(--ember) !important;
+    color: var(--ember) !important;
+  }
+  .employee-orbital :is([aria-selected="true"], [aria-pressed="true"]) * { color: var(--ember) !important; }
+  .employee-orbital :is(a, button):hover :is(h3, h4) { color: var(--ember) !important; }
+  .employee-orbital :is(span, div):is([class~="h-1.5"], [class~="h-2"], [class~="h-2.5"]):is([class*="bg-emerald"], [class*="bg-verdant"], [class*="bg-green"]) {
+    border-radius: 50% !important; background-color: var(--verdant) !important;
+  }
+  .employee-orbital :where([role="progressbar"]) { background-color: var(--blueprint) !important; }
+  .employee-orbital :where([class*="fill-emerald"], [class*="fill-green"], [class*="fill-lime"]) { fill: var(--blueprint); }
+  .employee-orbital :where([class*="stroke-emerald"], [class*="stroke-green"], [class*="stroke-lime"]) { stroke: var(--blueprint); }
+  .employee-orbital .orbital-frame:empty { display: none; }
+  .employee-orbital .orbital-paper :is(a, button):not(:disabled):not([aria-disabled="true"]):hover {
+    border-color: var(--ember) !important; background-color: #e6e4df !important;
+  }
+  .employee-orbital .orbital-paper :is(a, button):not(:disabled):not([aria-disabled="true"]):hover :is(h3, h4, span, svg) {
+    color: var(--ember) !important;
+  }
+  .employee-orbital .orbital-metrics :where(.type-numeric, [class*="text-4xl"], [class*="text-5xl"], [class*="text-6xl"]) {
+    font-family: var(--font-numeric); font-variant-numeric: tabular-nums; letter-spacing: -.03em;
+  }
+  .employee-orbital :where(select) {
+    min-height: 44px; appearance: none; padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238a9a8e' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") !important;
+    background-position: right .75rem center; background-repeat: no-repeat; background-size: 1rem;
+  }
+  .employee-orbital :is(button, input, select, textarea):disabled {
+    background-color: transparent !important; color: var(--dashboard-muted) !important;
+    border: 1px dashed var(--dashboard-line) !important;
+  }
+  @media (max-width: 639px) {
+    .employee-orbital :where(.grid, .flex, section, article) { min-width: 0; }
+    .employee-orbital :where(p, h1, h2, h3, h4) { overflow-wrap: anywhere; }
+    .employee-orbital .orbital-welcome :is(h1, h2) { font-size: clamp(1.75rem, 7vw, 2.5rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .employee-orbital *, .employee-orbital *::before, .employee-orbital *::after {
+      animation: none !important; transition: none !important;
+      transform: none !important; filter: none !important;
+    }
+  }
+`;
+
 // ============================================================================
 // ERROR STATE
 // ============================================================================
@@ -66,17 +191,17 @@ interface ErrorStateProps {
 
 const ErrorState = memo(function ErrorState({ message, onRetry }: ErrorStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center py-6 text-center">
-      <div className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center mb-3">
-        <AlertTriangle className="w-5 h-5 text-red-400" />
+    <div className="orbital-frame flex flex-col items-start justify-center border border-danger/30 bg-surface-1 p-5 text-left">
+      <div className="mb-3 flex h-10 w-10 items-center justify-center border border-danger/30 bg-surface-2">
+        <AlertTriangle className="w-5 h-5 text-danger" />
       </div>
-      <p className="text-sm text-red-400 font-medium">{message}</p>
+      <p className="text-sm text-danger font-medium">{message}</p>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
           aria-label="Try again"
-          className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-medium hover:bg-red-500/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D] min-h-[44px]"
+          className="mt-3 inline-flex min-h-11 items-center gap-2 border border-line-dark bg-surface-2 px-4 py-2 text-sm font-medium text-bone transition-colors hover:border-ember hover:text-ember focus-visible:outline-ember motion-reduce:transition-none"
         >
           <RefreshCw className="w-3.5 h-3.5" aria-hidden />
           Try Again
@@ -94,7 +219,7 @@ interface NavigableJobCardProps {
   job: JobProgressTracker;
 }
 
-const FOCUS_RING = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D] rounded-xl';
+const FOCUS_RING = 'min-h-11 rounded-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember';
 
 const NavigableJobCard = memo(
   function NavigableJobCard({ job }: NavigableJobCardProps) {
@@ -106,10 +231,10 @@ const NavigableJobCard = memo(
         onClick={() => trackDashboardAction({ action: 'job_card_click', job_id: job.id })}
       >
         <motion.div
-          whileHover={{ scale: 1.01, y: -1 }}
-          whileTap={{ scale: 0.98, y: 0 }}
-          transition={{ type: "spring", stiffness: 400, damping: 25 }}
-          className="rounded-xl"
+          whileHover={{ opacity: 0.9 }}
+          whileTap={{ opacity: 0.8 }}
+          transition={{ duration: 0.15 }}
+          className="orbital-frame rounded-none"
         >
           <CompactJobCard job={job} />
         </motion.div>
@@ -211,7 +336,7 @@ const AssignedJobsSection = memo(function AssignedJobsSection({
   }, [jobs]);
 
   if (loading) {
-    return <JobsSectionSkeleton />;
+    return <div className="orbital-skeleton"><JobsSectionSkeleton /></div>;
   }
 
   if (error) {
@@ -219,24 +344,24 @@ const AssignedJobsSection = memo(function AssignedJobsSection({
   }
 
   if (jobs.length === 0) {
-    return <EnhancedEmptyJobsState />;
+    return <div className="orbital-paper p-4"><EnhancedEmptyJobsState /></div>;
   }
 
   /* Body only: grid + show more (for ExpandableSection) */
   if (hideHeader) {
     return (
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={false}
+        animate={{ opacity: 1 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="space-y-2.5"
+        className="orbital-paper min-w-0 space-y-3"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {displayItems.slice(0, 4).map((item, index) => (
             <motion.div
               key={item.type === 'group' ? `group-${item.groupId}` : item.job.id}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={false}
+              animate={{ opacity: 1 }}
               transition={{ delay: index * 0.03, duration: 0.25 }}
             >
               {item.type === 'group' ? (
@@ -250,9 +375,9 @@ const AssignedJobsSection = memo(function AssignedJobsSection({
         {displayItems.length > 4 && (
           <a
             href="/assigned-jobs"
-            className={`flex items-center justify-center gap-2 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/15 hover:border-emerald-500/30 transition-all ${FOCUS_RING}`}
+            className={`flex items-center justify-center gap-2 py-2 rounded-none bg-surface-1 border border-line-dark hover:bg-surface-2 hover:border-ember transition-colors motion-reduce:transition-none ${FOCUS_RING}`}
           >
-            <span className="text-xs font-medium text-emerald-400">
+            <span className="text-xs font-medium text-bone-2">
               +{displayItems.length - 4} more job{displayItems.length - 4 !== 1 ? 's' : ''}
             </span>
           </a>
@@ -263,20 +388,20 @@ const AssignedJobsSection = memo(function AssignedJobsSection({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={false}
+      animate={{ opacity: 1 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="space-y-2.5"
+      className="orbital-paper min-w-0 space-y-3"
     >
       {/* Compact Header */}
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-leaf-xs border border-bone-50/[0.1] bg-ink-950/70">
-            <Briefcase className="h-4 w-4 text-verdant-300" aria-hidden />
+          <span className="flex h-10 w-10 items-center justify-center rounded-none border border-line-dark bg-surface-2">
+            <Briefcase className="h-4 w-4 text-bone-2" aria-hidden />
           </span>
           <div>
             <h3 className="type-display text-lg text-bone-50">Active Jobs</h3>
-            <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-bone-400">
+            <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-bone-400">
               {jobs.length} assignment{jobs.length !== 1 ? 's' : ''}
             </p>
           </div>
@@ -285,7 +410,7 @@ const AssignedJobsSection = memo(function AssignedJobsSection({
         {/* View all link */}
         <a 
           href="/assigned-jobs"
-          className={`tap-44 relative inline-block text-xs font-medium text-emerald-400/70 hover:text-emerald-300 transition-colors rounded ${FOCUS_RING}`}
+          className={`tap-44 relative inline-block text-xs font-medium text-bone-2 hover:text-ember transition-colors ${FOCUS_RING}`}
         >
           View all →
         </a>
@@ -296,8 +421,8 @@ const AssignedJobsSection = memo(function AssignedJobsSection({
         {displayItems.slice(0, 4).map((item, index) => (
           <motion.div
             key={item.type === 'group' ? `group-${item.groupId}` : item.job.id}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={false}
+            animate={{ opacity: 1 }}
             transition={{ delay: index * 0.03, duration: 0.25 }}
           >
             {item.type === 'group' ? (
@@ -313,9 +438,9 @@ const AssignedJobsSection = memo(function AssignedJobsSection({
       {displayItems.length > 4 && (
         <a 
           href="/assigned-jobs"
-          className={`flex items-center justify-center gap-2 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/15 hover:border-emerald-500/30 transition-all ${FOCUS_RING}`}
+          className={`flex items-center justify-center gap-2 py-2 rounded-none bg-surface-1 border border-line-dark hover:bg-surface-2 hover:border-ember transition-colors motion-reduce:transition-none ${FOCUS_RING}`}
         >
-          <span className="text-xs font-medium text-emerald-400">
+          <span className="text-xs font-medium text-bone-2">
             +{displayItems.length - 4} more job{displayItems.length - 4 !== 1 ? 's' : ''}
           </span>
         </a>
@@ -459,7 +584,8 @@ function Dashboard() {
   return (
     <DashboardLayout title="Employee Hub" pageHeading>
       <PullToRefresh onRefresh={handleRefresh} isRefreshing={isRefreshing}>
-        <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 pb-6 pt-1 sm:pt-2" data-testid="dashboard">
+        <div className="employee-orbital mx-auto w-full max-w-[1320px] pb-6 pt-3 sm:pt-4" data-testid="dashboard">
+          <style>{DASHBOARD_STYLES}</style>
 
           {/* Offline Mode Banner - shows when offline or submissions queued */}
           <OfflineModeBanner />
@@ -470,8 +596,8 @@ function Dashboard() {
           {/* ============================================================ */}
           {/* TIER 1: Welcome Header - Compact identity + status */}
           {/* ============================================================ */}
-          <div className="mb-4 sm:mb-5">
-            <Suspense fallback={<WelcomeHeaderSkeleton />}>
+          <div className="orbital-welcome mb-4 border-b border-line-dark pb-4 sm:mb-5">
+            <Suspense fallback={<div className="orbital-skeleton"><WelcomeHeaderSkeleton /></div>}>
               <WelcomeHeader
                 allFormsComplete={allFormsComplete}
                 activeJobsCount={assignedJobs.length}
@@ -497,7 +623,9 @@ function Dashboard() {
           {/* ============================================================ */}
           <div className="mb-4 sm:mb-5">
             <ScrollReveal variant="fadeUp" delay={0.1}>
-              <FeaturedAnnouncementSection />
+              <div className="orbital-paper orbital-frame min-w-0">
+                <FeaturedAnnouncementSection />
+              </div>
             </ScrollReveal>
           </div>
 
@@ -530,7 +658,7 @@ function Dashboard() {
                               : `${assignedJobs.length} assignment${assignedJobs.length !== 1 ? 's' : ''}`
                       }
                       index={1}
-                      icon={<Briefcase className="h-5 w-5 text-verdant-300" aria-hidden />}
+                      icon={<Briefcase className="h-5 w-5 text-bone-2" aria-hidden />}
                       storageKey="dashboard_active_jobs_expanded"
                       defaultOpen={true}
                       theme="emerald"
@@ -538,18 +666,20 @@ function Dashboard() {
                       headerAction={
                         <a
                           href="/assigned-jobs"
-                          className={`tap-44 relative inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.15em] text-bone-300 hover:text-verdant-200 transition-colors ${FOCUS_RING}`}
+                          className={`tap-44 relative inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.15em] text-bone-300 hover:text-ember transition-colors ${FOCUS_RING}`}
                         >
                           View all <ArrowUpRight className="h-3 w-3" aria-hidden />
                         </a>
                       }
                     >
-                      {jobsLoading && <JobsSectionSkeleton />}
+                      {jobsLoading && <div className="orbital-skeleton"><JobsSectionSkeleton /></div>}
                       {!jobsLoading && jobsError && (
                         <ErrorState message={jobsError} onRetry={refetchJobs} />
                       )}
                       {!jobsLoading && !jobsError && assignedJobs.length === 0 && (
-                        <EnhancedEmptyJobsState />
+                        <div className="orbital-paper p-4">
+                          <EnhancedEmptyJobsState />
+                        </div>
                       )}
                       {!jobsLoading && !jobsError && assignedJobs.length > 0 && (
                         <AssignedJobsSection
@@ -572,17 +702,19 @@ function Dashboard() {
                   <StackedLayout gap="sm">
                     {/* Rewards Card */}
                     <Suspense fallback={
-                      <div className="rounded-leaf border border-bone-50/[0.08] bg-ink-900 p-4 animate-pulse h-[120px]">
+                      <div className="orbital-frame orbital-skeleton h-[120px] border border-line-dark bg-surface-1 p-4">
                         <div className="flex items-center gap-4">
-                          <div className="w-14 h-14 rounded-leaf-xs bg-white/5" />
+                          <div className="w-14 h-14 rounded-none bg-surface-3" />
                           <div className="flex-1 space-y-2">
-                            <div className="h-4 w-28 bg-white/10 rounded" />
-                            <div className="h-3 w-40 bg-white/5 rounded" />
+                            <div className="h-4 w-28 bg-surface-3 rounded-none" />
+                            <div className="h-3 w-40 bg-surface-3 rounded-none" />
                           </div>
                         </div>
                       </div>
                     }>
-                      <ProgressWidget theme="emerald" />
+                      <div className="orbital-frame min-w-0">
+                        <ProgressWidget theme="emerald" />
+                      </div>
                     </Suspense>
                     
                     {/* Pinned Favorites - In right column on desktop */}
@@ -604,24 +736,24 @@ function Dashboard() {
               title="All Tools"
               subtitle="Forms, resources & more"
               index={2}
-              icon={<LayoutGrid className="h-5 w-5 text-verdant-300" aria-hidden />}
+              icon={<LayoutGrid className="h-5 w-5 text-bone-2" aria-hidden />}
               storageKey={PERSISTENCE_KEYS.ALL_TOOLS}
               defaultOpen={false}
               ariaLabel="All Tools section. Expand to browse forms and resources. Tap and hold any item to pin it to your Quick Access shortcuts above."
             >
               <div className="space-y-4">
                 {/* Pin hint message */}
-                <div className="flex items-center gap-3 rounded-leaf-xs border border-lime-400/25 bg-lime-500/[0.06] px-3.5 py-2.5">
-                  <Pin className="h-3.5 w-3.5 shrink-0 text-lime-300" aria-hidden />
-                  <p className="font-mono text-[10px] uppercase tracking-[0.15em] leading-relaxed text-lime-200/80">
+                <div className="flex items-start gap-3 border border-line-dark bg-surface-1 px-4 py-3">
+                  <Pin className="h-3.5 w-3.5 shrink-0 text-blueprint" aria-hidden />
+                  <p className="font-mono text-[11px] uppercase tracking-[0.15em] leading-relaxed text-bone-2">
                     <span className="hidden sm:inline">Long-press or right-click any tile to </span>
                     <span className="sm:hidden">Long-press a tile to </span>
-                    <span className="text-lime-100">pin it to quick access</span>
+                    <span className="text-bone">pin it to quick access</span>
                   </p>
                 </div>
 
                 {/* Navigation Cards */}
-                <Suspense fallback={<EnhancedNavCardsSkeleton />}>
+                <Suspense fallback={<div className="orbital-skeleton"><EnhancedNavCardsSkeleton /></div>}>
                   <NavCards />
                 </Suspense>
               </div>

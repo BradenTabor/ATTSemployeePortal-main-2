@@ -44,7 +44,7 @@ export default function AdminUsersHub() {
 
   if (role !== "admin") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-900 via-black to-neutral-900 flex items-center justify-center">
+      <div className="min-h-screen bg-void text-bone flex items-center justify-center p-5">
         <div className="text-center">
           <h2 className="text-2xl font-bold text-white mb-2">Access Denied</h2>
           <p className="text-gray-400">You do not have permission to view this page.</p>
@@ -54,18 +54,21 @@ export default function AdminUsersHub() {
   }
 
   return (
-    <DashboardLayout title="Users & Activity" pageHeading>
-      <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 pb-4 pt-3 sm:pt-6 space-y-4 sm:space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-          <div>
-            <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">Users & Activity</h1>
-            <p className="text-xs sm:text-sm text-white/60 mt-0.5">
+    <DashboardLayout>
+      <div className="w-full min-w-0 space-y-4 pt-5 text-bone sm:space-y-6 sm:pt-8">
+        <header className="relative min-w-0 border border-line-dark bg-surface-1 p-4 sm:p-6">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-px border-0 before:absolute before:left-0 before:top-0 before:h-2 before:w-2 before:border-l before:border-t before:border-bone/50 after:absolute after:bottom-0 after:right-0 after:h-2 after:w-2 after:border-b after:border-r after:border-bone/50" />
+          <div className="min-w-0">
+            <p className="type-instrument mb-3 text-bone-2">Admin / People</p>
+            <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-balance-safe">Users & <span className="type-editorial-alt">Activity</span></h1>
+            <p className="mt-3 text-sm text-bone-2">
               Manage accounts and view live engagement
             </p>
           </div>
-        </div>
-
-        <AdminSegmentedControl tabs={tabs} activeTab={validTab} onChange={setTab} />
+          <div className="mt-4 min-w-0">
+            <AdminSegmentedControl tabs={tabs} activeTab={validTab} onChange={setTab} />
+          </div>
+        </header>
 
         {validTab === TAB_MANAGEMENT && <AdminUsers embedded />}
         {validTab === TAB_ACTIVITY && <AdminUserActivity embedded />}

@@ -26,6 +26,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "framer-motion";
 import { toZonedTime } from "date-fns-tz";
 import {
+  ChevronDown,
   ClipboardCheck,
   CalendarDays,
   MapPin,
@@ -39,7 +40,6 @@ import {
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { supabase } from "../../lib/supabaseClient";
-import { glass } from "../../lib/glass";
 import { queryKeys } from "../../lib/queryKeys";
 import { parseFormError } from "../../lib/errorHandling";
 import { formToast } from "../../lib/formToast";
@@ -83,11 +83,21 @@ const AUDIT_COLUMNS =
 /** Persistence primitive expects step/completed args; the pointer model uses neither. */
 const EMPTY_COMPLETED_STEPS: Set<number> = new Set();
 
-const INPUT_CLASS =
-  "w-full rounded-xl bg-white/[0.03] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-white/30 " +
-  "focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 focus:border-rose-400/40 transition-colors";
-const LABEL_CLASS =
-  "block text-xs font-semibold uppercase tracking-wide text-white/50 mb-1.5";
+const PANEL = "relative rounded-none border border-line-dark bg-surface-1 text-bone";
+const PAPER = "relative rounded-none border border-line-light bg-paper text-ink";
+const INPUT_CLASS = "w-full min-w-0 min-h-11 rounded-none border border-line-light bg-paper px-3.5 py-2.5 text-base text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus:border-ember transition-colors duration-150 motion-reduce:transition-none disabled:border-dashed disabled:cursor-not-allowed disabled:text-ink-2 [color-scheme:light]";
+const LABEL_CLASS = "type-instrument block text-ink-2 mb-1.5";
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 function getTodayChicago(): string {
   return toZonedTime(new Date(), TZ).toISOString().slice(0, 10);
@@ -376,43 +386,27 @@ export default function FieldAuditPage() {
   const motionProps = shouldReduceMotion
     ? {}
     : {
-        initial: { opacity: 0, y: 10 },
+        initial: { opacity: 1, y: 10 },
         animate: { opacity: 1, y: 0 },
         transition: { duration: 0.25, ease: [0.25, 0.1, 0.25, 1] as const },
       };
 
   return (
     <DashboardLayout title="Field Safety Audit" pageHeading>
-      <div className="relative w-full max-w-3xl mx-auto px-3 sm:px-4 md:px-6 pb-12 pt-2 sm:pt-4">
-        {/* Atmospheric rose glow (safety officer role) */}
-        <div
-          className="absolute inset-0 pointer-events-none select-none overflow-hidden rounded-leaf-sm"
-          style={{ zIndex: -1 }}
-          aria-hidden
-        >
-          <div
-            className="absolute top-0 right-0 w-[min(100%,22rem)] h-64 rounded-full opacity-[0.07]"
-            style={{
-              background:
-                "radial-gradient(circle, #fda4af 0%, #be123c 40%, transparent 70%)",
-              filter: "blur(60px)",
-              transform: "translate(20%, -20%)",
-            }}
-          />
-        </div>
-
+      <div className="relative mx-auto w-full min-w-0 max-w-[1320px] pt-4 text-bone">
         <div className="relative z-10 space-y-5">
           {/* Header */}
-          <header className={`${glass.cardRed} p-5 sm:p-6`}>
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-leaf-sm bg-rose-500/15 border border-rose-500/25 flex items-center justify-center shrink-0">
-                <ClipboardCheck className="w-6 h-6 text-rose-300" aria-hidden />
+          <header className={`${PANEL} p-5 sm:p-6`}>
+            <FrameTicks />
+            <div className="flex flex-wrap items-start gap-4">
+              <div className="w-12 h-12 rounded-none bg-surface-2 border border-line-dark flex items-center justify-center shrink-0">
+                <ClipboardCheck className="w-6 h-6 text-bone-2" aria-hidden />
               </div>
-              <div className="min-w-0 flex-1">
-                <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">
-                  Field Safety Audit
+              <div className="min-w-0 flex-1 basis-[180px]">
+                <h1 className="type-novel text-bone text-[clamp(1.6rem,3.8vw,2.6rem)]">
+                  Field Safety <span className="type-editorial-alt">Audit</span>
                 </h1>
-                <p className="text-sm text-white/60 mt-1">
+                <p className="text-sm text-bone-2 mt-1">
                   Audit one site visit — equipment and crew Pass / Fail checks
                   with OSHA-referenced findings.
                 </p>
@@ -420,7 +414,7 @@ export default function FieldAuditPage() {
               <Link
                 to="/safety-officer/field-audit/history"
                 data-testid="field-audit-history-link"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium text-white/70 hover:text-white hover:bg-white/[0.06] transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-none border border-line-dark bg-surface-2 px-3 py-2 text-xs font-medium text-bone-2 hover:text-bone hover:bg-surface-2 transition-colors motion-reduce:transition-none shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
               >
                 <History className="w-4 h-4" aria-hidden />
                 <span className="hidden sm:inline">History</span>
@@ -430,58 +424,59 @@ export default function FieldAuditPage() {
 
           {showResuming ? (
             <div
-              className={`${glass.cardRed} p-8 flex items-center justify-center gap-3`}
+              className={`${PANEL} p-8 flex flex-col items-center justify-center gap-3`}
               data-testid="field-audit-resuming"
             >
-              <Loader2 className="w-5 h-5 text-rose-300 animate-spin" aria-hidden />
-              <span className="text-sm text-white/70">Resuming your audit…</span>
+              <div className="grid w-full grid-cols-2 gap-3" aria-hidden><span className="h-14 bg-bone/15" /><span className="h-14 bg-bone/15" /></div>
+              <span className="text-sm text-bone-2">Resuming your audit…</span>
             </div>
           ) : resumedAudit ? (
             <motion.section
               {...motionProps}
-              className={`${glass.cardRed} p-5 sm:p-6 space-y-5`}
+              className={`${PANEL} p-5 sm:p-6 space-y-5`}
               data-testid="field-audit-resume"
               aria-label="Audit in progress"
             >
+              <FrameTicks />
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/25 px-2.5 py-1 text-[11px] uppercase text-amber-300 font-mono font-medium tracking-[0.14em]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400" aria-hidden />
+                  <span className="inline-flex items-center gap-1.5 rounded-none bg-surface-2 border border-line-dark px-2.5 py-1 text-[11px] uppercase text-bone-2 font-mono font-medium tracking-[0.14em]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-ember" aria-hidden />
                     Draft in progress
                   </span>
-                  <p className="mt-2 text-xs text-white/40 font-mono">
+                  <p className="mt-2 text-xs text-bone-2 font-mono">
                     #{resumedAudit.id.slice(0, 8)}
                   </p>
                 </div>
               </div>
 
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className={`${glass.subtleRed} p-3.5`}>
-                  <dt className="flex items-center gap-2 text-[11px] uppercase text-white/45 font-mono font-medium tracking-[0.14em]">
-                    <CalendarDays className="w-3.5 h-3.5 text-rose-400/80" aria-hidden />
+                <div className={`${PAPER} p-3.5`}>
+                  <dt className="flex items-center gap-2 text-[11px] uppercase text-ink-2 font-mono font-medium tracking-[0.14em]">
+                    <CalendarDays className="w-3.5 h-3.5 text-ink-2" aria-hidden />
                     Audit date
                   </dt>
-                  <dd className="mt-1 text-sm text-white">
+                  <dd className="mt-1 text-sm text-ink">
                     {formatAuditDate(resumedAudit.audit_date)}
                   </dd>
                 </div>
-                <div className={`${glass.subtleRed} p-3.5`}>
-                  <dt className="flex items-center gap-2 text-[11px] uppercase text-white/45 font-mono font-medium tracking-[0.14em]">
-                    <MapPin className="w-3.5 h-3.5 text-rose-400/80" aria-hidden />
+                <div className={`${PAPER} p-3.5`}>
+                  <dt className="flex items-center gap-2 text-[11px] uppercase text-ink-2 font-mono font-medium tracking-[0.14em]">
+                    <MapPin className="w-3.5 h-3.5 text-ink-2" aria-hidden />
                     Location
                   </dt>
-                  <dd className="mt-1 text-sm text-white truncate">
+                  <dd className="mt-1 text-sm text-ink truncate">
                     {resumedAudit.work_site_id
                       ? siteNameById.get(resumedAudit.work_site_id) ?? "Work site"
                       : resumedAudit.location_text || "—"}
                   </dd>
                 </div>
-                <div className={`${glass.subtleRed} p-3.5`}>
-                  <dt className="flex items-center gap-2 text-[11px] uppercase text-white/45 font-mono font-medium tracking-[0.14em]">
-                    <Users className="w-3.5 h-3.5 text-rose-400/80" aria-hidden />
+                <div className={`${PAPER} p-3.5`}>
+                  <dt className="flex items-center gap-2 text-[11px] uppercase text-ink-2 font-mono font-medium tracking-[0.14em]">
+                    <Users className="w-3.5 h-3.5 text-ink-2" aria-hidden />
                     Crew
                   </dt>
-                  <dd className="mt-1 text-sm text-white truncate">
+                  <dd className="mt-1 text-sm text-ink truncate">
                     {resumedAudit.crew_id
                       ? crewNameById.get(resumedAudit.crew_id) ?? "Crew"
                       : resumedAudit.crew_name || "—"}
@@ -491,12 +486,12 @@ export default function FieldAuditPage() {
 
               {draftNotSaved && (
                 <div
-                  className="flex items-start gap-2.5 rounded-xl border border-amber-500/25 bg-amber-500/[0.06] px-3.5 py-3"
+                  className="flex items-start gap-2.5 rounded-none border border-danger/40 bg-danger/10 px-3.5 py-3"
                   role="alert"
                   data-testid="field-audit-draft-not-saved"
                 >
-                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden />
-                  <p className="text-xs text-amber-200/90">
+                  <AlertTriangle className="w-4 h-4 text-danger shrink-0 mt-0.5" aria-hidden />
+                  <p className="text-xs text-bone">
                     Draft pointer not saved on this device. The audit is safe on
                     the server, but if you reload you may need to reopen it from
                     history.
@@ -524,10 +519,10 @@ export default function FieldAuditPage() {
                   onClick={() => setDiscardConfirmOpen(true)}
                   disabled={discarding}
                   data-testid="field-audit-discard-btn"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-white/60 hover:text-rose-200 hover:border-rose-500/30 hover:bg-rose-500/[0.06] transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-2.5 text-sm font-medium text-bone-2 hover:text-danger hover:border-danger/40 hover:bg-danger/10 transition-colors motion-reduce:transition-none disabled:border-dashed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
                 >
                   {discarding ? (
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
+                    <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" aria-hidden />
                   ) : (
                     <Trash2 className="w-4 h-4" aria-hidden />
                   )}
@@ -557,13 +552,14 @@ export default function FieldAuditPage() {
           ) : (
             <motion.section
               {...motionProps}
-              className={`${glass.cardRed} p-5 sm:p-6 space-y-4`}
+              className={`${PAPER} p-5 sm:p-6 space-y-4`}
               data-testid="field-audit-start-form"
               aria-label="Start a field audit"
             >
+              <FrameTicks />
               <div>
-                <h2 className="text-base font-semibold text-white">Start an audit</h2>
-                <p className="text-xs text-white/50 mt-1">
+                <h2 className="type-novel text-2xl text-ink">Start an audit</h2>
+                <p className="text-xs text-ink-2 mt-1">
                   Pick the date and the site or crew you&apos;re auditing. The
                   draft is created on the server immediately so it survives a
                   reload.
@@ -572,12 +568,12 @@ export default function FieldAuditPage() {
 
               {!online && (
                 <div
-                  className="flex items-start gap-2.5 rounded-xl border border-amber-500/25 bg-amber-500/[0.06] px-3.5 py-3"
+                  className="flex items-start gap-2.5 rounded-none border border-danger/40 bg-danger/10 px-3.5 py-3"
                   role="alert"
                   data-testid="field-audit-offline-notice"
                 >
-                  <WifiOff className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden />
-                  <p className="text-xs text-amber-200/90">
+                  <WifiOff className="w-4 h-4 text-danger shrink-0 mt-0.5" aria-hidden />
+                  <p className="text-xs text-ink">
                     You&apos;re offline. A connection is required to start a field
                     audit.
                   </p>
@@ -589,21 +585,25 @@ export default function FieldAuditPage() {
                   <label className={LABEL_CLASS} htmlFor="fa-date">
                     Audit date
                   </label>
-                  <input
-                    id="fa-date"
-                    type="date"
-                    value={auditDate}
-                    onChange={(e) => setAuditDate(e.target.value)}
-                    data-testid="field-audit-date"
-                    className={`${INPUT_CLASS} [color-scheme:dark]`}
-                  />
+                  <div className="relative">
+                    <input
+                      id="fa-date"
+                      type="date"
+                      value={auditDate}
+                      onChange={(e) => setAuditDate(e.target.value)}
+                      data-testid="field-audit-date"
+                      className={`${INPUT_CLASS} pr-9 [&::-webkit-calendar-picker-indicator]:opacity-0`}
+                    />
+                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden />
+                  </div>
                 </div>
 
                 <div>
                   <label className={LABEL_CLASS} htmlFor="fa-site">
                     Work site
                   </label>
-                  <select
+                  <div className="relative">
+                    <select
                     id="fa-site"
                     value={workSiteId}
                     onChange={(e) => {
@@ -611,7 +611,7 @@ export default function FieldAuditPage() {
                       if (showValidation) setShowValidation(false);
                     }}
                     data-testid="field-audit-work-site"
-                    className={INPUT_CLASS}
+                    className={`${INPUT_CLASS} appearance-none pr-9`}
                   >
                     <option value="">— None —</option>
                     {activeWorkSites.map((site) => (
@@ -620,18 +620,21 @@ export default function FieldAuditPage() {
                       </option>
                     ))}
                   </select>
+                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden />
+                  </div>
                 </div>
 
                 <div>
                   <label className={LABEL_CLASS} htmlFor="fa-crew">
                     Crew
                   </label>
-                  <select
+                  <div className="relative">
+                    <select
                     id="fa-crew"
                     value={crewId}
                     onChange={(e) => setCrewId(e.target.value)}
                     data-testid="field-audit-crew"
-                    className={INPUT_CLASS}
+                    className={`${INPUT_CLASS} appearance-none pr-9`}
                   >
                     <option value="">— None —</option>
                     {activeCrews.map((crew) => (
@@ -640,6 +643,8 @@ export default function FieldAuditPage() {
                       </option>
                     ))}
                   </select>
+                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden />
+                  </div>
                 </div>
 
                 <div className="sm:col-span-2">
@@ -662,7 +667,7 @@ export default function FieldAuditPage() {
               </div>
 
               {showValidation && !hasLocationOrSite && (
-                <p className="text-xs text-rose-300" role="alert">
+                <p className="text-sm text-danger" role="alert">
                   Choose a work site or enter a location to start the audit.
                 </p>
               )}
@@ -673,10 +678,10 @@ export default function FieldAuditPage() {
                   onClick={handleStart}
                   disabled={starting || !online}
                   data-testid="field-audit-start-btn"
-                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-500/30 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50"
+                  className="cta-ember cta-shape-leaf inline-flex min-h-11 items-center justify-center gap-2 border px-5 py-3 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-void transition-colors duration-150 motion-reduce:transition-none disabled:!transform-none disabled:!bg-surface-2 disabled:!border-line-dark disabled:border-dashed disabled:!text-bone-2 disabled:cursor-not-allowed w-full sm:w-auto"
                 >
                   {starting ? (
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
+                    <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" aria-hidden />
                   ) : (
                     <ArrowRight className="w-4 h-4" aria-hidden />
                   )}

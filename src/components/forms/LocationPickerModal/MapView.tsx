@@ -21,7 +21,7 @@ interface MapViewProps {
 const mapContainerStyle = {
   width: '100%',
   height: '100%',
-  borderRadius: '0.75rem',
+  borderRadius: '0',
 };
 
 const mapOptions: google.maps.MapOptions = {
@@ -97,8 +97,11 @@ export function MapView({
 
   if (!isLoaded) {
     return (
-      <div className="w-full h-full rounded-xl bg-black/40 flex items-center justify-center">
-        <div className="text-gray-400 text-sm">Loading map...</div>
+      <div className="flex h-full w-full items-center justify-center border border-line-light bg-paper-2 p-5 text-ink" role="status">
+        <div className="w-full max-w-48 space-y-3">
+          <div aria-hidden="true" className="h-16 border border-line-light bg-paper-3 motion-safe:animate-pulse" />
+          <p className="type-instrument text-center text-ink-2">Loading map...</p>
+        </div>
       </div>
     );
   }
@@ -119,9 +122,9 @@ export function MapView({
           icon={{
             path: google.maps.SymbolPath.CIRCLE,
             scale: 8,
-            fillColor: '#8DF5A8',
+            fillColor: '#00A1FF',
             fillOpacity: 1,
-            strokeColor: '#ffffff',
+            strokeColor: '#E4EAE1',
             strokeWeight: 2,
           }}
           title="Your location"
@@ -141,14 +144,13 @@ export function MapView({
             icon={{
               path: google.maps.SymbolPath.BACKWARD_CLOSED_ARROW,
               scale: isSelected ? 8 : 6,
-              fillColor: isSelected ? '#3DDC84' : '#5A6B60',
+              fillColor: '#272625',
               fillOpacity: 1,
-              strokeColor: isSelected ? '#ffffff' : '#8A9A8E',
+              strokeColor: isSelected ? '#FF3D00' : '#E4EAE1',
               strokeWeight: isSelected ? 2 : 1,
               rotation: 0,
             }}
             title={location.name}
-            animation={isSelected ? google.maps.Animation.BOUNCE : undefined}
             zIndex={isSelected ? 999 : index}
           />
         );

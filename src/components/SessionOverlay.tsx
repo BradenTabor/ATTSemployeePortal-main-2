@@ -1,20 +1,19 @@
 import { useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import LoadingScreen from "@/components/LoadingScreen";
-import { EASE_CANOPY_IN } from "@/motion/presets";
 
 interface SessionOverlayProps {
   isLoading: boolean;
+  /** Private URLs use the restoration shell even before auth has resolved. */
+  restoring?: boolean;
+  pathname?: string;
   /** Play a soft chime when the overlay mounts (respects autoplay policy). */
   playSound?: boolean;
 }
 
 /**
- * SessionOverlay — shown while an existing session is being restored.
- * Reuses the CANOPY splash so cold-load and session-restore feel identical,
- * and dissolves out once auth resolves.
+ * Session restoration occupies the route's space without intercepting input.
+ * Shares the static boot shell's styles from index.html for a seamless handoff.
  */
-export default function SessionOverlay({ isLoading, playSound = false }: SessionOverlayProps) {
+export default function SessionOverlay({ isLoading, restoring = false, pathname = "/", playSound = false }: SessionOverlayProps) {
   useEffect(() => {
     if (!isLoading || !playSound) return;
     const audio = new Audio("/assets/login-chime.mp3");
@@ -24,18 +23,62 @@ export default function SessionOverlay({ isLoading, playSound = false }: Session
     });
   }, [isLoading, playSound]);
 
+  // Release the restoration shell in the same commit that mounts route content.
+  // An exit animation would leave its header and cards over the next skeleton.
+  if (!isLoading) return null;
+
   return (
-    <AnimatePresence>
-      {isLoading && (
-        <motion.div
-          key="session-overlay"
-          initial={{ opacity: 1 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.45, ease: EASE_CANOPY_IN } }}
-        >
-          <LoadingScreen message="Restoring your session" />
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <div
+      className="boot-shell pointer-events-none w-full bg-void"
+      data-loading-route={pathname}
+      aria-busy="true"
+    >
+      <p className="boot-sr" role="status" aria-live="polite">
+        {restoring ? "Restoring your session" : "Loading employee portal…"}
+      </p>
+      <div aria-busy="true" aria-hidden="true">
+        <div className="boot-header">
+          <div className="boot-container boot-header-inner">
+            <div className="boot-brand">
+              <span className="boot-mark">ATTS</span>
+              <span className="boot-wordmark">All Terrain</span>
+            </div>
+            <div className="boot-loading">
+              <p className="boot-label">{restoring ? "RESTORING SESSION" : "LOADING"}</p>
+              <div className="boot-track" />
+            </div>
+          </div>
+        </div>
+        <div className="boot-container boot-main">
+          <div className="boot-heading">
+            <div className="boot-line boot-line-label" />
+            <div className="boot-line boot-line-title" />
+            <div className="boot-line boot-line-short" />
+          </div>
+          <div className="boot-stats">
+            {[0, 1, 2, 3].map((item) => (
+              <div key={item} className="boot-stat">
+                <div className="boot-line boot-line-label" />
+                <div className="boot-line boot-line-value" />
+                <div className="boot-line boot-line-short" />
+              </div>
+            ))}
+          </div>
+          <div className="boot-panels">
+            {[0, 1].map((panel) => (
+              <div key={panel} className="boot-panel">
+                {[0, 1, 2].map((row) => (
+                  <div key={row} className="boot-row">
+                    <div className="boot-line boot-line-label" />
+                    <div className="boot-line" />
+                    <div className="boot-line boot-line-short" />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

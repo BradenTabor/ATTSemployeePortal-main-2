@@ -1,0 +1,8 @@
+{
+  "checks": [
+    { "name": "typecheck", "argv": ["bash", "scripts/design/check.sh", "typecheck"] },
+    { "name": "lint", "argv": ["bash", "scripts/design/check.sh", "lint"] },
+    { "name": "unit", "argv": ["bash", "scripts/design/check.sh", "unit"] },
+    { "name": "build", "argv": ["bash", "scripts/design/check.sh", "build"] }
+  ]
+}

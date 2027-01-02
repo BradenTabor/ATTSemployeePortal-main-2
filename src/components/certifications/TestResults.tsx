@@ -1,13 +1,13 @@
 import { Link } from "react-router-dom";
 import { CheckCircle, XCircle, Clock, Award, ArrowRight, BookOpen, Sparkles } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import type { SubmitTestResult } from "../../types/certifications";
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const FOCUS_RING =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
 
 interface TestResultsProps {
   result: SubmitTestResult;
@@ -27,7 +27,8 @@ function ConfettiParticle({
 }) {
   return (
     <motion.div
-      className="absolute w-2 h-2 rounded-sm"
+      aria-hidden="true"
+      className="pointer-events-none absolute h-2 w-2 rounded-none"
       style={{
         backgroundColor: color,
         left: '50%',
@@ -67,6 +68,7 @@ function ProgressRing({
   strokeWidth?: number;
   passed: boolean | null;
 }) {
+  const reduce = useReducedMotion();
   const radius = (size - strokeWidth) / 2;
   const circumference = radius * 2 * Math.PI;
   const offset = circumference - (progress / 100) * circumference;
@@ -75,30 +77,13 @@ function ProgressRing({
 
   return (
     <div className="relative" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="transform -rotate-90">
-        <defs>
-          <linearGradient id="progressGradientPass" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#5EE898" />
-            <stop offset="50%" stopColor="#3DDC84" />
-            <stop offset="100%" stopColor="#2FA45A" />
-          </linearGradient>
-          <linearGradient id="progressGradientFail" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#f87171" />
-            <stop offset="50%" stopColor="#ef4444" />
-            <stop offset="100%" stopColor="#dc2626" />
-          </linearGradient>
-          <linearGradient id="progressGradientPending" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#C8FFD4" />
-            <stop offset="50%" stopColor="#C8FFD4" />
-            <stop offset="100%" stopColor="#8DF5A8" />
-          </linearGradient>
-        </defs>
+      <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
         <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="rgba(255,255,255,0.08)"
+          stroke="var(--line-dark)"
           strokeWidth={strokeWidth}
         />
         <motion.circle
@@ -106,14 +91,14 @@ function ProgressRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke={`url(#${gradientId})`}
+          id={gradientId}
+          stroke={passed === null ? "var(--blueprint)" : passed ? "var(--bone)" : "var(--danger)"}
           strokeWidth={strokeWidth}
-          strokeLinecap="round"
+          strokeLinecap="butt"
           strokeDasharray={circumference}
-          initial={{ strokeDashoffset: circumference }}
+          initial={{ strokeDashoffset: reduce ? offset : circumference }}
           animate={{ strokeDashoffset: offset }}
-          transition={{ duration: 1.5, delay: 0.3, ease: EASE_OUT_EXPO }}
-          style={{ filter: 'drop-shadow(0 0 8px rgba(47,164,90, 0.3))' }}
+          transition={{ duration: reduce ? 0 : 0.45, ease: EASE_OUT_EXPO }}
         />
       </svg>
     </div>
@@ -121,6 +106,7 @@ function ProgressRing({
 }
 
 function AnimatedCounter({ value, suffix = "", delay = 0.5 }: { value: number; suffix?: string; delay?: number }) {
+  const reduce = useReducedMotion();
   const [displayValue, setDisplayValue] = useState(0);
 
   useEffect(() => {
@@ -145,12 +131,24 @@ function AnimatedCounter({ value, suffix = "", delay = 0.5 }: { value: number; s
     return () => clearTimeout(timeout);
   }, [value, delay]);
 
-  return <>{displayValue.toFixed(1)}{suffix}</>;
+  return <>{(reduce ? value : displayValue).toFixed(1)}{suffix}</>;
 }
 
-const CONFETTI_COLORS = ['#5EE898', '#3DDC84', '#B8FF7A', '#C8FFD4', '#3DDC84', '#7FE0B0'];
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
+const CONFETTI_COLORS = ['#E4EAE1', '#EFEEEA', '#6A6966', '#A6A39D'];
 
 export function TestResults({ result, certName }: TestResultsProps) {
+  const reduce = useReducedMotion();
   const isPendingReview = result.pending_review_count > 0;
   const passed = result.passed;
   const [showConfetti, setShowConfetti] = useState(false);
@@ -176,41 +174,31 @@ export function TestResults({ result, certName }: TestResultsProps) {
   }, [passed]);
 
   const containerVariants = {
-    hidden: { opacity: 0, scale: 0.9, y: 20 },
+    hidden: { opacity: 1, y: reduce ? 0 : 16 },
     visible: {
       opacity: 1,
-      scale: 1,
       y: 0,
       transition: {
-        duration: 0.6,
+        duration: reduce ? 0.15 : 0.45,
         ease: EASE_OUT_EXPO,
-        staggerChildren: 0.1,
-        delayChildren: 0.2,
+        staggerChildren: reduce ? 0 : 0.07,
+        delayChildren: 0,
       },
     },
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
+    hidden: { opacity: 1, y: reduce ? 0 : 12 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.5, ease: EASE_OUT_EXPO },
+      transition: { duration: reduce ? 0.15 : 0.45, ease: EASE_OUT_EXPO },
     },
   };
 
   const iconVariants = {
-    hidden: { scale: 0, rotate: -180 },
-    visible: {
-      scale: 1,
-      rotate: 0,
-      transition: {
-        type: "spring" as const,
-        stiffness: 200,
-        damping: 15,
-        delay: 0.3,
-      },
-    },
+    hidden: { opacity: 1 },
+    visible: { opacity: 1, transition: { duration: 0.15 } },
   };
 
   const autoGradedTotal = result.total_questions - result.pending_review_count;
@@ -225,20 +213,9 @@ export function TestResults({ result, certName }: TestResultsProps) {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="relative mx-auto max-w-md overflow-hidden rounded-leaf-sm border border-blue-500/20 bg-gray-900 p-6 sm:p-8 text-center shadow-2xl shadow-black/30"
+        className="relative mx-auto w-full max-w-xl overflow-hidden rounded-none border border-line-dark bg-surface-1 px-5 py-6 text-left text-bone sm:p-8"
       >
-        {/* Decorative glow */}
-        <div className="absolute -top-20 -right-20 w-40 h-40 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 -left-20 w-40 h-40 rounded-full bg-blue-500/5 blur-3xl pointer-events-none" />
-
-        {/* Top accent line */}
-        <div className="absolute top-0 left-0 right-0 h-[2px] overflow-hidden">
-          <motion.div
-            className="h-full w-1/3 bg-gradient-to-r from-transparent via-blue-400/40 to-transparent"
-            animate={{ x: ['-100%', '400%'] }}
-            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", repeatDelay: 1 }}
-          />
-        </div>
+        <FrameTicks />
 
         <motion.div variants={itemVariants} className="relative flex justify-center">
           <div className="relative mb-6" style={{ width: 140, height: 140 }}>
@@ -247,8 +224,8 @@ export function TestResults({ result, certName }: TestResultsProps) {
               className="absolute inset-0 flex items-center justify-center"
               variants={iconVariants}
             >
-              <div className="w-16 h-16 rounded-full bg-blue-500/15 border border-blue-400/20 flex items-center justify-center">
-                <Clock className="w-8 h-8 text-blue-300" strokeWidth={1.5} />
+              <div className="flex h-16 w-16 items-center justify-center rounded-none border border-line-dark bg-void">
+                <Clock className="w-8 h-8 text-blueprint" strokeWidth={1.5} />
               </div>
             </motion.div>
           </div>
@@ -256,29 +233,27 @@ export function TestResults({ result, certName }: TestResultsProps) {
 
         <motion.div variants={itemVariants}>
           <motion.div
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-500/15 border border-blue-400/20 mb-4"
-            animate={{ scale: [1, 1.02, 1] }}
-            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+            className="mb-4 inline-flex items-center gap-2 rounded-none border border-line-dark px-3 py-2"
           >
-            <Clock className="w-3.5 h-3.5 text-blue-300" strokeWidth={1.5} />
-            <span className="text-xs font-medium text-blue-200 uppercase font-mono font-medium tracking-[0.14em]">Pending Review</span>
+            <Clock className="w-3.5 h-3.5 text-blueprint" strokeWidth={1.5} />
+            <span className="type-instrument text-bone">Pending Review</span>
           </motion.div>
         </motion.div>
 
         <motion.div variants={itemVariants} className="space-y-1 mb-6">
-          <h2 className="text-2xl font-bold text-white">
-            Test Submitted
+          <h2 className="type-novel text-2xl text-bone">
+            Test <span className="type-editorial-alt">Submitted</span>
           </h2>
-          <p className="text-sm text-white/60">{certName}</p>
+          <p className="break-words text-sm leading-relaxed text-bone-2">{certName}</p>
         </motion.div>
 
         <motion.div
           variants={itemVariants}
-          className="rounded-xl border border-blue-500/20 bg-gray-800/60 px-4 py-4 shadow-md shadow-black/20 mb-4"
+          className="mb-4 rounded-none border border-line-dark bg-void px-4 py-4"
         >
-          <p className="text-sm text-white/70 leading-relaxed">
+          <p className="text-sm leading-relaxed text-bone-2">
             Your test has been submitted successfully. <br />
-            <span className="font-semibold text-blue-200">
+            <span className="font-semibold text-bone">
               {result.pending_review_count} written response{result.pending_review_count > 1 ? "s" : ""}
             </span>{" "}
             {result.pending_review_count === 1 ? "needs" : "need"} to be reviewed by an administrator.
@@ -287,30 +262,30 @@ export function TestResults({ result, certName }: TestResultsProps) {
 
         <motion.div
           variants={itemVariants}
-          className="rounded-xl border border-white/10 bg-gray-800/60 px-4 py-4 shadow-md shadow-black/20 mb-6"
+          className="mb-6 rounded-none border border-line-light bg-paper px-4 py-4 text-ink"
         >
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs uppercase text-white/50 font-medium font-mono font-medium tracking-[0.14em]">Auto-Graded Questions</span>
-            <span className="text-xs text-emerald-400 font-medium">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <span className="type-instrument text-ink-2">Auto-Graded Questions</span>
+            <span className="font-mono text-sm tabular-nums text-ink">
               {result.correct_answers}/{autoGradedTotal}
             </span>
           </div>
-          <div className="h-1.5 rounded-full bg-gray-800 overflow-hidden">
+          <div className="h-1.5 overflow-hidden rounded-none bg-ink/10">
             <motion.div
-              className="h-full rounded-full bg-emerald-500"
-              initial={{ width: 0 }}
+              className="h-full rounded-none bg-ink"
+              initial={{ width: reduce ? `${autoGradedPercent}%` : 0 }}
               animate={{ width: `${autoGradedPercent}%` }}
-              transition={{ duration: 1, delay: 0.5, ease: EASE_OUT_EXPO }}
+              transition={{ duration: reduce ? 0 : 0.45, ease: EASE_OUT_EXPO }}
             />
           </div>
-          <p className="mt-2 text-xs text-white/60">
+          <p className="mt-3 text-sm text-ink-2">
             + {result.pending_review_count} question{result.pending_review_count > 1 ? "s" : ""} awaiting manual review
           </p>
         </motion.div>
 
         <motion.p
           variants={itemVariants}
-          className="text-sm text-white/50 mb-6 flex items-center justify-center gap-2"
+          className="mb-6 flex items-start gap-2 text-sm leading-relaxed text-bone-2"
         >
           <Sparkles className="w-4 h-4" strokeWidth={1.5} />
           You'll be notified when grading is complete
@@ -319,10 +294,10 @@ export function TestResults({ result, certName }: TestResultsProps) {
         <motion.div variants={itemVariants}>
           <Link
             to="/resources"
-            className={`group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-6 py-3 text-sm font-medium text-white shadow-md shadow-black/20 transition-all duration-150 hover:scale-[1.02] ${FOCUS_RING}`}
+            className={`cta-ember cta-shape-leaf group inline-flex min-h-[48px] w-full items-center justify-center gap-2 border px-6 py-3 text-sm font-semibold sm:w-auto ${FOCUS_RING}`}
           >
             Back to Resources
-            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" strokeWidth={1.5} />
+            <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} />
           </Link>
         </motion.div>
       </motion.div>
@@ -335,15 +310,12 @@ export function TestResults({ result, certName }: TestResultsProps) {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="relative mx-auto max-w-md overflow-hidden rounded-leaf-sm border bg-gray-900 p-6 sm:p-8 text-center shadow-2xl shadow-black/30"
-      style={{
-        borderColor: passed ? 'rgba(47,164,90, 0.25)' : 'rgba(239,68,68, 0.25)',
-      }}
+      className="relative mx-auto w-full max-w-xl overflow-hidden rounded-none border border-line-dark bg-surface-1 px-5 py-6 text-left text-bone sm:p-8"
     >
       {/* Confetti explosion for passing */}
       <AnimatePresence>
-        {showConfetti && passed && confettiSeeds.length > 0 && (
-          <>
+        {!reduce && showConfetti && passed && confettiSeeds.length > 0 && (
+          <div key="confetti" aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
             {confettiSeeds.map((seed, i) => (
               <ConfettiParticle
                 key={i}
@@ -352,51 +324,25 @@ export function TestResults({ result, certName }: TestResultsProps) {
                 seed={seed}
               />
             ))}
-          </>
+          </div>
         )}
       </AnimatePresence>
 
-      {/* Decorative glows */}
-      <motion.div
-        className="absolute -top-20 -right-20 w-40 h-40 rounded-full blur-3xl pointer-events-none"
-        style={{ background: passed ? 'rgba(47,164,90, 0.15)' : 'rgba(239,68,68, 0.12)' }}
-        animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.div
-        className="absolute -bottom-20 -left-20 w-40 h-40 rounded-full blur-3xl pointer-events-none"
-        style={{ background: passed ? 'rgba(61,220,132, 0.1)' : 'rgba(248,113,113, 0.08)' }}
-        animate={{ scale: [1, 1.3, 1], opacity: [0.2, 0.4, 0.2] }}
-        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-      />
-
-      {/* Top accent line */}
-      <div className="absolute top-0 left-0 right-0 h-[2px] overflow-hidden">
-        <motion.div
-          className="h-full w-1/3"
-          style={{
-            background: passed
-              ? 'linear-gradient(90deg, transparent, rgba(61,220,132, 0.4), transparent)'
-              : 'linear-gradient(90deg, transparent, rgba(248,113,113, 0.4), transparent)'
-          }}
-          animate={{ x: ['-100%', '400%'] }}
-          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", repeatDelay: 1 }}
-        />
-      </div>
+      <FrameTicks />
 
       <motion.div variants={itemVariants} className="relative flex justify-center">
         <div className="relative mb-6" style={{ width: 140, height: 140 }}>
           <ProgressRing progress={result.score_percentage} passed={passed} />
           <motion.div
             className="absolute inset-0 flex flex-col items-center justify-center"
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 1.5, duration: 0.5, ease: EASE_OUT_EXPO }}
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15, ease: EASE_OUT_EXPO }}
           >
-            <span className="text-3xl sm:text-4xl font-black text-white">
+            <span className="font-mono text-3xl tabular-nums text-bone">
               <AnimatedCounter value={result.score_percentage} suffix="%" delay={0.8} />
             </span>
-            <span className="text-[10px] uppercase text-white/60 font-medium font-mono font-medium tracking-[0.14em]">Score</span>
+            <span className="type-instrument mt-1 text-bone-2">Score</span>
           </motion.div>
         </div>
       </motion.div>
@@ -404,47 +350,48 @@ export function TestResults({ result, certName }: TestResultsProps) {
       <motion.div variants={itemVariants}>
         {passed ? (
           <motion.div
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/15 border border-emerald-400/20 mb-4"
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: "spring", stiffness: 300, damping: 15, delay: 0.5 }}
+            className="mb-4 inline-flex items-center gap-2 rounded-none border border-line-dark px-3 py-2"
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
           >
-            <CheckCircle className="w-5 h-5 text-emerald-300" strokeWidth={1.5} />
-            <span className="text-sm font-bold text-emerald-200 uppercase tracking-wider">Passed</span>
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-verdant-500" />
+            <CheckCircle className="w-5 h-5 text-bone" strokeWidth={1.5} />
+            <span className="type-instrument text-bone">Passed</span>
           </motion.div>
         ) : (
           <motion.div
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/15 border border-red-400/20 mb-4"
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: "spring", stiffness: 300, damping: 15, delay: 0.5 }}
+            className="mb-4 inline-flex items-center gap-2 rounded-none border border-danger/50 px-3 py-2"
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
           >
-            <XCircle className="w-5 h-5 text-red-300" strokeWidth={1.5} />
-            <span className="text-sm font-bold text-red-200 uppercase tracking-wider">Not Passed</span>
+            <XCircle className="w-5 h-5 text-danger" strokeWidth={1.5} />
+            <span className="type-instrument text-danger">Not Passed</span>
           </motion.div>
         )}
       </motion.div>
 
       <motion.div variants={itemVariants} className="space-y-1 mb-6">
-        <h2 className="text-2xl font-bold text-white flex items-center justify-center gap-2">
-          {passed && <Award className="w-7 h-7 text-amber-400" strokeWidth={1.5} />}
-          {passed ? "Congratulations!" : "Keep Going!"}
+        <h2 className="type-novel flex flex-wrap items-center gap-2 text-2xl text-bone">
+          {passed && <Award className="w-7 h-7 text-bone-2" strokeWidth={1.5} />}
+          {passed ? <span className="type-editorial-alt">Congratulations!</span> : <>Keep <span className="type-editorial-alt">Going!</span></>}
         </h2>
-        <p className="text-sm text-white/60">{certName}</p>
+        <p className="break-words text-sm leading-relaxed text-bone-2">{certName}</p>
       </motion.div>
 
       <motion.div
         variants={itemVariants}
-        className="rounded-xl border border-white/10 bg-gray-800/60 px-4 py-4 shadow-md shadow-black/20 mb-6"
+        className="mb-6 rounded-none border border-line-light bg-paper px-4 py-4 text-ink"
       >
         <div className="grid grid-cols-2 gap-4">
-          <div className="text-center">
-            <p className="text-2xl font-bold text-white">{result.correct_answers}</p>
-            <p className="text-xs text-white/60 uppercase font-medium font-mono font-medium tracking-[0.14em]">Correct</p>
+          <div className="text-left">
+            <p className="font-mono text-2xl tabular-nums text-ink">{result.correct_answers}</p>
+            <p className="type-instrument mt-2 text-ink-2">Correct</p>
           </div>
-          <div className="text-center">
-            <p className="text-2xl font-bold text-white">{result.total_questions}</p>
-            <p className="text-xs text-white/60 uppercase font-medium font-mono font-medium tracking-[0.14em]">Total</p>
+          <div className="text-left">
+            <p className="font-mono text-2xl tabular-nums text-ink">{result.total_questions}</p>
+            <p className="type-instrument mt-2 text-ink-2">Total</p>
           </div>
         </div>
       </motion.div>
@@ -452,9 +399,9 @@ export function TestResults({ result, certName }: TestResultsProps) {
       {!passed && (
         <motion.div
           variants={itemVariants}
-          className="rounded-xl border border-amber-500/20 bg-gray-800/60 px-4 py-3 mb-6"
+          className="mb-6 rounded-none border border-line-dark bg-void px-4 py-3"
         >
-          <p className="text-sm text-amber-200/80 flex items-center justify-center gap-2">
+          <p className="flex items-start gap-2 text-sm leading-relaxed text-bone-2">
             <Clock className="w-4 h-4" strokeWidth={1.5} />
             You can retake this test after 24 hours
           </p>
@@ -464,9 +411,9 @@ export function TestResults({ result, certName }: TestResultsProps) {
       {passed && (
         <motion.div
           variants={itemVariants}
-          className="rounded-xl border border-emerald-500/20 bg-gray-800/60 px-4 py-3 mb-6"
+          className="mb-6 rounded-none border border-line-dark bg-void px-4 py-3"
         >
-          <p className="text-sm text-emerald-200/80 flex items-center justify-center gap-2">
+          <p className="flex items-start gap-2 text-sm leading-relaxed text-bone-2">
             <Award className="w-4 h-4" strokeWidth={1.5} />
             Your certification has been recorded!
           </p>
@@ -476,19 +423,15 @@ export function TestResults({ result, certName }: TestResultsProps) {
       <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-center justify-center gap-3">
         <Link
           to="/resources"
-          className={`group w-full sm:w-auto inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-medium text-white shadow-md shadow-black/20 transition-all duration-150 hover:scale-[1.02] ${
-            passed
-              ? 'bg-emerald-600 hover:bg-emerald-500'
-              : 'bg-red-600 hover:bg-red-500'
-          } ${FOCUS_RING}`}
+          className={`cta-ember cta-shape-leaf group inline-flex min-h-[48px] w-full items-center justify-center gap-2 border px-6 py-3 text-sm font-semibold sm:w-auto ${FOCUS_RING}`}
         >
           Back to Resources
-          <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" strokeWidth={1.5} />
+          <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} />
         </Link>
         {!passed && (
           <Link
             to="/resources"
-            className={`group w-full sm:w-auto inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/10 bg-gray-800 hover:bg-gray-700 px-6 py-3 text-sm font-medium text-white/80 shadow-md shadow-black/20 transition-all duration-150 hover:scale-[1.02] ${FOCUS_RING}`}
+            className={`group inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-1 px-6 py-3 text-sm font-medium text-bone transition-colors hover:border-bone-3 hover:bg-surface-2 motion-reduce:transition-none sm:w-auto ${FOCUS_RING}`}
           >
             <BookOpen className="w-4 h-4" strokeWidth={1.5} />
             Study Guides

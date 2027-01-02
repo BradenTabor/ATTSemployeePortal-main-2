@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { GoogleMap, Marker } from "@react-google-maps/api";
 import { 
@@ -30,11 +31,51 @@ import { supabase } from "../../lib/supabaseClient";
 import { useAuth } from "../../contexts/AuthContext";
 import { toast } from "../../lib/toast";
 import { logger } from "../../lib/logger";
-import { TextEffect } from "../../components/ui/TextEffect";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
-import TableSkeleton from "../../components/skeletons/TableSkeleton";
 import { useGoogleMaps, darkMapStyles } from "../../hooks/useGoogleMaps";
 import { Z } from "@/lib/zIndex";
+
+const PRIMARY_BUTTON = "cta-ember rounded-none inline-flex min-h-11 items-center justify-center gap-2 border px-4 py-2.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:bg-transparent motion-reduce:transition-none";
+const SECONDARY_BUTTON = "cta-paper rounded-none inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:bg-transparent motion-reduce:transition-none";
+const FIELD = "min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-sm text-ink placeholder:text-ink-2 focus-visible:border-ember focus-visible:outline-ember [color-scheme:light]";
+const LABEL = "type-instrument mb-1.5 block text-ink-2";
+const PAPER_FRAME = "relative rounded-none border border-line-light bg-paper text-ink [--canopy-disabled-text:var(--ink-2)] [--line-dark:var(--line-light)]";
+const STATUS_BUTTON = "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-none border px-3 py-2 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors focus-visible:outline-ember motion-reduce:transition-none";
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
+function SiteListSkeleton() {
+  return (
+    <div role="status" aria-label="Loading work sites" className="relative border border-line-dark bg-surface-1 text-bone lg:p-4">
+      <FrameTicks />
+      <span className="sr-only">Loading work sites</span>
+      <div aria-hidden="true" className="space-y-3 lg:space-y-0 lg:divide-y lg:divide-line-dark">
+        <div className="hidden h-12 items-center gap-12 bg-surface-2 px-3 lg:flex">
+          <span className="h-3 w-20 bg-bone/15" />
+          <span className="h-3 w-24 bg-bone/10" />
+          <span className="h-3 w-28 bg-bone/10" />
+        </div>
+        {Array.from({ length: 5 }, (_, index) => (
+          <div key={index} className="flex min-h-[208px] flex-col justify-between gap-3 border border-line-dark bg-surface-2 p-4 lg:min-h-[69px] lg:flex-row lg:items-center lg:border-0 lg:bg-transparent lg:px-0 lg:py-3">
+            <div className="h-5 w-32 bg-bone/15" />
+            <div className="h-4 w-40 max-w-full bg-bone/10" />
+            <div className="h-4 w-28 bg-bone/10" />
+            <div className="h-11 w-24 bg-bone/15" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 interface WorkSite {
   id: string;
@@ -63,7 +104,7 @@ const DFW_CENTER = { lat: 32.7767, lng: -96.7970 };
 const mapContainerStyle = {
   width: '100%',
   height: '200px',
-  borderRadius: '12px',
+  borderRadius: '0px',
 };
 
 // Map options for dark theme - clickableIcons enables POI clicks
@@ -93,27 +134,22 @@ function formatCoords(lat: number, lon: number): string {
 // Empty state component
 function EmptyState({ onAdd }: { onAdd: () => void }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex flex-col items-center justify-center py-16 px-4"
-    >
-      <div className="w-16 h-16 rounded-leaf-sm bg-[#F4F7F2]/10 border border-[#F4F7F2]/20 flex items-center justify-center mb-4">
-        <MapPinOff className="w-8 h-8 text-[#F4F7F2]/50" />
-      </div>
-      <h3 className="text-lg font-semibold text-white/90 mb-2">No Work Sites Yet</h3>
-      <p className="text-sm text-white/50 text-center max-w-md mb-6">
+    <div className={`${PAPER_FRAME} flex flex-col items-start justify-center px-5 py-8 sm:px-8 sm:py-10`}>
+      <FrameTicks />
+      <MapPinOff aria-hidden="true" className="mb-4 h-8 w-8 text-ink-2" />
+      <h3 className="type-novel mb-2 text-2xl">No Work Sites Yet</h3>
+      <p className="mb-6 max-w-md text-sm leading-relaxed text-ink-2">
         Add work sites with GPS coordinates to enable location-specific weather forecasting 
         in your daily Safety Forecast emails.
       </p>
       <button
         onClick={onAdd}
-        className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#E4EAE1] via-[#F4F7F2] to-[#8DF5A8] text-[#040605] font-semibold text-sm shadow-lg hover:scale-[1.02] transition-transform"
+        className={PRIMARY_BUTTON}
       >
-        <Plus className="w-4 h-4" />
+        <Plus aria-hidden="true" className="w-4 h-4" />
         Add First Site
       </button>
-    </motion.div>
+    </div>
   );
 }
 
@@ -131,61 +167,57 @@ function MobileSiteCard({
 }) {
   return (
     <motion.div
-      layout
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      className={`rounded-xl border p-4 ${
-        site.is_active 
-          ? 'bg-gradient-to-br from-[#0B100D] to-[#040605] border-[#E4EAE1]/20' 
-          : 'bg-[#040605] border-white/5 opacity-60'
-      }`}
+      initial={false}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.12 }}
+      className={`${PAPER_FRAME} anim-lift min-h-[208px] min-w-0 p-4`}
     >
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-            site.is_active ? 'bg-[#F4F7F2]/15' : 'bg-white/5'
-          }`}>
-            <MapPin className={`w-4 h-4 ${site.is_active ? 'text-[#F4F7F2]' : 'text-white/30'}`} />
-          </div>
-          <div>
-            <h4 className="font-semibold text-white/90 text-sm">{site.name}</h4>
+      <FrameTicks />
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-2">
+          <MapPin aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-ink-2" />
+          <div className="min-w-0">
+            <h4 className="break-words text-base font-semibold leading-snug">{site.name}</h4>
           </div>
         </div>
         <button
           onClick={onToggleActive}
-          className={`px-2 py-1 rounded-lg text-[10px] font-bold uppercase ${
+          aria-pressed={site.is_active}
+          className={`${STATUS_BUTTON} ${
             site.is_active
-              ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-              : 'bg-white/5 text-white/40 border border-white/10'
+              ? 'border-ember bg-ember/10 text-ember hover:bg-ember/15'
+              : 'border-line-light bg-transparent text-ink-2 hover:bg-paper-3'
           }`}
         >
+          <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${site.is_active ? 'bg-verdant-500' : 'bg-ink-3'}`} />
           {site.is_active ? 'Active' : 'Inactive'}
         </button>
       </div>
 
       {site.address && (
-        <p className="text-xs text-white/50 mb-2 line-clamp-2">{site.address}</p>
+        <p className="mb-3 line-clamp-2 break-words text-sm text-ink-2">{site.address}</p>
       )}
 
-      <div className="flex items-center gap-2 text-[10px] text-white/40 mb-3">
-        <Navigation className="w-3 h-3" />
-        <span>{formatCoords(site.latitude, site.longitude)}</span>
+      <div className="mb-3 flex min-w-0 items-center gap-2 font-mono text-[11px] text-ink-2">
+        <Navigation aria-hidden="true" className="h-3 w-3 shrink-0" />
+        <span className="break-all">{formatCoords(site.latitude, site.longitude)}</span>
       </div>
 
-      <div className="flex items-center gap-2 pt-2 border-t border-white/5">
+      <div className="flex items-center gap-2 border-t border-line-light pt-3">
         <button
           onClick={onEdit}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/70 text-xs font-medium transition-colors"
+          className={`${SECONDARY_BUTTON} flex-1`}
         >
-          <Pencil className="w-3 h-3" />
+          <Pencil aria-hidden="true" className="w-3.5 h-3.5" />
           Edit
         </button>
         <button
           onClick={onDelete}
-          className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-medium transition-colors"
+          aria-label={`Delete ${site.name}`}
+          className={`${SECONDARY_BUTTON} text-danger hover:!text-danger`}
         >
-          <Trash2 className="w-3 h-3" />
+          <Trash2 aria-hidden="true" className="w-4 h-4" />
         </button>
       </div>
     </motion.div>
@@ -204,6 +236,41 @@ function SiteFormModal({
   onClose: () => void;
   isLoading: boolean;
 }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  useEffect(() => { closeRef.current = onClose; }, [onClose]);
+  useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialogRef.current?.focus();
+    const handleDialogKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeRef.current();
+      }
+      if (event.key !== 'Tab') return;
+      const controls = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), input:not(:disabled), [tabindex="0"]'
+      );
+      if (!controls?.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || document.activeElement === dialogRef.current)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', handleDialogKey);
+    return () => {
+      document.removeEventListener('keydown', handleDialogKey);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
+  }, []);
   const isEdit = !!site;
   const { isLoaded, isApiKeyMissing } = useGoogleMaps();
   
@@ -486,78 +553,88 @@ function SiteFormModal({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  return (
+  return createPortal(
     <motion.div style={{ zIndex: Z.modal }}
-      initial={{ opacity: 0 }}
+      initial={false}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 flex items-center justify-center px-4 py-4 bg-black/70 backdrop-blur-sm overflow-y-auto"
+      transition={{ duration: 0.12 }}
+      className="fixed inset-0 flex items-center justify-center overflow-y-auto bg-void/80 p-3 sm:p-6"
       onClick={onClose}
     >
       <motion.div
-        initial={{ scale: 0.95, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.95, opacity: 0 }}
+        initial={false}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.12 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-leaf-sm border border-[#E4EAE1]/20 bg-gradient-to-br from-[#0B100D] via-[#040605] to-[#040605] shadow-2xl overflow-hidden my-auto"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="work-site-form-title"
+        tabIndex={-1}
+        className={`${PAPER_FRAME} my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto shadow-[0_24px_80px_rgba(0,0,0,0.55)]`}
       >
+        <FrameTicks />
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[#E4EAE1]/10 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#F4F7F2]/15 flex items-center justify-center">
-              {isEdit ? <Pencil className="w-5 h-5 text-[#F4F7F2]" /> : <Plus className="w-5 h-5 text-[#F4F7F2]" />}
+        <div className="flex items-center justify-between gap-2 border-b border-bone/20 bg-surface-1 px-4 py-4 text-bone sm:px-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-bone/20 bg-surface-2">
+              {isEdit ? <Pencil aria-hidden="true" className="h-5 w-5 text-bone" /> : <Plus aria-hidden="true" className="h-5 w-5 text-bone" />}
             </div>
             <div>
-              <h3 className="font-semibold text-white">{isEdit ? 'Edit Work Site' : 'Add Work Site'}</h3>
-              <p className="text-xs text-white/40">
+              <h3 id="work-site-form-title" className="type-novel text-xl text-bone">{isEdit ? 'Edit Work Site' : 'Add Work Site'}</h3>
+              <p className="mt-1 text-xs text-bone-2">
                 {isLoaded && !isApiKeyMissing ? 'Search or click map to set location' : 'Enter GPS coordinates'}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-white/5 transition-colors"
+            className="cta-ink rounded-none inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center border border-bone/20 text-bone focus-visible:outline-ember"
             aria-label="Close work site form"
           >
-            <X className="w-5 h-5 text-white/50" />
+            <X aria-hidden="true" className="h-5 w-5" />
           </button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:p-5">
           {/* Name */}
           <div>
-            <label className="block text-xs font-medium text-white/60 mb-1.5">Site Name *</label>
+            <label htmlFor="work-site-name" className={LABEL}>Site Name *</label>
             <input
+              id="work-site-name"
               type="text"
               value={form.name}
               onChange={(e) => setForm(prev => ({ ...prev, name: e.target.value }))}
               placeholder="e.g., Dallas Main Yard"
-              className="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-sm placeholder:text-white/30 focus:outline-none focus-visible:border-[#F4F7F2]/40"
+              className={FIELD}
             />
           </div>
 
           {/* Address with Google Places Autocomplete */}
           <div className="relative" ref={inputRef}>
-            <label className="block text-xs font-medium text-white/60 mb-1.5">
+            <label htmlFor="work-site-address" className={LABEL}>
               Address
               {isLoaded && !isApiKeyMissing && (
-                <span className="ml-2 text-[#F4F7F2]/60">(Google Maps enabled)</span>
+                <span className="ml-2 inline-block text-ink-2">(Google Maps enabled)</span>
               )}
             </label>
             <div className="flex gap-2">
-              <div className="relative flex-1">
+              <div className="relative min-w-0 flex-1">
                 <input
+                  id="work-site-address"
                   type="text"
                   value={form.address}
                   onChange={(e) => handleAddressChange(e.target.value)}
                   onFocus={() => predictions.length > 0 && setShowPredictions(true)}
                   placeholder="Start typing to search..."
-                  className="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-sm placeholder:text-white/30 focus:outline-none focus-visible:border-[#F4F7F2]/40 pr-10"
+                  className={`${FIELD} pr-10`}
                 />
                 {isSearching && (
                   <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                    <Loader2 className="w-4 h-4 text-[#F4F7F2] animate-spin" />
+                    <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin text-ink-2 motion-reduce:animate-none" />
                   </div>
                 )}
                 
@@ -565,24 +642,26 @@ function SiteFormModal({
                 <AnimatePresence>
                   {showPredictions && predictions.length > 0 && (
                     <motion.div style={{ zIndex: Z.dropdown }}
-                      initial={{ opacity: 0, y: -5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -5 }}
-                      className="absolute top-full left-0 right-0 mt-1 rounded-xl border border-[#F4F7F2]/20 bg-[#0B100D] shadow-xl overflow-hidden"
+                      key="address-predictions"
+                      initial={false}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.12 }}
+                      className="absolute left-0 right-0 top-full mt-1 overflow-hidden rounded-none border border-line-light bg-paper text-ink shadow-lg"
                     >
                       {predictions.map((prediction) => (
                         <button
                           key={prediction.place_id}
                           type="button"
                           onClick={() => handleSelectPrediction(prediction)}
-                          className="w-full px-3 py-2.5 text-left hover:bg-[#F4F7F2]/10 transition-colors flex items-start gap-2"
+                          className="flex min-h-11 w-full items-start gap-2 border-b border-line-light px-3 py-3 text-left transition-colors last:border-0 hover:bg-paper-3 focus-visible:bg-paper-3 focus-visible:outline-ember motion-reduce:transition-none"
                         >
-                          <MapPin className="w-4 h-4 text-[#F4F7F2] flex-shrink-0 mt-0.5" />
+                          <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-ink-2" />
                           <div className="min-w-0">
-                            <p className="text-sm text-white truncate">
+                            <p className="break-words text-sm font-medium text-ink">
                               {prediction.structured_formatting.main_text}
                             </p>
-                            <p className="text-xs text-white/50 truncate">
+                            <p className="break-words text-xs text-ink-2">
                               {prediction.structured_formatting.secondary_text}
                             </p>
                           </div>
@@ -598,17 +677,17 @@ function SiteFormModal({
                 type="button"
                 onClick={handleGetCurrentLocation}
                 disabled={gettingCurrentLocation}
-                className="px-3 py-2.5 rounded-xl bg-[#F4F7F2]/15 border border-[#F4F7F2]/30 text-[#F4F7F2] hover:bg-[#F4F7F2]/25 transition-colors disabled:opacity-50"
+                className={`${SECONDARY_BUTTON} shrink-0`}
                 title="Use current location"
               >
                 {gettingCurrentLocation ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />
                 ) : (
-                  <Crosshair className="w-4 h-4" />
+                  <Crosshair aria-hidden="true" className="w-4 h-4" />
                 )}
               </button>
             </div>
-            <p className="text-[10px] text-white/30 mt-1">
+            <p className="mt-1.5 text-xs text-ink-2">
               {isLoaded && !isApiKeyMissing 
                 ? 'Type to search or use current location' 
                 : 'Enter address manually'}
@@ -619,15 +698,15 @@ function SiteFormModal({
           {isLoaded && !isApiKeyMissing && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-white/60 flex items-center gap-1.5">
-                  <Map className="w-3.5 h-3.5" />
+                <label className="type-instrument flex items-center gap-1.5 text-ink-2">
+                  <Map aria-hidden="true" className="w-3.5 h-3.5 text-blueprint" />
                   Map Preview
                 </label>
                 {!showMap && !hasValidCoordinates && (
                   <button
                     type="button"
                     onClick={() => setShowMap(true)}
-                    className="text-xs text-[#F4F7F2] hover:text-[#F4F7F2]/80"
+                    className={SECONDARY_BUTTON}
                   >
                     Show map
                   </button>
@@ -637,10 +716,12 @@ function SiteFormModal({
               <AnimatePresence>
                 {(showMap || hasValidCoordinates) && (
                   <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="rounded-xl overflow-hidden border border-white/10"
+                    key="map-preview"
+                    initial={false}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.12 }}
+                    className="relative overflow-hidden rounded-none border border-bone/20 bg-surface-1 text-bone"
                   >
                     <GoogleMap
                       mapContainerStyle={mapContainerStyle}
@@ -658,7 +739,7 @@ function SiteFormModal({
                           icon={{
                             path: google.maps.SymbolPath.CIRCLE,
                             scale: 10,
-                            fillColor: '#F4F7F2',
+                            fillColor: '#00A1FF',
                             fillOpacity: 1,
                             strokeColor: '#040605',
                             strokeWeight: 2,
@@ -666,7 +747,8 @@ function SiteFormModal({
                         />
                       )}
                     </GoogleMap>
-                    <p className="text-[10px] text-white/40 text-center py-1.5 bg-black/40">
+                    <FrameTicks />
+                    <p className="border-t border-bone/20 bg-surface-1 px-3 py-2 text-center text-xs text-bone-2">
                       Click a place or anywhere on the map to auto-fill location
                     </p>
                   </motion.div>
@@ -676,25 +758,27 @@ function SiteFormModal({
           )}
 
           {/* Coordinates */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-white/60 mb-1.5">Latitude *</label>
+          <div className="grid min-w-0 grid-cols-2 gap-3">
+            <div className="min-w-0">
+              <label htmlFor="work-site-latitude" className={LABEL}>Latitude *</label>
               <input
+                id="work-site-latitude"
                 type="text"
                 value={form.latitude}
                 onChange={(e) => setForm(prev => ({ ...prev, latitude: e.target.value }))}
                 placeholder="32.7767"
-                className="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-sm placeholder:text-white/30 focus:outline-none focus-visible:border-[#F4F7F2]/40 font-mono"
+                className={`${FIELD} font-mono`}
               />
             </div>
-            <div>
-              <label className="block text-xs font-medium text-white/60 mb-1.5">Longitude *</label>
+            <div className="min-w-0">
+              <label htmlFor="work-site-longitude" className={LABEL}>Longitude *</label>
               <input
+                id="work-site-longitude"
                 type="text"
                 value={form.longitude}
                 onChange={(e) => setForm(prev => ({ ...prev, longitude: e.target.value }))}
                 placeholder="-96.7970"
-                className="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-sm placeholder:text-white/30 focus:outline-none focus-visible:border-[#F4F7F2]/40 font-mono"
+                className={`${FIELD} font-mono`}
               />
             </div>
           </div>
@@ -704,20 +788,20 @@ function SiteFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 rounded-xl border border-white/10 text-white/70 text-sm font-medium hover:bg-white/5 transition-colors"
+              className={`${SECONDARY_BUTTON} flex-1`}
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isLoading}
-              className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#E4EAE1] via-[#F4F7F2] to-[#8DF5A8] text-[#040605] text-sm font-semibold hover:scale-[1.02] transition-transform disabled:opacity-50 flex items-center justify-center gap-2"
+              className={`${PRIMARY_BUTTON} flex-1`}
             >
               {isLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />
               ) : (
                 <>
-                  <Check className="w-4 h-4" />
+                  <Check aria-hidden="true" className="w-4 h-4" />
                   {isEdit ? 'Save Changes' : 'Add Site'}
                 </>
               )}
@@ -725,7 +809,8 @@ function SiteFormModal({
           </div>
         </form>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body
   );
 }
 
@@ -866,7 +951,8 @@ export default function AdminWorkSites() {
   if (!isAdmin) {
     return (
       <DashboardLayout title="Work Sites">
-        <div className="max-w-xl mx-auto mt-10 text-center text-sm text-gray-300">
+        <div role="alert" className="relative mx-auto mt-6 max-w-xl border border-danger/40 bg-surface-1 p-6 text-sm text-bone">
+          <FrameTicks />
           You do not have permission to view this page.
         </div>
       </DashboardLayout>
@@ -876,95 +962,103 @@ export default function AdminWorkSites() {
   const activeCount = sites.filter(s => s.is_active).length;
 
   return (
-    <DashboardLayout title="Work Sites">
-      <div className="max-w-5xl mx-auto px-4 py-6">
+    <DashboardLayout title="Work Sites" pageHeading>
+      <div className="w-full min-w-0 space-y-4 py-3 text-bone sm:space-y-6 sm:py-6">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#F4F7F2]/20 to-[#8DF5A8]/10 border border-[#F4F7F2]/30 flex items-center justify-center">
-                <Building2 className="w-6 h-6 text-[#F4F7F2]" />
-              </div>
-              <div>
-                <TextEffect
-                  as="h1"
-                  preset="fade"
-                  className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]"
-                >
-                  Work Sites
-                </TextEffect>
-                <p className="text-xs text-white/50 flex items-center gap-1.5">
-                  <CloudSun className="w-3 h-3" />
-                  {activeCount} active site{activeCount !== 1 ? 's' : ''} for weather forecasting
-                </p>
-              </div>
+        <header className="relative border border-line-dark bg-surface-1 p-4 sm:p-6">
+          <FrameTicks />
+          <div className="flex min-w-0 flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0 flex-1 basis-64">
+              <p className="type-instrument mb-3 flex items-center gap-2 text-bone-2">
+                <Building2 aria-hidden="true" className="h-3.5 w-3.5" />
+                Field operations / Locations
+              </p>
+              <h1 className="type-novel text-[clamp(2rem,7vw,3.5rem)] text-bone">
+                Work <span className="type-editorial-alt">Sites</span>
+              </h1>
+              <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-bone-2">
+                <CloudSun aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-blueprint" />
+                <span>{activeCount} active site{activeCount !== 1 ? 's' : ''} for weather forecasting</span>
+              </p>
             </div>
 
-            <button
-              onClick={() => {
-                setEditingSite(null);
-                setShowModal(true);
-              }}
-              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#E4EAE1] via-[#F4F7F2] to-[#8DF5A8] text-[#040605] font-semibold text-sm shadow-lg hover:scale-[1.02] transition-transform"
-            >
-              <Plus className="w-4 h-4" />
-              Add Site
-            </button>
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
+              <button
+                onClick={() => {
+                  setEditingSite(null);
+                  setShowModal(true);
+                }}
+                className={`${PRIMARY_BUTTON} flex-1 whitespace-nowrap sm:flex-none`}
+              >
+                <Plus aria-hidden="true" className="w-4 h-4" />
+                Add Site
+              </button>
+              <button
+                onClick={fetchSites}
+                aria-label="Refresh work sites"
+                className={`${SECONDARY_BUTTON} flex-1 whitespace-nowrap sm:flex-none`}
+              >
+                <RefreshCw aria-hidden="true" className="w-4 h-4" />
+                Refresh
+              </button>
+            </div>
           </div>
-        </motion.div>
+          <dl className="anim-stagger mt-4 grid grid-cols-2 border-t border-line-dark pt-4 sm:mt-6 sm:pt-5">
+            <div className="min-w-0 border-r border-line-dark pr-4">
+              <dt className="type-instrument text-bone-2">Active sites</dt>
+              <dd className="type-numeric mt-2 min-h-8 text-[clamp(1.5rem,4vw,2.25rem)] sm:min-h-9">
+                {loading ? <span aria-label="Loading" className="block h-8 w-16 bg-surface-2 sm:h-9" /> : activeCount}
+              </dd>
+            </div>
+            <div className="min-w-0 pl-4 sm:pl-6">
+              <dt className="type-instrument text-bone-2">All sites</dt>
+              <dd className="type-numeric mt-2 min-h-8 text-[clamp(1.5rem,4vw,2.25rem)] sm:min-h-9">
+                {loading ? <span aria-label="Loading" className="block h-8 w-16 bg-surface-2 sm:h-9" /> : sites.length}
+              </dd>
+            </div>
+          </dl>
+        </header>
 
         {/* Search & Filters */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="flex flex-col sm:flex-row gap-3 mb-6"
-        >
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+        <div className={`${PAPER_FRAME} flex min-w-0 flex-col gap-3 p-3 sm:flex-row sm:p-4`}>
+          <FrameTicks />
+          <div className="relative min-w-0 flex-1">
+            <Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
             <input
               type="text"
+              aria-label="Search sites"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search sites..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-sm placeholder:text-white/30 focus:outline-none focus-visible:border-[#F4F7F2]/40"
+              className={`${FIELD} pl-10 pr-4`}
             />
           </div>
           
-          <div className="flex gap-2">
+          <div className="flex shrink-0 gap-2">
             <button
               onClick={() => setShowInactive(!showInactive)}
-              className={`px-4 py-2.5 rounded-xl border text-sm font-medium transition-colors ${
+              aria-pressed={showInactive}
+              className={`rounded-none min-h-11 flex-1 whitespace-nowrap border px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-ember motion-reduce:transition-none ${
                 showInactive
-                  ? 'bg-[#F4F7F2]/15 border-[#F4F7F2]/30 text-[#F4F7F2]'
-                  : 'border-white/10 text-white/50 hover:text-white/70'
+                  ? 'border-ember bg-ember/10 text-ember hover:bg-ember/15'
+                  : 'border-line-light bg-paper text-ink hover:bg-paper-3'
               }`}
             >
               {showInactive ? 'Hide' : 'Show'} Inactive
             </button>
-            <button
-              onClick={fetchSites}
-              className="p-2.5 rounded-xl border border-white/10 text-white/50 hover:text-white/70 transition-colors"
-            >
-              <RefreshCw className="w-4 h-4" />
-            </button>
           </div>
-        </motion.div>
+        </div>
 
         {/* Content */}
         {loading ? (
-          <TableSkeleton rows={5} />
+          <SiteListSkeleton />
         ) : filteredSites.length === 0 && !debouncedSearch ? (
           <EmptyState onAdd={() => setShowModal(true)} />
         ) : (
           <>
             {/* Mobile Cards */}
-            <div className="sm:hidden space-y-3">
-              <AnimatePresence mode="popLayout">
+            <div className="anim-stagger min-w-0 space-y-3 lg:hidden">
+              <AnimatePresence>
                 {filteredSites.map((site) => (
                   <MobileSiteCard
                     key={site.id}
@@ -981,70 +1075,75 @@ export default function AdminWorkSites() {
             </div>
 
             {/* Desktop Table */}
-            <div className="hidden sm:block rounded-xl border border-[#E4EAE1]/15 overflow-hidden">
-              <table className="w-full">
-                <thead className="bg-[#0B100D]">
-                  <tr className="text-left text-xs text-white/50 uppercase font-mono font-medium tracking-[0.14em]">
-                    <th className="px-4 py-3 font-medium">Site</th>
-                    <th className="px-4 py-3 font-medium">Address</th>
-                    <th className="px-4 py-3 font-medium">Coordinates</th>
-                    <th className="px-4 py-3 font-medium">Status</th>
-                    <th className="px-4 py-3 font-medium text-right">Actions</th>
+            <div className={`${PAPER_FRAME} hidden lg:block`}>
+              <FrameTicks />
+              <table className="w-full table-fixed text-ink">
+                <thead className="border-b border-line-light bg-paper-2">
+                  <tr className="type-instrument text-left text-ink-2">
+                    <th scope="col" className="w-[22%] px-4 py-4 font-medium">Site</th>
+                    <th scope="col" className="w-[24%] px-4 py-4 font-medium">Address</th>
+                    <th scope="col" className="w-[23%] px-4 py-4 font-medium">Coordinates</th>
+                    <th scope="col" className="w-[16%] px-4 py-4 font-medium">Status</th>
+                    <th scope="col" className="w-[15%] px-4 py-4 text-right font-medium">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
-                  <AnimatePresence mode="popLayout">
+                <tbody className="divide-y divide-line-light">
+                  <AnimatePresence>
                     {filteredSites.map((site) => (
                       <motion.tr
                         key={site.id}
-                        layout
-                        initial={{ opacity: 0 }}
+                        initial={false}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className={`${site.is_active ? '' : 'opacity-50'}`}
+                        transition={{ duration: 0.12 }}
+                        className="bg-paper transition-colors hover:bg-paper-2 motion-reduce:transition-none"
                       >
                         <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            <MapPin className={`w-4 h-4 ${site.is_active ? 'text-[#F4F7F2]' : 'text-white/30'}`} />
-                            <span className="font-medium text-white/90 text-sm">{site.name}</span>
+                          <div className="flex min-w-0 items-start gap-2">
+                            <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-ink-2" />
+                            <span className="min-w-0 break-words text-sm font-medium text-ink">{site.name}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-sm text-white/60 max-w-[200px] truncate">
+                        <td className="break-words px-4 py-3 text-sm text-ink-2">
                           {site.address || '—'}
                         </td>
-                        <td className="px-4 py-3 text-sm text-white/50 font-mono">
+                        <td className="break-words px-4 py-3 font-mono text-[11px] text-ink-2">
                           {formatCoords(site.latitude, site.longitude)}
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-3 py-3">
                           <button
                             onClick={() => handleToggleActive(site)}
-                            className={`px-2 py-1 rounded-lg text-xs font-medium transition-colors ${
+                            aria-pressed={site.is_active}
+                            className={`${STATUS_BUTTON} ${
                               site.is_active
-                                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25'
-                                : 'bg-white/5 text-white/40 border border-white/10 hover:bg-white/10'
+                                ? 'border-ember bg-ember/10 text-ember hover:bg-ember/15'
+                                : 'border-line-light bg-transparent text-ink-2 hover:bg-paper-3'
                             }`}
                           >
+                            <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${site.is_active ? 'bg-verdant-500' : 'bg-ink-3'}`} />
                             {site.is_active ? 'Active' : 'Inactive'}
                           </button>
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-3 py-3">
                           <div className="flex items-center justify-end gap-1">
                             <button
                               onClick={() => {
                                 setEditingSite(site);
                                 setShowModal(true);
                               }}
-                              className="p-2 rounded-lg hover:bg-white/5 text-white/50 hover:text-white/80 transition-colors"
+                              className={SECONDARY_BUTTON}
                               title="Edit"
+                              aria-label={`Edit ${site.name}`}
                             >
-                              <Pencil className="w-4 h-4" />
+                              <Pencil aria-hidden="true" className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() => handleDelete(site)}
-                              className="p-2 rounded-lg hover:bg-red-500/10 text-white/50 hover:text-red-400 transition-colors"
+                              className={`${SECONDARY_BUTTON} text-danger hover:!text-danger`}
                               title="Delete"
+                              aria-label={`Delete ${site.name}`}
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Trash2 aria-hidden="true" className="w-4 h-4" />
                             </button>
                           </div>
                         </td>
@@ -1053,38 +1152,36 @@ export default function AdminWorkSites() {
                   </AnimatePresence>
                 </tbody>
               </table>
-
-              {filteredSites.length === 0 && debouncedSearch && (
-                <div className="py-12 text-center text-white/40 text-sm">
-                  No sites match "{debouncedSearch}"
-                </div>
-              )}
             </div>
+
+            {filteredSites.length === 0 && debouncedSearch && (
+              <div role="status" className={`${PAPER_FRAME} p-6 text-sm sm:p-8`}>
+                <FrameTicks />
+                No sites match "{debouncedSearch}"
+              </div>
+            )}
           </>
         )}
 
         {/* Info Card */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          className="mt-6 p-4 rounded-xl border border-[#F4F7F2]/15 bg-[#F4F7F2]/5"
-        >
+        <aside className="relative border border-line-dark bg-surface-2 p-4 text-bone sm:p-5">
+          <FrameTicks />
           <div className="flex items-start gap-3">
-            <CloudSun className="w-5 h-5 text-[#F4F7F2] flex-shrink-0 mt-0.5" />
-            <div className="text-xs text-white/60 space-y-1">
-              <p className="font-medium text-white/80">How Work Sites Are Used</p>
+            <CloudSun aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-blueprint" />
+            <div className="space-y-2 text-sm leading-relaxed text-bone-2">
+              <p className="type-instrument text-bone">How Work Sites Are Used</p>
               <p>Active work sites are included in the daily <strong>Safety Forecast</strong> email at 6:30 AM.</p>
               <p>Each site gets its own weather forecast with risk scoring based on wind, heat, and precipitation.</p>
             </div>
           </div>
-        </motion.div>
+        </aside>
       </div>
 
       {/* Add/Edit Modal */}
       <AnimatePresence>
         {showModal && (
           <SiteFormModal
+            key={editingSite?.id ?? 'new-site'}
             site={editingSite}
             onSave={handleSave}
             onClose={() => {

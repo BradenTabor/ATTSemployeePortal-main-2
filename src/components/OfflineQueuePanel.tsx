@@ -21,12 +21,23 @@ import {
   HardDrive,
   Clock,
 } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { cn } from '../lib/utils';
 import { useOfflineQueueContext } from '../hooks/useOfflineQueueContext';
 import { useStorageQuota } from '../hooks/useStorageQuota';
-import { getConflicts, deleteConflict, clearConflicts, type SyncConflict } from '../lib/syncConflicts';
-import { deletePhotosForQueue } from '../lib/offlinePhotoStore';
+import { getConflicts, deleteConflict, type SyncConflict } from '../lib/syncConflicts';
 import type { QueuedSubmission } from '../lib/offlineQueue';
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px z-10 !m-0 text-bone-3">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 interface OfflineQueuePanelProps {
   open: boolean;
@@ -70,47 +81,47 @@ function QueueItem({
 
   return (
     <div className={cn(
-      "flex items-start gap-3 p-3 rounded-xl border",
+      "grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-3 border p-3",
       isFailed
-        ? "bg-red-900/10 border-red-500/20"
+        ? "bg-surface-1 border-danger/50"
         : item.status === 'syncing'
-        ? "bg-blue-900/10 border-blue-500/20"
-        : "bg-white/[0.02] border-white/10"
+        ? "bg-surface-1 border-blueprint/50"
+        : "bg-surface-1 border-line-dark"
     )}>
       <div className={cn(
-        "w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5",
-        isFailed ? "bg-red-500/20" : "bg-emerald-500/20"
+        "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center border border-line-dark",
+        isFailed ? "bg-surface-2" : "bg-surface-2"
       )}>
-        <FileText className={cn("w-4 h-4", isFailed ? "text-red-400" : "text-emerald-400")} />
+        <FileText className={cn("w-4 h-4", isFailed ? "text-danger" : "text-bone-2")} />
       </div>
 
-      <div className="flex-1 min-w-0">
+      <div className="min-w-0 flex-1 break-words">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-white">
+          <span className="text-sm font-medium text-bone">
             {FORM_LABELS[item.formType] || item.formType}
           </span>
           {hasPhotos && (
-            <span className="inline-flex items-center gap-1 text-xs text-white/50">
+            <span className="inline-flex items-center gap-1 text-xs text-bone-2">
               <Camera className="w-3 h-3" />
               {item.photoIds.length}
             </span>
           )}
         </div>
         <div className="flex items-center gap-2 mt-0.5">
-          <Clock className="w-3 h-3 text-white/30" />
-          <span className="text-xs text-white/40">{formatTimestamp(item.timestamp)}</span>
+          <Clock className="w-3 h-3 text-bone-2" />
+          <span className="text-xs text-bone-2">{formatTimestamp(item.timestamp)}</span>
         </div>
-        {isFailed && item.error && (
-          <p className="text-xs text-red-400/80 mt-1 line-clamp-2">{item.error}</p>
+        {item.error && (
+          <p className="text-xs text-danger mt-1 line-clamp-2">{item.error}</p>
         )}
       </div>
 
-      <div className="flex items-center gap-1 shrink-0">
-        {item.status === 'failed_manual' && (
+      <div className="col-start-2 flex flex-wrap items-center justify-end gap-2">
+        {isFailed && (
           <button
             type="button"
             onClick={() => onRetry(item.id)}
-            className="p-1.5 rounded-lg hover:bg-white/10 text-blue-400 transition-colors"
+            className="flex h-11 w-11 items-center justify-center border border-line-dark hover:bg-surface-2 text-bone transition-colors"
             title="Retry"
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -119,7 +130,7 @@ function QueueItem({
         <button
           type="button"
           onClick={() => onDiscard(item.id)}
-          className="p-1.5 rounded-lg hover:bg-white/10 text-white/40 hover:text-red-400 transition-colors"
+          className="flex h-11 w-11 items-center justify-center border border-line-dark hover:bg-surface-2 text-bone-2 hover:text-danger transition-colors"
           title="Discard"
         >
           <Trash2 className="w-3.5 h-3.5" />
@@ -137,26 +148,26 @@ function ConflictItem({
   onDelete: (id: string) => void;
 }) {
   return (
-    <div className="flex items-start gap-3 p-3 rounded-xl border bg-amber-900/10 border-amber-500/20">
-      <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-amber-500/20">
-        <AlertTriangle className="w-4 h-4 text-amber-400" />
+    <div className="grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-3 border p-3 bg-surface-1 border-amber/40">
+      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center border border-line-dark bg-surface-2">
+        <AlertTriangle className="w-4 h-4 text-amber" />
       </div>
 
-      <div className="flex-1 min-w-0">
-        <span className="text-sm font-medium text-amber-200">
+      <div className="min-w-0 flex-1 break-words">
+        <span className="text-sm font-medium text-bone">
           {FORM_LABELS[conflict.formType] || conflict.formType}
         </span>
-        <p className="text-xs text-amber-300/70 mt-0.5">{conflict.conflictReason}</p>
+        <p className="text-xs text-bone-2 mt-0.5">{conflict.conflictReason}</p>
         <div className="flex items-center gap-2 mt-1">
-          <Clock className="w-3 h-3 text-white/30" />
-          <span className="text-xs text-white/40">{formatTimestamp(conflict.createdAt)}</span>
+          <Clock className="w-3 h-3 text-bone-2" />
+          <span className="text-xs text-bone-2">{formatTimestamp(conflict.createdAt)}</span>
         </div>
       </div>
 
       <button
         type="button"
         onClick={() => onDelete(conflict.id)}
-        className="p-1.5 rounded-lg hover:bg-white/10 text-white/40 hover:text-red-400 transition-colors shrink-0"
+        className="flex h-11 w-11 items-center justify-center border border-line-dark hover:bg-surface-2 text-bone-2 hover:text-danger transition-colors shrink-0 col-start-2 justify-self-end"
         title="Dismiss"
       >
         <Trash2 className="w-3.5 h-3.5" />
@@ -166,10 +177,12 @@ function ConflictItem({
 }
 
 export function OfflineQueuePanel({ open, onClose }: OfflineQueuePanelProps) {
-  const { pendingItems, processQueueNow, removeFromQueue, retryManual, isOnline, syncProgress } = useOfflineQueueContext();
+  const { userId, pendingItems, processQueueNow, removeFromQueue, retryManual, isOnline, syncProgress } = useOfflineQueueContext();
   const storage = useStorageQuota();
   const [activeTab, setActiveTab] = useState<Tab>('queue');
-  const [conflicts, setConflicts] = useState<SyncConflict[]>([]);
+  const [storedConflicts, setConflicts] = useState<SyncConflict[]>([]);
+  const conflicts = storedConflicts.filter(item => userId === undefined ||
+    Boolean(userId && (item.payload.__offlineUserId || item.payload.user_id) === userId));
   const [syncing, setSyncing] = useState(false);
   const [discardConfirmId, setDiscardConfirmId] = useState<string | null>(null);
   const discardCancelRef = useRef<HTMLButtonElement>(null);
@@ -179,10 +192,9 @@ export function OfflineQueuePanel({ open, onClose }: OfflineQueuePanelProps) {
     if (open && activeTab === 'conflicts') {
       getConflicts().then(setConflicts);
     }
-  }, [open, activeTab]);
+  }, [open, activeTab, userId]);
 
   const handleDiscard = useCallback(async (id: string) => {
-    await deletePhotosForQueue(id);
     await removeFromQueue(id);
   }, [removeFromQueue]);
 
@@ -202,14 +214,15 @@ export function OfflineQueuePanel({ open, onClose }: OfflineQueuePanelProps) {
   }, [discardConfirmId]);
 
   const handleDeleteConflict = useCallback(async (id: string) => {
+    if (!conflicts.some(item => item.id === id)) return;
     await deleteConflict(id);
     setConflicts((prev) => prev.filter((c) => c.id !== id));
-  }, []);
+  }, [conflicts]);
 
   const handleClearConflicts = useCallback(async () => {
-    await clearConflicts();
-    setConflicts([]);
-  }, []);
+    await Promise.all(conflicts.map(item => deleteConflict(item.id)));
+    setConflicts(prev => prev.filter(item => !conflicts.some(visible => visible.id === item.id)));
+  }, [conflicts]);
 
   const [lastSyncResult, setLastSyncResult] = useState<{
     processed: number;
@@ -228,13 +241,18 @@ export function OfflineQueuePanel({ open, onClose }: OfflineQueuePanelProps) {
     }
   }, [processQueueNow]);
 
+  const handleRetry = useCallback(async (id: string) => {
+    await retryManual(id);
+    if (isOnline) await handleSyncAll();
+  }, [retryManual, isOnline, handleSyncAll]);
+
   useEffect(() => {
     if (!open) setLastSyncResult(null);
   }, [open]);
 
   const isSyncing = syncing || syncProgress !== null;
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <>
@@ -243,42 +261,45 @@ export function OfflineQueuePanel({ open, onClose }: OfflineQueuePanelProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm"
+            transition={{ duration: 0.15 }}
+            className="fixed inset-0 z-[60] bg-void/80"
             onClick={onClose}
           />
 
           {/* Panel */}
           <motion.div
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed right-0 top-0 bottom-0 z-[61] w-full max-w-md bg-[#0B100D] border-l border-white/10 shadow-2xl flex flex-col"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="[&_button]:motion-reduce:transition-none fixed right-0 top-0 bottom-0 z-[61] flex w-full max-w-md flex-col border border-line-dark bg-surface-1 text-bone"
           >
+            <FrameTicks />
             {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b border-white/10">
-              <h2 className="text-lg font-semibold text-white">Offline Queue</h2>
+            <div className="flex items-center justify-between gap-3 border-b border-line-dark px-5 py-4">
+              <h2 className="type-novel text-2xl text-bone">Offline Queue</h2>
               <button
                 type="button"
                 onClick={onClose}
-                className="p-2 rounded-lg hover:bg-white/10 transition-colors"
+                aria-label="Close sync queue"
+                className="flex h-11 w-11 items-center justify-center border border-line-dark transition-colors hover:bg-surface-2"
               >
-                <X className="w-5 h-5 text-white/60" />
+                <X className="w-5 h-5 text-bone-2" aria-hidden="true" />
               </button>
             </div>
 
             {/* Tabs */}
-            <div className="flex border-b border-white/10">
+            <div className="flex border-b border-line-dark">
               {(['queue', 'conflicts'] as Tab[]).map((tab) => (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => setActiveTab(tab)}
                   className={cn(
-                    "flex-1 py-2.5 text-sm font-medium transition-colors",
+                    "min-h-11 min-w-0 flex-1 border px-2 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors",
                     activeTab === tab
-                      ? "text-emerald-400 border-b-2 border-emerald-400"
-                      : "text-white/40 hover:text-white/60"
+                      ? "border-ember bg-ember/10 text-ember"
+                      : "border-transparent text-bone-2 hover:bg-surface-2 hover:text-bone"
                   )}
                 >
                   {tab === 'queue' ? `Queue (${pendingItems.length})` : `Conflicts (${conflicts.length})`}
@@ -287,13 +308,13 @@ export function OfflineQueuePanel({ open, onClose }: OfflineQueuePanelProps) {
             </div>
 
             {/* Content */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 space-y-3">
               {activeTab === 'queue' ? (
                 <>
                   {lastSyncResult && (lastSyncResult.failed > 0 || lastSyncResult.discarded > 0) && (
                     <div
                       role="alert"
-                      className="flex items-start gap-2 p-3 rounded-xl bg-amber-900/20 border border-amber-500/30 text-amber-200 text-sm"
+                      className="flex items-start gap-2 border border-danger/40 bg-surface-2 p-3 text-sm text-bone"
                     >
                       <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                       <div>
@@ -316,14 +337,14 @@ export function OfflineQueuePanel({ open, onClose }: OfflineQueuePanelProps) {
                   {lastSyncResult && lastSyncResult.processed > 0 && lastSyncResult.failed === 0 && lastSyncResult.discarded === 0 && (
                     <div
                       role="status"
-                      className="flex items-center gap-2 p-3 rounded-xl bg-emerald-900/20 border border-emerald-500/30 text-emerald-200 text-sm"
+                      className="flex items-center gap-2 border border-line-dark bg-surface-2 p-3 text-sm text-bone"
                     >
                       <RefreshCw className="w-4 h-4 shrink-0" />
                       All {lastSyncResult.processed} submission{lastSyncResult.processed !== 1 ? 's' : ''} synced.
                     </div>
                   )}
                   {pendingItems.length === 0 ? (
-                    <div className="text-center py-12 text-white/40 text-sm">
+                    <div className="border border-dashed border-line-dark bg-surface-2 px-4 py-12 text-center text-sm text-bone-2">
                       No pending submissions
                     </div>
                   ) : (
@@ -332,14 +353,14 @@ export function OfflineQueuePanel({ open, onClose }: OfflineQueuePanelProps) {
                       key={item.id}
                       item={item}
                       onDiscard={requestDiscard}
-                      onRetry={retryManual}
+                      onRetry={handleRetry}
                     />
                   ))
                   )}
                 </>
               ) : (
                 conflicts.length === 0 ? (
-                  <div className="text-center py-12 text-white/40 text-sm">
+                  <div className="border border-dashed border-line-dark bg-surface-2 px-4 py-12 text-center text-sm text-bone-2">
                     No conflicts to review
                   </div>
                 ) : (
@@ -354,7 +375,7 @@ export function OfflineQueuePanel({ open, onClose }: OfflineQueuePanelProps) {
                     <button
                       type="button"
                       onClick={handleClearConflicts}
-                      className="w-full mt-2 py-2 text-xs text-white/40 hover:text-white/60 transition-colors"
+                      className="min-h-11 w-full mt-2 border border-line-dark py-2 text-xs text-bone-2 hover:bg-surface-2 hover:text-bone transition-colors"
                     >
                       Clear all conflicts
                     </button>
@@ -364,17 +385,17 @@ export function OfflineQueuePanel({ open, onClose }: OfflineQueuePanelProps) {
             </div>
 
             {/* Footer: storage + sync */}
-            <div className="border-t border-white/10 p-4 space-y-3">
+            <div className="border-t border-line-dark px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3">
               {/* Storage indicator */}
               <div className="flex items-center gap-3">
                 <HardDrive className={cn(
                   "w-4 h-4 shrink-0",
-                  storage.isCritical ? "text-red-400" : storage.isWarning ? "text-amber-400" : "text-white/40"
+                  storage.isCritical ? "text-danger" : storage.isWarning ? "text-amber" : "text-bone-2"
                 )} />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between text-xs">
+                <div className="min-w-0 flex-1 break-words">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
                     <span className={cn(
-                      storage.isCritical ? "text-red-300" : storage.isWarning ? "text-amber-300" : "text-white/50"
+                      storage.isCritical ? "text-danger" : storage.isWarning ? "text-amber" : "text-bone-2"
                     )}>
                       {storage.isCritical
                         ? `Storage critical: ~${storage.remainingPhotos} photos left`
@@ -383,16 +404,16 @@ export function OfflineQueuePanel({ open, onClose }: OfflineQueuePanelProps) {
                         : `~${storage.remainingPhotos} photos remaining`}
                     </span>
                     {storage.storedPhotoCount > 0 && (
-                      <span className="text-white/30">
+                      <span className="text-bone-2">
                         {storage.storedPhotoCount} stored ({formatBytes(storage.storedPhotoBytes)})
                       </span>
                     )}
                   </div>
-                  <div className="mt-1.5 h-1 rounded-full bg-white/10 overflow-hidden">
+                  <div className="mt-2 h-1 bg-surface-3 overflow-hidden">
                     <div
                       className={cn(
-                        "h-full rounded-full transition-all",
-                        storage.isCritical ? "bg-red-500" : storage.isWarning ? "bg-amber-500" : "bg-emerald-500"
+                        "h-full transition-[width] duration-150 motion-reduce:transition-none",
+                        storage.isCritical ? "bg-danger" : storage.isWarning ? "bg-amber" : "bg-bone-2"
                       )}
                       style={{ width: `${Math.min(storage.usagePercent, 100)}%` }}
                     />
@@ -406,9 +427,9 @@ export function OfflineQueuePanel({ open, onClose }: OfflineQueuePanelProps) {
                   type="button"
                   onClick={handleSyncAll}
                   disabled={isSyncing}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-emerald-600/50 text-white text-sm font-medium transition-colors"
+                  className="flex min-h-11 w-full items-center justify-center gap-2 border border-ember bg-ember px-4 py-2.5 text-sm font-semibold text-void transition-colors hover:bg-ember/90 disabled:border-dashed disabled:border-line-dark disabled:bg-transparent disabled:text-bone-2"
                 >
-                  <RefreshCw className={cn("w-4 h-4", isSyncing && "animate-spin")} />
+                  <RefreshCw className={cn("w-4 h-4", isSyncing && "animate-spin motion-reduce:animate-none")} />
                   {isSyncing
                     ? syncProgress
                       ? `Syncing ${syncProgress.current} of ${syncProgress.total}...`
@@ -430,7 +451,7 @@ export function OfflineQueuePanel({ open, onClose }: OfflineQueuePanelProps) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.15 }}
-                className="fixed inset-0 z-[62] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+                className="fixed inset-0 z-[62] flex items-center justify-center p-4 bg-void/80"
                 onClick={(e) => e.target === e.currentTarget && cancelDiscard()}
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') {
@@ -440,17 +461,18 @@ export function OfflineQueuePanel({ open, onClose }: OfflineQueuePanelProps) {
                 }}
               >
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                   transition={{ duration: 0.15 }}
-                  className="bg-[#0B100D] border border-white/15 rounded-xl shadow-2xl max-w-sm w-full p-4 space-y-4"
+                  className="relative w-full max-w-sm border border-line-dark bg-surface-1 p-5 text-bone space-y-4"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <p id="offline-discard-title" className="text-sm font-semibold text-white">
+                  <FrameTicks />
+                  <p id="offline-discard-title" className="type-novel text-xl text-bone">
                     Discard submission?
                   </p>
-                  <p id="offline-discard-desc" className="text-sm text-white/80">
+                  <p id="offline-discard-desc" className="text-sm text-bone-2">
                     This will remove the item from the queue and delete any stored photos. This cannot be undone.
                   </p>
                   <div className="flex gap-2 justify-end">
@@ -458,14 +480,14 @@ export function OfflineQueuePanel({ open, onClose }: OfflineQueuePanelProps) {
                       ref={discardCancelRef}
                       type="button"
                       onClick={cancelDiscard}
-                      className="px-3 py-2 rounded-lg text-sm font-medium text-white/80 hover:bg-white/10 border border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+                      className="min-h-11 px-3 py-2 text-sm font-medium text-bone-2 hover:bg-surface-2 border border-line-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-surface-1"
                     >
                       Cancel
                     </button>
                     <button
                       type="button"
                       onClick={() => void confirmDiscard()}
-                      className="px-3 py-2 rounded-lg text-sm font-medium bg-red-600 text-white hover:bg-red-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+                      className="px-3 py-2 rounded-lg text-sm font-medium bg-red-600 text-bone hover:bg-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-surface-1"
                     >
                       Discard
                     </button>
@@ -476,6 +498,7 @@ export function OfflineQueuePanel({ open, onClose }: OfflineQueuePanelProps) {
           </AnimatePresence>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

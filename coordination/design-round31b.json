@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "concurrency": 1,
+  "contract": "coordination/design-contract-r31.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "adminjsa-r31b",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 31 expansion: restyle AdminJSA page to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r31.md, docs/design/design-system.md, docs/design/review/round28-feedback.md, src/pages/admin/AdminJSA.tsx, src/pages/admin/AdminDashboard.tsx (reference) and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminJSA.tsx and src/pages/admin/admin-jsa/components.tsx (StatCard, MobileJsaCard, SelectedJsaDetail live there; read admin-jsa/index.ts, types.ts, constants.ts for context).\n\n1) Replace all legacy styling with CANOPY/ORBITAL: near-black void/surface panels with hairline separation, warm paper for document/table areas, 4-corner ticks, Bricolage/Syne headings + editorial accent, mono labels 11px, ember #FF3D00 primary/active, neutral secondary buttons (ink/paper outline), blueprint info only, verdant live dots only, danger errors, square corners, CTA leaf/tab only.\n2) Restyle header/hero, stat cards/filters (search/selects), JSA list/table rows (paper/document-like), detail modal/panel if any, badges/status (use ember/blueprint/verdant dots + readable text), loading skeleton (lit), empty/error states, mobile 390x844 single-column reflow with 44px targets and no overflow.\n3) Use .type-novel headings, .type-numeric on big stat numbers, subtle .anim-stagger/.anim-lift; first paint visible, reduced-motion safe.\n4) Keep EVERY hook/query/handler/id/aria/testid/route/copy intent/table semantics exactly; no data/logic changes.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r31.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round28-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminJSA.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx",
+        "src/pages/admin/admin-jsa/components.tsx",
+        "src/pages/admin/admin-jsa/index.ts",
+        "src/pages/admin/admin-jsa/types.ts",
+        "src/pages/admin/admin-jsa/constants.ts"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminJSA.tsx",
+        "src/pages/admin/admin-jsa/components.tsx"
+      ]
+    }
+  ]
+}

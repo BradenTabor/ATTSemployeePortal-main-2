@@ -4,6 +4,17 @@ import { ChevronDown } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { getPersistedBool, setPersistedBool } from '../../lib/persistence';
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px z-10 !m-0 text-bone-3">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 interface EmberCollapsibleSectionProps {
   /** Unique ID for ARIA attributes */
   id: string;
@@ -111,16 +122,15 @@ function EmberCollapsibleSectionComponent({
   return (
     <section
       className={cn(
-        'relative rounded-leaf border border-[#B8FF7A]/25 bg-gradient-to-br from-[#0B100D] via-[#AEDB3F] to-[#040605] overflow-hidden shadow-[0_25px_50px_rgba(0,0,0,0.5)]',
+        'relative min-w-0 border border-line-dark bg-surface-1 text-bone',
         className
       )}
     >
-      {/* Simplified ambient glow - single layer for performance */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(200,245,94,0.1),transparent_50%)]" />
+      <FrameTicks />
 
       {/* Header - clickable toggle area */}
       <div className="relative p-5 md:p-6">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             id={toggleId}
             type="button"
@@ -130,25 +140,25 @@ function EmberCollapsibleSectionComponent({
             aria-controls={contentId}
             aria-label={isOpen ? `Collapse ${title}` : `Expand ${title}`}
             className={cn(
-              'flex-1 flex items-center gap-4 text-left',
-              'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B8FF7A]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#040605]',
-              'rounded-xl -m-2 p-2 transition-colors duration-200 hover:bg-white/5'
+              'flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember',
+              '-m-2 p-2 transition-colors duration-150 hover:bg-surface-2 motion-reduce:transition-none'
             )}
           >
             {/* Icon container */}
             {icon && (
-              <div className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-xl bg-gradient-to-br from-[#B8FF7A]/20 to-[#ff6f3c]/10 border border-[#B8FF7A]/40 flex items-center justify-center">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-line-dark bg-surface-2 text-bone-2 [&_svg]:text-bone-2">
                 {icon}
               </div>
             )}
 
             {/* Title and subtitle */}
             <div className="flex-1 min-w-0">
-              <h3 className="text-lg md:text-xl font-bold text-[#F5FFD1] tracking-wide">
+              <h3 className="type-novel break-words text-xl text-bone md:text-2xl">
                 {title}
               </h3>
               {subtitle && (
-                <p className="text-xs md:text-sm text-[#ECFFAE]/70 mt-0.5 line-clamp-1">
+                <p className="mt-2 text-xs leading-relaxed text-bone-2 md:text-sm">
                   {subtitle}
                 </p>
               )}
@@ -156,12 +166,12 @@ function EmberCollapsibleSectionComponent({
 
             {/* Chevron with CSS transform for better performance */}
             <motion.div
-              animate={{ rotate: isOpen ? 180 : 0 }}
+              animate={{ rotate: prefersReducedMotion ? 0 : isOpen ? 180 : 0 }}
               transition={prefersReducedMotion ? { duration: 0 } : chevronTransition}
-              className="flex-shrink-0 w-8 h-8 rounded-full bg-[#B8FF7A]/15 border border-[#B8FF7A]/35 flex items-center justify-center will-change-transform"
+              className="flex h-8 w-8 shrink-0 items-center justify-center border border-line-dark bg-surface-2"
             >
               <ChevronDown
-                className="w-5 h-5 text-[#B8FF7A]"
+                className="w-5 h-5 text-bone-2"
                 aria-hidden="true"
               />
             </motion.div>
@@ -169,7 +179,7 @@ function EmberCollapsibleSectionComponent({
 
           {/* Optional header action */}
           {headerAction && (
-            <div className="flex-shrink-0 ml-2">{headerAction}</div>
+            <div className="max-w-full shrink-0 [&_button]:min-h-11">{headerAction}</div>
           )}
         </div>
       </div>
@@ -185,7 +195,7 @@ function EmberCollapsibleSectionComponent({
             className="overflow-hidden"
           >
             {/* Content divider line */}
-            <div className="mx-5 md:mx-6 h-px bg-gradient-to-r from-transparent via-[#B8FF7A]/35 to-transparent" />
+            <div className="mx-5 h-px bg-line-dark md:mx-6" />
             
             <div className="p-5 md:p-6 pt-4">
               {hasHydrated && children}

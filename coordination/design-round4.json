@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "concurrency": 1,
+  "contract": "coordination/design-contract.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "auth-polish-r4",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 4 fix pass on the ATTS auth experience, driven by the independent Opus 5.6 grader's round-3 report (docs/design/review/round3/opus-scores.json \u2014 overall 3.88; only D4=3 remains failing, D1/D2/D3/D5/D6/D7/D8=4). Read coordination/design-contract.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round3/opus-scores.json, src/pages/Home.tsx, all of src/pages/home/*, src/components/LoadingScreen.tsx, src/components/SessionOverlay.tsx and index.html before editing.\n\nEdit ONLY: src/pages/Home.tsx, files under src/pages/home/ (scope open), src/components/LoadingScreen.tsx, src/components/SessionOverlay.tsx, index.html. Do not touch src/components/design/*, src/index.css, tailwind.config.js or any other page.\n\nFix these items precisely:\n\n1) D4 \u2014 REMOVE HARD-EDGED MASKS (primary): The dark masks behind the hero subcopy/trust list currently render as visible black rectangles with hard edges that chop the orbits and tree trunk. Remove those rectangular overlay elements entirely. Instead apply a SOFT gradient fade to the artwork itself (e.g. CSS mask-image / SVG linearGradient mask on the illustration wrapper, or a radial/linear transparent fade on the artwork container) so the orbits and tree naturally fade out toward the left text column with NO visible box edge. If any overlay is kept, it must be a smooth transparent->void gradient with no defined rectangular boundary and must fade in together with the text (never appear as an empty black block before content arrives).\n\n2) D4 \u2014 DESKTOP COMPOSITION: Shift/resize the tree illustration so (a) the headline's final 'e' in 'Welcome' no longer collides with the treetop \u2014 move the illustration right and/or scale slightly, and/or reduce headline max-width overlap; (b) the 'CANOPY LAYER / 05' callout clears the tree outline and dot field (reposition it to the right of the dot field or below the tree without touching lines); (c) all callouts stay inside the left panel's inner right margin. Verify at 1440x900.\n\n3) D4 \u2014 MOBILE COMPOSITION: On the 390px layout the tree currently runs through the 'FIELD OPERATIONS' eyebrow, the 'TREE SERVICE PORTAL' line and the 'Welcome' headline. Move the illustration right (e.g. translate/right-align and crop with overflow-hidden), scale it down and dim it (lower opacity) on mobile so it stays a background motif behind the right side and never crosses the eyebrow/headline/trust text. Keep the compact hero height (<=280px).\n\n4) D3/D6 \u2014 ERROR vs FOCUS: On paper surfaces make the focus-visible ring a distinct color from the danger red \u2014 use the ink color (#272625) for the focus border/ring on fields (2px, with a small offset) or blueprint blue if you prefer, while errors stay danger #E5484D with an AlertCircle icon. The validation screenshot must show the invalid email field (red) and the focused field (ink/blue) as clearly different.\n\n5) D8/D1 \u2014 ILLUSTRATION DEPTH: Add depth to the tree so it feels less icon-like: layered contours (e.g. 2-3 offset canopy outlines with different opacity), denser point-cloud shading inside the canopy/tree form, and subtle parallax (layered groups translating a few px with scroll or slow drift; respect reduced motion). Keep performance light and the premium look.\n\nDo not regress the staged entrance, ambient motion, splash, custom select/date, validation/loading/error states, or the accessibility fixes from round 3. MUST preserve all auth selectors/handlers (#auth-email, #auth-password, button[type=submit], aria-label='Authentication mode', Show/Hide password aria-labels, forgot flow, online/offline notice, signup field ids/values). Run `bash scripts/design/check.sh typecheck`, `lint`, `unit`, `build` and fix until all four pass. Report what changed in 6 bullets or fewer.",
+      "context": [
+        "coordination/design-contract.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round3/opus-scores.json",
+        "src/pages/Home.tsx",
+        "src/pages/home/AuthShell.tsx",
+        "src/pages/home/AuthBrandPanel.tsx",
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/authCopy.ts",
+        "src/pages/home/useAuthForm.ts",
+        "src/components/LoadingScreen.tsx",
+        "src/components/SessionOverlay.tsx",
+        "index.html",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "tests/e2e/helpers/auth.ts",
+        "src/components/canopy/BrandMark.tsx",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md"
+      ],
+      "outputs": [
+        "src/pages/Home.tsx",
+        "src/components/LoadingScreen.tsx",
+        "src/components/SessionOverlay.tsx",
+        "index.html"
+      ],
+      "scope": "open",
+      "outputDirs": [
+        "src/pages/home"
+      ]
+    }
+  ]
+}

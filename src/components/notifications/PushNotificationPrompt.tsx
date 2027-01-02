@@ -13,6 +13,7 @@
  */
 
 import { memo, useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, X, Check } from 'lucide-react';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
@@ -27,6 +28,17 @@ const COOLDOWN_DAYS = 7;
 /**
  * Check if the prompt was dismissed within the cooldown period
  */
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 function isDismissedRecently(): boolean {
   try {
     const dismissedAt = localStorage.getItem(DISMISSED_KEY);
@@ -193,189 +205,48 @@ function PushNotificationPromptComponent() {
     }
   }, [handleDismiss]);
 
-  // Don't render if prompt shouldn't be shown
-  if (!showPrompt) {
-    return null;
-  }
-
-  return (
+  return createPortal(
     <AnimatePresence>
-      <motion.div style={{ zIndex: Z.modal }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.3 }}
-        className="fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-        onClick={handleBackdropClick}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Enable Push Notifications"
-        tabIndex={0}
-      >
-        <motion.div
-          initial={{ scale: 0.9, opacity: 0, y: 20 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0.9, opacity: 0, y: 20 }}
-          transition={{ duration: 0.3, ease: 'easeOut' }}
-          className="relative w-full max-w-sm"
-          onClick={(e) => e.stopPropagation()}
+      {showPrompt && (
+        <motion.div key="push-notification" style={{ zIndex: Z.modal }}
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
+          className="fixed inset-0 overflow-y-auto bg-void/90"
+          onClick={handleBackdropClick} role="dialog" aria-modal="true" aria-label="Enable Push Notifications" tabIndex={0}
         >
-          {/* Premium glass card */}
-          <div 
-            className="relative overflow-hidden rounded-leaf border border-white/[0.15] shadow-[0_20px_60px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.1)]"
-            style={{
-              background: 'linear-gradient(145deg, rgba(47,164,90, 0.08) 0%, rgba(11,16,13, 0.95) 50%, rgba(4,6,5, 0.98) 100%)',
-              backdropFilter: 'blur(24px) saturate(1.4)',
-              WebkitBackdropFilter: 'blur(24px) saturate(1.4)',
-            }}
-          >
-            {/* Top gradient accent */}
-            <div className="h-1 bg-gradient-to-r from-emerald-500 via-green-400 to-emerald-500" />
-            
-            {/* Glass gloss effect */}
-            <div 
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background: 'linear-gradient(125deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 30%, transparent 60%)',
-              }}
-            />
-
-            {/* Inner glow */}
-            <div 
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background: 'radial-gradient(ellipse at 50% 0%, rgba(47,164,90, 0.15) 0%, transparent 50%)',
-              }}
-            />
-
-            {/* Close button */}
-            <button
-              onClick={handleDismiss}
-              className="absolute top-4 right-4 p-2 rounded-xl text-white/40 hover:text-white hover:bg-white/10 transition-all z-10"
-              aria-label="Dismiss"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            {/* Content */}
-            <div className="relative px-6 py-8 text-center">
+          <div className="pointer-events-none mx-auto flex min-h-full w-full max-w-[1320px] items-center justify-center px-5 py-[max(1.25rem,env(safe-area-inset-top))] sm:px-8">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
+              className="pointer-events-auto relative w-full max-w-sm border border-line-dark bg-surface-1 p-5 text-bone sm:p-6" onClick={(e) => e.stopPropagation()}>
+              <FrameTicks />
+              <button onClick={handleDismiss} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line-dark bg-surface-1 text-bone-2 transition-colors hover:bg-surface-3 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none absolute right-4 top-4 z-10" aria-label="Dismiss"><X className="h-5 w-5" aria-hidden /></button>
+              <div className="pr-14">
+                <p className="type-instrument text-bone-2">ATTS / Notifications</p>
+                <div className="my-5 flex h-14 w-14 items-center justify-center border border-line-dark bg-void">
+                  {showSuccess ? <Check className="h-7 w-7 text-bone" aria-hidden /> : <Bell className="h-7 w-7 text-bone-2" aria-hidden />}
+                </div>
+              </div>
               {showSuccess ? (
-                // Success state
-                <motion.div
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                  className="py-4"
-                >
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ type: 'spring', stiffness: 400, damping: 15, delay: 0.1 }}
-                    className="w-20 h-20 rounded-full bg-emerald-500/20 border-2 border-emerald-500/50 flex items-center justify-center mx-auto mb-4"
-                  >
-                    <Check className="w-10 h-10 text-emerald-400" />
-                  </motion.div>
-                  <h3 className="text-2xl font-bold text-white mb-2">
-                    All Set!
-                  </h3>
-                  <p className="text-emerald-200/70 text-sm">
-                    You'll receive notifications for important updates
-                  </p>
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }} className="pb-2" role="status">
+                  <h3 className="type-novel text-3xl">All <span className="type-editorial-alt">Set!</span></h3>
+                  <p className="mt-4 text-sm leading-relaxed text-bone-2"><span aria-hidden className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-verdant-500" />You'll receive notifications for important updates</p>
                 </motion.div>
               ) : (
-                // Default state
                 <>
-                  {/* Animated bell icon */}
-                  <motion.div
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ delay: 0.1 }}
-                    className="mb-5"
-                  >
-                    <div className="w-16 h-16 rounded-leaf-sm bg-gradient-to-br from-emerald-500/30 to-emerald-600/20 border border-emerald-500/40 flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/20">
-                      <motion.div
-                        animate={{ 
-                          rotate: [0, -10, 10, -10, 0],
-                        }}
-                        transition={{ 
-                          duration: 0.5, 
-                          delay: 0.5,
-                          ease: 'easeInOut',
-                        }}
-                      >
-                        <Bell className="w-8 h-8 text-emerald-400" />
-                      </motion.div>
-                    </div>
-                  </motion.div>
-
-                  {/* Heading */}
-                  <motion.h3
-                    initial={{ y: 10, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.15 }}
-                    className="text-2xl font-bold text-white mb-2"
-                  >
-                    Stay Updated
-                  </motion.h3>
-
-                  {/* Description */}
-                  <motion.p
-                    initial={{ y: 10, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.2 }}
-                    className="text-white/60 text-sm mb-6 leading-relaxed"
-                  >
-                    Get notified about job assignments, announcements, and important updates — even when you're away.
-                  </motion.p>
-
-                  {/* Buttons */}
-                  <motion.div
-                    initial={{ y: 10, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.25 }}
-                    className="flex flex-col gap-3 hover:scale-[1.02]"
-                  >
-                    <motion.button
-                      onClick={handleEnable}
-                      disabled={loading}
-                      whileTap={{ scale: 0.98 }}
-                      className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-semibold shadow-lg shadow-emerald-500/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {loading ? (
-                        <>
-                          <motion.div
-                            animate={{ rotate: 360 }}
-                            transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-                            className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
-                          />
-                          <span>Enabling...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Bell className="w-5 h-5" />
-                          <span>Enable Notifications</span>
-                        </>
-                      )}
+                  <h3 className="type-novel text-3xl">Stay <span className="type-editorial-alt">Updated</span></h3>
+                  <p className="mt-4 text-sm leading-relaxed text-bone-2">Get notified about job assignments, announcements, and important updates — even when you're away.</p>
+                  <div className="mt-6 flex flex-col gap-3 border-t border-line-dark pt-5">
+                    <motion.button onClick={handleEnable} disabled={loading} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-5 py-3 text-sm font-semibold text-void transition-colors hover:bg-paper hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-wait disabled:border-dashed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none w-full">
+                      {loading ? <><span className="type-instrument" aria-hidden>…</span><span>Enabling...</span></> : <><Bell className="h-5 w-5" aria-hidden /><span>Enable Notifications</span></>}
                     </motion.button>
-
-                    <button
-                      onClick={handleDismiss}
-                      disabled={loading}
-                      className="w-full px-6 py-3 rounded-xl text-white/60 hover:text-white hover:bg-white/5 font-medium transition-all disabled:opacity-50"
-                    >
-                      Maybe Later
-                    </button>
-                  </motion.div>
+                    <button onClick={handleDismiss} disabled={loading} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-1 px-4 py-3 text-sm text-bone-2 transition-colors hover:bg-surface-3 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-wait disabled:border-dashed disabled:text-bone-2 motion-reduce:transition-none w-full">Maybe Later</button>
+                  </div>
                 </>
               )}
-            </div>
-
-            {/* Bottom accent line */}
-            <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/30 to-transparent" />
+            </motion.div>
           </div>
         </motion.div>
-      </motion.div>
-    </AnimatePresence>
+      )}
+    </AnimatePresence>,
+    document.body,
   );
 }
 

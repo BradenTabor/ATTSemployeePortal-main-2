@@ -23,7 +23,6 @@ import {
   X,
 } from "lucide-react";
 import { useModalOverlay } from "../../../hooks/useModalOverlay";
-import { glass } from "../../../lib/glass";
 import {
   useAuditChecklistItems,
   useFieldSubjectTimeline,
@@ -94,13 +93,13 @@ export default function SubjectTimelineModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-      className="fixed inset-0 flex items-end sm:items-center justify-center"
+      transition={{ duration: prefersReducedMotion ? 0.15 : 0.2 }}
+      className="fixed inset-0 flex items-center justify-center px-5 py-5 sm:px-8"
       style={{ zIndex }}
       aria-hidden
     >
       <motion.div
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 bg-[rgba(4,6,5,0.72)]"
         onClick={onClose}
         aria-hidden
       />
@@ -118,31 +117,31 @@ export default function SubjectTimelineModal({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={
           prefersReducedMotion
-            ? { duration: 0.2 }
+            ? { duration: 0.15 }
             : { type: "spring", damping: 28, stiffness: 300 }
         }
-        className={`relative z-10 w-full max-w-2xl max-h-[92vh] sm:max-h-[85vh] flex flex-col rounded-t-2xl sm:rounded-leaf-sm overflow-hidden mx-0 sm:mx-4 ${glass.elevated}`}
+        className="relative z-10 flex max-h-[calc(100dvh-2.5rem)] w-full min-w-0 max-w-2xl flex-col overflow-hidden rounded-none border border-line-dark bg-surface-1 text-bone shadow-[0_24px_80px_rgba(0,0,0,0.55)] sm:max-h-[85dvh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Sticky header */}
-        <div className="sticky top-0 z-10 bg-gray-800 border-b border-white/[0.06] px-5 sm:px-6 py-4">
-          <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3 sm:hidden" />
+        <FrameTicks />
+        <div className="sticky top-0 z-10 shrink-0 border-b border-line-dark bg-surface-1 px-5 py-5 sm:px-8">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="p-1.5 rounded-lg bg-rose-500/10 border border-rose-500/20">
-                <SubjectIcon className="w-4 h-4 text-rose-300" aria-hidden />
+              <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line-dark bg-void sm:flex">
+                <SubjectIcon className="h-5 w-5 text-bone-2" aria-hidden />
               </div>
               <div className="min-w-0">
-                <h2 id="fa-timeline-title" className="text-lg sm:text-xl font-bold text-white truncate">
+                <h2 id="fa-timeline-title" className="type-novel break-words text-[clamp(1.4rem,4vw,2rem)] text-bone [overflow-wrap:anywhere]">
                   {displayName}
                 </h2>
-                <p className="text-xs text-white/40 truncate">{subtitle}</p>
+                <p className="type-editorial-alt mt-2 break-words text-base text-bone-2 [overflow-wrap:anywhere]">{subtitle}</p>
               </div>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl hover:bg-white/10 text-white/50 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 shrink-0"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line-dark bg-void text-bone-2 transition-colors hover:border-bone-3 hover:bg-surface-2 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
               aria-label="Close timeline"
             >
               <X className="w-4 h-4" />
@@ -150,14 +149,14 @@ export default function SubjectTimelineModal({
           </div>
 
           {timeline && (
-            <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
-              <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 font-semibold text-rose-200">
+            <div className="type-instrument mt-4 flex flex-wrap gap-2">
+              <span className="inline-flex items-center gap-1 rounded-none border border-danger/50 bg-void px-2 py-1 text-bone">
                 {timeline.findingCount} finding{timeline.findingCount === 1 ? "" : "s"}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 font-semibold text-white/70">
+              <span className="inline-flex items-center gap-1 rounded-none border border-line-dark bg-void px-2 py-1 text-bone-2">
                 {timeline.noteCount} note{timeline.noteCount === 1 ? "" : "s"}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 font-semibold text-white/70">
+              <span className="inline-flex items-center gap-1 rounded-none border border-line-dark bg-void px-2 py-1 text-bone-2">
                 {timeline.auditCount} audit{timeline.auditCount === 1 ? "" : "s"}
               </span>
             </div>
@@ -165,66 +164,72 @@ export default function SubjectTimelineModal({
         </div>
 
         {/* Scrollable timeline */}
-        <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-paper px-5 py-5 text-ink [overflow-wrap:anywhere] sm:px-8">
           {isLoading ? (
-            <div className="flex items-center justify-center gap-2 py-12 text-sm text-white/50">
-              <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
-              Loading history…
+            <div className="space-y-4 py-4">
+              <div className="flex items-center justify-center gap-2 py-3 text-sm text-ink-2">
+                <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />
+                Loading history…
+              </div>
+              <div aria-hidden className="space-y-3">
+                <div className="h-24 border border-line-light bg-paper-3" />
+                <div className="h-24 border border-line-light bg-paper-3" />
+              </div>
             </div>
           ) : isError ? (
-            <div className="rounded-xl border border-rose-500/30 bg-rose-500/[0.06] px-4 py-3 text-sm text-rose-200">
+            <div className="rounded-none border border-danger/50 bg-paper px-4 py-4 text-sm text-[#A32126]">
               Could not load this subject&apos;s history.
             </div>
           ) : entries.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
-              <ShieldCheck className="w-10 h-10 text-emerald-400/70" aria-hidden />
-              <p className="text-sm text-white/70">No findings or notes yet.</p>
-              <p className="text-xs text-white/40 max-w-xs">
+            <div className="flex flex-col items-start justify-center gap-3 border border-dashed border-line-light px-4 py-8 text-left">
+              <ShieldCheck className="h-8 w-8 text-ink-2" aria-hidden />
+              <p className="type-novel text-xl text-ink">No findings or notes yet.</p>
+              <p className="max-w-xs text-sm leading-relaxed text-ink-2">
                 This subject has a clean record — failed checklist items and field
                 notes will appear here as they&apos;re logged.
               </p>
             </div>
           ) : (
-            <ol className="relative space-y-3 border-l border-white/[0.08] pl-4">
+            <ol className="relative space-y-4 border-l border-line-light pl-4">
               {entries.map((entry) =>
                 entry.kind === "finding" ? (
                   <li key={`finding-${entry.id}`} className="relative" data-testid="field-audit-timeline-finding">
-                    <span className="absolute -left-[1.30rem] top-3 w-2.5 h-2.5 rounded-full bg-rose-400 ring-4 ring-gray-800" aria-hidden />
-                    <div className="rounded-xl border border-rose-500/20 bg-rose-950/20 p-3.5">
-                      <div className="flex items-start justify-between gap-2">
+                    <span className="absolute -left-[1.30rem] top-4 h-2.5 w-2.5 border border-danger bg-paper" aria-hidden />
+                    <div className="rounded-none border border-line-light border-t-danger bg-paper p-4">
+                      <div className="flex flex-col items-start justify-between gap-2 sm:flex-row">
                         <div className="flex items-center gap-2 min-w-0">
-                          <AlertTriangle className="w-4 h-4 text-rose-300 shrink-0" aria-hidden />
-                          <span className="text-sm font-semibold text-white">
+                          <AlertTriangle className="h-4 w-4 shrink-0 text-[#A32126]" aria-hidden />
+                          <span className="min-w-0 text-sm font-semibold text-ink">
                             {entry.checklistItemId
                               ? labelById.get(entry.checklistItemId) ?? "Checklist item"
                               : entry.customLabel || "Ad-hoc finding"}
                           </span>
                         </div>
-                        <span className="text-[11px] text-white/45 shrink-0">
+                        <span className="shrink-0 font-mono text-[11px] text-ink-2">
                           {formatAuditDate(entry.auditDate)}
                         </span>
                       </div>
-                      <p className="mt-1 text-[11px] text-white/40">
+                      <p className="mt-2 font-mono text-[11px] text-ink-2">
                         {entry.workSiteId
                           ? siteNameById.get(entry.workSiteId) ?? "Work site"
                           : entry.locationText || "Location not recorded"}
                       </p>
                       {entry.note && (
-                        <p className="mt-2 text-sm text-white/80 whitespace-pre-wrap leading-snug">
+                        <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-ink">
                           {entry.note}
                         </p>
                       )}
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                        <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] uppercase text-rose-200 font-mono font-medium tracking-[0.14em]">
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <span className="type-instrument inline-flex items-center gap-1 rounded-none border border-danger/50 px-2 py-1 text-[#A32126]">
                           Fail
                         </span>
                         {entry.escalated && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] uppercase text-amber-200 font-mono font-medium tracking-[0.14em]">
+                          <span className="type-instrument inline-flex items-center gap-1 rounded-none border border-ink-2 px-2 py-1 text-ink">
                             Escalated
                           </span>
                         )}
                         {entry.photoPath && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-medium text-white/60">
+                          <span className="type-instrument inline-flex items-center gap-1 rounded-none border border-line-light px-2 py-1 text-ink-2">
                             <ImageIcon className="w-3 h-3" aria-hidden />
                             Photo
                           </span>
@@ -234,25 +239,25 @@ export default function SubjectTimelineModal({
                   </li>
                 ) : (
                   <li key={`note-${entry.id}`} className="relative" data-testid="field-audit-timeline-note">
-                    <span className="absolute -left-[1.30rem] top-3 w-2.5 h-2.5 rounded-full bg-white/40 ring-4 ring-gray-800" aria-hidden />
-                    <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <StickyNote className="w-4 h-4 text-rose-300/70 shrink-0" aria-hidden />
-                          <span className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.05] px-2 py-0.5 text-[10px] uppercase text-white/70 font-mono font-medium tracking-[0.14em]">
+                    <span className="absolute -left-[1.30rem] top-4 h-2.5 w-2.5 border border-ink-2 bg-paper" aria-hidden />
+                    <div className="rounded-none border border-line-light bg-paper p-4">
+                      <div className="flex flex-col items-start justify-between gap-2 sm:flex-row">
+                        <div className="flex min-w-0 flex-wrap items-center gap-2">
+                          <StickyNote className="h-4 w-4 shrink-0 text-ink-2" aria-hidden />
+                          <span className="type-instrument inline-flex items-center rounded-none border border-line-light px-2 py-1 text-ink">
                             {NOTE_KIND_LABEL.get(entry.noteKind) ?? "Note"}
                           </span>
                           {entry.itemTag && (
-                            <span className="text-[11px] text-rose-200/70 truncate">
+                            <span className="min-w-0 break-words font-mono text-[11px] text-ink-2">
                               {entry.itemTag}
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] text-white/45 shrink-0">
+                        <span className="shrink-0 font-mono text-[11px] text-ink-2">
                           {formatTimestamp(entry.sortAt)}
                         </span>
                       </div>
-                      <p className="mt-2 text-sm text-white/80 whitespace-pre-wrap leading-snug">
+                      <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-ink">
                         {entry.body}
                       </p>
                     </div>
@@ -267,4 +272,15 @@ export default function SubjectTimelineModal({
   );
 
   return typeof document !== "undefined" ? createPortal(content, document.body) : null;
+}
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px z-20 text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current text-ink-2" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current text-ink-2" />
+    </span>
+  );
 }

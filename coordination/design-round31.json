@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r31.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "jsa-steps-a-r31",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 31 JSA step A restyle \u2014 the Daily JSA Job Info step is STILL legacy emerald/black rounded-lg styling (screenshot shows green glow date/time inputs, emerald icons/asterisks, rounded-lg rounded-xl rounded-full chips inside a restyled page). Read coordination/design-contract-r31.md, docs/design/design-system.md, docs/design/tokens.json, src/components/forms/jsa-steps/StepJobInfo.tsx, StepConditions.tsx, StepSafetyPpe.tsx, GlassyPickers.tsx, LocationInputField.tsx, ContactTemplatePicker.tsx, SavedLocationPicker.tsx, VoiceInputButton.tsx, JsaWizard.tsx and src/index.css first.\n\nEdit ONLY StepJobInfo.tsx, StepConditions.tsx, StepSafetyPpe.tsx, GlassyPickers.tsx, LocationInputField.tsx, ContactTemplatePicker.tsx, SavedLocationPicker.tsx, VoiceInputButton.tsx.\n\n1) StepJobInfo: replace EVERY legacy class: rounded-lg/xl/full \u2192 rounded-none (circles only for dots); emerald/green/rose/white/gray palettes \u2192 CANOPY tokens (bone/bone-2/surface/void/paper/ink/ember/blueprint/danger); bg-black/50 inputs \u2192 warm paper inputs (or surface-2 on dark) with 1px hairline border-line-dark/ink-16, square corners, 16px mobile text, 44px min-height, labels 12-13px mono uppercase, required marker ember (not emerald), helper/error danger red, focus ring square ember (global). Date/time fields, time inputs, icons, saved-location chips, manage links, emergency contacts quick-fill, photo upload tile/cards, 'Optional' badge, descriptions all restyled: paper/void panels with 4-corner ticks, blueprint only for info icons/links, verdant only for tiny success dots/check icons (prefer ember/bone checks), no solid green/glow.\n2) GlassyPickers (DateField/TimeField), LocationInputField, ContactTemplatePicker, SavedLocationPicker, VoiceInputButton: blast ALL remaining legacy emerald/rounded-xl/glass/blur/green styling \u2014 square hairline fields/buttons/pickers/panels on paper or dark surface; ember active/selected; blueprint info accents; 44px targets; 16px inputs mobile; keyboard/aria/focus preserved; modals get paper/void + ink ticks + hairline.\n3) StepConditions + StepSafetyPpe: option cards/toggles/checklists re-done square hairline paper/void with ember selected border+tint+check, no emerald/solid green pills; readable 13-14px copy; touch 44px.\n4) Keep EVERY hook, state, validation, photo upload, location search, contact template/saved locations, voice input, formToast, logger handler, id, name, aria, testid and copy exactly. No data/logic changes. First paint visible; reduced-motion safe.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r31.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round28-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/forms/jsa-steps/StepJobInfo.tsx",
+        "src/components/forms/jsa-steps/StepConditions.tsx",
+        "src/components/forms/jsa-steps/StepSafetyPpe.tsx",
+        "src/components/forms/GlassyPickers.tsx",
+        "src/components/forms/LocationInputField.tsx",
+        "src/components/forms/ContactTemplatePicker.tsx",
+        "src/components/forms/SavedLocationPicker.tsx",
+        "src/components/forms/VoiceInputButton.tsx",
+        "src/components/forms/jsa-steps/index.ts",
+        "src/components/forms/JsaWizard.tsx"
+      ],
+      "outputs": [
+        "src/components/forms/jsa-steps/StepJobInfo.tsx",
+        "src/components/forms/jsa-steps/StepConditions.tsx",
+        "src/components/forms/jsa-steps/StepSafetyPpe.tsx",
+        "src/components/forms/GlassyPickers.tsx",
+        "src/components/forms/LocationInputField.tsx",
+        "src/components/forms/ContactTemplatePicker.tsx",
+        "src/components/forms/SavedLocationPicker.tsx",
+        "src/components/forms/VoiceInputButton.tsx"
+      ]
+    },
+    {
+      "id": "adminops-r31",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 31 Admin Operations Hub fix for ATTS CANOPY/ORBITAL (screenshot audit). Read coordination/design-contract-r31.md, src/pages/admin/AdminOperationsHub.tsx, src/pages/admin/AdminDashboard.tsx and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminOperationsHub.tsx.\n\n1) Selected tab bug: the active 'Jobs 25' tab renders a solid black square inside the ember-highlighted tab on desktop and mobile (C? \u2014 visible artifact). Inspect the tab button markup/icon wrapper and remove any bg-void/bg-black/rounded artifact inside the active tab; selected tab = ember hairline border + ember/10 tint + ember text/icon (no solid black box, no solid ember fill), unselected tabs neutral bone-2 with hover; square corners consistent with system.\n2) Mobile tabs: all three tabs (Jobs, Work Sites, Crews) must be reachable at 390px \u2014 fit as a 3-up equal row with short labels if needed or horizontal scroll with partial peek/edge fade; never clip labels or wrap awkwardly; 44px targets.\n3) Keep hero 'Operations Hub' novelty type, 0/0/25 stats; ensure stat numbers use Unbounded `.type-numeric` if not already? (they currently look like Bricolage\u2014apply type-numeric consistently with other stat cards); keep desktop layout as is otherwise (looks good).\n4) Keep all hooks/guards/aria/handlers; no data/logic changes; reduced motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r31.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round28-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminOperationsHub.tsx",
+        "src/pages/admin/AdminDashboard.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminOperationsHub.tsx"
+      ]
+    },
+    {
+      "id": "adminjsa-r31",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 31 expansion: restyle AdminJSA page to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r31.md, docs/design/design-system.md, docs/design/review/round28-feedback.md, src/pages/admin/AdminJSA.tsx, src/pages/admin/AdminDashboard.tsx (reference) and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminJSA.tsx.\n\n1) Replace all legacy styling with CANOPY/ORBITAL: near-black void/surface panels with hairline separation, warm paper for document/table areas, 4-corner ticks, Bricolage/Syne headings + editorial accent, mono labels 11px, ember #FF3D00 primary/active, neutral secondary buttons (ink/paper outline), blueprint info only, verdant live dots only, danger errors, square corners, CTA leaf/tab only.\n2) Restyle header/hero, stat cards/filters (search/selects), JSA list/table rows (paper/document-like), detail modal/panel if any, badges/status (use ember/blueprint/verdant dots + readable text), loading skeleton (lit), empty/error states, mobile 390x844 single-column reflow with 44px targets and no overflow.\n3) Use .type-novel headings, .type-numeric on big stat numbers, subtle .anim-stagger/.anim-lift; first paint visible, reduced-motion safe.\n4) Keep EVERY hook/query/handler/id/aria/testid/route/copy intent/table semantics exactly; no data/logic changes.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r31.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round28-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminJSA.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminJSA.tsx"
+      ]
+    },
+    {
+      "id": "adminsafety-r31",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 31 expansion: restyle AdminSafetySettings page to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r31.md, docs/design/design-system.md, docs/design/review/round28-feedback.md, src/pages/admin/AdminSafetySettings.tsx, src/pages/admin/AdminDashboard.tsx (reference) and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminSafetySettings.tsx.\n\n1) Replace all legacy styling with CANOPY/ORBITAL: near-black void/surface panels + hairline separation, warm paper where forms/settings read as documents, 4-corner ticks, Bricolage/Syne headings + editorial accent, mono labels 11px, ember #FF3D00 primary/active, neutral secondary buttons, blueprint info only, verdant status dots only, danger errors, square corners, CTA leaf/tab only; toggles must read as switches (not solid ember buttons) with ember border/tint when on.\n2) Restyle header/hero, section cards, form fields/selects/time inputs, save/reset buttons (ember leaf primary Save, neutral secondary Reset/Cancel), loading skeleton (lit), empty/error/saved feedback states, mobile 390x844 single-column compact with 44px targets, no overflow, first inputs visible early.\n3) Use .type-novel titles/.type-numeric counts if present/.anim-stagger/.anim-lift lightly; first paint visible; reduced motion.\n4) Keep EVERY hook/query/mutation/save handler/id/aria/testid/copy intent exactly; no data/logic changes.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r31.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round28-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminSafetySettings.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminSafetySettings.tsx"
+      ]
+    }
+  ]
+}

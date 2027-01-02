@@ -21,6 +21,7 @@ import { VoiceInputButton } from "../../components/forms/VoiceInputButton";
 import { formToast } from "../../lib/formToast";
 import { validators as formValidators } from "../../lib/formValidation";
 import { useFormDraftLifecycle } from "../../hooks/useFormDraftLifecycle";
+import { usePhotoDraft } from "../../hooks/usePhotoDraft";
 import { DraftRecoveryModal } from "../../components/forms/DraftRecoveryModal";
 import { FormSuccessCelebration } from "../../components/forms/FormSuccessCelebration";
 import { useAuth } from "../../contexts/AuthContext";
@@ -117,6 +118,12 @@ export default function DVIRForm() {
       sessionStorage.getItem("dvir-template") !== null;
   }
   const hasIncomingTemplate = incomingTemplateRef.current;
+  const draftPhotos = useMemo(() => ({ ...extraPhotos, ...(oilDipstickPhoto ? { oilDipstick: oilDipstickPhoto } : {}) }), [extraPhotos, oilDipstickPhoto]);
+  usePhotoDraft('dvir', user?.id, draftPhotos, (saved) => {
+    const { oilDipstick, ...extra } = saved;
+    setOilDipstickPhoto(oilDipstick ?? null);
+    setExtraPhotos(extra);
+  }, !hasIncomingTemplate);
 
   // Draft lifecycle (persistence + auto-restore + recovery modal + autosave +
   // flush-on-unmount + beforeunload), extracted into a shared hook. The page
@@ -339,12 +346,11 @@ export default function DVIRForm() {
 
         setForm(prev => ({
           ...prev,
-          driversName: data.full_name || prev.driversName,
-          driversLicenseNumber: data.drivers_license_number || prev.driversLicenseNumber,
-          driversLicenseClass: data.drivers_license_class || prev.driversLicenseClass,
-          driversLicenseExp: data.drivers_license_expiration 
-            ? formatDateForDisplay(data.drivers_license_expiration as unknown as string)
-            : prev.driversLicenseExp,
+          driversName: prev.driversName || data.full_name || '',
+          driversLicenseNumber: prev.driversLicenseNumber || data.drivers_license_number || '',
+          driversLicenseClass: prev.driversLicenseClass || data.drivers_license_class || '',
+          driversLicenseExp: prev.driversLicenseExp || (data.drivers_license_expiration
+            ? formatDateForDisplay(data.drivers_license_expiration as unknown as string) : ''),
         }));
       } catch (err) {
         logger.error("Unexpected error loading driver info for DVIR:", err);
@@ -545,7 +551,7 @@ export default function DVIRForm() {
 
   useEffect(() => {
     if (fullName && !form.driversName) {
-      setForm(prev => ({ ...prev, driversName: fullName }));
+      setForm(prev => ({ ...prev, driversName: prev.driversName || fullName }));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- One-time pre-fill; draft restore runs first.
   }, [fullName]);
@@ -698,28 +704,44 @@ export default function DVIRForm() {
 
   return (
     <DashboardLayout title={isPostTrip ? "Post-Trip Vehicle Inspection" : "Daily Vehicle Inspection (DVIR)"}>
-      {/* Progress indicator - floating card at top */}
+      <header className="mx-auto mb-5 max-w-4xl border-t border-line-dark pt-5 text-bone sm:mb-6 sm:pt-8">
+        <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">ATTS / Fleet operations</p>
+        <h2 className="font-novel text-[clamp(2rem,6vw,3.5rem)] font-semibold leading-none tracking-[-0.03em]">
+          Inspection <em className="font-editorial font-normal">record.</em>
+        </h2>
+        <div className="mt-5 grid grid-cols-2 gap-4 border-t border-line-dark pt-3">
+          <div className="min-w-0">
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">Vehicle</p>
+            <p className="mt-1 break-words text-sm">{form.truckNumber || "Select vehicle below"}</p>
+          </div>
+          <div className="min-w-0">
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">Driver</p>
+            <p className="mt-1 break-words text-sm">{form.driversName || "Enter driver below"}</p>
+          </div>
+        </div>
+      </header>
+      {/* Progress rail condenses while scrolling on mobile. */}
       <FormProgress 
         steps={progressSteps} 
         lastSaved={lastSaved}
         hasUnsavedChanges={hasUnsavedChanges}
       />
       
-      <div className="max-w-4xl mx-auto pt-6 sm:pt-8">
+      <div className="mx-auto min-w-0 max-w-4xl pt-4 pb-4 sm:pt-6">
         {/* Offline indicator */}
         <OfflineFormIndicator offlineCapable={true} className="mb-4" />
 
         {/* Info banner */}
         <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-4 rounded-leaf border border-lime-400/40 border-l-[3px] border-l-lime-400 px-4 py-3 text-xs text-bone-100 bg-lime-400/[0.08] shadow-slab"
+          initial={false}
+          animate={{ opacity: 1 }}
+          className="mb-4 rounded-none border border-line-dark bg-surface-1 px-4 py-3 text-sm text-bone"
         >
           <div className="flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-lime-300 flex-shrink-0 mt-0.5" />
+            <AlertTriangle className="w-5 h-5 text-blueprint flex-shrink-0 mt-0.5" />
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-lime-300 mb-1.5">Pre-Trip Inspection Required</p>
-              <p className="text-bone-300 leading-relaxed">
+              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone mb-1.5">Pre-Trip Inspection Required</p>
+              <p className="text-bone-2 leading-relaxed">
                 At the start of each shift, drivers must inspect their vehicles and
                 report any deficiency that could affect safety or result in a breakdown.
                 Complete all sections, capture the required photo, and sign off before operating.
@@ -769,9 +791,9 @@ export default function DVIRForm() {
           >
             {/* Quick Actions */}
             <div className={cn(
-              "rounded-lg border-2 p-4 transition-all",
+              "rounded-none border p-2 transition-colors sm:p-4",
               shouldShowError('vehicleTrailerChecklist' as keyof DVIRFormState) && getFieldError('vehicleTrailerChecklist' as keyof DVIRFormState)
-                ? "border-rose-500/30 bg-rose-500/5"
+                ? "border-danger bg-danger/10"
                 : "border-transparent"
             )}>
               <ChecklistQuickActions
@@ -785,9 +807,9 @@ export default function DVIRForm() {
                 <motion.p 
                   id="vehicleTrailerChecklist-error"
                   role="alert"
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="text-xs text-rose-400 mt-3 flex items-center gap-1"
+                  initial={false}
+                  animate={{ opacity: 1 }}
+                  className="text-sm text-[color:color-mix(in_srgb,var(--danger)_70%,var(--ink))] mt-3 flex items-center gap-1"
                 >
                   <AlertTriangle className="w-3 h-3" />
                   {getFieldError('vehicleTrailerChecklist' as keyof DVIRFormState)}
@@ -801,26 +823,26 @@ export default function DVIRForm() {
                 return (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-gray-700 bg-black/50 px-3 py-2"
+                    className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-none border border-line-light bg-paper-2 px-3 py-2"
                   >
-                    <span className="text-xs text-gray-100 pr-2">
+                    <span className="min-w-[100px] flex-1 text-sm leading-snug text-ink pr-2">
                       {item.label}
                     </span>
                     {/* Pass/Fail/N/A buttons - 44px minimum touch targets for mobile */}
-                    <div className="flex items-center gap-1">
+                    <div className="flex shrink-0 items-center gap-1">
                       <button
                         type="button"
                         onClick={() =>
                           handleChecklistChange("vehicle", item.id, "P")
                         }
                         className={`
-                          min-w-[44px] min-h-[44px] px-3 text-xs rounded-lg border
-                          transition-transform transition-colors duration-150
-                          active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900
+                          cta-shape-tab min-w-[44px] min-h-[44px] px-3 text-sm border
+                          transition-colors duration-150
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper
                           ${
                             value === "P"
-                              ? "bg-emerald-600 border-emerald-400 text-white shadow-[0_0_10px_rgba(47,164,90,0.4)]"
-                              : "bg-black/70 border-gray-600 text-gray-300 hover:border-emerald-400/70 hover:text-emerald-200"
+                              ? "bg-ember border-ember text-void"
+                              : "bg-paper border-line-light text-ink-2 hover:border-ember hover:text-ink"
                           }
                         `}
                         aria-label={`Mark ${item.label} as Pass${value === "P" ? " - currently selected" : ""}`}
@@ -833,13 +855,13 @@ export default function DVIRForm() {
                           handleChecklistChange("vehicle", item.id, "F")
                         }
                         className={`
-                          min-w-[44px] min-h-[44px] px-3 text-xs rounded-lg border
-                          transition-transform transition-colors duration-150
-                          active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900
+                          cta-shape-tab min-w-[44px] min-h-[44px] px-3 text-sm border
+                          transition-colors duration-150
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 focus-visible:ring-offset-paper
                           ${
                             value === "F"
-                              ? "bg-red-600 border-red-400 text-white shadow-[0_0_10px_rgba(248,113,113,0.4)]"
-                              : "bg-black/70 border-gray-600 text-gray-300 hover:border-red-400/70 hover:text-red-200"
+                              ? "bg-danger/10 border-danger text-ink"
+                              : "bg-paper border-line-light text-ink-2 hover:border-danger hover:text-ink"
                           }
                         `}
                         aria-label={`Mark ${item.label} as Fail${value === "F" ? " - currently selected" : ""}`}
@@ -852,13 +874,13 @@ export default function DVIRForm() {
                           handleChecklistChange("vehicle", item.id, "N/A")
                         }
                         className={`
-                          min-w-[44px] min-h-[44px] px-3 text-xs rounded-lg border
-                          transition-transform transition-colors duration-150
-                          active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900
+                          cta-shape-tab min-w-[44px] min-h-[44px] px-3 text-sm border
+                          transition-colors duration-150
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper
                           ${
                             value === "N/A"
-                              ? "bg-amber-600 border-amber-400 text-white shadow-[0_0_10px_rgba(174,219,63,0.4)]"
-                              : "bg-black/70 border-gray-600 text-gray-300 hover:border-amber-400/70 hover:text-amber-200"
+                              ? "bg-ink border-ink text-paper"
+                              : "bg-paper border-line-light text-ink-2 hover:border-ink hover:text-ink"
                           }
                         `}
                         aria-label={`Mark ${item.label} as Not Applicable${value === "N/A" ? " - currently selected" : ""}`}
@@ -943,7 +965,7 @@ export default function DVIRForm() {
             <div className="space-y-4">
               <div className={cn(
                 shouldShowError('oilDipstickPhoto' as keyof DVIRFormState) && allErrors.oilDipstickPhoto 
-                  ? "ring-2 ring-rose-500/50 rounded-xl p-1" 
+                  ? "ring-2 ring-danger rounded-none p-1"
                   : ""
               )}>
                 <UploadTile
@@ -957,9 +979,9 @@ export default function DVIRForm() {
                   <motion.p 
                     id="oilDipstickPhoto-error"
                     role="alert"
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="text-xs text-rose-400 mt-2 flex items-center gap-1"
+                    initial={false}
+                    animate={{ opacity: 1 }}
+                    className="text-base text-[color:color-mix(in_srgb,var(--danger)_70%,var(--ink))] mt-2 flex items-center gap-1"
                   >
                     <AlertTriangle className="w-3 h-3" />
                     {allErrors.oilDipstickPhoto}
@@ -1008,7 +1030,7 @@ export default function DVIRForm() {
                 value={form.notes}
                 onChange={(e) => setForm(prev => ({ ...prev, notes: e.target.value }))}
                 rows={6}
-                className="w-full rounded-leaf-sm bg-black/60 border border-white/10 px-4 py-3 pr-14 text-sm text-white placeholder:text-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+                className="w-full rounded-none bg-paper-2 border border-line-light px-4 py-3 pr-14 text-base text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
                 placeholder="Example: Right tail light not functioning, noted during inspection."
               />
               <div className="absolute top-3 right-3">
@@ -1043,26 +1065,26 @@ export default function DVIRForm() {
                 return (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-gray-700 bg-black/50 px-3 py-2"
+                    className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-none border border-line-light bg-paper-2 px-3 py-2"
                   >
-                    <span className="text-xs text-gray-100 pr-2">
+                    <span className="min-w-[100px] flex-1 text-sm leading-snug text-ink pr-2">
                       {item.label}
                     </span>
                     {/* Pass/Fail/N/A buttons - 44px minimum touch targets for mobile */}
-                    <div className="flex items-center gap-1">
+                    <div className="flex shrink-0 items-center gap-1">
                       <button
                         type="button"
                         onClick={() =>
                           handleChecklistChange("aerial", item.id, "P")
                         }
                         className={`
-                          min-w-[44px] min-h-[44px] px-3 text-xs rounded-lg border
-                          transition-transform transition-colors duration-150
-                          active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900
+                          cta-shape-tab min-w-[44px] min-h-[44px] px-3 text-sm border
+                          transition-colors duration-150
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper
                           ${
                             value === "P"
-                              ? "bg-emerald-600 border-emerald-400 text-white shadow-[0_0_10px_rgba(47,164,90,0.4)]"
-                              : "bg-black/70 border-gray-600 text-gray-300 hover:border-emerald-400/70 hover:text-emerald-200"
+                              ? "bg-ember border-ember text-void"
+                              : "bg-paper border-line-light text-ink-2 hover:border-ember hover:text-ink"
                           }
                         `}
                         aria-label={`Mark ${item.label} as Pass${value === "P" ? " - currently selected" : ""}`}
@@ -1075,13 +1097,13 @@ export default function DVIRForm() {
                           handleChecklistChange("aerial", item.id, "F")
                         }
                         className={`
-                          min-w-[44px] min-h-[44px] px-3 text-xs rounded-lg border
-                          transition-transform transition-colors duration-150
-                          active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900
+                          cta-shape-tab min-w-[44px] min-h-[44px] px-3 text-sm border
+                          transition-colors duration-150
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 focus-visible:ring-offset-paper
                           ${
                             value === "F"
-                              ? "bg-red-600 border-red-400 text-white shadow-[0_0_10px_rgba(248,113,113,0.4)]"
-                              : "bg-black/70 border-gray-600 text-gray-300 hover:border-red-400/70 hover:text-red-200"
+                              ? "bg-danger/10 border-danger text-ink"
+                              : "bg-paper border-line-light text-ink-2 hover:border-danger hover:text-ink"
                           }
                         `}
                         aria-label={`Mark ${item.label} as Fail${value === "F" ? " - currently selected" : ""}`}
@@ -1094,13 +1116,13 @@ export default function DVIRForm() {
                           handleChecklistChange("aerial", item.id, "N/A")
                         }
                         className={`
-                          min-w-[44px] min-h-[44px] px-3 text-xs rounded-lg border
-                          transition-transform transition-colors duration-150
-                          active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900
+                          cta-shape-tab min-w-[44px] min-h-[44px] px-3 text-sm border
+                          transition-colors duration-150
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper
                           ${
                             value === "N/A"
-                              ? "bg-amber-600 border-amber-400 text-white shadow-[0_0_10px_rgba(174,219,63,0.4)]"
-                              : "bg-black/70 border-gray-600 text-gray-300 hover:border-amber-400/70 hover:text-amber-200"
+                              ? "bg-ink border-ink text-paper"
+                              : "bg-paper border-line-light text-ink-2 hover:border-ink hover:text-ink"
                           }
                         `}
                         aria-label={`Mark ${item.label} as Not Applicable${value === "N/A" ? " - currently selected" : ""}`}
@@ -1114,7 +1136,7 @@ export default function DVIRForm() {
             </div>
 
             <div>
-              <label htmlFor="aerialNotes" className="block text-xs text-white/70 mb-1">NOTES</label>
+              <label htmlFor="aerialNotes" className="block font-mono text-[11px] uppercase tracking-[0.12em] text-ink mb-1">NOTES</label>
               <div className="relative">
                 <textarea
                   id="aerialNotes"
@@ -1122,7 +1144,7 @@ export default function DVIRForm() {
                   onChange={(e) => setForm(prev => ({ ...prev, aerialNotes: e.target.value }))}
                   rows={3}
                   placeholder="Enter any aerial lift notes..."
-                  className="w-full rounded-leaf-sm bg-black/60 border border-white/10 px-4 py-2 pr-14 text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+                  className="w-full rounded-none bg-paper-2 border border-line-light px-4 py-2 pr-14 text-base text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
                 />
                 <div className="absolute top-2 right-3">
                   <VoiceInputButton
@@ -1143,14 +1165,14 @@ export default function DVIRForm() {
             badge="Signatures"
           >
             <div className={cn(
-              "rounded-lg border-2 p-4 transition-all",
+              "rounded-none border p-2 transition-colors sm:p-4",
               shouldShowError('signature' as unknown as keyof typeof allErrors) && (allErrors as Record<string, string>).signature
-                ? "border-rose-500/30 bg-rose-500/5"
+                ? "border-danger bg-danger/10"
                 : "border-transparent"
             )}>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label htmlFor="finalDriverSignature" className="block text-xs text-white/70">
+                  <label htmlFor="finalDriverSignature" className="block font-mono text-[11px] uppercase tracking-[0.12em] text-ink">
                     Driver Signature
                   </label>
                   <input
@@ -1159,11 +1181,11 @@ export default function DVIRForm() {
                     value={form.finalDriverSignature}
                     onChange={(e) => setForm(prev => ({ ...prev, finalDriverSignature: e.target.value }))}
                     placeholder="Type your full name"
-                    className="w-full rounded-leaf-sm bg-black/60 border border-white/10 px-4 py-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+                    className="w-full rounded-none bg-paper-2 border border-line-light px-4 py-2.5 text-base text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
                   />
                 </div>
                 <div className="space-y-2">
-                  <label htmlFor="generalForemanSignature" className="block text-xs text-white/70">
+                  <label htmlFor="generalForemanSignature" className="block font-mono text-[11px] uppercase tracking-[0.12em] text-ink">
                     General Foreman Signature
                   </label>
                   <input
@@ -1172,7 +1194,7 @@ export default function DVIRForm() {
                     value={form.generalForemanSignature}
                     onChange={(e) => setForm(prev => ({ ...prev, generalForemanSignature: e.target.value }))}
                     placeholder="Type foreman full name"
-                    className="w-full rounded-leaf-sm bg-black/60 border border-white/10 px-4 py-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+                    className="w-full rounded-none bg-paper-2 border border-line-light px-4 py-2.5 text-base text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
                   />
                 </div>
               </div>
@@ -1180,9 +1202,9 @@ export default function DVIRForm() {
                 <motion.p 
                   id="signature-error"
                   role="alert"
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="text-xs text-rose-400 mt-3 flex items-center gap-1"
+                  initial={false}
+                  animate={{ opacity: 1 }}
+                  className="text-sm text-[color:color-mix(in_srgb,var(--danger)_70%,var(--ink))] mt-3 flex items-center gap-1"
                 >
                   <AlertTriangle className="w-3 h-3" />
                   {(allErrors as Record<string, string>).signature}
@@ -1201,24 +1223,24 @@ export default function DVIRForm() {
               type="button"
               onClick={() => setForm(prev => ({ ...prev, isMechanicOpen: !prev.isMechanicOpen }))}
               aria-label={form.isMechanicOpen ? "Hide mechanic form section" : "Show mechanic form section"}
-              className="w-full flex items-center justify-between rounded-leaf-sm border border-white/5 bg-white/5 px-4 py-3 text-sm text-white/80 transition hover:border-emerald-400/30"
+              className="cta-shape-tab min-h-11 w-full flex items-center justify-between border border-line-light bg-paper-2 px-4 py-3 text-sm text-ink transition hover:border-ember"
             >
               <span>{form.isMechanicOpen ? "Hide mechanic form" : "Open mechanic form"}</span>
-              <span className="text-xs text-white/60" aria-hidden="true">{form.isMechanicOpen ? "▲" : "▼"}</span>
+              <span className="text-sm text-ink" aria-hidden="true">{form.isMechanicOpen ? "▲" : "▼"}</span>
             </button>
 
             {form.isMechanicOpen && (
               <div id="mechanic-form-section" className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="mechTruckNumber" className="block text-xs text-white/70 mb-1">
+                    <label htmlFor="mechTruckNumber" className="block font-mono text-[11px] uppercase tracking-[0.12em] text-ink mb-1">
                       Truck Number
                     </label>
                     <select
                       id="mechTruckNumber"
                       value={form.mechTruckNumber}
                       onChange={(e) => setForm(prev => ({ ...prev, mechTruckNumber: e.target.value }))}
-                      className="w-full rounded-leaf-sm bg-black/60 border border-white/10 px-3 py-2 text-sm text-white"
+                      className="w-full rounded-none bg-paper-2 border border-line-light px-3 py-2 text-base text-ink"
                     >
                       <option value="">Select Truck Number</option>
                       {TRUCK_NUMBERS.map((num) => (
@@ -1229,7 +1251,7 @@ export default function DVIRForm() {
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="mechanicDate" className="block text-xs text-white/70 mb-1">
+                    <label htmlFor="mechanicDate" className="block font-mono text-[11px] uppercase tracking-[0.12em] text-ink mb-1">
                       Date (MM/DD/YYYY)
                     </label>
                     <input
@@ -1237,13 +1259,13 @@ export default function DVIRForm() {
                       value={form.mechanicDate}
                       onChange={(e) => setForm(prev => ({ ...prev, mechanicDate: e.target.value }))}
                       placeholder="MM/DD/YYYY"
-                      className="w-full rounded-leaf-sm bg-black/60 border border-white/10 px-3 py-2 text-sm text-white"
+                      className="w-full rounded-none bg-paper-2 border border-line-light px-3 py-2 text-base text-ink"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="deficiencyCorrected" className="block text-xs text-white/70 mb-1">
+                  <label htmlFor="deficiencyCorrected" className="block font-mono text-[11px] uppercase tracking-[0.12em] text-ink mb-1">
                     Noted Deficiency Corrected
                   </label>
                   <input
@@ -1251,7 +1273,7 @@ export default function DVIRForm() {
                     value={form.deficiencyCorrected}
                     onChange={(e) => setForm(prev => ({ ...prev, deficiencyCorrected: e.target.value }))}
                     placeholder="Describe corrected deficiencies"
-                    className="w-full rounded-leaf-sm bg-black/60 border border-white/10 px-3 py-2 text-sm text-white"
+                    className="w-full rounded-none bg-paper-2 border border-line-light px-3 py-2 text-base text-ink"
                   />
                 </div>
 
@@ -1259,11 +1281,11 @@ export default function DVIRForm() {
                 {(Object.entries(form.vehicleTrailerChecklist).some(([, v]) => v === "F") ||
                   Object.entries(form.aerialChecklist).some(([, v]) => v === "F")) && (
                   <div className="space-y-2">
-                    <p className="text-xs text-white/70 font-medium">Defect status (per item)</p>
+                    <p className="text-sm text-ink font-medium">Defect status (per item)</p>
                     <div className="space-y-2">
                       {VEHICLE_TRAILER_ITEMS.filter((item) => form.vehicleTrailerChecklist[item.id] === "F").map((item) => (
                         <div key={item.id} className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs text-white/80 min-w-0 flex-1">{item.label}</span>
+                          <span className="text-sm text-ink min-w-0 flex-1">{item.label}</span>
                           <select
                             value={form.defectCorrections?.[item.id] ?? ""}
                             onChange={(e) =>
@@ -1275,7 +1297,7 @@ export default function DVIRForm() {
                                 },
                               }))
                             }
-                            className="rounded-lg border border-white/10 bg-black/60 px-2 py-1.5 text-xs text-white min-w-[200px]"
+                            className="rounded-none border border-line-light bg-paper px-2 py-1.5 text-base text-ink w-full min-w-0 sm:w-auto sm:max-w-[65%]"
                             aria-label={`Status for ${item.label}`}
                           >
                             <option value="">Select status</option>
@@ -1286,7 +1308,7 @@ export default function DVIRForm() {
                       ))}
                       {AERIAL_LIFT_ITEMS.filter((item) => form.aerialChecklist[item.id] === "F").map((item) => (
                         <div key={item.id} className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs text-white/80 min-w-0 flex-1">{item.label}</span>
+                          <span className="text-sm text-ink min-w-0 flex-1">{item.label}</span>
                           <select
                             value={form.defectCorrections?.[item.id] ?? ""}
                             onChange={(e) =>
@@ -1298,7 +1320,7 @@ export default function DVIRForm() {
                                 },
                               }))
                             }
-                            className="rounded-lg border border-white/10 bg-black/60 px-2 py-1.5 text-xs text-white min-w-[200px]"
+                            className="rounded-none border border-line-light bg-paper px-2 py-1.5 text-base text-ink w-full min-w-0 sm:w-auto sm:max-w-[65%]"
                             aria-label={`Status for ${item.label}`}
                           >
                             <option value="">Select status</option>
@@ -1312,7 +1334,7 @@ export default function DVIRForm() {
                 )}
 
                 <div>
-                  <label htmlFor="mechanicRemarks" className="block text-xs text-white/70 mb-1">
+                  <label htmlFor="mechanicRemarks" className="block font-mono text-[11px] uppercase tracking-[0.12em] text-ink mb-1">
                     Remarks by Mechanic
                   </label>
                   <textarea
@@ -1321,13 +1343,13 @@ export default function DVIRForm() {
                     onChange={(e) => setForm(prev => ({ ...prev, mechanicRemarks: e.target.value }))}
                     rows={2}
                     placeholder="Enter mechanic remarks..."
-                    className="w-full rounded-leaf-sm bg-black/60 border border-white/10 px-3 py-2 text-sm text-white"
+                    className="w-full rounded-none bg-paper-2 border border-line-light px-3 py-2 text-base text-ink"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <label htmlFor="mechanicSignature" className="block text-xs text-white/70">
+                    <label htmlFor="mechanicSignature" className="block font-mono text-[11px] uppercase tracking-[0.12em] text-ink">
                       Mechanic Signature
                     </label>
                     <input
@@ -1336,11 +1358,11 @@ export default function DVIRForm() {
                       value={form.mechanicSignature}
                       onChange={(e) => setForm(prev => ({ ...prev, mechanicSignature: e.target.value }))}
                       placeholder="Type mechanic full name"
-                      className="w-full rounded-leaf-sm bg-black/60 border border-white/10 px-4 py-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+                      className="w-full rounded-none bg-paper-2 border border-line-light px-4 py-2.5 text-base text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label htmlFor="driverApprovalSignature" className="block text-xs text-white/70">
+                    <label htmlFor="driverApprovalSignature" className="block font-mono text-[11px] uppercase tracking-[0.12em] text-ink">
                       Driver Approval Signature
                     </label>
                     <input
@@ -1349,7 +1371,7 @@ export default function DVIRForm() {
                       value={form.driverApprovalSignature}
                       onChange={(e) => setForm(prev => ({ ...prev, driverApprovalSignature: e.target.value }))}
                       placeholder="Type driver name (approval)"
-                      className="w-full rounded-leaf-sm bg-black/60 border border-white/10 px-4 py-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+                      className="w-full rounded-none bg-paper-2 border border-line-light px-4 py-2.5 text-base text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
                     />
                   </div>
                 </div>
@@ -1363,7 +1385,7 @@ export default function DVIRForm() {
             subtitle="Submission locks this inspection to today's date and triggers any required follow-up."
             badge="Compliance"
           >
-            <ul className="text-xs text-white/70 space-y-1">
+            <ul className="text-sm text-ink space-y-1">
               <li>• I have reviewed all sections and confirmed accuracy.</li>
               <li>• Any deficiencies are documented and communicated.</li>
               <li>• Required oil dipstick photo has been captured.</li>
@@ -1374,7 +1396,7 @@ export default function DVIRForm() {
               loading={submitting}
               errorCount={Object.keys(allErrors).filter(k => (allErrors as Record<string, string>)[k]).length}
               label={submitting ? "Submitting..." : "Submit DVIR"}
-              className="w-full"
+              className="!min-h-12 w-full !rounded-leaf !border !border-ember !bg-ember !bg-none !text-base !font-semibold !text-void !shadow-none transition-colors hover:!bg-ember/90 motion-reduce:!transform-none"
               dataTestId="dvir-submit-button"
             />
           </SectionCard>
@@ -1382,7 +1404,11 @@ export default function DVIRForm() {
       </div>
       
       {/* Draft Recovery Modal */}
-      <DraftRecoveryModal {...draftRecoveryModalProps} />
+      <DraftRecoveryModal {...draftRecoveryModalProps} onDiscard={() => {
+        draftRecoveryModalProps.onDiscard();
+        setOilDipstickPhoto(null);
+        setExtraPhotos({});
+      }} />
       
       {/* Success Celebration with Remaining Forms Nudge */}
       <FormSuccessCelebration

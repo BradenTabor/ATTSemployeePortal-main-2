@@ -13,7 +13,7 @@ import {
   ChevronUp,
   Package,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { supabase } from "../../lib/supabaseClient";
 import {
   DataExporter,
@@ -118,6 +118,7 @@ function ExportSection<T>({
   exportedBy: string;
   onExport: (reportType: string, format: ExportFormat, totalRecords: number, dateFrom: string, dateTo: string) => Promise<void>;
 }) {
+  const reduce = useReducedMotion();
   const [from, setFrom] = useState(defaultFrom);
   const [to, setTo] = useState(defaultTo);
   const [loading, setLoading] = useState(false);
@@ -207,62 +208,76 @@ function ExportSection<T>({
 
   return (
     <div
-      className="rounded-xl border border-white/10 bg-white/[0.02] overflow-hidden"
+      className="relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone"
+      aria-busy={loading}
       data-testid={`export-section-${config.id}`}
     >
+      <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-3">
+        <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+        <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+        <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+        <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+      </span>
       <button
         type="button"
         onClick={() => setExpanded((e) => !e)}
-        className="w-full p-3 sm:p-4 flex items-center justify-between gap-2 text-left hover:bg-white/[0.02]"
+        className="flex min-h-11 w-full min-w-0 items-center justify-between gap-3 px-5 py-5 text-left transition-colors hover:bg-surface-2 motion-reduce:transition-none sm:px-6"
         aria-expanded={expanded}
       >
-        <div>
-          <h3 className="text-sm font-medium text-white">{config.title}</h3>
-          <p className="text-xs text-white/50 mt-0.5">{config.description}</p>
+        <div className="min-w-0">
+          <h3 className="type-novel text-lg text-bone sm:text-xl">{config.title}</h3>
+          <p className="mt-2 max-w-[68ch] text-sm leading-relaxed text-bone-2">{config.description}</p>
         </div>
-        {expanded ? <ChevronUp className="w-4 h-4 text-white/50" /> : <ChevronDown className="w-4 h-4 text-white/50" />}
+        {expanded ? <ChevronUp aria-hidden="true" className="h-4 w-4 shrink-0 text-bone-2" /> : <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-bone-2" />}
       </button>
       <AnimatePresence>
         {expanded && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="border-t border-white/10 overflow-hidden"
+            key={config.id}
+            initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+            exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            transition={{ duration: reduce ? 0.1 : 0.2 }}
+            className="overflow-hidden border-t border-line-dark"
           >
-            <div className="p-3 sm:p-4 space-y-3">
-              <div className="flex flex-wrap items-end gap-2">
-                <div className="flex-1 min-w-[120px]">
-                  <label className="text-xs text-white/50 block mb-1" htmlFor={`${config.id}-from`}>From</label>
-                  <input
-                    id={`${config.id}-from`}
-                    data-testid={`export-section-${config.id}-from`}
-                    type="date"
-                    value={from}
-                    onChange={(e) => setFrom(e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white text-sm min-h-[40px]"
-                  />
+            <div className="space-y-4 px-5 py-5 sm:px-6">
+              <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+                <div className="min-w-0">
+                  <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2" htmlFor={`${config.id}-from`}>From</label>
+                  <div className="relative group">
+                    <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+                    <input
+                      id={`${config.id}-from`}
+                      data-testid={`export-section-${config.id}-from`}
+                      type="date"
+                      value={from}
+                      onChange={(e) => setFrom(e.target.value)}
+                      className="min-h-11 w-full min-w-0 appearance-none rounded-none border border-line-light bg-paper px-3 py-3 pr-9 text-base text-ink focus-visible:outline-ember sm:text-sm [color-scheme:light]"
+                    />
+                  </div>
                 </div>
-                <div className="flex-1 min-w-[120px]">
-                  <label className="text-xs text-white/50 block mb-1" htmlFor={`${config.id}-to`}>To</label>
-                  <input
-                    id={`${config.id}-to`}
-                    data-testid={`export-section-${config.id}-to`}
-                    type="date"
-                    value={to}
-                    onChange={(e) => setTo(e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white text-sm min-h-[40px]"
-                  />
+                <div className="min-w-0">
+                  <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2" htmlFor={`${config.id}-to`}>To</label>
+                  <div className="relative group">
+                    <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+                    <input
+                      id={`${config.id}-to`}
+                      data-testid={`export-section-${config.id}-to`}
+                      type="date"
+                      value={to}
+                      onChange={(e) => setTo(e.target.value)}
+                      className="min-h-11 w-full min-w-0 appearance-none rounded-none border border-line-light bg-paper px-3 py-3 pr-9 text-base text-ink focus-visible:outline-ember sm:text-sm [color-scheme:light]"
+                    />
+                  </div>
                 </div>
                 <button
                   type="button"
                   onClick={handleLoad}
                   disabled={loading}
                   data-testid={`export-section-${config.id}-load`}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 text-sm font-medium disabled:opacity-50 min-h-[40px]"
+                  className="flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-3 text-sm font-medium text-bone transition-colors hover:bg-surface-3 disabled:border-dashed motion-reduce:transition-none"
                 >
-                  <RefreshCw className={cn("w-4 h-4", loading && "animate-spin")} />
+                  <RefreshCw aria-hidden="true" className={cn("w-4 h-4", loading && "animate-spin motion-reduce:animate-none")} />
                   Load
                 </button>
               </div>
@@ -270,19 +285,19 @@ function ExportSection<T>({
                 <div
                   role="status"
                   data-testid={`export-section-${config.id}-unavailable`}
-                  className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200"
+                  className="border border-blueprint/40 bg-blueprint/10 px-4 py-3 text-sm text-bone"
                 >
-                  <p className="font-medium text-amber-300">SMS log unavailable</p>
-                  <p className="mt-1 text-amber-200/90">{unavailableMessage}</p>
-                  <p className="mt-1 text-amber-200/70">
+                  <p className="font-medium text-blueprint">SMS log unavailable</p>
+                  <p className="mt-1 text-bone-2">{unavailableMessage}</p>
+                  <p className="mt-1 text-bone-2">
                     Export is disabled until the migration is applied. This is not an empty date range.
                   </p>
                 </div>
               )}
-              {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
+              {error && <p role="alert" className="border border-danger/40 bg-danger/10 p-3 text-sm text-danger">{error}</p>}
               {data !== null && !unavailableMessage && (
                 <>
-                  <p className="text-xs text-white/60" data-testid={`export-section-${config.id}-count`}>
+                  <p className="font-mono text-[11px] leading-relaxed text-bone-2" data-testid={`export-section-${config.id}-count`}>
                     {config.formatCountLabel
                       ? config.formatCountLabel(count)
                       : `${count} record${count !== 1 ? "s" : ""} loaded.`}
@@ -290,30 +305,31 @@ function ExportSection<T>({
                   {config.exportNotes?.map((note) => (
                     <p
                       key={note}
-                      className="text-xs text-white/50"
+                      className="text-sm leading-relaxed text-bone-2"
                       data-testid={`export-section-${config.id}-note`}
                     >
                       {note}
                     </p>
                   ))}
                   {previewRows.length > 0 && config.previewColumns && (
-                    <div className="overflow-x-auto rounded-lg border border-white/10">
-                      <table className="min-w-full text-xs text-white/80">
-                        <thead className="bg-white/[0.04] text-white/50">
+                    <div className="min-w-0 overflow-x-auto border border-line-light bg-paper text-ink [color-scheme:light]">
+                      <table className="block w-full text-sm text-ink sm:table sm:min-w-[900px]">
+                        <thead className="hidden bg-paper-2 text-ink-2 sm:table-header-group">
                           <tr>
                             {config.previewColumns.map((col) => (
-                              <th key={String(col.key)} className="px-2 py-1.5 text-left font-medium whitespace-nowrap">
+                              <th key={String(col.key)} className="px-3 py-3 text-left font-mono text-[11px] font-medium uppercase tracking-[0.12em]">
                                 {col.header}
                               </th>
                             ))}
                           </tr>
                         </thead>
-                        <tbody>
+                        <tbody className="block sm:table-row-group">
                           {previewRows.map((row, idx) => (
-                            <tr key={idx} className="border-t border-white/5">
+                            <tr key={idx} className="block border-t border-line-light p-3 sm:table-row sm:p-0">
                               {config.previewColumns!.map((col) => (
-                                <td key={String(col.key)} className="px-2 py-1.5 whitespace-nowrap max-w-[12rem] truncate">
-                                  {cellPreviewValue(col, row)}
+                                <td key={String(col.key)} className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-3 border-b border-line-light py-2 last:border-0 sm:table-cell sm:max-w-[12rem] sm:px-3 sm:py-3">
+                                  <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-2 sm:hidden">{col.header}</span>
+                                  <span className="min-w-0 break-words [overflow-wrap:anywhere]">{cellPreviewValue(col, row)}</span>
                                 </td>
                               ))}
                             </tr>
@@ -321,7 +337,7 @@ function ExportSection<T>({
                         </tbody>
                       </table>
                       {count > previewRows.length && (
-                        <p className="px-2 py-1 text-[10px] text-white/40 border-t border-white/5">
+                        <p className="border-t border-line-light px-3 py-3 font-mono text-[11px] leading-relaxed text-ink-2">
                           Showing first {previewRows.length} of {count}. Full phone numbers appear in CSV only.
                         </p>
                       )}
@@ -332,19 +348,19 @@ function ExportSection<T>({
                       type="button"
                       onClick={() => handleExport("csv")}
                       disabled={count === 0 || exporting !== null}
-                      className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/10 text-white text-sm font-medium hover:bg-white/15 disabled:opacity-50 min-h-[40px]"
+                      className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-3 text-sm font-medium text-bone transition-colors hover:bg-surface-3 disabled:border-dashed motion-reduce:transition-none sm:flex-none"
                     >
-                      <FileDown className="w-4 h-4" />
-                      {exporting === "csv" ? <Loader2 className="w-4 h-4 animate-spin" /> : "Export CSV"}
+                      <FileDown aria-hidden="true" className="w-4 h-4" />
+                      {exporting === "csv" ? <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : "Export CSV"}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleExport("pdf")}
                       disabled={count === 0 || exporting !== null}
-                      className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/10 text-white text-sm font-medium hover:bg-white/15 disabled:opacity-50 min-h-[40px]"
+                      className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-3 text-sm font-medium text-bone transition-colors hover:bg-surface-3 disabled:border-dashed motion-reduce:transition-none sm:flex-none"
                     >
-                      <FileDown className="w-4 h-4" />
-                      {exporting === "pdf" ? <Loader2 className="w-4 h-4 animate-spin" /> : "Export PDF"}
+                      <FileDown aria-hidden="true" className="w-4 h-4" />
+                      {exporting === "pdf" ? <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : "Export PDF"}
                     </button>
                   </div>
                 </>
@@ -1208,9 +1224,9 @@ export default function ComplianceDataExportPanel() {
   ];
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2 text-white/70 text-sm">
-        <Package className="w-5 h-5 text-amber-400" />
+    <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-5 px-5 sm:px-8">
+      <div className="flex items-start gap-3 border border-blueprint/30 bg-blueprint/5 p-4 text-sm leading-relaxed text-bone-2">
+        <Package aria-hidden="true" className="h-5 w-5 shrink-0 text-blueprint" />
         <span>
           Load each dataset with a date range, then export as CSV or PDF. Exports are logged to the safety audit log.
         </span>

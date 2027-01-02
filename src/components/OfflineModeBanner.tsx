@@ -5,20 +5,16 @@
  * communicates offline status, queued submission count, last sync timestamp,
  * and provides a manual "Sync now" button.
  *
- * Replaces the minimal OfflineSyncIndicator for dashboard use. The floating
- * indicator remains for all-page coverage.
+ * Suppresses the global sync chip while this inline notice is present.
  */
 
 import { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
-  WifiOff,
-  CloudOff,
   RefreshCw,
   ChevronDown,
   Clock,
   List,
-  CheckCircle2,
   AlertTriangle,
 } from 'lucide-react';
 import { useOfflineQueueContext } from '../hooks/useOfflineQueueContext';
@@ -61,28 +57,31 @@ export function OfflineModeBanner() {
   const showPostSyncSuccess = isOnline && queueLength === 0 && lastCycleSummary && !lastCycleSummary.acknowledged;
 
   if (!show) {
-    // Show post-sync confirmation banner (green state)
+    // Confirmation uses a neutral frame; verdant is reserved for success dots.
     if (showPostSyncSuccess) {
       const { processed, failed } = lastCycleSummary;
       return (
         <motion.div
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          className="mb-3 rounded-xl border border-emerald-500/20 bg-emerald-900/15 p-3"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.15 }}
+          className="mb-3 rounded-none border border-line-dark bg-surface-1 p-3 text-bone"
+          data-offline-banner="summary"
+          role="status"
+          aria-live="polite"
         >
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-none border border-line-dark bg-void" aria-hidden>
+              <span className={cn('h-1.5 w-1.5', failed === 0 ? 'bg-verdant-500' : 'bg-ember')} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-emerald-200">
+              <p className="text-sm font-medium text-bone">
                 {failed === 0
                   ? `${processed} submission${processed !== 1 ? 's' : ''} synced successfully`
                   : `${processed} synced, ${failed} need attention`
                 }
               </p>
-              <p className="text-xs text-white/50 mt-0.5">
+              <p className="mt-0.5 text-[13px] leading-relaxed text-bone-2 sm:text-sm">
                 {failed === 0
                   ? 'All your offline submissions have been confirmed on the server.'
                   : 'Some submissions encountered issues. Check the queue for details.'
@@ -90,14 +89,14 @@ export function OfflineModeBanner() {
               </p>
             </div>
             {unacknowledgedCount > 0 && (
-              <div className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-xs font-medium text-emerald-300">
+              <div className="shrink-0 rounded-none border border-line-dark px-2 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">
                 {unacknowledgedCount} new
               </div>
             )}
           </div>
           {lastSyncAt && (
-            <div className="flex items-center gap-1.5 mt-2 pt-2 border-t border-emerald-500/10 text-xs text-emerald-300/60">
-              <Clock className="w-3 h-3" />
+            <div className="mt-3 flex items-center gap-2 border-t border-line-dark pt-3 text-[13px] text-bone-2 sm:text-sm">
+              <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
               <span>Synced {lastSyncText}</span>
             </div>
           )}
@@ -109,8 +108,8 @@ export function OfflineModeBanner() {
     // if there's a lastSyncAt timestamp (for user confidence)
     if (lastSyncAt) {
       return (
-        <div className="flex items-center gap-1.5 text-xs text-white/40 mb-3">
-          <Clock className="w-3 h-3" />
+        <div className="mb-3 flex items-center gap-2 text-[13px] text-bone-2 sm:text-sm">
+          <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
           <span>
             Last synced: {lastSyncText}
           </span>
@@ -121,7 +120,7 @@ export function OfflineModeBanner() {
   }
 
   const handleSync = async () => {
-    if (!isOnline || queueLength === 0) return;
+    if (!isOnline || queueLength === 0 || isSyncing) return;
     setSyncError(null);
     setSyncing(true);
     try {
@@ -137,43 +136,32 @@ export function OfflineModeBanner() {
   return (
     <>
     <motion.div
-      initial={{ opacity: 0, y: -8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      className={cn(
-        "mb-3 rounded-xl border p-3",
-        !isOnline
-          ? "bg-amber-900/20 border-amber-500/20"
-          : "bg-blue-900/20 border-blue-500/20"
-      )}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.15 }}
+      className="mb-3 rounded-none border border-line-dark bg-surface-1 p-3 text-bone"
+      data-offline-banner="mode"
+      role="status"
+      aria-live="polite"
     >
       {/* Main row */}
-      <div className="flex items-center gap-3">
-        {/* Icon */}
-        <div className={cn(
-          "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
-          !isOnline ? "bg-amber-500/20" : "bg-blue-500/20"
-        )}>
-          {!isOnline ? (
-            <WifiOff className="w-4 h-4 text-amber-400" />
-          ) : (
-            <CloudOff className="w-4 h-4 text-blue-400" />
-          )}
-        </div>
-
+      <div className="flex flex-wrap items-start gap-3">
         {/* Text */}
-        <div className="flex-1 min-w-0">
-          <p className={cn(
-            "text-sm font-medium",
-            !isOnline ? "text-amber-200" : "text-blue-200"
-          )}>
+        <div className="min-w-0 flex-1 basis-40">
+          <div className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 shrink-0 bg-ember" aria-hidden />
+            <span className="font-mono text-[11px] font-medium uppercase leading-5 tracking-[0.12em] text-ember">
+              {isOnline ? 'QUEUED' : 'OFFLINE'}
+            </span>
+          </div>
+          <p className="mt-1 text-sm font-medium text-bone">
             {!isOnline ? "You're offline" : "Pending submissions"}
           </p>
-          <p className="text-xs text-white/50 mt-0.5">
+          <p className="mt-0.5 text-[13px] leading-relaxed text-bone-2 sm:text-sm">
             {!isOnline ? (
               queueLength > 0
                 ? `${queueLength} submission${queueLength !== 1 ? 's' : ''} queued. They'll sync when you're back online.`
-                : "Some features are unavailable offline."
+                : "Network actions are unavailable offline. Reconnect to retry; supported forms save to your device for queued sync."
             ) : isSyncing ? (
               syncProgress
                 ? `Syncing ${syncProgress.current} of ${syncProgress.total}${syncProgress.hasPhotos ? ' (with photos)' : ''}...`
@@ -185,16 +173,20 @@ export function OfflineModeBanner() {
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-2 shrink-0">
-          {isOnline && queueLength > 0 && (
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          {queueLength > 0 && (
             <button
               type="button"
               onClick={handleSync}
-              disabled={isSyncing}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 border border-white/10 text-xs font-medium text-white hover:bg-white/15 disabled:opacity-50 transition-colors min-h-[36px]"
+              disabled={!isOnline || isSyncing}
+              aria-disabled={!isOnline || isSyncing}
+              title={!isOnline ? 'Reconnect to sync queued submissions' : undefined}
+              // This panel stays dark even on paper. Supply its disabled tokens
+              // to the shared rule rather than competing with its !important border.
+              className="inline-flex min-h-11 items-center gap-2 rounded-none border px-3 py-2 text-sm font-medium transition-colors [--line-dark:rgba(224,222,215,0.35)] [--canopy-disabled-text:rgba(224,222,215,0.72)] enabled:border-ember enabled:bg-transparent enabled:text-bone enabled:hover:bg-surface-2 enabled:active:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
             >
-              <RefreshCw className={cn("w-3.5 h-3.5", isSyncing && "animate-spin")} />
-              {isSyncing ? 'Syncing...' : 'Sync now'}
+              <RefreshCw className={cn("h-3.5 w-3.5 shrink-0", isOnline && isSyncing && "motion-safe:animate-spin")} aria-hidden />
+              {!isOnline ? 'Sync when online' : isSyncing ? 'Syncing...' : syncError ? 'Retry' : 'Sync now'}
             </button>
           )}
 
@@ -203,19 +195,20 @@ export function OfflineModeBanner() {
               <button
                 type="button"
                 onClick={() => setPanelOpen(true)}
-                className="p-1.5 rounded-lg hover:bg-white/10 transition-colors"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-none border border-line-dark bg-void text-bone-2 transition-colors hover:bg-surface-2 active:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
                 aria-label="View queue details"
                 title="View queue"
               >
-                <List className="w-4 h-4 text-white/50" />
+                <List className="h-4 w-4" aria-hidden />
               </button>
               <button
                 type="button"
-                onClick={() => setExpanded(!expanded)}
-                className="p-1.5 rounded-lg hover:bg-white/10 transition-colors"
+                onClick={() => setExpanded((current) => !current)}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-none border border-line-dark bg-void text-bone-2 transition-colors hover:bg-surface-2 active:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
                 aria-label={expanded ? 'Collapse details' : 'Expand details'}
+                aria-expanded={expanded}
               >
-                <ChevronDown className={cn("w-4 h-4 text-white/50 transition-transform", expanded && "rotate-180")} />
+                <ChevronDown className={cn("h-4 w-4 motion-safe:transition-transform", expanded && "rotate-180 motion-reduce:rotate-0")} aria-hidden />
               </button>
             </>
           )}
@@ -223,38 +216,34 @@ export function OfflineModeBanner() {
       </div>
 
       {syncError && (
-        <div role="alert" className="flex items-start gap-2 mt-2 p-2 rounded-lg bg-red-900/20 border border-red-500/30 text-red-200 text-xs">
-          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+        <div role="alert" className="mt-3 flex items-start gap-2 rounded-none border border-line-dark border-l-ember bg-void p-3 text-[13px] leading-relaxed text-bone-2 sm:text-sm">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-ember" aria-hidden />
           <span>{syncError}</span>
         </div>
       )}
 
       {/* Last sync timestamp */}
       {lastSyncAt && (
-        <div className={cn(
-          "flex items-center gap-1.5 mt-2 pt-2 border-t text-xs",
-          !isOnline ? "border-amber-500/10" : "border-blue-500/10",
-          lastSyncStale && queueLength > 0 ? "text-amber-400" : "text-white/40"
-        )}>
-          <Clock className="w-3 h-3" />
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line-dark pt-3 text-[13px] text-bone-2 sm:text-sm">
+          <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
           <span>Last synced: {lastSyncText}</span>
           {lastSyncStale && queueLength > 0 && (
-            <span className="ml-1 text-amber-400/80">(over 24h ago)</span>
+            <span className="text-bone-2">(over 24h ago)</span>
           )}
         </div>
       )}
 
       {/* Expanded details */}
-      <AnimatePresence>
         {expanded && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="mt-2 pt-2 border-t border-white/5 text-xs text-white/50"
+            key="offline-details"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
+            className="mt-3 border-t border-line-dark pt-3 text-[13px] leading-relaxed text-bone-2 sm:text-sm"
           >
             {isSyncing && (
-              <p className="text-white/60">
+              <p>
                 Your data is saved locally and will continue syncing if interrupted.
               </p>
             )}
@@ -266,7 +255,6 @@ export function OfflineModeBanner() {
             )}
           </motion.div>
         )}
-      </AnimatePresence>
     </motion.div>
 
     {/* Queue management panel */}

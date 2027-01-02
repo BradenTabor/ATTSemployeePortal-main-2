@@ -1,64 +1,40 @@
 import React, { memo } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "../lib/utils";
 
 interface AdaptiveCardWrapperProps {
   children: React.ReactNode;
   className?: string;
-  /** Enable subtle brightness pulse animation (CSS-based, respects reduced motion) */
+  /** Enable a single restrained reveal; retained for existing callers. */
   enablePulse?: boolean;
+  revealDelay?: number;
 }
 
 /**
- * AdaptiveCardWrapper - Wrapper component with optional ambient brightness effect.
- * 
- * PERFORMANCE FIX: Previously used useAnimationFrame which ran every frame.
- * Now uses CSS @keyframes animation which:
- * - Is GPU-accelerated
- * - Only runs when visible (via CSS)
- * - Respects prefers-reduced-motion automatically
- * - Has zero JavaScript overhead during animation
+ * A finite compositor-only reveal replaces the ambient filter loop.
+ * Reduced-motion users receive a static card, including on preference changes.
  */
 function AdaptiveCardWrapperComponent({ 
   children, 
   className,
   enablePulse = true,
+  revealDelay = 0,
 }: AdaptiveCardWrapperProps) {
+  const reduceMotion = useReducedMotion();
   return (
-    <>
-      <div
-        className={cn(
-          "transition-all duration-500",
-          enablePulse && "adaptive-card-pulse",
-          className
-        )}
-      >
-        {children}
-      </div>
-      
-      {/* Inject keyframes once - CSS handles everything */}
-      <style>{`
-        @keyframes adaptiveCardPulse {
-          0%, 100% {
-            filter: brightness(1) contrast(1.05) saturate(1.05);
-          }
-          50% {
-            filter: brightness(1.08) contrast(1.05) saturate(1.05);
-          }
-        }
-        
-        .adaptive-card-pulse {
-          animation: adaptiveCardPulse 4s ease-in-out infinite;
-        }
-        
-        /* Respect reduced motion preference */
-        @media (prefers-reduced-motion: reduce) {
-          .adaptive-card-pulse {
-            animation: none;
-            filter: brightness(1) contrast(1.05) saturate(1.05);
-          }
-        }
-      `}</style>
-    </>
+    <motion.div
+      initial={reduceMotion || !enablePulse ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: reduceMotion || !enablePulse ? 0 : 0.45,
+        delay: reduceMotion || !enablePulse ? 0 : Math.min(revealDelay, 0.16),
+        ease: [0.2, 0.7, 0.2, 1],
+      }}
+      data-orbital-motion
+      className={cn("min-w-0 rounded-none", className)}
+    >
+      {children}
+    </motion.div>
   );
 }
 

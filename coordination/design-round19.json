@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r19.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "boot-r19",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 19 boot splash fix for ATTS CANOPY/ORBITAL (round-17 feedback docs/design/review/round17-feedback.md \u2014 Opus 4.00 PASS; Astra F6=3: full-screen 'Opening your portal...' loader). Root cause: the STATIC pre-hydration splash in index.html paints until React mounts (~230 KB JS). Read coordination/design-contract-r19.md, docs/design/design-system.md, docs/design/review/round17-feedback.md, index.html and src/components/LoadingScreen.tsx (for matching tokens) first.\n\nEdit ONLY index.html.\n\n1) Replace the full-screen centered boot card with a shell-shaped skeleton that mimics the app frame: void/deep-space background, a full-width top header bar (height ~56-64px) with the ATTS brand mark/wordmark at left and a small mono 'LOADING' + ember hairline indeterminate sweep at right, a 1px bottom hairline; then below it a max-width content skeleton (page gutter ~20-60px) with square hairline surface blocks: header/title lines, 4 KPI blocks in a 2x2/4-col grid, and 2-3 panel rows \u2014 all in surface-1/line-dark tones, no images, no centered modal-like card.\n2) Keep it lightweight inline CSS/HTML (no external requests), accessible (role=status aria-live polite, visually hidden or subtle 'Loading portal'), and ensure it disappears as soon as React mounts (existing #root replacement logic). Remove the old centered .boot card markup/styles; keep tokens (ember #FF3D00, bone, void, surface, line-dark; no green).\n3) Responsive: at 390px show mobile-compact skeleton (header + 2x2 blocks); at 1440px the 4-col/2-col layout. Respect prefers-reduced-motion for the sweep (static hairline).\n4) Keep meta tags/scripts/PWA/manifest links intact; verify index.html builds (npm run build runs via check.sh build).\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r19.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round17-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "index.html",
+        "src/components/LoadingScreen.tsx",
+        "src/components/canopy/InstrumentBar.tsx"
+      ],
+      "outputs": [
+        "index.html"
+      ]
+    },
+    {
+      "id": "chrome-r19",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 19 mobile bottom-chrome fix for ATTS CANOPY/ORBITAL (round-17 feedback docs/design/review/round17-feedback.md \u2014 Opus 4.00 PASS; D7: a hard dark fade band slices across Incidents and Requests cards on mobile admin). Read coordination/design-contract-r19.md, docs/design/review/round17-feedback.md, src/layouts/DashboardLayout.tsx, src/components/ReturnButton.tsx and src/index.css first.\n\nEdit ONLY src/layouts/DashboardLayout.tsx and src/components/ReturnButton.tsx.\n\n1) Find and remove the dark fade/gradient band that cuts across cards on mobile admin (likely a bottom gradient/scrim element added above the dock bar, or an absolutely positioned fade with a hard top edge). Replace with a clean solution: solid bottom dock bar only + generous bottom padding/scroll-padding so cards scroll fully above the bar with no gradient band across content. If a fade is desired, it must be subtle and start exactly at the bar top without a hard edge; simplest is no fade band at all.\n2) Verify bottom spacing: scroll container padding-bottom >= dock height + 24px (mobile & desktop), scroll-padding-bottom set; no overlay band elsewhere.\n3) Keep dock solid bg-void + hairline; all handlers/routes/aria/data-testids; reduced-motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r19.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round17-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/ReturnButton.tsx",
+        "src/components/canopy/InstrumentBar.tsx",
+        "src/components/canopy/Understory.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/ReturnButton.tsx"
+      ]
+    },
+    {
+      "id": "admin-r19",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 19 admin polish for ATTS CANOPY/ORBITAL (round-17 feedback docs/design/review/round17-feedback.md \u2014 Opus 4.00 PASS). Read coordination/design-contract-r19.md, docs/design/review/round17-feedback.md, src/pages/admin/AdminDashboard.tsx, src/components/canopy/SectionRail.tsx and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminDashboard.tsx.\n\n1) Duplicate mobile header: the section bar shows '01 / At a glance' and the content eyebrow directly beneath repeats '01 / AT A GLANCE'. Remove the duplication on mobile (e.g., hide the content eyebrow when the section nav is showing the active section, or change the rail to show only section number/name without duplicating the same line; keep heading accessible). Ensure desktop hierarchy remains clear.\n2) Surface separation: dark panels sit too close to page background on admin \u2014 raise surface-1/2 contrast or add slightly lighter panel fills/hairline highlights so sections read distinctly from the void background (keep near-black green palette; use tokens/arbitrary values in this file).\n3) Standardise mono eyebrow typography in this file to one size/tracking (e.g., 11px, tracking 0.18em, uppercase, bone-2/70) across sections; fix 'My Profile'? no (profile).\n4) Keep hooks/guards/SECTION_IDS/aria/copy/handlers; authoritative counts; reduced motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r19.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round17-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/canopy/SectionRail.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminDashboard.tsx"
+      ]
+    },
+    {
+      "id": "offline-r19",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 19 offline button fix for ATTS CANOPY/ORBITAL (round-17 feedback docs/design/review/round17-feedback.md \u2014 Opus 4.00 PASS; D6: offline disabled 'Sync Feed' turns solid black and looks more prominent than enabled, unlike dashed profile buttons). Read coordination/design-contract-r19.md, docs/design/review/round17-feedback.md, src/components/OfflineModeBanner.tsx, src/components/OfflineFormIndicator.tsx, src/components/OfflineSyncIndicator.tsx and src/index.css first.\n\nEdit ONLY src/components/OfflineModeBanner.tsx.\n\n1) The offline 'Sync Feed' (and any retry/sync action) disabled while offline must use the unified dashed muted disabled token: transparent/void background (or paper-aware transparent), VISIBLE dashed 1px hairline border (line-dark on dark / ink-40 on paper), readable muted label ~0.72 opacity, cursor-not-allowed, disabled attr + aria; MUST NOT be solid black/void with no border or look like a primary CTA. Check computed classes: override any bg-void/bg-ink/border-0/opacity-40 combos.\n2) Keep the offline guidance copy (what works offline vs what needs connectivity, freshness/last-synced if exists), single ember square marker, square hairline layout; keep retry/sync handlers, aria-live, hooks.\n3) Ensure buttons on paper and dark contexts both have >=4.5:1 label contrast and visible border.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r19.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round17-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/OfflineModeBanner.tsx",
+        "src/components/OfflineFormIndicator.tsx",
+        "src/components/OfflineSyncIndicator.tsx",
+        "tests/unit/components/offline/OfflineFormIndicator.test.tsx",
+        "tests/unit/components/offline/OfflineModeBanner.test.tsx"
+      ],
+      "outputs": [
+        "src/components/OfflineModeBanner.tsx"
+      ]
+    },
+    {
+      "id": "forms-profile-r19",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 19 forms/profile polish for ATTS CANOPY/ORBITAL (round-17 feedback docs/design/review/round17-feedback.md \u2014 Opus 4.00 PASS; Astra F3 external form notice; D4 profile dead space, D2 hierarchy, D3 paper contrast). Read coordination/design-contract-r19.md, docs/design/review/round17-feedback.md, src/pages/forms/Forms.tsx, src/pages/Profile.tsx and src/index.css first.\n\nEdit ONLY src/pages/forms/Forms.tsx and src/pages/Profile.tsx.\n\nFORMS:\n1) External form notice: form cards link out to Google Forms (form.url, target _blank). Add a clear, consistent signifier on each external form card/button BEFORE launch: small mono/13px note with icon e.g. 'Opens Google Forms \u00b7 may require Google sign-in' and external-link arrow; ensure screen-reader text; keep card click semantics/rel/attributes. Do not block navigation; do not fake in-app submission.\n2) Offline availability: when offline, add guidance beside external form actions that external Google Forms need connectivity and won't open offline (reuse isOnline from context if present; disable/mute launch with dashed disabled style + explanation). Ensure links remain accessible online.\n3) Standardise mono eyebrow typography in this file (single size/tracking, e.g. 11px tracking 0.18em) and darken small grey secondary text on paper so it meets contrast (>=4.5:1 small text); keep desktop body >=14px.\n\nPROFILE:\n4) Header hierarchy: 'My Profile' stacked above 'Braden Tabor' competes \u2014 reduce one (e.g., make 'My Profile' a small mono/italic eyebrow or drop it, elevate name as display/heading), and fill or shorten the empty lower half of the photo panel on desktop (balance content/meta or reduce panel height / enlarge illustration); keep illustration rich.\n5) Standardise mono eyebrow size/tracking; darken paper secondary text contrast; keep flattened layout, dashed disabled, freshness timestamp, single photo action, all hooks/ids/aria/handlers.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r19.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round17-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx",
+        "src/components/profile/AvatarUpload.tsx"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx"
+      ]
+    }
+  ]
+}

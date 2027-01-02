@@ -6,12 +6,10 @@ import {
   Shield,
   AlertTriangle,
   Filter,
-  Zap,
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { useAuth } from "../../contexts/AuthContext";
 import { supabase } from "../../lib/supabaseClient";
-import { TextEffect } from "../../components/ui/TextEffect";
 import { getDeviceCapabilities } from "../../lib/mobilePerf";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { logger } from "../../lib/logger";
@@ -24,11 +22,20 @@ import {
   inspectionNeedsAttention,
   equipmentHasMechanicFix,
   getDateRangeStart,
-  ScrollRevealSection,
-  animationStyles,
   DVIRTab,
   EquipmentTab,
 } from "./equipment-logs";
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 // =============================================================================
 // MAIN COMPONENT
@@ -242,260 +249,84 @@ export default function MechanicEquipmentLogs() {
   if (!hasAccess) {
     return (
       <DashboardLayout title="Fleet & Equipment Center" pageHeading>
-        <div className="min-h-[60vh] flex items-center justify-center">
-          <div className="text-center">
-            <div className="w-20 h-20 rounded-full bg-amber-500/10 flex items-center justify-center mx-auto mb-4">
-              <Shield className="w-10 h-10 text-amber-400" />
-            </div>
-            <h2 className="text-2xl font-bold text-white mb-2">Access Denied</h2>
-            <p className="text-gray-400">You do not have permission to view this page.</p>
+        <div className="mx-auto w-full max-w-[1320px] py-8">
+          <div className="relative border border-line-dark bg-surface-1 p-6 sm:p-8">
+            <FrameTicks />
+            <h1 className="type-novel text-[clamp(2rem,5vw,3.5rem)] text-bone">Fleet & Equipment <span className="type-editorial-alt">Center</span></h1>
+            <Shield className="mb-4 mt-8 h-10 w-10 text-danger" aria-hidden="true" />
+            <h2 className="type-novel mb-2 text-2xl text-bone">Access Denied</h2>
+            <p className="text-bone-2">You do not have permission to view this page.</p>
           </div>
         </div>
       </DashboardLayout>
     );
   }
 
-  // ==========================================================================
-  // RENDER
-  // ==========================================================================
-
   return (
     <DashboardLayout title="Fleet & Equipment Center" pageHeading>
-      {/* Custom CSS for animated gradients */}
-      <style>{animationStyles}</style>
-      
-      <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 pb-4 pt-3 sm:pt-6">
-          {/* ULTRA PREMIUM HEADER */}
-          <div className="mb-4 md:mb-6">
-            <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="relative">
-              {/* Main header card with solid background */}
-              <div className="relative overflow-hidden rounded-leaf-sm md:rounded-leaf border-2 border-orange-500/40 shadow-2xl shadow-orange-500/20">
-                {/* Solid gradient background for better readability */}
-                <div className="absolute inset-0 bg-gradient-to-br from-orange-900 via-amber-950 to-orange-950" />
-                
-                {/* Animated mesh gradient overlay */}
-                <motion.div 
-                  className="absolute inset-0 opacity-60"
-                  animate={{ backgroundPosition: ['0% 0%', '100% 100%', '0% 0%'] }}
-                  transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-                  style={{
-                    backgroundImage: `
-                      radial-gradient(ellipse at 20% 20%, rgba(200,245,94, 0.4) 0%, transparent 50%),
-                      radial-gradient(ellipse at 80% 80%, rgba(174,219,63, 0.3) 0%, transparent 50%),
-                      radial-gradient(ellipse at 40% 60%, rgba(141,181,42, 0.3) 0%, transparent 40%)
-                    `,
-                    backgroundSize: '200% 200%',
-                  }}
-                />
-                
-                {/* Shimmer effect */}
-                <div className="absolute inset-0 animate-shimmer pointer-events-none" />
-                
-                {/* Glowing orbs */}
-                <motion.div
-                  animate={{ x: [0, 20, 0], y: [0, -10, 0], scale: [1, 1.2, 1] }}
-                  transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute top-0 left-1/4 w-40 h-40 rounded-full pointer-events-none"
-                  style={{ background: 'radial-gradient(circle, rgba(200,245,94, 0.4) 0%, transparent 70%)', filter: 'blur(30px)' }}
-                />
-                <motion.div
-                  animate={{ x: [0, -15, 0], y: [0, 15, 0], scale: [1, 0.9, 1] }}
-                  transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute bottom-0 right-1/4 w-32 h-32 rounded-full pointer-events-none"
-                  style={{ background: 'radial-gradient(circle, rgba(174,219,63, 0.4) 0%, transparent 70%)', filter: 'blur(25px)' }}
-                />
-
-                {/* Top accent line */}
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-400 to-orange-500" />
-                
-                {/* Content */}
-                <div className="relative px-4 py-4 md:px-7 md:py-6">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-                    <div className="flex items-center gap-2 flex-wrap hover:scale-105">
-                      <motion.div 
-                        initial={{ opacity: 0, scale: 0.8 }} 
-                        animate={{ opacity: 1, scale: 1 }} 
-                        transition={{ duration: 0.4, delay: 0.2 }}
-                        className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 border border-orange-400/50 shadow-lg shadow-orange-500/30"
-                      >
-                        <motion.div animate={{ rotate: [0, 15, -15, 0] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}>
-                          <Wrench className="w-4 h-4 text-white" />
-                        </motion.div>
-                        <span className="text-xs uppercase text-white font-mono font-medium tracking-[0.14em]">Mechanics Portal</span>
-                      </motion.div>
-                      <motion.div 
-                        initial={{ opacity: 0, scale: 0.8 }} 
-                        animate={{ opacity: 1, scale: 1 }} 
-                        transition={{ duration: 0.4, delay: 0.3 }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/30 border border-orange-500/30"
-                      >
-                        <div className="w-2 h-2 rounded-full bg-orange-400 animate-pulse" />
-                        <span className="text-[10px] uppercase text-orange-200 font-mono font-medium tracking-[0.14em]">{role === "admin" ? "ADMIN ACCESS" : "MECHANIC"}</span>
-                      </motion.div>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center gap-4">
-                    <motion.div 
-                      initial={{ scaleY: 0, opacity: 0 }} 
-                      animate={{ scaleY: 1, opacity: 1 }} 
-                      transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                      className="w-1.5 h-16 md:h-20 rounded-full bg-gradient-to-b from-orange-400 via-amber-500 to-yellow-500 origin-top flex-shrink-0 animate-pulse-glow" 
-                    />
-                    <div className="flex-1 min-w-0">
-                      {enableAnimations ? (
-                        <TextEffect as="h1" preset="blurSlide" per="char" delay={0.15} className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]" segmentWrapperClassName="text-glow">
-                          Fleet & Equipment Center
-                        </TextEffect>
-                      ) : (
-                        <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">Fleet & Equipment Center</h1>
-                      )}
-                      <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.7 }} className="mt-2 md:mt-3 text-sm sm:text-base text-orange-100/80 font-medium leading-relaxed max-w-xl">
-                        Review and repair DVIR reports and equipment inspections
-                      </motion.p>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Bottom accent */}
-                <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-orange-400/60 to-transparent" />
-              </div>
-            </motion.div>
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 pb-8 pt-3 sm:pt-6">
+        <motion.header
+          initial={enableAnimations ? { opacity: 0.84 } : false}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.15 }}
+          className="relative border border-line-dark bg-surface-1 p-5 sm:p-8"
+        >
+          <FrameTicks />
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <p className="type-instrument flex items-center gap-2 text-bone-2"><Wrench className="h-4 w-4" aria-hidden="true" />Mechanics Portal</p>
+            <span className="type-instrument inline-flex items-center gap-2 border border-line-dark px-3 py-2 text-bone-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-verdant-500" aria-hidden="true" />
+              {role === "admin" ? "ADMIN ACCESS" : "MECHANIC"}
+            </span>
           </div>
+          <h1 className="type-novel max-w-4xl text-[clamp(2rem,5vw,3.75rem)] text-bone">Fleet & Equipment <span className="type-editorial-alt">Center</span></h1>
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-bone-2 sm:text-base">Review and repair DVIR reports and equipment inspections</p>
+        </motion.header>
 
-          {/* SINGLE NEEDS REVIEW STAT */}
-          <ScrollRevealSection delay={0}>
-            <motion.div 
-              initial={{ opacity: 0, y: 20, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.5, type: "spring" }}
-              whileHover={{ scale: 1.01, y: -2 }}
-              className="relative overflow-hidden rounded-leaf-sm border-2 border-rose-500/50 bg-gradient-to-r from-rose-800 via-rose-900 to-red-950 p-5 shadow-2xl shadow-rose-500/20 mb-4"
-            >
-              {/* Animated background effects */}
-              <motion.div 
-                className="absolute inset-0 opacity-40"
-                animate={{ backgroundPosition: ['0% 0%', '100% 100%', '0% 0%'] }}
-                transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-                style={{
-                  backgroundImage: `
-                    radial-gradient(ellipse at 20% 30%, rgba(244,63,94, 0.4) 0%, transparent 50%),
-                    radial-gradient(ellipse at 80% 70%, rgba(225,29,72, 0.3) 0%, transparent 50%)
-                  `,
-                  backgroundSize: '200% 200%',
-                }}
-              />
-              <div className="absolute inset-0 animate-shimmer opacity-20" />
-              
-              {/* Accent bar */}
-              <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-rose-400 via-red-400 to-rose-400" />
-              
-              {/* Content */}
-              <div className="relative flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <motion.div
-                    animate={{ scale: [1, 1.1, 1], rotate: [0, 5, -5, 0] }}
-                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                    className="w-14 h-14 rounded-leaf-sm bg-gradient-to-br from-rose-500 to-red-600 flex items-center justify-center shadow-xl shadow-rose-500/40 border border-rose-400/30"
-                  >
-                    <AlertTriangle className="w-7 h-7 text-white" />
-                  </motion.div>
-                  <div>
-                    <p className="text-xs uppercase text-rose-200/80 mb-1 font-mono font-medium tracking-[0.14em]">Items Requiring Attention</p>
-                    <p className="text-sm text-rose-100/60">DVIR & Equipment issues pending review</p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <motion.p 
-                    key={stats.needsReview}
-                    initial={{ scale: 0.5, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="text-5xl sm:text-6xl font-black text-white drop-shadow-[0_4px_20px_rgba(244,63,94,0.5)]"
-                  >
-                    {stats.needsReview}
-                  </motion.p>
-                  <p className="text-xs text-rose-200/60 font-medium mt-1">
-                    {stats.dvirNeedsReview} DVIR • {stats.equipNeedsReview} Equipment
-                  </p>
-                </div>
+        <section className="relative border border-line-dark bg-surface-1 p-5 sm:p-6" aria-label="Items Requiring Attention">
+          <FrameTicks />
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-ember" aria-hidden="true" />
+              <div>
+                <p className="type-instrument text-bone">Items Requiring Attention</p>
+                <p className="mt-2 text-sm text-bone-2">DVIR & Equipment issues pending review</p>
               </div>
-            </motion.div>
-          </ScrollRevealSection>
-
-          {/* TAB NAVIGATION */}
-          <ScrollRevealSection delay={0.05}>
-            <div className="flex flex-wrap gap-2 sm:gap-3 mb-4">
-              {[
-                { id: "dvir" as const, label: "DVIR Reports", shortLabel: "DVIR", icon: Truck, count: stats.totalDvir, badge: stats.dvirNeedsReview, gradient: "from-orange-600 to-amber-600" },
-                { id: "equipment" as const, label: "Equipment Inspections", shortLabel: "Equipment", icon: Wrench, count: stats.totalEquip, badge: stats.equipNeedsReview, gradient: "from-amber-600 to-yellow-600" },
-              ].map((tab, index) => (
-                <motion.button
-                  key={tab.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.1 + 0.2 }}
-                  whileHover={{ scale: 1.03, y: -2 }}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`relative inline-flex items-center gap-2 sm:gap-3 px-4 sm:px-6 py-3 sm:py-3.5 rounded-leaf-sm text-sm font-bold transition-all duration-300 ${
-                    activeTab === tab.id
-                      ? `bg-gradient-to-r ${tab.gradient} text-white shadow-2xl shadow-orange-500/40 border-2 border-orange-400/50`
-                      : "bg-gradient-to-br from-gray-900 to-gray-950 border-2 border-gray-700/50 text-gray-300 hover:border-orange-500/50 hover:text-white"
-                  }`}
-                >
-                  <motion.div
-                    animate={activeTab === tab.id ? { rotate: [0, -10, 10, 0] } : {}}
-                    transition={{ duration: 0.5 }}
-                  >
-                    <tab.icon className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </motion.div>
-                  <span className="hidden sm:inline">{tab.label}</span>
-                  <span className="sm:hidden">{tab.shortLabel}</span>
-                  <motion.span 
-                    key={tab.count}
-                    initial={{ scale: 0.8 }}
-                    animate={{ scale: 1 }}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
-                      activeTab === tab.id 
-                        ? "bg-white/25 text-white" 
-                        : "bg-orange-500/20 text-orange-300"
-                    }`}
-                  >
-                    {tab.count}
-                  </motion.span>
-                  {/* Attention badge */}
-                  {tab.badge > 0 && (
-                    <motion.span
-                      initial={{ scale: 0 }}
-                      animate={{ scale: [1, 1.2, 1] }}
-                      transition={{ duration: 1, repeat: Infinity }}
-                      className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-br from-rose-500 to-red-600 rounded-full flex items-center justify-center text-[10px] font-black text-white shadow-lg shadow-rose-500/50 border-2 border-white/20 hover:scale-[1.03]"
-                    >
-                      {tab.badge}
-                    </motion.span>
-                  )}
-                </motion.button>
-              ))}
-              
-              {/* Filter toggle button */}
-              <motion.button
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.4 }}
-                whileTap={{ scale: 0.97 }}
-                onClick={() => setShowFilters(!showFilters)}
-                className={`inline-flex items-center gap-2 px-4 py-3 rounded-leaf-sm text-sm font-semibold transition-all duration-300 border-2 ${
-                  showFilters
-                    ? "bg-gradient-to-r from-orange-600/20 to-amber-600/20 border-orange-500/50 text-orange-300 shadow-lg shadow-orange-500/20"
-                    : "bg-gray-900/80 border-gray-700/50 text-gray-400 hover:text-white hover:border-orange-500/50"
-                }`}
-              >
-                <Filter className="w-4 h-4" />
-                <span className="hidden sm:inline">Filters</span>
-                {showFilters && <motion.div animate={{ rotate: 360 }} transition={{ duration: 0.5 }}><Zap className="w-3.5 h-3.5 text-orange-400" /></motion.div>}
-              </motion.button>
             </div>
-          </ScrollRevealSection>
+            <div className="border-t border-line-dark pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0 sm:text-right">
+              <p className="type-numeric text-4xl text-bone sm:text-5xl">{stats.needsReview}</p>
+              <p className="mt-3 font-mono text-[11px] text-bone-2">{stats.dvirNeedsReview} DVIR • {stats.equipNeedsReview} Equipment</p>
+            </div>
+          </div>
+        </section>
+
+        <div className="grid grid-cols-2 gap-2 border-y border-line-dark py-3 sm:flex sm:flex-wrap">
+          {[
+            { id: "dvir" as const, label: "DVIR Reports", shortLabel: "DVIR", icon: Truck, count: stats.totalDvir, badge: stats.dvirNeedsReview },
+            { id: "equipment" as const, label: "Equipment Inspections", shortLabel: "Equipment", icon: Wrench, count: stats.totalEquip, badge: stats.equipNeedsReview },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              aria-pressed={activeTab === tab.id}
+              className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-2 border px-3 py-3 text-sm font-medium transition-colors motion-reduce:transition-none sm:px-4 ${activeTab === tab.id ? "border-ember bg-ember/10 text-ember" : "border-line-dark bg-surface-1 text-bone-2 hover:bg-surface-2 hover:text-bone"}`}
+            >
+              <tab.icon className="hidden h-4 w-4 shrink-0 sm:block" aria-hidden="true" />
+              <span className="hidden sm:inline">{tab.label}</span><span className="sm:hidden">{tab.shortLabel}</span>
+              <span className="border border-current px-1.5 py-0.5 font-mono text-[11px]">{tab.count}</span>
+              {tab.badge > 0 && <span className="border border-line-dark px-1.5 py-0.5 font-mono text-[11px] text-bone-2">{tab.badge}<span className="sr-only"> requiring attention</span></span>}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setShowFilters(!showFilters)}
+            aria-pressed={showFilters}
+            className={`col-span-2 inline-flex min-h-11 items-center justify-center gap-2 border px-4 py-3 text-sm transition-colors motion-reduce:transition-none sm:ml-auto ${showFilters ? "border-ember bg-ember/10 text-ember" : "border-line-dark bg-surface-1 text-bone-2 hover:bg-surface-2 hover:text-bone"}`}
+          >
+            <Filter className="h-4 w-4" aria-hidden="true" /><span>Filters</span>
+          </button>
+        </div>
 
           {/* DVIR TAB CONTENT */}
           {activeTab === "dvir" && (

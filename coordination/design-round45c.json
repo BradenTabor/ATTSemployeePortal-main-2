@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "concurrency": 1,
+  "contract": "coordination/design-contract-r45.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "safetytabs-r45c",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 45 expansion: restyle Safety & Compliance tab sections (Risk Calibration, Briefing Compliance, Safety Analytics) to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r45.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/pages/admin/AdminDashboard.tsx (reference), and every file listed in outputs first.\n\nEdit ONLY the files listed in outputs (Safety & Compliance sections plus ALL safety-analytics files (SafetyAnalyticsView + instruments.tsx, roster.tsx, tokens.ts), briefing-compliance ComplianceRateTrend/TodayStatusBoard/RepeatOffenders and IncidentLoggingModal \u2014 the legacy styles live there).\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface panels + visible hairline separation, warm paper for tables/document/forms, 4-corner ticks, .type-novel + italic accent heading, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only for primary CTA leaf), neutral secondary buttons, blueprint info only, verdant status dots ONLY (no lime/emerald/green fills or active tabs), danger errors, dashed disabled, square corners; NO gradients/glow/rounded-xl/full/pills.\n2) Tables/lists: paper rows, square hairline status chips readable contrast; selects/dates styled square with inset ChevronDown pr-9; modals opaque void/paper + ticks + hairline, aligned actions; loading skeletons lit; empty/error states; mobile 390x844 card reflow 44px targets no horizontal overflow; shared 1320px max width with 16-20px mobile gutters.\n3) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/table semantics/copy intent/filter logic exactly. No data/logic changes; reduced-motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r45.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/safety-compliance/RiskCalibrationSection.tsx",
+        "src/pages/admin/safety-compliance/BriefingComplianceSection.tsx",
+        "src/pages/admin/safety-compliance/SafetyAnalyticsSection.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx",
+        "src/components/admin/safety-analytics/SafetyAnalyticsView.tsx",
+        "src/components/admin/safety-analytics/index.ts",
+        "src/components/admin/safety-analytics/instruments.tsx",
+        "src/components/admin/safety-analytics/roster.tsx",
+        "src/components/admin/safety-analytics/tokens.ts",
+        "src/components/admin/briefing-compliance/ComplianceRateTrend.tsx",
+        "src/components/admin/briefing-compliance/TodayStatusBoard.tsx",
+        "src/components/admin/briefing-compliance/RepeatOffenders.tsx",
+        "src/components/admin/briefing-compliance/index.ts",
+        "src/components/admin/IncidentLoggingModal.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/safety-compliance/RiskCalibrationSection.tsx",
+        "src/pages/admin/safety-compliance/BriefingComplianceSection.tsx",
+        "src/pages/admin/safety-compliance/SafetyAnalyticsSection.tsx",
+        "src/components/admin/safety-analytics/SafetyAnalyticsView.tsx",
+        "src/components/admin/briefing-compliance/ComplianceRateTrend.tsx",
+        "src/components/admin/briefing-compliance/TodayStatusBoard.tsx",
+        "src/components/admin/briefing-compliance/RepeatOffenders.tsx",
+        "src/components/admin/IncidentLoggingModal.tsx",
+        "src/components/admin/safety-analytics/instruments.tsx",
+        "src/components/admin/safety-analytics/roster.tsx",
+        "src/components/admin/safety-analytics/tokens.ts"
+      ]
+    }
+  ]
+}

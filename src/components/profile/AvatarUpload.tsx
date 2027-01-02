@@ -10,14 +10,12 @@
  * - Remove photo functionality
  * - Offline detection
  * 
- * Premium green-themed styling matching ATTS design system.
+ * Square hairline controls matching the CANOPY / ORBITAL design system.
  */
 
 import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Camera, Trash2, Upload, CheckCircle2, AlertCircle, Sparkles, Loader2 } from 'lucide-react';
+import { Trash2, Upload, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
-import { cn } from '../../lib/utils';
 import { useAuth } from '../../contexts/AuthContext';
 import { logger } from '../../lib/logger';
 import { formToast } from '../../lib/formToast';
@@ -261,6 +259,7 @@ export default function AvatarUpload({
   const { user, refreshAvatar } = useAuth();
   const [state, setState] = useState<UploadState>('idle');
   const [progress, setProgress] = useState(0);
+  const [feedback, setFeedback] = useState<{ kind: 'error' | 'success'; message: string } | null>(null);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [imageError, setImageError] = useState(false);
   const [avatarUrlVersion, setAvatarUrlVersion] = useState(0);
@@ -290,14 +289,18 @@ export default function AvatarUpload({
     // Reset input for re-selection
     e.target.value = '';
     
+    setFeedback(null);
+
     // Validate file type
     if (!ACCEPTED_TYPES.includes(file.type)) {
+      setFeedback({ kind: 'error', message: 'Please select a JPEG, PNG, or WebP image.' });
       formToast.error('Invalid File', 'Please select a JPEG, PNG, or WebP image.');
       return;
     }
     
     // Validate file size
     if (file.size > MAX_FILE_SIZE) {
+      setFeedback({ kind: 'error', message: 'Please select an image under 10MB.' });
       formToast.error('File Too Large', 'Please select an image under 10MB.');
       return;
     }
@@ -349,6 +352,7 @@ export default function AvatarUpload({
         setState('cropping');
       } catch (err) {
         const errorMessage = err instanceof Error ? err.message : 'Failed to read the selected file.';
+        setFeedback({ kind: 'error', message: errorMessage });
         formToast.error('Image Error', errorMessage);
         setState('idle');
       }
@@ -359,6 +363,7 @@ export default function AvatarUpload({
   const handleCropComplete = useCallback(async (croppedBlob: Blob) => {
     if (!user?.id) return;
     
+    setFeedback(null);
     setState('uploading');
     setProgress(10);
     
@@ -421,6 +426,7 @@ export default function AvatarUpload({
         is_replacement: !!currentAvatarUrl,
       });
       
+      setFeedback({ kind: 'success', message: 'Your profile photo has been updated!' });
       formToast.success('Photo Updated', 'Your profile photo has been updated!');
       onUploadComplete?.();
       
@@ -439,6 +445,7 @@ export default function AvatarUpload({
         error_type: error instanceof Error ? error.message : 'unknown',
       });
       
+      setFeedback({ kind: 'error', message: 'Failed to upload photo. Please try again.' });
       formToast.error('Upload Failed', 'Failed to upload photo. Please try again.');
       
       setTimeout(() => {
@@ -458,6 +465,7 @@ export default function AvatarUpload({
   const handleRemoveAvatar = useCallback(async () => {
     if (!user?.id || !currentAvatarUrl) return;
     
+    setFeedback(null);
     setState('uploading');
     
     try {
@@ -484,11 +492,13 @@ export default function AvatarUpload({
       // Track telemetry
       track('avatar_removed', {});
       
+      setFeedback({ kind: 'success', message: 'Your profile photo has been removed.' });
       formToast.success('Photo Removed', 'Your profile photo has been removed.');
       setState('idle');
       
     } catch (error) {
       logger.error('[AvatarUpload] Remove failed:', error);
+      setFeedback({ kind: 'error', message: 'Failed to remove photo. Please try again.' });
       formToast.error('Remove Failed', 'Failed to remove photo. Please try again.');
       setState('idle');
     }
@@ -521,11 +531,14 @@ export default function AvatarUpload({
       return;
     }
     setImageError(true);
+    setFeedback({ kind: 'error', message: 'Couldn’t load photo. Please try again.' });
   }, [currentAvatarUrl, refreshAvatar]);
   
+  const busy = state !== 'idle';
+  const controlStyle = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-3 py-2 text-sm font-medium text-bone transition-colors duration-150 hover:border-ember hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-void disabled:cursor-not-allowed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none';
+
   return (
     <>
-      {/* Hidden file input */}
       <input
         ref={fileInputRef}
         type="file"
@@ -535,207 +548,68 @@ export default function AvatarUpload({
         tabIndex={-1}
         aria-hidden="true"
       />
-      
-      {/* Avatar Display & Upload Area */}
-      <div className="relative">
-        {/* Main Avatar */}
-        <motion.div
-          className="relative group cursor-pointer hover:scale-[1.02]"
-          whileTap={{ scale: 0.98 }}
-          onClick={handleAvatarClick}
-        >
-          {/* Outer glow ring */}
-          <motion.div
-            className="absolute -inset-2 rounded-full pointer-events-none"
-            style={{
-              background: 'conic-gradient(from 0deg, transparent 0%, rgba(47,164,90, 0.4) 25%, transparent 50%, rgba(61,220,132, 0.3) 75%, transparent 100%)',
-            }}
-            animate={{ rotate: 360 }}
-            transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
-          />
-          
-          {/* Pulsing glow backdrop */}
-          <motion.div
-            className="absolute inset-0 rounded-full"
-            style={{
-              background: 'radial-gradient(circle, rgba(47,164,90, 0.4) 0%, transparent 70%)',
-              filter: 'blur(15px)',
-            }}
-            animate={{
-              scale: [1, 1.3, 1],
-              opacity: [0.4, 0.7, 0.4],
-            }}
-            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          
-          {/* Avatar container */}
-          <div 
-            className="relative w-28 h-28 rounded-full overflow-hidden border-2 border-emerald-400/50"
-            style={{
-              background: hasAvatar ? 'transparent' : 'linear-gradient(145deg, rgba(18,26,21, 0.95) 0%, rgba(11,16,13, 0.98) 100%)',
-              boxShadow: '0 0 40px rgba(47,164,90, 0.3), inset 0 0 20px rgba(47,164,90, 0.1)',
-            }}
+
+      <div className="relative min-w-0 border border-line-dark bg-void p-4 text-bone" aria-busy={busy}>
+        <div className="flex items-center gap-4">
+          <div
+            className="relative h-28 w-28 shrink-0 rounded-full border border-line-dark bg-surface-2"
           >
-            {/* Image or Initials */}
-            {hasAvatar ? (
-              <img
-                key={currentAvatarUrl ?? 'avatar'}
-                src={avatarImgSrc}
-                alt={name || 'Profile photo'}
-                onError={handleImageError}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <>
-                {/* Inner gradient overlay */}
-                <div 
-                  className="absolute inset-0 opacity-50 pointer-events-none"
-                  style={{
-                    background: 'linear-gradient(145deg, rgba(47,164,90, 0.2) 0%, transparent 50%, rgba(31,122,68, 0.1) 100%)',
-                  }}
+            <span className="absolute inset-0 overflow-hidden rounded-full">
+              {hasAvatar ? (
+                <img
+                  key={currentAvatarUrl ?? 'avatar'}
+                  src={avatarImgSrc}
+                  alt={name || 'Profile photo'}
+                  onError={handleImageError}
+                  className="h-full w-full object-cover"
                 />
-                
-                {/* Initials */}
-                <div className="w-full h-full flex items-center justify-center">
-                  <span className="text-4xl font-bold bg-gradient-to-br from-emerald-200 via-emerald-300 to-emerald-400 bg-clip-text text-transparent">
-                    {initials}
-                  </span>
-                </div>
-              </>
-            )}
-            
-            {/* Upload overlay (on hover or during upload) */}
-            <AnimatePresence>
-              {(state === 'idle' || state === 'selecting' || state === 'uploading' || state === 'success' || state === 'error') && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: state === 'idle' ? 0 : 1 }}
-                  whileHover={{ opacity: state === 'idle' ? 1 : undefined }}
-                  exit={{ opacity: 0 }}
-                  className={cn(
-                    'absolute inset-0 flex flex-col items-center justify-center backdrop-blur-sm transition-opacity',
-                    hasAvatar ? 'bg-black/30' : 'bg-black/60'
-                  )}
-                >
-                  {state === 'selecting' && (
-                    <>
-                      <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-                      <span className="mt-1 text-xs text-white/70">Preparing...</span>
-                    </>
-                  )}
-                  {state === 'uploading' && (
-                    <>
-                      {/* Progress ring */}
-                      <svg className="w-12 h-12 -rotate-90">
-                        <circle
-                          cx="24"
-                          cy="24"
-                          r="20"
-                          stroke="rgba(47,164,90, 0.2)"
-                          strokeWidth="4"
-                          fill="none"
-                        />
-                        <circle
-                          cx="24"
-                          cy="24"
-                          r="20"
-                          stroke="rgb(47, 164, 90)"
-                          strokeWidth="4"
-                          fill="none"
-                          strokeLinecap="round"
-                          strokeDasharray={`${progress * 1.26} 126`}
-                          className="transition-all duration-300"
-                        />
-                      </svg>
-                      <span className="mt-1 text-xs text-white/80">{Math.round(progress)}%</span>
-                    </>
-                  )}
-                  
-                  {state === 'success' && (
-                    <CheckCircle2 className="w-10 h-10 text-emerald-400" />
-                  )}
-                  
-                  {state === 'error' && (
-                    <AlertCircle className="w-10 h-10 text-red-400" />
-                  )}
-                  
-                  {state === 'idle' && (
-                    <>
-                      <Camera className="w-8 h-8 text-white/90" />
-                      <span className="mt-1 text-xs text-white/70">
-                        {hasAvatar ? 'Change' : 'Add Photo'}
-                      </span>
-                    </>
-                  )}
-                </motion.div>
+              ) : (
+                <span role="img" aria-label={name ? `Initials for ${name}` : 'No profile photo'} className="flex h-full w-full items-center justify-center font-display text-4xl font-semibold tracking-[-0.03em]">{initials}</span>
               )}
-            </AnimatePresence>
+            </span>
           </div>
-          
-          {/* Sparkle decorations */}
-          <motion.div
-            className="absolute -top-1 -right-1 pointer-events-none"
-            animate={{ 
-              rotate: [0, 180, 360],
-              scale: [1, 1.2, 1],
-            }}
-            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            <Sparkles className="w-5 h-5 text-emerald-400" />
-          </motion.div>
-          
-          <motion.div
-            className="absolute -bottom-0.5 -left-0.5 pointer-events-none"
-            animate={{ 
-              rotate: [360, 180, 0],
-              scale: [0.8, 1.1, 0.8],
-            }}
-            transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
-          >
-            <Sparkles className="w-3 h-3 text-emerald-300/60" />
-          </motion.div>
-        </motion.div>
-        
-        {/* Action buttons */}
-        <div className="flex items-center justify-center gap-2 mt-4">
-          {hasAvatar && (
-            <motion.button
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              onClick={handleRemoveAvatar}
-              disabled={state !== 'idle'}
-              className="tap-44 relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-300/70 hover:text-red-300 hover:bg-red-500/10 border border-red-500/20 hover:border-red-500/40 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              Remove
-            </motion.button>
-          )}
-          
-          <button
-            onClick={handleAvatarClick}
-            disabled={state !== 'idle' || !isOnline}
-            className="tap-44 relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-emerald-300/70 hover:text-emerald-300 hover:bg-emerald-500/10 border border-emerald-500/20 hover:border-emerald-500/40 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <Upload className="w-3.5 h-3.5" />
+          <div className="min-w-0">
+            <p className="type-instrument text-bone-2">Profile photo</p>
+          </div>
+        </div>
+
+        <div className="mt-4 grid min-w-0 grid-cols-1 gap-2">
+          <button type="button" onClick={handleAvatarClick} disabled={busy || !isOnline} className={controlStyle}>
+            <Upload aria-hidden="true" className="h-4 w-4 shrink-0" />
             {hasAvatar ? 'Change Photo' : 'Upload Photo'}
           </button>
+          {hasAvatar && (
+            <button type="button" onClick={handleRemoveAvatar} disabled={busy || !isOnline} className={controlStyle}>
+              <Trash2 aria-hidden="true" className="h-4 w-4 shrink-0" />Remove
+            </button>
+          )}
         </div>
-        
-        {/* Offline indicator */}
-        {!isOnline && (
-          <p className="mt-2 text-center text-xs text-amber-400/60">
-            You're offline. Connect to upload photos.
+
+        <div className="mt-3 min-h-5 text-sm leading-relaxed text-bone-2" role="status" aria-live="polite">
+          {state === 'selecting' && <span className="flex items-center gap-2"><Loader2 aria-hidden="true" className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" />Preparing...</span>}
+          {state === 'cropping' && <span>Preview &amp; crop photo</span>}
+          {state === 'uploading' && (
+            <div>
+              <p className="mb-2 flex items-center gap-2"><Loader2 aria-hidden="true" className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" /><span className="tabular-nums">Uploading… {Math.round(progress)}%</span></p>
+              <div role="progressbar" aria-label="Photo upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)} className="h-1 w-full bg-surface-3">
+                <div className="h-full bg-ember transition-[width] duration-150 motion-reduce:transition-none" style={{ width: `${progress}%` }} />
+              </div>
+            </div>
+          )}
+          {state === 'idle' && !feedback && <span>JPEG, PNG, WebP · Under 10MB</span>}
+        </div>
+
+        {feedback && (
+          <p role={feedback.kind === 'error' ? 'alert' : 'status'} className={`mt-2 flex items-start gap-2 border p-3 text-sm leading-relaxed ${feedback.kind === 'error' ? 'border-danger text-bone' : 'border-line-dark text-bone'}`}>
+            {feedback.kind === 'error' ? <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-danger" /> : <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-bone" />}
+            <span className="min-w-0 [overflow-wrap:anywhere]">{feedback.message}</span>
           </p>
         )}
+        {!isOnline && <p className="mt-3 text-sm leading-relaxed text-bone-2">You're offline. Connect to upload photos.</p>}
       </div>
-      
-      {/* Image Cropper Modal */}
+
       {state === 'cropping' && selectedImage && (
-        <ImageCropper
-          imageSrc={selectedImage}
-          onCropComplete={handleCropComplete}
-          onCancel={handleCancelCrop}
-        />
+        <ImageCropper imageSrc={selectedImage} onCropComplete={handleCropComplete} onCancel={handleCancelCrop} />
       )}
     </>
   );

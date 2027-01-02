@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useMemo, Suspense, lazy, memo } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, MotionConfig, type Variants } from "framer-motion";
 import { Wrench, ChevronRight, Shield } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { useAuth } from "../../contexts/AuthContext";
@@ -10,7 +10,6 @@ import { logger } from "../../lib/logger";
 import { supabase } from "../../lib/supabaseClient";
 import { AvatarDropdownPortal } from "../../components/dashboard/AvatarDropdownPortal";
 import { EnableNotificationsButton } from "../../components/notifications";
-import { canopy } from "../../lib/glass";
 import { Eyebrow } from "../../components/canopy/Eyebrow";
 import { getDeviceCapabilities } from "../../lib/mobilePerf";
 
@@ -19,21 +18,83 @@ const ThemedAnnouncementCard = lazy(() => import("../../components/ThemedAnnounc
 const FleetAiSummary = lazy(() => import("./components/FleetAiSummary"));
 const PendingDefectsWidget = lazy(() => import("./components/PendingDefectsWidget"));
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px z-[1] !m-0 text-current opacity-50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
+// Adapt shared widgets at this host, preserving their queries and interactions.
+const DASHBOARD_STYLES = `
+  .mechanic-orbital .orbital-embed {
+    --panel: var(--surface-1); --raised: var(--surface-2);
+    --text: var(--bone); --muted: var(--bone-2); --hairline: var(--line-dark);
+    min-width: 0; color: var(--text);
+  }
+  .mechanic-orbital .orbital-paper {
+    --panel: var(--paper); --raised: #E6E4DF;
+    --text: var(--ink); --muted: var(--ink-2); --hairline: var(--line-light);
+    background: var(--paper);
+  }
+  .mechanic-orbital .orbital-embed * {
+    border-radius: 0 !important; box-shadow: none !important;
+    text-shadow: none !important; backdrop-filter: none !important;
+    background-image: none !important; filter: none !important;
+  }
+  .mechanic-orbital .orbital-embed [class*="bg-"] { background-color: var(--panel) !important; }
+  .mechanic-orbital .orbital-embed [class*="border-"] { border-color: var(--hairline) !important; }
+  .mechanic-orbital .orbital-embed [class*="text-"] { color: var(--text) !important; }
+  .mechanic-orbital .orbital-embed :is(p, [class*="text-xs"], [class*="text-sm"]) { color: var(--muted) !important; }
+  .mechanic-orbital .orbital-embed [class*="blur-"] { filter: none !important; }
+  .mechanic-orbital .orbital-embed :is(.font-mono, .type-instrument) { font-size: 11px !important; letter-spacing: .12em; }
+  .mechanic-orbital .orbital-embed :is(.type-numeric, .tabular-nums, .text-3xl, .text-4xl) {
+    font-family: var(--font-numeric); font-variant-numeric: tabular-nums;
+  }
+  .mechanic-orbital .orbital-embed :is(button, a) {
+    min-height: 44px; max-width: 100%;
+    transition: color 150ms, border-color 150ms, background-color 150ms;
+  }
+  .mechanic-orbital .orbital-embed button { background-color: var(--raised) !important; }
+  .mechanic-orbital .orbital-embed :is(button, a):hover { border-color: var(--text) !important; }
+  .mechanic-orbital :is(button, a):focus-visible { outline: 2px solid var(--ember) !important; outline-offset: 2px; }
+  .mechanic-orbital .orbital-embed :is([aria-selected="true"], [aria-pressed="true"], [data-state="active"]) {
+    border-color: var(--ember) !important; color: var(--ember) !important; background-color: #FF3D001A !important;
+  }
+  .mechanic-orbital .orbital-embed :is([aria-selected="true"], [aria-pressed="true"], [data-state="active"]) * { color: var(--ember) !important; }
+  .mechanic-orbital .orbital-embed :is([class*="text-red-"], [class*="text-danger"], [role="alert"]) { color: var(--danger) !important; }
+  .mechanic-orbital .orbital-embed :is([class*="border-red-"], [class*="border-danger"]) { border-color: var(--danger) !important; }
+  .mechanic-orbital .orbital-embed .animate-pulse { animation: none !important; background-color: var(--raised) !important; }
+  .mechanic-orbital .orbital-embed .rounded-full:is(.h-2.w-2, .h-1\\.5.w-1\\.5) {
+    border-radius: 50% !important; background-color: #3DDC84 !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mechanic-orbital *, .mechanic-orbital *::before, .mechanic-orbital *::after {
+      animation: none !important; transition: none !important; transform: none !important;
+      filter: none !important; opacity: 1 !important;
+    }
+  }
+`;
+
 // Compact stagger animation
 const staggerContainer = {
-  hidden: { opacity: 0 },
+  hidden: { opacity: 1 },
   visible: {
     opacity: 1,
     transition: { staggerChildren: 0.04, delayChildren: 0.02 },
   },
 };
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 8 },
+const fadeUp: Variants = {
+  hidden: { opacity: 1, y: 8 },
   visible: { 
     opacity: 1, 
     y: 0,
-    transition: { type: "spring" as const, stiffness: 400, damping: 25 }
+    transition: { duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }
   },
 };
 
@@ -57,20 +118,21 @@ const CompactNavCard = memo(function CompactNavCard({
 
   if (comingSoon) {
     return (
-      <div className="relative rounded-leaf-sm border border-bone-50/[0.06] bg-ink-950/40 overflow-hidden">
-        <div className="flex items-center gap-3 px-3.5 py-3 opacity-75">
-          <div className="w-10 h-10 rounded-leaf-sm bg-bone-50/[0.03] border border-bone-50/[0.08] flex items-center justify-center text-bone-500 flex-shrink-0 [&>img]:max-w-[20px] [&>img]:max-h-[20px] [&>img]:object-contain">
+      <div className="relative overflow-hidden border border-line-light bg-paper text-ink">
+        <FrameTicks />
+        <div className="flex min-h-11 items-center gap-3 px-4 py-3">
+          <div className="w-10 h-10 border border-line-light flex items-center justify-center text-ink-2 flex-shrink-0 [&_svg]:!text-ink-2 [&>img]:max-w-[20px] [&>img]:max-h-[20px] [&>img]:object-contain">
             {icon}
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-sm font-semibold text-white/50 truncate">{title}</span>
-              <span className="text-[9px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-md bg-bone-50/[0.06] text-bone-400 border border-bone-50/[0.1] font-mono flex-shrink-0">
+              <span className="break-words text-sm font-semibold text-ink-2">{title}</span>
+              <span className="type-instrument px-2 py-1 text-ink-2 border border-line-light flex-shrink-0">
                 Soon
               </span>
             </div>
             {description && (
-              <span className="text-[11px] text-bone-500 line-clamp-2 mt-0.5 block">{description}</span>
+              <span className="mt-1 block text-sm text-ink-2">{description}</span>
             )}
           </div>
         </div>
@@ -81,19 +143,19 @@ const CompactNavCard = memo(function CompactNavCard({
   return (
     <motion.button
       onClick={() => navigate(to)}
-      className="group w-full flex items-center gap-3 px-3.5 py-3 rounded-leaf-sm text-left bg-ink-950/60 border border-bone-50/[0.08] hover:border-lime-400/40 hover:bg-ink-900/80 active:scale-[0.99] transition-[border-color,background-color,transform] duration-500 ease-canopy focus:outline-none focus-visible:ring-2 focus-visible:ring-verdant-400/70"
-      whileTap={{ scale: 0.99 }}
+      className="group relative flex min-h-11 w-full items-center gap-3 border border-line-light bg-paper px-4 py-4 text-left text-ink transition-colors duration-150 hover:border-ember hover:bg-ember/10 active:border-ember active:bg-ember/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
     >
-      <div className="w-10 h-10 rounded-leaf-sm bg-verdant-500/15 border border-verdant-400/25 flex items-center justify-center text-lime-300 group-hover:text-lime-200 transition-colors flex-shrink-0 [&>img]:max-w-[22px] [&>img]:max-h-[22px] [&>img]:object-contain">
+      <FrameTicks />
+      <div className="w-10 h-10 border border-line-light flex items-center justify-center text-ink-2 group-hover:text-ember transition-colors motion-reduce:transition-none flex-shrink-0 [&_svg]:!text-ink-2 group-hover:[&_svg]:!text-ember [&>img]:max-w-[22px] [&>img]:max-h-[22px] [&>img]:object-contain">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <span className="text-sm font-semibold text-white/95 group-hover:text-white truncate block">{title}</span>
+        <span className="block break-words text-base font-semibold text-ink group-hover:text-ember">{title}</span>
         {description && (
-          <span className="text-[11px] text-bone-400 group-hover:text-bone-300 truncate block mt-0.5">{description}</span>
+          <span className="mt-1 block text-sm text-ink-2">{description}</span>
         )}
       </div>
-      <ChevronRight className="w-4 h-4 text-bone-500 group-hover:text-lime-300 group-hover:translate-x-0.5 transition-all flex-shrink-0" />
+      <ChevronRight aria-hidden className="w-4 h-4 text-ink-2 group-hover:text-ember transition-colors motion-reduce:transition-none flex-shrink-0" />
     </motion.button>
   );
 });
@@ -113,9 +175,9 @@ const QuickActionGrid = memo(function QuickActionGrid() {
   
   return (
     <motion.div 
-      className="grid grid-cols-2 gap-2"
+      className="grid grid-cols-1 gap-3 sm:grid-cols-2"
       variants={shouldReduceMotion ? undefined : staggerContainer}
-      initial="hidden"
+      initial={shouldReduceMotion ? false : "hidden"}
       animate="visible"
     >
       {quickActions.map((action) => (
@@ -123,18 +185,18 @@ const QuickActionGrid = memo(function QuickActionGrid() {
           key={action.to}
           onClick={() => navigate(action.to)}
           variants={shouldReduceMotion ? undefined : fadeUp}
-          className={`group relative overflow-hidden rounded-leaf-sm px-3 py-4 text-sm font-semibold transition-[border-color,background-color,transform] duration-500 ease-canopy active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-verdant-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 ${
+          className={`group relative flex min-h-16 items-center gap-3 border px-5 py-4 text-left text-sm font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ${
             action.primary
-              ? "border border-bone-50/30 bg-[linear-gradient(135deg,#F4F7F2_0%,#D2FFA3_100%)] text-ink-950 shadow-[0_2px_6px_rgba(0,0,0,0.5),0_18px_36px_-18px_rgba(184,255,122,0.8)] hover:shadow-glow-lime"
-              : "border border-bone-50/[0.1] bg-ink-950/60 text-bone-100 hover:border-lime-400/50 hover:bg-ink-900/80"
+              ? "border-ember bg-ember text-white hover:bg-[#d93400]"
+              : "border-line-dark bg-surface-1 text-bone hover:border-bone-2 hover:bg-surface-2"
           }`}
-          whileTap={{ scale: 0.97 }}
         >
-          <div className="flex flex-col items-center gap-1.5">
-            <div className={action.primary ? "text-ink-950" : "text-lime-300"}>
+          <FrameTicks />
+          <div className="flex min-w-0 items-center gap-3">
+            <div aria-hidden className="shrink-0">
               {action.icon}
             </div>
-            <span className="truncate font-mono text-[10px] uppercase tracking-[0.18em]">{action.label}</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.12em]">{action.label}</span>
           </div>
         </motion.button>
       ))}
@@ -156,18 +218,19 @@ const NavSection = memo(function NavSection({
   const shouldReduceMotion = caps.prefersReducedMotion || caps.isLowEnd;
 
   return (
-    <section className="rounded-leaf border border-bone-50/[0.08] bg-ink-900/70 overflow-hidden shadow-slab">
-      <div className="px-4 pt-3.5 pb-2.5 border-b border-bone-50/[0.06]">
+    <section className="relative overflow-hidden border border-line-light bg-paper text-ink">
+      <FrameTicks />
+      <div className="border-b border-line-light px-4 py-4">
         <div className="flex items-center gap-2">
-          <div className="w-0.5 h-4 rounded-full bg-lime-400 flex-shrink-0" />
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-lime-300/80">{title}</p>
+          <div aria-hidden className="h-3 w-px shrink-0 bg-ink-2" />
+          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">{title}</p>
         </div>
       </div>
-      <div className="p-2.5 space-y-1.5">
+      <div className="p-3 sm:p-4">
         <motion.div
-          className="space-y-1.5"
+          className="space-y-2"
           variants={shouldReduceMotion ? undefined : staggerContainer}
-          initial="hidden"
+          initial={shouldReduceMotion ? false : "hidden"}
           animate="visible"
         >
           {cards.map((card) => (
@@ -261,7 +324,7 @@ export default function MechanicDashboard() {
   if (unauthorized) {
     return (
       <DashboardLayout title="Mechanic Panel" pageHeading>
-        <div className="max-w-xl mx-auto mt-10 text-center text-sm text-gray-300">
+        <div role="alert" className="mx-auto mt-5 max-w-[1320px] border border-danger/40 bg-surface-1 px-5 py-6 text-sm text-danger sm:px-8">
           You do not have permission to view the mechanic panel.
         </div>
       </DashboardLayout>
@@ -270,34 +333,33 @@ export default function MechanicDashboard() {
 
   return (
     <DashboardLayout title="Mechanic Panel" pageHeading>
-      <div className="w-full max-w-2xl mx-auto px-3 sm:px-4 pb-6 pt-2 sm:pt-4">
+      <MotionConfig reducedMotion="user">
+      <div className="mechanic-orbital mx-auto w-full min-w-0 max-w-[1320px] pb-8 pt-3 text-bone sm:pt-5">
+        <style>{DASHBOARD_STYLES}</style>
         
         {/* ============ COMPACT HERO HEADER ============ */}
         <motion.header
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 1 }}
+          animate={{ opacity: 1 }}
           className="mb-4"
         >
-          <div className={`${canopy.hero} px-5 py-6 sm:px-7 sm:py-7`}>
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -left-20 -top-28 h-64 w-64 rounded-full blur-3xl"
-              style={{ background: 'radial-gradient(circle, rgba(210,255,163,0.26) 0%, transparent 70%)' }}
-            />
+          <div className="relative border border-line-dark bg-surface-1 px-4 py-5 sm:px-6 sm:py-6">
+            <FrameTicks />
 
             <div className="relative flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
-                <Eyebrow tone="lime" rule={false}>
+                <div className="[&_*]:!text-bone-2 [&_*]:!text-[11px]">
+                <Eyebrow rule={false}>
                   <span className="inline-flex items-center gap-2">
                     <Wrench className="h-3 w-3" aria-hidden />
                     Mechanic{role === "admin" ? " · admin access" : ""}
                   </span>
                 </Eyebrow>
-                <h1 className="type-display mt-4 truncate text-[clamp(1.9rem,5vw,3rem)] font-light text-bone-50">
-                  Hey, <span className="italic text-lime-300 text-glow">{firstName}</span>
+                </div>
+                <h1 className="type-novel mt-3 break-words text-[clamp(1.9rem,5vw,3.5rem)] text-bone">
+                  Hey, <span className="type-editorial-alt text-bone">{firstName}</span>
                 </h1>
-                <p className="mt-2 text-sm text-bone-300">Keep the fleet running smooth.</p>
+                <p className="mt-3 text-sm text-bone-2">Keep the fleet running smooth.</p>
               </div>
 
               <div className="relative z-10 shrink-0">
@@ -316,89 +378,87 @@ export default function MechanicDashboard() {
 
         {/* ============ QUICK ACTIONS ============ */}
         <motion.section
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.05 }}
+          initial={{ opacity: 1 }}
+          animate={{ opacity: 1 }}
           className="mb-4"
         >
           <QuickActionGrid />
         </motion.section>
 
         {/* ============ MAIN CONTENT ============ */}
-        <div className="space-y-3">
+        <div className="space-y-4 sm:space-y-6">
           
           {/* Announcements - Compact */}
           <motion.section
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 1 }}
           >
             <Suspense fallback={
-              <div className="rounded-leaf-sm border border-bone-50/[0.06] bg-ink-950/60 p-4 animate-pulse">
+              <div role="status" aria-label="Loading announcements" className="relative border border-line-light bg-paper p-4">
+                <FrameTicks />
                 <div className="flex items-center gap-2 mb-2">
-                  <div className="w-4 h-4 rounded bg-bone-50/10" />
-                  <div className="h-3 w-20 bg-white/10 rounded-full" />
+                  <div className="w-4 h-4 bg-ink/15" />
+                  <div className="h-3 w-20 bg-ink/15" />
                 </div>
                 <div className="space-y-1.5">
-                  <div className="h-3 w-full bg-white/10 rounded-full" />
-                  <div className="h-3 w-2/3 bg-white/10 rounded-full" />
+                  <div className="h-3 w-full bg-ink/15" />
+                  <div className="h-3 w-2/3 bg-ink/15" />
                 </div>
               </div>
             }>
-              <ThemedAnnouncementCard theme="ember" />
+              <div className="orbital-embed orbital-paper relative"><FrameTicks /><ThemedAnnouncementCard theme="ember" /></div>
             </Suspense>
           </motion.section>
 
           {/* Fleet AI Summary */}
           <motion.section
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.15 }}
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 1 }}
           >
             <Suspense fallback={
-              <div className="rounded-xl border border-purple-500/15 bg-purple-900/10 p-4 animate-pulse">
+              <div role="status" aria-label="Loading fleet summary" className="relative border border-line-dark bg-surface-1 p-4">
+                <FrameTicks />
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="w-8 h-8 rounded-lg bg-purple-500/20" />
-                  <div className="h-4 w-24 bg-white/10 rounded-full" />
+                  <div className="w-8 h-8 bg-bone/15" />
+                  <div className="h-4 w-24 bg-bone/15" />
                 </div>
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="h-14 rounded-lg bg-white/5" />
-                  <div className="h-14 rounded-lg bg-white/5" />
-                  <div className="h-14 rounded-lg bg-white/5" />
+                  <div className="h-14 bg-bone/10" />
+                  <div className="h-14 bg-bone/10" />
+                  <div className="h-14 bg-bone/10" />
                 </div>
               </div>
             }>
-              <FleetAiSummary />
+              <div className="orbital-embed relative"><FrameTicks /><FleetAiSummary /></div>
             </Suspense>
           </motion.section>
 
           {/* Pending Defects Widget - Jidoka Maintenance */}
           <motion.section
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.18 }}
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 1 }}
           >
             <Suspense fallback={
-              <div className="rounded-leaf-sm border border-bone-50/[0.06] bg-ink-950/60 p-4 animate-pulse">
+              <div role="status" aria-label="Loading pending defects" className="relative border border-line-light bg-paper p-4">
+                <FrameTicks />
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="w-8 h-8 rounded-lg bg-bone-50/10" />
-                  <div className="h-4 w-32 bg-white/10 rounded-full" />
+                  <div className="w-8 h-8 bg-ink/15" />
+                  <div className="h-4 w-32 bg-ink/15" />
                 </div>
                 <div className="space-y-2">
-                  <div className="h-12 rounded-lg bg-white/5" />
-                  <div className="h-12 rounded-lg bg-white/5" />
+                  <div className="h-12 bg-ink/10" />
+                  <div className="h-12 bg-ink/10" />
                 </div>
               </div>
             }>
-              <PendingDefectsWidget />
+              <div className="orbital-embed orbital-paper relative"><FrameTicks /><PendingDefectsWidget /></div>
             </Suspense>
           </motion.section>
 
           {/* Navigation Cards - Collapsible sections */}
           <motion.section
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.2 }}
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 1 }}
             className="space-y-4"
           >
             {/* Common Features */}
@@ -415,17 +475,17 @@ export default function MechanicDashboard() {
 
           {/* Notifications Toggle - Minimal */}
           <motion.section
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.25 }}
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 1 }}
             className="pt-2"
           >
-            <div className="flex justify-center">
+            <div className="orbital-embed flex justify-center">
               <EnableNotificationsButton variant="ember" />
             </div>
           </motion.section>
         </div>
       </div>
+      </MotionConfig>
     </DashboardLayout>
   );
 }

@@ -76,20 +76,20 @@ export default function RepeatOffenders({
 
   if (isLoading) {
     return (
-      <div className="min-h-[200px] w-full animate-pulse rounded-lg bg-white/[0.05]" aria-hidden />
+      <div className="min-h-[200px] w-full animate-pulse motion-reduce:animate-none rounded-none bg-bone/10" aria-hidden />
     );
   }
 
   if (error) {
     return (
       <>
-        <p className="text-sm text-red-300" role="alert">
+        <p className="text-sm text-danger" role="alert">
           {error.message}
         </p>
         <button
           type="button"
           onClick={() => refetch()}
-          className="mt-2 text-sm font-medium text-amber-400 hover:text-amber-300 focus-visible:outline focus-visible:ring-2 focus-visible:ring-amber-400/50 rounded px-2 py-1"
+          className="min-h-11 mt-2 border border-line-dark text-sm font-medium text-bone-2 hover:text-bone-2 focus-visible:outline focus-visible:ring-2 focus-visible:ring-ember rounded-none px-2 py-1"
         >
           Retry
         </button>
@@ -99,7 +99,7 @@ export default function RepeatOffenders({
 
   if (top.length === 0) {
     return (
-      <p className="text-sm text-white/50 py-4">
+      <p className="text-sm text-bone-2 py-4">
         No missed briefings in the last 30 days.
       </p>
     );
@@ -108,38 +108,38 @@ export default function RepeatOffenders({
   const showTopOfN = totalUsersWithMisses > TOP_N;
 
   return (
-    <div data-testid="briefing-repeat-offenders" className="min-w-0">
+    <div data-testid="briefing-repeat-offenders" className="min-w-0 bg-paper p-3 text-ink border border-line-light [overflow-wrap:anywhere]">
       {showTopOfN && (
-        <p className="text-xs text-white/50 mb-2">
+        <p className="text-xs text-ink-2 mb-2">
           Showing top {TOP_N} of {totalUsersWithMisses}
         </p>
       )}
-      <div className="rounded-lg border border-white/5 overflow-hidden">
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-900/95 text-[0.65rem] uppercase text-white/60 border-b border-white/10 font-mono font-medium tracking-[0.14em]">
+      <div className="rounded-none border border-line-light overflow-hidden">
+        <div className="hidden md:block min-w-0">
+          <table className="w-full table-fixed text-sm">
+            <thead className="bg-paper-2 text-[11px] uppercase text-ink-2 border-b border-line-light font-mono font-medium tracking-[0.14em]">
               <tr>
-                <th className="px-3 py-2 text-left">Name</th>
-                <th className="px-3 py-2 text-left">Crew</th>
-                <th className="px-3 py-2 text-left">Missed</th>
+                <th className="min-h-11 px-3 py-3 text-left">Name</th>
+                <th className="min-h-11 px-3 py-3 text-left">Crew</th>
+                <th className="min-h-11 px-3 py-3 text-left">Missed</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5 text-white/90">
+            <tbody className="divide-y divide-line-light text-ink-2">
               {top.map((row, index) => (
                 <tr
                   key={row.user_id}
                   className={
                     index === 0
-                      ? "hover:bg-white/[0.03] bg-amber-500/5"
-                      : "hover:bg-white/[0.03]"
+                      ? "hover:bg-paper-2 bg-paper-2"
+                      : "hover:bg-paper-2"
                   }
                 >
-                  <td className="px-3 py-2 font-medium text-white">
+                  <td className="min-h-11 px-3 py-3 font-medium text-ink">
                     {row.full_name ?? "—"}
                   </td>
-                  <td className="px-3 py-2 text-white/80">{row.crew_name ?? "—"}</td>
-                  <td className="px-3 py-2">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded font-semibold text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  <td className="min-h-11 px-3 py-3 text-ink-2">{row.crew_name ?? "—"}</td>
+                  <td className="min-h-11 px-3 py-3">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-none font-semibold text-xs bg-paper-2 text-ink-2 border border-line-light">
                       {row.missedCount}
                     </span>
                   </td>
@@ -152,16 +152,16 @@ export default function RepeatOffenders({
           {top.map((row, index) => (
             <div
               key={row.user_id}
-              className={`rounded-lg border p-3 space-y-1.5 ${
+              className={`rounded-none border p-3 space-y-1.5 ${
                 index === 0
-                  ? "border-amber-500/20 bg-amber-500/5"
-                  : "border-white/10 bg-white/[0.03]"
+                  ? "border-line-light bg-paper-2"
+                  : "border-line-light bg-paper-2"
               }`}
             >
-              <p className="font-medium text-white">{row.full_name ?? "—"}</p>
-              <p className="text-xs text-white/60">Crew: {row.crew_name ?? "—"}</p>
+              <p className="font-medium text-ink">{row.full_name ?? "—"}</p>
+              <p className="text-xs text-ink-2">Crew: {row.crew_name ?? "—"}</p>
               <p className="text-xs">
-                <span className="inline-flex items-center px-2 py-0.5 rounded font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-none font-semibold bg-paper-2 text-ink-2 border border-line-light">
                   {row.missedCount} missed
                 </span>
               </p>

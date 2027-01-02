@@ -1,8 +1,18 @@
-import { motion } from 'framer-motion';
 import type { EmergencyType, EmergencyProtocol } from '../../config/emergency/types';
 
 const FOCUS_RING =
-  'focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900';
+  'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember';
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 interface EmergencyTriageProps {
   protocols: EmergencyProtocol[];
@@ -10,80 +20,57 @@ interface EmergencyTriageProps {
   onToggle: (type: EmergencyType) => void;
 }
 
-const buttonVariants = {
-  hidden: { opacity: 0, y: 12, scale: 0.95 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { delay: i * 0.05, duration: 0.35, ease: [0.25, 0.1, 0.25, 1] as const },
-  }),
-};
-
 export default function EmergencyTriage({
   protocols,
   selectedTypes,
   onToggle,
 }: EmergencyTriageProps) {
   return (
-    <div role="region" aria-label="Emergency type selection" className="space-y-4">
+    <div role="region" aria-label="Emergency type selection" className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 px-5 text-bone sm:px-8 [overflow-wrap:anywhere]">
       <div>
-        <h2 className="text-lg font-bold text-white">What&apos;s happening?</h2>
+        <h2 className="type-novel text-[clamp(1.5rem,4vw,2rem)] leading-tight text-bone">What&apos;s <em className="type-editorial-alt font-normal">happening?</em></h2>
         {protocols.length > 1 && (
-          <p className="text-slate-400 text-sm mt-1">
+          <p className="text-bone-2 text-sm mt-1">
             Multiple emergencies? Tap all that apply.
           </p>
         )}
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {protocols.map((p, i) => {
+      {protocols.length === 0 && (
+        <p className="border border-dashed border-line-dark bg-surface-1 p-5 text-sm text-bone-2">
+          No emergency procedures are listed. Call 911 for immediate assistance.
+        </p>
+      )}
+      <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3">
+        {protocols.map((p) => {
           const isSelected = selectedTypes.has(p.type);
           return (
-            <motion.button
+            <button
               key={p.type}
               type="button"
               onClick={() => onToggle(p.type)}
               className={`
-                emergency-triage-button
-                flex flex-col items-center justify-center gap-2
-                py-5 px-4
-                rounded-xl
-                min-h-[88px]
-                transition-colors duration-150
+                emergency-triage-button relative flex min-h-[104px] min-w-0 flex-col
+                items-center justify-center gap-2 border p-4 text-center
+                transition-colors duration-150 motion-reduce:transition-none
+                disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-dark
+                disabled:bg-surface-1 disabled:text-bone-2
                 ${FOCUS_RING}
-                ${
-                  isSelected
-                    ? p.type === 'equipment-fire'
-                      ? 'bg-[linear-gradient(90deg,rgba(107,138,31,0.55)_0%,rgba(47,95,72,0.55)_2%)] border-2 border-amber-600/80 text-white shadow-[0_0_18px_rgba(220,38,38,0.3),0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)]'
-                      : 'bg-gradient-to-b from-red-800/90 to-red-900/90 border-2 border-red-500 text-white shadow-[0_0_18px_rgba(220,38,38,0.3),0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)]'
-                    : p.type === 'medical'
-                      ? 'bg-[linear-gradient(rgba(178,6,6,0.05),rgba(178,6,6,0.05)),linear-gradient(to_bottom,var(--tw-gradient-from),var(--tw-gradient-to))] from-slate-750 to-slate-800 border-2 border-slate-600/80 text-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.2),0_6px_20px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.04)]'
-                      : 'bg-gradient-to-b from-slate-750 to-slate-800 border-2 border-slate-600/80 text-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.2),0_6px_20px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.04)]'
-                }
+                ${isSelected
+                  ? 'border-ember bg-ember/10 text-ember'
+                  : 'border-line-dark bg-surface-1 text-bone hover:border-bone/40 hover:bg-surface-2'}
               `}
-              variants={buttonVariants}
-              initial="hidden"
-              animate="visible"
-              custom={i}
-              whileHover={{
-                y: -2,
-                boxShadow: isSelected
-                  ? '0 0 24px rgba(220,38,38,0.4), 0 4px 12px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)'
-                  : '0 2px 6px rgba(0,0,0,0.25), 0 12px 32px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.06)',
-              }}
-              whileTap={{ scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 25 }}
               aria-pressed={selectedTypes.size > 1 ? isSelected : undefined}
               aria-label={`${p.label} emergency`}
             >
+              <FrameTicks />
               <span aria-hidden="true" className="text-3xl">
                 {p.icon}
               </span>
               <span className="text-xs sm:text-sm font-semibold text-center leading-tight">
                 {p.label}
               </span>
-            </motion.button>
+            </button>
           );
         })}
       </div>

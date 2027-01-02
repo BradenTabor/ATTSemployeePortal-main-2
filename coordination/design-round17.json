@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r17.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "routes-r17",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 17 route-loading fix for ATTS CANOPY/ORBITAL (round-15 feedback docs/design/review/round15-feedback.md \u2014 Opus 4.25 PASS; Astra F6=3: identical full-screen loading panels, navigation not retained during loading). Read coordination/design-contract-r17.md, docs/design/review/round15-feedback.md, src/routes/index.tsx, src/components/LoadingScreen.tsx, src/layouts/DashboardLayout.tsx, src/pages/PageWrapper.tsx (or wherever PageWrapper lives) and src/index.css first.\n\nEdit ONLY src/routes/index.tsx and src/components/LoadingScreen.tsx.\n\n1) Route Suspense fallback should keep the app shell/navigation visible for authenticated routes: instead of swapping the whole app for the full-screen LoadingScreen during lazy route chunk loads, render a shell-preserving fallback (e.g. a RouteFallback component in routes/index.tsx or LoadingScreen with a variant) that renders the same chrome (InstrumentBar/DashboardLayout or a lightweight header with brand + current section) and route-specific skeleton placeholder shapes (header lines + KPI cards/list rows per route if feasible; otherwise generic content skeleton) so navigation stays available while a page chunk loads. Keep the branded LoadingScreen for initial boot/public/auth only (or as a content-area skeleton). Do not break route guards, lazy imports, AnimatePresence/AppErrorBoundary, protected routes, redirects or PageWrapper.\n2) LoadingScreen: replace the green progress bar with ember #FF3D00 + blueprint hairline sweep (no green/emerald outside live status dots); keep reduced-motion static state; keep brand look for boot.\n3) Ensure skeleton is square hairline, matches surface/void, no shimmer that violates reduced motion (fallback static); keep aria-busy/labels.\n4) Verify typecheck/lint/unit/build; route/guard tests may exist \u2014 add none; keep everything compiling.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r17.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round15-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/routes/index.tsx",
+        "src/components/LoadingScreen.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/SessionOverlay.tsx",
+        "tests/vitest.config.ts"
+      ],
+      "outputs": [
+        "src/routes/index.tsx",
+        "src/components/LoadingScreen.tsx"
+      ]
+    },
+    {
+      "id": "chrome-r17",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 17 chrome + design-token consistency for ATTS CANOPY/ORBITAL (round-15 feedback docs/design/review/round15-feedback.md \u2014 Opus 4.25 PASS). Read coordination/design-contract-r17.md, docs/design/review/round15-feedback.md, src/index.css, src/components/ReturnButton.tsx, src/components/manual-awards/ManualAwardsShell.tsx, src/components/CollectPointsButton.tsx, src/layouts/DashboardLayout.tsx first.\n\nEdit ONLY src/index.css, src/components/ReturnButton.tsx, src/components/manual-awards/ManualAwardsShell.tsx, src/components/CollectPointsButton.tsx, src/layouts/DashboardLayout.tsx.\n\n1) Bottom dock: add a subtle scrim/fade (solid hairline or gradient only ABOVE the bar, not dimming cards) so content visually tucks under the solid bar rather than being 'sliced'; reduce desktop bar height to ~48px (mobile keep 56-68px with safe area); confirm scroll container bottom padding/scroll-padding leaves the last row fully visible above the bar on every page.\n2) Global CSS tokens in index.css: define ONE square focus-visible ring (outline: 2px solid ember, outline-offset: 2px; square, no rounded box-shadow; works on dark and paper) and apply to :focus-visible globally (override ring utilities where needed); define one disabled utility (e.g. .canopy-disabled / [disabled] base) with transparent/void background, dashed 1px border line-dark, muted bone-2 text (~65% opacity), cursor-not-allowed, no solid fill \u2014 used by buttons/inputs when disabled (do not break existing components; they can adopt classes; keep aria).\n3) Remove any remaining green/emerald accent in these chrome files (verdant only for live/success dots).\n4) Keep all handlers/routes/aria/data-testids; reduced-motion respected.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r17.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round15-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/components/ReturnButton.tsx",
+        "src/components/manual-awards/ManualAwardsShell.tsx",
+        "src/components/CollectPointsButton.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx",
+        "tests/vitest.config.ts"
+      ],
+      "outputs": [
+        "src/index.css",
+        "src/components/ReturnButton.tsx",
+        "src/components/manual-awards/ManualAwardsShell.tsx",
+        "src/components/CollectPointsButton.tsx",
+        "src/layouts/DashboardLayout.tsx"
+      ]
+    },
+    {
+      "id": "admin-r17",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 17 mobile admin polish for ATTS CANOPY/ORBITAL (round-15 feedback docs/design/review/round15-feedback.md \u2014 Opus 4.25 PASS; D7: tabs cut off at '03 NA', tree near-invisible smudge on mobile). Read coordination/design-contract-r17.md, docs/design/review/round15-feedback.md, src/pages/admin/AdminDashboard.tsx, src/components/canopy/SectionRail.tsx and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminDashboard.tsx and src/components/canopy/SectionRail.tsx.\n\n1) Mobile section navigation discoverability: tabs still cut off hard ('03 NA'). Add an explicit overflow affordance and/or accessible section menu: e.g. an ember-bordered 'Sections' / 'More' button that opens an accessible square hairline menu listing all section titles (with active state, keyboard/Escape support, aria-expanded), while keeping horizontal tabs with clean edge fade + partial peek; ensure all sections reachable and no hard clip on \u2264390px. Alternatively use the menu as primary mobile nav + compact active label. Keep desktop rail unchanged.\n2) Mobile tree: currently reads as a faint smudge beside the copy. Either remove it on mobile (md:hidden / hidden below sm) and rely on blueprint motif/glow, or give it a deliberate visible crop like mobile sign-in (clear silhouette peeking, opacity visible, not behind body text). Choose the cleaner option; keep desktop hero full.\n3) Keep all hooks/guards/SECTION_IDS/aria/copy/handlers; reduced-motion; square hairline design.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r17.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round15-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/canopy/SectionRail.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx",
+        "tests/vitest.config.ts"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/canopy/SectionRail.tsx"
+      ]
+    },
+    {
+      "id": "announcements-r17",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 17 Announcements layout polish for ATTS CANOPY/ORBITAL (round-15 feedback docs/design/review/round15-feedback.md \u2014 Opus 4.25 PASS). Read coordination/design-contract-r17.md, docs/design/review/round15-feedback.md, src/pages/Announcements.tsx and src/index.css first.\n\nEdit ONLY src/pages/Announcements.tsx.\n\n1) Tighten the desktop header/toolbar: put search, filters and sync control on ONE row (or a compact two-row hairline toolbar) and use the hero's empty centre meaningfully (e.g. latest broadcast preview / broadcast stats from existing data) or reduce the hero height so the toolbar/cards rise; remove wide dead zones.\n2) Raise hero tree illustration depth/detail/glow closer to sign-in/admin (varied line weights, dotted texture, soft glow, brighter strokes); keep clear of text.\n3) Fix low-contrast active labels: small orange-on-maroon text and small orange on pale paper chip must reach >=4.5:1 \u2014 use ink text on paper selected chip or bone/paper text on dark with ember indicator; check every selected chip/active filter and pill.\n4) Keep unified paper token, ink ticks inside paper, mobile wrap/placeholder/offline notice, all hooks/handlers/ids/aria.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r17.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round15-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/Announcements.tsx",
+        "src/components/AnnouncementDetailModal.tsx",
+        "tests/vitest.config.ts"
+      ],
+      "outputs": [
+        "src/pages/Announcements.tsx"
+      ]
+    },
+    {
+      "id": "forms-profile-r17",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 17 Forms/Profile/Auth polish for ATTS CANOPY/ORBITAL (round-15 feedback docs/design/review/round15-feedback.md \u2014 Opus 4.25 PASS; D6: disabled styles differ across screens; D4: profile card-within-card; D8: inner illustrations flat). Read coordination/design-contract-r17.md, docs/design/review/round15-feedback.md, src/pages/forms/Forms.tsx, src/pages/Profile.tsx, src/pages/home/AuthForm.tsx, src/pages/home/useAuthForm.ts and src/index.css first.\n\nEdit ONLY src/pages/forms/Forms.tsx, src/pages/Profile.tsx, src/pages/home/AuthForm.tsx, src/pages/home/useAuthForm.ts.\n\n1) Unified disabled style: use the contract's ONE disabled treatment everywhere in these files (transparent/void fill, dashed 1px line-dark border, muted bone-2 text ~65%, cursor-not-allowed) \u2014 change offline/sign-in disabled button from solid black, Sync Feed from grey, and profile disabled from any alternative to this single dashed pattern; ensure disabled attribute + aria remains.\n2) Profile: flatten the card-within-card paper header \u2014 make the paper header a full-bleed band within the page or the top section of a single parent panel (no nested card on card); keep hierarchy/readability and mobile layout.\n3) Raise inner illustrations on forms/profile to sign-in depth (varied line weights, soft blueprint glow, dotted point-cloud, clear silhouette) and vary motifs slightly per screen; keep them behind heading only and clear of content.\n4) Ensure focus-visible uses square ember ring consistent with index.css (remove rounded focus rings if any); keep offline single-message sign-in state, all hooks/ids/aria/handlers/labels.\n5) Desktop secondary >=14px, contrast >=0.72; keep selected chips/paper ticks unified.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r17.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round15-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx",
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/useAuthForm.ts",
+        "src/components/profile/AvatarUpload.tsx",
+        "tests/vitest.config.ts"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx",
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/useAuthForm.ts"
+      ]
+    }
+  ]
+}

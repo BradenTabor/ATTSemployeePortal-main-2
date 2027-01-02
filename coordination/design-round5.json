@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "concurrency": 2,
+  "contract": "coordination/design-contract-r5.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "shell-restyle",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Restyle the shared ATTS app shell to the CANOPY / ORBITAL design system. Read coordination/design-contract-r5.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, tailwind.config.js, src/components/canopy/InstrumentBar.tsx, SectionRail.tsx, Understory.tsx, UnderstoryGL.tsx, src/layouts/DashboardLayout.tsx and src/components/canopy/BrandMark.tsx first.\n\nEdit ONLY your declared outputs: InstrumentBar.tsx, SectionRail.tsx, Understory.tsx, UnderstoryGL.tsx, DashboardLayout.tsx. Do not touch auth files, design primitives, index.css or tailwind.config.js.\n\n1) InstrumentBar (top app bar): rebuild as a crisp hairline instrument rail in CANOPY / ORBITAL. Void/dark transparent background, 1px bottom hairline (keep the animated rule draw), square shapes \u2014 remove rounded-full pills and glow. Brand left (square hairline tile or plain mark, Bricolage 'All Terrain' + mono 'TREE SERVICE \u00b7 PORTAL' meta in --bone-2). Right: Central clock in Martian Mono (time + CT + date) with tabular numerals; LINK/OFFLINE status as a square hairline chip with a verdant dot (keep aria-live); role chip as a square hairline chip with a square monogram tile (initials) + mono role; keep the brand link to getRoleDashboard(role), props title/hideTitle/className and the optional page title in Bricolage display (tight tracking). Secondary text >= rgba(224,222,215,0.66) and >= 11px.\n\n2) SectionRail: replace the rounded/full/chip look with a square hairline numbered index: desktop vertical rail with rows separated by hairlines, mono numbers, active state = 2px ember or verdant left bar + brighter type (no rounded pills, no glow shadows); mobile horizontal strip of square hairline chips (mono uppercase 11px) with active ember/verdant underline. Keep all props, button semantics, aria-current and counts (count badges square/outlined, no rounded-full).\n\n3) DashboardLayout: keep behavior and data-scroll-container; refine wrapper to CANOPY / ORBITAL \u2014 no glass, consistent page gutters, hairline max-width layout; ensure content sits over the new atmosphere cleanly. Keep skip link/title behavior, CertificationResultOverlay Suspense intact.\n\n4) Understory / UnderstoryGL (global atmosphere): move from green forest fog to a subtle deep-space CANOPY / ORBITAL atmosphere: near-black void base (#040605 \u2192 #0B100D), very low-opacity blueprint-blue (#00A1FF) and verdant glow fields, faint starfield/point grain or faint hairline grid, no green blobs. Keep it subtle (text must stay legible), keep the CSS fallback + lazy WebGL2 loading + reduced-motion/low-end behavior; adjust shader colors/opacity only (don't redraw the pipeline).\n\nRun bash scripts/design/check.sh typecheck, lint, unit, build and fix until all pass. Report changes in 5 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r5.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/components/canopy/InstrumentBar.tsx",
+        "src/components/canopy/SectionRail.tsx",
+        "src/components/canopy/Understory.tsx",
+        "src/components/canopy/UnderstoryGL.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/canopy/BrandMark.tsx",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/components/canopy/InstrumentBar.tsx",
+        "src/components/canopy/SectionRail.tsx",
+        "src/components/canopy/Understory.tsx",
+        "src/components/canopy/UnderstoryGL.tsx",
+        "src/layouts/DashboardLayout.tsx"
+      ]
+    },
+    {
+      "id": "admin-dashboard-restyle",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Restyle the ATTS Admin Dashboard (/admin) to the CANOPY / ORBITAL design system. Read coordination/design-contract-r5.md, docs/design/design-system.md, docs/design/tokens.json, src/pages/admin/AdminDashboard.tsx, src/components/dashboard/AdminKpiBand.tsx, AdminQuickAccess.tsx, src/components/canopy/SectionRail.tsx and src/index.css first.\n\nEdit ONLY your declared outputs: src/pages/admin/AdminDashboard.tsx, src/components/dashboard/AdminKpiBand.tsx, src/components/dashboard/AdminQuickAccess.tsx. Another job owns InstrumentBar/SectionRail/Understory/DashboardLayout \u2014 do not edit them.\n\nGoal: the page should read as the CANOPY / ORBITAL design language (void + hairline frames, square corners, editorial Bricolage display + Fraunces italic accent + mono eyebrows, verdant/ember/blueprint accents, warm paper allowed for reading blocks), replacing the old green glass CANOPY look.\n\nSpecifics:\n1) Page frame + left rail: remove the glassy `bg-ink-950/60 backdrop-blur-md` aside styling; make the rail sit on the dark void with a 1px hairline right rule on desktop and a clean hairline/border treatment on mobile. The SectionRail component itself is restyled by the shell job \u2014 just give it a clean dark surface and spacing. Keep the page max-width structure and all section ids/aria labels.\n2) Hero (01 \u00b7 At a glance): replace the `canopy.hero` glass card with a CANOPY / ORBITAL hero: square 1px hairline frame with 8px corner ticks (use pseudo-elements or small L-shaped divs), dark surface (#0B100D) with a subtle blueprint (radial/linear) glow \u2014 no glass blur, no rounded corners. Left: mono eyebrow 'COMMAND CANOPY / {role}' with a small verdant square marker; headline 'Welcome back,' in tight Bricolage display with the first name in Fraunces italic (keep the dynamic `displayName`); subtitle; keep avatar dropdown functional (restyle to square hairline). Right: replace the green orb image with an ATTS-specific blueprint motif \u2014 a fine-line conifer/canopy + orbital arcs + dot grid in blueprint #00A1FF with sparse verdant/ember accents (inline SVG, ~30-60 lines, slow subtle motion optional, static is fine) \u2014 keep it subtle and behind content on mobile.\n3) AdminKpiBand: restyle the four KPIs as square hairline panels (HudFrame feel): mono index labels (01\u201304), large tabular numbers in Bricolage (>= 40px desktop), mono captions, a small corner arrow only when clickable; remove rounded corners/glows. Keep pendingRequests/onShowRequests behavior and labels (Team / Open Actions / Incidents / Requests).\n4) SectionShell + sections: restyle section headers to numbered mono hairline rules (e.g. `01 / AT A GLANCE` with hairline) in the new palette; reduce decorative glow; keep all section ids (`SECTION_IDS`), aria labels, and the expand/collapse logic. Wrap the Quick access / Navigate / Broadcast / Inbox / Push / Incidents content in square hairline surfaces consistent with the hero (no rounded-leaf).\n5) AdminQuickAccess: restyle the PO# monitor card into a warm paper (#EFEEEA) panel with 1px hairline border + 8px corner ticks and ink text \u2014 a deliberate light editorial block that echoes Sumslab \u2014 using square controls, mono labels, ember/ink primary button; keep the monitor password read-only field, copy button, refresh, 'Open PO monitor' link and all handlers/text/aria intact. Do not change any logic or data fetching.\n\nEnsure all text >= 11px (mono meta) / 13px body on dark; secondary dark text >= rgba(224,222,215,0.66); square corners everywhere in touched files (status dots/avatar circles are the only round elements). Run bash scripts/design/check.sh typecheck, lint, unit, build and fix until all pass. Report changes in 5 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r5.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round4/opus-scores.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx",
+        "src/components/dashboard/AdminQuickAccess.tsx",
+        "src/components/canopy/SectionRail.tsx",
+        "src/components/canopy/Eyebrow.tsx",
+        "src/lib/glass.ts",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx",
+        "src/components/dashboard/AdminQuickAccess.tsx"
+      ]
+    }
+  ]
+}

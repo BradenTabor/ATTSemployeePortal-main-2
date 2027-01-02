@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Camera, ChevronLeft, FileText } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
+import { FormViewport } from "../../components/forms/FormViewport";
 import { useAuth } from "../../contexts/AuthContext";
 import { supabase } from "../../lib/supabaseClient";
 import { logger } from "../../lib/logger";
@@ -74,6 +76,61 @@ export type {
   SharedUser,
 } from "./dailyJSAFormState";
 
+// Keep page presentation local, including the shared wizard and its portaled feedback.
+const DAILY_JSA_STYLES = `
+  .daily-jsa-page { --canopy-disabled-text: var(--bone-2); }
+  .daily-jsa-frame::before, .daily-jsa-frame::after {
+    content: ''; position: absolute; width: 8px; height: 8px;
+    pointer-events: none; border-color: currentColor;
+  }
+  .daily-jsa-frame::before { top: 0; left: 0; border-top: 1px solid; border-left: 1px solid; }
+  .daily-jsa-frame::after { bottom: 0; right: 0; border-bottom: 1px solid; border-right: 1px solid; }
+  .daily-jsa-page h1 { font-family: var(--font-novel); }
+  .daily-jsa-page [data-testid="jsa-wizard"] > .overflow-y-auto {
+    overscroll-behavior-y: contain; scroll-padding-block: 24px;
+  }
+  .daily-jsa-page [data-testid="jsa-wizard"] > .overflow-y-auto > div {
+    padding-inline: 20px; padding-bottom: 48px;
+  }
+  /* The shared step transition starts transparent; this page paints its fields immediately. */
+  .daily-jsa-page [data-testid="jsa-wizard"] > .overflow-y-auto > div > div[style],
+  .daily-jsa-page #smart-defaults-panel,
+  .daily-jsa-page [aria-label="Loading smart suggestions"] { opacity: 1 !important; transform: none !important; }
+  .daily-jsa-page :is([data-testid="jsa-next"], [data-testid="jsa-complete"], [data-apply-all-btn]):not(:disabled),
+  body:has(.daily-jsa-page) [aria-labelledby="draft-recovery-modal-title"] [aria-label="Restore draft"],
+  body:has(.daily-jsa-page) [aria-label="Form submitted successfully"] button.bg-ember {
+    border-radius: 16px 4px 16px 4px;
+  }
+  .daily-jsa-page :is([data-testid="jsa-back"], [data-testid="jsa-prev"], [data-testid="save-button"]):not(:disabled),
+  body:has(.daily-jsa-page) [aria-labelledby="draft-recovery-modal-title"] [aria-label="Discard draft and start fresh"],
+  body:has(.daily-jsa-page) [aria-label="Form submitted successfully"] :is(a, button:not(.bg-ember)) {
+    border-radius: 0 14px 0 0;
+  }
+  .daily-jsa-page [data-testid="save-button"]:not(:disabled):hover {
+    border-color: var(--bone-2); background: var(--surface-2); color: var(--bone);
+  }
+  .daily-jsa-paper-fields { color-scheme: light; --canopy-disabled-text: var(--ink-2); }
+  .daily-jsa-paper-fields :is(input, select, textarea) {
+    min-height: 44px; border-radius: 0; border-color: var(--line-light);
+    background: var(--paper); color: var(--ink); box-shadow: none;
+  }
+  .daily-jsa-paper-fields :is(input, textarea)::placeholder { color: var(--ink-2); }
+  .daily-jsa-paper-fields :is(input, textarea)[aria-invalid="true"] { border-color: var(--danger); }
+  .daily-jsa-paper-fields :is(label, legend) { color: var(--ink); }
+  .daily-jsa-paper-fields [role="alert"] { color: var(--ink); border-left: 2px solid var(--danger); padding-left: 8px; }
+  .daily-jsa-page [data-error="true"] .error-message { color: var(--ink); }
+  @media (prefers-reduced-motion: reduce) {
+    .daily-jsa-page *, .daily-jsa-page *::before, .daily-jsa-page *::after {
+      animation: none !important; transition: none !important;
+    }
+    .daily-jsa-page [style],
+    body:has(.daily-jsa-page) [aria-labelledby="draft-recovery-modal-title"],
+    body:has(.daily-jsa-page) [aria-label="Form submitted successfully"] * {
+      animation: none !important; transform: none !important; transition: none !important;
+    }
+  }
+`;
+
 export default function DailyJSAForm() {
   const { id } = useParams<{ id?: string }>();
   const isEditMode = Boolean(id);
@@ -96,6 +153,7 @@ export default function DailyJSAForm() {
   );
   const [loadingRecord, setLoadingRecord] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [queuedSubmission, setQueuedSubmission] = useState(false);
   // QA-002: Prevent duplicate submissions with atomic ref check
   const submittingRef = useRef(false);
   // Skip fetch when we already applied passed state from create (effect re-runs after clearing state)
@@ -325,6 +383,7 @@ export default function DailyJSAForm() {
     handleFieldBlur,
     additionalErrors,
     allErrors,
+    getValidationErrors,
   } = useJSAFormValidation(form);
 
   // Submission hook - handles database operations
@@ -417,6 +476,12 @@ export default function DailyJSAForm() {
 
   // Calculate step completion status for visual badges
   const stepCompletionStatus = useMemo(() => {
+    // A submitted record is complete by definition: every step tick should agree
+    // with the 100% progress shown for COMPLETED JSAs, even when optional
+    // weather/hazard sections were left blank at submission.
+    if (persistedStatus === "completed") {
+      return { step1: true, step2: true, step3: true, step4: true, step5: true, step6: true };
+    }
     // Step 1: Job Info - Required fields
     const step1 = Boolean(
       form.jobDate &&
@@ -449,7 +514,7 @@ export default function DailyJSAForm() {
     const step6 = Boolean(form.employeeSignature?.trim() || form.employeeSignaturePath);
     
     return { step1, step2, step3, step4, step5, step6 };
-  }, [form]);
+  }, [form, persistedStatus]);
 
   // Paper vs digital mode switch: has user entered data that would be cleared?
   const hasNonSharedData = useMemo(() => {
@@ -512,6 +577,9 @@ export default function DailyJSAForm() {
 
   // Calculate form completion progress (0-100)
   const formProgress = useMemo(() => {
+    // A submitted record is complete by definition — never show sub-100% next to
+    // a COMPLETED status just because optional hazard/weather sections are blank.
+    if (persistedStatus === "completed") return 100;
     let filled = 0;
     let total = 0;
 
@@ -555,7 +623,7 @@ export default function DailyJSAForm() {
     filled += (form.employeeSignature.trim() || form.employeeSignaturePath) ? 1 : 0;
 
     return Math.round((filled / total) * 100);
-  }, [form]);
+  }, [form, persistedStatus]);
 
   // Check for duplicate data from history (takes precedence over edit mode)
   useEffect(() => {
@@ -937,6 +1005,8 @@ export default function DailyJSAForm() {
           'Validation Error',
           `Please fix ${errorCount} ${errorCount === 1 ? 'issue' : 'issues'} before completing. ${errorDetails}`,
         );
+        submittingRef.current = false;
+        setSaving(false);
         return;
       }
       
@@ -1005,12 +1075,13 @@ export default function DailyJSAForm() {
 
       if (result.queued) {
         clearDraft();
-        markAsSaved();
+        markAsSaved(form);
         formToast.success(
           "Queued for when you're back online",
           "Your JSA will be submitted automatically when you have a connection.",
           { autoDismiss: 6000 }
         );
+        setQueuedSubmission(true);
         return;
       }
 
@@ -1038,6 +1109,7 @@ export default function DailyJSAForm() {
       setForm((prev) => ({
         ...prev,
         status: targetStatus,
+        jsaPhotoPaths: result.photoPaths ?? prev.jsaPhotoPaths,
         updatedAt: nowIso,
         statusChangedAt,
         completedAt,
@@ -1125,7 +1197,7 @@ export default function DailyJSAForm() {
               replace: true,
               state: {
                 fromCreate: true,
-                form,
+                form: { ...form, jsaPhotoPaths: result.photoPaths ?? form.jsaPhotoPaths },
                 persistedStatus: targetStatus,
                 completedSteps: Array.from(completedSteps),
                 currentStep,
@@ -1311,6 +1383,7 @@ export default function DailyJSAForm() {
             onStatusChange={handleStatusChange}
             onGoToStep={handleGoToStep}
             isEditMode={isEditMode}
+            progress={formProgress}
             errors={{
               employeeSignature: shouldShowError('employeeSignature') ? getFieldError('employeeSignature') : undefined,
               spans: shouldShowError('spans') ? allErrors.spans : undefined,
@@ -1331,10 +1404,16 @@ export default function DailyJSAForm() {
     navigate(getRoleDashboard(role));
   }, [navigate, role]);
 
-  const hasValidationErrors = Object.keys(allErrors).some((k) => allErrors[k]);
+  // On the Review step show ALL missing required fields (not just touched ones),
+  // so the disabled Done button always has a complete, actionable error list.
+  const reviewErrors = useMemo(
+    () => (currentStep === 6 ? getValidationErrors() : allErrors),
+    [currentStep, getValidationErrors, allErrors],
+  );
+  const hasValidationErrors = Object.keys(reviewErrors).some((k) => reviewErrors[k]);
   const validationSummaryEl = (
     <ValidationSummary
-      errors={allErrors}
+      errors={reviewErrors}
       currentStep={currentStep}
       getStepForField={getStepForField}
       onNavigateToStep={(step: number) => {
@@ -1351,17 +1430,38 @@ export default function DailyJSAForm() {
     />
   );
 
+  if (queuedSubmission) {
+    return (
+      <DashboardLayout title="Daily JSA" hideHeader pageHeading>
+        <div className="mx-auto w-full max-w-2xl px-5 py-8 sm:px-12 sm:py-12" role="status">
+          <div className="relative border border-line-light bg-paper p-5 text-ink sm:p-8">
+            <span aria-hidden="true" className="absolute left-0 top-0 h-2 w-2 border-l border-t border-ink" />
+            <span aria-hidden="true" className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-ink" />
+            <p className="type-instrument mb-4 text-ink-2">Daily JSA / Offline queue</p>
+            <h1 className="font-novel text-3xl font-semibold leading-tight tracking-[-0.03em]">JSA saved on this device</h1>
+            <p className="mt-4 text-base leading-relaxed text-ink-2">It will sync automatically when your connection returns. You can safely leave this form.</p>
+            <button type="button" onClick={() => navigate(getRoleDashboard(role))} className="cta-shape-leaf mt-6 inline-flex min-h-11 items-center justify-center border border-ember bg-ember px-5 py-3 text-sm font-semibold text-void transition-colors hover:bg-ember/90">Return to dashboard</button>
+          </div>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
   return (
     <DashboardLayout title="Daily JSA" hideHeader pageHeading>
-      <div
-        className="fixed inset-0 flex flex-col"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(11,16,13,1) 0%, rgba(4,6,5,1) 50%, rgba(0,0,0,1) 100%)",
-        }}
-      >
+      <FormViewport>
+        <style>{DAILY_JSA_STYLES}</style>
+        <div className="daily-jsa-page relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-void text-bone">
         {/* Offline form indicator */}
-        <OfflineFormIndicator offlineCapable={true} className="mx-3 mt-2" />
+        <OfflineFormIndicator offlineCapable={true} className="mx-5 my-2 shrink-0 sm:mx-6" />
+
+        {/* Submitted-record context: completed JSAs open in edit mode by design; say so. */}
+        {isEditMode && persistedStatus === "completed" && (
+          <div role="status" className="mx-5 mb-1 flex shrink-0 items-start gap-2.5 border border-line-dark bg-surface-2 px-4 py-3 text-sm leading-relaxed text-bone-2 sm:mx-6">
+            <span aria-hidden="true" className="mt-1.5 h-2 w-2 shrink-0 bg-verdant-500" />
+            <p><span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-bone">Submitted record</span> — this JSA is complete. Saving changes updates the submitted record.</p>
+          </div>
+        )}
 
         {/* Validation Summary - Step-aware. Floats top-right on desktop; on phones the
             wizard header is ~150px tall so we render it in-flow via the wizard's banner slot. */}
@@ -1372,19 +1472,19 @@ export default function DailyJSAForm() {
         )}
 
         {/* Mode switch confirmation */}
-        {showModeConfirm !== null && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-            <div className="bg-gray-900 border border-white/15 rounded-xl shadow-2xl max-w-sm w-full p-4 space-y-4">
-              <p className="text-sm text-white/90">
+        {showModeConfirm !== null && createPortal(
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-void/[0.72] p-5">
+            <div className="daily-jsa-frame relative max-h-[calc(100dvh-2.5rem)] w-full max-w-sm space-y-5 overflow-y-auto border border-line-light bg-paper p-5 text-ink shadow-[0_24px_80px_rgba(0,0,0,0.55)] sm:p-6">
+              <p className="text-base leading-relaxed">
                 {showModeConfirm === "paper"
                   ? "Switching to Paper mode will clear your Safety/PPE, Conditions, Hazards, and Span data. Continue?"
                   : "Switching to Digital will clear your Safety/PPE, Conditions, Hazards, and Span data. Continue?"}
               </p>
-              <div className="flex gap-2 justify-end">
+              <div className="flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setShowModeConfirm(null)}
-                  className="px-3 py-2 rounded-lg text-sm font-medium text-white/80 hover:bg-white/10 border border-white/10"
+                  className="cta-shape-tab inline-flex min-h-11 items-center justify-center border border-ink bg-paper px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-paper-3"
                 >
                   Cancel
                 </button>
@@ -1393,39 +1493,35 @@ export default function DailyJSAForm() {
                   onClick={() =>
                     showModeConfirm === "paper" ? applySwitchToPaper() : applySwitchToDigital()
                   }
-                  className="px-3 py-2 rounded-lg text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-500"
+                  className="cta-shape-leaf inline-flex min-h-11 items-center justify-center border border-ember bg-ember px-4 py-2.5 text-sm font-semibold text-void transition-colors hover:bg-ember/90"
                 >
                   Continue
                 </button>
               </div>
             </div>
-          </div>
+          </div>, document.body
         )}
 
         {/* Paper JSA: single-page layout */}
         {form.submissionType === "paper" ? (
-          <div className="relative flex flex-col h-full overflow-hidden" data-testid="jsa-paper-view">
+          <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-void" data-testid="jsa-paper-view">
             <div
-              className="flex-shrink-0 border-b border-emerald-500/20 flex items-center justify-between px-3 py-2 sm:px-5 sm:py-2.5"
-              style={{
-                background:
-                  "linear-gradient(180deg, rgba(11,16,13,0.98) 0%, rgba(4,6,5,0.95) 100%)",
-              }}
+              className="daily-jsa-frame relative flex shrink-0 items-center justify-between gap-3 border-b border-line-dark bg-surface-1 px-5 py-3 sm:px-6"
             >
               <button
                 type="button"
                 onClick={handleBack}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg bg-white/5 border border-white/10 text-white/80 hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+                className="cta-shape-tab inline-flex min-h-11 shrink-0 items-center gap-1.5 border border-line-dark px-3 py-2.5 text-bone-2 transition-colors hover:border-bone-2 hover:bg-surface-2 hover:text-bone"
               >
                 <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span className="text-xs sm:text-sm font-medium">Back</span>
+                <span className="text-sm font-medium">Back</span>
               </button>
-              <h1 className="font-display text-sm font-medium tracking-tight text-bone-50 truncate">Paper JSA Upload</h1>
+              <h1 className="min-w-0 flex-1 text-center font-novel text-base font-semibold leading-tight tracking-[-0.03em] text-bone sm:text-2xl">Paper JSA <span className="font-editorial font-normal italic">Upload</span></h1>
               {!isEditMode && (
                 <button
                   type="button"
                   onClick={handleSwitchToDigital}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+                  className="cta-shape-tab inline-flex min-h-11 shrink-0 items-center gap-1.5 border border-line-dark bg-surface-1 px-3 py-2.5 text-sm font-medium text-bone-2 transition-colors hover:border-bone-2 hover:bg-surface-2 hover:text-bone"
                   aria-label="Switch to full digital JSA form"
                 >
                   <FileText className="w-3.5 h-3.5" aria-hidden />
@@ -1434,8 +1530,9 @@ export default function DailyJSAForm() {
               )}
               {isEditMode && <div className="w-20" />}
             </div>
-            <div className="relative z-0 flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
-              <div className="max-w-2xl mx-auto px-3 py-3 sm:px-6 sm:py-5 pb-24 space-y-4">
+            <div className="relative z-0 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain scroll-py-6">
+              <div className="mx-auto max-w-2xl px-5 pt-5 pb-12 sm:px-6 sm:pt-6">
+              <div className="daily-jsa-paper-fields daily-jsa-frame relative space-y-6 border border-line-light bg-paper p-4 text-ink sm:p-6">
                 <DateField
                   label="Job Date"
                   value={form.jobDate || ""}
@@ -1444,7 +1541,7 @@ export default function DailyJSAForm() {
                   required
                 />
                 <div>
-                  <p className="text-xs sm:text-sm font-medium text-white/50 uppercase mb-2 font-mono font-medium tracking-[0.14em]">
+                  <p className="type-instrument mb-3 text-ink-2">
                     Location
                   </p>
                   <SavedLocationPicker
@@ -1459,8 +1556,8 @@ export default function DailyJSAForm() {
                       handleInputChange("circuitNumber", values.circuitNumber);
                     }}
                   />
-                  <label className="flex items-center gap-1 text-xs sm:text-sm font-medium text-white/70 mb-0.5 sm:mb-1 uppercase mt-2 font-mono font-medium tracking-[0.14em]">
-                    Work Location <span className="text-emerald-400">*</span>
+                  <label htmlFor="paper-jsa-location" className="type-instrument mt-3 mb-2 flex items-center gap-1 text-ink">
+                    Work Location <span className="text-ink">*</span>
                   </label>
                   <input
                     type="text"
@@ -1468,16 +1565,17 @@ export default function DailyJSAForm() {
                     onChange={(e) => handleInputChange("workLocation", e.target.value)}
                     onBlur={() => handleFieldBlur("workLocation")}
                     placeholder="Street, city, project"
+                    id="paper-jsa-location"
                     className={cn(
-                      "w-full rounded-lg border bg-white/5 px-3 py-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus-visible:ring-2",
+                      "min-h-11 w-full rounded-none border bg-paper px-3 py-2.5 text-base text-ink placeholder:text-ink-2",
                       allErrors.workLocation
-                        ? "border-rose-500/50 focus-visible:ring-rose-500/50"
-                        : "border-white/10 focus-visible:ring-emerald-500/50"
+                        ? "border-danger"
+                        : "border-line-light"
                     )}
                     aria-invalid={!!allErrors.workLocation}
                   />
                   {allErrors.workLocation && (
-                    <p className="mt-1 text-xs text-rose-400" role="alert">
+                    <p className="mt-2 text-sm leading-relaxed text-ink" role="alert">
                       {allErrors.workLocation}
                     </p>
                   )}
@@ -1488,13 +1586,13 @@ export default function DailyJSAForm() {
                   required
                 />
                 {allErrors.jsaPhotoPaths && (
-                  <p className="text-xs text-rose-400" role="alert">
+                  <p className="text-sm leading-relaxed text-ink" role="alert">
                     {allErrors.jsaPhotoPaths}
                   </p>
                 )}
                 <div>
-                  <label className="block text-[10px] font-medium text-white/50 uppercase mb-1">
-                    Employee signature <span className="text-emerald-400">*</span>
+                  <label className="type-instrument mb-2 block text-ink">
+                    Employee signature <span className="text-ink">*</span>
                   </label>
                   <input
                     id="paper-employeeSignature"
@@ -1504,21 +1602,21 @@ export default function DailyJSAForm() {
                     onBlur={() => handleFieldBlur("employeeSignature")}
                     placeholder="Type your full name"
                     className={cn(
-                      "w-full rounded-lg border bg-white/5 px-3 py-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus-visible:ring-2",
+                      "min-h-11 w-full rounded-none border bg-paper px-3 py-2.5 text-base text-ink placeholder:text-ink-2",
                       allErrors.employeeSignature
-                        ? "border-rose-500/50 focus-visible:ring-rose-500/50"
-                        : "border-white/10 focus-visible:ring-emerald-500/50"
+                        ? "border-danger"
+                        : "border-line-light"
                     )}
                     aria-invalid={!!allErrors.employeeSignature}
                   />
                   {allErrors.employeeSignature && (
-                    <p className="mt-1 text-xs text-rose-400" role="alert">
+                    <p className="mt-2 text-sm leading-relaxed text-ink" role="alert">
                       {allErrors.employeeSignature}
                     </p>
                   )}
                 </div>
                 <div>
-                  <label className="block text-[10px] font-medium text-white/50 uppercase mb-1">
+                  <label className="type-instrument mb-2 block text-ink">
                     Notes (optional)
                   </label>
                   <textarea
@@ -1526,17 +1624,14 @@ export default function DailyJSAForm() {
                     onChange={(e) => handleInputChange("notes", e.target.value)}
                     placeholder="e.g. Crew: Smith, Jones"
                     rows={2}
-                    className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
+                    className="min-h-11 w-full rounded-none border border-line-light bg-paper px-3 py-2.5 text-base text-ink placeholder:text-ink-2"
                   />
                 </div>
               </div>
+              </div>
             </div>
             <div
-              className="relative z-10 flex-shrink-0 border-t border-white/10 py-3 px-4 flex flex-col items-center gap-2"
-              style={{
-                background:
-                  "linear-gradient(0deg, rgba(4,6,5,0.98) 0%, rgba(11,16,13,0.95) 100%)",
-              }}
+              className="relative z-10 flex shrink-0 flex-col items-center gap-2 border-t border-line-dark bg-surface-1 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-6"
             >
               <button
                 type="button"
@@ -1544,16 +1639,16 @@ export default function DailyJSAForm() {
                 onClick={() => handleSave("complete")}
                 data-testid="paper-jsa-save"
                 className={cn(
-                  "w-full max-w-xs rounded-xl px-4 py-2.5 text-sm font-semibold transition-all",
+                  "cta-shape-leaf min-h-11 w-full max-w-xs border px-4 py-2.5 text-sm font-semibold transition-colors",
                   isFormValid && !saving
-                    ? "bg-emerald-600 text-white hover:bg-emerald-500"
-                    : "opacity-60 cursor-not-allowed bg-white/10 text-white/60"
+                    ? "border-ember bg-ember text-void hover:bg-ember/90"
+                    : "cursor-not-allowed border-dashed border-line-dark bg-transparent text-bone-2"
                 )}
               >
                 {saving ? "Saving..." : "Save"}
               </button>
               {!isFormValid && (
-                <p className="text-[10px] text-amber-300 text-center">
+                <p className="text-center text-sm text-bone-2">
                   {allErrors.jsaPhotoPaths
                     ? "Add at least one photo to save"
                     : "Complete required fields to save"}
@@ -1577,7 +1672,7 @@ export default function DailyJSAForm() {
             lastSaved={lastSaved}
             hasUnsavedChanges={hasUnsavedChanges}
             stepCompletionStatus={stepCompletionStatus}
-            validationErrors={allErrors}
+            validationErrors={reviewErrors}
             banner={hasValidationErrors ? <div className="sm:hidden">{validationSummaryEl}</div> : undefined}
             headerRight={
               !isEditMode &&
@@ -1585,17 +1680,18 @@ export default function DailyJSAForm() {
                 <button
                   type="button"
                   onClick={handleSwitchToPaper}
-                  className="tap-44 relative inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg border border-amber-500/40 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25 hover:border-amber-400/50 hover:text-amber-100 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors shadow-[0_0_12px_rgba(174,219,63,0.15)]"
+                  className="cta-shape-tab relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap border border-line-dark bg-surface-1 px-2.5 py-2.5 text-sm font-medium text-bone-2 transition-colors hover:border-bone-2 hover:bg-surface-2 hover:text-bone sm:gap-2 sm:px-3"
                   aria-label="Switch to upload a photo of a paper JSA form instead"
                 >
                   <Camera className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" aria-hidden />
-                  Upload Paper JSA
+                  <span className="sm:hidden">Paper JSA</span>
+                  <span className="hidden sm:inline">Upload Paper JSA</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={handleSwitchToDigital}
-                  className="tap-44 relative inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 hover:border-emerald-400/50 hover:text-emerald-100 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors"
+                  className="cta-shape-tab relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap border border-line-dark bg-surface-1 px-2.5 py-2.5 text-sm font-medium text-bone-2 transition-colors hover:border-bone-2 hover:bg-surface-2 hover:text-bone sm:gap-2 sm:px-3"
                   aria-label="Switch to full digital JSA form"
                 >
                   <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" aria-hidden />
@@ -1628,7 +1724,8 @@ export default function DailyJSAForm() {
         
         {/* Full Compliance Celebration (when all 3 forms complete) */}
         <FullCelebration {...celebrationProps} />
-      </div>
+        </div>
+      </FormViewport>
     </DashboardLayout>
   );
 }

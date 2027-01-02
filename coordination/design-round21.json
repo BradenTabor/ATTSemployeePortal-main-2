@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r21.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "profile-r21",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 21 profile first-paint fix for ATTS CANOPY/ORBITAL (round-19 feedback docs/design/review/round19-feedback.md \u2014 Opus 4.00 PASS; Astra F6/D6: profile loading frame is near-black because the page animates in from opacity 0). Read coordination/design-contract-r21.md, docs/design/review/round19-feedback.md, src/pages/Profile.tsx, src/motion/presets.ts and src/index.css first.\n\nEdit ONLY src/pages/Profile.tsx.\n\n1) Find the motion container/variants (hidden: { opacity: 0, y: 12 }, containerVariants) and change so main content is visible immediately on first paint: opacity stays 1 (no fade from 0); animate at most a subtle translateY(6px -> 0) or nothing; keep stagger only for small accents if desired; reduced-motion = static. The 180ms loading capture must show the page legibly (header, name, paper card, certifications).\n2) Darken secondary grey text on paper surfaces in this file (helper/meta/body small) to meet >=4.5:1 contrast; keep desktop body >=14px, mono meta >=11px standardized.\n3) Keep header gutter/label fixes, flattened paper header, single photo action, dashed disabled, freshness timestamp, all hooks/ids/aria/handlers.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r21.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round19-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/Profile.tsx",
+        "src/components/profile/AvatarUpload.tsx"
+      ],
+      "outputs": [
+        "src/pages/Profile.tsx"
+      ]
+    },
+    {
+      "id": "forms-r21",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 21 Forms mobile category + label fixes for ATTS CANOPY/ORBITAL (round-19 feedback docs/design/review/round19-feedback.md \u2014 Opus 4.00 PASS; Astra F3: mobile categories run beyond viewport; Opus: left fade obscures selected 'All 10' chip at scroll start; '10 OF 10 FORMS' label floats beside illustration). Read coordination/design-contract-r21.md, docs/design/review/round19-feedback.md, src/pages/forms/Forms.tsx and src/index.css first.\n\nEdit ONLY src/pages/forms/Forms.tsx.\n\n1) Scroll-aware edge fades: at horizontal scroll start (scrollLeft <= 2) do NOT show the left fade (selected 'All 10' chip fully visible); show right fade only when more chips exist to the right; mirror at end; recompute on scroll/resize. Implement with state + scroll listener (passive, requestAnimationFrame/debounce) or CSS scroll-driven if simple. Keep gradient matching void.\n2) Make mobile categories fully discoverable: add an accessible 'Categories' selector/menu button (like admin Sections menu: square hairline button showing active category, opens list of all categories with counts, keyboard/Escape, aria-expanded) OR wrap chips onto multiple lines on mobile so none are clipped; ensure every category reachable and labelled. Keep chips row aligned to grid left edge.\n3) Anchor '10 OF 10 FORMS' label to the heading/search row (not floating near the tree illustration): place it as a mono meta line under the heading or beside the search input; remove floating position.\n4) Darken paper secondary/helper text to >=4.5:1; standardize mono eyebrow 11px/tracking .18em; keep external Google Forms notice, offline guidance, empty state, ink ticks, all hooks/ids/aria/handlers.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r21.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round19-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/forms/Forms.tsx",
+        "src/components/AdaptiveCardWrapper.tsx"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx"
+      ]
+    },
+    {
+      "id": "chrome-r21",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 21 bottom dock softness for ATTS CANOPY/ORBITAL (round-19 feedback docs/design/review/round19-feedback.md \u2014 Opus 4.00 PASS; D4: fixed bottom bar still slices cards/'Previous Updates' at fold). Read coordination/design-contract-r21.md, docs/design/review/round19-feedback.md, src/components/ReturnButton.tsx, src/layouts/DashboardLayout.tsx, src/components/canopy/InstrumentBar.tsx and src/index.css first.\n\nEdit ONLY src/components/ReturnButton.tsx and src/layouts/DashboardLayout.tsx.\n\n1) Reduce dock visual weight: desktop bar height ~44px, mobile ~52px + safe area; keep solid bg-void + 1px top hairline; compact padding.\n2) Add ONLY a subtle soft fade immediately above the dock bar (e.g., 12-16px tall gradient from transparent to void right at bar top, pointer-events-none) so content melts under the bar rather than slicing abruptly \u2014 no tall band, no hard edge, no dimming of paper cards further up. If a gradient band still shows across cards, remove it and rely on padding.\n3) Increase scroll container bottom padding + scroll-padding-bottom (dock height + 48px) so headings/list rows are never left hidden under the bar at the fold/end; ensure --canopy-dock spacing variables stay consistent.\n4) Keep handlers/routes/aria/data-testids; reduced motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r21.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round19-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/ReturnButton.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/canopy/InstrumentBar.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/components/ReturnButton.tsx",
+        "src/layouts/DashboardLayout.tsx"
+      ]
+    },
+    {
+      "id": "surface-r21",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 21 surface separation fix for ATTS CANOPY/ORBITAL (round-19 feedback docs/design/review/round19-feedback.md \u2014 Opus 4.00 PASS; D3/D4: dark panels sit close to background on admin/announcements; empty space under admin sidebar). Read coordination/design-contract-r21.md, docs/design/review/round19-feedback.md, src/pages/admin/AdminDashboard.tsx, src/pages/Announcements.tsx and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminDashboard.tsx and src/pages/Announcements.tsx.\n\n1) Raise separation between dark panels and page background on these two pages: lift panel surfaces (e.g., surface-1 #121814 / surface-2 #1A221D via arbitrary values/tokens available in index.css \u2014 inspect variables) and/or add slightly stronger hairline borders/inner top highlight; keep near-black green palette and hairlines; don't make cards grey.\n2) Admin sidebar empty space: use the void beneath the desktop sidebar nav for a compact meaningful block \u2014 e.g., a small mono legend/status (last briefing, link to forms/announcements) or sticky vertical label \u2014 or relax the rail so content uses height; avoid large dead area. Keep desktop rail structure/aria.\n3) Standardize mono eyebrow weight/size in both files if drifting; darken paper-surface secondary text in announcements to >=4.5:1; keep dense dark text >=0.72 alpha.\n4) Keep hooks/guards/SECTION_IDS/aria/copy/handlers; authoritative counts; reduced-motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r21.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round19-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/pages/Announcements.tsx",
+        "src/components/canopy/SectionRail.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/pages/Announcements.tsx"
+      ]
+    },
+    {
+      "id": "auth-r21",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 21 sign-in paper contrast fix for ATTS CANOPY/ORBITAL (round-19 feedback docs/design/review/round19-feedback.md \u2014 Opus D3: secondary grey text on paper ('Safety AI', 'SIGN UP', helper copy) looks soft/low contrast). Read coordination/design-contract-r21.md, docs/design/review/round19-feedback.md, src/pages/home/AuthForm.tsx, src/pages/home/AuthShell.tsx and src/index.css first.\n\nEdit ONLY src/pages/home/AuthForm.tsx.\n\n1) Darken secondary/helper/link text on the warm paper panel so small text reaches >=4.5:1 contrast (e.g., ink at 0.72-0.8 opacity or solid #3A3835); check 'Sign Up' tab inactive, 'Create one'/helper copy, 'Safety AI' or similar footer text, field helper text, forgot-password (online and offline), and mono labels. Keep primary ink for headings.\n2) Keep offline disabled dashed transparent style + link-style forgot password + single offline sentence + legible loading button (solid ember + spinner); all hooks/ids/aria/handlers/motion intact; square corners.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r21.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round19-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/AuthShell.tsx",
+        "src/pages/home/useAuthForm.ts"
+      ],
+      "outputs": [
+        "src/pages/home/AuthForm.tsx"
+      ]
+    }
+  ]
+}

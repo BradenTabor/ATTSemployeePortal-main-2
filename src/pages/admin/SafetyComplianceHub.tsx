@@ -5,7 +5,7 @@
 
 import { Suspense, lazy, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Shield, BarChart3, Activity, FileCheck, ClipboardList } from "lucide-react";
+import { BarChart3, Activity, FileCheck, ClipboardList } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { useAuth } from "../../contexts/AuthContext";
 import AdminSegmentedControl, { type SegmentTab } from "../../components/admin/AdminSegmentedControl";
@@ -30,8 +30,8 @@ const SECTION_BRIEFING = "briefing-compliance";
 type SectionId = typeof SECTION_ANALYTICS | typeof SECTION_RISK | typeof SECTION_AUDIT | typeof SECTION_BRIEFING;
 
 const SECTION_FALLBACK = (
-  <div className="flex items-center justify-center min-h-[280px] rounded-xl border border-white/10 bg-white/[0.02]">
-    <div className="w-8 h-8 border-2 border-amber-400/50 border-t-amber-400 rounded-full animate-spin" aria-hidden />
+  <div className="flex items-center justify-center min-h-[280px] border border-line-dark bg-surface-1">
+    <div className="h-2 w-24 border border-line-dark bg-surface-3 motion-safe:animate-pulse" aria-hidden />
     <span className="sr-only">Loading section…</span>
   </div>
 );
@@ -61,12 +61,12 @@ export default function SafetyComplianceHub() {
 
   const tabs: SegmentTab[] = useMemo(() => {
     const base = [
-      { id: SECTION_ANALYTICS, label: "Analytics", shortLabel: "Analytics", icon: <BarChart3 className="w-4 h-4" /> },
+      { id: SECTION_ANALYTICS, label: "Analytics", shortLabel: "Stats", icon: <BarChart3 className="w-4 h-4" /> },
       ...(showRiskCalibration
         ? [{ id: SECTION_RISK, label: "Risk Calibration", shortLabel: "Risk", icon: <Activity className="w-4 h-4" /> }]
         : []),
       { id: SECTION_AUDIT, label: "Compliance Audit", shortLabel: "Audit", icon: <FileCheck className="w-4 h-4" /> },
-      { id: SECTION_BRIEFING, label: "Briefing Compliance", shortLabel: "Briefing", icon: <ClipboardList className="w-4 h-4" /> },
+      { id: SECTION_BRIEFING, label: "Briefing Compliance", shortLabel: "Brief", icon: <ClipboardList className="w-4 h-4" /> },
     ];
     return base as SegmentTab[];
   }, [showRiskCalibration]);
@@ -84,30 +84,28 @@ export default function SafetyComplianceHub() {
   };
 
   return (
-    <DashboardLayout title="Safety & Compliance" pageHeading>
-      <div className="min-h-screen w-full min-w-0 rounded-[25px] bg-ink-950 px-3 py-4 pb-20 text-bone-50 sm:px-4 sm:py-6 sm:pb-24">
-        <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6 w-full min-w-0">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-            <div className="flex items-center gap-2 sm:gap-3">
-              <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-amber-500/10 border border-amber-500/20">
-                <Shield className="w-6 h-6 sm:w-8 sm:h-8 text-amber-400" aria-hidden />
-              </div>
-              <div>
-                <h1 className="text-[1.6rem] sm:text-[2rem] font-semibold tracking-tight text-bone-50 leading-tight">
-                  Safety & Compliance
+    <DashboardLayout>
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] pt-5 text-bone sm:pt-8">
+        <div className="w-full min-w-0 space-y-4 sm:space-y-6">
+          <header className="relative min-w-0 border border-line-dark bg-surface-1 p-4 sm:p-6">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-px border-0 before:absolute before:left-0 before:top-0 before:h-2 before:w-2 before:border-l before:border-t before:border-bone/50 after:absolute after:bottom-0 after:right-0 after:h-2 after:w-2 after:border-b after:border-r after:border-bone/50" />
+              <div className="min-w-0">
+                <p className="type-instrument mb-3 text-bone-2">Admin / Safety</p>
+                <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-balance-safe">
+                  Safety & <span className="type-editorial-alt">Compliance</span>
                 </h1>
-                <p className="text-sm text-bone-200/65">
+                <p className="mt-3 max-w-prose text-sm text-bone-2">
                   Analytics · Risk Calibration · Compliance Audit · Briefing Compliance
                 </p>
               </div>
+            <div className="mt-4 min-w-0">
+              <AdminSegmentedControl
+                tabs={tabs}
+                activeTab={validSection}
+                onChange={setSection}
+              />
             </div>
-          </div>
-
-          <AdminSegmentedControl
-            tabs={tabs}
-            activeTab={validSection}
-            onChange={setSection}
-          />
+          </header>
 
           <Suspense fallback={SECTION_FALLBACK}>
             {validSection === SECTION_ANALYTICS && <SafetyAnalyticsSection />}

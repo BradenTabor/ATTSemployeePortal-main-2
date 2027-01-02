@@ -1,10 +1,9 @@
 import { useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { format } from 'date-fns';
 import { CheckCircle, XCircle, AlertTriangle, Calendar, Minus } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { getWeekdayDates } from '../../../lib/dateUtils';
-import AttendanceProgressBar from './AttendanceProgressBar';
 import type { AttendanceRecord, AttendanceStatus, WeeklyStats } from './types';
 import { STATUS_CONFIG } from './types';
 
@@ -28,6 +27,7 @@ export default function WeeklyStatsCard({
   weekRecords,
   dateForWeek,
 }: WeeklyStatsCardProps) {
+  const reduceMotion = useReducedMotion();
   const weekdays = useMemo(() => getWeekdayDates(dateForWeek), [dateForWeek]);
 
   const recordsByDate = useMemo(() => {
@@ -78,15 +78,21 @@ export default function WeeklyStatsCard({
       {isOpen && (
         <motion.div
           key={`weekly-${userId}`}
-          initial={{ height: 0, opacity: 0 }}
+          initial={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
           animate={{ height: 'auto', opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 35 }}
+          exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+          transition={{ duration: reduceMotion ? 0.1 : 0.25 }}
           className="overflow-hidden"
         >
-          <div className="px-4 pb-4 pt-2 space-y-4">
+          <div className="relative border border-line-light bg-paper px-3 py-4 text-ink space-y-4 sm:px-4">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-ink-2">
+              <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+              <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+              <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+              <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+            </span>
             {/* Day-by-day grid */}
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-5 gap-1 sm:gap-2">
               {weekdays.map((day) => {
                 const key = format(day, 'yyyy-MM-dd');
                 const record = recordsByDate.get(key);
@@ -101,25 +107,27 @@ export default function WeeklyStatsCard({
                 return (
                   <div
                     key={key}
+                    aria-label={`${format(day, 'EEEE, MMMM d')}: ${isFuture ? 'Upcoming' : statusCfg?.label ?? 'Not recorded'}`}
                     className={cn(
-                      'flex flex-col items-center gap-1.5 rounded-xl p-2.5 border transition-colors',
+                      'min-w-0 flex flex-col items-center gap-1.5 rounded-none px-1 py-2.5 border',
                       isFuture
-                        ? 'border-dashed border-white/[0.06] bg-transparent opacity-40'
+                        ? 'border-dashed border-line-light text-ink-2'
                         : record
-                          ? cn('border-transparent', statusCfg!.bgClass)
-                          : 'border-dashed border-white/10 bg-white/[0.02]'
+                          ? 'border-line-light bg-paper-2 text-ink'
+                          : 'border-dashed border-line-light text-ink-2'
                     )}
                   >
-                    <span className="text-[10px] font-medium text-gray-500 uppercase font-mono font-medium tracking-[0.14em]">
+                    <span className="text-[11px] text-ink-2 uppercase font-mono font-medium tracking-[0.08em]">
                       {format(day, 'EEE')}
                     </span>
                     <StatusIcon
+                      aria-hidden="true"
                       className={cn(
                         'w-5 h-5',
-                        record ? '' : 'text-gray-600'
+                        record ? 'text-ink' : 'text-ink-2'
                       )}
                     />
-                    <span className="text-[10px] text-gray-500">
+                    <span className="font-mono text-[11px] text-ink-2 tabular-nums">
                       {format(day, 'M/d')}
                     </span>
                   </div>
@@ -129,20 +137,25 @@ export default function WeeklyStatsCard({
 
             {/* Progress bar */}
             <div className="space-y-1.5">
-              <p className="text-[11px] text-gray-500 uppercase font-medium font-mono font-medium tracking-[0.14em]">
+              <p className="text-[11px] text-ink-2 uppercase font-mono font-medium tracking-[0.12em]">
                 Weekly Attendance
               </p>
               {stats.total > 0 ? (
-                <AttendanceProgressBar percentage={stats.percentage} />
+                <div className="space-y-2">
+                  <div role="progressbar" aria-label="Weekly attendance" aria-valuenow={stats.percentage} aria-valuemin={0} aria-valuemax={100} className="h-2 border border-line-light bg-paper-3">
+                    <div className="h-full bg-ink" style={{ width: `${stats.percentage}%` }} />
+                  </div>
+                  <p className="font-mono text-[11px] tabular-nums text-ink">{stats.percentage.toFixed(0)}% present</p>
+                </div>
               ) : (
-                <div className="h-3 rounded-full border border-dashed border-white/10 flex items-center justify-center">
-                  <span className="text-[9px] text-gray-600">No records this week</span>
+                <div className="min-h-11 border border-dashed border-line-light flex items-center justify-center">
+                  <span className="text-[11px] text-ink-2">No records this week</span>
                 </div>
               )}
             </div>
 
             {/* Stat counters */}
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {([
                 { key: 'present' as const, label: 'Present', value: stats.present },
                 { key: 'absent' as const, label: 'Absent', value: stats.absent },
@@ -151,13 +164,13 @@ export default function WeeklyStatsCard({
               ]).map((stat) => (
                 <div
                   key={stat.key}
-                  className="flex flex-col items-center gap-0.5 rounded-lg bg-white/[0.03] border border-white/[0.06] p-2"
+                  className="flex flex-col items-center gap-1 rounded-none bg-paper-2 border border-line-light p-2"
                 >
-                  <div className={cn('w-2 h-2 rounded-full', STATUS_CONFIG[stat.key].dotClass)} />
-                  <span className="text-base font-bold text-white tabular-nums">
+                  <div aria-hidden="true" className={cn('w-2 h-2 rounded-full', stat.key === 'present' ? 'bg-verdant-500' : stat.key === 'absent' || stat.key === 'ncns' ? 'bg-danger' : 'bg-ink-2')} />
+                  <span className="type-novel text-xl text-ink tabular-nums">
                     {stat.value}
                   </span>
-                  <span className="text-[9px] text-gray-500 uppercase font-mono font-medium tracking-[0.14em]">
+                  <span className="text-[11px] text-ink-2 uppercase font-mono font-medium tracking-[0.08em]">
                     {stat.label}
                   </span>
                 </div>

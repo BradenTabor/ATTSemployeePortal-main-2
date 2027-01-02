@@ -12,14 +12,25 @@ import WidgetHeader from "./WidgetHeader";
 import { subMonths } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 const TZ = "America/Chicago";
 const SEVERITY_ORDER = ["near_miss", "first_aid", "recordable", "lost_time", "fatality"] as const;
 const SEVERITY_COLOR: Record<string, string> = {
-  near_miss: "#7DCDA2",
-  first_aid: "#D2FFA3",
-  recordable: "#9BEB5B",
-  lost_time: "#ef4444",
-  fatality: "#7f1d1d",
+  near_miss: "#00A1FF",
+  first_aid: "#E4EAE1",
+  recordable: "#A6A39D",
+  lost_time: "#E5484D",
+  fatality: "#9E3037",
 };
 const SEVERITY_LABEL: Record<string, string> = {
   near_miss: "Near miss",
@@ -88,10 +99,11 @@ export default function IncidentTrendChart() {
 
   if (isLoading) {
     return (
-      <div className={`${cardClass} p-4`}>
-        <WidgetHeader title="Incident trend (12 months)" icon={TrendingUp} />
-        <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 animate-spin text-rose-300/80" aria-hidden />
+      <div className={`${cardClass} !relative !min-w-0 !rounded-none !border !border-line-dark !bg-surface-1 !bg-none !shadow-none !backdrop-blur-none [&_h3]:type-novel [&_h3]:!text-bone [&_h3]:!text-lg p-5 sm:p-6`}>
+        <FrameTicks />
+      <WidgetHeader title="Incident trend (12 months)" icon={TrendingUp} />
+        <div role="status" aria-label="Loading" className="flex items-center justify-center border border-line-dark bg-bone/10 py-8">
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-danger" aria-hidden />
         </div>
       </div>
     );
@@ -99,9 +111,10 @@ export default function IncidentTrendChart() {
 
   if (error) {
     return (
-      <div className={`${cardClass} p-4`}>
-        <WidgetHeader title="Incident trend (12 months)" icon={TrendingUp} />
-        <div className="flex items-center gap-2 py-4 text-red-300 text-sm">
+      <div className={`${cardClass} !relative !min-w-0 !rounded-none !border !border-line-dark !bg-surface-1 !bg-none !shadow-none !backdrop-blur-none [&_h3]:type-novel [&_h3]:!text-bone [&_h3]:!text-lg p-5 sm:p-6`}>
+        <FrameTicks />
+      <WidgetHeader title="Incident trend (12 months)" icon={TrendingUp} />
+        <div role="alert" className="flex items-center gap-2 py-4 text-danger text-sm break-words">
           <AlertTriangle className="w-5 h-5 flex-shrink-0" />
           <span>{error.message}</span>
         </div>
@@ -110,8 +123,10 @@ export default function IncidentTrendChart() {
   }
 
   return (
-    <div className={`${cardClass} p-4`}>
+    <div className={`${cardClass} !relative !min-w-0 !rounded-none !border !border-line-dark !bg-surface-1 !bg-none !shadow-none !backdrop-blur-none [&_h3]:type-novel [&_h3]:!text-bone [&_h3]:!text-lg p-5 sm:p-6`}>
+      <FrameTicks />
       <WidgetHeader title="Incident trend (12 months)" icon={TrendingUp} />
+      {incidents?.length === 0 && <p className="mb-4 border border-line-dark px-3 py-3 text-sm text-bone-2">No incidents recorded in this period.</p>}
       <div className="flex flex-col gap-2">
         {months.map((month) => {
           const row = byMonth.get(month) ?? {};
@@ -119,9 +134,9 @@ export default function IncidentTrendChart() {
           const widthPct = maxCount > 0 ? (total / maxCount) * 100 : 0;
           return (
             <div key={month} className="flex items-center gap-2">
-              <span className="text-xs text-white/80 w-16 flex-shrink-0">{month}</span>
+              <span className="font-mono text-[11px] text-bone-2 w-16 flex-shrink-0">{month}</span>
               <div
-                className="flex h-6 rounded overflow-hidden bg-gray-800 flex-1 max-w-[160px]"
+                className="flex h-6 rounded-none overflow-hidden bg-surface-3 flex-1 min-w-0"
                 style={{ minWidth: 40 }}
                 role="img"
                 aria-label={`${month}: ${total} incidents`}
@@ -137,23 +152,23 @@ export default function IncidentTrendChart() {
                         width: `${pct}%`,
                         minWidth: count > 0 ? 4 : 0,
                         height: "100%",
-                        backgroundColor: SEVERITY_COLOR[sev] ?? "#5FAF86",
+                        backgroundColor: SEVERITY_COLOR[sev] ?? "#A6A39D",
                       }}
                       title={`${SEVERITY_LABEL[sev] ?? sev}: ${count}`}
                     />
                   );
                 })}
               </div>
-              <span className="text-xs text-white/90 w-6 text-right font-medium">{total}</span>
+              <span className="font-mono text-[11px] text-bone w-6 text-right tabular-nums">{total}</span>
             </div>
           );
         })}
       </div>
-      <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-white/[0.08]">
+      <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-line-dark">
         {SEVERITY_ORDER.map((sev) => (
-          <span key={sev} className="flex items-center gap-1.5 text-xs text-white/90">
+          <span key={sev} className="flex items-center gap-1.5 text-xs text-bone-2">
             <span
-              className="w-2 h-2 rounded-full flex-shrink-0"
+              className="w-2 h-2 rounded-none flex-shrink-0"
               style={{ backgroundColor: SEVERITY_COLOR[sev] }}
             />
             {SEVERITY_LABEL[sev]}

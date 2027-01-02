@@ -25,6 +25,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { getDeviceCapabilities } from '../../lib/mobilePerf';
+import { DashboardFrameTicks } from './DashboardGrid';
 
 // ============================================================================
 // EMPTY JOBS STATE (Enhanced)
@@ -35,27 +36,26 @@ export const EnhancedEmptyJobsState = memo(function EnhancedEmptyJobsState() {
   
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex flex-col items-center justify-center py-8 text-center"
+      initial={{ opacity: 0 }}
+      transition={{ duration: 0.15 }}
+      animate={{ opacity: 1 }}
+      className="flex flex-col items-center justify-center py-8 text-center relative min-w-0 border border-line-dark bg-surface-1 px-4 text-bone"
     >
-      {/* Animated icon */}
+      <DashboardFrameTicks />
+      {/* Field icon */}
       <motion.div
-        animate={caps.prefersReducedMotion ? undefined : {
-          y: [0, -5, 0],
-        }}
-        transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+        animate={caps.prefersReducedMotion ? undefined : { opacity: [0.7, 1] }}
+        transition={{ duration: 0.45 }}
         className="relative mb-4"
       >
-        <div className="absolute -inset-3 rounded-full bg-emerald-500/10 blur-xl" />
-        <div className="relative w-16 h-16 rounded-leaf-sm bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 border border-emerald-500/30 flex items-center justify-center">
-          <Inbox className="w-8 h-8 text-emerald-400/60" />
+        <div className="relative w-16 h-16 rounded-none border border-line-dark flex items-center justify-center shrink-0">
+          <Inbox aria-hidden="true" className="w-8 h-8 text-bone" />
         </div>
       </motion.div>
       
       {/* Message */}
-      <h4 className="text-base font-semibold text-white/80 mb-1">No Active Jobs</h4>
-      <p className="text-sm text-white/50 max-w-xs mb-4">
+      <h4 className="type-novel text-base font-semibold text-bone-2 mb-1">No Active <em className="type-editorial-alt">Jobs</em></h4>
+      <p className="text-sm text-bone-2 max-w-xs mb-4">
         Jobs assigned to you will appear here. Check back soon or contact your foreman.
       </p>
       
@@ -63,16 +63,16 @@ export const EnhancedEmptyJobsState = memo(function EnhancedEmptyJobsState() {
       <div className="flex flex-wrap items-center justify-center gap-2">
         <Link
           to="/contact"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm font-medium hover:bg-emerald-500/20 transition-colors"
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-none bg-void border border-line-dark text-bone text-sm font-medium hover:bg-surface-2 transition-colors min-h-11 max-w-full justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
         >
-          <Phone className="w-4 h-4" />
+          <Phone aria-hidden="true" className="w-4 h-4" />
           Contact Foreman
         </Link>
         <Link
           to="/forms"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-white/70 text-sm font-medium hover:bg-white/10 transition-colors"
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-none bg-surface-1 border border-line-dark text-bone-2 text-sm font-medium hover:bg-surface-2 transition-colors min-h-11 max-w-full justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
         >
-          <FileText className="w-4 h-4" />
+          <FileText aria-hidden="true" className="w-4 h-4" />
           Submit Forms
         </Link>
       </div>
@@ -89,45 +89,43 @@ export const AllFormsCompleteState = memo(function AllFormsCompleteState() {
   
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className="flex flex-col items-center justify-center py-6 text-center"
+      initial={{ opacity: 0 }}
+      transition={{ duration: 0.15 }}
+      animate={{ opacity: 1 }}
+      className="flex flex-col items-center justify-center py-6 text-center relative min-w-0 border border-line-dark bg-surface-1 px-4 text-bone"
     >
-      {/* Celebration animation */}
+      <DashboardFrameTicks />
+      {/* Completion status */}
       <motion.div
-        animate={caps.prefersReducedMotion ? undefined : {
-          scale: [1, 1.1, 1],
-          rotate: [0, 5, -5, 0],
-        }}
-        transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+        animate={caps.prefersReducedMotion ? undefined : { opacity: [0.7, 1] }}
+        transition={{ duration: 0.45 }}
         className="relative mb-3"
       >
-        <div className="absolute -inset-4 rounded-full bg-emerald-400/20 blur-xl" />
-        <div className="relative w-14 h-14 rounded-leaf-sm bg-gradient-to-br from-emerald-400/30 to-emerald-500/20 border border-emerald-400/40 flex items-center justify-center">
-          <CheckCircle2 className="w-7 h-7 text-emerald-400" />
+        <div className="relative w-14 h-14 rounded-none border border-line-dark flex items-center justify-center shrink-0">
+          <CheckCircle2 aria-hidden="true" className="w-7 h-7 text-bone" />
         </div>
         {/* Sparkles */}
         <motion.div
           className="absolute -top-1 -right-1"
-          animate={caps.prefersReducedMotion ? undefined : { rotate: [0, 360] }}
-          transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
+          animate={caps.prefersReducedMotion ? undefined : { opacity: [0.7, 1] }}
+          transition={{ duration: 0.45 }}
         >
-          <Sparkles className="w-4 h-4 text-amber-400" />
+          <Sparkles aria-hidden="true" className="w-4 h-4 text-bone" />
         </motion.div>
       </motion.div>
       
-      <h4 className="text-base font-bold text-emerald-400 mb-1">You're All Caught Up!</h4>
-      <p className="text-sm text-white/50 max-w-xs mb-3">
+      <h4 className="type-novel text-base font-bold text-bone mb-1">You're All Caught <em className="type-editorial-alt">Up!</em></h4>
+      <p className="text-sm text-bone-2 max-w-xs mb-3">
         All compliance forms submitted for today. Great job staying safe!
       </p>
       
       <Link
         to="/forms-history"
-        className="inline-flex items-center gap-2 text-sm text-emerald-400/70 hover:text-emerald-400 transition-colors"
+        className="inline-flex items-center gap-2 text-sm text-bone hover:bg-surface-2 hover:text-bone transition-colors min-h-11 max-w-full justify-center border border-line-dark px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
       >
-        <History className="w-4 h-4" />
+        <History aria-hidden="true" className="w-4 h-4" />
         View submission history
-        <ArrowRight className="w-3 h-3" />
+        <ArrowRight aria-hidden="true" className="w-3 h-3" />
       </Link>
     </motion.div>
   );
@@ -140,27 +138,28 @@ export const AllFormsCompleteState = memo(function AllFormsCompleteState() {
 export const NoRewardsState = memo(function NoRewardsState() {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex flex-col items-center justify-center py-4 text-center"
+      initial={{ opacity: 0 }}
+      transition={{ duration: 0.15 }}
+      animate={{ opacity: 1 }}
+      className="flex flex-col items-center justify-center py-4 text-center relative min-w-0 border border-line-dark bg-surface-1 px-4 text-bone"
     >
+      <DashboardFrameTicks />
       <div className="relative mb-3">
-        <div className="absolute -inset-2 rounded-full bg-amber-400/10 blur-lg" />
-        <div className="relative w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400/20 to-amber-500/10 border border-amber-400/30 flex items-center justify-center">
-          <Trophy className="w-6 h-6 text-amber-400/50" />
+        <div className="relative w-12 h-12 rounded-none border border-line-dark flex items-center justify-center shrink-0">
+          <Trophy aria-hidden="true" className="w-6 h-6 text-bone" />
         </div>
       </div>
       
-      <h4 className="text-sm font-semibold text-white/70 mb-1">Start Earning Points</h4>
-      <p className="text-xs text-white/40 max-w-[200px] mb-3">
+      <h4 className="type-novel text-sm font-semibold text-bone-2 mb-1">Start Earning <em className="type-editorial-alt">Points</em></h4>
+      <p className="text-sm text-bone-2 max-w-[200px] mb-3">
         Read safety announcements to earn reward points!
       </p>
       
       <Link
         to="/announcements"
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-medium hover:bg-amber-500/20 transition-colors"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none bg-void border border-line-dark text-bone text-xs font-medium hover:bg-surface-2 transition-colors min-h-11 max-w-full justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
       >
-        <Sparkles className="w-3 h-3" />
+        <Sparkles aria-hidden="true" className="w-3 h-3" />
         View Announcements
       </Link>
     </motion.div>
@@ -176,23 +175,23 @@ export const WeekendModeState = memo(function WeekendModeState() {
   
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex items-center gap-4 px-4 py-3"
+      initial={{ opacity: 0 }}
+      transition={{ duration: 0.15 }}
+      animate={{ opacity: 1 }}
+      className="flex items-center gap-4 px-4 py-3 relative min-w-0 border border-line-dark bg-surface-1 text-bone"
     >
+      <DashboardFrameTicks />
       <motion.div
-        animate={caps.prefersReducedMotion ? undefined : {
-          rotate: [0, 10, -10, 0],
-        }}
-        transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-        className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-400/20 to-emerald-500/10 border border-emerald-400/30 flex items-center justify-center"
+        animate={caps.prefersReducedMotion ? undefined : { opacity: [0.7, 1] }}
+        transition={{ duration: 0.45 }}
+        className="w-12 h-12 rounded-none border border-line-dark flex items-center justify-center shrink-0"
       >
-        <Sparkles className="w-6 h-6 text-emerald-400" />
+        <Sparkles aria-hidden="true" className="w-6 h-6 text-bone" />
       </motion.div>
       
-      <div>
-        <h4 className="text-sm font-bold text-white mb-0.5">Weekend Mode 🎉</h4>
-        <p className="text-xs text-white/50">Enjoy your time off! No compliance forms required today.</p>
+      <div className="min-w-0">
+        <h4 className="type-novel text-sm font-bold text-bone mb-0.5">Weekend <em className="type-editorial-alt">Mode</em> 🎉</h4>
+        <p className="text-sm text-bone-2">Enjoy your time off! No compliance forms required today.</p>
       </div>
     </motion.div>
   );
@@ -205,19 +204,20 @@ export const WeekendModeState = memo(function WeekendModeState() {
 export const EmptyAnnouncementsState = memo(function EmptyAnnouncementsState() {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex flex-col items-center justify-center py-8 text-center"
+      initial={{ opacity: 0 }}
+      transition={{ duration: 0.15 }}
+      animate={{ opacity: 1 }}
+      className="flex flex-col items-center justify-center py-8 text-center relative min-w-0 border border-line-dark bg-surface-1 px-4 text-bone"
     >
+      <DashboardFrameTicks />
       <div className="relative mb-4">
-        <div className="absolute -inset-3 rounded-full bg-blue-500/10 blur-xl" />
-        <div className="relative w-14 h-14 rounded-leaf-sm bg-gradient-to-br from-blue-500/20 to-blue-600/10 border border-blue-500/30 flex items-center justify-center">
-          <FileText className="w-7 h-7 text-blue-400/60" />
+        <div className="relative w-14 h-14 rounded-none border border-line-dark flex items-center justify-center shrink-0">
+          <FileText aria-hidden="true" className="w-7 h-7 text-blueprint" />
         </div>
       </div>
       
-      <h4 className="text-base font-semibold text-white/80 mb-1">No Announcements Yet</h4>
-      <p className="text-sm text-white/50 max-w-xs">
+      <h4 className="type-novel text-base font-semibold text-bone-2 mb-1">No Announcements <em className="type-editorial-alt">Yet</em></h4>
+      <p className="text-sm text-bone-2 max-w-xs">
         Company announcements and safety updates will appear here.
       </p>
     </motion.div>
@@ -239,21 +239,25 @@ export const LoadingErrorState = memo(function LoadingErrorState({
 }: LoadingErrorStateProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex flex-col items-center justify-center py-6 text-center"
+      initial={{ opacity: 0 }}
+      transition={{ duration: 0.15 }}
+      animate={{ opacity: 1 }}
+      className="flex flex-col items-center justify-center py-6 text-center relative min-w-0 border border-line-dark bg-surface-1 px-4 text-bone"
+      role="alert"
     >
-      <div className="w-12 h-12 rounded-leaf-sm bg-red-500/10 border border-red-500/30 flex items-center justify-center mb-3">
+      <DashboardFrameTicks />
+      <div className="w-12 h-12 rounded-none bg-danger/10 border border-danger/40 flex items-center justify-center mb-3 shrink-0">
         <span className="text-2xl">⚠️</span>
       </div>
       
-      <h4 className="text-sm font-semibold text-red-400 mb-1">Oops!</h4>
-      <p className="text-xs text-white/50 max-w-xs mb-3">{message}</p>
+      <h4 className="type-novel text-sm font-semibold text-danger mb-1"><em className="type-editorial-alt">Oops!</em></h4>
+      <p className="text-sm text-bone-2 max-w-xs mb-3">{message}</p>
       
       {onRetry && (
         <button
+          type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-medium hover:bg-red-500/20 transition-colors"
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-none bg-void border border-line-dark text-bone text-sm font-medium hover:bg-surface-2 transition-colors min-h-11 max-w-full justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
         >
           Try Again
         </button>

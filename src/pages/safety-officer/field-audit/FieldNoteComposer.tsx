@@ -36,6 +36,17 @@ interface FieldNoteComposerProps {
   onCancel?: () => void;
 }
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 export default function FieldNoteComposer({
   subjectType,
   personId,
@@ -109,10 +120,11 @@ export default function FieldNoteComposer({
 
   return (
     <div
-      className="rounded-xl border border-rose-500/20 bg-rose-950/[0.15] p-3 space-y-3"
+      className="relative min-w-0 rounded-none border border-line-light bg-paper p-4 text-ink space-y-4 [--canopy-disabled-text:var(--ink-2)] [--line-dark:var(--line-light)]"
       data-testid="field-audit-note-composer"
     >
-      <div className="flex items-center gap-1.5 text-[11px] uppercase text-rose-200/80 font-mono font-medium tracking-[0.14em]">
+      <FrameTicks />
+      <div className="type-instrument flex items-center gap-2 text-ink-2">
         <StickyNote className="w-3.5 h-3.5" aria-hidden />
         New note
       </div>
@@ -134,11 +146,11 @@ export default function FieldNoteComposer({
               onClick={() => setNoteKind(k.value)}
               data-testid={`field-audit-note-kind-${k.value}`}
               className={[
-                "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
-                "focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50",
+                "min-h-11 rounded-none border px-3 py-2 text-xs font-medium transition-colors motion-reduce:transition-none",
+                "focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember",
                 active
-                  ? "border-rose-400/40 bg-rose-500/20 text-rose-100"
-                  : "border-white/10 bg-white/[0.03] text-white/55 hover:text-white/80 hover:bg-white/[0.06]",
+                  ? "border-ember bg-ember/10 text-ember"
+                  : "border-line-light bg-paper-2 text-ink-2 hover:border-ink-2 hover:bg-paper-3 hover:text-ink",
               ].join(" ")}
             >
               {k.label}
@@ -150,11 +162,11 @@ export default function FieldNoteComposer({
       {/* optional item_tag */}
       <div>
         <label
-          className="block text-[11px] text-white/50 mb-1"
+          className="type-instrument mb-2 block text-ink-2"
           htmlFor="field-note-item-tag"
         >
           Item tag{" "}
-          <span className="text-white/30">
+          <span className="text-ink-2 normal-case tracking-normal">
             {tagRequired ? "(required — e.g. hard hat, chaps)" : "(optional)"}
           </span>
         </label>
@@ -165,14 +177,14 @@ export default function FieldNoteComposer({
           onChange={(e) => setItemTag(e.target.value)}
           placeholder={tagRequired ? "What was issued?" : "Optional tag"}
           data-testid="field-audit-note-item-tag"
-          className="w-full rounded-lg bg-white/[0.03] border border-white/10 px-2.5 py-1.5 text-sm text-white placeholder-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 focus:border-rose-400/40"
+          className="min-h-11 w-full rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-sm text-ink placeholder:text-ink-2 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember focus:border-ember"
         />
       </div>
 
       {/* body */}
       <div>
-        <div className="mb-1 flex items-center justify-between">
-          <label className="text-[11px] text-white/50" htmlFor="field-note-body">
+        <div className="mb-2 flex items-center justify-between">
+          <label className="type-instrument text-ink-2" htmlFor="field-note-body">
             Note
           </label>
           <VoiceInputButton
@@ -190,26 +202,26 @@ export default function FieldNoteComposer({
           rows={2}
           placeholder="What happened? (this becomes the note)"
           data-testid="field-audit-note-body"
-          className="w-full rounded-lg bg-white/[0.03] border border-white/10 px-2.5 py-2 text-sm text-white placeholder-white/30 resize-y focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 focus:border-rose-400/40"
+          className="min-h-24 w-full rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-sm text-ink placeholder:text-ink-2 resize-y focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember focus:border-ember"
         />
       </div>
 
       {error && (
-        <p className="text-[11px] text-rose-300" role="alert">
+        <p className="text-sm text-danger" role="alert">
           {error}
         </p>
       )}
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => void handleSave()}
           disabled={!canSave}
           data-testid="field-audit-note-save"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 border border-rose-500/30 px-3 py-1.5 text-xs font-semibold text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50"
+          className="cta-ember cta-shape-leaf inline-flex min-h-11 items-center justify-center gap-2 border px-4 py-2.5 text-sm font-semibold transition-colors motion-reduce:transition-none disabled:border-dashed disabled:cursor-not-allowed focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
         >
           {isSaving ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden />
+            <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" aria-hidden />
           ) : (
             <Check className="w-3.5 h-3.5" aria-hidden />
           )}
@@ -221,7 +233,7 @@ export default function FieldNoteComposer({
             onClick={onCancel}
             disabled={isSaving}
             data-testid="field-audit-note-cancel"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-light bg-paper-2 px-4 py-2.5 text-sm font-medium text-ink hover:border-ink-2 hover:bg-paper-3 transition-colors motion-reduce:transition-none disabled:border-dashed focus:outline-none focus-visible:outline-2 focus-visible:outline-ember"
           >
             <X className="w-3.5 h-3.5" aria-hidden />
             Cancel

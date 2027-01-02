@@ -1,7 +1,6 @@
 import { memo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, ArrowLeft, X } from "lucide-react";
-import { BlurFade } from "../ui/blur-fade";
 import { cn } from "../../lib/utils";
 
 export interface HistoryPageShellProps {
@@ -17,24 +16,41 @@ export interface HistoryPageShellProps {
   variant?: "emerald" | "amber";
   totalCount?: number | null;
   backTo?: string;
+  headingLevel?: "h1" | "h2";
 }
 
-const variantStyles = {
-  emerald: {
-    subtitle: "text-emerald-200/80",
-    badge: "text-emerald-300 bg-emerald-500/10 border-emerald-500/20",
-    inputFocus:
-      "focus-visible:border-emerald-400/50 focus-visible:ring-2 focus-visible:ring-emerald-400/30",
-    clearBtn: "hover:bg-emerald-500/10 hover:text-emerald-300",
-  },
-  amber: {
-    subtitle: "text-amber-200/80",
-    badge: "text-amber-300 bg-amber-500/10 border-amber-500/20",
-    inputFocus:
-      "focus-visible:border-amber-400/50 focus-visible:ring-2 focus-visible:ring-amber-400/30",
-    clearBtn: "hover:bg-amber-500/10 hover:text-amber-300",
-  },
-};
+export function HistoryFrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
+export function HistoryLoadingState() {
+  return (
+    <div role="status" aria-label="Loading submissions" className="grid min-w-0 gap-4 lg:grid-cols-2">
+      <span className="sr-only">Loading submissions…</span>
+      {Array.from({ length: 3 }, (_, index) => (
+        <div key={index} aria-hidden="true" className="relative space-y-5 border border-line-dark bg-surface-1 p-5 text-bone-2">
+          <HistoryFrameTicks />
+          <div className="flex items-center justify-between gap-4">
+            <div className="h-5 w-3/5 bg-bone/20 motion-safe:animate-pulse" />
+            <div className="h-7 w-16 border border-line-dark bg-bone/10" />
+          </div>
+          <div className="h-3 w-2/5 bg-bone/15 motion-safe:animate-pulse" />
+          <div className="flex gap-3 border-t border-line-dark pt-4">
+            <div className="h-4 w-20 bg-bone/20" />
+            <div className="h-4 w-24 bg-bone/15" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export const HistoryPageShell = memo(function HistoryPageShell({
   subtitle,
@@ -45,24 +61,25 @@ export const HistoryPageShell = memo(function HistoryPageShell({
   searchPlaceholder,
   filterHint,
   className,
-  variant = "emerald",
   totalCount,
   backTo = "/forms-history",
+  headingLevel: Heading = "h2",
 }: HistoryPageShellProps) {
-  const s = variantStyles[variant];
   const navigate = useNavigate();
 
   const handleClear = useCallback(() => onSearchChange(""), [onSearchChange]);
+  const words = title.split(" ");
+  const accent = words.pop();
 
   return (
-    <div className={cn("w-full space-y-5", className)}>
-      <BlurFade delay={0} duration={0.4} direction="up" offset={8} inView={false}>
-        <div>
+    <div className={cn("w-full min-w-0 space-y-5", className)}>
+        <header className="relative border border-line-dark bg-surface-1 p-5 text-bone sm:p-8">
+          <HistoryFrameTicks />
           {/* Back navigation */}
           <button
             type="button"
             onClick={() => navigate(backTo)}
-            className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white/80 transition-colors mb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950 rounded-lg px-1 -ml-1"
+            className="mb-5 inline-flex min-h-11 items-center gap-2 border border-line-dark px-3 text-sm text-bone-2 transition-colors hover:border-bone hover:bg-surface-2 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden />
             Forms History
@@ -73,39 +90,35 @@ export const HistoryPageShell = memo(function HistoryPageShell({
             <div className="flex-1 min-w-0">
               <p
                 className={cn(
-                  "text-xs uppercase tracking-[0.35em] font-medium",
-                  s.subtitle
+                  "font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2"
                 )}
               >
                 {subtitle}
               </p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">
-                {title}
-              </h2>
-              <p className="text-sm text-white/60 mt-1.5 max-w-xl leading-relaxed">
+              <Heading className="type-novel mt-3 text-[clamp(1.875rem,5vw,3.5rem)] text-bone">
+                {words.join(" ")}{" "}<span className="type-editorial-alt">{accent}</span>
+              </Heading>
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-bone-2">
                 {description}
               </p>
             </div>
             {totalCount != null && (
               <div
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 shadow-sm",
-                  "text-xs font-semibold tracking-wide tabular-nums",
-                  s.badge
+                  "inline-flex w-fit shrink-0 items-center border border-line-dark px-3 py-2 font-mono text-[11px] tabular-nums text-bone-2"
                 )}
               >
                 {totalCount.toLocaleString()} total
               </div>
             )}
           </div>
-        </div>
-      </BlurFade>
+        </header>
 
       {/* Compact search bar */}
-      <BlurFade delay={0.06} duration={0.4} direction="up" offset={8} inView={false}>
-        <div className="relative">
+      <div>
+        <div className="relative text-ink">
           <Search
-            className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 pointer-events-none"
+            className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-2 pointer-events-none"
             aria-hidden
           />
           <input
@@ -113,33 +126,25 @@ export const HistoryPageShell = memo(function HistoryPageShell({
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={searchPlaceholder}
             className={cn(
-              "w-full rounded-xl bg-gray-800 border border-white/[0.06] pl-11 pr-10 py-3",
-              "text-base text-white placeholder:text-white/30 outline-none transition-all duration-150",
-              "hover:border-white/[0.08]",
-              "focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950",
-              s.inputFocus
+              "min-h-12 w-full min-w-0 rounded-none border border-line-light bg-paper py-3 pl-11 pr-14 text-base text-ink outline-none transition-colors placeholder:text-ink-2 hover:border-ink focus:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
             )}
             aria-label="Search submissions"
           />
-          {filterHint && (
-            <p className="mt-2 text-xs text-white/50">{filterHint}</p>
-          )}
           {searchValue && (
             <button
               type="button"
               onClick={handleClear}
               className={cn(
-                "absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-white/40 transition-colors",
-                s.clearBtn,
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                "absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-ink-2 hover:bg-paper-3 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
               )}
               aria-label="Clear search"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" aria-hidden />
             </button>
           )}
         </div>
-      </BlurFade>
+        {filterHint && <p className="mt-2 text-xs leading-relaxed text-bone-2">{filterHint}</p>}
+      </div>
     </div>
   );
 });

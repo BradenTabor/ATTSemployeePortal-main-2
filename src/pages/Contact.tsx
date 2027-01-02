@@ -1,18 +1,10 @@
 import { useMemo, useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
-import {
-  Phone,
-  Mail,
-  MapPin,
-  Headphones,
-  Clock4,
-  Send,
-} from "lucide-react";
+import { Phone, Mail, MapPin, Headphones, Clock4, Send } from "lucide-react";
 import DashboardLayout from "../layouts/DashboardLayout";
 import { useAuth } from "../contexts/AuthContext";
 import { useCreateContactRequest } from "../hooks/queries/useContactsQuery";
 import { logger } from "../lib/logger";
-import { TextEffect } from "../components/ui/TextEffect";
 import { getDeviceCapabilities } from "../lib/mobilePerf";
 
 const COMPANY_EMAIL_REGEX = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
@@ -44,174 +36,131 @@ const CONTACT_CHANNELS = [
   },
 ];
 
+const eyebrow = "font-mono text-[13px] uppercase tracking-[0.12em]";
+const paperField = "min-h-11 w-full min-w-0 rounded-none border border-ink/30 bg-transparent px-4 py-3 text-base text-ink placeholder:text-ink/65 aria-[invalid=true]:border-danger";
+
+function CornerTicks({ paper = false }: { paper?: boolean }) {
+  return (
+    <span aria-hidden="true" className={"pointer-events-none absolute inset-px " + (paper ? "text-ink" : "text-bone-2")}>
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
+function BlueprintTree() {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 240 180" fill="none" className="h-full w-full text-blueprint">
+      <g stroke="currentColor" strokeWidth="1">
+        <path d="M20 16H220V164H20ZM20 54H220M20 126H220M64 16V164M176 16V164" strokeOpacity="0.2" />
+        <path d="M120 8V172M12 90H228" strokeDasharray="2 5" strokeOpacity="0.35" />
+        <path d="M56 112C32 99 42 69 65 66C58 41 87 28 104 41C116 15 149 25 153 46C178 35 203 61 188 81C211 98 194 122 172 121C150 143 125 126 104 136C86 123 66 133 56 112Z" strokeOpacity="0.3" transform="translate(5 5)" />
+        <path d="M56 112C32 99 42 69 65 66C58 41 87 28 104 41C116 15 149 25 153 46C178 35 203 61 188 81C211 98 194 122 172 121C150 143 125 126 104 136C86 123 66 133 56 112Z" fill="var(--surface-1)" strokeOpacity="0.75" />
+        <path d="M69 102C51 82 76 67 91 77C80 55 108 47 119 61C136 38 159 56 153 75C178 64 192 92 172 105C151 122 129 105 111 121C93 109 79 121 69 102Z" strokeOpacity="0.4" />
+        <path d="M113 151L115 107L91 87M128 151L125 104L153 82M120 122V65M116 113L76 101M125 110L171 99M73 152H168" strokeOpacity="0.85" />
+        <path d="M14 16H26M20 10V22M214 164H226M220 158V170" strokeOpacity="0.8" />
+      </g>
+    </svg>
+  );
+}
+
 export default function Contact() {
   const { user } = useAuth();
-
-  // Device capabilities for animation decisions
   const caps = useMemo(() => getDeviceCapabilities(), []);
   const enableAnimations = !caps.prefersReducedMotion && !caps.isMobile;
+  const [isOffline, setIsOffline] = useState(() => !navigator.onLine);
+
+  useEffect(() => {
+    const updateConnection = () => setIsOffline(!navigator.onLine);
+    window.addEventListener("online", updateConnection);
+    window.addEventListener("offline", updateConnection);
+    return () => {
+      window.removeEventListener("online", updateConnection);
+      window.removeEventListener("offline", updateConnection);
+    };
+  }, []);
 
   return (
     <DashboardLayout title="Contact Management & HR" pageHeading>
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pb-4 pt-4 sm:pt-6">
-        {/* Premium Glass Header - Emerald Theme */}
-        <div className="mb-5 md:mb-6">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="relative"
-          >
-            <div 
-              className="relative overflow-hidden rounded-leaf-sm md:rounded-leaf border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
-              style={{
-                backdropFilter: 'blur(24px) saturate(180%)',
-                WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-                background: 'linear-gradient(145deg, rgba(11,16,13, 0.6) 0%, rgba(4,6,5, 0.5) 50%, rgba(4,6,5, 0.4) 100%)',
-                boxShadow: 'inset 0 0 15px rgba(94,232,152, 0.05), 0 8px 32px rgba(0,0,0,0.4)',
-              }}
-            >
-              <div className="absolute inset-0 opacity-70 pointer-events-none" style={{ background: 'linear-gradient(125deg, rgba(255,255,255,0.15) 0%, transparent 30%, transparent 70%, rgba(255,255,255,0.05) 100%)' }} />
-              <div className="absolute inset-0 opacity-50 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 50%)' }} />
-              <div className="absolute top-0 left-0 w-24 h-24 rounded-full opacity-30 pointer-events-none" style={{ background: 'radial-gradient(circle at 50% 50%, rgba(94,232,152,0.3) 0%, transparent 70%)', filter: 'blur(15px)' }} />
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-white/[0.15] to-transparent" />
-              <div className="absolute top-0 bottom-0 left-0 w-[1px] bg-gradient-to-b from-transparent via-white/[0.1] to-transparent" />
-              <div className="absolute top-0 bottom-0 right-0 w-[1px] bg-gradient-to-b from-transparent via-black/[0.1] to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-black/[0.15] to-transparent" />
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-3 pb-8 pt-2 text-bone sm:space-y-8 sm:pt-6">
+        <header className="relative grid min-h-[150px] min-w-0 items-center gap-3 border border-line-dark bg-surface-1 p-4 sm:grid-cols-[minmax(0,1fr)_clamp(9rem,20vw,15rem)] sm:gap-5 sm:px-6 sm:py-5">
+          <CornerTicks />
+          <div className="min-w-0">
+            <div className="mb-2 flex items-center justify-between gap-2 text-bone-2 sm:mb-4">
+              <p className={eyebrow + " flex items-center gap-2"}>
+                <Headphones className="h-4 w-4" aria-hidden="true" />01 / People & Support
+              </p>
+            </div>
+            <h1 className="type-novel anim-ink-in max-w-[22ch] text-[clamp(1.75rem,7.7vw,2rem)] sm:text-[clamp(2rem,4vw,3.25rem)]">
+              Connect with ATTS <span className="type-editorial-alt">leadership</span>
+            </h1>
+            <p className="mt-3 hidden max-w-xl text-sm leading-relaxed text-bone-2 sm:block">One touch to reach management, HR, or the safety desk</p>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line-dark pt-2 text-[13px] text-bone-2 sm:mt-4 sm:pt-3 sm:text-sm">
+              <p><span className="type-numeric text-lg text-bone">{String(CONTACT_CHANNELS.length).padStart(2, "0")}</span> direct contacts</p>
+              <p className="flex items-center gap-2"><Clock4 className="h-4 w-4" aria-hidden="true" />7a–6p CT</p>
+            </div>
+          </div>
+          <figure className="pointer-events-none hidden min-w-0 sm:block" aria-hidden="true">
+            <div className="h-36"><BlueprintTree /></div>
+            <figcaption className={eyebrow + " mt-2 whitespace-nowrap text-center text-bone-2"}>People / 01</figcaption>
+          </figure>
+        </header>
 
-              <div className="relative px-5 py-4 md:px-7 md:py-5">
-                <div className="flex items-center gap-3 mb-3">
-                  <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, delay: 0.2 }} className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30">
-                    <Headphones className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="text-[10px] uppercase text-emerald-200 font-mono font-medium tracking-[0.14em]">People & Support</span>
-                  </motion.div>
-                  <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, delay: 0.3 }} className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0B100D]/60 border border-emerald-500/20">
-                    <Clock4 className="w-3 h-3 text-emerald-400" />
-                    <span className="text-[9px] uppercase text-emerald-200/70 font-mono font-medium tracking-[0.14em]">7a–6p CT</span>
-                  </motion.div>
+        {isOffline && (
+          <aside role="status" className="flex items-start gap-3 border border-line-dark bg-surface-2 p-4 text-sm leading-relaxed text-bone-2">
+            <span className="mt-1.5 h-2 w-2 shrink-0 bg-ember" aria-hidden="true" />
+            <p><strong className="text-bone">You’re offline.</strong> Contact details remain available here. Calls may work with cellular service; sending messages, email delivery, and the HQ map need an internet connection.</p>
+          </aside>
+        )}
+
+        <section className="relative border border-line-dark bg-surface-2 p-4 sm:p-6">
+          <CornerTicks />
+          <div className="flex flex-col justify-between gap-3 sm:gap-5 lg:flex-row lg:items-center">
+            <div className="min-w-0">
+              <p className={eyebrow + " mb-2 text-bone-2"}>02 / Quick access</p>
+              <h2 className="font-display text-2xl font-semibold tracking-tight">ATTS Support Desk</h2>
+              <p className="mt-2 text-sm leading-relaxed text-bone-2">We aim to respond to every message within one business day.</p>
+            </div>
+            <a href="mailto:shane@alltts.com" className="cta-blueprint cta-shape-tab anim-glint inline-flex min-h-11 max-w-full items-center justify-center gap-2 border px-4 py-3 text-sm font-semibold motion-safe:transition-colors">
+              <Mail className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="break-all">Email shane@alltts.com</span>
+            </a>
+          </div>
+        </section>
+
+        <section aria-label="Management and HR directory">
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-line-dark pb-3 sm:mb-4 sm:gap-3 sm:pb-4">
+            <h2 className="font-display text-xl font-semibold tracking-tight sm:text-2xl">Your points of contact</h2>
+            <p className={eyebrow + " text-bone-2"}>03 / Directory</p>
+          </div>
+          <div className="anim-stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {CONTACT_CHANNELS.map((channel, index) => (
+              <article key={channel.title} className="anim-lift relative min-w-0 border border-ink/25 bg-paper p-4 text-ink motion-safe:hover:!-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none sm:p-6">
+                <CornerTicks paper />
+                <div className="mb-3 flex items-center justify-between gap-3 border-b border-ink/20 pb-3 sm:mb-5 sm:pb-4">
+                  <p className={eyebrow + " text-[#585650]"}>Contact / {String(index + 1).padStart(2, "0")}</p>
+                  <Headphones className="h-5 w-5 shrink-0" aria-hidden="true" />
                 </div>
-                <div className="flex items-center gap-4">
-                  <motion.div initial={{ scaleY: 0, opacity: 0 }} animate={{ scaleY: 1, opacity: 1 }} transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} className="w-1 h-14 md:h-16 rounded-full bg-gradient-to-b from-emerald-400 via-emerald-500 to-emerald-600 origin-top flex-shrink-0" style={{ boxShadow: '0 0 20px rgba(47,164,90, 0.4), 0 0 40px rgba(47,164,90, 0.2)' }} />
-                  <div className="flex-1 min-w-0">
-                    {enableAnimations ? (
-                      <TextEffect as="h1" preset="blurSlide" per="char" delay={0.15} className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]" segmentWrapperClassName="text-glow">
-                        Connect with ATTS leadership
-                      </TextEffect>
-                    ) : (
-                      <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">Connect with ATTS leadership</h1>
-                    )}
-                    <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.7 }} className="mt-1.5 md:mt-2 text-xs sm:text-sm text-emerald-200/50 font-medium leading-relaxed max-w-xl">
-                      One touch to reach management, HR, or the safety desk
-                    </motion.p>
+                <p className="text-sm font-medium text-[#585650]">{channel.owner}</p>
+                <h3 className="mt-1 font-display text-2xl font-semibold tracking-tight">{channel.title}</h3>
+                <dl className="mt-3 space-y-2 text-sm sm:mt-6 sm:space-y-3">
+                  <div>
+                    <dt className="flex items-center gap-2 text-[#585650]"><Phone className="h-4 w-4" aria-hidden="true" />Phone</dt>
+                    <dd><a href={channel.phoneHref} className="anim-underline-draw inline-flex min-h-11 items-center py-2 font-semibold underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ember motion-reduce:transition-none">{channel.phone}</a></dd>
                   </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-
-        <div className="space-y-6 md:space-y-10">
-          {/* Quick Access Support Bar */}
-          <section 
-            className="rounded-leaf-sm border border-white/15 bg-[#0B100D]/85 p-4 sm:p-5"
-            style={{ boxShadow: '0px 4px 25px 8px rgba(0,0,0, 0.65)' }}
-          >
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="flex-1 min-w-0">
-                <p className="text-xs uppercase text-emerald-200/70 mb-1 font-mono font-medium tracking-[0.14em]">
-                  Quick access
-                </p>
-                <p className="text-lg font-semibold text-white">
-                  ATTS Support Desk
-                </p>
-                <p className="text-sm text-white/70 mt-1">
-                  We aim to respond to every message within one business day.
-                </p>
-              </div>
-              <div className="flex-shrink-0">
-                <a
-                  href="mailto:shane@alltts.com"
-                  className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-black transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 min-h-[44px]"
-                  style={{
-                    background: 'radial-gradient(circle at 50% 50%, rgba(61,220,132, 1) 0%, rgba(4,6,5, 0.5) 100%)',
-                    boxShadow: '0px 10px 15px -0.54px rgba(47,164,90, 0.45), 0px 4px 6px -4px rgba(47,164,90, 0.3)'
-                  }}
-                >
-                  <Mail className="w-4 h-4" />
-                  Email shane@alltts.com
-                </a>
-              </div>
-            </div>
-          </section>
-          <section 
-            className="rounded-leaf border border-white/10 bg-[#0B100D]/80 p-6 backdrop-blur"
-            style={{
-              background: 'linear-gradient(90deg, rgba(11,16,13, 0.8) 0%, rgba(18,72,42, 1) 100%)',
-              boxShadow: '0px 4px 25px 8px rgba(0,0,0, 0.85)'
-            }}
-          >
-            <div className="grid gap-6 md:grid-cols-2">
-              {CONTACT_CHANNELS.map((channel) => (
-                <article
-                  key={channel.title}
-                  className="rounded-leaf-sm border border-white/10 bg-black/30 p-5 text-white/90 hover:border-emerald-400/40 transition"
-                  style={{
-                    boxShadow: '0px 4px 25px 20px rgba(0,0,0, 0.75)'
-                  }}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-xs uppercase text-emerald-200/70 font-mono font-medium tracking-[0.14em]">
-                        {channel.owner}
-                      </p>
-                      <h3 className="text-xl font-semibold text-white">
-                        {channel.title}
-                      </h3>
-                    </div>
-                    <Headphones className="w-8 h-8 text-emerald-200" />
+                  <div className="border-t border-ink/20 pt-3">
+                    <dt className="flex items-center gap-2 text-[#585650]"><Mail className="h-4 w-4" aria-hidden="true" />Email</dt>
+                    <dd className="min-w-0"><a href={channel.emailHref} className="cta-blueprint cta-shape-tab inline-flex min-h-11 max-w-full items-center break-all border px-3 py-2 font-semibold motion-safe:transition-colors">{channel.email}</a></dd>
                   </div>
-                  <dl className="mt-4 space-y-3 text-sm">
-                    <div className="flex items-start gap-2">
-                      <dt className="text-white/60 mt-1">
-                        <Phone className="w-4 h-4" />
-                      </dt>
-                      <dd>
-                        <p className="text-white/60 text-xs uppercase">
-                          Phone
-                        </p>
-                        <a
-                          href={channel.phoneHref}
-                          className="text-base font-semibold text-emerald-200 hover:text-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 min-h-[44px] inline-flex items-center gap-2"
-                        >
-                          {channel.phone}
-                        </a>
-                      </dd>
-                    </div>
-                    <div className="flex items-start gap-2">
-                      <dt className="text-white/60 mt-1">
-                        <Mail className="w-4 h-4" />
-                      </dt>
-                      <dd>
-                        <p className="text-white/60 text-xs uppercase">
-                          Email
-                        </p>
-                        <a
-                          href={channel.emailHref}
-                          className="break-all text-base font-semibold text-emerald-200 hover:text-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 min-h-[44px] inline-flex items-center gap-2"
-                        >
-                          {channel.email}
-                        </a>
-                      </dd>
-                    </div>
-                  </dl>
-                </article>
-              ))}
-            </div>
-          </section>
+                </dl>
+              </article>
+            ))}
+          </div>
+        </section>
 
-          <ContactForm userId={user?.id ?? null} userEmail={user?.email ?? null} />
-          <LazyMap />
-        </div>
+        <ContactForm userId={user?.id ?? null} userEmail={user?.email ?? null} enableAnimations={enableAnimations} />
+        <LazyMap />
       </div>
     </DashboardLayout>
   );
@@ -220,9 +169,10 @@ export default function Contact() {
 interface ContactFormProps {
   userId: string | null;
   userEmail: string | null;
+  enableAnimations: boolean;
 }
 
-function ContactForm({ userId, userEmail }: ContactFormProps) {
+function ContactForm({ userId, userEmail, enableAnimations }: ContactFormProps) {
   const createContact = useCreateContactRequest();
   const [form, setForm] = useState(() => ({
     name: "",
@@ -290,165 +240,60 @@ function ContactForm({ userId, userEmail }: ContactFormProps) {
   };
 
   return (
-    <section 
-      className="rounded-leaf border border-white/10 bg-[#0B100D]/85 p-6 space-y-6"
-      style={{
-        background: 'linear-gradient(90deg, rgba(11,16,13, 0.85) 0%, rgba(18,72,42, 0.85) 100%)',
-        boxShadow: 'inset 0px 4px 35px 15px rgba(0,0,0, 0.85), 0px 4px 25px 8px rgba(0,0,0, 0.85)'
-      }}
-    >
-      <div>
-        <h3 className="text-xl font-bold text-white flex items-center gap-2">
-          <Mail className="w-5 h-5 text-emerald-300" />
-          Send a note to the team
+    <section className="relative space-y-6 border border-ink/25 bg-paper p-5 text-ink [--canopy-disabled-text:#585650] [--line-dark:rgba(39,38,37,0.32)] sm:p-8">
+      <CornerTicks paper />
+      <div className="border-b border-ink/20 pb-5">
+        <p className={eyebrow + " mb-4 text-[#585650]"}>04 / Contact request</p>
+        <h3 className="flex items-center gap-3 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+          <Mail className="h-5 w-5 shrink-0" aria-hidden="true" />Send a note to the team
         </h3>
-        <p className="text-sm text-white/70">
-          We route requests automatically. Expect a confirmation email shortly
-          after sending.
-        </p>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#585650]">We route requests automatically. Expect a confirmation email shortly after sending.</p>
       </div>
       {errors.form && (
-        <p className="text-sm text-red-300" role="alert">
-          {errors.form}
-        </p>
+        <p className="border border-danger p-3 text-sm leading-relaxed text-[#A62429]" role="alert">{errors.form}</p>
       )}
-
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-        <div>
-          <label
-            htmlFor="name"
-            className="block text-sm font-semibold text-white/80 mb-1"
-          >
-            Full name
-          </label>
-          <input
-            id="name"
-            name="name"
-            value={form.name}
-            onChange={handleChange}
-            className="w-full rounded-leaf-sm border border-white/15 bg-black/40 px-4 py-3 text-base text-white placeholder:text-white/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
-            placeholder="Jane Crewlead"
-            aria-invalid={errors.name ? "true" : "false"}
-            aria-describedby={errors.name ? "name-error" : undefined}
-          />
-          {errors.name && (
-            <p id="name-error" className="mt-1 text-sm text-red-300">
-              {errors.name}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label
-            htmlFor="email"
-            className="block text-sm font-semibold text-white/80 mb-1"
-          >
-            Company email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            value={form.email}
-            onChange={handleChange}
-            className="w-full rounded-leaf-sm border border-white/15 bg-black/40 px-4 py-3 text-base text-white placeholder:text-white/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
-            placeholder="name@alltts.com"
-            aria-invalid={errors.email ? "true" : "false"}
-            aria-describedby={errors.email ? "email-error" : undefined}
-          />
-          {errors.email && (
-            <p id="email-error" className="mt-1 text-sm text-red-300">
-              {errors.email}
-            </p>
-          )}
-        </div>
-
         <div className="grid gap-5 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="topic"
-              className="block text-sm font-semibold text-white/80 mb-1"
-            >
-              Topic
-            </label>
-            <select
-              id="topic"
-              name="topic"
-              value={form.topic}
-              onChange={handleChange}
-              className="w-full rounded-leaf-sm border border-white/15 bg-black/40 px-4 py-3 text-base text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
-            >
+          <div className="min-w-0">
+            <label htmlFor="name" className="mb-2 block text-sm font-semibold">Full name</label>
+            <input id="name" name="name" value={form.name} onChange={handleChange} className={paperField} placeholder="Jane Crewlead" aria-invalid={errors.name ? "true" : "false"} aria-describedby={errors.name ? "name-error" : undefined} />
+            {errors.name && <p id="name-error" className="mt-2 text-sm text-[#A62429]">{errors.name}</p>}
+          </div>
+          <div className="min-w-0">
+            <label htmlFor="email" className="mb-2 block text-sm font-semibold">Company email</label>
+            <input id="email" name="email" type="email" value={form.email} onChange={handleChange} className={paperField} placeholder="name@alltts.com" aria-invalid={errors.email ? "true" : "false"} aria-describedby={errors.email ? "email-error" : undefined} />
+            {errors.email && <p id="email-error" className="mt-2 text-sm text-[#A62429]">{errors.email}</p>}
+          </div>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div className="min-w-0">
+            <label htmlFor="topic" className="mb-2 block text-sm font-semibold">Topic</label>
+            <select id="topic" name="topic" value={form.topic} onChange={handleChange} className={paperField + " [color-scheme:light]"}>
               <option value="general">General question</option>
               <option value="hr">Human Resources</option>
               <option value="safety">Safety or field ops</option>
               <option value="payroll">Payroll / benefits</option>
             </select>
           </div>
-          <div className="text-sm text-white/70">
-            <p className="font-semibold text-white">Response time</p>
+          <div className="border-l border-ink/25 pl-4 text-sm leading-relaxed text-[#585650] sm:pt-1">
+            <p className="font-semibold text-ink">Response time</p>
             <p>Most messages see a reply in 24–48 hours.</p>
-            <p className="mt-1">
-              Emergencies? Call the hotline for immediate routing.
-            </p>
+            <p className="mt-1">Emergencies? Call the hotline for immediate routing.</p>
           </div>
         </div>
-
         <div>
-          <label
-            htmlFor="message"
-            className="block text-sm font-semibold text-white/80 mb-1"
-          >
-            Message
-          </label>
-          <textarea
-            id="message"
-            name="message"
-            value={form.message}
-            onChange={handleChange}
-            rows={5}
-            className="w-full rounded-leaf-sm border border-white/15 bg-black/40 px-4 py-3 text-base text-white placeholder:text-white/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
-            placeholder="Share details so we can route your request."
-            aria-invalid={errors.message ? "true" : "false"}
-            aria-describedby={errors.message ? "message-error" : undefined}
-          />
-          {errors.message && (
-            <p id="message-error" className="mt-1 text-sm text-red-300">
-              {errors.message}
-            </p>
-          )}
+          <label htmlFor="message" className="mb-2 block text-sm font-semibold">Message</label>
+          <textarea id="message" name="message" value={form.message} onChange={handleChange} rows={5} className={paperField} placeholder="Share details so we can route your request." aria-invalid={errors.message ? "true" : "false"} aria-describedby={errors.message ? "message-error" : undefined} />
+          {errors.message && <p id="message-error" className="mt-2 text-sm text-[#A62429]">{errors.message}</p>}
         </div>
-
         <div className="relative">
-          <button
-            type="submit"
-            disabled={status === "loading"}
-            aria-label={status === "loading" ? "Sending message" : status === "success" ? "Message sent" : status === "error" ? "Retry sending message" : "Send message"}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-leaf-sm px-4 py-3 text-sm font-semibold text-[#0B100D] shadow-lg shadow-emerald-500/40 transition hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200"
-            style={{
-              background: 'linear-gradient(90deg, rgba(18,72,42, 0.85) 5%, rgba(61,220,132, 1) 50%, rgba(18,72,42, 1) 100%)'
-            }}
-          >
-            {status === "loading" ? (
-              "Sending..."
-            ) : status === "success" ? (
-              <>
-                <span>Sent!</span>
-              </>
-            ) : status === "error" ? (
-              "Retry"
-            ) : (
-              <>
-                <Send className="w-4 h-4" />
-                Send message
-              </>
-            )}
+          <button type="submit" disabled={status === "loading"} aria-label={status === "loading" ? "Sending message" : status === "success" ? "Message sent" : status === "error" ? "Retry sending message" : "Send message"} className="cta-ember cta-shape-leaf anim-glint inline-flex min-h-12 w-full items-center justify-center gap-2 border px-4 py-3 text-sm font-semibold motion-safe:transition-colors disabled:border-dashed disabled:bg-transparent disabled:text-[#585650]">
+            {status === "loading" ? "Sending..." : status === "success" ? <span>Sent!</span> : status === "error" ? "Retry" : <><Send className="h-4 w-4" aria-hidden="true" />Send message</>}
           </button>
-          {showConfetti && <ConfettiBurst />}
+          {showConfetti && enableAnimations && <ConfettiBurst />}
         </div>
         {status === "success" && (
-          <p className="text-sm text-emerald-200" role="status">
-            Thanks! We&apos;ll confirm by email and follow up shortly.
-          </p>
+          <p className="flex items-start gap-2 text-sm leading-relaxed text-ink" role="status"><span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-verdant-500" aria-hidden="true" />Thanks! We&apos;ll confirm by email and follow up shortly.</p>
         )}
       </form>
     </section>
@@ -465,7 +310,7 @@ function generateConfettiPieces() {
 }
 
 function ConfettiBurst() {
-  const colors = ["#5EE898", "#8DF5A8", "#5EE898", "#F6FFE6", "#CFEEDB"];
+  const colors = ["#272625", "#585650", "#E0DED7"];
   // Use useState with lazy initializer to generate pieces once per mount
   const [pieces] = useState(() => generateConfettiPieces());
 
@@ -474,7 +319,7 @@ function ConfettiBurst() {
       {pieces.map((piece, index) => (
         <motion.span
           key={index}
-          className="absolute block rounded-full"
+          className="absolute block motion-reduce:hidden"
           style={{
             width: 6,
             height: 12,
@@ -515,33 +360,23 @@ function LazyMap() {
   }, []);
 
   return (
-    <section
-      ref={ref}
-      className="rounded-leaf border border-white/10 bg-[#0B100D]/85 p-6 space-y-4"
-      style={{
-        background: 'radial-gradient(circle at 50% 50%, rgba(11,16,13, 0.85) 60%, rgba(31,122,68, 1) 100%)',
-        boxShadow: 'inset 0px 4px 25px 15px rgba(0,0,0, 0.85), 0px 4px 25px 8px rgba(0,0,0, 0.85)'
-      }}
-    >
-      <div className="flex items-center gap-2">
-        <MapPin className="w-5 h-5 text-emerald-300" />
-        <h3 className="text-lg font-bold text-white">HQ map</h3>
+    <section ref={ref} className="relative space-y-5 border border-line-dark bg-surface-1 p-5 sm:p-8">
+      <CornerTicks />
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line-dark pb-4">
+        <h3 className="flex items-center gap-2 font-display text-2xl font-semibold tracking-tight"><MapPin className="h-5 w-5" aria-hidden="true" />HQ map</h3>
+        <p className={eyebrow + " text-bone-2"}>05 / Location</p>
       </div>
       {visible ? (
-        <div className="h-72 w-full overflow-hidden rounded-leaf-sm border border-white/15">
-          <iframe
-            title="ATTS HQ map"
-            src="https://maps.google.com/maps?q=5399%20US-65%20Harrison%20AR%2072601&t=&z=13&ie=UTF8&iwloc=&output=embed"
-            loading="lazy"
-            className="h-full w-full"
-          />
+        <div className="h-72 w-full overflow-hidden border border-line-dark">
+          <iframe title="ATTS HQ map" src="https://maps.google.com/maps?q=5399%20US-65%20Harrison%20AR%2072601&t=&z=13&ie=UTF8&iwloc=&output=embed" loading="lazy" className="h-full w-full" />
         </div>
       ) : (
-        <div className="h-72 w-full rounded-leaf-sm border border-white/15 bg-black/30 animate-pulse" />
+        <div className="relative flex h-72 w-full items-center justify-center border border-line-dark bg-surface-2" role="status">
+          <CornerTicks />
+          <div className="space-y-4 text-center"><MapPin className="mx-auto h-8 w-8 text-blueprint" aria-hidden="true" /><p className="text-sm text-bone-2">HQ map loads as you scroll into view.</p></div>
+        </div>
       )}
-      <p className="text-sm text-white/70">
-        Tap “Directions” inside the map to open in your default navigation app.
-      </p>
+      <p className="text-sm leading-relaxed text-bone-2">Tap “Directions” inside the map to open in your default navigation app.</p>
     </section>
   );
 }

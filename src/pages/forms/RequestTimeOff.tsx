@@ -1,12 +1,12 @@
 import DashboardLayout from "../../layouts/DashboardLayout";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { formToast } from "../../lib/formToast";
 import { useRTOSubmission, useRTOUserProfile } from "../../hooks/rto";
 import { useFormValidation, type ValidationRule } from "../../hooks/useFormValidation";
 import { DateField, TimeField } from "../../components/forms/GlassyPickers";
-import { AlertCircle, CalendarDays, Clock } from "lucide-react";
+import { AlertCircle, CalendarDays, Clock, ChevronDown } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { getRoleDashboard } from "../../lib/navigation";
 import { FormSuccessCelebration } from "../../components/forms/FormSuccessCelebration";
@@ -15,7 +15,24 @@ import {
   createFormTimer,
 } from "../../lib/telemetry";
 
+const FIELD = "min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper px-3 py-3 text-base text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember transition-colors duration-150 motion-reduce:transition-none [color-scheme:light]";
+const LABEL = "type-instrument block text-ink-2 mb-2";
+const PICKER_FRAME = "relative min-w-0 [&_.relative.group>[aria-hidden]]:hidden [&_input]:!pl-3 [&_input]:!pr-9 [&_input::-webkit-calendar-picker-indicator]:opacity-0";
+const PICKER_CONTAINER = "min-w-0 text-ink [&_p]:text-ink-2 [&_svg]:text-ink-2";
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 export default function RequestTimeOff() {
+  const reduceMotion = useReducedMotion();
   const { user, fullName: userFullName, role } = useAuth();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
@@ -272,224 +289,246 @@ export default function RequestTimeOff() {
   }, [navigate, role]);
 
   return (
-    <DashboardLayout title="Request Time Off">
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="w-full max-w-2xl backdrop-blur-xl border rounded-leaf sm:rounded-[35px] p-5 sm:p-6 text-white"
-        style={{
-          background: 'linear-gradient(124.2deg, rgba(0,0,0, 0.7) 0%, rgba(18,72,42, 1) 100%)',
-          borderColor: 'rgba(47,164,90, 0.3)',
-          boxShadow: '0px 4px 25px 8px rgba(0,0,0, 0.85), 0px 25px 50px -12px rgba(0,0,0, 0.25)',
-        }}
-      >
-        <h2 
-          className="text-lg sm:text-xl font-semibold mb-4 text-center"
-          style={{ color: 'rgba(47,164,90, 1)' }}
+    <DashboardLayout title="Request Time Off" pageHeading>
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6">
+        <header className="relative border border-line-dark bg-surface-1 p-5 text-bone sm:p-8">
+          <FrameTicks />
+          <p className="type-instrument mb-3 text-bone-2">Submit a Time-Off Request</p>
+          <h1 className="type-novel text-[clamp(2rem,5vw,3.5rem)]">Request Time <span className="type-editorial-alt">Off</span></h1>
+        </header>
+        <motion.div
+          initial={false}
+          animate={{ opacity: 1 }}
+          transition={{ duration: reduceMotion ? 0.15 : 0.45 }}
+          className="relative border border-line-light bg-paper p-5 text-ink sm:p-8 [--canopy-disabled-text:#6A6966] [--line-dark:rgba(39,38,37,0.32)]"
         >
-          Submit a Time-Off Request
-        </h2>
+          <FrameTicks />
+          <form onSubmit={handleSubmit} noValidate className="space-y-6">
+            {/* Name, Email & Phone */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label htmlFor="rto-fullName" className={LABEL}>
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  id="rto-fullName"
+                  name="fullName"
+                  autoComplete="name"
+                  value={formData.fullName}
+                  onChange={handleChange}
+                  required
+                  className={FIELD}
+                  placeholder="Your full name"
+                />
+              </div>
+              <div>
+                <label htmlFor="rto-email" className={LABEL}>
+                  Email
+                </label>
+                <input
+                  type="email"
+                  id="rto-email"
+                  name="email"
+                  autoComplete="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                  readOnly
+                  className={FIELD}
+                  placeholder="you@atts.com"
+                />
+              </div>
+              <div>
+                <label htmlFor="rto-phoneNumber" className={LABEL}>
+                  Phone Number
+                </label>
+                <input
+                  type="tel"
+                  id="rto-phoneNumber"
+                  name="phoneNumber"
+                  autoComplete="tel"
+                  value={formData.phoneNumber}
+                  onChange={handleChange}
+                  required
+                  className={FIELD}
+                  placeholder="(555) 123-4567"
+                />
+              </div>
+            </div>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-3 sm:space-y-4">
-          {/* Name, Email & Phone */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-white/80 mb-1">
-                Full Name
-              </label>
-              <input
-                type="text"
-                name="fullName"
-                autoComplete="name"
-                value={formData.fullName}
-                onChange={handleChange}
-                required
-                className="w-full rounded-xl sm:rounded-leaf-sm px-3 py-2.5 text-base sm:text-sm bg-neutral-900 border border-green-700/40 text-white placeholder-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 transition-all"
-                placeholder="Your full name"
-              />
+            {/* Date & Time - all in one grid on larger screens */}
+            <div className="grid grid-cols-1 gap-4 xs:grid-cols-2 lg:grid-cols-4">
+              <div className={PICKER_FRAME}>
+                <DateField
+                  className={FIELD}
+                  labelClassName={LABEL}
+                  containerClassName={PICKER_CONTAINER}
+                  label="Start Date"
+                  name="startDate"
+                  value={formData.startDate}
+                  onChange={handleChange}
+                  helperText="First day off"
+                  required
+                />
+                <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-[2.35rem] h-4 w-4 text-ink-2" />
+              </div>
+              <div>
+                <div className={PICKER_FRAME}>
+                  <DateField
+                    className={FIELD}
+                    labelClassName={LABEL}
+                    containerClassName={PICKER_CONTAINER}
+                    label="End Date"
+                    name="endDate"
+                    value={formData.endDate}
+                    onChange={handleChange}
+                    helperText="Last day off"
+                    required
+                    min={formData.startDate || undefined}
+                  />
+                  <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-[2.35rem] h-4 w-4 text-ink-2" />
+                </div>
+                {shouldShowError("endDate" as keyof FormShape) && (
+                  <p role="alert" className="mt-1 flex items-center gap-1 text-xs text-danger">
+                    <AlertCircle className="h-3 w-3 flex-shrink-0" aria-hidden="true" />
+                    {getFieldError("endDate" as keyof FormShape)}
+                  </p>
+                )}
+              </div>
+              <div className={PICKER_FRAME}>
+                <TimeField
+                  className={FIELD}
+                  labelClassName={LABEL}
+                  containerClassName={PICKER_CONTAINER}
+                  label={
+                    <>
+                      Start Time<span className="ml-0.5 text-danger">*</span>
+                    </>
+                  }
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                  helperText="Coverage begins"
+                  required
+                />
+                <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-[2.35rem] h-4 w-4 text-ink-2" />
+              </div>
+              <div className={PICKER_FRAME}>
+                <TimeField
+                  className={FIELD}
+                  labelClassName={LABEL}
+                  containerClassName={PICKER_CONTAINER}
+                  label={
+                    <>
+                      End Time<span className="ml-0.5 text-danger">*</span>
+                    </>
+                  }
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                  helperText="Coverage ends"
+                  required
+                />
+                <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-[2.35rem] h-4 w-4 text-ink-2" />
+              </div>
             </div>
-            <div>
-              <label className="block text-xs font-medium text-white/80 mb-1">
-                Email
-              </label>
-              <input
-                type="email"
-                name="email"
-                autoComplete="email"
-                value={formData.email}
-                onChange={handleChange}
-                required
-                readOnly
-                className="w-full rounded-xl sm:rounded-leaf-sm px-3 py-2.5 text-base sm:text-sm bg-neutral-900 border border-green-700/40 text-white placeholder-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 transition-all"
-                placeholder="you@atts.com"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-white/80 mb-1">
-                Phone Number
-              </label>
-              <input
-                type="tel"
-                name="phoneNumber"
-                autoComplete="tel"
-                value={formData.phoneNumber}
-                onChange={handleChange}
-                required
-                className="w-full rounded-xl sm:rounded-leaf-sm px-3 py-2.5 text-base sm:text-sm bg-neutral-900 border border-green-700/40 text-white placeholder-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 transition-all"
-                placeholder="(555) 123-4567"
-              />
-            </div>
-          </div>
 
-          {/* Date & Time - all in one grid on larger screens */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-            <DateField
-              label="Start Date"
-              name="startDate"
-              value={formData.startDate}
-              onChange={handleChange}
-              helperText="First day off"
-              required
-            />
-            <div>
-              <DateField
-                label="End Date"
-                name="endDate"
-                value={formData.endDate}
-                onChange={handleChange}
-                helperText="Last day off"
-                required
-                min={formData.startDate || undefined}
-              />
-              {shouldShowError("endDate" as keyof FormShape) && (
-                <p className="flex items-center gap-1 text-red-400 text-xs mt-1">
-                  <AlertCircle className="w-3 h-3 flex-shrink-0" />
-                  {getFieldError("endDate" as keyof FormShape)}
+            {hasFullRange && (
+              <motion.div
+                initial={false}
+                animate={{ opacity: 1 }}
+                className="grid grid-cols-1 gap-3 md:grid-cols-2"
+              >
+                <div className="rounded-none border border-line-light bg-paper-2 p-2.5 sm:p-3 flex items-center gap-2 sm:gap-3">
+                  <div className="p-2 rounded-none bg-paper-3 border border-line-light">
+                    <CalendarDays className="w-4 h-4 text-ink-2" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] uppercase text-ink-2 font-mono font-medium tracking-[0.14em]">
+                      Starts
+                    </p>
+                    <p className="text-xs sm:text-sm font-semibold text-ink break-words">
+                      {formatFriendlyDate(formData.startDate)} · {formatFriendlyTime(startTime)}
+                    </p>
+                  </div>
+                </div>
+                <div className="rounded-none border border-line-light bg-paper-2 p-2.5 sm:p-3 flex items-center gap-2 sm:gap-3">
+                  <div className="p-2 rounded-none bg-paper-3 border border-line-light">
+                    <Clock className="w-4 h-4 text-ink-2" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] uppercase text-ink-2 font-mono font-medium tracking-[0.14em]">
+                      Returns
+                    </p>
+                    <p className="text-xs sm:text-sm font-semibold text-ink break-words">
+                      {formatFriendlyDate(formData.endDate)} · {formatFriendlyTime(endTime)}
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {totalDuration && (
+              <motion.div
+                initial={false}
+                animate={{ opacity: 1 }}
+                className="bg-surface-1 border border-bone/25 rounded-none px-4 py-3"
+              >
+                <p className="font-mono tabular-nums text-bone text-sm">
+                  Total: {totalDuration}
                 </p>
-              )}
-            </div>
-            <TimeField
-              label={
-                <>
-                  Start Time<span className="text-red-400 ml-0.5">*</span>
-                </>
-              }
-              value={startTime}
-              onChange={(e) => setStartTime(e.target.value)}
-              helperText="Coverage begins"
-              required
-            />
-            <TimeField
-              label={
-                <>
-                  End Time<span className="text-red-400 ml-0.5">*</span>
-                </>
-              }
-              value={endTime}
-              onChange={(e) => setEndTime(e.target.value)}
-              helperText="Coverage ends"
-              required
-            />
-          </div>
+              </motion.div>
+            )}
 
-          {hasFullRange && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="grid grid-cols-2 gap-2 sm:gap-3"
-            >
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-2.5 sm:p-3 flex items-center gap-2 sm:gap-3">
-                <div className="p-2 rounded-xl bg-emerald-600/30 border border-emerald-400/40">
-                  <CalendarDays className="w-4 h-4 text-emerald-200" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[10px] uppercase text-emerald-200/70 font-mono font-medium tracking-[0.14em]">
-                    Starts
-                  </p>
-                  <p className="text-xs sm:text-sm font-semibold text-white truncate">
-                    {formatFriendlyDate(formData.startDate)} · {formatFriendlyTime(startTime)}
-                  </p>
-                </div>
+            {/* Reason & Notes side by side on larger screens */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="rto-reason" className={LABEL}>
+                  Reason for Request
+                </label>
+                <textarea
+                  id="rto-reason"
+                  name="reason"
+                  value={formData.reason}
+                  onChange={handleChange}
+                  rows={2}
+                  required
+                  className={FIELD + " resize-y"}
+                  placeholder="Why you need time off"
+                />
               </div>
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-2.5 sm:p-3 flex items-center gap-2 sm:gap-3">
-                <div className="p-2 rounded-xl bg-emerald-600/20 border border-emerald-400/30">
-                  <Clock className="w-4 h-4 text-emerald-200" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[10px] uppercase text-emerald-200/70 font-mono font-medium tracking-[0.14em]">
-                    Returns
-                  </p>
-                  <p className="text-xs sm:text-sm font-semibold text-white truncate">
-                    {formatFriendlyDate(formData.endDate)} · {formatFriendlyTime(endTime)}
-                  </p>
-                </div>
+              <div>
+                <label htmlFor="rto-notes" className={LABEL}>
+                  Notes <span className="text-ink-2">(optional)</span>
+                </label>
+                <textarea
+                  id="rto-notes"
+                  name="notes"
+                  value={formData.notes}
+                  onChange={handleChange}
+                  rows={2}
+                  className={FIELD + " resize-y"}
+                  placeholder="Extra details"
+                />
               </div>
-            </motion.div>
-          )}
+            </div>
 
-          {totalDuration && (
-            <motion.div
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="bg-green-700/20 border border-green-700/40 rounded-lg px-3 py-2 text-center"
+            <button
+              type="submit"
+              data-testid="rto-submit-button"
+              disabled={status === "loading"}
+              className="cta-ember cta-shape-leaf flex min-h-12 w-full items-center justify-center gap-2 border px-5 py-3 font-semibold text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:cursor-not-allowed motion-reduce:transition-none"
+              aria-label={status === "loading" ? "Submitting request" : "Submit time-off request"}
             >
-              <p className="text-green-400 font-semibold text-sm">
-                Total: {totalDuration}
-              </p>
-            </motion.div>
-          )}
+              {status === "loading"
+                ? "Submitting..."
+                : status === "success"
+                ? "Submitted ✓"
+                : "Submit Request"}
+            </button>
 
-          {/* Reason & Notes side by side on larger screens */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-white/80 mb-1">
-                Reason for Request
-              </label>
-              <textarea
-                name="reason"
-                value={formData.reason}
-                onChange={handleChange}
-                rows={2}
-                required
-                className="w-full rounded-xl sm:rounded-leaf-sm px-3 py-2.5 text-base bg-neutral-900 border border-green-700/40 text-white placeholder-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 resize-none transition-all"
-                placeholder="Why you need time off"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-white/80 mb-1">
-                Notes <span className="text-white/50">(optional)</span>
-              </label>
-              <textarea
-                name="notes"
-                value={formData.notes}
-                onChange={handleChange}
-                rows={2}
-                className="w-full rounded-xl sm:rounded-leaf-sm px-3 py-2.5 text-base bg-neutral-900 border border-green-700/40 text-white placeholder-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 resize-none transition-all"
-                placeholder="Extra details"
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            data-testid="rto-submit-button"
-            disabled={status === "loading"}
-            className="w-full py-2.5 sm:py-3 rounded-leaf-sm sm:rounded-[35px] font-semibold text-sm sm:text-base text-white shadow-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D] disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 touch-manipulation min-h-[44px]"
-            aria-label={status === "loading" ? "Submitting request" : "Submit time-off request"}
-            style={{
-              background: 'radial-gradient(circle at 50% 50%, rgba(0,0,0, 1) 0%, rgba(18,72,42, 1) 100%)',
-            }}
-          >
-            {status === "loading"
-              ? "Submitting..."
-              : status === "success"
-              ? "Submitted ✓"
-              : "Submit Request"}
-          </button>
-
-        </form>
-      </motion.div>
+          </form>
+        </motion.div>
+      </div>
       
       {/* Success Celebration */}
       <FormSuccessCelebration

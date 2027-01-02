@@ -75,11 +75,11 @@ function JobCreationFormComponent({
   isEditing = false,
 }: JobCreationFormProps) {
   const { fullName } = useAuth();
-  
+
   // Success celebration state
   const [showCelebration, setShowCelebration] = useState(false);
   const [createdJobName, setCreatedJobName] = useState('');
-  
+
   // Initialize form with existing data if editing
   const [formData, setFormData] = useState<JobFormData>(() => {
     if (initialData) {
@@ -293,7 +293,7 @@ function JobCreationFormComponent({
       setSubmitting(false);
     }
   };
-  
+
   // Handle celebration continue
   const handleCelebrationContinue = useCallback(() => {
     setShowCelebration(false);
@@ -301,45 +301,51 @@ function JobCreationFormComponent({
   }, [onCancel]);
 
   const inputClassName = cn(
-    'w-full bg-[#040605]/80 border border-[#E4EAE1]/20 rounded-xl sm:rounded-leaf-sm px-3 py-2.5 sm:px-4 sm:py-3',
-    'text-white placeholder:text-white/30 text-sm',
-    'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60',
-    'disabled:opacity-50 disabled:cursor-not-allowed'
+    'min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper px-3 py-3 sm:px-4',
+    'text-base text-ink placeholder:text-ink-2 sm:text-sm',
+    'focus:border-ember focus:outline-none focus-visible:ring-2 focus-visible:ring-ember',
+    'disabled:border-dashed disabled:bg-transparent disabled:text-ink-2 disabled:cursor-not-allowed'
   );
 
-  const labelClassName = 'text-[11px] sm:text-xs uppercase tracking-[0.25em] sm:tracking-[0.3em] text-[#DDFF85]/70 flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2';
+  const labelClassName = 'mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2';
 
   return (
     <>
       {/* Success Celebration */}
       <FormSuccessCelebration
         isVisible={showCelebration}
-        formType="equipment" // Using 'equipment' for green theme
+        formType="equipment"
         title={isEditing ? "Job Updated!" : "Job Created!"}
-        message={isEditing 
+        message={isEditing
           ? `"${createdJobName}" has been successfully updated.`
           : `"${createdJobName}" has been created and is ready for tracking.`
         }
         onContinue={handleCelebrationContinue}
         userName={fullName || undefined}
       />
-      
+
       <motion.form
-        initial={{ opacity: 0, y: 20 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         onSubmit={handleSubmit}
-        className="space-y-4 sm:space-y-6"
+        className="relative mx-auto w-full min-w-0 max-w-[1320px] space-y-4 border border-line-light bg-paper px-5 py-5 text-ink sm:space-y-6 sm:px-8 sm:py-8"
       >
+      <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-ink-2">
+        <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+        <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+        <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+        <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+      </span>
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-white/10">
-        <h3 className="text-lg sm:text-xl font-bold text-white flex items-center gap-1.5 sm:gap-2 min-w-0">
-          <Briefcase className="w-4 h-4 sm:w-5 sm:h-5 text-[#F4F7F2] flex-shrink-0" />
-          <span className="truncate">{isEditing ? 'Edit Job' : 'Create New Job'}</span>
+      <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-line-light">
+        <h3 id="job-form-title" className="type-novel flex min-w-0 items-center gap-2 text-xl font-semibold sm:text-2xl">
+          <Briefcase className="w-4 h-4 sm:w-5 sm:h-5 text-ink flex-shrink-0" />
+          <span className="break-words">{isEditing ? 'Edit' : 'Create New'} <em className="type-editorial-alt">Job</em></span>
         </h3>
         <button
           type="button"
           onClick={onCancel}
-          className="p-1.5 sm:p-2 rounded-lg text-white/60 hover:text-white hover:bg-white/5 transition-colors flex-shrink-0"
+          className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none flex items-center justify-center border border-line-light p-1.5 sm:p-2 rounded-none text-ink-2 hover:text-ink hover:bg-paper-2 transition-colors flex-shrink-0"
           aria-label="Close job form"
         >
           <X className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -349,9 +355,9 @@ function JobCreationFormComponent({
       {/* Error display */}
       {error && (
         <motion.div
-          initial={{ opacity: 0, height: 0 }}
+          initial={false}
           animate={{ opacity: 1, height: 'auto' }}
-          className="p-3 sm:p-4 rounded-lg sm:rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 text-xs sm:text-sm"
+          role="alert" className="p-3 sm:p-4 rounded-none bg-danger/10 border border-danger/40 text-danger text-xs sm:text-sm"
         >
           {error}
         </motion.div>
@@ -360,7 +366,7 @@ function JobCreationFormComponent({
       {/* Job Name */}
       <div>
         <label className={labelClassName}>
-          <Briefcase className="w-4 h-4 text-[#F4F7F2]" />
+          <Briefcase className="w-4 h-4 text-ink" />
           Job Name *
         </label>
         <input
@@ -369,25 +375,25 @@ function JobCreationFormComponent({
           onChange={(e) => updateField('job_name', e.target.value)}
           placeholder="Enter job name..."
           disabled={submitting}
-          className={cn(inputClassName, validationErrors.job_name && 'border-red-500/50')}
+          className={cn(inputClassName, validationErrors.job_name && 'border-danger/40')}
         />
         {validationErrors.job_name && (
-          <p className="mt-1 text-xs text-red-400">{validationErrors.job_name}</p>
+          <p className="mt-1 text-xs text-danger">{validationErrors.job_name}</p>
         )}
       </div>
 
       {/* Quick Assignment Section */}
       {!isEditing && (
         <motion.div
-          initial={{ opacity: 0, height: 0 }}
+          initial={false}
           animate={{ opacity: 1, height: 'auto' }}
-          className="rounded-xl sm:rounded-leaf-sm border border-[#F4F7F2]/20 bg-[#F4F7F2]/5 p-3 sm:p-4 space-y-3 sm:space-y-4"
+          className="rounded-none border border-line-light bg-paper-2 p-3 sm:p-4 space-y-3 sm:space-y-4"
         >
-          <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs uppercase sm:tracking-[0.3em] text-[#F4F7F2]/80 font-mono font-medium tracking-[0.14em]">
+          <div className="flex items-center gap-1.5 sm:gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">
             <Target className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             Quick Assignment (Optional)
           </div>
-          <p className="text-[11px] sm:text-xs text-white/50 -mt-1 sm:-mt-2">
+          <p className="text-[11px] sm:text-xs text-ink-2 -mt-1 sm:-mt-2">
             Select a work site and/or crew to auto-fill location and team members.
           </p>
 
@@ -395,7 +401,7 @@ function JobCreationFormComponent({
             {/* Work Site Dropdown */}
             <div>
               <label className={labelClassName}>
-                <Building2 className="w-4 h-4 text-[#F4F7F2]" />
+                <Building2 className="w-4 h-4 text-ink" />
                 Work Site
               </label>
               <div className="relative">
@@ -405,8 +411,8 @@ function JobCreationFormComponent({
                   disabled={submitting || sitesLoading}
                   className={cn(
                     inputClassName,
-                    'appearance-none cursor-pointer pr-10',
-                    !selectedSiteId && 'text-white/30'
+                    'appearance-none cursor-pointer !pr-9',
+                    !selectedSiteId && 'text-ink-2'
                   )}
                 >
                   <option value="">Select work site...</option>
@@ -416,10 +422,10 @@ function JobCreationFormComponent({
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#F4F7F2]/60 pointer-events-none" />
+                <ChevronDown aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink pointer-events-none" />
               </div>
               {selectedSiteId && (
-                <p className="mt-1 text-xs text-emerald-400/80">
+                <p className="mt-1 text-xs text-ink-2">
                   Location will be set from site address
                 </p>
               )}
@@ -428,7 +434,7 @@ function JobCreationFormComponent({
             {/* Crew Dropdown */}
             <div>
               <label className={labelClassName}>
-                <Users className="w-4 h-4 text-[#F4F7F2]" />
+                <Users className="w-4 h-4 text-ink" />
                 Assign Crew
               </label>
               <div className="relative">
@@ -438,8 +444,8 @@ function JobCreationFormComponent({
                   disabled={submitting || crewsLoading}
                   className={cn(
                     inputClassName,
-                    'appearance-none cursor-pointer pr-10',
-                    !selectedCrewId && 'text-white/30'
+                    'appearance-none cursor-pointer !pr-9',
+                    !selectedCrewId && 'text-ink-2'
                   )}
                 >
                   <option value="">Select crew...</option>
@@ -449,10 +455,10 @@ function JobCreationFormComponent({
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#F4F7F2]/60 pointer-events-none" />
+                <ChevronDown aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink pointer-events-none" />
               </div>
               {selectedCrewId && selectedCrewDetails && (
-                <p className="mt-1 text-xs text-emerald-400/80">
+                <p className="mt-1 text-xs text-ink-2">
                   {selectedCrewDetails.members?.length || 0} member(s) will be assigned
                 </p>
               )}
@@ -464,11 +470,11 @@ function JobCreationFormComponent({
       {/* Tracking Mode */}
       <div>
         <label className={labelClassName}>
-          <Target className="w-4 h-4 text-[#F4F7F2]" />
+          <Target className="w-4 h-4 text-ink" />
           Tracking Mode *
         </label>
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 mt-1.5 sm:mt-2">
-          <label className="flex items-center gap-2 cursor-pointer">
+          <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-2 border border-line-light p-3 has-[:checked]:border-ember has-[:checked]:bg-ember/10 has-[:checked]:text-ember">
             <input
               type="radio"
               name="tracking_type"
@@ -476,11 +482,11 @@ function JobCreationFormComponent({
               checked={formData.tracking_type === 'timeline'}
               onChange={() => updateField('tracking_type', 'timeline')}
               disabled={submitting}
-              className="w-4 h-4 text-[#F4F7F2] border-white/20 bg-[#040605]"
+              className="h-5 w-5 shrink-0 appearance-none rounded-none border border-line-light bg-paper checked:border-ember checked:bg-ember/10 checked:outline checked:outline-1 checked:outline-offset-[-5px] checked:outline-ember focus-visible:ring-2 focus-visible:ring-ember disabled:cursor-not-allowed disabled:border-dashed"
             />
-            <span className="text-xs sm:text-sm text-white/80">Timeline Progress (Date-based)</span>
+            <span className="text-xs sm:text-sm">Timeline Progress (Date-based)</span>
           </label>
-          <label className="flex items-center gap-2 cursor-pointer">
+          <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-2 border border-line-light p-3 has-[:checked]:border-ember has-[:checked]:bg-ember/10 has-[:checked]:text-ember">
             <input
               type="radio"
               name="tracking_type"
@@ -488,12 +494,12 @@ function JobCreationFormComponent({
               checked={formData.tracking_type === 'job_progress'}
               onChange={() => updateField('tracking_type', 'job_progress')}
               disabled={submitting}
-              className="w-4 h-4 text-[#F4F7F2] border-white/20 bg-[#040605]"
+              className="h-5 w-5 shrink-0 appearance-none rounded-none border border-line-light bg-paper checked:border-ember checked:bg-ember/10 checked:outline checked:outline-1 checked:outline-offset-[-5px] checked:outline-ember focus-visible:ring-2 focus-visible:ring-ember disabled:cursor-not-allowed disabled:border-dashed"
             />
-            <span className="text-xs sm:text-sm text-white/80">Job Progress (Span-based)</span>
+            <span className="text-xs sm:text-sm">Job Progress (Span-based)</span>
           </label>
         </div>
-        <p className="text-[11px] sm:text-xs text-white/40 mt-0.5 sm:mt-1">
+        <p className="text-[11px] sm:text-xs text-ink-2 mt-0.5 sm:mt-1">
           {formData.tracking_type === 'timeline'
             ? 'Progress calculated based on start/end dates'
             : 'Progress tracked by crew span completion updates'}
@@ -503,12 +509,12 @@ function JobCreationFormComponent({
       {/* Span-based Tracking Configuration */}
       {formData.tracking_type === 'job_progress' && (
         <motion.div
-          initial={{ opacity: 0, height: 0 }}
+          initial={false}
           animate={{ opacity: 1, height: 'auto' }}
-          exit={{ opacity: 0, height: 0 }}
-          className="rounded-xl sm:rounded-leaf-sm border border-blue-500/20 bg-blue-500/5 p-3 sm:p-4 space-y-3 sm:space-y-4"
+          exit={{ opacity: 0 }}
+          className="rounded-none border border-blueprint/30 bg-blueprint/5 p-3 sm:p-4 space-y-3 sm:space-y-4"
         >
-          <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs uppercase sm:tracking-[0.3em] text-blue-300/80 font-mono font-medium tracking-[0.14em]">
+          <div className="flex items-center gap-1.5 sm:gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">
             <Ruler className="w-4 h-4" />
             Span Progress Configuration
           </div>
@@ -516,11 +522,11 @@ function JobCreationFormComponent({
           {/* Progress Metric Selection */}
           <div>
             <label className={labelClassName}>
-              <Target className="w-4 h-4 text-[#F4F7F2]" />
+              <Target className="w-4 h-4 text-ink" />
               Progress Metric *
             </label>
             <div className="flex flex-col sm:flex-row gap-3 mt-2">
-              <label className="flex items-center gap-2 cursor-pointer">
+              <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-2 border border-line-light p-3 has-[:checked]:border-ember has-[:checked]:bg-ember/10 has-[:checked]:text-ember">
                 <input
                   type="radio"
                   name="span_progress_metric"
@@ -528,11 +534,11 @@ function JobCreationFormComponent({
                   checked={formData.span_progress_metric === 'spans'}
                   onChange={() => updateField('span_progress_metric', 'spans' as SpanProgressMetric)}
                   disabled={submitting}
-                  className="w-4 h-4 text-[#F4F7F2] border-white/20 bg-[#040605]"
+                  className="h-5 w-5 shrink-0 appearance-none rounded-none border border-line-light bg-paper checked:border-ember checked:bg-ember/10 checked:outline checked:outline-1 checked:outline-offset-[-5px] checked:outline-ember focus-visible:ring-2 focus-visible:ring-ember disabled:cursor-not-allowed disabled:border-dashed"
                 />
-                <span className="text-sm text-white/80">Track by # of Spans</span>
+                <span className="text-sm">Track by # of Spans</span>
               </label>
-              <label className="flex items-center gap-2 cursor-pointer">
+              <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-2 border border-line-light p-3 has-[:checked]:border-ember has-[:checked]:bg-ember/10 has-[:checked]:text-ember">
                 <input
                   type="radio"
                   name="span_progress_metric"
@@ -540,9 +546,9 @@ function JobCreationFormComponent({
                   checked={formData.span_progress_metric === 'feet'}
                   onChange={() => updateField('span_progress_metric', 'feet' as SpanProgressMetric)}
                   disabled={submitting}
-                  className="w-4 h-4 text-[#F4F7F2] border-white/20 bg-[#040605]"
+                  className="h-5 w-5 shrink-0 appearance-none rounded-none border border-line-light bg-paper checked:border-ember checked:bg-ember/10 checked:outline checked:outline-1 checked:outline-offset-[-5px] checked:outline-ember focus-visible:ring-2 focus-visible:ring-ember disabled:cursor-not-allowed disabled:border-dashed"
                 />
-                <span className="text-sm text-white/80">Track by Total Feet</span>
+                <span className="text-sm">Track by Total Feet</span>
               </label>
             </div>
           </div>
@@ -551,7 +557,7 @@ function JobCreationFormComponent({
           {formData.span_progress_metric === 'spans' && (
             <div>
               <label className={labelClassName}>
-                <Target className="w-4 h-4 text-[#F4F7F2]" />
+                <Target className="w-4 h-4 text-ink" />
                 Estimated Total Spans *
               </label>
               <input
@@ -562,12 +568,12 @@ function JobCreationFormComponent({
                 onChange={(e) => updateField('estimated_total_spans', e.target.value ? parseInt(e.target.value, 10) : null)}
                 placeholder="e.g., 150"
                 disabled={submitting}
-                className={cn(inputClassName, validationErrors.estimated_total_spans && 'border-red-500/50')}
+                className={cn(inputClassName, validationErrors.estimated_total_spans && 'border-danger/40')}
               />
               {validationErrors.estimated_total_spans && (
-                <p className="mt-1 text-xs text-red-400">{validationErrors.estimated_total_spans}</p>
+                <p className="mt-1 text-xs text-danger">{validationErrors.estimated_total_spans}</p>
               )}
-              <p className="mt-1 text-xs text-white/40">
+              <p className="mt-1 text-xs text-ink-2">
                 Total number of spans expected for this job. Progress will be calculated as completed spans / estimated spans.
               </p>
             </div>
@@ -577,7 +583,7 @@ function JobCreationFormComponent({
           {formData.span_progress_metric === 'feet' && (
             <div>
               <label className={labelClassName}>
-                <Ruler className="w-4 h-4 text-[#F4F7F2]" />
+                <Ruler className="w-4 h-4 text-ink" />
                 Estimated Total Feet *
               </label>
               <input
@@ -588,12 +594,12 @@ function JobCreationFormComponent({
                 onChange={(e) => updateField('estimated_total_feet', e.target.value ? parseFloat(e.target.value) : null)}
                 placeholder="e.g., 25000"
                 disabled={submitting}
-                className={cn(inputClassName, validationErrors.estimated_total_feet && 'border-red-500/50')}
+                className={cn(inputClassName, validationErrors.estimated_total_feet && 'border-danger/40')}
               />
               {validationErrors.estimated_total_feet && (
-                <p className="mt-1 text-xs text-red-400">{validationErrors.estimated_total_feet}</p>
+                <p className="mt-1 text-xs text-danger">{validationErrors.estimated_total_feet}</p>
               )}
-              <p className="mt-1 text-xs text-white/40">
+              <p className="mt-1 text-xs text-ink-2">
                 Total feet expected for this job. Progress will be calculated as completed feet / estimated feet.
               </p>
             </div>
@@ -604,7 +610,7 @@ function JobCreationFormComponent({
       {/* Circuit */}
       <div>
         <label className={labelClassName}>
-          <MapPin className="w-4 h-4 text-[#F4F7F2]" />
+          <MapPin className="w-4 h-4 text-ink" />
           Circuit
         </label>
         <input
@@ -630,7 +636,7 @@ function JobCreationFormComponent({
           className={inputClassName}
         />
         {!formData.circuit.trim() && (
-          <p className="mt-1 text-xs text-amber-300/80">
+          <p className="mt-1 text-xs text-ink-2">
             Circuit is recommended for span-based tracking and reporting.
           </p>
         )}
@@ -641,9 +647,10 @@ function JobCreationFormComponent({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <div>
             <label className={labelClassName}>
-              <Calendar className="w-4 h-4 text-[#F4F7F2]" />
+              <Calendar className="w-4 h-4 text-ink" />
               Start Date *
             </label>
+            <div className="relative">
             <input
               type="date"
               value={formData.start_date}
@@ -651,19 +658,22 @@ function JobCreationFormComponent({
               disabled={submitting}
               className={cn(
                 inputClassName,
-                '[color-scheme:dark]',
-                validationErrors.start_date && 'border-red-500/50'
+                'appearance-none !pr-9 [color-scheme:light] [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-11 [&::-webkit-calendar-picker-indicator]:opacity-0',
+                validationErrors.start_date && 'border-danger/40'
               )}
             />
+            <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+            </div>
             {validationErrors.start_date && (
-              <p className="mt-1 text-xs text-red-400">{validationErrors.start_date}</p>
+              <p className="mt-1 text-xs text-danger">{validationErrors.start_date}</p>
             )}
           </div>
           <div>
             <label className={labelClassName}>
-              <Calendar className="w-4 h-4 text-[#F4F7F2]" />
+              <Calendar className="w-4 h-4 text-ink" />
               End Date *
             </label>
+            <div className="relative">
             <input
               type="date"
               value={formData.end_date}
@@ -672,12 +682,14 @@ function JobCreationFormComponent({
               disabled={submitting}
               className={cn(
                 inputClassName,
-                '[color-scheme:dark]',
-                validationErrors.end_date && 'border-red-500/50'
+                'appearance-none !pr-9 [color-scheme:light] [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-11 [&::-webkit-calendar-picker-indicator]:opacity-0',
+                validationErrors.end_date && 'border-danger/40'
               )}
             />
+            <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+            </div>
             {validationErrors.end_date && (
-              <p className="mt-1 text-xs text-red-400">{validationErrors.end_date}</p>
+              <p className="mt-1 text-xs text-danger">{validationErrors.end_date}</p>
             )}
           </div>
         </div>
@@ -686,7 +698,7 @@ function JobCreationFormComponent({
       {/* Description */}
       <div>
         <label className={labelClassName}>
-          <FileText className="w-4 h-4 text-[#F4F7F2]" />
+          <FileText className="w-4 h-4 text-ink" />
           Description
         </label>
         <textarea
@@ -702,7 +714,7 @@ function JobCreationFormComponent({
       {/* Specs */}
       <div>
         <label className={labelClassName}>
-          <ClipboardList className="w-4 h-4 text-[#F4F7F2]" />
+          <ClipboardList className="w-4 h-4 text-ink" />
           Specifications
         </label>
         <textarea
@@ -716,30 +728,32 @@ function JobCreationFormComponent({
       </div>
 
       {/* Crew Selector */}
-      <JobCrewSelector
-        crewMembers={crewMembers}
-        selectedIds={formData.crew_member_ids}
-        onChange={(ids) => updateField('crew_member_ids', ids)}
-        loading={crewLoading}
-        disabled={submitting}
-      />
+      <div className="min-w-0">
+        <JobCrewSelector
+          crewMembers={crewMembers}
+          selectedIds={formData.crew_member_ids}
+          onChange={(ids) => updateField('crew_member_ids', ids)}
+          loading={crewLoading}
+          disabled={submitting}
+        />
+      </div>
 
       {/* Milestones */}
-      <div>
+      <div className={PAPER_WIDGET}>
         <JobMilestoneEditor
           milestones={formData.milestones}
           onChange={(milestones) => updateField('milestones', milestones as MilestoneInput[])}
           disabled={submitting}
         />
         {validationErrors.milestones && (
-          <p className="mt-2 text-xs text-red-400">{validationErrors.milestones}</p>
+          <p className="mt-2 text-xs text-danger">{validationErrors.milestones}</p>
         )}
       </div>
 
       {/* Notes */}
       <div>
         <label className={labelClassName}>
-          <StickyNote className="w-4 h-4 text-[#F4F7F2]" />
+          <StickyNote className="w-4 h-4 text-ink" />
           Notes
         </label>
         <textarea
@@ -753,29 +767,28 @@ function JobCreationFormComponent({
       </div>
 
       {/* Actions — stack on mobile for better tap targets */}
-      <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 pt-3 sm:pt-4 border-t border-white/10">
+      <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 pt-3 sm:pt-4 border-t border-line-light">
         <button
           type="button"
           onClick={onCancel}
           disabled={submitting}
-          className="w-full sm:w-auto px-4 py-2.5 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-xl border border-white/20 text-white/80 text-xs sm:text-sm font-semibold hover:bg-white/5 transition-colors disabled:opacity-50 min-h-[44px] hover:scale-[1.02]"
+          className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none w-full sm:w-auto px-4 py-2.5 sm:px-5 sm:py-2.5 rounded-none border border-line-light text-ink text-xs sm:text-sm font-semibold hover:bg-paper-2 transition-colors disabled:border-dashed disabled:bg-transparent disabled:text-ink-2 min-h-[44px]"
         >
           Cancel
         </button>
         <motion.button
           type="submit"
           disabled={submitting}
-          whileTap={{ scale: 0.98 }}
+
           className={cn(
-            'w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 px-4 py-2.5 sm:px-6 sm:py-2.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-semibold transition-all min-h-[44px]',
-            'bg-gradient-to-r from-[#E4EAE1] via-[#F4F7F2] to-[#8DF5A8] text-[#040605]',
-            'hover:shadow-[0_0_20px_rgba(221,255,133,0.3)]',
-            'disabled:opacity-50 disabled:cursor-not-allowed'
+            'w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 px-4 py-2.5 sm:px-6 sm:py-2.5 text-xs sm:text-sm font-semibold transition-colors min-h-[44px]',
+            'cta-ember cta-shape-leaf border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none',
+            'disabled:border-dashed disabled:bg-transparent disabled:text-ink-2 disabled:cursor-not-allowed'
           )}
         >
           {submitting ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
               {isEditing ? 'Saving...' : 'Creating...'}
             </>
           ) : (
@@ -790,6 +803,16 @@ function JobCreationFormComponent({
     </>
   );
 }
+
+const PAPER_WIDGET =
+  "[&_*]:!rounded-none [&_*]:!bg-none [&_*]:!shadow-none [&_*]:!backdrop-blur-none " +
+  "[&_[class*='bg-']]:!bg-paper [&_[class*='border-']]:!border-line-light [&_[class*='text-']]:!text-ink-2 " +
+  "[&_button]:min-h-11 [&_button]:min-w-11 [&_button]:focus-visible:!outline-ember [&_button]:focus-visible:!ring-ember " +
+  "[&_input]:min-h-11 [&_input]:min-w-0 [&_input]:!text-base [&_input]:focus-visible:!ring-ember " +
+  "[&_input[type='checkbox']]:accent-ember [&_input:checked]:!border-ember [&_input:checked]:!bg-ember/10 " +
+  "[&_[class*='emerald']]:!text-ink [&_[class*='text-red-']]:!text-danger " +
+  "[&_button:disabled]:!border-dashed [&_button:disabled]:!bg-transparent " +
+  "[&_*]:motion-reduce:!transform-none [&_*]:motion-reduce:!animate-none";
 
 export const JobCreationForm = memo(JobCreationFormComponent);
 

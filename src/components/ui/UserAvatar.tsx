@@ -3,7 +3,7 @@
  * 
  * A unified, accessible avatar component that displays:
  * - User's uploaded photo when available
- * - Initials fallback with premium green gradient styling
+ * - Initials fallback on a framed CANOPY surface
  * - Loading skeleton state while images load
  * 
  * Supports multiple size variants for different UI contexts.
@@ -89,10 +89,7 @@ const AvatarSkeleton = memo(function AvatarSkeleton({
   
   return (
     <div 
-      className={`${config.container} rounded-full animate-pulse`}
-      style={{
-        background: 'linear-gradient(145deg, rgba(47,164,90, 0.2) 0%, rgba(18,26,21, 0.4) 100%)',
-      }}
+      className={`${config.container} rounded-none border border-line-dark bg-bone/20 motion-safe:animate-pulse`}
     />
   );
 });
@@ -118,38 +115,28 @@ const InitialsAvatar = memo(function InitialsAvatar({
     <Component
       onClick={onClick}
       className={`
-        relative ${config.container} rounded-full flex items-center justify-center
-        border-2 border-emerald-400/40 overflow-hidden
-        ${onClick ? 'cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent' : ''}
+        relative ${config.container} shrink-0 rounded-none flex items-center justify-center
+        border border-line-dark bg-surface-2 overflow-hidden
+        ${onClick ? 'min-h-11 min-w-11 cursor-pointer hover:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember' : ''}
       `}
-      style={{
-        background: 'linear-gradient(145deg, rgba(18,26,21, 0.95) 0%, rgba(11,16,13, 0.98) 100%)',
-        boxShadow: '0 0 20px rgba(47,164,90, 0.2), inset 0 0 10px rgba(47,164,90, 0.08)',
-      }}
-      whileHover={onClick ? { scale: 1.05 } : undefined}
-      whileTap={onClick ? { scale: 0.95 } : undefined}
+      whileHover={onClick ? { opacity: 0.9 } : undefined}
+      whileTap={onClick ? { opacity: 0.8 } : undefined}
+      transition={{ duration: 0.15 }}
       role="img"
       aria-label={`User avatar showing initials ${initials}`}
       {...(onClick && { type: 'button' })}
     >
-      {/* Inner gradient overlay */}
-      <div 
-        className="absolute inset-0 opacity-40 pointer-events-none"
-        style={{
-          background: 'linear-gradient(145deg, rgba(47,164,90, 0.2) 0%, transparent 50%, rgba(31,122,68, 0.1) 100%)',
-        }}
-      />
-      
       {/* Initials text */}
       <span 
         className={`
-          relative ${config.text} font-bold
-          bg-gradient-to-br from-emerald-200 via-emerald-300 to-emerald-400 
-          bg-clip-text text-transparent
+          relative ${config.text} font-mono font-medium text-bone
         `}
       >
         {initials}
       </span>
+      {['left-0 top-0 border-l border-t', 'right-0 top-0 border-r border-t', 'left-0 bottom-0 border-l border-b', 'right-0 bottom-0 border-r border-b'].map((corner) => (
+        <span key={corner} aria-hidden="true" className={`pointer-events-none absolute h-1.5 w-1.5 border-bone/50 ${corner}`} />
+      ))}
     </Component>
   );
 });
@@ -184,22 +171,16 @@ const ImageAvatar = memo(function ImageAvatar({
     <Component
       onClick={onClick}
       className={`
-        relative ${config.container} rounded-full overflow-hidden
-        border-2 border-emerald-400/40
-        ${onClick ? 'cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent' : ''}
+        relative ${config.container} shrink-0 rounded-none overflow-hidden
+        border border-line-dark bg-surface-2
+        ${onClick ? 'min-h-11 min-w-11 cursor-pointer hover:border-bone/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember' : ''}
       `}
-      style={{
-        boxShadow: '0 0 20px rgba(47,164,90, 0.2)',
-      }}
       {...(onClick && { type: 'button' as const })}
     >
       {/* Loading skeleton (shown until image loads) */}
       {!isLoaded && (
         <div 
-          className="absolute inset-0 animate-pulse"
-          style={{
-            background: 'linear-gradient(145deg, rgba(47,164,90, 0.2) 0%, rgba(18,26,21, 0.4) 100%)',
-          }}
+          className="absolute inset-0 bg-bone/20 motion-safe:animate-pulse"
         />
       )}
       
@@ -211,18 +192,14 @@ const ImageAvatar = memo(function ImageAvatar({
         onError={onError}
         loading="lazy"
         className={`
-          w-full h-full object-cover transition-opacity duration-300
+          w-full h-full object-cover transition-opacity duration-150 motion-reduce:transition-none
           ${isLoaded ? 'opacity-100' : 'opacity-0'}
         `}
       />
       
-      {/* Subtle inner shadow overlay for depth */}
-      <div 
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          boxShadow: 'inset 0 0 15px rgba(0,0,0, 0.2)',
-        }}
-      />
+      {['left-0 top-0 border-l border-t', 'right-0 top-0 border-r border-t', 'left-0 bottom-0 border-l border-b', 'right-0 bottom-0 border-r border-b'].map((corner) => (
+        <span key={corner} aria-hidden="true" className={`pointer-events-none absolute h-1.5 w-1.5 border-bone/50 ${corner}`} />
+      ))}
     </Component>
   );
 });

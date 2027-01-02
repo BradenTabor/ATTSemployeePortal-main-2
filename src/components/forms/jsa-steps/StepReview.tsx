@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   AlertTriangle,
@@ -83,6 +84,8 @@ interface StepReviewProps {
   onStatusChange: (status: "draft" | "completed") => void;
   onGoToStep: (step: number) => void;
   isEditMode: boolean;
+  /** Shared progress (0-100) computed by DailyJSAForm so header and review always agree */
+  progress?: number;
   errors?: {
     employeeSignature?: string;
     spans?: string;
@@ -112,7 +115,12 @@ const WEATHER_LABELS: Record<string, string> = {
 
 function formatDate(value?: string | null) {
   if (!value) return "—";
-  const d = new Date(value);
+  // Parse YYYY-MM-DD as a LOCAL calendar date so the displayed day matches the picker
+  // (new Date('YYYY-MM-DD') parses as UTC midnight and shows the previous day in CST).
+  const ymd = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  const d = ymd
+    ? new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]))
+    : new Date(value);
   if (Number.isNaN(d.getTime())) return value;
   return d.toLocaleDateString(undefined, {
     weekday: "short",
@@ -149,6 +157,17 @@ interface SummarySectionProps {
   children: React.ReactNode;
 }
 
+function CornerTicks({ dark = false }: { dark?: boolean }) {
+  return (
+    <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0", dark ? "text-bone-2" : "text-ink")}>
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </div>
+  );
+}
+
 /** Photo thumbnails shown in review step when paper JSA images are attached. */
 function PaperJsaPhotoReview({ paths, onEdit }: { paths: string[]; onEdit: () => void }) {
   // Store the paths key alongside urls so we can derive loading when paths change
@@ -182,21 +201,22 @@ function PaperJsaPhotoReview({ paths, onEdit }: { paths: string[]; onEdit: () =>
   const urls = urlState?.urls ?? new Map<string, string>();
 
   return (
-    <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 overflow-hidden">
-      <div className="flex items-center justify-between px-3 py-2 border-b border-emerald-500/10 bg-emerald-500/5">
+    <div className="relative rounded-none border border-line-light bg-paper text-ink">
+      <CornerTicks />
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-light bg-paper-2 px-3 py-2">
         <div className="flex items-center gap-1.5">
-          <ImageIcon className="w-3.5 h-3.5 text-emerald-400" />
-          <span className="text-xs font-semibold text-white">
+          <ImageIcon className="w-3.5 h-3.5 text-ink" />
+          <span className="text-sm font-semibold text-ink">
             Paper JSA Photos
           </span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium">
+          <span className="border border-line-light px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-ink">
             {paths.length}
           </span>
         </div>
         <button
           type="button"
           onClick={onEdit}
-          className="tap-44 relative inline-flex items-center gap-1 text-[10px] text-emerald-400 hover:text-emerald-300 transition touch-manipulation px-1.5 py-1"
+          className="cta-blueprint cta-shape-tab relative inline-flex min-h-11 shrink-0 items-center gap-1 border px-3 py-2 text-sm font-medium text-ink touch-manipulation"
         >
           <Edit3 className="w-3 h-3" />
           Edit
@@ -204,8 +224,8 @@ function PaperJsaPhotoReview({ paths, onEdit }: { paths: string[]; onEdit: () =>
       </div>
       <div className="px-3 py-2">
         {loading ? (
-          <div className="flex items-center gap-2 text-xs text-white/40">
-            <Loader2 className="w-3 h-3 animate-spin" />
+          <div className="flex min-h-16 items-center gap-2 text-sm text-ink-2 sm:min-h-20">
+            <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
             Loading photos...
           </div>
         ) : (
@@ -215,7 +235,7 @@ function PaperJsaPhotoReview({ paths, onEdit }: { paths: string[]; onEdit: () =>
               return (
                 <div
                   key={path}
-                  className="rounded-lg overflow-hidden border border-white/10 bg-black/40 w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0"
+                  className="h-16 w-16 shrink-0 overflow-hidden rounded-none border border-line-light bg-paper-2 sm:h-20 sm:w-20"
                 >
                   {url ? (
                     <img
@@ -225,7 +245,7 @@ function PaperJsaPhotoReview({ paths, onEdit }: { paths: string[]; onEdit: () =>
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <ImageIcon className="w-4 h-4 text-white/20" />
+                      <ImageIcon className="w-4 h-4 text-ink-2" />
                     </div>
                   )}
                 </div>
@@ -233,7 +253,7 @@ function PaperJsaPhotoReview({ paths, onEdit }: { paths: string[]; onEdit: () =>
             })}
           </div>
         )}
-        <p className="text-[10px] text-white/30 mt-1.5">
+        <p className="mt-2 text-sm text-ink-2">
           These photos will be included when this JSA is exported.
         </p>
       </div>
@@ -248,36 +268,37 @@ function SummarySection({
   children,
 }: SummarySectionProps) {
   return (
-    <div className="rounded-lg border border-white/10 bg-black/30 overflow-hidden">
-      <div className="flex items-center justify-between px-3 py-2 border-b border-white/5 bg-white/5">
+    <div className="relative rounded-none border border-line-light bg-paper text-ink">
+      <CornerTicks />
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-light bg-paper-2 px-3 py-2">
         <div className="flex items-center gap-1.5">
           {icon}
-          <span className="text-xs font-semibold text-white">{title}</span>
+          <span className="text-sm font-semibold text-ink">{title}</span>
         </div>
         <button
           type="button"
           onClick={onEdit}
-          className="tap-44 relative inline-flex items-center gap-1 text-[10px] text-emerald-400 hover:text-emerald-300 transition touch-manipulation px-1.5 py-1"
+          className="cta-blueprint cta-shape-tab relative inline-flex min-h-11 shrink-0 items-center gap-1 border px-3 py-2 text-sm font-medium text-ink touch-manipulation"
         >
           <Edit3 className="w-3 h-3" />
           Edit
         </button>
       </div>
-      <div className="px-3 py-2 text-xs">{children}</div>
+      <div className="px-3 py-3 text-sm leading-relaxed break-words">{children}</div>
     </div>
   );
 }
 
 function ChipList({ items }: { items: string[] }) {
   if (items.length === 0) {
-    return <span className="text-gray-500">None selected</span>;
+    return <span className="text-ink-2">None selected</span>;
   }
   return (
     <div className="flex flex-wrap gap-1">
       {items.map((item) => (
         <span
           key={item}
-          className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 border border-emerald-500/30 text-emerald-200"
+          className="inline-flex max-w-full items-center break-words rounded-none border border-line-light bg-paper-2 px-2 py-1 text-sm font-medium text-ink"
         >
           {item}
         </span>
@@ -295,6 +316,7 @@ export function StepReview({
   onStatusChange,
   onGoToStep,
   isEditMode,
+  progress,
   errors,
   onFieldBlur,
 }: StepReviewProps) {
@@ -318,7 +340,7 @@ export function StepReview({
 
   const requiredPpe = Object.entries(form.ppe)
     .filter(([, state]) => state.required)
-    .map(([key]) => key.replace(/_/g, " "));
+    .map(([key, state]) => `${key.replace(/_/g, " ")} · ${state.condition === "good" ? "Good" : "Replace"}`);
 
   const handleStatusChange = (nextStatus: "draft" | "completed") => {
     if (nextStatus === form.status) return;
@@ -361,7 +383,7 @@ export function StepReview({
     const hazardsCount = Object.values(form.hazardsPresent).filter(Boolean).length +
       Object.values(form.trafficHazards).filter(Boolean).length;
     const trafficSetupCount = Object.values(form.trafficSetup).filter(Boolean).length;
-    const ppeCount = Object.values(form.ppe).filter(p => p.required).length;
+    const ppeCount = requiredPpe.length;
     const jobsCount = form.jobsPerformed.length + (form.jobsOther.trim() ? 1 : 0);
     
     // Calculate overall completion percentage
@@ -373,7 +395,12 @@ export function StepReview({
     if (filledSpans.length > 0) completedSections++;
     if (form.employeeSignature.trim() || form.employeeSignaturePath) completedSections++;
     
-    const completionPercent = Math.round((completedSections / 6) * 100);
+    const isSubmitted = form.status === "completed";
+    const completionPercent = isSubmitted
+      ? 100
+      : typeof progress === "number" && Number.isFinite(progress)
+        ? Math.round(progress)
+        : Math.round((completedSections / 6) * 100);
     
     return {
       hazardsCount,
@@ -382,24 +409,25 @@ export function StepReview({
       jobsCount,
       spansCount: filledSpans.length,
       completionPercent,
-      isComplete: completedSections >= 5 && (form.employeeSignature.trim() || !!form.employeeSignaturePath),
+      isComplete: isSubmitted || (completedSections >= 5 && (form.employeeSignature.trim() || !!form.employeeSignaturePath)),
     };
-  }, [form, weatherLabels, filledSpans]);
+  }, [form, weatherLabels, filledSpans, progress, requiredPpe.length]);
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4 text-bone">
       {/* Accessible confirm dialog: Mark JSA as completed (replaces window.confirm) */}
-      <AnimatePresence>
+      {createPortal(<AnimatePresence>
         {showCompleteConfirm && (
           <motion.div style={{ zIndex: Z.modal }}
+            key="complete-confirm"
             role="alertdialog"
+            aria-modal="true"
             aria-labelledby="step-review-complete-title"
             aria-describedby="step-review-complete-desc"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            initial={false}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="fixed inset-0 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 flex items-center justify-center bg-void/80 p-4"
             onClick={(e) => e.target === e.currentTarget && handleCompleteCancel()}
             onKeyDown={(e) => {
               if (e.key === "Escape") {
@@ -409,17 +437,17 @@ export function StepReview({
             }}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
+              initial={false}
+              exit={{ opacity: 0 }}
               transition={{ duration: 0.15 }}
-              className="bg-gray-900 border border-white/15 rounded-xl shadow-2xl max-w-sm w-full p-4 space-y-4"
+              className="relative max-h-[calc(100dvh-2rem)] w-full max-w-sm space-y-4 overflow-y-auto rounded-none border border-line-light bg-paper p-4 text-ink"
               onClick={(e) => e.stopPropagation()}
             >
-              <p id="step-review-complete-title" className="text-sm font-semibold text-white">
+              <CornerTicks />
+              <p id="step-review-complete-title" className="text-sm font-semibold text-ink">
                 Mark as completed?
               </p>
-              <p id="step-review-complete-desc" className="text-sm text-white/80">
+              <p id="step-review-complete-desc" className="text-sm text-ink-2">
                 Mark this JSA as completed? You can still save to finalize.
               </p>
               <div className="flex gap-2 justify-end">
@@ -427,14 +455,14 @@ export function StepReview({
                   ref={completeConfirmCancelRef}
                   type="button"
                   onClick={handleCompleteCancel}
-                  className="px-3 py-2 rounded-lg text-sm font-medium text-white/80 hover:bg-white/10 border border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+                  className="cta-blueprint cta-shape-tab min-h-11 border px-3 py-2 text-sm font-medium text-ink focus:outline-none"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleCompleteConfirm}
-                  className="px-3 py-2 rounded-lg text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+                  className="cta-ember cta-shape-leaf min-h-11 border px-3 py-2 text-sm font-semibold focus:outline-none"
                 >
                   Mark completed
                 </button>
@@ -442,75 +470,65 @@ export function StepReview({
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
 
       {/* Completion Summary Card */}
       <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={false}
         className={cn(
-          "rounded-xl border p-4 space-y-3",
+          "relative space-y-3 rounded-none border bg-surface-1 p-4 text-bone",
           completionStats.isComplete
-            ? "bg-emerald-500/10 border-emerald-500/30"
-            : "bg-white/5 border-white/10"
+            ? "border-ember"
+            : "border-line-dark"
         )}
       >
+        <CornerTicks dark />
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             {completionStats.isComplete ? (
-              <div className="p-1.5 rounded-lg bg-emerald-500/20">
-                <FileCheck className="w-4 h-4 text-emerald-400" />
+              <div className="rounded-none border border-line-dark bg-surface-2 p-1.5">
+                <FileCheck className="w-4 h-4 text-bone" />
               </div>
             ) : (
-              <div className="p-1.5 rounded-lg bg-amber-500/20">
-                <TrendingUp className="w-4 h-4 text-amber-400" />
+              <div className="rounded-none border border-line-dark bg-surface-2 p-1.5">
+                <TrendingUp className="w-4 h-4 text-bone" />
               </div>
             )}
-            <span className="text-sm font-semibold text-white">
-              {completionStats.isComplete ? "Ready to Submit" : "JSA Progress"}
+            <span className="text-sm font-semibold text-bone">
+              {form.status === "completed" ? "Submitted — Complete" : completionStats.isComplete ? "Ready to Submit" : "JSA Progress"}
             </span>
           </div>
-          <span className={cn(
-            "text-lg font-bold",
-            completionStats.isComplete ? "text-emerald-400" : "text-white"
-          )}>
+          <span className="font-mono text-lg font-medium tabular-nums text-bone">
             {completionStats.completionPercent}%
           </span>
         </div>
         
         {/* Stats Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <div className="rounded-lg bg-black/30 px-3 py-2 text-center">
-            <p className="text-lg font-bold text-emerald-400">{completionStats.hazardsCount}</p>
-            <p className="text-[10px] text-white/50 uppercase font-mono font-medium tracking-[0.14em]">Hazards</p>
+          <div className="rounded-none border border-line-dark bg-surface-2 px-3 py-2 text-left">
+            <p className="font-mono text-lg font-medium tabular-nums text-bone">{completionStats.hazardsCount}</p>
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2">Hazards</p>
           </div>
-          <div className="rounded-lg bg-black/30 px-3 py-2 text-center">
-            <p className="text-lg font-bold text-amber-400">{completionStats.ppeCount}</p>
-            <p className="text-[10px] text-white/50 uppercase font-mono font-medium tracking-[0.14em]">PPE Items</p>
+          <div className="rounded-none border border-line-dark bg-surface-2 px-3 py-2 text-left">
+            <p className="font-mono text-lg font-medium tabular-nums text-bone">{completionStats.ppeCount}</p>
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2">PPE Items</p>
           </div>
-          <div className="rounded-lg bg-black/30 px-3 py-2 text-center">
-            <p className="text-lg font-bold text-sky-400">{completionStats.spansCount}</p>
-            <p className="text-[10px] text-white/50 uppercase font-mono font-medium tracking-[0.14em]">Spans</p>
+          <div className="rounded-none border border-line-dark bg-surface-2 px-3 py-2 text-left">
+            <p className="font-mono text-lg font-medium tabular-nums text-bone">{completionStats.spansCount}</p>
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2">Spans</p>
           </div>
-          <div className="rounded-lg bg-black/30 px-3 py-2 text-center">
-            <p className="text-lg font-bold text-purple-400">{completionStats.trafficSetupCount}</p>
-            <p className="text-[10px] text-white/50 uppercase font-mono font-medium tracking-[0.14em]">Traffic Setup</p>
+          <div className="rounded-none border border-line-dark bg-surface-2 px-3 py-2 text-left">
+            <p className="font-mono text-lg font-medium tabular-nums text-bone">{completionStats.trafficSetupCount}</p>
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2">Traffic Setup</p>
           </div>
         </div>
         
         {/* Progress bar */}
-        <div className="relative h-2 bg-black/40 rounded-full overflow-hidden">
-          <motion.div
-            className={cn(
-              "absolute inset-y-0 left-0 rounded-full",
-              completionStats.isComplete
-                ? "bg-gradient-to-r from-emerald-600 to-emerald-400"
-                : "bg-gradient-to-r from-amber-600 to-amber-400"
-            )}
-            initial={{ width: 0 }}
-            animate={{ width: `${completionStats.completionPercent}%` }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
+        <div className="relative h-1 overflow-hidden rounded-none bg-surface-3">
+          <div
+            className="absolute inset-y-0 left-0 bg-ember"
+            style={{ width: `${completionStats.completionPercent}%` }}
           />
         </div>
         
@@ -519,21 +537,21 @@ export function StepReview({
           {completionStats.isComplete ? (
             <motion.p
               key="complete"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
+              initial={false}
               exit={{ opacity: 0 }}
-              className="text-xs text-emerald-300/80 flex items-center gap-1.5"
+              transition={{ duration: 0.15 }}
+              className="flex items-start gap-1.5 text-sm text-bone-2"
             >
               <Shield className="w-3.5 h-3.5" />
-              All required sections complete. Sign below to finalize.
+              {form.status === "completed" ? "This JSA has been submitted and is complete. Editing updates the submitted record." : "All required sections complete. Sign below to finalize."}
             </motion.p>
           ) : (
             <motion.p
               key="incomplete"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
+              initial={false}
               exit={{ opacity: 0 }}
-              className="text-xs text-white/50"
+              transition={{ duration: 0.15 }}
+              className="text-sm text-bone-2"
             >
               Complete all sections and sign to submit your JSA.
             </motion.p>
@@ -542,10 +560,11 @@ export function StepReview({
       </motion.div>
 
       {/* TRAPS Reminder */}
-      <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-100 space-y-1">
+      <div className="relative space-y-1 rounded-none border border-line-light bg-paper p-3 text-sm leading-relaxed text-ink">
+        <CornerTicks />
         <div className="flex items-center gap-1.5 mb-1">
-          <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
-          <span className="font-semibold text-amber-200 cursor-help" title="Time Pressure, Rushing, Anxiety, Pressure to produce, Situational awareness">TRAPS Check</span>
+          <AlertTriangle className="w-3.5 h-3.5 text-ink" />
+          <span className="font-semibold text-ink cursor-help" title="Time Pressure, Rushing, Anxiety, Pressure to produce, Situational awareness">TRAPS Check</span>
         </div>
         <p>
           <span className="font-medium cursor-help" title="Time Pressure, Rushing, Anxiety, Pressure to produce, Situational awareness">TRAPS:</span> Time Pressure,
@@ -566,29 +585,29 @@ export function StepReview({
       <div className="space-y-2">
         <SummarySection
           title="Job Info"
-          icon={<Calendar className="w-3.5 h-3.5 text-emerald-400" />}
+          icon={<Calendar className="w-3.5 h-3.5 text-ink" />}
           onEdit={() => onGoToStep(1)}
         >
           <div className="space-y-1">
             <div>
-              <span className="text-gray-400">Date:</span>{" "}
-              <span className="text-white">{formatDate(form.jobDate)}</span>
+              <span className="text-ink-2">Date:</span>{" "}
+              <span className="text-ink">{formatDate(form.jobDate)}</span>
             </div>
             <div>
-              <span className="text-gray-400">Location:</span>{" "}
-              <span className="text-white">{form.workLocation || "—"}</span>
+              <span className="text-ink-2">Location:</span>{" "}
+              <span className="text-ink">{form.workLocation || "—"}</span>
             </div>
           </div>
         </SummarySection>
 
         <SummarySection
           title="PPE"
-          icon={<HardHat className="w-3.5 h-3.5 text-emerald-400" />}
+          icon={<HardHat className="w-3.5 h-3.5 text-ink" />}
           onEdit={() => onGoToStep(2)}
         >
           <div className="space-y-1.5">
             <div>
-              <span className="text-gray-400">Jobs:</span>{" "}
+              <span className="text-ink-2">Jobs:</span>{" "}
               {jobLabels.length > 0 ? jobLabels.join(", ") : "—"}
             </div>
             <ChipList items={requiredPpe} />
@@ -597,7 +616,7 @@ export function StepReview({
 
         <SummarySection
           title="Weather"
-          icon={<CloudSun className="w-3.5 h-3.5 text-emerald-400" />}
+          icon={<CloudSun className="w-3.5 h-3.5 text-ink" />}
           onEdit={() => onGoToStep(3)}
         >
           <ChipList items={weatherLabels} />
@@ -605,10 +624,10 @@ export function StepReview({
 
         <SummarySection
           title="Hazards"
-          icon={<Zap className="w-3.5 h-3.5 text-amber-400" />}
+          icon={<Zap className="w-3.5 h-3.5 text-ink" />}
           onEdit={() => onGoToStep(4)}
         >
-          <span className="text-white">
+          <span className="text-ink">
             {Object.values(form.hazardsPresent).filter(Boolean).length +
               Object.values(form.trafficHazards).filter(Boolean).length +
               Object.values(form.trafficSetup).filter(Boolean).length}{" "}
@@ -618,10 +637,10 @@ export function StepReview({
 
         <SummarySection
           title="Spans"
-          icon={<Wind className="w-3.5 h-3.5 text-emerald-400" />}
+          icon={<Wind className="w-3.5 h-3.5 text-ink" />}
           onEdit={() => onGoToStep(5)}
         >
-          <span className="text-white">
+          <span className="text-ink">
             {filledSpans.length} of {form.spans.length} documented
           </span>
         </SummarySection>
@@ -630,40 +649,42 @@ export function StepReview({
       {/* JSA Sharing / Delegation */}
       <div className="space-y-3 pt-2">
         {/* Info Banner */}
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
+        <div className="relative rounded-none border border-blueprint bg-paper p-4 text-ink">
+          <CornerTicks />
           <div className="flex items-start gap-3">
-            <Info className="w-5 h-5 text-emerald-400 mt-0.5 flex-shrink-0" />
+            <Info className="w-5 h-5 text-blueprint mt-0.5 flex-shrink-0" />
             <div>
-              <p className="text-sm font-semibold text-emerald-300 mb-1">
+              <p className="mb-1 text-sm font-semibold text-ink">
                 About JSA Sharing
               </p>
-              <p className="text-xs text-gray-300 leading-relaxed">
-                Users you add can <strong className="text-white">view and edit</strong> this JSA from their JSA History page. 
-                They <strong className="text-white">cannot</strong> change who it's shared with. You can remove users at any time.
+              <p className="text-sm text-ink-2 leading-relaxed">
+                Users you add can <strong className="text-ink">view and edit</strong> this JSA from their JSA History page.
+                They <strong className="text-ink">cannot</strong> change who it's shared with. You can remove users at any time.
               </p>
             </div>
           </div>
         </div>
 
         {/* Delegation Summary Section */}
-        <div className="rounded-lg border border-white/10 bg-black/30 overflow-hidden">
-          <div className="flex items-center justify-between px-3 py-2 border-b border-white/5 bg-white/5">
+        <div className="relative rounded-none border border-line-light bg-paper text-ink">
+          <CornerTicks />
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-light bg-paper-2 px-3 py-2">
             <div className="flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="text-xs font-semibold text-white">Share with Users</span>
+              <Users className="w-3.5 h-3.5 text-ink" />
+              <span className="text-sm font-semibold text-ink">Share with Users</span>
             </div>
             <button
               type="button"
               onClick={() => setShowUserSelector(true)}
-              className="tap-44 relative inline-flex items-center gap-1 text-[10px] text-emerald-400 hover:text-emerald-300 transition touch-manipulation px-1.5 py-1"
+              className="cta-blueprint cta-shape-tab relative inline-flex min-h-11 shrink-0 items-center gap-1 border px-3 py-2 text-sm font-medium text-ink touch-manipulation"
             >
               <Edit3 className="w-3 h-3" />
               {form.sharedWithUsers.length > 0 ? 'Edit' : 'Add Users'}
             </button>
           </div>
-          <div className="px-3 py-2 text-xs">
+          <div className="px-3 py-3 text-sm leading-relaxed break-words">
             {form.sharedWithUsers.length === 0 ? (
-              <span className="text-gray-500">None selected</span>
+              <span className="text-ink-2">None selected</span>
             ) : (
               <div
                 role="list"
@@ -689,17 +710,17 @@ export function StepReview({
                         sharedUserListRef.current?.[index - 1]?.focus();
                       }
                     }}
-                    className="flex items-center justify-between p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+                    className="flex items-center justify-between gap-2 rounded-none border border-line-light bg-paper-2 p-2 focus:outline-none"
                   >
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-white truncate">
+                      <p className="text-sm font-semibold text-ink truncate">
                         {sharedUser.full_name || sharedUser.email}
                         {!sharedUser.full_name && (
-                          <span className="ml-2 text-xs text-gray-500">(Inactive)</span>
+                          <span className="ml-2 text-sm text-ink">(Inactive)</span>
                         )}
                       </p>
                       {sharedUser.full_name && (
-                        <p className="text-xs text-gray-400 truncate">{sharedUser.email}</p>
+                        <p className="text-sm text-ink truncate">{sharedUser.email}</p>
                       )}
                     </div>
                     <button
@@ -707,10 +728,10 @@ export function StepReview({
                       onClick={() => onSharedUsersChange(
                         form.sharedWithUsers.filter(u => u.id !== sharedUser.id)
                       )}
-                      className="p-1 hover:bg-red-500/20 rounded-lg transition ml-2"
+                      className="ml-2 flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-none border border-line-light text-[#9F2529] transition-colors hover:border-danger hover:bg-danger/10 motion-reduce:transition-none"
                       aria-label={`Remove ${sharedUser.full_name || sharedUser.email}`}
                     >
-                      <X className="w-4 h-4 text-red-400" />
+                      <X className="w-4 h-4 text-danger" />
                     </button>
                   </div>
                 ))}
@@ -721,30 +742,32 @@ export function StepReview({
       </div>
 
       {/* Notes & Signature */}
-      <div className="space-y-3 pt-2">
+      <div className="relative space-y-4 rounded-none border border-line-light bg-paper p-3 text-ink [color-scheme:light] sm:p-4">
+        <CornerTicks />
         <div>
-          <label className="block text-[10px] font-medium text-white/50 uppercase mb-1">
+          <label htmlFor="jsa-review-notes" className="mb-1 block font-mono text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
             Notes
           </label>
           <textarea
+            id="jsa-review-notes"
             rows={2}
             value={form.notes}
             onChange={(e) => onInputChange("notes", e.target.value)}
             placeholder="Additional observations..."
-            className="w-full rounded-lg border border-white/10 bg-black/50 px-3 py-2 text-base text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/50 resize-none"
+            className="min-h-11 w-full min-w-0 resize-y rounded-none border border-ink/35 bg-paper-2 px-3 py-2 text-base text-ink placeholder:text-ink-2/75 focus:outline-none focus-visible:border-ember"
           />
         </div>
 
         {/* Type your name signature */}
         <div className="space-y-3">
-          <label className="block text-[10px] font-medium text-white/50 uppercase mb-1">
-            Employee Signature <span className="text-red-400">*</span>
+          <label htmlFor="employeeSignature" className="mb-1 block font-mono text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
+            Employee Signature <span className="text-danger">*</span>
           </label>
-          <p className="text-[10px] text-white/50">Type your name below</p>
+          <p className="text-sm text-ink-2">Type your name below</p>
           <div className="relative">
             <PenLine className={cn(
               "absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors",
-              errors?.employeeSignature ? "text-rose-400" : "text-emerald-500/50"
+              errors?.employeeSignature ? "text-danger" : "text-ink-2"
             )} />
             <input
               id="employeeSignature"
@@ -756,20 +779,20 @@ export function StepReview({
               onBlur={() => onFieldBlur?.("employeeSignature")}
               placeholder="Type your full name"
               className={cn(
-                "w-full rounded-lg border bg-black/50 pl-10 pr-3 py-3 text-base text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 transition-all",
+                "min-h-11 w-full min-w-0 rounded-none border bg-paper-2 pl-10 pr-10 py-3 text-base text-ink placeholder:text-ink-2/75 focus:outline-none transition-colors motion-reduce:transition-none",
                 errors?.employeeSignature
-                  ? "border-rose-500/50 focus-visible:ring-rose-500/50"
+                  ? "border-danger focus-visible:border-danger"
                   : form.employeeSignature.trim()
-                  ? "border-emerald-500/40 focus-visible:ring-emerald-500/50"
-                  : "border-white/10 focus-visible:ring-emerald-500/50"
+                  ? "border-ember focus-visible:border-ember"
+                  : "border-ink/35 focus-visible:border-ember"
               )}
-              style={{ fontFamily: "'Caveat', cursive" }}
+              style={{ fontFamily: "var(--font-editorial)" }}
               aria-invalid={!!errors?.employeeSignature}
               aria-describedby={errors?.employeeSignature ? "employeeSignature-error" : undefined}
             />
             {errors?.employeeSignature && (
               <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                <AlertTriangle className="w-4 h-4 text-rose-400" />
+                <AlertTriangle className="w-4 h-4 text-danger" />
               </div>
             )}
           </div>
@@ -777,16 +800,15 @@ export function StepReview({
             <motion.p
               id="employeeSignature-error"
               role="alert"
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mt-1 text-xs text-rose-400 flex items-center gap-1"
+              initial={false}
+              className="mt-1 flex items-start gap-1 text-sm text-[#9F2529]"
             >
               <AlertTriangle className="w-3 h-3" />
               {errors.employeeSignature}
             </motion.p>
           )}
           {(form.employeeSignature.trim() || form.employeeSignaturePath) && !errors?.employeeSignature && (
-            <p className="mt-1 text-[10px] text-emerald-400/70 flex items-center gap-1">
+            <p className="mt-1 flex items-start gap-1 text-sm text-ink-2">
               <CheckCircle2 className="w-3 h-3" />
               {form.employeeSignaturePath ? "Signature on file" : "By typing your name, you certify this JSA is accurate"}
             </p>
@@ -794,23 +816,26 @@ export function StepReview({
         </div>
 
         {/* Observer Signatures */}
-        <ObserverSignatureCapture
-          observers={form.observerSignatures}
-          onAddObserver={onAddObserver}
-          onDeleteObserver={onDeleteObserver}
-        />
+        <div className="border border-line-dark bg-surface-1 p-3 text-bone [color-scheme:dark]">
+          <ObserverSignatureCapture
+            observers={form.observerSignatures}
+            onAddObserver={onAddObserver}
+            onDeleteObserver={onDeleteObserver}
+          />
+        </div>
       </div>
 
       {/* Status Toggle */}
-      <div className="rounded-lg border border-white/15 bg-black/40 p-3 space-y-3">
+      <div className="relative space-y-3 rounded-none border border-line-light bg-paper p-3 text-ink">
+        <CornerTicks />
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-white">Status</span>
+          <span className="text-sm font-semibold text-ink">Status</span>
           <span
             className={cn(
-              "px-2 py-0.5 rounded text-[10px] font-bold uppercase",
+              "rounded-none border px-2 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em]",
               form.status === "completed"
-                ? "bg-emerald-500/20 text-emerald-300"
-                : "bg-amber-500/20 text-amber-300"
+                ? "border-ember bg-ember/10 text-ink"
+                : "border-line-light bg-paper-2 text-ink"
             )}
           >
             {form.status}
@@ -832,16 +857,16 @@ export function StepReview({
                 onClick={() => handleStatusChange(option.value)}
                 aria-pressed={active}
                 className={cn(
-                  "rounded-lg border px-3 py-2 text-xs font-semibold transition flex items-center justify-center gap-1.5 touch-manipulation",
+                  "flex min-h-11 items-center justify-center gap-1.5 rounded-none border px-3 py-2 text-sm font-semibold transition-colors touch-manipulation motion-reduce:transition-none",
                   active
-                    ? "border-emerald-500/40 bg-emerald-500/15 text-white"
-                    : "border-white/10 bg-white/5 text-gray-400 hover:bg-white/10"
+                    ? "border-ember bg-ember/10 text-ember"
+                    : "border-ink/35 bg-paper text-ink hover:border-ink hover:bg-paper-3"
                 )}
               >
                 <CheckCircle2
                   className={cn(
                     "w-3.5 h-3.5",
-                    active ? "text-emerald-400" : "text-gray-500"
+                    active ? "text-ember" : "text-ink-2"
                   )}
                 />
                 {option.label}
@@ -852,10 +877,10 @@ export function StepReview({
 
         {statusToast && (
           <motion.div
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 4 }}
-            className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-[10px] text-emerald-100 flex items-center gap-1"
+            initial={false}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="flex items-center gap-2 rounded-none border border-blueprint bg-paper-2 px-3 py-2 text-sm text-ink"
           >
             <Info className="w-3 h-3" />
             {statusToast}
@@ -864,14 +889,14 @@ export function StepReview({
 
         {/* Timestamps */}
         {isEditMode && (
-          <div className="grid gap-1.5 grid-cols-2 text-[10px] text-gray-400 pt-2 border-t border-white/5">
-            <div className="rounded border border-white/10 bg-black/30 px-2 py-1.5">
-              <p className="text-[9px] uppercase text-gray-500">Created</p>
-              <p className="text-white">{formatDateTime(form.createdAt)}</p>
+          <div className="grid grid-cols-1 gap-2 border-t border-line-light pt-3 text-sm text-ink-2 sm:grid-cols-2">
+            <div className="rounded-none border border-line-light bg-paper-2 px-2 py-2">
+              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink">Created</p>
+              <p className="text-ink">{formatDateTime(form.createdAt)}</p>
             </div>
-            <div className="rounded border border-white/10 bg-black/30 px-2 py-1.5">
-              <p className="text-[9px] uppercase text-gray-500">Saved</p>
-              <p className="text-white">{formatDateTime(form.updatedAt)}</p>
+            <div className="rounded-none border border-line-light bg-paper-2 px-2 py-2">
+              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink">Saved</p>
+              <p className="text-ink">{formatDateTime(form.updatedAt)}</p>
             </div>
           </div>
         )}

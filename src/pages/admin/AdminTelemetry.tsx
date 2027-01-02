@@ -14,7 +14,7 @@
  * @module AdminTelemetry
  */
 
-import { useState, useMemo, useCallback } from "react";
+import { Fragment, useState, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   BarChart3,
@@ -57,11 +57,25 @@ import {
   FORM_TYPE_META,
   FORM_TYPE_LABELS,
   EVENT_TYPE_META,
-  containerVariants,
-  itemVariants,
   GamificationAnalyticsSection,
   SectionInfo,
 } from "./admin-telemetry";
+
+const PANEL = "relative min-w-0 rounded-none border border-line-dark bg-surface-1 p-3 sm:p-5";
+const CONTROL = "rounded-none inline-flex min-h-11 min-w-11 items-center justify-center border px-3 py-2 font-mono text-[11px] uppercase tracking-wide transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
+const SELECTED = "border-ember bg-ember/10 text-ember";
+const SECONDARY = "border-line-dark bg-surface-2 text-bone hover:border-bone/50 hover:bg-surface-3";
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+    </span>
+  );
+}
 
 // ============================================================================
 // UTILITY COMPONENTS
@@ -84,32 +98,17 @@ interface StatBoxProps {
 }
 
 function StatBox({ label, value, subValue, color = "emerald", icon }: StatBoxProps) {
-  const colorClasses = {
-    emerald: "border-emerald-500/30 bg-emerald-500/5",
-    blue: "border-blue-500/30 bg-blue-500/5",
-    amber: "border-amber-500/30 bg-amber-500/5",
-    red: "border-red-500/30 bg-red-500/5",
-    purple: "border-purple-500/30 bg-purple-500/5",
-  };
-  
-  const textClasses = {
-    emerald: "text-emerald-400",
-    blue: "text-blue-400",
-    amber: "text-amber-400",
-    red: "text-red-400",
-    purple: "text-purple-400",
-  };
-
   return (
-    <div className={cn("rounded-lg sm:rounded-xl border p-2 sm:p-3", colorClasses[color])}>
-      <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
-        {icon && <span className={cn(textClasses[color], "w-3 h-3 sm:w-3.5 sm:h-3.5")}>{icon}</span>}
-        <span className="text-[9px] sm:text-[10px] uppercase text-white/50 font-mono font-medium tracking-[0.14em]">{label}</span>
+    <div className={cn("anim-lift relative min-w-0 border border-line-dark bg-surface-2 p-3", color === "red" && "border-danger/40")}>
+      <FrameTicks />
+      <div className="mb-2 flex items-start gap-2">
+        {icon && <span aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-bone-2">{icon}</span>}
+        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-bone-2">{label}</span>
       </div>
-      <p className={cn("text-base sm:text-xl font-bold tabular-nums", textClasses[color])}>
+      <p className={cn("type-numeric break-words text-lg sm:text-xl", color === "red" ? "text-danger" : "text-bone")}>
         {typeof value === "number" ? value.toLocaleString() : value}
       </p>
-      {subValue && <p className="text-[9px] sm:text-[10px] text-white/40 mt-0.5">{subValue}</p>}
+      {subValue && <p className="mt-2 text-sm text-bone-2">{subValue}</p>}
     </div>
   );
 }
@@ -128,25 +127,18 @@ interface SummarySectionProps {
 }
 
 // Compact Mobile Stat Chip
-function MobileStatChip({ label, value, icon, color = "emerald" }: { 
-  label: string; 
-  value: string | number; 
+function MobileStatChip({ label, value, icon, color = "emerald" }: {
+  label: string;
+  value: string | number;
   icon: React.ReactNode;
   color?: "emerald" | "blue" | "amber" | "red" | "purple";
 }) {
-  const colorClasses = {
-    emerald: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
-    blue: "border-blue-500/30 bg-blue-500/10 text-blue-400",
-    amber: "border-amber-500/30 bg-amber-500/10 text-amber-400",
-    red: "border-red-500/30 bg-red-500/10 text-red-400",
-    purple: "border-purple-500/30 bg-purple-500/10 text-purple-400",
-  };
-  
   return (
-    <div className={cn("flex items-center gap-1 px-1.5 py-0.5 rounded-md border shrink-0", colorClasses[color])}>
-      <span className="opacity-80 w-2.5 h-2.5">{icon}</span>
-      <span className="text-[9px] text-white/60 whitespace-nowrap">{label}</span>
-      <span className="text-[10px] sm:text-xs font-bold tabular-nums">{typeof value === "number" ? value.toLocaleString() : value}</span>
+    <div className={cn("relative flex min-h-11 min-w-0 items-center gap-3 border border-line-dark bg-surface-2 px-3 py-2", color === "red" && "border-danger/40")}>
+      <FrameTicks />
+      <span aria-hidden="true" className="h-3 w-3 shrink-0 text-bone-2">{icon}</span>
+      <span className="flex-1 font-mono text-[11px] uppercase text-bone-2">{label}</span>
+      <span className={cn("type-numeric break-all text-sm", color === "red" ? "text-danger" : "text-bone")}>{typeof value === "number" ? value.toLocaleString() : value}</span>
     </div>
   );
 }
@@ -156,11 +148,11 @@ function SummarySection({ data }: SummarySectionProps) {
   const preventionRate = calculatePreventionRate(data.duplicates.detected, data.duplicates.prevented);
 
   return (
-    <motion.div variants={itemVariants}>
+    <motion.div>
       <div className="relative flex items-center gap-1.5 mb-1.5 sm:mb-2.5">
-        <Activity className="w-3.5 h-3.5 text-emerald-400" aria-hidden />
-        <h3 className="text-[11px] sm:text-sm font-semibold text-white">Summary</h3>
-        <SectionInfo tone="emerald" title="Summary">
+        <Activity className="w-3.5 h-3.5 text-bone" aria-hidden />
+        <h3 className="font-display text-base font-semibold text-bone">Summary</h3>
+        <SectionInfo tone="neutral" title="Summary">
           <p>A quick snapshot of overall activity for the selected time range.</p>
           <p>
             <b>Events</b> = every tracked action. <b>Sessions</b> = unique app visits.
@@ -170,9 +162,9 @@ function SummarySection({ data }: SummarySectionProps) {
         </SectionInfo>
       </div>
 
-      {/* Mobile: Horizontal scrolling compact strip — break out to viewport edges */}
-      <div className="sm:hidden overflow-x-auto -mx-2.5 px-2.5 pb-1 sm:-mx-4 sm:px-4">
-        <div className="flex gap-1">
+      {/* Mobile: full-width observation rows */}
+      <div className="sm:hidden">
+        <div className="grid grid-cols-1 gap-1.5">
           <MobileStatChip label="Events" value={data.summary.total_events} icon={<Activity className="w-2.5 h-2.5" />} color="emerald" />
           <MobileStatChip label="Sessions" value={data.summary.unique_sessions} icon={<Users className="w-2.5 h-2.5" />} color="blue" />
           <MobileStatChip label="Started" value={data.forms.total_started} icon={<FileText className="w-2.5 h-2.5" />} color="blue" />
@@ -184,53 +176,53 @@ function SummarySection({ data }: SummarySectionProps) {
       </div>
 
       {/* Desktop: Full Grid */}
-      <div className="hidden sm:grid sm:grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3">
-        <StatBox 
-          label="Total Events" 
-          value={data.summary.total_events} 
+      <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-2 sm:gap-3">
+        <StatBox
+          label="Total Events"
+          value={data.summary.total_events}
           icon={<Activity className="w-3.5 h-3.5" />}
           color="emerald"
         />
-        <StatBox 
-          label="Sessions" 
-          value={data.summary.unique_sessions} 
+        <StatBox
+          label="Sessions"
+          value={data.summary.unique_sessions}
           icon={<Users className="w-3.5 h-3.5" />}
           color="blue"
         />
-        <StatBox 
-          label="Users" 
-          value={data.summary.unique_users} 
+        <StatBox
+          label="Users"
+          value={data.summary.unique_users}
           icon={<Users className="w-3.5 h-3.5" />}
           color="purple"
         />
-        <StatBox 
-          label="Forms Started" 
-          value={data.forms.total_started} 
+        <StatBox
+          label="Forms Started"
+          value={data.forms.total_started}
           icon={<FileText className="w-3.5 h-3.5" />}
           color="blue"
         />
-        <StatBox 
-          label="Forms Submitted" 
-          value={data.forms.total_submitted} 
+        <StatBox
+          label="Forms Submitted"
+          value={data.forms.total_submitted}
           icon={<CheckCircle2 className="w-3.5 h-3.5" />}
           color="emerald"
         />
-        <StatBox 
-          label="Form Errors" 
+        <StatBox
+          label="Form Errors"
           value={data.forms.total_errors}
           subValue={`${errorRate}% rate`}
           icon={<XCircle className="w-3.5 h-3.5" />}
           color="red"
         />
-        <StatBox 
-          label="Announcements" 
+        <StatBox
+          label="Announcements"
           value={data.announcements.total_views}
           subValue={`${data.announcements.ai_generated_views} AI`}
           icon={<Eye className="w-3.5 h-3.5" />}
           color="purple"
         />
-        <StatBox 
-          label="Duplicates" 
+        <StatBox
+          label="Duplicates"
           value={data.duplicates.detected}
           subValue={`${preventionRate}% prevented`}
           icon={<Shield className="w-3.5 h-3.5" />}
@@ -282,28 +274,28 @@ function FormPerformanceSection({ completionTimes, byType }: FormPerformanceSect
   const maxTime = Math.max(...formStats.map((d) => d.p90_seconds), 60);
 
   const colorClasses: Record<string, { bg: string; border: string; text: string; bar: string }> = {
-    emerald: { bg: "from-emerald-500/10 to-emerald-600/5", border: "border-emerald-500/30", text: "text-emerald-400", bar: "from-emerald-400 to-emerald-500" },
-    blue: { bg: "from-blue-500/10 to-blue-600/5", border: "border-blue-500/30", text: "text-blue-400", bar: "from-blue-400 to-blue-500" },
-    purple: { bg: "from-purple-500/10 to-purple-600/5", border: "border-purple-500/30", text: "text-purple-400", bar: "from-purple-400 to-purple-500" },
-    amber: { bg: "from-amber-500/10 to-amber-600/5", border: "border-amber-500/30", text: "text-amber-400", bar: "from-amber-400 to-amber-500" },
+    emerald: { bg: "bg-paper", border: "border-line-light", text: "text-ink", bar: "bg-blueprint" },
+    blue: { bg: "bg-paper", border: "border-line-light", text: "text-ink", bar: "bg-blueprint" },
+    purple: { bg: "bg-paper", border: "border-line-light", text: "text-ink", bar: "bg-blueprint" },
+    amber: { bg: "bg-paper", border: "border-line-light", text: "text-ink", bar: "bg-blueprint" },
   };
 
   return (
     <motion.div
-      variants={itemVariants}
-      className="rounded-lg sm:rounded-leaf-sm border border-emerald-500/20 bg-gradient-to-br from-[#0B100D] via-[#0B100D] to-[#040605] p-2 sm:p-5"
+      className={PANEL}
     >
+      <FrameTicks />
       {/* Compact mobile header */}
       <div className="relative flex items-center justify-between mb-2 sm:mb-4">
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="p-1 sm:p-2 rounded-md sm:rounded-lg bg-emerald-500/10 text-emerald-400">
+          <div className="p-1 sm:p-2 rounded-none bg-surface-2 text-bone">
             <Clock className="w-3 sm:w-4 h-3 sm:h-4" />
           </div>
           <div>
-            <h3 className="text-xs sm:text-base font-semibold text-white">Form Performance</h3>
-            <p className="hidden sm:block text-xs text-white/40 mt-0.5">Completion times, submission rates, and error tracking</p>
+            <h3 className="font-display text-base font-semibold text-bone">Form Performance</h3>
+            <p className="hidden sm:block text-sm text-bone-2 mt-0.5">Completion times, submission rates, and error tracking</p>
           </div>
-          <SectionInfo tone="emerald" title="Form Performance">
+          <SectionInfo tone="neutral" title="Form Performance">
             <p>How each safety form is doing.</p>
             <p>
               <b>Started</b> vs <b>Submitted</b> shows how many people finish.
@@ -317,9 +309,9 @@ function FormPerformanceSection({ completionTimes, byType }: FormPerformanceSect
         </div>
       </div>
 
-      {/* Mobile: Compact horizontal scrolling cards */}
-      <div className="sm:hidden overflow-x-auto -mx-2.5 px-2.5 pb-1">
-        <div className="flex gap-1.5">
+      {/* Mobile: paper document cards */}
+      <div className="sm:hidden">
+        <div className="grid grid-cols-1 gap-2">
           {formStats.map((item) => {
             const meta = FORM_TYPE_META[item.form_type];
             const colors = colorClasses[meta?.color || 'emerald'];
@@ -329,26 +321,27 @@ function FormPerformanceSection({ completionTimes, byType }: FormPerformanceSect
               <div
                 key={item.form_type}
                 className={cn(
-                  "rounded-md border p-2 bg-gradient-to-br min-w-[120px] shrink-0",
+                  "relative min-w-0 rounded-none border p-3 text-ink",
                   colors.bg, colors.border
                 )}
               >
+                <FrameTicks />
                 <div className="flex items-center gap-1 mb-1.5">
-                  <div className={cn("p-0.5 rounded bg-white/5", colors.text)}>
+                  <div className={cn("p-0.5 rounded-none bg-paper-2", colors.text)}>
                     {meta?.icon && <div className="w-3 h-3">{meta.icon}</div>}
                   </div>
-                  <span className="text-[10px] font-medium text-white">{meta?.label}</span>
+                  <span className="font-mono text-[11px] font-medium text-ink">{meta?.label}</span>
                 </div>
-                <div className="grid grid-cols-2 gap-x-1.5 gap-y-0.5 text-center">
+                <div className="grid grid-cols-2 gap-x-1.5 gap-y-0.5 text-left">
                   <div>
-                    <p className="text-xs font-bold text-emerald-400 tabular-nums">{item.submitted}</p>
-                    <p className="text-[7px] text-white/40">Done</p>
+                    <p className="text-sm font-bold text-ink type-numeric tabular-nums">{item.submitted}</p>
+                    <p className="font-mono text-[11px] text-ink-2">Done</p>
                   </div>
                   <div>
-                    <p className={cn("text-xs font-bold tabular-nums", completionRate >= 80 ? "text-emerald-400" : completionRate >= 50 ? "text-amber-400" : "text-white/50")}>
+                    <p className={cn("text-sm font-bold type-numeric tabular-nums", completionRate >= 80 ? "text-ink" : completionRate >= 50 ? "text-ink" : "text-ink-2")}>
                       {completionRate}%
                     </p>
-                    <p className="text-[7px] text-white/40">Rate</p>
+                    <p className="font-mono text-[11px] text-ink-2">Rate</p>
                   </div>
                 </div>
               </div>
@@ -359,7 +352,7 @@ function FormPerformanceSection({ completionTimes, byType }: FormPerformanceSect
 
       {/* Desktop: Full Grid */}
       <div className="hidden sm:grid sm:grid-cols-2 gap-3">
-        {formStats.map((item, idx) => {
+        {formStats.map((item) => {
           const meta = FORM_TYPE_META[item.form_type];
           const colors = colorClasses[meta?.color || 'emerald'];
           const p50Width = maxTime > 0 ? (item.p50_seconds / maxTime) * 100 : 0;
@@ -370,72 +363,68 @@ function FormPerformanceSection({ completionTimes, byType }: FormPerformanceSect
           return (
             <motion.div
               key={item.form_type}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.05 }}
+              initial={false}
+              animate={{ opacity: 1 }}
               className={cn(
-                "rounded-xl border p-4 bg-gradient-to-br",
+                "anim-lift relative min-w-0 rounded-none border p-4 text-ink",
                 colors.bg, colors.border
               )}
             >
+              <FrameTicks />
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className={cn("p-2 rounded-lg bg-white/5", colors.text)}>
+                  <div className={cn("p-2 rounded-none bg-paper-2", colors.text)}>
                     {meta?.icon}
                   </div>
                   <div>
-                    <h4 className="font-semibold text-white text-sm">{meta?.label}</h4>
-                    <p className="text-[10px] text-white/40">{meta?.fullName}</p>
+                    <h4 className="font-semibold text-ink text-sm">{meta?.label}</h4>
+                    <p className="font-mono text-[11px] text-ink-2">{meta?.fullName}</p>
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-4 gap-2 mb-3">
-                <div className="text-center">
-                  <p className="text-lg font-bold text-white tabular-nums">{item.started}</p>
-                  <p className="text-[9px] text-white/40">Started</p>
+              <div className="mb-3 grid grid-cols-2 gap-3 xl:grid-cols-4">
+                <div className="text-left">
+                  <p className="text-lg font-bold text-ink type-numeric tabular-nums">{item.started}</p>
+                  <p className="font-mono text-[11px] text-ink-2">Started</p>
                 </div>
-                <div className="text-center">
-                  <p className="text-lg font-bold text-emerald-400 tabular-nums">{item.submitted}</p>
-                  <p className="text-[9px] text-white/40">Submitted</p>
+                <div className="text-left">
+                  <p className="text-lg font-bold text-ink type-numeric tabular-nums">{item.submitted}</p>
+                  <p className="font-mono text-[11px] text-ink-2">Submitted</p>
                 </div>
-                <div className="text-center">
-                  <p className="text-lg font-bold text-red-400 tabular-nums">{item.errors}</p>
-                  <p className="text-[9px] text-white/40">Errors</p>
+                <div className="text-left">
+                  <p className="text-lg font-bold text-danger type-numeric tabular-nums">{item.errors}</p>
+                  <p className="font-mono text-[11px] text-ink-2">Errors</p>
                 </div>
-                <div className="text-center">
-                  <p className={cn("text-lg font-bold tabular-nums", completionRate >= 80 ? "text-emerald-400" : completionRate >= 50 ? "text-amber-400" : "text-red-400")}>
+                <div className="text-left">
+                  <p className={cn("text-lg font-bold type-numeric tabular-nums", completionRate >= 80 ? "text-ink" : completionRate >= 50 ? "text-ink" : "text-danger")}>
                     {completionRate}%
                   </p>
-                  <p className="text-[9px] text-white/40">Complete</p>
+                  <p className="font-mono text-[11px] text-ink-2">Complete</p>
                 </div>
               </div>
 
               {hasData ? (
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[10px]">
-                    <span className="text-white/50">Completion Time</span>
-                    <span className="text-white/70 tabular-nums">
+                  <div className="flex flex-wrap items-center justify-between gap-1 font-mono text-[11px]">
+                    <span className="text-ink-2">Completion Time</span>
+                    <span className="text-ink-2 type-numeric tabular-nums">
                       p50: {formatDuration(item.p50_seconds)} · p90: {formatDuration(item.p90_seconds)}
                     </span>
                   </div>
-                  <div className="relative h-2 rounded-full bg-white/5 overflow-hidden">
+                  <div className="relative h-2 rounded-none bg-ink/10 overflow-hidden">
                     <motion.div
-                      className="absolute inset-y-0 left-0 rounded-full bg-white/15"
-                      initial={{ width: 0 }}
-                      animate={{ width: `${p90Width}%` }}
-                      transition={{ duration: 0.6, delay: idx * 0.1 }}
+                      className="absolute inset-y-0 left-0 rounded-none bg-ink/30"
+                      initial={false} style={{ width: `${p90Width}%` }}
                     />
                     <motion.div
-                      className={cn("absolute inset-y-0 left-0 rounded-full bg-gradient-to-r", colors.bar)}
-                      initial={{ width: 0 }}
-                      animate={{ width: `${p50Width}%` }}
-                      transition={{ duration: 0.8, delay: idx * 0.1 + 0.1 }}
+                      className={cn("absolute inset-y-0 left-0 rounded-none ", colors.bar)}
+                      initial={false} style={{ width: `${p50Width}%` }}
                     />
                   </div>
                 </div>
               ) : (
-                <div className="text-center py-2 text-white/30 text-xs">
+                <div className="text-left py-2 text-ink-2 text-sm">
                   No submissions yet
                 </div>
               )}
@@ -467,19 +456,19 @@ function AnnouncementSection({ data }: AnnouncementSectionProps) {
 
   return (
     <motion.div
-      variants={itemVariants}
-      className="rounded-lg sm:rounded-leaf-sm border border-purple-500/20 bg-gradient-to-br from-[#0B100D] via-[#0B100D] to-[#040605] p-2 sm:p-5"
+      className={PANEL}
     >
+      <FrameTicks />
       {/* Compact mobile header */}
       <div className="relative flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-4">
-        <div className="p-1 sm:p-2 rounded-md sm:rounded-lg bg-purple-500/10 text-purple-400">
+        <div className="p-1 sm:p-2 rounded-none bg-surface-2 text-bone">
           <Eye className="w-3 sm:w-4 h-3 sm:h-4" />
         </div>
         <div>
-          <h3 className="text-xs sm:text-base font-semibold text-white">Announcements</h3>
-          <p className="hidden sm:block text-xs text-white/40 mt-0.5">Views and engagement metrics</p>
+          <h3 className="font-display text-base font-semibold text-bone">Announcements</h3>
+          <p className="hidden sm:block text-sm text-bone-2 mt-0.5">Views and engagement metrics</p>
         </div>
-        <SectionInfo tone="purple" title="Announcements">
+        <SectionInfo tone="neutral" title="Announcements">
           <p>How often announcements are opened and read.</p>
           <p>
             <b>AI-generated</b> vs <b>Human-authored</b> shows what share of views came from
@@ -492,16 +481,16 @@ function AnnouncementSection({ data }: AnnouncementSectionProps) {
       <div className="sm:hidden flex items-center justify-between gap-1.5 mb-1.5">
         <div className="flex items-center gap-2">
           <div className="text-center">
-            <p className="text-sm font-bold text-purple-400 tabular-nums">{data.total_views}</p>
-            <p className="text-[7px] text-white/40">Views</p>
+            <p className="text-sm font-bold text-bone type-numeric tabular-nums">{data.total_views}</p>
+            <p className="font-mono text-[11px] text-bone-2">Views</p>
           </div>
           <div className="text-center">
-            <p className="text-sm font-bold text-emerald-400 tabular-nums">{data.ai_generated_views}</p>
-            <p className="text-[7px] text-white/40">AI</p>
+            <p className="text-sm font-bold text-bone type-numeric tabular-nums">{data.ai_generated_views}</p>
+            <p className="font-mono text-[11px] text-bone-2">AI</p>
           </div>
           <div className="text-center">
-            <p className="text-sm font-bold text-amber-400 tabular-nums">{humanViews}</p>
-            <p className="text-[7px] text-white/40">Human</p>
+            <p className="text-sm font-bold text-bone type-numeric tabular-nums">{humanViews}</p>
+            <p className="font-mono text-[11px] text-bone-2">Human</p>
           </div>
         </div>
       </div>
@@ -510,49 +499,45 @@ function AnnouncementSection({ data }: AnnouncementSectionProps) {
       <div className="hidden sm:grid sm:grid-cols-4 gap-2 sm:gap-3">
         <StatBox label="Total Views" value={data.total_views} color="purple" icon={<Eye className="w-3.5 h-3.5" />} />
         <StatBox label="Unique Sessions" value={data.unique_sessions} color="blue" icon={<Users className="w-3.5 h-3.5" />} />
-        <StatBox 
-          label="AI-Generated Views" 
-          value={data.ai_generated_views} 
+        <StatBox
+          label="AI-Generated Views"
+          value={data.ai_generated_views}
           subValue={`${aiPercentage}% of total`}
-          color="emerald" 
-          icon={<Zap className="w-3.5 h-3.5" />} 
+          color="emerald"
+          icon={<Zap className="w-3.5 h-3.5" />}
         />
-        <StatBox 
-          label="Human-Authored Views" 
-          value={humanViews} 
+        <StatBox
+          label="Human-Authored Views"
+          value={humanViews}
           subValue={`${100 - aiPercentage}% of total`}
-          color="amber" 
-          icon={<FileText className="w-3.5 h-3.5" />} 
+          color="amber"
+          icon={<FileText className="w-3.5 h-3.5" />}
         />
       </div>
 
       {/* View Distribution Bar - Compact on mobile */}
-      <div className="pt-1.5 sm:mt-4 sm:pt-4 border-t border-white/10">
-        <div className="hidden sm:flex items-center justify-between text-xs text-white/50 mb-2">
+      <div className="pt-1.5 sm:mt-4 sm:pt-4 border-t border-line-dark">
+        <div className="hidden sm:flex items-center justify-between text-sm text-bone-2 mb-2">
           <span>View Distribution</span>
           <span>AI vs Human-authored content</span>
         </div>
-        <div className="relative h-1.5 sm:h-3 rounded-full bg-white/5 overflow-hidden flex">
+        <div className="relative h-1.5 sm:h-3 rounded-none bg-surface-2 overflow-hidden flex">
           <motion.div
-            className="h-full bg-gradient-to-r from-emerald-400 to-emerald-500"
-            initial={{ width: 0 }}
-            animate={{ width: `${aiPercentage}%` }}
-            transition={{ duration: 0.8 }}
+            className="h-full  bg-blueprint"
+            initial={false} style={{ width: `${aiPercentage}%` }}
           />
           <motion.div
-            className="h-full bg-gradient-to-r from-amber-400 to-amber-500"
-            initial={{ width: 0 }}
-            animate={{ width: `${100 - aiPercentage}%` }}
-            transition={{ duration: 0.8, delay: 0.2 }}
+            className="h-full  bg-bone/40"
+            initial={false} style={{ width: `${100 - aiPercentage}%` }}
           />
         </div>
-        <div className="flex items-center justify-between mt-1 sm:mt-2 text-[8px] sm:text-[10px]">
-          <span className="flex items-center gap-0.5 sm:gap-1 text-emerald-400">
-            <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-emerald-400" />
+        <div className="flex items-center justify-between mt-1 sm:mt-2 font-mono text-[11px]">
+          <span className="flex items-center gap-0.5 sm:gap-1 text-bone">
+            <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-none bg-blueprint" />
             AI ({aiPercentage}%)
           </span>
-          <span className="flex items-center gap-0.5 sm:gap-1 text-amber-400">
-            <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-amber-400" />
+          <span className="flex items-center gap-0.5 sm:gap-1 text-bone">
+            <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-none bg-bone/40" />
             Human ({100 - aiPercentage}%)
           </span>
         </div>
@@ -579,19 +564,19 @@ function DuplicateSection({ data }: DuplicateSectionProps) {
 
   return (
     <motion.div
-      variants={itemVariants}
-      className="rounded-lg sm:rounded-leaf-sm border border-amber-500/20 bg-gradient-to-br from-[#0B100D] via-[#040605] to-[#040605] p-2 sm:p-5"
+      className={PANEL}
     >
+      <FrameTicks />
       {/* Compact mobile header */}
       <div className="relative flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-4">
-        <div className="p-1 sm:p-2 rounded-md sm:rounded-lg bg-amber-500/10 text-amber-400">
+        <div className="p-1 sm:p-2 rounded-none bg-surface-2 text-bone">
           <Shield className="w-3 sm:w-4 h-3 sm:h-4" />
         </div>
         <div>
-          <h3 className="text-xs sm:text-base font-semibold text-white">Duplicate Detection</h3>
-          <p className="hidden sm:block text-xs text-white/40 mt-0.5">Preventing duplicate submissions</p>
+          <h3 className="font-display text-base font-semibold text-bone">Duplicate Detection</h3>
+          <p className="hidden sm:block text-sm text-bone-2 mt-0.5">Preventing duplicate submissions</p>
         </div>
-        <SectionInfo tone="amber" title="Duplicate Detection">
+        <SectionInfo tone="neutral" title="Duplicate Detection">
           <p>Tracks accidental duplicate form submissions.</p>
           <p>
             <b>Detected</b> = caught. <b>Prevented</b> = blocked before saving.
@@ -605,48 +590,48 @@ function DuplicateSection({ data }: DuplicateSectionProps) {
       <div className="sm:hidden flex items-center justify-between gap-1.5 mb-1.5">
         <div className="flex items-center gap-2.5">
           <div className="text-center">
-            <p className="text-sm font-bold text-amber-400 tabular-nums">{data.detected}</p>
-            <p className="text-[7px] text-white/40">Detected</p>
+            <p className="text-sm font-bold text-bone type-numeric tabular-nums">{data.detected}</p>
+            <p className="font-mono text-[11px] text-bone-2">Detected</p>
           </div>
           <div className="text-center">
-            <p className="text-sm font-bold text-emerald-400 tabular-nums">{data.prevented}</p>
-            <p className="text-[7px] text-white/40">Blocked</p>
+            <p className="text-sm font-bold text-bone type-numeric tabular-nums">{data.prevented}</p>
+            <p className="font-mono text-[11px] text-bone-2">Blocked</p>
           </div>
           <div className="text-center">
-            <p className="text-sm font-bold text-red-400 tabular-nums">{data.overridden}</p>
-            <p className="text-[7px] text-white/40">Override</p>
+            <p className="text-sm font-bold text-danger type-numeric tabular-nums">{data.overridden}</p>
+            <p className="font-mono text-[11px] text-bone-2">Override</p>
           </div>
         </div>
         <div className="text-right">
-          <p className="text-xs font-bold text-emerald-400">{preventionRate}%</p>
-          <p className="text-[7px] text-white/40">Block rate</p>
+          <p className="type-numeric text-sm font-bold text-bone">{preventionRate}%</p>
+          <p className="font-mono text-[11px] text-bone-2">Block rate</p>
         </div>
       </div>
 
       {/* Desktop: Full Grid */}
       <div className="hidden sm:grid sm:grid-cols-3 gap-2 sm:gap-3 mb-4">
         <StatBox label="Detected" value={data.detected} color="amber" icon={<AlertTriangle className="w-3.5 h-3.5" />} />
-        <StatBox 
-          label="Prevented" 
-          value={data.prevented} 
+        <StatBox
+          label="Prevented"
+          value={data.prevented}
           subValue={`${preventionRate}% rate`}
-          color="emerald" 
-          icon={<CheckCircle2 className="w-3.5 h-3.5" />} 
+          color="emerald"
+          icon={<CheckCircle2 className="w-3.5 h-3.5" />}
         />
-        <StatBox 
-          label="Overridden" 
+        <StatBox
+          label="Overridden"
           value={data.overridden}
           subValue={`${overrideRate}% rate`}
-          color="red" 
-          icon={<XCircle className="w-3.5 h-3.5" />} 
+          color="red"
+          icon={<XCircle className="w-3.5 h-3.5" />}
         />
       </div>
 
       {data.detected > 0 && (
-        <div className="pt-1.5 sm:pt-3 border-t border-white/10">
-          <div className="flex items-center justify-between text-[9px] sm:text-xs">
-            <span className="text-white/50">Estimated time saved</span>
-            <span className="text-emerald-400 font-medium">~{Math.round(data.prevented * 5)} min</span>
+        <div className="pt-1.5 sm:pt-3 border-t border-line-dark">
+          <div className="flex items-center justify-between font-mono text-[11px] sm:text-sm">
+            <span className="text-bone-2">Estimated time saved</span>
+            <span className="text-bone font-medium">~{Math.round(data.prevented * 5)} min</span>
           </div>
         </div>
       )}
@@ -670,7 +655,7 @@ interface TimelineSectionProps {
 function TimelineSection({ data }: TimelineSectionProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [activeMetric, setActiveMetric] = useState<'submissions' | 'views' | 'errors' | 'all'>('all');
-  
+
   const chartData = useMemo(() => {
     const filledData = [...data].slice(-14);
     while (filledData.length < 14) {
@@ -703,29 +688,29 @@ function TimelineSection({ data }: TimelineSectionProps) {
 
   const createPath = useCallback((metric: 'form_submissions' | 'announcement_views' | 'form_errors'): { linePath: string; areaPath: string } => {
     if (chartData.length === 0) return { linePath: '', areaPath: '' };
-    
+
     const width = 100;
     const height = 100;
     const padding = 2;
     const effectiveWidth = width - padding * 2;
     const effectiveHeight = height - padding * 2;
-    
+
     const points = chartData.map((d, i) => {
       const x = padding + (i / (chartData.length - 1)) * effectiveWidth;
       const value = d[metric];
       const y = height - padding - (value / maxValue) * effectiveHeight;
       return { x, y: isNaN(y) ? height - padding : y };
     });
-    
+
     const linePath = points.map((p, i) => {
       if (i === 0) return `M ${p.x} ${p.y}`;
       const prev = points[i - 1];
       const cpX = (prev.x + p.x) / 2;
       return `C ${cpX} ${prev.y}, ${cpX} ${p.y}, ${p.x} ${p.y}`;
     }).join(' ');
-    
+
     const areaPath = `${linePath} L ${points[points.length - 1].x} ${height - padding} L ${padding} ${height - padding} Z`;
-    
+
     return { linePath, areaPath };
   }, [chartData, maxValue]);
 
@@ -735,30 +720,30 @@ function TimelineSection({ data }: TimelineSectionProps) {
 
   return (
     <motion.div
-      variants={itemVariants}
-      className="rounded-lg sm:rounded-leaf-sm border border-emerald-500/20 bg-gradient-to-br from-[#0B100D] via-[#0B100D] to-[#040605] p-2 sm:p-5"
+      className={PANEL}
     >
+      <FrameTicks />
       {/* Compact mobile header with inline filter */}
-      <div className="relative flex items-center justify-between gap-1.5 sm:gap-2 mb-2 sm:mb-4">
+      <div className="relative mb-3 flex flex-wrap items-center justify-between gap-3 sm:mb-4">
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="p-1 sm:p-2 rounded-md sm:rounded-lg bg-emerald-500/10 text-emerald-400">
+          <div className="p-1 sm:p-2 rounded-none bg-surface-2 text-bone">
             <BarChart3 className="w-3 sm:w-4 h-3 sm:h-4" />
           </div>
           <div>
-            <h3 className="text-xs sm:text-base font-semibold text-white">Activity Timeline</h3>
-            <p className="hidden sm:block text-xs text-white/40 mt-0.5">Events over the last 14 days</p>
+            <h3 className="font-display text-base font-semibold text-bone">Activity Timeline</h3>
+            <p className="hidden sm:block text-sm text-bone-2 mt-0.5">Events over the last 14 days</p>
           </div>
-          <SectionInfo tone="emerald" title="Activity Timeline">
+          <SectionInfo tone="neutral" title="Activity Timeline">
             <p>Daily trend over the last 14 days.</p>
             <p>
-              <b className="text-emerald-300">Green</b> = form submissions,
-              <b className="text-blue-300"> blue</b> = announcement views,
-              <b className="text-red-300"> red</b> = form errors.
+              <b className="text-blueprint">Blue</b> = form submissions,
+              <b className="text-bone"> white</b> = announcement views,
+              <b className="text-danger"> red</b> = form errors.
             </p>
             <p>Tap a metric chip to focus just that line, or hover a day for exact counts.</p>
           </SectionInfo>
         </div>
-        <div className="flex items-center gap-0.5 p-0.5 rounded-md sm:rounded-lg bg-white/5 border border-white/10">
+        <div className="grid w-full grid-cols-4 gap-1 sm:w-auto">
           {[
             { id: 'all', label: 'All', mobileLabel: '•' },
             { id: 'submissions', label: 'Forms', mobileLabel: 'F' },
@@ -767,15 +752,16 @@ function TimelineSection({ data }: TimelineSectionProps) {
           ].map((option) => (
             <button
               key={option.id}
+              aria-pressed={activeMetric === option.id}
               onClick={() => setActiveMetric(option.id as typeof activeMetric)}
               className={cn(
-                "px-1 sm:px-2.5 py-0.5 sm:py-1 rounded text-[8px] sm:text-[10px] font-medium transition-all",
+                CONTROL,
                 activeMetric === option.id
-                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                  : "text-white/50"
+                  ? SELECTED
+                  : SECONDARY
               )}
             >
-              <span className="sm:hidden">{option.mobileLabel}</span>
+              <span className="sm:hidden">{option.label}</span>
               <span className="hidden sm:inline">{option.label}</span>
             </button>
           ))}
@@ -783,57 +769,69 @@ function TimelineSection({ data }: TimelineSectionProps) {
       </div>
 
       {/* Summary Stats - Compact on mobile */}
-      <div className="grid grid-cols-3 gap-1.5 sm:gap-3 mb-2 sm:mb-4 hover:scale-[1.02]">
-        <motion.div 
+      <div className="grid grid-cols-3 gap-1.5 sm:gap-3 mb-2 sm:mb-4 ">
+        <motion.div
           className={cn(
-            "rounded-md sm:rounded-xl p-1 sm:p-2.5 border transition-all cursor-pointer",
+            "rounded-none min-h-11 min-w-0 cursor-pointer border p-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none [&_p]:break-all",
             activeMetric === 'submissions' || activeMetric === 'all'
-              ? "bg-emerald-500/10 border-emerald-500/30"
-              : "bg-white/5 border-white/10"
+              ? SELECTED
+              : "bg-surface-2 border-line-dark"
           )}
+          role="button"
+          tabIndex={0}
+          aria-pressed={activeMetric === 'submissions' || activeMetric === 'all'}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveMetric(activeMetric === 'submissions' ? 'all' : 'submissions'); } }}
           onClick={() => setActiveMetric(activeMetric === 'submissions' ? 'all' : 'submissions')}
         >
           <div className="flex items-center gap-0.5 sm:gap-1 mb-0.5">
-            <div className="w-1 sm:w-2 h-1 sm:h-2 rounded-full bg-emerald-400" />
-            <span className="text-[7px] sm:text-[9px] text-white/50 uppercase">Subs</span>
+            <div className="w-1 sm:w-2 h-1 sm:h-2 rounded-none bg-blueprint" />
+            <span className="font-mono text-[11px] text-bone-2 uppercase">Subs</span>
           </div>
-          <p className="text-sm sm:text-lg font-bold text-white tabular-nums hover:scale-[1.02]">{totals.submissions}</p>
+          <p className={cn("type-numeric text-sm sm:text-lg", activeMetric === "submissions" || activeMetric === "all" ? "text-ember" : "text-bone")}>{totals.submissions}</p>
         </motion.div>
-        <motion.div 
+        <motion.div
           className={cn(
-            "rounded-md sm:rounded-xl p-1 sm:p-2.5 border transition-all cursor-pointer",
+            "rounded-none min-h-11 min-w-0 cursor-pointer border p-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none [&_p]:break-all",
             activeMetric === 'views' || activeMetric === 'all'
-              ? "bg-blue-500/10 border-blue-500/30"
-              : "bg-white/5 border-white/10"
+              ? SELECTED
+              : "bg-surface-2 border-line-dark"
           )}
+          role="button"
+          tabIndex={0}
+          aria-pressed={activeMetric === 'views' || activeMetric === 'all'}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveMetric(activeMetric === 'views' ? 'all' : 'views'); } }}
           onClick={() => setActiveMetric(activeMetric === 'views' ? 'all' : 'views')}
         >
           <div className="flex items-center gap-0.5 sm:gap-1 mb-0.5">
-            <div className="w-1 sm:w-2 h-1 sm:h-2 rounded-full bg-blue-400" />
-            <span className="text-[7px] sm:text-[9px] text-white/50 uppercase">Views</span>
+            <div className="w-1 sm:w-2 h-1 sm:h-2 rounded-none bg-bone" />
+            <span className="font-mono text-[11px] text-bone-2 uppercase">Views</span>
           </div>
-          <p className="text-sm sm:text-lg font-bold text-white tabular-nums hover:scale-[1.02]">{totals.views}</p>
+          <p className={cn("type-numeric text-sm sm:text-lg", activeMetric === "views" || activeMetric === "all" ? "text-ember" : "text-bone")}>{totals.views}</p>
         </motion.div>
-        <motion.div 
+        <motion.div
           className={cn(
-            "rounded-md sm:rounded-xl p-1 sm:p-2.5 border transition-all cursor-pointer",
+            "rounded-none min-h-11 min-w-0 cursor-pointer border p-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none [&_p]:break-all",
             activeMetric === 'errors' || activeMetric === 'all'
-              ? "bg-red-500/10 border-red-500/30"
-              : "bg-white/5 border-white/10"
+              ? SELECTED
+              : "bg-surface-2 border-line-dark"
           )}
+          role="button"
+          tabIndex={0}
+          aria-pressed={activeMetric === 'errors' || activeMetric === 'all'}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveMetric(activeMetric === 'errors' ? 'all' : 'errors'); } }}
           onClick={() => setActiveMetric(activeMetric === 'errors' ? 'all' : 'errors')}
         >
           <div className="flex items-center gap-0.5 sm:gap-1 mb-0.5">
-            <div className="w-1 sm:w-2 h-1 sm:h-2 rounded-full bg-red-400" />
-            <span className="text-[7px] sm:text-[9px] text-white/50 uppercase">Errors</span>
+            <div className="w-1 sm:w-2 h-1 sm:h-2 rounded-none bg-danger" />
+            <span className="font-mono text-[11px] text-bone-2 uppercase">Errors</span>
           </div>
-          <p className="text-sm sm:text-lg font-bold text-white tabular-nums">{totals.errors}</p>
+          <p className={cn("type-numeric text-sm sm:text-lg", activeMetric === "errors" || activeMetric === "all" ? "text-ember" : "text-danger")}>{totals.errors}</p>
         </motion.div>
       </div>
 
       {/* Chart - Shorter on mobile */}
-      <div className="relative h-24 sm:h-40">
-        <div className="absolute left-0 top-0 bottom-5 w-6 flex flex-col justify-between text-[9px] text-white/30 tabular-nums">
+      <div className="relative h-36 sm:h-44">
+        <div className="absolute left-0 top-0 bottom-5 w-6 flex flex-col justify-between font-mono text-[11px] text-bone-2 type-numeric tabular-nums">
           <span>{maxValue}</span>
           <span>{Math.round(maxValue / 2)}</span>
           <span>0</span>
@@ -842,44 +840,44 @@ function TimelineSection({ data }: TimelineSectionProps) {
         <div className="absolute left-8 right-0 top-0 bottom-0">
           <div className="absolute inset-0 bottom-5 flex flex-col justify-between pointer-events-none">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="border-t border-white/5 w-full" />
+              <div key={i} className="border-t border-line-dark w-full" />
             ))}
           </div>
 
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 bottom-5 w-full h-full overflow-visible">
             <defs>
               <linearGradient id="subGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="rgb(61, 220, 132)" stopOpacity="0.4" />
-                <stop offset="100%" stopColor="rgb(61, 220, 132)" stopOpacity="0.05" />
+                <stop offset="0%" stopColor="var(--blueprint)" stopOpacity="0.4" />
+                <stop offset="100%" stopColor="var(--blueprint)" stopOpacity="0.05" />
               </linearGradient>
               <linearGradient id="viewGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="rgb(125, 205, 162)" stopOpacity="0.3" />
-                <stop offset="100%" stopColor="rgb(125, 205, 162)" stopOpacity="0.02" />
+                <stop offset="0%" stopColor="var(--bone)" stopOpacity="0.3" />
+                <stop offset="100%" stopColor="var(--bone)" stopOpacity="0.02" />
               </linearGradient>
               <linearGradient id="errGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="rgb(248, 113, 113)" stopOpacity="0.3" />
-                <stop offset="100%" stopColor="rgb(248, 113, 113)" stopOpacity="0.02" />
+                <stop offset="0%" stopColor="var(--danger)" stopOpacity="0.3" />
+                <stop offset="100%" stopColor="var(--danger)" stopOpacity="0.02" />
               </linearGradient>
             </defs>
 
             <AnimatePresence>
               {(activeMetric === 'views' || activeMetric === 'all') && (
-                <motion.path d={viewPaths.areaPath} fill="url(#viewGrad)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+                <motion.path key="viewPaths-areaPath" d={viewPaths.areaPath} fill="url(#viewGrad)" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} />
               )}
               {(activeMetric === 'errors' || activeMetric === 'all') && (
-                <motion.path d={errorPaths.areaPath} fill="url(#errGrad)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+                <motion.path key="errorPaths-areaPath" d={errorPaths.areaPath} fill="url(#errGrad)" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} />
               )}
               {(activeMetric === 'submissions' || activeMetric === 'all') && (
-                <motion.path d={submissionPaths.areaPath} fill="url(#subGrad)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+                <motion.path key="submissionPaths-areaPath" d={submissionPaths.areaPath} fill="url(#subGrad)" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} />
               )}
               {(activeMetric === 'views' || activeMetric === 'all') && (
-                <motion.path d={viewPaths.linePath} fill="none" stroke="rgb(125, 205, 162)" strokeWidth="0.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1 }} />
+                <motion.path key="viewPaths-linePath" d={viewPaths.linePath} fill="none" stroke="var(--bone)" strokeWidth="0.5" initial={false} />
               )}
               {(activeMetric === 'errors' || activeMetric === 'all') && (
-                <motion.path d={errorPaths.linePath} fill="none" stroke="rgb(248, 113, 113)" strokeWidth="0.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1 }} />
+                <motion.path key="errorPaths-linePath" d={errorPaths.linePath} fill="none" stroke="var(--danger)" strokeWidth="0.5" initial={false} />
               )}
               {(activeMetric === 'submissions' || activeMetric === 'all') && (
-                <motion.path d={submissionPaths.linePath} fill="none" stroke="rgb(61, 220, 132)" strokeWidth="0.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1 }} />
+                <motion.path key="submissionPaths-linePath" d={submissionPaths.linePath} fill="none" stroke="var(--blueprint)" strokeWidth="0.5" initial={false} />
               )}
             </AnimatePresence>
           </svg>
@@ -895,40 +893,42 @@ function TimelineSection({ data }: TimelineSectionProps) {
               >
                 <AnimatePresence>
                   {hoveredIndex === idx && (
-                    <>
+                    <Fragment key={entry.day}>
                       <motion.div
-                        className="absolute top-0 bottom-0 left-1/2 w-px bg-white/20"
-                        initial={{ opacity: 0 }}
+                        className="absolute top-0 bottom-0 left-1/2 w-px bg-surface-2"
+                        initial={false}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
+                        transition={{ duration: 0.1 }}
                       />
                       <motion.div
-                        className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20"
-                        initial={{ opacity: 0, y: 5 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 5 }}
+                        className={cn("absolute bottom-full z-20 mb-2 w-44 max-w-[70vw]", idx < 4 ? "left-0" : idx > 9 ? "right-0" : "left-1/2 -translate-x-1/2")}
+                        initial={false}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.1 }}
                       >
-                        <div className="bg-black/90 border border-white/20 rounded-lg px-2.5 py-1.5 text-[10px] whitespace-nowrap">
-                          <p className="font-medium text-white mb-1">
+                        <div className="bg-void border border-line-dark rounded-none px-2.5 py-1.5 font-mono text-[11px] whitespace-normal">
+                          <p className="font-medium text-bone mb-1">
                             {new Date(entry.day).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
                           </p>
                           <div className="space-y-0.5">
-                            <div className="flex justify-between gap-3">
-                              <span className="text-emerald-400">Submissions</span>
-                              <span className="text-white tabular-nums">{entry.form_submissions}</span>
+                            <div className="flex flex-wrap justify-between gap-3">
+                              <span className="text-blueprint">Submissions</span>
+                              <span className="text-bone type-numeric tabular-nums">{entry.form_submissions}</span>
                             </div>
-                            <div className="flex justify-between gap-3">
-                              <span className="text-blue-400">Views</span>
-                              <span className="text-white tabular-nums">{entry.announcement_views}</span>
+                            <div className="flex flex-wrap justify-between gap-3">
+                              <span className="text-bone">Views</span>
+                              <span className="text-bone type-numeric tabular-nums">{entry.announcement_views}</span>
                             </div>
-                            <div className="flex justify-between gap-3">
-                              <span className="text-red-400">Errors</span>
-                              <span className="text-white tabular-nums">{entry.form_errors}</span>
+                            <div className="flex flex-wrap justify-between gap-3">
+                              <span className="text-danger">Errors</span>
+                              <span className="text-bone type-numeric tabular-nums">{entry.form_errors}</span>
                             </div>
                           </div>
                         </div>
                       </motion.div>
-                    </>
+                    </Fragment>
                   )}
                 </AnimatePresence>
               </div>
@@ -936,7 +936,7 @@ function TimelineSection({ data }: TimelineSectionProps) {
           </div>
 
           {/* X-axis */}
-          <div className="absolute bottom-0 left-0 right-0 h-5 flex justify-between text-[9px] text-white/30">
+          <div className="absolute bottom-0 left-0 right-0 h-5 flex justify-between font-mono text-[11px] text-bone-2">
             {chartData.filter((_, i) => i === 0 || i === 6 || i === 13).map((entry) => (
               <span key={entry.day}>
                 {new Date(entry.day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
@@ -974,111 +974,114 @@ function RawEventsLog({ events, isLoading }: RawEventsLogProps) {
 
   return (
     <motion.div
-      variants={itemVariants}
-      className="rounded-lg sm:rounded-leaf-sm border border-white/10 bg-gradient-to-br from-[#0B100D] via-[#040605] to-[#040605] p-2 sm:p-5"
+      className={PANEL}
     >
-      <div className="relative flex items-center justify-between gap-1.5 sm:gap-2 mb-1.5 sm:mb-4">
+      <FrameTicks />
+      <div className="relative mb-3 flex min-w-0 flex-wrap items-center justify-between gap-3 sm:mb-4">
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="p-1 sm:p-2 rounded-md sm:rounded-lg bg-white/5 text-white/60">
+          <div className="p-1 sm:p-2 rounded-none bg-surface-2 text-bone-2">
             <List className="w-3 sm:w-4 h-3 sm:h-4" />
           </div>
           <div>
-            <h3 className="text-xs sm:text-base font-semibold text-white">Events</h3>
-            <p className="hidden sm:block text-xs text-white/40 mt-0.5">{events.length} recent</p>
+            <h3 className="font-display text-base font-semibold text-bone">Events</h3>
+            <p className="hidden sm:block text-sm text-bone-2 mt-0.5">{events.length} recent</p>
           </div>
           <SectionInfo tone="neutral" title="Events">
             <p>A live log of the most recent tracked actions across the app.</p>
             <p>Use the dropdown to filter by type, and tap any row to expand its session, user, and technical details.</p>
           </SectionInfo>
         </div>
+        <div className="relative w-full min-w-0 sm:w-40">
         <select
+          aria-label="Filter events by type"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          className="bg-white/5 border border-white/10 rounded-md sm:rounded-lg px-1 py-0.5 text-[9px] sm:text-xs text-white/70 focus:outline-none"
+          className="min-h-11 w-full min-w-0 appearance-none rounded-none border border-line-light bg-paper py-2 pl-3 pr-9 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember [color-scheme:light]"
         >
           <option value="all">All</option>
           {eventTypes.map(type => (
             <option key={type} value={type}>{EVENT_TYPE_META[type]?.label?.substring(0, 10) || type}</option>
           ))}
         </select>
+          <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+        </div>
       </div>
 
       {isLoading ? (
         <div className="space-y-1.5">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-10 rounded-lg bg-white/5 animate-pulse" />
+            <div key={i} className="h-[65px] rounded-none border border-line-dark bg-surface-2 motion-safe:animate-pulse" />
           ))}
         </div>
       ) : filteredEvents.length === 0 ? (
-        <div className="text-center py-4 text-white/40 text-xs">
+        <div className="text-center py-4 text-bone-2 text-sm">
           No events found
         </div>
       ) : (
-        <div className="space-y-1 max-h-[150px] sm:max-h-[300px] overflow-y-auto pr-0.5">
+        <div className="space-y-1 max-h-[360px] overflow-y-auto pr-0.5">
           {filteredEvents.slice(0, 20).map((event) => {
             const meta = EVENT_TYPE_META[event.event_name];
             const isExpanded = expanded === event.id;
-            const colorClass = {
-              emerald: "border-emerald-500/30 bg-emerald-500/5",
-              blue: "border-blue-500/30 bg-blue-500/5",
-              red: "border-red-500/30 bg-red-500/5",
-              amber: "border-amber-500/30 bg-amber-500/5",
-              purple: "border-purple-500/30 bg-purple-500/5",
-            }[meta?.color || 'blue'];
+            const colorClass = meta?.color === 'red' ? "border-danger/40 bg-paper" : "border-line-light bg-paper";
 
             return (
               <motion.div
                 key={event.id}
-                layout
                 className={cn(
-                  "rounded-md border p-2 cursor-pointer transition-all",
+                  "min-h-11 rounded-none border p-3 cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none hover:border-ink/50",
                   colorClass,
-                  isExpanded && "ring-1 ring-white/20"
+                  isExpanded && "border-ember"
                 )}
+                role="button"
+                tabIndex={0}
+                aria-expanded={isExpanded}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setExpanded(isExpanded ? null : event.id); } }}
                 onClick={() => setExpanded(isExpanded ? null : event.id)}
               >
-                <div className="flex items-center justify-between">
+                <div className={cn("flex min-h-11 items-center justify-between gap-2", isExpanded && "-m-3 mb-0 border-b border-ember bg-ember/10 p-3 [&_p]:text-ember")}>
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className={cn("p-1 rounded bg-white/5 shrink-0", `text-${meta?.color || 'blue'}-400`)}>
+                    <div className={cn("p-1 rounded-none bg-paper-2 shrink-0", meta?.color === "red" ? "text-danger" : "text-ink-2")}>
                       {meta?.icon || <Activity className="w-3 h-3" />}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[10px] sm:text-xs font-medium text-white truncate">{meta?.label || event.event_name}</p>
-                      <p className="text-[9px] text-white/40 truncate">
+                      <p className="font-mono text-[11px] sm:text-sm font-medium text-ink truncate">{meta?.label || event.event_name}</p>
+                      <p className="font-mono text-[11px] text-ink-2 truncate">
                         {new Date(event.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         {event.form_type && ` · ${FORM_TYPE_LABELS[event.form_type] || event.form_type}`}
                       </p>
                     </div>
                   </div>
                   {isExpanded ? (
-                    <ChevronDown className="w-3 h-3 text-white/40 shrink-0" />
+                    <ChevronDown className="w-3 h-3 text-ink-2 shrink-0" />
                   ) : (
-                    <ChevronRight className="w-3 h-3 text-white/40 shrink-0" />
+                    <ChevronRight className="w-3 h-3 text-ink-2 shrink-0" />
                   )}
                 </div>
 
                 <AnimatePresence>
                   {isExpanded && (
                     <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
+                      key="details"
+                      initial={false}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.1 }}
                       className="overflow-hidden"
                     >
-                      <div className="mt-2 pt-2 border-t border-white/10 space-y-1">
-                        <div className="grid grid-cols-2 gap-1.5 text-[9px]">
+                      <div className="mt-2 pt-2 border-t border-line-light space-y-1">
+                        <div className="grid grid-cols-2 gap-1.5 font-mono text-[11px]">
                           <div>
-                            <span className="text-white/40">Session:</span>
-                            <p className="text-white/70 font-mono truncate">{event.session_id?.slice(-8)}</p>
+                            <span className="text-ink-2">Session:</span>
+                            <p className="text-ink-2 font-mono truncate">{event.session_id?.slice(-8)}</p>
                           </div>
                           <div>
-                            <span className="text-white/40">User:</span>
-                            <p className="text-white/70 font-mono truncate">{event.user_id?.slice(-8) || 'Anon'}</p>
+                            <span className="text-ink-2">User:</span>
+                            <p className="text-ink-2 font-mono truncate">{event.user_id?.slice(-8) || 'Anon'}</p>
                           </div>
                         </div>
                         <div>
-                          <span className="text-[9px] text-white/40">Properties:</span>
-                          <pre className="mt-1 p-1.5 rounded bg-black/30 text-[9px] text-white/60 font-mono overflow-x-auto max-h-24">
+                          <span className="font-mono text-[11px] text-ink-2">Properties:</span>
+                          <pre className="mt-1 p-1.5 rounded-none bg-paper-2 font-mono text-[11px] text-ink-2 max-h-40 overflow-y-auto whitespace-pre-wrap break-all">
                             {JSON.stringify(event.properties, null, 2)}
                           </pre>
                         </div>
@@ -1109,18 +1112,18 @@ function RouteAnalytics({ routes, isLoading }: RouteAnalyticsProps) {
 
   return (
     <motion.div
-      variants={itemVariants}
-      className="rounded-lg sm:rounded-leaf-sm border border-blue-500/20 bg-gradient-to-br from-[#0B100D] via-[#040605] to-[#040605] p-2 sm:p-5"
+      className={PANEL}
     >
+      <FrameTicks />
       <div className="relative flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-4">
-        <div className="p-1 sm:p-2 rounded-md sm:rounded-lg bg-blue-500/10 text-blue-400">
+        <div className="p-1 sm:p-2 rounded-none bg-surface-2 text-blueprint">
           <MapPin className="w-3 sm:w-4 h-3 sm:h-4" />
         </div>
         <div>
-          <h3 className="text-xs sm:text-base font-semibold text-white">Routes</h3>
-          <p className="hidden sm:block text-xs text-white/40 mt-0.5">Events by page</p>
+          <h3 className="font-display text-base font-semibold text-bone">Routes</h3>
+          <p className="hidden sm:block text-sm text-bone-2 mt-0.5">Events by page</p>
         </div>
-        <SectionInfo tone="blue" title="Routes">
+        <SectionInfo tone="neutral" title="Routes">
           <p>Which pages generate the most activity.</p>
           <p>A longer bar means more tracked events happened on that page during the window.</p>
         </SectionInfo>
@@ -1129,34 +1132,31 @@ function RouteAnalytics({ routes, isLoading }: RouteAnalyticsProps) {
       {isLoading ? (
         <div className="space-y-1.5">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-6 rounded bg-white/5 animate-pulse" />
+            <div key={i} className="h-11 rounded-none border border-line-dark bg-surface-2 motion-safe:animate-pulse" />
           ))}
         </div>
       ) : routes.length === 0 ? (
-        <div className="text-center py-4 text-white/40 text-xs">No route data</div>
+        <div className="text-center py-4 text-bone-2 text-sm">No route data</div>
       ) : (
         <div className="space-y-1.5">
-          {routes.slice(0, 6).map((route, idx) => {
+          {routes.slice(0, 6).map((route) => {
             const width = (route.event_count / maxCount) * 100;
             return (
               <motion.div
                 key={route.route}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: idx * 0.05 }}
+                initial={false}
+                animate={{ opacity: 1 }}
               >
                 <div className="flex items-center justify-between mb-0.5">
-                  <span className="text-[10px] sm:text-xs text-white/70 truncate font-mono">{route.route}</span>
-                  <span className="text-[9px] sm:text-[10px] text-white/50 tabular-nums ml-2 shrink-0">
+                  <span className="font-mono text-[11px] sm:text-sm text-bone-2 truncate font-mono">{route.route}</span>
+                  <span className="font-mono text-[11px] text-bone-2 type-numeric tabular-nums ml-2 shrink-0">
                     {route.event_count}
                   </span>
                 </div>
-                <div className="h-1 sm:h-1.5 rounded-full bg-white/5 overflow-hidden">
+                <div className="h-1 sm:h-1.5 rounded-none bg-surface-2 overflow-hidden">
                   <motion.div
-                    className="h-full rounded-full bg-gradient-to-r from-blue-400 to-blue-500"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${width}%` }}
-                    transition={{ duration: 0.5, delay: idx * 0.05 }}
+                    className="h-full rounded-none bg-blueprint"
+                    initial={false} style={{ width: `${width}%` }}
                   />
                 </div>
               </motion.div>
@@ -1179,30 +1179,30 @@ interface ErrorBreakdownSectionProps {
 
 function ErrorBreakdownSection({ errors, isLoading }: ErrorBreakdownSectionProps) {
   const [expandedError, setExpandedError] = useState<string | null>(null);
-  
+
   return (
     <motion.div
-      variants={itemVariants}
-      className="rounded-lg sm:rounded-leaf-sm border border-red-500/20 bg-gradient-to-br from-[#0B100D] via-[#040605] to-[#040605] p-2 sm:p-5"
+      className={PANEL}
     >
+      <FrameTicks />
       <div className="relative flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-4">
-        <div className="p-1 sm:p-2 rounded-md sm:rounded-lg bg-red-500/10 text-red-400">
+        <div className="p-1 sm:p-2 rounded-none bg-danger/10 text-danger">
           <AlertTriangle className="w-3 sm:w-4 h-3 sm:h-4" />
         </div>
         <div className="flex-1 min-w-0 flex items-center gap-1.5">
           <div className="min-w-0">
-            <h3 className="text-xs sm:text-base font-semibold text-white">Errors</h3>
-            <p className="hidden sm:block text-xs text-white/40 mt-0.5">Form submission errors</p>
+            <h3 className="font-display text-base font-semibold text-bone">Errors</h3>
+            <p className="hidden sm:block text-sm text-bone-2 mt-0.5">Form submission errors</p>
           </div>
-          <SectionInfo tone="red" title="Errors">
+          <SectionInfo tone="neutral" title="Errors">
             <p>Form submission errors grouped by type and field.</p>
             <p>Tap a row to see the form, the error code, and how many times it happened — a fast way to spot fields that trip people up.</p>
           </SectionInfo>
         </div>
         {errors.length > 0 && (
           <div className="text-right shrink-0">
-            <p className="text-sm sm:text-lg font-bold text-red-400 tabular-nums">{errors.reduce((sum, e) => sum + e.count, 0)}</p>
-            <p className="text-[7px] sm:text-[9px] text-white/40">Total</p>
+            <p className="text-sm sm:text-lg font-bold text-danger type-numeric tabular-nums">{errors.reduce((sum, e) => sum + e.count, 0)}</p>
+            <p className="font-mono text-[11px] text-bone-2">Total</p>
           </div>
         )}
       </div>
@@ -1210,85 +1210,90 @@ function ErrorBreakdownSection({ errors, isLoading }: ErrorBreakdownSectionProps
       {isLoading ? (
         <div className="space-y-1.5">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-8 rounded bg-white/5 animate-pulse" />
+            <div key={i} className="h-[65px] rounded-none border border-line-dark bg-surface-2 motion-safe:animate-pulse" />
           ))}
         </div>
       ) : errors.length === 0 ? (
         <div className="text-center py-4">
-          <CheckCircle2 className="w-6 h-6 text-emerald-400/50 mx-auto mb-1" />
-          <p className="text-xs text-white/50">No errors</p>
+          <CheckCircle2 className="w-6 h-6 text-bone mx-auto mb-1" />
+          <p className="inline-flex items-center gap-2 text-sm text-bone-2"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-verdant-500" />No errors</p>
         </div>
       ) : (
-        <div className="space-y-1 max-h-[180px] sm:max-h-[300px] overflow-y-auto pr-0.5">
-          {errors.map((error, idx) => {
+        <div className="space-y-1 max-h-[360px] overflow-y-auto pr-0.5">
+          {errors.map((error) => {
             const errorKey = `${error.form_type}-${error.error_code}-${error.field_name}`;
             const isExpanded = expandedError === errorKey;
-            
+
             return (
               <motion.div
                 key={errorKey}
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: idx * 0.05 }}
-                className="rounded-lg bg-red-500/5 border border-red-500/20 overflow-hidden"
+                initial={false}
+                animate={{ opacity: 1 }}
+                className="rounded-none bg-paper border border-line-light overflow-hidden"
               >
-                <div 
-                  className="flex items-center justify-between p-2 cursor-pointer hover:bg-red-500/10 transition-colors"
+                <div
+                  className={cn("flex min-h-11 cursor-pointer items-center justify-between border-b p-3 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none", isExpanded ? "border-ember bg-ember/10 [&_p]:text-ember" : "border-transparent hover:bg-ink/5")}
+                  role="button"
+                  tabIndex={0}
+                  aria-expanded={isExpanded}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setExpandedError(isExpanded ? null : errorKey); } }}
                   onClick={() => setExpandedError(isExpanded ? null : errorKey)}
                 >
                   <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <div className="p-1 rounded bg-red-500/10 text-red-400 shrink-0">
+                    <div className="p-1 rounded-none bg-danger/10 text-danger shrink-0">
                       <XCircle className="w-3 h-3" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[10px] sm:text-xs font-medium text-white truncate">
+                      <p className="font-mono text-[11px] sm:text-sm font-medium text-ink truncate">
                         {error.error_code || 'Unknown'}
                       </p>
-                      <p className="text-[9px] text-white/40 truncate">
+                      <p className="font-mono text-[11px] text-ink-2 truncate">
                         {error.form_type ? FORM_TYPE_LABELS[error.form_type] : 'Unknown'}
                         {error.field_name && ` · ${error.field_name}`}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs font-bold text-red-400 tabular-nums">{error.count}</span>
+                    <span className="text-sm font-bold text-danger type-numeric tabular-nums">{error.count}</span>
                     {isExpanded ? (
-                      <ChevronDown className="w-3 h-3 text-white/40" />
+                      <ChevronDown className="w-3 h-3 text-ink-2" />
                     ) : (
-                      <ChevronRight className="w-3 h-3 text-white/40" />
+                      <ChevronRight className="w-3 h-3 text-ink-2" />
                     )}
                   </div>
                 </div>
-                
+
                 <AnimatePresence>
                   {isExpanded && (
                     <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
+                      key="details"
+                      initial={false}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.1 }}
                       className="overflow-hidden"
                     >
-                      <div className="px-2 pb-2 pt-1 border-t border-red-500/20 bg-red-500/5">
-                        <div className="space-y-1 text-[9px] sm:text-[10px]">
-                          <div className="flex justify-between">
-                            <span className="text-white/40">Form Type:</span>
-                            <span className="text-white/70 font-medium">
+                      <div className="px-2 pb-2 pt-1 border-t border-danger/40 bg-danger/10">
+                        <div className="space-y-1 font-mono text-[11px]">
+                          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 [overflow-wrap:anywhere]">
+                            <span className="text-ink-2">Form Type:</span>
+                            <span className="text-ink-2 font-medium">
                               {error.form_type ? FORM_TYPE_META[error.form_type]?.fullName || FORM_TYPE_LABELS[error.form_type] : 'Unknown'}
                             </span>
                           </div>
-                          <div className="flex justify-between">
-                            <span className="text-white/40">Error Code:</span>
-                            <span className="text-white/70 font-mono">{error.error_code || 'UNKNOWN'}</span>
+                          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 [overflow-wrap:anywhere]">
+                            <span className="text-ink-2">Error Code:</span>
+                            <span className="text-ink-2 font-mono">{error.error_code || 'UNKNOWN'}</span>
                           </div>
                           {error.field_name && (
-                            <div className="flex justify-between">
-                              <span className="text-white/40">Field:</span>
-                              <span className="text-white/70 font-mono">{error.field_name}</span>
+                            <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 [overflow-wrap:anywhere]">
+                              <span className="text-ink-2">Field:</span>
+                              <span className="text-ink-2 font-mono">{error.field_name}</span>
                             </div>
                           )}
-                          <div className="flex justify-between">
-                            <span className="text-white/40">Occurrences:</span>
-                            <span className="text-red-400 font-bold tabular-nums">{error.count}</span>
+                          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 [overflow-wrap:anywhere]">
+                            <span className="text-ink-2">Occurrences:</span>
+                            <span className="text-danger font-bold type-numeric tabular-nums">{error.count}</span>
                           </div>
                         </div>
                       </div>
@@ -1310,22 +1315,33 @@ function ErrorBreakdownSection({ errors, isLoading }: ErrorBreakdownSectionProps
 
 function TelemetrySkeleton() {
   return (
-    <div className="space-y-3 sm:space-y-6 animate-pulse">
-      {/* Stats Strip */}
-      <div className="h-8 sm:hidden rounded-lg bg-white/5 border border-white/10" />
-      <div className="hidden sm:grid sm:grid-cols-4 lg:grid-cols-8 gap-3">
-        {[...Array(8)].map((_, i) => (
-          <div key={i} className="h-20 rounded-xl bg-white/5 border border-white/10" />
-        ))}
+    <div role="status" aria-label="Loading telemetry" className="space-y-4 motion-safe:animate-pulse sm:space-y-5 [&_.bg-surface-2]:bg-bone/10">
+      <div className="space-y-2">
+        <div className="mb-3 h-11 w-32 border border-line-dark bg-surface-2" />
+        <div className="grid grid-cols-1 gap-1.5 sm:hidden">
+          {[...Array(7)].map((_, i) => (
+            <div key={i} className="h-11 border border-line-dark bg-surface-2" />
+          ))}
+        </div>
+        <div className="hidden gap-3 sm:grid sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">
+          {[...Array(8)].map((_, i) => (
+            <div key={i} className="h-28 border border-line-dark bg-surface-2" />
+          ))}
+        </div>
       </div>
-      {/* Form Performance */}
-      <div className="h-32 sm:h-60 rounded-xl bg-white/5 border border-white/10" />
-      {/* Timeline */}
-      <div className="h-40 sm:h-56 rounded-xl bg-white/5 border border-white/10" />
-      {/* Two columns */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className={PANEL}>
+        <FrameTicks />
+        <div className="mb-3 h-11 w-48 bg-surface-2" />
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="h-[105px] border border-line-dark bg-surface-2 sm:h-[252px] xl:h-[181px]" />
+          ))}
+        </div>
+      </div>
+      <div className="h-[330px] border border-line-dark bg-surface-2 sm:h-[324px]" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {[...Array(2)].map((_, i) => (
-          <div key={i} className="h-32 sm:h-48 rounded-xl bg-white/5 border border-white/10" />
+          <div key={i} className="h-48 border border-line-dark bg-surface-2" />
         ))}
       </div>
     </div>
@@ -1355,41 +1371,44 @@ export default function AdminTelemetry() {
 
   return (
     <DashboardLayout title="Telemetry Dashboard" pageHeading>
-      <div className="w-full max-w-7xl mx-auto px-2.5 sm:px-4 overflow-x-hidden space-y-1.5 sm:space-y-5">
+      <div className="w-full min-w-0 space-y-4 text-bone sm:space-y-5">
         {/* Compact Header */}
         <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+          initial={false}
+          animate={{ opacity: 1 }}
+          className={cn(PANEL, "grid grid-cols-[minmax(0,1fr)_auto] gap-3 lg:flex lg:flex-wrap lg:items-end lg:justify-between")}
         >
-          {/* Mobile: short title row + date row */}
-          <div className="flex sm:hidden items-center gap-2 min-w-0">
-            <Database className="w-4 h-4 text-emerald-400 shrink-0" />
-            <p className="type-display font-light text-bone-50 text-base truncate" aria-hidden="true">Telemetry</p>
+          <FrameTicks />
+          {/* Compact alternate title retained for mobile chrome. */}
+          <div className="sr-only sm:hidden">
+            <Database className="w-4 h-4 text-bone shrink-0" />
+            <p className="type-novel text-base text-bone" aria-hidden="true">Telemetry</p>
           </div>
 
-          {/* Title - hidden on mobile (we show short title above) */}
-          <div className="sr-only sm:not-sr-only">
+          {/* Editorial title stays visible on first paint. */}
+          <div className="col-span-2 min-w-0">
+            <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.14em] text-bone-2">01 / System observability</p>
             <div className="flex items-center gap-2">
-              <Database className="w-5 h-5 text-emerald-400" aria-hidden />
-              <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">Telemetry Dashboard</h1>
+              <Database className="hidden h-5 w-5 shrink-0 text-blueprint sm:block" aria-hidden />
+              <h1 className="type-novel text-[clamp(1.65rem,5vw,2.75rem)] text-bone">Telemetry <span className="type-editorial-alt italic">Dashboard</span></h1>
             </div>
-            <p className="text-sm text-white/50 mt-1">
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-bone-2">
               Complete analytics for forms, announcements, and system health
             </p>
           </div>
 
           {/* Mobile-only compact date selector */}
-          <div className="flex sm:hidden items-center gap-0.5 p-0.5 rounded-md bg-white/5 border border-white/10 overflow-x-auto min-w-0 shrink-0">
+          <div className="col-span-2 grid min-w-0 grid-cols-4 gap-1 sm:hidden">
             {DATE_RANGE_OPTIONS.map((option) => (
               <button
                 key={option.days}
+                aria-pressed={selectedDays === option.days}
                 onClick={() => setSelectedDays(option.days)}
                 className={cn(
-                  "min-h-[40px] min-w-[44px] px-2.5 py-1 rounded text-xs font-medium transition-all whitespace-nowrap shrink-0",
+                  CONTROL,
                   selectedDays === option.days
-                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                    : "text-white/50"
+                    ? SELECTED
+                    : SECONDARY
                 )}
               >
                 {option.days}d
@@ -1398,17 +1417,18 @@ export default function AdminTelemetry() {
           </div>
 
           {/* Desktop date selector */}
-          <div className="hidden sm:flex items-center gap-3">
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-white/5 border border-white/10">
+          <div className="col-span-2 hidden min-w-0 flex-wrap items-center gap-2 sm:flex">
+            <div className="flex min-w-0 flex-wrap items-center gap-1">
               {DATE_RANGE_OPTIONS.map((option) => (
                 <button
                   key={option.days}
+                  aria-pressed={selectedDays === option.days}
                   onClick={() => setSelectedDays(option.days)}
                   className={cn(
-                    "min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-medium transition-all",
+                    CONTROL,
                     selectedDays === option.days
-                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                      : "text-white/50 hover:text-white/70 hover:bg-white/5"
+                      ? SELECTED
+                      : SECONDARY
                   )}
                 >
                   {option.label}
@@ -1421,11 +1441,11 @@ export default function AdminTelemetry() {
               disabled={isRefetching}
               aria-label="Refresh telemetry"
               className={cn(
-                "inline-flex min-h-[40px] min-w-[40px] items-center justify-center p-2 rounded-xl bg-white/5 border border-white/10 text-white/50",
-                "hover:text-white/70 hover:bg-white/10 transition-all"
+                CONTROL, SECONDARY,
+                "disabled:cursor-wait disabled:border-dashed disabled:bg-transparent disabled:text-bone-3"
               )}
             >
-              <RefreshCw className={cn("w-4 h-4", isRefetching && "animate-spin")} aria-hidden />
+              <RefreshCw className={cn("w-4 h-4", isRefetching && "motion-safe:animate-spin")} aria-hidden />
             </button>
           </div>
 
@@ -1435,9 +1455,10 @@ export default function AdminTelemetry() {
             onClick={() => refetch()}
             disabled={isRefetching}
             aria-label="Refresh telemetry"
-            className="sm:hidden inline-flex min-h-[44px] min-w-[44px] self-start items-center justify-center rounded-md bg-white/5 border border-white/10 text-white/50 shrink-0"
+            className={cn(CONTROL, SECONDARY, "col-span-2 w-full gap-2 sm:hidden disabled:cursor-wait disabled:border-dashed disabled:bg-transparent disabled:text-bone-3")}
           >
-            <RefreshCw className={cn("w-4 h-4", isRefetching && "animate-spin")} aria-hidden />
+            <RefreshCw className={cn("w-4 h-4", isRefetching && "motion-safe:animate-spin")} aria-hidden />
+            <span>Refresh telemetry</span>
           </button>
         </motion.div>
 
@@ -1449,48 +1470,49 @@ export default function AdminTelemetry() {
           <TelemetrySkeleton />
         ) : error ? (
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={false}
             animate={{ opacity: 1 }}
-            className="rounded-xl sm:rounded-leaf-sm border border-red-500/30 bg-red-500/10 p-4 sm:p-6 text-center"
+            role="alert"
+            className={cn(PANEL, "border-danger/50 text-center")}
           >
-            <AlertTriangle className="w-6 h-6 sm:w-8 sm:h-8 text-red-400 mx-auto mb-2 sm:mb-3" />
-            <h3 className="text-base sm:text-lg font-semibold text-white mb-1.5 sm:mb-2">Error Loading Data</h3>
-            <p className="text-xs sm:text-sm text-white/60 mb-3 sm:mb-4 break-words">{error.message}</p>
+            <FrameTicks />
+            <AlertTriangle className="w-6 h-6 sm:w-8 sm:h-8 text-danger mx-auto mb-2 sm:mb-3" />
+            <h3 className="font-display text-base font-semibold text-bone mb-1.5 sm:mb-2">Error Loading Data</h3>
+            <p className="text-sm sm:text-sm text-bone-2 mb-3 sm:mb-4 break-words">{error.message}</p>
             <button
               onClick={() => refetch()}
-              className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-red-500/20 text-red-300 text-xs sm:text-sm font-medium hover:bg-red-500/30 transition-colors"
+              className="cta-ember rounded-none inline-flex min-h-11 items-center justify-center border px-5 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
             >
               Try Again
             </button>
           </motion.div>
         ) : !hasData ? (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col items-center justify-center py-8 sm:py-16 text-center px-2"
+            initial={false}
+            animate={{ opacity: 1 }}
+            className={cn(PANEL, "flex flex-col items-center justify-center py-8 text-center sm:py-12")}
           >
-            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-leaf-sm bg-emerald-500/10 flex items-center justify-center mb-3 sm:mb-4">
-              <Activity className="w-6 h-6 sm:w-8 sm:h-8 text-emerald-400/60" />
+            <FrameTicks />
+            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-none bg-surface-2 flex items-center justify-center mb-3 sm:mb-4">
+              <Activity className="w-6 h-6 sm:w-8 sm:h-8 text-bone" />
             </div>
-            <h3 className="text-base sm:text-lg font-semibold text-white mb-1.5 sm:mb-2">No Telemetry Data Yet</h3>
-            <p className="text-xs sm:text-sm text-white/50 max-w-md">
+            <h3 className="font-display text-base font-semibold text-bone mb-1.5 sm:mb-2">No Telemetry Data Yet</h3>
+            <p className="text-sm sm:text-sm text-bone-2 max-w-md">
               Telemetry data will appear here once users start interacting with forms and announcements.
             </p>
           </motion.div>
         ) : (
           <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="space-y-1.5 sm:space-y-5"
+            initial={false}
+            className="anim-stagger space-y-4 sm:space-y-5"
           >
             {/* Summary Stats */}
             <SummarySection data={data} />
 
             {/* Form Performance */}
-            <FormPerformanceSection 
-              completionTimes={data.forms.completion_times} 
-              byType={data.forms.by_type} 
+            <FormPerformanceSection
+              completionTimes={data.forms.completion_times}
+              byType={data.forms.by_type}
             />
 
             {/* Activity Timeline */}
@@ -1502,16 +1524,16 @@ export default function AdminTelemetry() {
               <DuplicateSection data={data.duplicates} />
             </div>
 
-            {/* Mobile: Horizontal scroll for Routes, Errors, Events — match container padding */}
-            <div className="sm:hidden overflow-x-auto -mx-2.5 sm:-mx-4 px-2.5 sm:px-4 pb-1">
-              <div className="flex gap-2 min-w-max">
-                <div className="w-[72vw] max-w-[280px] shrink-0">
+            {/* Mobile: single-column Routes, Errors and Events */}
+            <div className="sm:hidden">
+              <div className="grid grid-cols-1 gap-3">
+                <div className="min-w-0">
                   <RouteAnalytics routes={routeStats || []} isLoading={routesLoading} />
                 </div>
-                <div className="w-[72vw] max-w-[280px] shrink-0">
+                <div className="min-w-0">
                   <ErrorBreakdownSection errors={errorBreakdown || []} isLoading={errorsLoading} />
                 </div>
-                <div className="w-[72vw] max-w-[280px] shrink-0">
+                <div className="min-w-0">
                   <RawEventsLog events={rawEvents || []} isLoading={rawEventsLoading} />
                 </div>
               </div>
@@ -1524,8 +1546,7 @@ export default function AdminTelemetry() {
 
             {/* Compact Footer */}
             <motion.div
-              variants={itemVariants}
-              className="text-center text-[9px] sm:text-xs text-white/30 pt-1.5 sm:pt-4 border-t border-white/5"
+              className="text-center font-mono text-[11px] sm:text-sm text-bone-2 pt-1.5 sm:pt-4 border-t border-line-dark"
             >
               <p>
                 {new Date(data.period.from).toLocaleDateString()} → {new Date(data.period.to).toLocaleDateString()} · {data.summary.total_events} events

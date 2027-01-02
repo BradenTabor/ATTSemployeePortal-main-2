@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r24.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "settings-r24",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Restyle this screen to the ATTS CANOPY / ORBITAL design system. Read coordination/design-contract-r24.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round22-feedback.md, src/pages/Settings.tsx and src/index.css first.\n\nEdit ONLY src/pages/Settings.tsx.\n\nRequirements:\n1) Replace ALL legacy styling (white/emerald/lime/glass/backdrop-blur/rounded-xl/rounded-full pills/glow shadows/old grays) with CANOPY/ORBITAL: near-black deep-space void & surface-1/2 panels with visible hairline separation, warm paper (#F4F0E6) where content should read like a document/form, 8px corner ticks (ink inside paper edges, bone on dark), Bricolage Grotesque display headings with one Fraunces italic accent, Martian Mono numbered eyebrows (11px tracking .18em uppercase), 13-14px body/helper, desktop secondary >=14px, dark secondary rgba(224,222,215,0.72)+, paper secondary darkened to >=4.5:1, placeholders >=0.55.\n2) Accent discipline: ember #FF3D00 only for active/selected/primary/focus; selected chips/filters = ember 1px border + ember text + ember/10 tint (not solid fill except primary CTA); verdant only live/success dots; blueprint #00A1FF only illustration/linework/data; danger red only errors. Square focus-visible ring (already global) kept.\n3) States: design loading skeleton (lit surface-2 blocks + hairlines, not near-black), empty state (square hairline + helpful copy/action), error/retry (danger border, 13px), offline notice (single ember square marker, explain what works/doesn't), disabled buttons/inputs = transparent bg + visible dashed 1px hairline + muted readable text; main content must be visible on first paint (no opacity-0 mount fade).\n4) Responsive 1440x900 and 390x844: no horizontal overflow, 44px targets, sensible stacking, mobile header not cramped, content not hidden behind fixed bottom dock (add padding if needed), sections readable.\n5) Preserve every hook, handler, query, id, aria-label, data-testid, route, copy intent and logic. Do not change data behavior. No fake data. Authoritative metrics immediate (no count-up).\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.\nSettings is a dense settings surface: use warm paper cards for preference groups or dark panels with hairlines; ensure toggles look like usable switches (not solid ember buttons); section anchors/eyebrows consistent; keep save behavior/states.",
+      "context": [
+        "coordination/design-contract-r24.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round22-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/Settings.tsx",
+        "src/layouts/DashboardLayout.tsx"
+      ],
+      "outputs": [
+        "src/pages/Settings.tsx"
+      ]
+    },
+    {
+      "id": "safety-r24",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Restyle this screen to the ATTS CANOPY / ORBITAL design system. Read coordination/design-contract-r24.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round22-feedback.md, src/pages/SafetyBriefingPage.tsx and src/index.css first.\n\nEdit ONLY src/pages/SafetyBriefingPage.tsx.\n\nRequirements:\n1) Replace ALL legacy styling (white/emerald/lime/glass/backdrop-blur/rounded-xl/rounded-full pills/glow shadows/old grays) with CANOPY/ORBITAL: near-black deep-space void & surface-1/2 panels with visible hairline separation, warm paper (#F4F0E6) where content should read like a document/form, 8px corner ticks (ink inside paper edges, bone on dark), Bricolage Grotesque display headings with one Fraunces italic accent, Martian Mono numbered eyebrows (11px tracking .18em uppercase), 13-14px body/helper, desktop secondary >=14px, dark secondary rgba(224,222,215,0.72)+, paper secondary darkened to >=4.5:1, placeholders >=0.55.\n2) Accent discipline: ember #FF3D00 only for active/selected/primary/focus; selected chips/filters = ember 1px border + ember text + ember/10 tint (not solid fill except primary CTA); verdant only live/success dots; blueprint #00A1FF only illustration/linework/data; danger red only errors. Square focus-visible ring (already global) kept.\n3) States: design loading skeleton (lit surface-2 blocks + hairlines, not near-black), empty state (square hairline + helpful copy/action), error/retry (danger border, 13px), offline notice (single ember square marker, explain what works/doesn't), disabled buttons/inputs = transparent bg + visible dashed 1px hairline + muted readable text; main content must be visible on first paint (no opacity-0 mount fade).\n4) Responsive 1440x900 and 390x844: no horizontal overflow, 44px targets, sensible stacking, mobile header not cramped, content not hidden behind fixed bottom dock (add padding if needed), sections readable.\n5) Preserve every hook, handler, query, id, aria-label, data-testid, route, copy intent and logic. Do not change data behavior. No fake data. Authoritative metrics immediate (no count-up).\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.\nSafety briefing is a stepped morning-muster flow for field roles: restyle header/step progress/questions/answers/success overlay with CANOPY/ORBITAL; progress indicators square/hairline with ember active; success state branded; keep redirect/guard logic untouched.",
+      "context": [
+        "coordination/design-contract-r24.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round22-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/SafetyBriefingPage.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/pages/Dashboard.tsx"
+      ],
+      "outputs": [
+        "src/pages/SafetyBriefingPage.tsx"
+      ]
+    },
+    {
+      "id": "contact-r24",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Restyle this screen to the ATTS CANOPY / ORBITAL design system. Read coordination/design-contract-r24.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round22-feedback.md, src/pages/Contact.tsx, src/pages/TeamContacts.tsx and src/index.css first.\n\nEdit ONLY src/pages/Contact.tsx, src/pages/TeamContacts.tsx.\n\nRequirements:\n1) Replace ALL legacy styling (white/emerald/lime/glass/backdrop-blur/rounded-xl/rounded-full pills/glow shadows/old grays) with CANOPY/ORBITAL: near-black deep-space void & surface-1/2 panels with visible hairline separation, warm paper (#F4F0E6) where content should read like a document/form, 8px corner ticks (ink inside paper edges, bone on dark), Bricolage Grotesque display headings with one Fraunces italic accent, Martian Mono numbered eyebrows (11px tracking .18em uppercase), 13-14px body/helper, desktop secondary >=14px, dark secondary rgba(224,222,215,0.72)+, paper secondary darkened to >=4.5:1, placeholders >=0.55.\n2) Accent discipline: ember #FF3D00 only for active/selected/primary/focus; selected chips/filters = ember 1px border + ember text + ember/10 tint (not solid fill except primary CTA); verdant only live/success dots; blueprint #00A1FF only illustration/linework/data; danger red only errors. Square focus-visible ring (already global) kept.\n3) States: design loading skeleton (lit surface-2 blocks + hairlines, not near-black), empty state (square hairline + helpful copy/action), error/retry (danger border, 13px), offline notice (single ember square marker, explain what works/doesn't), disabled buttons/inputs = transparent bg + visible dashed 1px hairline + muted readable text; main content must be visible on first paint (no opacity-0 mount fade).\n4) Responsive 1440x900 and 390x844: no horizontal overflow, 44px targets, sensible stacking, mobile header not cramped, content not hidden behind fixed bottom dock (add padding if needed), sections readable.\n5) Preserve every hook, handler, query, id, aria-label, data-testid, route, copy intent and logic. Do not change data behavior. No fake data. Authoritative metrics immediate (no count-up).\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.\nRestyle both Contact and TeamContacts: directory cards on warm paper or near-black panels with hairline + ticks, clear phone/email actions (mailto/tel links preserved), search/empty states, legible 14px text.",
+      "context": [
+        "coordination/design-contract-r24.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round22-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/Contact.tsx",
+        "src/pages/TeamContacts.tsx",
+        "src/layouts/DashboardLayout.tsx"
+      ],
+      "outputs": [
+        "src/pages/Contact.tsx",
+        "src/pages/TeamContacts.tsx"
+      ]
+    },
+    {
+      "id": "dashboard-r24",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Restyle this screen to the ATTS CANOPY / ORBITAL design system. Read coordination/design-contract-r24.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round22-feedback.md, src/pages/Dashboard.tsx and src/index.css first.\n\nEdit ONLY src/pages/Dashboard.tsx.\n\nRequirements:\n1) Replace ALL legacy styling (white/emerald/lime/glass/backdrop-blur/rounded-xl/rounded-full pills/glow shadows/old grays) with CANOPY/ORBITAL: near-black deep-space void & surface-1/2 panels with visible hairline separation, warm paper (#F4F0E6) where content should read like a document/form, 8px corner ticks (ink inside paper edges, bone on dark), Bricolage Grotesque display headings with one Fraunces italic accent, Martian Mono numbered eyebrows (11px tracking .18em uppercase), 13-14px body/helper, desktop secondary >=14px, dark secondary rgba(224,222,215,0.72)+, paper secondary darkened to >=4.5:1, placeholders >=0.55.\n2) Accent discipline: ember #FF3D00 only for active/selected/primary/focus; selected chips/filters = ember 1px border + ember text + ember/10 tint (not solid fill except primary CTA); verdant only live/success dots; blueprint #00A1FF only illustration/linework/data; danger red only errors. Square focus-visible ring (already global) kept.\n3) States: design loading skeleton (lit surface-2 blocks + hairlines, not near-black), empty state (square hairline + helpful copy/action), error/retry (danger border, 13px), offline notice (single ember square marker, explain what works/doesn't), disabled buttons/inputs = transparent bg + visible dashed 1px hairline + muted readable text; main content must be visible on first paint (no opacity-0 mount fade).\n4) Responsive 1440x900 and 390x844: no horizontal overflow, 44px targets, sensible stacking, mobile header not cramped, content not hidden behind fixed bottom dock (add padding if needed), sections readable.\n5) Preserve every hook, handler, query, id, aria-label, data-testid, route, copy intent and logic. Do not change data behavior. No fake data. Authoritative metrics immediate (no count-up).\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.\nEmployee Dashboard: restyle hero/greeting, stat cards, quick actions, sections, loading/empty/error states; align to admin screen's near-black deep-space + paper family; keep all data queries/handlers/ids/aria; WelcomeHeader is read-only context.",
+      "context": [
+        "coordination/design-contract-r24.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round22-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/pages/Dashboard.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/dashboard/WelcomeHeader.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/Dashboard.tsx"
+      ]
+    }
+  ]
+}

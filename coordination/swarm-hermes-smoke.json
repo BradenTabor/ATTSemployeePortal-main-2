@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "concurrency": 1,
+  "jobs": [
+    {
+      "id": "hermes-smoke",
+      "agent": "hermes",
+      "model": "set-your-hermes-model",
+      "prompt": "Return one sentence acknowledging this bounded communication test, and write the same sentence into the declared output. Use no tools.",
+      "context": [],
+      "outputs": [
+        "coordination/hermes-handshake.md"
+      ],
+      "timeoutMs": 120000
+    }
+  ]
+}

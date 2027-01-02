@@ -7,9 +7,9 @@ interface QualificationBadgeProps {
 }
 
 const BADGE_CLASSES: Record<ElectricalQualificationLevel, string> = {
-  unqualified: 'bg-red-900/40 text-red-300 border-red-500/50',
-  line_clearance_tree_trimmer: 'bg-amber-900/40 text-amber-300 border-amber-500/50',
-  qualified_269: 'bg-emerald-900/40 text-emerald-300 border-emerald-500/50',
+  unqualified: 'border-danger/60 text-bone',
+  line_clearance_tree_trimmer: 'border-line-dark text-bone',
+  qualified_269: 'border-line-dark text-bone',
 };
 
 export function QualificationBadge({ level, className = '' }: QualificationBadgeProps) {
@@ -17,10 +17,11 @@ export function QualificationBadge({ level, className = '' }: QualificationBadge
   const colorClass = BADGE_CLASSES[level];
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${colorClass} ${className}`}
+      className={`inline-flex max-w-full items-center gap-2 rounded-none border bg-surface-1 px-2 py-1 font-mono text-[11px] font-medium leading-relaxed tracking-wide ${colorClass} ${className}`}
       role="status"
     >
-      {label}
+      <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${level === 'qualified_269' ? 'bg-verdant-500' : level === 'unqualified' ? 'bg-danger' : 'bg-amber'}`} />
+      <span className="min-w-0 break-words">{label}</span>
     </span>
   );
 }

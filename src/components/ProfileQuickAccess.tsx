@@ -1,6 +1,6 @@
 /**
  * ProfileQuickAccess Component
- * 
+ *
  * A minimal, non-intrusive profile access button that appears in the header.
  * Shows user's avatar photo or initials fallback.
  */
@@ -16,43 +16,16 @@ interface ProfileQuickAccessProps {
   theme?: 'emerald' | 'amber' | 'blue' | 'ember';
 }
 
+const neutralConfig = {
+  border: 'border-line-dark',
+  hoverBorder: 'hover:border-ember',
+  text: 'text-bone',
+};
 const themeConfig = {
-  emerald: {
-    border: 'border-emerald-400/40',
-    hoverBorder: 'hover:border-emerald-400/70',
-    text: 'text-emerald-200',
-    glow: 'rgba(47,164,90, 0.25)',
-    hoverGlow: 'rgba(47,164,90, 0.5)',
-    bg: 'from-emerald-500/20 to-emerald-600/30',
-    gradient: 'linear-gradient(145deg, rgba(18,26,21, 0.95) 0%, rgba(11,16,13, 0.98) 100%)',
-  },
-  amber: {
-    border: 'border-amber-400/40',
-    hoverBorder: 'hover:border-amber-400/70',
-    text: 'text-amber-200',
-    glow: 'rgba(174,219,63, 0.25)',
-    hoverGlow: 'rgba(174,219,63, 0.5)',
-    bg: 'from-amber-500/20 to-amber-600/30',
-    gradient: 'linear-gradient(145deg, rgba(18,26,21, 0.95) 0%, rgba(11,16,13, 0.98) 100%)',
-  },
-  blue: {
-    border: 'border-blue-400/40',
-    hoverBorder: 'hover:border-blue-400/70',
-    text: 'text-blue-200',
-    glow: 'rgba(125,205,162, 0.25)',
-    hoverGlow: 'rgba(125,205,162, 0.5)',
-    bg: 'from-blue-500/20 to-blue-600/30',
-    gradient: 'linear-gradient(145deg, rgba(18,26,21, 0.95) 0%, rgba(11,16,13, 0.98) 100%)',
-  },
-  ember: {
-    border: 'border-orange-400/40',
-    hoverBorder: 'hover:border-orange-400/70',
-    text: 'text-orange-200',
-    glow: 'rgba(174,219,63, 0.25)',
-    hoverGlow: 'rgba(174,219,63, 0.5)',
-    bg: 'from-orange-500/20 to-red-600/30',
-    gradient: 'linear-gradient(145deg, rgba(18,26,21, 0.95) 0%, rgba(11,16,13, 0.98) 100%)',
-  },
+  emerald: neutralConfig,
+  amber: neutralConfig,
+  blue: neutralConfig,
+  ember: neutralConfig,
 };
 
 /**
@@ -66,11 +39,11 @@ function getInitials(name: string | null | undefined, email: string | null | und
     }
     return name.slice(0, 2).toUpperCase();
   }
-  
+
   if (email) {
     return email.slice(0, 1).toUpperCase();
   }
-  
+
   return '?';
 }
 
@@ -89,34 +62,21 @@ function ProfileQuickAccessComponent({ theme = 'emerald' }: ProfileQuickAccessPr
 
   return (
     <motion.div
-      whileHover={caps.prefersReducedMotion ? undefined : { scale: 1.08 }}
-      whileTap={caps.prefersReducedMotion ? undefined : { scale: 0.95 }}
+      whileHover={caps.prefersReducedMotion ? undefined : { opacity: 0.85 }}
+      whileTap={caps.prefersReducedMotion ? undefined : { opacity: 0.7 }}
     >
       <Link
         to="/profile"
         className={`
           relative flex items-center justify-center
-          w-9 h-9 rounded-full overflow-hidden
+          w-11 h-11 bg-surface-1 overflow-hidden
           border ${config.border} ${config.hoverBorder}
-          transition-all duration-200
+          transition-colors duration-150 motion-reduce:transition-none
           group
         `}
-        style={{
-          boxShadow: `0 2px 8px ${config.glow}`,
-          background: hasAvatar ? 'transparent' : config.gradient,
-        }}
         aria-label="Go to profile"
         title="My Profile"
       >
-        {/* Hover glow ring */}
-        <div 
-          className="absolute -inset-0.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"
-          style={{
-            background: `radial-gradient(circle, ${config.hoverGlow} 0%, transparent 70%)`,
-            filter: 'blur(4px)',
-          }}
-        />
-
         {/* Avatar Image or Initials */}
         {hasAvatar ? (
           <img
@@ -126,7 +86,7 @@ function ProfileQuickAccessComponent({ theme = 'emerald' }: ProfileQuickAccessPr
             className="w-full h-full object-cover"
           />
         ) : (
-          <span className={`relative text-xs font-bold ${config.text}`}>
+          <span className={`relative font-mono text-[11px] font-medium ${config.text}`}>
             {initials}
           </span>
         )}

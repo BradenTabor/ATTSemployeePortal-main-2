@@ -9,7 +9,8 @@ import { Suspense, useMemo } from "react";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import ReturnButton from "@/components/ReturnButton";
 import SessionOverlay from "@/components/SessionOverlay";
-import LoadingScreen from "@/components/LoadingScreen";
+import LoadingScreen, { LoadingRail, RouteSkeleton } from "@/components/LoadingScreen";
+import DashboardLayout from "@/layouts/DashboardLayout";
 import { AppErrorBoundary } from "@/components/layout/ErrorBoundary";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageWrapper } from "@/motion";
@@ -84,6 +85,52 @@ import {
   SafetyBriefingGuard,
 } from "@/routes/lazyImports";
 
+/** Static placeholders only: navigation stays interactive while a route chunk loads. */
+function RouteFallback({ pathname }: { pathname: string }) {
+  const sections: Record<string, string> = {
+    admin: "Administration",
+    dashboard: "Dashboard",
+    forms: "Forms",
+    "forms-history": "Form history",
+    announcements: "Announcements",
+    profile: "Profile",
+    settings: "Settings",
+    resources: "Resources",
+    "safety-briefing": "Safety briefing",
+  };
+  const segments = pathname.split("/").filter(Boolean);
+  const isForm = pathname.startsWith("/dashboard/forms/") || pathname.startsWith("/forms/");
+  // Use fixed section names rather than URL parameters (which can contain IDs).
+  const title = isForm ? "Safety & employee forms" : sections[segments[0]] || "Employee portal";
+
+  // Announcements owns its complete loading layout after the lazy chunk mounts.
+  // Keep the chunk fallback minimal and swap it out without a page crossfade.
+  if (pathname === "/announcements" || pathname === "/announcements/") {
+    return (
+      <DashboardLayout title={title} pageHeading>
+        <section className="min-h-dvh-safe w-full min-w-0 space-y-6 bg-void py-6 sm:py-10" aria-label="Announcements loading" aria-busy="true">
+          <p className="text-sm text-bone-2" role="status" aria-live="polite">Loading announcements… Navigation is available.</p>
+          <LoadingRail />
+        </section>
+      </DashboardLayout>
+    );
+  }
+
+  return (
+    <DashboardLayout title={title} pageHeading>
+      <section className="w-full min-w-0 space-y-6 py-6 sm:py-10" aria-label={`${title} loading`} aria-busy="true">
+        <div className="border-b border-line-dark pb-6">
+          <p className="mb-3 font-mono text-sm uppercase tracking-[0.12em] text-bone-2">ATTS / {title}</p>
+          <h1 className="font-display text-[clamp(2rem,5vw,4rem)] leading-none tracking-tight text-bone">{title}</h1>
+          <p className="mt-4 text-sm text-bone-2" role="status" aria-live="polite">Loading {title.toLowerCase()}… Navigation is available.</p>
+        </div>
+        <LoadingRail />
+        <RouteSkeleton pathname={pathname} showHeading={false} />
+      </section>
+    </DashboardLayout>
+  );
+}
+
 /** Redirects to Safety & Compliance hub with section (and optional auditTab), merging existing query params. */
 function SafetyComplianceRedirect({
   section,
@@ -106,6 +153,8 @@ function SafetyComplianceRedirect({
 export function AnimatedRoutes() {
   const location = useLocation();
   const { loading, session } = useAuth();
+  const isPublicRoute = location.pathname === "/" || location.pathname === "/reset-password" ||
+    location.pathname.startsWith("/verify/") || location.pathname === "/emergency-action-plan";
 
   return (
     <>
@@ -113,7 +162,7 @@ export function AnimatedRoutes() {
       {session && <UserPresenceTracker />}
       
       {/* Session Restoring Overlay */}
-      <SessionOverlay isLoading={loading} />
+      <SessionOverlay isLoading={loading} restoring={!!session || !isPublicRoute} pathname={location.pathname} />
 
       {/* Sticky return dock — lives outside <Routes> so it persists across page transitions */}
       <ReturnButton />
@@ -121,8 +170,9 @@ export function AnimatedRoutes() {
       {/* Main App Content — error boundary catches lazy-load and render failures so app shell stays usable */}
       <AnimatePresence mode="popLayout">
         <AppErrorBoundary>
-          <Suspense fallback={<LoadingScreen />}>
-            <Routes location={location} key={location.pathname}>
+          <Suspense fallback={!isPublicRoute ? <RouteFallback pathname={location.pathname} /> : <LoadingScreen />}>
+            {/* The restoration shell owns first paint; guards resume once auth resolves. */}
+            {!loading && <Routes location={location} key={location.pathname}>
             {/* Public Home Page */}
             <Route
               path="/"
@@ -364,11 +414,11 @@ export function AnimatedRoutes() {
             <Route
               path="/announcements"
               element={
-                <PageWrapper>
+                <div className="min-h-dvh-safe bg-void">
                   <ProtectedRoute>
                     <Announcements />
                   </ProtectedRoute>
-                </PageWrapper>
+                </div>
               }
             />
 
@@ -971,7 +1021,7 @@ export function AnimatedRoutes() {
                 </PageWrapper>
               }
             />
-          </Routes>
+          </Routes>}
           </Suspense>
         </AppErrorBoundary>
       </AnimatePresence>

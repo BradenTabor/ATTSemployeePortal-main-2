@@ -1,8 +1,6 @@
 /**
- * ShimmerButton Component (Magic UI)
- * 
- * A button with a shimmering light that travels around the perimeter.
- * Adapted from Magic UI for the ATTS portal.
+ * CANOPY primary action with a restrained, single-pass border highlight.
+ * The public styling props remain available for existing callers.
  */
 
 import React, { CSSProperties, memo, forwardRef } from 'react';
@@ -21,11 +19,11 @@ export interface ShimmerButtonProps extends React.ButtonHTMLAttributes<HTMLButto
 export const ShimmerButton = memo(forwardRef<HTMLButtonElement, ShimmerButtonProps>(
   function ShimmerButton(
     {
-      shimmerColor = '#3DDC84',
-      shimmerSize = '0.05em',
-      shimmerDuration = '3s',
-      borderRadius = '12px',
-      background = 'rgba(47,164,90, 0.9)',
+      shimmerColor = '#040605',
+      shimmerSize = '1px',
+      shimmerDuration = '450ms',
+      borderRadius = '16px 4px 16px 4px',
+      background = '#FF3D00',
       className,
       children,
       ...props
@@ -37,7 +35,6 @@ export const ShimmerButton = memo(forwardRef<HTMLButtonElement, ShimmerButtonPro
         ref={ref}
         style={
           {
-            '--spread': '90deg',
             '--shimmer-color': shimmerColor,
             '--radius': borderRadius,
             '--speed': shimmerDuration,
@@ -46,83 +43,39 @@ export const ShimmerButton = memo(forwardRef<HTMLButtonElement, ShimmerButtonPro
           } as CSSProperties
         }
         className={cn(
-          'group relative z-0 flex cursor-pointer items-center justify-center overflow-hidden',
-          '[border-radius:var(--radius)] border border-emerald-400/20 px-6 py-3',
-          'whitespace-nowrap text-white font-semibold [background:var(--bg)]',
-          'transform-gpu transition-transform duration-300 ease-in-out active:translate-y-px',
-          'hover:shadow-lg hover:shadow-emerald-500/20',
+          'canopy-shimmer-button group relative isolate flex min-h-11 min-w-11 max-w-full cursor-pointer items-center justify-center gap-2 overflow-hidden',
+          '[border-radius:var(--radius)] border border-ember px-6 py-3',
+          'break-words text-center text-void font-semibold [background:var(--bg)]',
+          'transition-colors duration-150 hover:!bg-[#FF5A1F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember',
+          'disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-dark disabled:!bg-surface-1 disabled:text-bone-3 disabled:hover:!bg-surface-1 motion-reduce:transition-none',
           className
         )}
         {...props}
       >
-        {/* Shimmer container */}
-        <div
-          className={cn(
-            '-z-30 blur-[2px]',
-            '[container-type:size] absolute inset-0 overflow-visible'
-          )}
-        >
-          {/* Shimmer animation */}
-          <div 
-            className="absolute inset-0 [aspect-ratio:1] h-[100cqh] [border-radius:0] [mask:none]"
-            style={{
-              animation: `shimmer-slide var(--speed) ease-in-out infinite`,
-            }}
-          >
-            <div 
-              className="absolute -inset-full w-auto rotate-0"
-              style={{
-                animation: `spin-around calc(var(--speed) * 2) infinite linear`,
-                background: `conic-gradient(from calc(270deg-(var(--spread)*0.5)),transparent 0,var(--shimmer-color) var(--spread),transparent var(--spread))`,
-              }}
-            />
-          </div>
-        </div>
-        
         {children}
-
-        {/* Highlight */}
-        <div
-          className={cn(
-            'absolute inset-0 size-full',
-            'rounded-xl px-4 py-1.5 text-sm font-medium shadow-[inset_0_-8px_10px_#ffffff1f]',
-            'transform-gpu transition-all duration-300 ease-in-out',
-            'group-hover:shadow-[inset_0_-6px_10px_#ffffff3f]',
-            'group-active:shadow-[inset_0_-10px_10px_#ffffff3f]'
-          )}
-        />
-
-        {/* Backdrop */}
-        <div
-          className={cn(
-            'absolute [inset:var(--cut)] -z-20 [border-radius:var(--radius)] [background:var(--bg)]'
-          )}
-        />
+        <span aria-hidden="true" className="canopy-shimmer-highlight pointer-events-none absolute inset-x-4 bottom-1 h-px bg-[var(--shimmer-color)] opacity-0" />
       </button>
     );
   }
 ));
 
-// Add shimmer keyframes to global styles
 const shimmerStyles = `
-@keyframes shimmer-slide {
-  to {
-    transform: translate(calc(100cqw - 100%), 0);
-  }
+.canopy-shimmer-highlight {
+  height: var(--cut);
+  transform-origin: left;
 }
-
-@keyframes spin-around {
-  0% {
-    transform: translateZ(0) rotate(0);
-  }
-  15%, 35% {
-    transform: translateZ(0) rotate(90deg);
-  }
-  65%, 85% {
-    transform: translateZ(0) rotate(270deg);
-  }
-  100% {
-    transform: translateZ(0) rotate(360deg);
+.canopy-shimmer-button:not(:disabled):hover .canopy-shimmer-highlight,
+.canopy-shimmer-button:focus-visible .canopy-shimmer-highlight {
+  animation: canopy-button-line var(--speed) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes canopy-button-line {
+  from { opacity: 0; transform: scaleX(0); }
+  to { opacity: 0.5; transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canopy-shimmer-button .canopy-shimmer-highlight {
+    animation: none !important;
+    transform: none !important;
   }
 }
 `;

@@ -17,21 +17,12 @@ export type SectionLabelTone =
   | 'neutral';
 
 const TONE_TEXT: Record<SectionLabelTone, string> = {
-  rose: 'text-red-200/80',
-  gold: 'text-lime-300/90',
-  emerald: 'text-verdant-300/90',
-  blue: 'text-glacier-300/90',
-  purple: 'text-moss-300/90',
-  neutral: 'text-bone-400',
-};
-
-const TONE_DOT: Record<SectionLabelTone, string> = {
-  rose: 'bg-red-300',
-  gold: 'bg-lime-300',
-  emerald: 'bg-verdant-300',
-  blue: 'bg-glacier-300',
-  purple: 'bg-moss-300',
-  neutral: 'bg-bone-400',
+  rose: 'text-bone-2',
+  gold: 'text-bone-2',
+  emerald: 'text-bone-2',
+  blue: 'text-bone-2',
+  purple: 'text-bone-2',
+  neutral: 'text-bone-2',
 };
 
 interface SectionLabelProps {
@@ -53,18 +44,18 @@ export default function SectionLabel({
   tone = 'rose',
 }: SectionLabelProps) {
   return (
-    <div className={`flex items-center gap-3 ${className}`}>
-      <span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${TONE_DOT[tone]}`} />
-      <p className={`font-mono text-[10px] uppercase tracking-[0.22em] ${TONE_TEXT[tone]}`}>
+    <div className={`flex min-w-0 flex-wrap items-center gap-3 ${className}`}>
+      <span aria-hidden className="h-1.5 w-1.5 shrink-0 bg-bone-2" />
+      <p className={`min-w-0 break-words font-mono text-[11px] uppercase tracking-[0.12em] ${TONE_TEXT[tone]}`}>
         {children}
       </p>
       {count != null && (
-        <span className="rounded-md border border-bone-50/[0.08] bg-bone-50/[0.04] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-bone-400">
+        <span className="rounded-none border border-line-dark bg-surface-2 px-2 py-1 font-mono text-[11px] tabular-nums text-bone-2">
           {count}
         </span>
       )}
-      <span aria-hidden className="h-px flex-1 bg-bone-50/[0.08]" />
-      {action != null && <div className="shrink-0">{action}</div>}
+      <span aria-hidden className="h-px min-w-3 flex-1 bg-line-dark" />
+      {action != null && <div className="min-w-0 max-w-full [&_a]:min-h-11 [&_button]:min-h-11">{action}</div>}
     </div>
   );
 }

@@ -19,10 +19,28 @@ import {
 import { TestQuestion, TestProgress, TestResults } from "../../components/certifications";
 import type { CertificationQuestion, SubmitTestResult } from "../../types/certifications";
 
+function TitleAccent({ text }: { text: string }) {
+  const boundary = text.lastIndexOf(" ");
+  return <>{text.slice(0, boundary + 1)}<span className="type-editorial-alt">{text.slice(boundary + 1)}</span></>;
+}
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
+const ASSESSMENT_PAPER = "relative min-w-0 border border-line-light bg-paper p-5 text-ink sm:p-8 [&_*]:!rounded-none [&_*]:!shadow-none [&_*]:!bg-none [&_[class*='bg-']]:!bg-transparent [&_[class*='text-']]:!text-ink [&_[class*='border-']]:!border-line-light [&_button]:min-h-11 [&_label]:min-h-11 [&_button]:focus-visible:!outline-ember [&_input]:accent-ember [&_button[aria-checked=true]]:!border-ember [&_button[aria-checked=true]]:!bg-ember/10 [&_button[aria-checked=true]]:!text-ember [&_label:has(input:checked)]:!border-ember [&_label:has(input:checked)]:!bg-ember/10 [&_[class*='border-emerald']]:!border-ember [&_[class*='border-emerald']]:!bg-ember/10 [&_[class*='border-emerald']]:!text-ember [&_[class*='border-green']]:!border-ember [&_[class*='border-green']]:!bg-ember/10 [&_[class*='border-green']]:!text-ember [&_[class*='border-ember']]:!border-ember [&_*]:motion-reduce:!transform-none";
+
 const AUTO_SAVE_INTERVAL_MS = 30_000;
 
 const FOCUS_RING =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
 
 export default function CertificationTest() {
   const { certSlug, attemptId } = useParams<{ certSlug: string; attemptId?: string }>();
@@ -163,23 +181,27 @@ export default function CertificationTest() {
 
   const motionProps = prefersReducedMotion
     ? {}
-    : { initial: { opacity: 0, y: 8 } as const, animate: { opacity: 1, y: 0 } as const, transition: { duration: 0.3, ease: "easeOut" as const } };
+    : { initial: { opacity: 0 } as const, animate: { opacity: 1 } as const, transition: { duration: 0.15, ease: "easeOut" as const } };
 
   // ─── Cert not found / loading ─────────────────────────────────────
   if (!cert) {
     return (
       <DashboardLayout title="Certification Test" pageHeading>
-        <div className="mx-auto max-w-2xl px-4">
+        <div className="mx-auto max-w-[1320px] space-y-6">
+          <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
+            <FrameTicks />
+            <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-bone">Certification <span className="type-editorial-alt">Test</span></h1>
+          </header>
           {types === undefined ? (
             <div className="space-y-4">
-              <div className="h-5 w-32 rounded bg-gray-800 animate-pulse" />
-              <div className="rounded-xl min-h-[120px] bg-gray-800 animate-pulse" />
+              <div className="h-5 w-32 rounded-none bg-bone/15 motion-safe:animate-pulse motion-reduce:animate-none" />
+              <div className="rounded-none min-h-[120px] bg-bone/15 motion-safe:animate-pulse motion-reduce:animate-none" />
             </div>
           ) : (
-            <div className="rounded-xl border border-red-500/20 bg-gray-900 px-4 py-3">
+            <div className="rounded-none border border-danger/40 bg-surface-1 px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <AlertCircle className="w-4 h-4 shrink-0 text-red-400" strokeWidth={1.5} aria-hidden />
-                <p className="text-sm text-white/60">Certification not found.</p>
+                <AlertCircle className="w-4 h-4 shrink-0 text-danger" strokeWidth={1.5} aria-hidden />
+                <p className="text-sm text-bone-2">Certification not found.</p>
               </div>
             </div>
           )}
@@ -192,7 +214,7 @@ export default function CertificationTest() {
   if (result) {
     return (
       <DashboardLayout title="Test Results" pageHeading>
-        <TestResults result={result} certName={cert.name} />
+        <div className="mx-auto w-full max-w-[1320px]"><div className={ASSESSMENT_PAPER}><FrameTicks /><TestResults result={result} certName={cert.name} /></div></div>
       </DashboardLayout>
     );
   }
@@ -203,45 +225,46 @@ export default function CertificationTest() {
 
     return (
       <DashboardLayout title={`${cert.name} — Start Test`} pageHeading>
-        <motion.div className="mx-auto max-w-2xl space-y-6 sm:space-y-8 px-4" {...motionProps}>
+        <motion.div className="mx-auto max-w-[1320px] space-y-6 sm:space-y-8" {...motionProps}>
           {/* Back nav */}
           <Link
             to="/resources"
-            className={`inline-flex items-center gap-1.5 text-sm text-white/60 transition-colors hover:text-white ${FOCUS_RING}`}
+            className={`inline-flex min-h-11 items-center gap-1.5 text-sm text-bone-2 transition-colors hover:text-bone ${FOCUS_RING}`}
           >
             <ChevronLeft className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
             Resources
           </Link>
 
           {/* Page header */}
-          <header>
-            <p className="text-xs font-medium uppercase text-emerald-400/80 mb-1 font-mono font-medium tracking-[0.14em]">
+          <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8"><FrameTicks />
+            <p className="type-instrument mb-3 text-bone-2">
               Certification Test
             </p>
-            <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">{cert.name}</h1>
-            <p className="text-sm text-white/60 mt-1">
+            <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-bone"><TitleAccent text={cert.name} /></h1>
+            <p className="text-sm text-bone-2 mt-1">
               {cert.question_count ?? "—"} questions · {cert.passing_score}% to pass
             </p>
           </header>
 
           {/* In-progress attempt warning */}
           {inProgress && !confirmFresh && (
-            <div className="rounded-xl border border-amber-500/20 bg-gray-900 px-4 py-3 sm:px-6 sm:py-4 shadow-md shadow-black/20">
-              <p className="text-sm font-medium text-amber-300 mb-3">
+            <div className="relative border border-line-light bg-paper px-5 py-5 text-ink sm:px-6 [&_p]:text-ink-2">
+              <FrameTicks />
+              <p className="text-sm font-medium text-ink mb-4">
                 You have an in-progress attempt.
               </p>
               <div className="flex flex-wrap gap-3">
                 <button
                   type="button"
                   onClick={handleResume}
-                  className={`min-h-[44px] rounded-lg bg-emerald-600 hover:bg-emerald-500 px-5 py-2.5 text-sm font-medium text-white shadow-md shadow-black/20 transition-all duration-150 ${FOCUS_RING}`}
+                  className={`min-h-[44px] cta-ember cta-shape-leaf border px-5 py-2.5 text-sm font-semibold   transition-all duration-150 ${FOCUS_RING}`}
                 >
                   Resume
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmFresh(true)}
-                  className={`min-h-[44px] rounded-lg bg-gray-800 hover:bg-gray-700 px-5 py-2.5 text-sm font-medium text-white/80 shadow-md shadow-black/20 transition-all duration-150 ${FOCUS_RING}`}
+                  className={`min-h-[44px] rounded-none border border-line-dark bg-surface-2 hover:border-ember px-5 py-2.5 text-sm font-medium text-bone-2   transition-all duration-150 ${FOCUS_RING}`}
                 >
                   Start fresh
                 </button>
@@ -252,11 +275,11 @@ export default function CertificationTest() {
           {/* Confirm abandon dialog */}
           {inProgress && confirmFresh && (
             <div
-              className="rounded-xl border border-red-500/20 bg-gray-900 px-4 py-3 sm:px-6 sm:py-4 shadow-md shadow-black/20"
+              className="rounded-none border border-danger/40 bg-surface-1 px-4 py-3 sm:px-6 sm:py-4"
               role="alertdialog"
               aria-labelledby="confirm-fresh-title"
             >
-              <p id="confirm-fresh-title" className="text-sm font-medium text-white mb-3">
+              <p id="confirm-fresh-title" className="text-sm font-medium text-bone mb-3">
                 Abandon current attempt and start a new one? This cannot be undone.
               </p>
               <div className="flex flex-wrap gap-3">
@@ -264,14 +287,14 @@ export default function CertificationTest() {
                   type="button"
                   onClick={handleStartFresh}
                   disabled={abandonAttempt.isPending || createAttempt.isPending}
-                  className={`min-h-[44px] rounded-lg bg-red-600 hover:bg-red-500 px-5 py-2.5 text-sm font-medium text-white shadow-md shadow-black/20 transition-all duration-150 disabled:opacity-50 ${FOCUS_RING}`}
+                  className={`min-h-[44px] rounded-none border border-danger/40 bg-danger/10 hover:border-danger px-5 py-2.5 text-sm font-medium text-bone   transition-all duration-150 disabled:border-dashed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 disabled:cursor-not-allowed ${FOCUS_RING}`}
                 >
                   Start fresh
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmFresh(false)}
-                  className={`min-h-[44px] rounded-lg bg-gray-800 hover:bg-gray-700 px-5 py-2.5 text-sm font-medium text-white/80 shadow-md shadow-black/20 transition-all duration-150 ${FOCUS_RING}`}
+                  className={`min-h-[44px] rounded-none border border-line-dark bg-surface-2 hover:border-ember px-5 py-2.5 text-sm font-medium text-bone-2   transition-all duration-150 ${FOCUS_RING}`}
                 >
                   Cancel
                 </button>
@@ -281,15 +304,16 @@ export default function CertificationTest() {
 
           {/* Start test block */}
           {showStartBlock && (
-            <div className="rounded-xl border border-white/10 bg-gray-900 px-4 py-3 sm:px-6 sm:py-4 shadow-md shadow-black/20">
+            <div className="relative border border-line-light bg-paper px-5 py-5 text-ink sm:px-6 [&_p]:text-ink-2">
+              <FrameTicks />
               {!canStart.can_start && (
-                <p className="mb-3 text-sm font-medium text-amber-400">{canStart.reason}</p>
+                <p className="mb-3 text-sm font-medium text-bone-2">{canStart.reason}</p>
               )}
               <button
                 type="button"
                 onClick={handleStart}
                 disabled={!canStart.can_start || createAttempt.isPending}
-                className={`min-h-[44px] w-full rounded-lg bg-emerald-600 hover:bg-emerald-500 px-5 py-2.5 text-sm font-medium text-white shadow-md shadow-black/20 transition-all duration-150 disabled:opacity-50 ${FOCUS_RING}`}
+                className={`min-h-[44px] w-full cta-ember cta-shape-leaf border px-5 py-2.5 text-sm font-semibold   transition-all duration-150 disabled:border-dashed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 disabled:cursor-not-allowed ${FOCUS_RING}`}
               >
                 {createAttempt.isPending ? "Starting…" : "Start test"}
               </button>
@@ -304,21 +328,25 @@ export default function CertificationTest() {
   if (questionsLoading || !questions?.length) {
     return (
       <DashboardLayout title={cert.name} pageHeading>
-        <div className="mx-auto max-w-lg space-y-4 px-4">
+        <div className="mx-auto max-w-[1320px] space-y-4">
+          <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
+            <FrameTicks />
+            <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-bone"><TitleAccent text={cert.name} /></h1>
+          </header>
           {questionsLoading ? (
             <>
-              <div className="h-1.5 rounded-full bg-gray-800 animate-pulse" />
-              <div className="rounded-xl min-h-[200px] bg-gray-800 animate-pulse" />
+              <div className="h-1.5 rounded-none bg-bone/15 motion-safe:animate-pulse motion-reduce:animate-none" />
+              <div className="rounded-none min-h-[200px] bg-bone/15 motion-safe:animate-pulse motion-reduce:animate-none" />
               <div className="flex justify-between gap-2">
-                <div className="rounded-lg w-24 h-11 bg-gray-800 animate-pulse" />
-                <div className="rounded-lg w-24 h-11 bg-gray-800 animate-pulse" />
+                <div className="rounded-none w-24 h-11 bg-bone/15 motion-safe:animate-pulse motion-reduce:animate-none" />
+                <div className="rounded-none w-24 h-11 bg-bone/15 motion-safe:animate-pulse motion-reduce:animate-none" />
               </div>
             </>
           ) : (
-            <div className="rounded-xl border border-red-500/20 bg-gray-900 px-4 py-3">
+            <div className="rounded-none border border-danger/40 bg-surface-1 px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <AlertCircle className="w-4 h-4 shrink-0 text-red-400" strokeWidth={1.5} aria-hidden />
-                <p className="text-sm text-white/60">No questions available for this test.</p>
+                <AlertCircle className="w-4 h-4 shrink-0 text-danger" strokeWidth={1.5} aria-hidden />
+                <p className="text-sm text-bone-2">No questions available for this test.</p>
               </div>
             </div>
           )}
@@ -332,11 +360,15 @@ export default function CertificationTest() {
   if (!q) {
     return (
       <DashboardLayout title={cert.name} pageHeading>
-        <div className="mx-auto max-w-lg px-4">
-          <div className="rounded-xl border border-red-500/20 bg-gray-900 px-4 py-3">
+        <div className="mx-auto max-w-[1320px] space-y-6">
+          <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
+            <FrameTicks />
+            <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-bone"><TitleAccent text={cert.name} /></h1>
+          </header>
+          <div className="rounded-none border border-danger/40 bg-surface-1 px-4 py-3">
             <div className="flex items-center gap-2.5">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-400" strokeWidth={1.5} aria-hidden />
-              <p className="text-sm text-white/60">No question at this step.</p>
+              <AlertCircle className="w-4 h-4 shrink-0 text-danger" strokeWidth={1.5} aria-hidden />
+              <p className="text-sm text-bone-2">No question at this step.</p>
             </div>
           </div>
         </div>
@@ -346,28 +378,34 @@ export default function CertificationTest() {
 
   return (
     <DashboardLayout title={cert.name} pageHeading>
-      <motion.div className="mx-auto max-w-lg space-y-4 px-4" {...motionProps}>
+      <motion.div className="mx-auto max-w-[1320px] space-y-4" {...motionProps}>
+        <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
+          <FrameTicks />
+          <p className="type-instrument mb-3 text-bone-2">Certification Test</p>
+          <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-bone"><TitleAccent text={cert.name} /></h1>
+        </header>
         {/* Cert name + progress */}
-        <div className="space-y-2">
-          <p className="text-xs font-medium uppercase text-emerald-400/80 font-mono font-medium tracking-[0.14em]">
+        <div className="space-y-3 border-b border-line-dark pb-5 [&_[class*=bg-emerald]]:!bg-bone [&_[class*=text-emerald]]:!text-bone-2">
+          <p className="type-instrument text-bone-2">
             {cert.name}
           </p>
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
             <TestProgress
               current={currentIndex + 1}
               total={sortedQuestions.length}
               answeredCount={answeredCount}
             />
             {lastSaveStatus === 'saving' && (
-              <span className="text-xs font-medium text-white/60 whitespace-nowrap">Saving…</span>
+              <span className="text-xs font-medium text-bone-2 whitespace-nowrap">Saving…</span>
             )}
             {lastSaveStatus === 'saved' && (
-              <span className="text-xs font-medium text-emerald-400/80 whitespace-nowrap">Saved</span>
+              <span className="text-xs font-medium text-bone-2 whitespace-nowrap"><span aria-hidden className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-verdant-500" />Saved</span>
             )}
           </div>
         </div>
 
         {/* Question card */}
+        <div className={ASSESSMENT_PAPER}><FrameTicks />
         <TestQuestion
           question={q}
           questionIndex={currentIndex}
@@ -378,13 +416,15 @@ export default function CertificationTest() {
           }
         />
 
+        </div>
+
         {/* Navigation buttons */}
         <div className="flex justify-between gap-2">
           <button
             type="button"
             onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
             disabled={currentIndex === 0}
-            className={`min-h-[44px] rounded-lg bg-gray-800 hover:bg-gray-700 px-5 py-2.5 text-sm font-medium text-white/80 shadow-md shadow-black/20 transition-all duration-150 disabled:opacity-50 ${FOCUS_RING}`}
+            className={`min-h-[44px] rounded-none border border-line-dark bg-surface-2 hover:border-ember px-5 py-2.5 text-sm font-medium text-bone-2   transition-all duration-150 disabled:border-dashed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 disabled:cursor-not-allowed ${FOCUS_RING}`}
           >
             Previous
           </button>
@@ -394,7 +434,7 @@ export default function CertificationTest() {
               onClick={() =>
                 setCurrentIndex((i) => Math.min(sortedQuestions.length - 1, i + 1))
               }
-              className={`min-h-[44px] rounded-lg bg-emerald-600 hover:bg-emerald-500 px-5 py-2.5 text-sm font-medium text-white shadow-md shadow-black/20 transition-all duration-150 ${FOCUS_RING}`}
+              className={`min-h-[44px] cta-ember cta-shape-leaf border px-5 py-2.5 text-sm font-semibold   transition-all duration-150 ${FOCUS_RING}`}
             >
               Next
             </button>
@@ -403,7 +443,7 @@ export default function CertificationTest() {
               type="button"
               onClick={handleSubmit}
               disabled={submitTest.isPending}
-              className={`min-h-[44px] rounded-lg bg-emerald-600 hover:bg-emerald-500 px-5 py-2.5 text-sm font-medium text-white shadow-md shadow-black/20 transition-all duration-150 disabled:opacity-50 ${FOCUS_RING}`}
+              className={`min-h-[44px] cta-ember cta-shape-leaf border px-5 py-2.5 text-sm font-semibold   transition-all duration-150 disabled:border-dashed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 disabled:cursor-not-allowed ${FOCUS_RING}`}
             >
               {submitTest.isPending ? "Submitting…" : "Submit"}
             </button>

@@ -14,7 +14,6 @@ import BrandedNavCard from "../../components/BrandedNavCard";
 import { EnableNotificationsButton } from "../../components/notifications";
 import { getDeviceCapabilities } from "../../lib/mobilePerf";
 import { logger } from "../../lib/logger";
-import { glass } from "../../lib/glass";
 import { useMotionConfig } from "../../motion/hooks";
 import { DashboardCardThemeProvider } from "../../contexts/DashboardCardThemeContext";
 import { useInspectionReadinessStatus } from "../../hooks/queries/useInspectionReadinessStatus";
@@ -42,10 +41,146 @@ const ThemedAnnouncementCard = lazy(() => import("../../components/ThemedAnnounc
 const CURRENT_YEAR = new Date().getFullYear();
 
 const STATUS_DOT: Record<string, string> = {
-  compliant: "bg-emerald-400 shadow-[0_0_6px_rgba(61,220,132,0.5)]",
-  warning: "bg-amber-400 shadow-[0_0_6px_rgba(174,219,63,0.4)]",
-  "non-compliant": "bg-rose-400 shadow-[0_0_6px_rgba(251,113,133,0.5)]",
+  compliant: "orbital-status",
+  warning: "orbital-status orbital-status-warning",
+  "non-compliant": "orbital-status orbital-status-danger",
 };
+
+// Local presentation boundary for independently owned dashboard widgets.
+const DASHBOARD_STYLES = `
+  .safety-orbital {
+    --dashboard-panel: var(--surface-1);
+    --dashboard-text: var(--bone);
+    --dashboard-muted: var(--bone-2);
+    --dashboard-line: var(--line-dark);
+    color: var(--dashboard-text);
+  }
+  .safety-orbital .orbital-paper {
+    --dashboard-panel: var(--paper);
+    --dashboard-text: var(--ink);
+    --dashboard-muted: var(--ink-2);
+    --dashboard-line: var(--line-light);
+    color: var(--dashboard-text);
+    background-color: var(--dashboard-panel);
+  }
+  .safety-orbital :where([class*="rounded-"]) { border-radius: 0 !important; }
+  .safety-orbital :where(img[class*="rounded-full"], .orbital-status) { border-radius: 50% !important; }
+  .safety-orbital :where([class*="shadow"], [class*="backdrop-blur"]) {
+    box-shadow: none !important; backdrop-filter: none !important;
+  }
+  .safety-orbital :where([class*="gradient"], [style*="gradient"], .animate-shimmer) {
+    background-image: none !important;
+  }
+  .safety-orbital :where([class*="bg-["], [class*="bg-purple"], [class*="bg-rose"], [class*="bg-emerald"], [class*="bg-green"], [class*="bg-verdant"], [class*="bg-lime"], [class*="bg-orange"], [class*="bg-amber"], [class*="bg-yellow"], [class*="bg-blue"], [class*="bg-white"], [class*="bg-ink"], [class*="bg-black"], [class*="bg-surface"]) {
+    background-color: var(--dashboard-panel) !important;
+  }
+  .safety-orbital :where([class*="border-"]) { border-color: var(--dashboard-line); }
+  .safety-orbital :where([class*="text-white"], [class*="text-bone"], [class*="text-gray"], [class*="text-slate"], [class*="text-purple"], [class*="text-emerald"], [class*="text-green"], [class*="text-verdant"], [class*="text-lime"], [class*="text-orange"], [class*="text-amber"], [class*="text-yellow"]) {
+    color: var(--dashboard-muted) !important;
+  }
+  .safety-orbital :where(.text-transparent, [class*="title-gradient"]) {
+    color: var(--dashboard-text) !important; -webkit-text-fill-color: currentColor;
+  }
+  .safety-orbital :where(h1, h2, h3, h4, strong) { color: var(--dashboard-text) !important; }
+  .safety-orbital :where([class*="text-rose"], [class*="text-red"], .text-danger) { color: var(--danger) !important; }
+  .safety-orbital :where([class*="text-blue"], [class*="text-sky"], .text-blueprint) { color: var(--blueprint) !important; }
+  .safety-orbital :where(.font-mono, .type-instrument, [class*="text-[10px]"], [class*="text-[11px]"]) {
+    font-family: var(--font-mono); font-size: 11px; line-height: 1.5;
+    letter-spacing: .1em;
+  }
+  .safety-orbital :where(.type-numeric, .tabular-nums, [class*="text-3xl"], [class*="text-4xl"], [class*="text-5xl"], [class*="text-6xl"]):not(h1):not(h2):not(h3) {
+    font-family: var(--font-numeric); font-variant-numeric: tabular-nums;
+    letter-spacing: -.03em;
+  }
+  .safety-orbital .orbital-welcome :is(h1, h2) {
+    font-family: var(--font-novel); font-size: clamp(1.75rem, 4vw, 3.25rem);
+    font-weight: 700; letter-spacing: -.035em; line-height: 1.05;
+  }
+  .safety-orbital .orbital-welcome :is(.type-editorial, .type-editorial-alt, em) {
+    font-family: var(--font-editorial-alt); font-style: italic; font-weight: 400;
+  }
+  .safety-orbital :where(button, a) {
+    min-height: 44px; touch-action: manipulation;
+    transition-property: color, background-color, border-color;
+  }
+  .safety-orbital :is(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+  .safety-orbital :where(button) { color: var(--dashboard-text); border-color: var(--dashboard-line); }
+  .safety-orbital :where(button, a):hover { border-color: var(--ember); }
+  .safety-orbital .orbital-primary:hover { background-color: #ff5a1f !important; }
+  .safety-orbital .orbital-status { background-color: var(--verdant) !important; }
+  .safety-orbital .orbital-status-warning { background-color: var(--amber) !important; }
+  .safety-orbital .orbital-status-danger { background-color: var(--danger) !important; }
+  .safety-orbital .orbital-frame { position: relative; }
+  .safety-orbital .orbital-frame::after {
+    content: ''; pointer-events: none; position: absolute; inset: -1px;
+    border: 1px solid currentColor; opacity: .55;
+    clip-path: polygon(0 0, 8px 0, 8px 1px, calc(100% - 8px) 1px, calc(100% - 8px) 0, 100% 0, 100% 8px, calc(100% - 1px) 8px, calc(100% - 1px) calc(100% - 8px), 100% calc(100% - 8px), 100% 100%, calc(100% - 8px) 100%, calc(100% - 8px) calc(100% - 1px), 8px calc(100% - 1px), 8px 100%, 0 100%, 0 calc(100% - 8px), 1px calc(100% - 8px), 1px 8px, 0 8px);
+  }
+  .safety-orbital .orbital-skeleton :where([class*="bg-"]) { background-color: rgb(228 234 225 / .2) !important; }
+  .safety-orbital .orbital-skeleton, .safety-orbital .orbital-skeleton * { animation: none !important; }
+  .safety-orbital .orbital-paper :where([class*="bg-"]) { background-color: var(--paper) !important; }
+  .safety-orbital .orbital-paper :where(p, span, a, button, label, li) { color: var(--dashboard-text); }
+
+  .safety-orbital :is(.anim-glint, .emergency-glow-pulse)::after { display: none; }
+  .safety-orbital .orbital-paper :where([class*="border-"]) { border-color: var(--line-light) !important; }
+  .safety-orbital :is(.cta-ember, .orbital-primary) {
+    background-color: var(--ember) !important; border-color: var(--ember) !important;
+    color: var(--void) !important;
+  }
+  .safety-orbital :is(.cta-ember, .orbital-primary) * { color: inherit !important; }
+  .safety-orbital :is([aria-selected="true"], [aria-pressed="true"]) {
+    background-color: rgb(255 61 0 / .1) !important; border-color: var(--ember) !important;
+    color: var(--ember) !important;
+  }
+  .safety-orbital :is([aria-selected="true"], [aria-pressed="true"]) * { color: var(--ember) !important; }
+  .safety-orbital :is(a, button):hover :is(h3, h4) { color: var(--ember) !important; }
+  .safety-orbital :is(span, div):is([class~="h-1.5"], [class~="h-2"], [class~="h-2.5"]):is([class*="bg-emerald"], [class*="bg-verdant"], [class*="bg-green"]) {
+    border-radius: 50% !important; background-color: var(--verdant) !important;
+  }
+  .safety-orbital :where([role="progressbar"]) { background-color: var(--blueprint) !important; }
+  .safety-orbital :where([class*="fill-emerald"], [class*="fill-green"], [class*="fill-lime"]) { fill: var(--blueprint); }
+  .safety-orbital :where([class*="stroke-emerald"], [class*="stroke-green"], [class*="stroke-lime"]) { stroke: var(--blueprint); }
+  .safety-orbital .orbital-frame:empty { display: none; }
+  .safety-orbital .orbital-paper :where(input, textarea, select) {
+    min-height: 44px; border: 1px solid var(--line-light); border-radius: 0;
+    background-color: var(--paper); color: var(--ink); color-scheme: light;
+  }
+  .safety-orbital .orbital-paper :where(input, textarea)::placeholder { color: var(--ink-2); }
+  .safety-orbital :where([role="alert"]) { border-color: var(--danger); }
+  .safety-orbital :where([role="alert"]) :is(p, span) { color: var(--danger); }
+  .safety-orbital .orbital-welcome :is(h1, h2) { color: var(--bone); }
+  .safety-orbital .orbital-welcome :is(h1, h2) em { color: var(--bone); }
+
+  .safety-orbital .orbital-paper :is(a, button):not(:disabled):not([aria-disabled="true"]):hover {
+    border-color: var(--ember) !important; background-color: #e6e4df !important;
+  }
+  .safety-orbital .orbital-paper :is(a, button):not(:disabled):not([aria-disabled="true"]):hover :is(h3, h4, span, svg) {
+    color: var(--ember) !important;
+  }
+  .safety-orbital .orbital-metrics :where(.type-numeric, [class*="text-4xl"], [class*="text-5xl"], [class*="text-6xl"]) {
+    font-family: var(--font-numeric); font-variant-numeric: tabular-nums; letter-spacing: -.03em;
+  }
+  .safety-orbital :where(select) {
+    min-height: 44px; appearance: none; padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238a9a8e' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") !important;
+    background-position: right .75rem center; background-repeat: no-repeat; background-size: 1rem;
+  }
+  .safety-orbital :is(button, input, select, textarea):disabled {
+    background-color: transparent !important; color: var(--dashboard-muted) !important;
+    border: 1px dashed var(--dashboard-line) !important;
+  }
+  @media (max-width: 639px) {
+    .safety-orbital :where(.grid, .flex, section, article) { min-width: 0; }
+    .safety-orbital :where(p, h1, h2, h3, h4) { overflow-wrap: anywhere; }
+    .safety-orbital .orbital-welcome :is(h1, h2) { font-size: clamp(1.75rem, 7vw, 2.5rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .safety-orbital *, .safety-orbital *::before, .safety-orbital *::after {
+      animation: none !important; transition: none !important;
+      transform: none !important; filter: none !important;
+    }
+  }
+`;
 
 export default function SafetyOfficerDashboard() {
   const { role, setSession, signOut } = useAuth();
@@ -72,30 +207,17 @@ export default function SafetyOfficerDashboard() {
   if (role !== "safety_officer" && role !== "admin") {
     return (
       <DashboardLayout title="Access Denied">
-        <div className="relative flex items-center justify-center min-h-[60vh] px-4">
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{ zIndex: -1 }}
-            aria-hidden
-          >
-            <div
-              className="absolute top-1/2 left-1/2 w-96 h-96 rounded-full opacity-[0.06]"
-              style={{
-                background: "radial-gradient(circle, #22895C, transparent 65%)",
-                filter: "blur(60px)",
-                transform: "translate(-50%, -50%)",
-              }}
-            />
-          </div>
-          <div className={`${glass.cardRed} p-8 sm:p-10 text-center max-w-sm`}>
-            <div className="w-16 h-16 rounded-leaf-sm bg-rose-500/20 border border-rose-500/25 flex items-center justify-center mx-auto mb-5">
-              <Shield className="w-8 h-8 text-rose-400" aria-hidden />
+        <div className="safety-orbital mx-auto flex min-h-[50vh] w-full max-w-[1320px] items-center justify-center py-6">
+          <div className="orbital-frame w-full max-w-md border border-line-dark bg-surface-1 p-6 text-left sm:p-8">
+            <style>{DASHBOARD_STYLES}</style>
+            <div className="w-16 h-16 rounded-none bg-surface-2 border border-line-dark flex items-center justify-center mx-auto mb-5">
+              <Shield className="w-8 h-8 text-danger" aria-hidden />
             </div>
-            <h2 className="text-xl font-bold text-white mb-2">Access Denied</h2>
-            <p className="text-white/60 text-sm mb-6">You don&apos;t have permission to view this page.</p>
+            <h2 className="type-novel text-3xl text-bone mb-2">Access Denied</h2>
+            <p className="text-bone-2 text-sm mb-6">You don&apos;t have permission to view this page.</p>
             <button
               onClick={() => navigate(getRoleDashboard(role))}
-              className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-500/30 text-white text-sm font-semibold transition-all duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50"
+              className="orbital-primary rounded-none min-h-11 border px-5 py-3 text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none"
             >
               Return to Dashboard
             </button>
@@ -107,34 +229,12 @@ export default function SafetyOfficerDashboard() {
 
   return (
     <DashboardLayout title="Safety Officer Dashboard" pageHeading>
-      <div className="relative w-full max-w-7xl mx-auto px-2 sm:px-4 md:px-6 pb-6 pt-2 sm:pt-4 md:pt-6">
-        {/* Layer 1 — atmospheric: deep rose glow (safety officer role) */}
-        <div
-          className="absolute inset-0 pointer-events-none select-none overflow-hidden rounded-leaf-sm"
-          style={{ zIndex: -1 }}
-          aria-hidden
-        >
-          <div
-            className="absolute top-0 right-0 w-[min(100%,24rem)] h-72 rounded-full opacity-[0.07]"
-            style={{
-              background: "radial-gradient(circle, #fda4af 0%, #be123c 40%, transparent 70%)",
-              filter: "blur(60px)",
-              transform: "translate(20%, -20%)",
-            }}
-          />
-          <div
-            className="absolute bottom-1/4 left-0 w-64 h-64 rounded-full opacity-[0.04]"
-            style={{
-              background: "radial-gradient(circle, #22895C, transparent 65%)",
-              filter: "blur(50px)",
-              transform: "translate(-30%, 0)",
-            }}
-          />
-        </div>
+      <div className="safety-orbital relative mx-auto w-full max-w-[1320px] pb-6 pt-3 sm:pt-4">
+        <style>{DASHBOARD_STYLES}</style>
 
         <div className="relative z-10">
-          <DashboardCardThemeProvider cardClass={glass.cardRed} subtleClass={glass.subtleRed}>
-          <div className="mb-5 md:mb-6">
+          <DashboardCardThemeProvider cardClass="orbital-frame rounded-none border border-line-dark bg-surface-1" subtleClass="rounded-none border border-line-dark bg-surface-2">
+          <div className="orbital-welcome relative mb-5">
             <WelcomeHeader
               theme="redwhite"
               onSignOut={handleSignOut}
@@ -143,30 +243,30 @@ export default function SafetyOfficerDashboard() {
             />
           </div>
 
-          <div className="min-h-[400px] space-y-7 md:space-y-9">
+          <div className="space-y-6 sm:space-y-8">
             {/* Quick access — spotlight command bar */}
             <div className="space-y-3">
               <SectionLabel className="px-0.5">Quick access</SectionLabel>
-              <nav className={`${glass.commandBar} grid grid-cols-1 sm:grid-cols-3 gap-px overflow-hidden`} aria-label="Quick access">
+              <nav className="orbital-paper orbital-frame grid grid-cols-1 gap-px border border-line-light sm:grid-cols-3" aria-label="Quick access">
                 <Link
                   to="/emergency-action-plan"
-                  className="flex items-center gap-3 px-4 py-3.5 hover:bg-white/[0.03] transition-colors duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 focus-visible:ring-inset"
+                  className="flex items-center gap-3 px-4 py-3.5 hover:bg-paper-3 transition-colors duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-inset"
                 >
-                  <FileText className="w-4 h-4 text-rose-400/80 shrink-0" aria-hidden />
+                  <FileText className="w-4 h-4 text-bone-2 shrink-0" aria-hidden />
                   <div className="min-w-0 flex-1">
-                    <span className="text-sm font-medium text-white block truncate">Emergency Action Plan</span>
-                    <span className="text-[11px] text-white/40">Reference doc</span>
+                    <span className="text-sm font-medium text-bone block leading-snug">Emergency Action Plan</span>
+                    <span className="font-mono text-[11px] text-bone-2">Reference doc</span>
                   </div>
                   <span className={`w-2 h-2 rounded-full shrink-0 ${STATUS_DOT.compliant}`} aria-label="Available" />
                 </Link>
                 <Link
                   to="/inspection-readiness"
-                  className="flex items-center gap-3 px-4 py-3.5 hover:bg-white/[0.03] border-t sm:border-t-0 sm:border-l border-white/[0.06] transition-colors duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 focus-visible:ring-inset"
+                  className="flex items-center gap-3 px-4 py-3.5 hover:bg-paper-3 border-t sm:border-t-0 sm:border-l border-line-light transition-colors duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-inset"
                 >
-                  <ClipboardCheck className="w-4 h-4 text-rose-400/80 shrink-0" aria-hidden />
+                  <ClipboardCheck className="w-4 h-4 text-bone-2 shrink-0" aria-hidden />
                   <div className="min-w-0 flex-1">
-                    <span className="text-sm font-medium text-white block truncate">Inspection Readiness</span>
-                    <span className="text-[11px] text-white/40 font-mono tabular-nums">
+                    <span className="text-sm font-medium text-bone block leading-snug">Inspection Readiness</span>
+                    <span className="font-mono text-[11px] text-bone-2 tabular-nums">
                       {inspectionStatus.isLoading ? "..." : `${inspectionStatus.compliant}/${inspectionStatus.compliant + inspectionStatus.warning + inspectionStatus.nonCompliant}`}
                     </span>
                   </div>
@@ -174,12 +274,12 @@ export default function SafetyOfficerDashboard() {
                 </Link>
                 <Link
                   to="/safety-officer/osha-300a"
-                  className="flex items-center gap-3 px-4 py-3.5 hover:bg-white/[0.03] border-t sm:border-t-0 sm:border-l border-white/[0.06] transition-colors duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 focus-visible:ring-inset"
+                  className="flex items-center gap-3 px-4 py-3.5 hover:bg-paper-3 border-t sm:border-t-0 sm:border-l border-line-light transition-colors duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-inset"
                 >
-                  <FileBarChart className="w-4 h-4 text-rose-400/80 shrink-0" aria-hidden />
+                  <FileBarChart className="w-4 h-4 text-bone-2 shrink-0" aria-hidden />
                   <div className="min-w-0 flex-1">
-                    <span className="text-sm font-medium text-white block truncate">OSHA 300A Summary</span>
-                    <span className="text-[11px] text-white/40">
+                    <span className="text-sm font-medium text-bone block leading-snug">OSHA 300A Summary</span>
+                    <span className="font-mono text-[11px] text-bone-2">
                       {osha300aCert ? "Certified" : "Not certified"}
                     </span>
                   </div>
@@ -198,9 +298,9 @@ export default function SafetyOfficerDashboard() {
                 <RapidReportingTimer />
                 <PostingReminder />
               </div>
-              <div className="hidden peer-[:empty]:flex items-center gap-2.5 rounded-xl border border-emerald-500/15 bg-emerald-500/[0.04] px-4 py-3">
-                <ShieldCheck className="w-4 h-4 text-emerald-400/80 shrink-0" aria-hidden />
-                <span className="text-sm text-white/70">No active reporting deadlines — all clear.</span>
+              <div className="orbital-frame hidden peer-[:empty]:flex items-center gap-2.5 rounded-none border border-line-dark bg-surface-1 px-4 py-3">
+                <span className="orbital-status h-2 w-2 shrink-0" aria-hidden /><ShieldCheck className="w-4 h-4 text-bone-2 shrink-0" aria-hidden />
+                <span className="text-sm text-bone-2">No active reporting deadlines — all clear.</span>
               </div>
             </section>
 
@@ -208,9 +308,9 @@ export default function SafetyOfficerDashboard() {
             <section className="space-y-3" aria-label="Key metrics">
               <SectionLabel className="px-0.5">At a glance</SectionLabel>
               <motion.div
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[2fr_1fr] gap-3"
+                className="orbital-metrics grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr]"
                 variants={shouldReduceMotion ? undefined : variants.staggerContainer}
-                initial={shouldReduceMotion ? undefined : "hidden"}
+                initial={false}
                 animate={shouldReduceMotion ? undefined : "visible"}
               >
                 <motion.div variants={shouldReduceMotion ? undefined : variants.staggerItem}>
@@ -238,8 +338,12 @@ export default function SafetyOfficerDashboard() {
             <section className="space-y-3" aria-label="Actionable lists">
               <SectionLabel className="px-0.5">Action items</SectionLabel>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                <OverdueFormAlerts />
-                <CorrectiveActionList />
+                <div className="orbital-paper orbital-frame min-w-0">
+                  <OverdueFormAlerts />
+                </div>
+                <div className="orbital-paper orbital-frame min-w-0">
+                  <CorrectiveActionList />
+                </div>
               </div>
             </section>
 
@@ -262,7 +366,9 @@ export default function SafetyOfficerDashboard() {
                 <CrewSiteOverview />
                 <BodyPartHeatMap />
                 <div className="lg:col-span-2 xl:col-span-1">
-                  <SafetyIncidentsList onLogIncident={() => setShowIncidentModal(true)} />
+                  <div className="orbital-paper orbital-frame min-w-0">
+                    <SafetyIncidentsList onLogIncident={() => setShowIncidentModal(true)} />
+                  </div>
                 </div>
               </div>
             </section>
@@ -270,13 +376,15 @@ export default function SafetyOfficerDashboard() {
             {/* Announcements */}
             <Suspense
               fallback={
-                <div className={`${glass.cardRed} p-4 space-y-2 animate-pulse`}>
-                  <div className="h-3 w-24 bg-white/10 rounded-full" aria-hidden />
-                  <div className="h-3 w-full bg-white/10 rounded-full" aria-hidden />
+                <div role="status" aria-label="Loading announcements" className="orbital-frame orbital-skeleton space-y-3 border border-line-dark bg-surface-1 p-4">
+                  <div className="h-3 w-24 bg-bone/20 rounded-none" aria-hidden />
+                  <div className="h-3 w-full bg-bone/20 rounded-none" aria-hidden />
                 </div>
               }
             >
-              <ThemedAnnouncementCard theme="redwhite" />
+              <div className="orbital-paper orbital-frame min-w-0">
+                <ThemedAnnouncementCard theme="redwhite" />
+              </div>
             </Suspense>
 
             {/* Navigation — Safety Tools */}
@@ -285,11 +393,11 @@ export default function SafetyOfficerDashboard() {
               <motion.div
                 className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
                 variants={shouldReduceMotion ? undefined : variants.staggerContainer}
-                initial="hidden"
+                initial={false}
                 animate="visible"
               >
                 {SAFETY_OFFICER_NAV_CARDS.map((card) => (
-                  <motion.div key={card.to} variants={shouldReduceMotion ? undefined : variants.staggerItem}>
+                  <motion.div key={card.to} className="orbital-frame min-w-0 border border-line-dark bg-surface-1" variants={shouldReduceMotion ? undefined : variants.staggerItem}>
                     <BrandedNavCard
                       title={card.title}
                       description={card.description}
@@ -308,32 +416,33 @@ export default function SafetyOfficerDashboard() {
               <button
                 type="button"
                 onClick={() => setCommonCollapsed((v) => !v)}
-                className="flex items-center gap-2 group focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 rounded-lg px-1 -mx-1"
+                className="flex min-h-11 w-full items-center justify-between gap-2 border border-line-dark bg-surface-1 p-4 group focus:outline-none focus-visible:ring-2 focus-visible:ring-ember rounded-none"
                 aria-expanded={!commonCollapsed}
               >
                 <SectionLabel className="px-0.5" count={commonCards.length}>Common Features</SectionLabel>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-white/30 transition-transform duration-200 ${commonCollapsed ? "" : "rotate-180"}`}
+                  className={`w-3.5 h-3.5 text-bone-2 transition-transform duration-150 motion-reduce:transition-none ${commonCollapsed ? "" : "rotate-180"}`}
                   aria-hidden
                 />
               </button>
               <AnimatePresence initial={false}>
                 {!commonCollapsed && (
                   <motion.div
-                    initial={{ height: 0, opacity: 0 }}
+                    key="common-features"
+                    initial={shouldReduceMotion ? false : { height: 0, opacity: 1 }}
                     animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
+                    exit={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                    transition={{ duration: shouldReduceMotion ? 0.1 : 0.25, ease: [0.25, 0.1, 0.25, 1] }}
                     className="overflow-hidden"
                   >
                     <motion.div
                       className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1"
                       variants={shouldReduceMotion ? undefined : variants.staggerContainer}
-                      initial="hidden"
+                      initial={false}
                       animate="visible"
                     >
                       {commonCards.map((card) => (
-                        <motion.div key={card.to} variants={shouldReduceMotion ? undefined : variants.staggerItem}>
+                        <motion.div key={card.to} className="orbital-frame min-w-0 border border-line-dark bg-surface-1" variants={shouldReduceMotion ? undefined : variants.staggerItem}>
                           <BrandedNavCard
                             title={card.title}
                             description={card.description}

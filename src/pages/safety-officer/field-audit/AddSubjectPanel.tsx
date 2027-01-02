@@ -9,7 +9,7 @@
  */
 
 import { useMemo, useState } from "react";
-import { Wrench, User, Plus, Search, Loader2 } from "lucide-react";
+import { Wrench, User, Plus, Search, Loader2, ChevronDown } from "lucide-react";
 import type { CrewMember } from "../../../types/jobs";
 import {
   CUSTOM_EQUIPMENT_TOKEN,
@@ -19,7 +19,7 @@ import {
 const OTHER_UNIT = "__other_unit__";
 
 const INPUT_CLASS =
-  "w-full rounded-lg bg-white/[0.03] border border-white/10 px-2.5 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 focus:border-rose-400/40";
+  "min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper px-3 py-2 text-base text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus:border-ember sm:text-sm";
 
 export interface AddEquipmentInput {
   equipmentType: string;
@@ -129,17 +129,23 @@ export default function AddSubjectPanel({
   }, [crewMembers, crewRosterIds, search]);
 
   return (
-    <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
+    <div className="relative w-full min-w-0 max-w-[1320px] rounded-none border border-line-dark bg-surface-1 px-5 py-5 text-bone sm:px-8">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-px text-bone-3">
+        <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+        <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+        <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+        <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+      </span>
       {/* Mode tabs */}
-      <div className="inline-flex rounded-lg border border-white/10 bg-white/[0.02] p-0.5 mb-3.5">
+      <div className="mb-4 grid grid-cols-2 gap-1 border border-line-dark bg-void p-1 sm:inline-flex">
         <button
           type="button"
           onClick={() => setMode("equipment")}
           data-testid="field-audit-add-equipment-tab"
-          className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+          className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-none border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ${
             mode === "equipment"
-              ? "bg-rose-500/20 text-rose-200"
-              : "text-white/50 hover:text-white/80"
+              ? "border-ember bg-ember/10 text-ember"
+              : "border-transparent text-bone-2 hover:bg-surface-2 hover:text-bone"
           }`}
         >
           <Wrench className="w-3.5 h-3.5" aria-hidden />
@@ -149,10 +155,10 @@ export default function AddSubjectPanel({
           type="button"
           onClick={() => setMode("person")}
           data-testid="field-audit-add-person-tab"
-          className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+          className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-none border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ${
             mode === "person"
-              ? "bg-rose-500/20 text-rose-200"
-              : "text-white/50 hover:text-white/80"
+              ? "border-ember bg-ember/10 text-ember"
+              : "border-transparent text-bone-2 hover:bg-surface-2 hover:text-bone"
           }`}
         >
           <User className="w-3.5 h-3.5" aria-hidden />
@@ -161,8 +167,9 @@ export default function AddSubjectPanel({
       </div>
 
       {mode === "equipment" ? (
-        <div className="space-y-2.5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-3 border border-line-light bg-paper p-3 sm:grid-cols-2 sm:p-4">
+            <div className="relative min-w-0">
             <select
               value={typeToken}
               onChange={(e) => {
@@ -172,7 +179,7 @@ export default function AddSubjectPanel({
               }}
               data-testid="field-audit-equipment-type"
               aria-label="Equipment type"
-              className={INPUT_CLASS}
+              className={`${INPUT_CLASS} appearance-none pr-9`}
             >
               <option value="">— Equipment type —</option>
               {FIELD_AUDIT_EQUIPMENT_TYPES.map((t) => (
@@ -182,6 +189,8 @@ export default function AddSubjectPanel({
               ))}
               <option value={CUSTOM_EQUIPMENT_TOKEN}>Other / new unit…</option>
             </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden />
+            </div>
 
             {isCustomType && (
               <input
@@ -196,12 +205,13 @@ export default function AddSubjectPanel({
             )}
 
             {!isCustomType && hasKnownUnits && (
+              <div className="relative min-w-0">
               <select
                 value={unitSelect}
                 onChange={(e) => setUnitSelect(e.target.value)}
                 aria-label="Unit number"
                 data-testid="field-audit-equipment-unit"
-                className={INPUT_CLASS}
+                className={`${INPUT_CLASS} appearance-none pr-9`}
               >
                 <option value="">— Unit number —</option>
                 {selectedType!.units.map((u) => (
@@ -211,6 +221,8 @@ export default function AddSubjectPanel({
                 ))}
                 <option value={OTHER_UNIT}>Other unit…</option>
               </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden />
+              </div>
             )}
 
             {showNumberText && (
@@ -231,10 +243,10 @@ export default function AddSubjectPanel({
             onClick={handleAddEquipment}
             disabled={!canAddEquipment || busy}
             data-testid="field-audit-add-equipment-btn"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 border border-rose-500/30 px-3.5 py-2 text-xs font-semibold text-white transition-colors disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50"
+            className="cta-ember cta-shape-leaf inline-flex min-h-11 w-full items-center justify-center gap-2 border px-4 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none sm:w-auto"
           >
             {busy ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden />
+              <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" aria-hidden />
             ) : (
               <Plus className="w-3.5 h-3.5" aria-hidden />
             )}
@@ -242,10 +254,10 @@ export default function AddSubjectPanel({
           </button>
         </div>
       ) : (
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           <div className="relative">
             <Search
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/30"
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-2"
               aria-hidden
             />
             <input
@@ -255,13 +267,13 @@ export default function AddSubjectPanel({
               placeholder="Search crew & profiles…"
               aria-label="Search people"
               data-testid="field-audit-person-search"
-              className={`${INPUT_CLASS} pl-8`}
+              className={`${INPUT_CLASS} pl-10`}
             />
           </div>
 
-          <div className="max-h-56 overflow-y-auto space-y-1.5 pr-0.5">
+          <div className="max-h-56 overflow-y-auto border border-line-light bg-paper text-ink">
             {sortedPeople.length === 0 ? (
-              <p className="px-1 py-2 text-xs text-white/35">No people found.</p>
+              <p className="border border-dashed border-line-light px-4 py-6 text-center text-sm text-ink-2">No people found.</p>
             ) : (
               sortedPeople.map((m) => {
                 const added = existingPersonIds.has(m.id);
@@ -273,21 +285,21 @@ export default function AddSubjectPanel({
                     disabled={added || busy}
                     onClick={() => onAddPerson(m.id)}
                     data-testid="field-audit-person-option"
-                    className="w-full flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-left transition-colors hover:bg-white/[0.05] disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50"
+                    className="flex min-h-11 w-full items-center justify-between gap-3 rounded-none border-b border-line-light bg-paper px-3 py-3 text-left transition-colors last:border-b-0 hover:bg-paper-2 disabled:cursor-not-allowed disabled:border-dashed disabled:text-ink-2 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
                   >
                     <span className="min-w-0">
-                      <span className="block text-sm text-white/90 truncate">
+                      <span className="block truncate text-sm font-medium">
                         {m.full_name || m.email || "Unknown"}
                       </span>
-                      <span className="block text-[11px] text-white/40 truncate">
+                      <span className="mt-1 block truncate font-mono text-[11px] text-ink-2">
                         {m.role}
                         {onRoster ? " · on crew" : ""}
                       </span>
                     </span>
                     {added ? (
-                      <span className="text-[11px] text-white/40 shrink-0">Added</span>
+                      <span className="type-instrument shrink-0 border border-line-light px-2 py-1 text-ink-2">Added</span>
                     ) : (
-                      <Plus className="w-4 h-4 text-rose-300 shrink-0" aria-hidden />
+                      <Plus className="w-4 h-4 text-ink shrink-0" aria-hidden />
                     )}
                   </button>
                 );

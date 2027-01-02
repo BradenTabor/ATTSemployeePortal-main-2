@@ -6,7 +6,7 @@
  */
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -65,6 +65,7 @@ export function ValidatedSubmitButton({
   type = 'button',
   dataTestId,
 }: ValidatedSubmitButtonProps) {
+  const reduceMotion = useReducedMotion();
   const [isHovered, setIsHovered] = useState(false);
   const hasErrors = errorCount > 0;
   const isDisabled = disabled || loading || hasErrors;
@@ -83,7 +84,7 @@ export function ValidatedSubmitButton({
 
   return (
     <div 
-      className="relative"
+      className="relative min-w-0"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -93,16 +94,18 @@ export function ValidatedSubmitButton({
         disabled={isDisabled}
         data-testid={dataTestId}
         className={cn(
-          'relative inline-flex items-center justify-center gap-2',
-          'px-6 py-3 rounded-xl font-semibold transition-all',
+          'relative inline-flex max-w-full items-center justify-center gap-2 border',
+          'px-6 py-3 font-semibold transition-colors duration-150 motion-reduce:transition-none',
           'min-h-[44px]', // Touch target
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember',
           hasErrors
-            ? 'bg-gray-700 text-gray-400 cursor-not-allowed focus-visible:ring-gray-500'
+            ? 'rounded-none border-dashed border-line-dark bg-surface-2 text-bone-2 cursor-not-allowed'
             : loading
-            ? 'bg-emerald-600/50 text-white cursor-wait focus-visible:ring-emerald-500'
-            : 'bg-emerald-600 text-white hover:bg-emerald-500 focus-visible:ring-emerald-500',
-          'disabled:opacity-60 disabled:cursor-not-allowed',
+            ? 'rounded-none border-dashed border-line-dark bg-surface-2 text-bone-2 cursor-wait'
+            : isDisabled
+            ? 'rounded-none border-dashed border-line-dark bg-surface-2 text-bone-2'
+            : 'cta-ember cta-shape-leaf',
+          'disabled:opacity-100 disabled:cursor-not-allowed disabled:border-dashed',
           className
         )}
         aria-label={ariaLabel}
@@ -111,7 +114,7 @@ export function ValidatedSubmitButton({
       >
         {/* Loading spinner */}
         {loading && (
-          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+          <Loader2 className="h-4 w-4 shrink-0 motion-safe:animate-spin" aria-hidden="true" />
         )}
 
         {/* Error icon (when errors exist but not loading) */}
@@ -120,16 +123,18 @@ export function ValidatedSubmitButton({
         )}
 
         {/* Button label */}
-        <span>{label}</span>
+        <span className="min-w-0 break-words">{label}</span>
 
         {/* Error count badge */}
         <AnimatePresence>
           {hasErrors && !loading && (
             <motion.span
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0 }}
-              className="absolute -top-2 -right-2 w-6 h-6 bg-rose-500 text-white text-xs font-bold rounded-full flex items-center justify-center shadow-lg"
+              key="error-count"
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-none border border-danger bg-surface-1 px-1 font-mono text-[11px] font-medium text-danger"
               aria-label={`${errorCount} errors`}
             >
               {errorCount > 9 ? '9+' : errorCount}
@@ -137,20 +142,22 @@ export function ValidatedSubmitButton({
           )}
         </AnimatePresence>
       </button>
+      {hasErrors && !loading && (
+        <p className="mt-2 break-words text-sm text-danger">{tooltipContent}</p>
+      )}
 
       {/* Tooltip on hover (desktop only) */}
       <AnimatePresence>
         {tooltipContent && isHovered && (
           <motion.div
-            initial={{ opacity: 0, y: 4, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.95 }}
+            key="submit-tooltip"
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="hidden sm:block absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-gray-900/95 border border-emerald-500/20 text-white text-xs rounded-lg shadow-lg whitespace-nowrap pointer-events-none backdrop-blur-sm z-50"
+            className="pointer-events-none absolute bottom-full left-0 z-50 mb-2 hidden w-max max-w-[min(22rem,calc(100vw-4rem))] break-words rounded-none border border-line-dark bg-surface-1 px-3 py-2 text-sm text-bone sm:block"
           >
             {tooltipContent}
-            {/* Tooltip arrow */}
-            <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 w-2 h-2 bg-gray-900/95 border-r border-b border-emerald-500/20 rotate-45" />
           </motion.div>
         )}
       </AnimatePresence>

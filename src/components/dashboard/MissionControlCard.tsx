@@ -1,11 +1,11 @@
 /**
  * MissionControlCard Component
- * 
+ *
  * A unified "Today's Mission" card that consolidates:
  * - Compliance status (DVIR, Equipment, JSA)
  * - Reward points
  * - Overall daily readiness
- * 
+ *
  * UX Philosophy:
  * - Single glance to understand "how am I doing today?"
  * - Visual progress ring for immediate status recognition
@@ -37,6 +37,17 @@ import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../contexts/AuthContext';
 import { getDeviceCapabilities } from '../../lib/mobilePerf';
 import { useComplianceQuery } from '../../hooks/queries/useComplianceQuery';
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 // ============================================================================
 // TYPES
@@ -82,17 +93,17 @@ interface WeekStats {
 function getTimeUntilCutoff(): { hours: number; minutes: number; isPast: boolean; urgencyLevel: 'calm' | 'warning' | 'urgent' | 'missed' } {
   const now = new Date();
   const chicagoNow = new Date(now.toLocaleString('en-US', { timeZone: 'America/Chicago' }));
-  
+
   const cutoff = new Date(chicagoNow);
   cutoff.setHours(9, 0, 0, 0);
-  
+
   const diff = cutoff.getTime() - chicagoNow.getTime();
   const isPast = diff <= 0;
-  
+
   const absDiff = Math.abs(diff);
   const hours = Math.floor(absDiff / (1000 * 60 * 60));
   const minutes = Math.floor((absDiff % (1000 * 60 * 60)) / (1000 * 60));
-  
+
   // Determine urgency level
   let urgencyLevel: 'calm' | 'warning' | 'urgent' | 'missed' = 'calm';
   if (isPast) {
@@ -102,7 +113,7 @@ function getTimeUntilCutoff(): { hours: number; minutes: number; isPast: boolean
   } else if (hours < 2) {
     urgencyLevel = 'warning';
   }
-  
+
   return { hours, minutes, isPast, urgencyLevel };
 }
 
@@ -117,23 +128,23 @@ function getWeekDateRange(): { startDate: string; endDate: string } {
   const now = new Date();
   const chicagoDate = new Date(now.toLocaleString('en-US', { timeZone: 'America/Chicago' }));
   const day = chicagoDate.getDay();
-  
+
   // Get Monday of this week (or last Monday if today is weekend)
   const monday = new Date(chicagoDate);
   const daysToSubtract = day === 0 ? 6 : day - 1;
   monday.setDate(chicagoDate.getDate() - daysToSubtract);
-  
+
   // Get Friday of this week
   const friday = new Date(monday);
   friday.setDate(monday.getDate() + 4);
-  
+
   const formatDate = (d: Date) => {
     const year = d.getFullYear();
     const month = String(d.getMonth() + 1).padStart(2, '0');
     const dayNum = String(d.getDate()).padStart(2, '0');
     return `${year}-${month}-${dayNum}`;
   };
-  
+
   return {
     startDate: formatDate(monday),
     endDate: formatDate(friday),
@@ -171,23 +182,17 @@ const ProgressRing = memo(function ProgressRing({
 
   // Color based on urgency/completion
   const colors = {
-    calm: { stroke: '#3DDC84', glow: 'rgba(47,164,90, 0.4)' },
-    warning: { stroke: '#9BEB5B', glow: 'rgba(174,219,63, 0.4)' },
-    urgent: { stroke: '#ef4444', glow: 'rgba(239,68,68, 0.4)' },
-    missed: { stroke: '#5A6B60', glow: 'rgba(90,107,96, 0.2)' },
-    complete: { stroke: '#3DDC84', glow: 'rgba(47,164,90, 0.5)' },
+    calm: { stroke: '#E4EAE1' },
+    warning: { stroke: '#E4EAE1' },
+    urgent: { stroke: '#E5484D' },
+    missed: { stroke: '#A6A39D' },
+    complete: { stroke: '#E4EAE1' },
   };
 
   const color = progress === 1 ? colors.complete : colors[urgencyLevel];
 
   return (
     <div className="relative" style={{ width: size, height: size }}>
-      {/* Glow effect */}
-      <div
-        className="absolute inset-0 rounded-full blur-lg opacity-50"
-        style={{ background: color.glow }}
-      />
-      
       <svg width={size} height={size} className="transform -rotate-90">
         {/* Background circle */}
         <circle
@@ -206,31 +211,29 @@ const ProgressRing = memo(function ProgressRing({
           fill="none"
           stroke={color.stroke}
           strokeWidth={strokeWidth}
-          strokeLinecap="round"
+          strokeLinecap="butt"
           strokeDasharray={circumference}
-          initial={{ strokeDashoffset: circumference }}
+          initial={false}
           animate={{ strokeDashoffset: offset }}
-          transition={{ duration: 1, ease: 'easeOut' }}
-          style={{
-            filter: `drop-shadow(0 0 6px ${color.glow})`,
-          }}
+          transition={{ duration: 0.1 }}
         />
       </svg>
-      
+
       {/* Center content */}
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         {progress === 1 ? (
           <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: 'spring', stiffness: 300, delay: 0.5 }}
+            key="complete"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.1 }}
           >
-            <Shield className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-400" />
+            <Shield className="w-5 h-5 sm:w-6 sm:h-6 text-bone-2" />
           </motion.div>
         ) : (
           <>
-            <span className="text-sm sm:text-lg font-black text-white">{Math.round(progress * 100)}%</span>
-            <span className="text-[7px] sm:text-[8px] text-white/50 uppercase font-mono font-medium tracking-[0.14em]">Ready</span>
+            <span className="text-sm sm:text-lg font-black text-bone-2">{Math.round(progress * 100)}%</span>
+            <span className="text-[11px] sm:text-[11px] text-bone-2 uppercase font-mono font-medium tracking-[0.14em]">Ready</span>
           </>
         )}
       </div>
@@ -252,46 +255,46 @@ const CompactFormItem = memo(function CompactFormItem({ form, index, urgencyLeve
   const Icon = form.icon;
 
   const urgencyColors = {
-    calm: 'border-amber-500/30 bg-amber-500/10',
-    warning: 'border-amber-500/40 bg-amber-500/15',
-    urgent: 'border-red-500/40 bg-red-500/15 animate-pulse',
-    missed: 'border-gray-500/30 bg-gray-500/10',
+    calm: 'border-line-dark bg-surface-2',
+    warning: 'border-line-dark bg-surface-2',
+    urgent: 'border-danger/40 bg-danger/10',
+    missed: 'border-line-dark bg-surface-2',
   };
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: -10 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: index * 0.05, duration: 0.3 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.1, delay: index * 0.02 }}
       className="flex items-center gap-2"
     >
       <div className={`
-        w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 border
-        ${form.submitted 
-          ? 'border-emerald-500/30 bg-emerald-500/10' 
+        w-6 h-6 rounded-none flex items-center justify-center flex-shrink-0 border
+        ${form.submitted
+          ? 'border-line-dark bg-surface-2'
           : urgencyColors[urgencyLevel]
         }
       `}>
-        <Icon className={`w-3 h-3 ${form.submitted ? 'text-emerald-400' : urgencyLevel === 'urgent' ? 'text-red-400' : 'text-amber-400'}`} />
+        <Icon className={`w-3 h-3 ${form.submitted ? 'text-bone-2' : urgencyLevel === 'urgent' ? 'text-danger' : 'text-bone-2'}`} />
       </div>
-      
-      <span className="text-[10px] font-medium text-white/70 flex-1">
+
+      <span className="text-[11px] font-medium text-bone-2 flex-1">
         {form.shortLabel}
       </span>
-      
+
       {form.submitted ? (
         <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ type: 'spring', stiffness: 400, delay: index * 0.05 + 0.2 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.1 }}
         >
-          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+          <CheckCircle2 className="w-3.5 h-3.5 text-bone-2" />
         </motion.div>
       ) : (
         <Link
           to={form.formPath}
           title={form.label}
-          className="text-[9px] font-bold text-amber-400 hover:text-amber-300 transition-colors shadow-[0px_12px_0px_0px_rgba(0,0,0,0),0px_0px_0px_0px_rgba(0,0,0,0),0px_10px_15px_-3px_rgba(0,0,0,0.3),0px_4px_6px_-4px_rgba(0,0,0,0.6)]"
+          className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember inline-flex min-h-11 items-center font-mono text-[11px] text-ember hover:text-bone-2 transition-colors "
         >
           Submit →
         </Link>
@@ -318,7 +321,7 @@ function generateNudgeMessage(
 ): NudgeMessage {
   const name = firstName || 'there';
   const totalForms = 3;
-  
+
   // All complete - celebration!
   if (completedCount === totalForms) {
     const messages: NudgeMessage[] = [
@@ -328,7 +331,7 @@ function generateNudgeMessage(
     ];
     return messages[Math.floor(Math.random() * messages.length)];
   }
-  
+
   // After cutoff
   if (timeUntilCutoff.isPast) {
     if (completedCount === 0) {
@@ -337,10 +340,10 @@ function generateNudgeMessage(
     const missing = missingForms.join(' & ');
     return { text: `Almost there! Just need your ${missing}.`, urgency: 'encourage', emoji: '👊' };
   }
-  
+
   // Before 9 AM cutoff
   const minutesLeft = timeUntilCutoff.hours * 60 + timeUntilCutoff.minutes;
-  
+
   // Very early (> 3 hours before cutoff)
   if (minutesLeft > 180) {
     if (completedCount === 0) {
@@ -349,7 +352,7 @@ function generateNudgeMessage(
     const remaining = totalForms - completedCount;
     return { text: `${completedCount} down, ${remaining} to go. You've got time!`, urgency: 'calm', emoji: '👍' };
   }
-  
+
   // Getting closer (1-3 hours before)
   if (minutesLeft > 60) {
     if (completedCount === 0) {
@@ -358,7 +361,7 @@ function generateNudgeMessage(
     const missing = missingForms.join(' & ');
     return { text: `${missing} still needed before 9 AM.`, urgency: 'encourage', emoji: '📝' };
   }
-  
+
   // Urgent (< 1 hour)
   if (completedCount === 0) {
     return { text: `${minutesLeft}min until cutoff. Let's knock these out!`, urgency: 'urgent', emoji: '🔥' };
@@ -379,7 +382,7 @@ interface WeekendModeProps {
 const WeekendModeCard = memo(function WeekendModeCard({ userId, firstName }: WeekendModeProps) {
   const capsData = useMemo(() => getDeviceCapabilities(), []);
   const enableAnimations = !capsData.prefersReducedMotion && !capsData.isLowEnd;
-  
+
   const [weekStats, setWeekStats] = useState<WeekStats>({
     dvirCount: 0,
     equipmentCount: 0,
@@ -388,20 +391,20 @@ const WeekendModeCard = memo(function WeekendModeCard({ userId, firstName }: Wee
     perfectDays: 0,
     loading: true,
   });
-  
+
   const [showStats, setShowStats] = useState(false);
-  
+
   // Fetch week stats
   useEffect(() => {
     const fetchWeekStats = async () => {
       const { startDate, endDate } = getWeekDateRange();
-      
+
       // Calculate day after endDate for proper JSA timestamp boundary
       const end = new Date(endDate);
       const dayAfterEnd = new Date(end);
       dayAfterEnd.setDate(dayAfterEnd.getDate() + 1);
       const dayAfterEndDate = dayAfterEnd.toISOString().slice(0, 10);
-      
+
       try {
         const [dvirResult, equipmentResult, jsaResult] = await Promise.all([
           supabase
@@ -423,11 +426,11 @@ const WeekendModeCard = memo(function WeekendModeCard({ userId, firstName }: Wee
             .gte('created_at', `${startDate}T00:00:00`)
             .lt('created_at', `${dayAfterEndDate}T00:00:00`),
         ]);
-        
+
         const dvirDates = new Set(dvirResult.data?.map(d => d.report_date) || []);
         const equipmentDates = new Set(equipmentResult.data?.map(d => d.inspection_date) || []);
         const jsaDates = new Set(jsaResult.data?.map(d => d.created_at?.split('T')[0]) || []);
-        
+
         // Calculate perfect days (all 3 forms submitted)
         const allDates = new Set([...dvirDates, ...equipmentDates, ...jsaDates]);
         let perfectDays = 0;
@@ -436,7 +439,7 @@ const WeekendModeCard = memo(function WeekendModeCard({ userId, firstName }: Wee
             perfectDays++;
           }
         });
-        
+
         setWeekStats({
           dvirCount: dvirResult.data?.length || 0,
           equipmentCount: equipmentResult.data?.length || 0,
@@ -449,17 +452,17 @@ const WeekendModeCard = memo(function WeekendModeCard({ userId, firstName }: Wee
         setWeekStats(prev => ({ ...prev, loading: false }));
       }
     };
-    
+
     fetchWeekStats();
   }, [userId]);
-  
+
   const totalForms = weekStats.dvirCount + weekStats.equipmentCount + weekStats.jsaCount;
   const name = firstName || 'there';
-  
+
   // Personalized weekend messages based on performance
   const getMessage = useMemo(() => {
     if (weekStats.loading) return { title: 'Weekend Mode', subtitle: 'Loading your stats...' };
-    
+
     if (weekStats.perfectDays === 5) {
       return { title: `Perfect week, ${name}! 🏆`, subtitle: 'All forms submitted every day. Incredible!' };
     }
@@ -471,38 +474,34 @@ const WeekendModeCard = memo(function WeekendModeCard({ userId, firstName }: Wee
     }
     return { title: 'Weekend Mode', subtitle: 'No forms required. See you Monday!' };
   }, [weekStats, totalForms, name]);
-  
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="relative overflow-hidden rounded-xl border border-emerald-500/25"
-      style={{
-        background: 'linear-gradient(135deg, rgba(47,164,90, 0.12) 0%, rgba(11,16,13, 0.95) 100%)',
-      }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="relative mx-auto w-full min-w-0 max-w-[1320px] overflow-hidden rounded-none bg-surface-1 border border-line-dark"
     >
-      {/* Subtle shine */}
-      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-400/30 to-transparent" />
-      
+      <FrameTicks />
+
       {/* Main content - Compact */}
-      <div className="relative px-4 py-3">
+      <div className="relative px-5 py-5 sm:px-8 sm:py-6">
         <div className="flex items-start sm:items-center justify-between gap-2 sm:gap-3">
           {/* Left: Icon + Message */}
           <div className="flex items-start sm:items-center gap-2 sm:gap-3 min-w-0 flex-1">
-            <motion.div 
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-0"
-              animate={enableAnimations ? { rotate: [0, 5, -5, 0] } : undefined}
-              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+            <motion.div
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-none bg-surface-2 border border-line-dark flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-0"
+              animate={{ opacity: 1 }}
+              transition={{ duration: enableAnimations ? 0.25 : 0.1 }}
             >
-              <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
+              <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-bone-2" />
             </motion.div>
-            
+
             <div className="min-w-0 flex-1">
-              <h3 className="text-xs sm:text-sm font-bold text-white leading-snug">{getMessage.title}</h3>
-              <p className="text-[11px] sm:text-xs text-white/50 leading-snug">{getMessage.subtitle}</p>
+              <h3 className="type-novel text-lg text-bone leading-snug">{getMessage.title}</h3>
+              <p className="text-[11px] sm:text-xs text-bone-2 leading-snug">{getMessage.subtitle}</p>
             </div>
           </div>
-          
+
           {/* Right: Stats toggle (mobile-friendly) */}
           {!weekStats.loading && totalForms > 0 && (
             <button
@@ -510,42 +509,43 @@ const WeekendModeCard = memo(function WeekendModeCard({ userId, firstName }: Wee
               onClick={() => setShowStats(!showStats)}
               aria-label={showStats ? "Hide stats" : "Show week stats"}
               aria-expanded={showStats}
-              className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors flex-shrink-0 focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+              className="flex min-h-11 items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-none bg-surface-2 border border-line-dark hover:bg-surface-2 transition-colors flex-shrink-0 focus-visible:outline focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
             >
-              <Trophy className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-400" aria-hidden />
-              <span className="text-[10px] sm:text-xs font-semibold text-emerald-400">{totalForms}</span>
-              <ChevronDown className={`w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-400/70 transition-transform ${showStats ? 'rotate-180' : ''}`} aria-hidden />
+              <Trophy className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-bone-2" aria-hidden />
+              <span className="text-[11px] sm:text-xs font-semibold text-bone-2">{totalForms}</span>
+              <ChevronDown className={`w-2.5 h-2.5 sm:w-3 sm:h-3 text-bone-2 motion-reduce:transform-none motion-reduce:transition-none transition-transform ${showStats ? 'rotate-180' : ''}`} aria-hidden />
             </button>
           )}
         </div>
-        
+
         {/* Expandable stats section */}
         <AnimatePresence>
           {showStats && (
             <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              key="details"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.1 }}
               className="overflow-hidden"
             >
-              <div className="flex items-center gap-3 mt-3 pt-3 border-t border-emerald-500/15">
-                <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/5">
-                  <Truck className="w-3 h-3 text-emerald-400" />
-                  <span className="text-xs font-medium text-white/70">{weekStats.dvirCount}</span>
+              <div className="flex flex-wrap items-center gap-3 mt-3 pt-3 border-t border-line-dark">
+                <div className="flex items-center gap-1.5 px-2 py-1 rounded-none bg-surface-2">
+                  <Truck className="w-3 h-3 text-bone-2" />
+                  <span className="text-xs font-medium text-bone-2">{weekStats.dvirCount}</span>
                 </div>
-                <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/5">
-                  <Wrench className="w-3 h-3 text-emerald-400" />
-                  <span className="text-xs font-medium text-white/70">{weekStats.equipmentCount}</span>
+                <div className="flex items-center gap-1.5 px-2 py-1 rounded-none bg-surface-2">
+                  <Wrench className="w-3 h-3 text-bone-2" />
+                  <span className="text-xs font-medium text-bone-2">{weekStats.equipmentCount}</span>
                 </div>
-                <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/5">
-                  <ClipboardCheck className="w-3 h-3 text-emerald-400" />
-                  <span className="text-xs font-medium text-white/70">{weekStats.jsaCount}</span>
+                <div className="flex items-center gap-1.5 px-2 py-1 rounded-none bg-surface-2">
+                  <ClipboardCheck className="w-3 h-3 text-bone-2" />
+                  <span className="text-xs font-medium text-bone-2">{weekStats.jsaCount}</span>
                 </div>
                 {weekStats.perfectDays > 0 && (
-                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-500/10 ml-auto">
-                    <Star className="w-3 h-3 text-amber-400" />
-                    <span className="text-xs font-medium text-amber-400">{weekStats.perfectDays} perfect</span>
+                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-none bg-surface-2 ml-auto">
+                    <Star className="w-3 h-3 text-bone-2" />
+                    <span className="text-xs font-medium text-bone-2">{weekStats.perfectDays} perfect</span>
                   </div>
                 )}
               </div>
@@ -578,52 +578,45 @@ const CompactComplianceCard = memo(function CompactComplianceCard({
 }: CompactComplianceCardProps) {
   const completedCount = [dvir, equipment, jsa].filter(Boolean).length;
   const allComplete = completedCount === 3;
-  
+
   // Build missing forms list
   const missingForms: string[] = [];
   if (!dvir) missingForms.push('DVIR');
   if (!equipment) missingForms.push('Equipment');
   if (!jsa) missingForms.push('JSA');
-  
+
   // Get smart nudge message
   const nudge = generateNudgeMessage(completedCount, missingForms, timeUntilCutoff, firstName);
-  
+
   // Urgency-based styling
   const urgencyStyles = {
     calm: {
-      bg: 'bg-emerald-500/10',
-      border: 'border-emerald-500/25',
-      accent: 'text-emerald-400',
-      glow: 'rgba(47,164,90, 0.15)',
+      bg: 'bg-surface-2',
+      border: 'border-line-dark',
+      accent: 'text-bone-2',
     },
     encourage: {
-      bg: 'bg-amber-500/10',
-      border: 'border-amber-500/25',
-      accent: 'text-amber-400',
-      glow: 'rgba(174,219,63, 0.15)',
+      bg: 'bg-surface-2',
+      border: 'border-line-dark',
+      accent: 'text-bone-2',
     },
     urgent: {
-      bg: 'bg-red-500/10',
-      border: 'border-red-500/25',
-      accent: 'text-red-400',
-      glow: 'rgba(239,68,68, 0.15)',
+      bg: 'bg-danger/10',
+      border: 'border-danger/40',
+      accent: 'text-danger',
     },
   };
-  
+
   const style = allComplete ? urgencyStyles.calm : urgencyStyles[nudge.urgency];
-  
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      className={`relative overflow-hidden rounded-xl border ${style.border}`}
-      style={{
-        background: `linear-gradient(135deg, ${style.glow} 0%, rgba(11,16,13, 0.95) 100%)`,
-      }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className={`relative overflow-hidden rounded-none bg-surface-1 border ${style.border}`}
     >
-      {/* Top shine */}
-      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent" />
-      
+      <FrameTicks />
+
       <div className="relative px-3 sm:px-4 py-2.5 sm:py-3">
         {/* Row 1: Progress + Nudge Message */}
         <div className="flex items-center justify-between gap-2 sm:gap-3 mb-2 sm:mb-3">
@@ -633,10 +626,10 @@ const CompactComplianceCard = memo(function CompactComplianceCard({
               {[dvir, equipment, jsa].map((done, i) => (
                 <motion.div
                   key={i}
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ delay: i * 0.1 }}
-                  className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${done ? 'bg-emerald-400' : 'bg-white/20'}`}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.1 }}
+                  className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${done ? 'bg-[#3DDC84]' : 'bg-bone/20'}`}
                 />
               ))}
             </div>
@@ -644,10 +637,10 @@ const CompactComplianceCard = memo(function CompactComplianceCard({
               {completedCount}/3
             </span>
           </div>
-          
+
           {/* Time indicator (if not complete and before cutoff) */}
           {!allComplete && !timeUntilCutoff.isPast && (
-            <div className="flex items-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs text-white/40">
+            <div className="flex items-center gap-0.5 sm:gap-1 text-[11px] sm:text-xs text-bone-2">
               <Clock className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
               <span>
                 {timeUntilCutoff.hours > 0 ? `${timeUntilCutoff.hours}h ` : ''}{timeUntilCutoff.minutes}m
@@ -655,66 +648,66 @@ const CompactComplianceCard = memo(function CompactComplianceCard({
             </div>
           )}
         </div>
-        
+
         {/* Row 2: Nudge message */}
         <div className="flex items-start gap-1.5 sm:gap-2 mb-2 sm:mb-3">
           {nudge.emoji && <span className="text-xs sm:text-sm flex-shrink-0">{nudge.emoji}</span>}
-          <p className="text-xs sm:text-sm font-medium text-white/90 leading-snug">{nudge.text}</p>
+          <p className="text-xs sm:text-sm font-medium text-bone-2 leading-snug">{nudge.text}</p>
         </div>
-        
+
         {/* Row 3: Form status chips with actions */}
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           {/* DVIR */}
           {dvir ? (
-            <div className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-md sm:rounded-lg bg-emerald-500/15 border border-emerald-500/30">
-              <Truck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-400" />
-              <span className="text-[10px] sm:text-xs font-semibold text-emerald-400">DVIR</span>
-              <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-400" />
+            <div className="flex min-h-11 items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-none sm:rounded-none bg-surface-2 border border-line-dark">
+              <Truck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-bone-2" />
+              <span className="text-[11px] sm:text-xs font-semibold text-bone-2">DVIR</span>
+              <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-bone-2" />
             </div>
           ) : (
             <Link
               to="/dashboard/forms/dvir"
-              className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-md sm:rounded-lg bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-colors group"
+              className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember flex min-h-11 items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-none sm:rounded-none bg-surface-2 border border-line-dark hover:border-ember hover:bg-ember/10 hover:text-ember transition-colors group"
             >
-              <Truck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400" />
-              <span className="text-[10px] sm:text-xs font-semibold text-amber-400">DVIR</span>
-              <ChevronRight className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-amber-400 group-hover:translate-x-0.5 transition-transform" />
+              <Truck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-bone-2" />
+              <span className="text-[11px] sm:text-xs font-semibold text-bone-2">DVIR</span>
+              <ChevronRight className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-bone-2 motion-safe:group-hover:translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none transition-transform" />
             </Link>
           )}
-          
+
           {/* Equipment */}
           {equipment ? (
-            <div className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-md sm:rounded-lg bg-emerald-500/15 border border-emerald-500/30">
-              <Wrench className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-400" />
-              <span className="text-[10px] sm:text-xs font-semibold text-emerald-400">Equip</span>
-              <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-400" />
+            <div className="flex min-h-11 items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-none sm:rounded-none bg-surface-2 border border-line-dark">
+              <Wrench className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-bone-2" />
+              <span className="text-[11px] sm:text-xs font-semibold text-bone-2">Equip</span>
+              <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-bone-2" />
             </div>
           ) : (
             <Link
               to="/dashboard/forms/equipment-inspection"
-              className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-md sm:rounded-lg bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-colors group"
+              className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember flex min-h-11 items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-none sm:rounded-none bg-surface-2 border border-line-dark hover:border-ember hover:bg-ember/10 hover:text-ember transition-colors group"
             >
-              <Wrench className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400" />
-              <span className="text-[10px] sm:text-xs font-semibold text-amber-400">Equip</span>
-              <ChevronRight className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-amber-400 group-hover:translate-x-0.5 transition-transform" />
+              <Wrench className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-bone-2" />
+              <span className="text-[11px] sm:text-xs font-semibold text-bone-2">Equip</span>
+              <ChevronRight className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-bone-2 motion-safe:group-hover:translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none transition-transform" />
             </Link>
           )}
-          
+
           {/* JSA */}
           {jsa ? (
-            <div className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-md sm:rounded-lg bg-emerald-500/15 border border-emerald-500/30">
-              <ClipboardCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-400" />
-              <span className="text-[10px] sm:text-xs font-semibold text-emerald-400">JSA</span>
-              <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-400" />
+            <div className="flex min-h-11 items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-none sm:rounded-none bg-surface-2 border border-line-dark">
+              <ClipboardCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-bone-2" />
+              <span className="text-[11px] sm:text-xs font-semibold text-bone-2">JSA</span>
+              <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-bone-2" />
             </div>
           ) : (
             <Link
               to="/forms/jsa"
-              className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-md sm:rounded-lg bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-colors group"
+              className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember flex min-h-11 items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-none sm:rounded-none bg-surface-2 border border-line-dark hover:border-ember hover:bg-ember/10 hover:text-ember transition-colors group"
             >
-              <ClipboardCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400" />
-              <span className="text-[10px] sm:text-xs font-semibold text-amber-400">JSA</span>
-              <ChevronRight className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-amber-400 group-hover:translate-x-0.5 transition-transform" />
+              <ClipboardCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-bone-2" />
+              <span className="text-[11px] sm:text-xs font-semibold text-bone-2">JSA</span>
+              <ChevronRight className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-bone-2 motion-safe:group-hover:translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none transition-transform" />
             </Link>
           )}
         </div>
@@ -731,13 +724,13 @@ function MissionControlCardComponent({ onComplianceChange }: MissionControlCardP
   const { user, fullName } = useAuth();
   const [isExpanded, setIsExpanded] = useState(false);
   const [compactMode, setCompactMode] = useState(false);
-  
+
   // Extract first name from full name
   const firstName = useMemo(() => {
     if (!fullName) return undefined;
     return fullName.split(' ')[0];
   }, [fullName]);
-  
+
   // ARCH-019: Use useComplianceQuery hook for compliance data (caching, shared state)
   const { compliance: complianceStatus, isLoading: complianceLoading, error: complianceError } = useComplianceQuery({
     onComplianceChange,
@@ -745,10 +738,10 @@ function MissionControlCardComponent({ onComplianceChange }: MissionControlCardP
 
   // Fetch rewards data separately (different concern from compliance)
   const [rewards, setRewards] = useState({ totalPoints: 0, claimsCount: 0, loading: true, error: null as string | null });
-  
+
   const fetchRewards = useCallback(async () => {
     if (!user?.id) return;
-    
+
     try {
       // Displayed total = ledger balance (single source of truth). Claim count
       // stays sourced from announcement_rewards (it counts announcement claims).
@@ -839,12 +832,12 @@ function MissionControlCardComponent({ onComplianceChange }: MissionControlCardP
   if (weekend && user?.id) {
     return <WeekendModeCard userId={user.id} firstName={firstName} />;
   }
-  
+
   // Compact mode for mobile or user preference
   if (compactMode && user?.id) {
     return (
       <div className="space-y-2">
-        <CompactComplianceCard 
+        <CompactComplianceCard
           dvir={mission.dvir}
           equipment={mission.equipment}
           jsa={mission.jsa}
@@ -855,7 +848,7 @@ function MissionControlCardComponent({ onComplianceChange }: MissionControlCardP
           type="button"
           onClick={() => setCompactMode(false)}
           aria-label="Show full mission view"
-          className="w-full text-xs text-white/30 hover:text-white/50 transition-colors py-1 focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D] rounded"
+          className="min-h-11 w-full text-xs text-bone-2 hover:text-bone-2 transition-colors py-1 focus-visible:outline focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D] rounded-none"
         >
           Show full view
         </button>
@@ -866,12 +859,13 @@ function MissionControlCardComponent({ onComplianceChange }: MissionControlCardP
   // Loading state
   if (mission.loading) {
     return (
-      <div className="rounded-leaf-sm border border-emerald-400/20 p-4 animate-pulse" style={{ background: 'rgba(11,16,13, 0.95)' }}>
+      <div aria-busy="true" className="relative rounded-none border border-line-dark bg-surface-1 p-5 sm:p-6 motion-safe:animate-pulse" >
+        <FrameTicks />
         <div className="flex items-center gap-4">
-          <div className="w-20 h-20 rounded-full bg-white/5" />
-          <div className="flex-1 space-y-2">
-            <div className="h-5 w-32 bg-white/10 rounded" />
-            <div className="h-3 w-48 bg-white/5 rounded" />
+          <div className="w-16 h-16 shrink-0 rounded-none bg-bone/20" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="h-5 w-32 max-w-full bg-bone/20 rounded-none" />
+            <div className="h-3 w-48 max-w-full bg-bone/15 rounded-none" />
           </div>
         </div>
       </div>
@@ -880,21 +874,16 @@ function MissionControlCardComponent({ onComplianceChange }: MissionControlCardP
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="relative overflow-hidden rounded-leaf-sm border border-emerald-400/20"
-      style={{
-        background: 'linear-gradient(145deg, rgba(11,16,13, 0.98) 0%, rgba(4,6,5, 1) 100%)',
-        boxShadow: '0px 0px 0px 0px rgba(0,0,0, 0), 0px 0px 0px 0px rgba(0,0,0, 0), 0px 10px 15px -3px rgba(0,0,0, 0.3), 0px 4px 6px -4px rgba(0,0,0, 0.6)',
-      }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="relative mx-auto w-full min-w-0 max-w-[1320px] overflow-hidden rounded-none bg-surface-1 border border-line-dark"
     >
-      {/* Top shine */}
-      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent" />
-      
+      <FrameTicks />
+
       {/* Main content */}
-      <div className="relative p-3 sm:p-4">
+      <div className="relative px-5 py-5 sm:px-8 sm:py-6">
         {/* Header row with progress ring */}
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-3 sm:flex sm:gap-4">
           {/* Progress Ring - smaller on mobile */}
           <ProgressRing
             progress={progress}
@@ -902,29 +891,29 @@ function MissionControlCardComponent({ onComplianceChange }: MissionControlCardP
             strokeWidth={4}
             urgencyLevel={allComplete ? 'complete' : timeUntilCutoff.urgencyLevel}
           />
-          
+
           {/* Status text */}
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
-              <Target className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400" />
-              <h3 className="text-xs sm:text-sm font-bold text-white">Today's Mission</h3>
+              <Target className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-bone-2" />
+              <h3 className="type-novel text-lg text-bone">Today's <span className="type-editorial-alt">Mission</span></h3>
             </div>
-            
+
             {allComplete ? (
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <Flame className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-400" />
-                <span className="text-[10px] sm:text-xs font-semibold text-emerald-400">All clear! Great job.</span>
+                <Flame className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-bone-2" />
+                <span className="text-[11px] sm:text-xs font-semibold text-bone-2">All clear! Great job.</span>
               </div>
             ) : (
               <div className="space-y-0.5">
-                <p className="text-[10px] sm:text-xs text-white/60">
+                <p className="text-[11px] sm:text-xs text-bone-2">
                   {completedCount}/{formStatuses.length} forms complete
                 </p>
                 {!timeUntilCutoff.isPast && (
-                  <p className={`text-[9px] sm:text-[10px] font-medium ${
-                    timeUntilCutoff.urgencyLevel === 'urgent' ? 'text-red-400' :
-                    timeUntilCutoff.urgencyLevel === 'warning' ? 'text-amber-400' :
-                    'text-white/40'
+                  <p className={`text-[11px] sm:text-[11px] font-medium ${
+                    timeUntilCutoff.urgencyLevel === 'urgent' ? 'text-danger' :
+                    timeUntilCutoff.urgencyLevel === 'warning' ? 'text-bone-2' :
+                    'text-bone-2'
                   }`}>
                     {timeUntilCutoff.hours > 0 && `${timeUntilCutoff.hours}h `}{timeUntilCutoff.minutes}m until 9 AM
                   </p>
@@ -932,48 +921,49 @@ function MissionControlCardComponent({ onComplianceChange }: MissionControlCardP
               </div>
             )}
           </div>
-          
+
           {/* Rewards badge - more compact on mobile */}
           <Link
             to="/announcements"
-            className="flex flex-col items-center gap-0.5 sm:gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-amber-500/10 border border-amber-500/20 hover:border-amber-500/40 transition-colors group"
+            className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember col-span-2 min-h-11 flex flex-row sm:flex-col items-center gap-0.5 sm:gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-none sm:rounded-none bg-surface-2 border border-line-dark hover:border-line-dark transition-colors group"
           >
-            <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 group-hover:scale-110 transition-transform" />
+            <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-bone-2 group-hover:scale-110 motion-reduce:transform-none motion-reduce:transition-none transition-transform" />
             <div className="flex items-baseline gap-0.5">
-              <span className="text-xs sm:text-sm font-bold text-white">{mission.totalPoints}</span>
-              <span className="text-[7px] sm:text-[8px] text-amber-400/70">pts</span>
+              <span className="type-novel text-lg text-bone">{mission.totalPoints}</span>
+              <span className="text-[11px] sm:text-[11px] text-bone-2">pts</span>
             </div>
           </Link>
         </div>
-        
+
         {/* Expandable details toggle */}
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
           aria-label={isExpanded ? "Hide form details" : "Show form details"}
           aria-expanded={isExpanded}
-          className="w-full mt-3 pt-3 border-t border-white/5 flex items-center justify-between text-xs text-white/50 hover:text-white/70 transition-colors focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D] rounded"
+          className="min-h-11 w-full mt-3 pt-3 border-t border-line-dark flex items-center justify-between text-xs text-bone-2 hover:text-bone-2 transition-colors focus-visible:outline focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D] rounded-none"
         >
           <span className="font-medium">
             {isExpanded ? 'Hide details' : 'Show form details'}
           </span>
           <motion.div
-            animate={{ rotate: isExpanded ? 180 : 0 }}
-            transition={{ duration: 0.2 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.1 }}
             aria-hidden
           >
             <ChevronDown className="w-4 h-4" />
           </motion.div>
         </button>
-        
+
         {/* Expandable form details */}
         <AnimatePresence>
           {isExpanded && (
             <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              key="details"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.1 }}
               className="overflow-hidden"
             >
               <div className="pt-3 space-y-2">
@@ -985,26 +975,26 @@ function MissionControlCardComponent({ onComplianceChange }: MissionControlCardP
                     urgencyLevel={timeUntilCutoff.urgencyLevel}
                   />
                 ))}
-                
+
                 {/* Rewards detail */}
-                <div className="mt-3 pt-3 border-t border-white/5">
+                <div className="mt-3 pt-3 border-t border-line-dark">
                   <Link
                     to="/announcements"
-                    className="flex items-center justify-between group"
+                    className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember flex min-h-11 items-center justify-between gap-2 group"
                   >
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
-                        <Trophy className="w-3 h-3 text-amber-400" />
+                      <div className="w-6 h-6 rounded-none bg-surface-2 border border-line-dark flex items-center justify-center">
+                        <Trophy className="w-3 h-3 text-bone-2" />
                       </div>
                       <div>
-                        <span className="text-[10px] font-medium text-white/70">{engagement.level}</span>
+                        <span className="text-[11px] font-medium text-bone-2">{engagement.level}</span>
                         <div className="flex items-center gap-1 mt-0.5">
-                          <Zap className="w-2.5 h-2.5 text-amber-400/60" />
-                          <span className="text-[9px] text-white/40">{mission.claimsCount} announcements read</span>
+                          <Zap className="w-2.5 h-2.5 text-bone-2" />
+                          <span className="text-[11px] text-bone-2">{mission.claimsCount} announcements read</span>
                         </div>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-white/30 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all" />
+                    <ChevronRight className="w-4 h-4 text-bone-2 group-hover:text-bone-2 motion-safe:group-hover:translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none transition-colors" />
                   </Link>
                 </div>
               </div>
@@ -1012,24 +1002,26 @@ function MissionControlCardComponent({ onComplianceChange }: MissionControlCardP
           )}
         </AnimatePresence>
       </div>
-      
+
       {/* All complete celebration bar */}
       <AnimatePresence>
         {allComplete && (
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 10 }}
-            className="px-4 pb-4"
+            key="complete"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.1 }}
+            className="px-5 pb-5 sm:px-8"
           >
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+            <div className="flex items-center gap-2 px-3 py-2 rounded-none bg-surface-2 border border-line-dark">
               <motion.div
-                animate={{ rotate: [0, 10, -10, 0] }}
-                transition={{ duration: 0.5, repeat: 2 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.1 }}
               >
-                <Sparkles className="w-4 h-4 text-emerald-400" />
+                <Sparkles className="w-4 h-4 text-bone-2" aria-hidden />
               </motion.div>
-              <span className="text-xs font-medium text-emerald-300">
+              <span className="text-xs font-medium text-bone-2">
                 You're fully compliant today! Keep up the great work.
               </span>
             </div>

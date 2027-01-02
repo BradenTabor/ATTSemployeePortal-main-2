@@ -1,14 +1,12 @@
 /**
- * SafetyIncidentsList - Premium collapsible safety incidents card
- *
- * Double-Bezel (Doppelrand) architecture with consistent red/danger theme.
+ * SafetyIncidentsList - CANOPY / ORBITAL safety incident ledger.
  * Compact by default with expand toggle to reveal full incident list.
  * Used on Admin, Safety Officer, and General Foreman dashboards.
  */
 
 import { useState, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
   Calendar,
@@ -27,7 +25,6 @@ import {
   Plus,
 } from "lucide-react";
 import { cn } from "../../lib/utils";
-import { glass } from "../../lib/glass";
 import { supabase } from "../../lib/supabaseClient";
 import { logger } from "../../lib/logger";
 import { toast } from "../../lib/toast";
@@ -67,46 +64,54 @@ const OSHA_300_PREVIEW_COLUMNS: { key: keyof Osha300Row; label: string }[] = [
 // CONSTANTS
 // ============================================================================
 
+const panelFrame = "relative rounded-none border border-line-dark bg-surface-1 text-bone font-body [&_button]:min-h-11 [&_button]:focus-visible:outline [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-2 [&_button]:focus-visible:outline-ember";
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 const SEVERITY_CONFIG = {
   near_miss: {
     label: "Near Miss",
-    bgClass: "bg-amber-500/15",
-    borderClass: "border-amber-500/25",
-    textClass: "text-amber-300",
-    dotClass: "bg-amber-400",
-    glowClass: "shadow-[0_0_8px_rgba(174,219,63,0.15)]",
+    bgClass: "bg-surface-2",
+    borderClass: "border-line-dark",
+    textClass: "text-bone-2",
+    dotClass: "bg-bone-2",
   },
   first_aid: {
     label: "First Aid",
-    bgClass: "bg-sky-500/15",
-    borderClass: "border-sky-500/25",
-    textClass: "text-sky-300",
-    dotClass: "bg-sky-400",
-    glowClass: "shadow-[0_0_8px_rgba(95,175,134,0.15)]",
+    bgClass: "bg-surface-2",
+    borderClass: "border-line-dark",
+    textClass: "text-bone-2",
+    dotClass: "bg-bone-2",
   },
   recordable: {
     label: "Recordable",
-    bgClass: "bg-orange-500/15",
-    borderClass: "border-orange-500/25",
-    textClass: "text-orange-300",
-    dotClass: "bg-orange-400",
-    glowClass: "shadow-[0_0_8px_rgba(174,219,63,0.15)]",
+    bgClass: "bg-danger/10",
+    borderClass: "border-danger/40",
+    textClass: "text-danger",
+    dotClass: "bg-danger",
   },
   lost_time: {
     label: "Lost Time",
-    bgClass: "bg-red-500/15",
-    borderClass: "border-red-500/25",
-    textClass: "text-red-300",
-    dotClass: "bg-red-400",
-    glowClass: "shadow-[0_0_8px_rgba(239,68,68,0.15)]",
+    bgClass: "bg-danger/10",
+    borderClass: "border-danger/40",
+    textClass: "text-danger",
+    dotClass: "bg-danger",
   },
   fatality: {
     label: "Fatality",
-    bgClass: "bg-red-600/20",
-    borderClass: "border-red-600/40",
-    textClass: "text-red-200",
-    dotClass: "bg-red-500",
-    glowClass: "shadow-[0_0_12px_rgba(220,38,38,0.25)]",
+    bgClass: "bg-danger/10",
+    borderClass: "border-danger/40",
+    textClass: "text-danger",
+    dotClass: "bg-danger",
   },
 } as const;
 
@@ -134,9 +139,8 @@ const CONTRIBUTING_FACTOR_LABELS: Record<string, string> = {
   other: "Other",
 };
 
-// Spring config for expand/collapse
-const springTransition = { type: "spring" as const, stiffness: 300, damping: 30 };
-const itemSpring = { type: "spring" as const, stiffness: 400, damping: 35 };
+// Shared reveal timing; reduced motion uses a short opacity transition.
+const revealTransition = { duration: 0.45, ease: [0.2, 0.7, 0.2, 1] as const };
 
 // ============================================================================
 // HELPERS
@@ -171,6 +175,8 @@ function IncidentDetailModal({
   incident: SafetyIncident;
   onClose: () => void;
 }) {
+  const reduceMotion = useReducedMotion();
+  const itemSpring = reduceMotion ? { duration: 0.15 } : revealTransition;
   const severityConfig = SEVERITY_CONFIG[incident.severity];
   const [involvedEmployees, setInvolvedEmployees] = useState<{ user_id: string; full_name: string | null }[]>([]);
   const [loadingEmployees, setLoadingEmployees] = useState(false);
@@ -201,8 +207,8 @@ function IncidentDetailModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-      className="fixed inset-0 flex items-center justify-center p-3 bg-black/80 backdrop-blur-sm"
+      transition={itemSpring}
+      className="fixed inset-0 flex items-center justify-center p-3 bg-void/[0.72]"
       style={{ zIndex }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       aria-hidden
@@ -212,40 +218,41 @@ function IncidentDetailModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="incident-detail-modal-title"
-        initial={{ opacity: 0, scale: 0.92, y: 24 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.92, y: 24 }}
-        transition={{ type: "spring", stiffness: 350, damping: 30 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={itemSpring}
         onClick={(e) => e.stopPropagation()}
-        className={cn("w-full max-w-md max-h-[85vh] overflow-hidden", glass.incidentModal)}
+        className={cn("w-full max-w-md max-h-[85vh] overflow-hidden", panelFrame)}
       >
-        {/* Header — severity-tinted bar */}
+        <FrameTicks />
+        {/* Header */}
         <div className={cn(
-          "flex items-center justify-between px-4 py-3 border-b border-red-500/10",
-          "bg-gradient-to-r from-red-500/[0.08] to-transparent"
+          "flex items-center justify-between px-4 py-3 border-b border-line-dark",
+          "bg-surface-2"
         )}>
           <div className="flex items-center gap-2.5">
             <div className={cn(
-              "w-8 h-8 rounded-lg flex items-center justify-center",
-              severityConfig.bgClass, severityConfig.glowClass
+              "w-8 h-8 rounded-none flex items-center justify-center",
+              severityConfig.bgClass
             )}>
-              <AlertTriangle className={cn("w-4 h-4", severityConfig.textClass)} />
+              <AlertTriangle aria-hidden="true" className={cn("w-4 h-4", severityConfig.textClass)} />
             </div>
             <div>
-              <h2 id="incident-detail-modal-title" className="text-sm font-semibold text-white tracking-tight">
+              <h2 id="incident-detail-modal-title" className="text-sm font-semibold text-bone tracking-tight">
                 Incident Details
               </h2>
-              <p className="text-[10px] text-white/40 font-mono tabular-nums">
+              <p className="text-[13px] text-bone-2 font-mono tabular-nums">
                 {incident.id.slice(0, 8)}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-white/10 text-white/40 hover:text-white transition-all duration-200 active:scale-95"
+            className="min-h-11 min-w-11 p-2 rounded-none hover:bg-white/10 text-bone-2 hover:text-bone transition-all duration-200"
             aria-label="Close incident details"
           >
-            <X className="w-4 h-4" />
+            <X aria-hidden="true" className="w-4 h-4" />
           </button>
         </div>
 
@@ -253,30 +260,30 @@ function IncidentDetailModal({
         <div className="p-4 overflow-y-auto max-h-[calc(85vh-56px)] space-y-3">
           {/* Severity + Type badges */}
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.05, ...itemSpring }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={itemSpring}
             className="flex flex-wrap items-center gap-1.5"
           >
             <span className={cn(
-              "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border",
-              severityConfig.bgClass, severityConfig.borderClass, severityConfig.textClass, severityConfig.glowClass
+              "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-none text-[13px] font-semibold border",
+              severityConfig.bgClass, severityConfig.borderClass, severityConfig.textClass
             )}>
               <span className={cn("w-1.5 h-1.5 rounded-full", severityConfig.dotClass)} />
               {severityConfig.label}
             </span>
-            <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/[0.06] text-white/60 border border-white/[0.08]">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-none text-[13px] font-medium bg-white/[0.06] text-bone-2 border border-line-dark">
               {INCIDENT_TYPE_LABELS[incident.incident_type] || incident.incident_type}
             </span>
             {incident.preventable && (
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-medium bg-red-500/10 text-red-300 border border-red-500/15">
-                <XCircle className="w-3 h-3" />
+              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-none text-[13px] font-medium bg-danger/10 text-danger border border-danger/40">
+                <XCircle aria-hidden="true" className="w-3 h-3" />
                 Preventable
               </span>
             )}
             {incident.was_forecasted_high_risk && (
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/15">
-                <ShieldAlert className="w-3 h-3" />
+              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-none text-[13px] font-medium bg-danger/10 text-danger border border-danger/40">
+                <ShieldAlert aria-hidden="true" className="w-3 h-3" />
                 High Risk
               </span>
             )}
@@ -284,31 +291,31 @@ function IncidentDetailModal({
 
           {/* Date / Time / Location — inner panel */}
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, ...itemSpring }}
-            className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={itemSpring}
+            className="grid grid-cols-2 gap-3 border-y border-line-dark py-3"
           >
             <div className="flex items-center gap-2">
-              <Calendar className="w-3.5 h-3.5 text-red-400/60 flex-shrink-0" />
+              <Calendar aria-hidden="true" className="w-3.5 h-3.5 text-bone-2 flex-shrink-0" />
               <div className="min-w-0">
-                <p className="text-[9px] text-white/35 uppercase font-medium font-mono font-medium tracking-[0.14em]">Date</p>
-                <p className="text-[11px] text-white/80 font-medium tabular-nums">{formatDate(incident.incident_date)}</p>
+                <p className="text-[11px] text-bone-2 uppercase font-mono tracking-[0.12em]">Date</p>
+                <p className="text-[13px] text-bone-2 font-medium tabular-nums">{formatDate(incident.incident_date)}</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Clock className="w-3.5 h-3.5 text-red-400/60 flex-shrink-0" />
+              <Clock aria-hidden="true" className="w-3.5 h-3.5 text-bone-2 flex-shrink-0" />
               <div className="min-w-0">
-                <p className="text-[9px] text-white/35 uppercase font-medium font-mono font-medium tracking-[0.14em]">Reported</p>
-                <p className="text-[11px] text-white/80 font-medium">{getRelativeTime(incident.reported_at)}</p>
+                <p className="text-[11px] text-bone-2 uppercase font-mono tracking-[0.12em]">Reported</p>
+                <p className="text-[13px] text-bone-2 font-medium">{getRelativeTime(incident.reported_at)}</p>
               </div>
             </div>
             {incident.work_site_name && (
               <div className="flex items-center gap-2 col-span-2">
-                <MapPin className="w-3.5 h-3.5 text-red-400/60 flex-shrink-0" />
+                <MapPin aria-hidden="true" className="w-3.5 h-3.5 text-bone-2 flex-shrink-0" />
                 <div className="min-w-0">
-                  <p className="text-[9px] text-white/35 uppercase font-medium font-mono font-medium tracking-[0.14em]">Work Site</p>
-                  <p className="text-[11px] text-white/80 font-medium truncate">{incident.work_site_name}</p>
+                  <p className="text-[11px] text-bone-2 uppercase font-mono tracking-[0.12em]">Work Site</p>
+                  <p className="text-[13px] text-bone-2 font-medium truncate">{incident.work_site_name}</p>
                 </div>
               </div>
             )}
@@ -316,15 +323,15 @@ function IncidentDetailModal({
 
           {/* Description */}
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15, ...itemSpring }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={itemSpring}
           >
             <div className="flex items-center gap-1.5 mb-1.5">
-              <FileText className="w-3.5 h-3.5 text-white/30" />
-              <p className="text-[10px] text-white/35 uppercase font-medium font-mono font-medium tracking-[0.14em]">Description</p>
+              <FileText aria-hidden="true" className="w-3.5 h-3.5 text-bone-2" />
+              <p className="text-[11px] text-bone-2 uppercase font-mono tracking-[0.12em]">Description</p>
             </div>
-            <p className="text-[12px] text-white/75 leading-relaxed bg-white/[0.03] rounded-xl p-3 border border-white/[0.06]">
+            <p className="text-[13px] text-bone-2 leading-relaxed">
               {incident.description}
             </p>
           </motion.div>
@@ -332,16 +339,16 @@ function IncidentDetailModal({
           {/* Contributing Factors */}
           {incident.contributing_factors && incident.contributing_factors.length > 0 && (
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, ...itemSpring }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={itemSpring}
             >
-              <p className="text-[10px] text-white/35 uppercase font-medium mb-2 font-mono font-medium tracking-[0.14em]">Contributing Factors</p>
+              <p className="text-[11px] text-bone-2 uppercase font-medium mb-2 font-mono tracking-[0.12em]">Contributing Factors</p>
               <div className="flex flex-wrap gap-1.5">
                 {incident.contributing_factors.map((factor) => (
                   <span
                     key={factor}
-                    className="px-2.5 py-1 rounded-lg text-[10px] font-medium bg-red-500/8 text-red-300/80 border border-red-500/15"
+                    className="px-2.5 py-1 rounded-none text-[13px] font-medium bg-surface-2 text-bone-2 border border-line-dark"
                   >
                     {CONTRIBUTING_FACTOR_LABELS[factor] || factor}
                   </span>
@@ -353,19 +360,19 @@ function IncidentDetailModal({
           {/* Involved Employees */}
           {incident.involved_user_ids && incident.involved_user_ids.length > 0 && (
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.25, ...itemSpring }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={itemSpring}
             >
               <div className="flex items-center gap-1.5 mb-2">
-                <Users className="w-3.5 h-3.5 text-white/30" />
-                <p className="text-[10px] text-white/35 uppercase font-medium font-mono font-medium tracking-[0.14em]">
+                <Users aria-hidden="true" className="w-3.5 h-3.5 text-bone-2" />
+                <p className="text-[11px] text-bone-2 uppercase font-mono tracking-[0.12em]">
                   Involved ({incident.involved_user_ids.length})
                 </p>
               </div>
               {loadingEmployees ? (
-                <div className="flex items-center gap-1.5 text-white/40 text-[10px]">
-                  <Loader2 className="w-3 h-3 animate-spin" />
+                <div className="flex items-center gap-1.5 text-bone-2 text-[13px]">
+                  <Loader2 aria-hidden="true" className="w-3 h-3 animate-spin" />
                   Loading...
                 </div>
               ) : (
@@ -373,7 +380,7 @@ function IncidentDetailModal({
                   {incident.involved_user_ids.map((userId) => (
                     <span
                       key={userId}
-                      className="px-2.5 py-1 rounded-lg text-[10px] font-medium bg-sky-500/8 text-sky-300/80 border border-sky-500/15"
+                      className="px-2.5 py-1 rounded-none text-[13px] font-medium bg-surface-2 text-bone-2 border border-line-dark"
                     >
                       {getEmployeeName(userId)}
                     </span>
@@ -395,10 +402,11 @@ function IncidentDetailModal({
 // ============================================================================
 
 function SeverityDotBar({ bySeverity, total }: { bySeverity: Record<string, number>; total: number }) {
+  const reduceMotion = useReducedMotion();
   if (total === 0) return null;
 
   return (
-    <div className="flex items-center gap-0.5 h-1.5 rounded-full overflow-hidden bg-white/[0.04] flex-1 max-w-[120px]">
+    <div className="flex items-center gap-0.5 h-1.5 overflow-hidden bg-white/[0.04] flex-1 max-w-[120px]">
       {Object.entries(SEVERITY_CONFIG).map(([key, config]) => {
         const count = bySeverity[key] || 0;
         if (count === 0) return null;
@@ -406,10 +414,10 @@ function SeverityDotBar({ bySeverity, total }: { bySeverity: Record<string, numb
         return (
           <motion.div
             key={key}
-            initial={{ width: 0 }}
+            initial={reduceMotion ? false : { width: 0 }}
             animate={{ width: `${widthPercent}%` }}
-            transition={{ delay: 0.2, duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
-            className={cn("h-full rounded-full", config.dotClass)}
+            transition={reduceMotion ? { duration: 0 } : revealTransition}
+            className={cn("h-full", config.dotClass)}
             title={`${config.label}: ${count}`}
           />
         );
@@ -432,6 +440,9 @@ function getInitialDateRange() {
 const ITEMS_PER_PAGE = 5;
 
 export default function SafetyIncidentsList({ onLogIncident, className }: SafetyIncidentsListProps) {
+  const reduceMotion = useReducedMotion();
+  const springTransition = reduceMotion ? { duration: 0.15 } : revealTransition;
+  const itemSpring = springTransition;
   const { user, role } = useAuth();
   const [expanded, setExpanded] = useState(false);
   const [selectedIncident, setSelectedIncident] = useState<SafetyIncident | null>(null);
@@ -473,13 +484,14 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
   // Loading state
   if (isLoading) {
     return (
-      <div className={cn(glass.incidentOuter, className)}>
-        <div className={cn(glass.incidentInner, "p-5")}>
+      <div className={cn(panelFrame, "p-5", className)} aria-busy="true">
+        <FrameTicks />
+        <div>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-red-500/10 animate-pulse" />
+            <div className="w-10 h-10 rounded-none bg-ember/10 motion-safe:animate-pulse" />
             <div className="flex-1 space-y-2">
-              <div className="h-3 w-28 rounded bg-white/[0.06] animate-pulse" />
-              <div className="h-2 w-20 rounded bg-white/[0.04] animate-pulse" />
+              <div className="h-3 w-28 rounded-none bg-white/[0.06] motion-safe:animate-pulse" />
+              <div className="h-2 w-20 rounded-none bg-white/[0.04] motion-safe:animate-pulse" />
             </div>
           </div>
         </div>
@@ -490,10 +502,11 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
   // Error state
   if (error) {
     return (
-      <div className={cn(glass.incidentOuter, className)}>
-        <div className={cn(glass.incidentInner, "p-5")}>
-          <div className="flex items-center gap-3 text-red-400">
-            <AlertTriangle className="w-5 h-5" />
+      <div className={cn(panelFrame, "p-5", className)} role="alert">
+        <FrameTicks />
+        <div>
+          <div className="flex items-center gap-3 text-danger">
+            <AlertTriangle aria-hidden="true" className="w-5 h-5" />
             <span className="text-sm font-medium">Failed to load incidents</span>
           </div>
         </div>
@@ -503,31 +516,20 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
 
   return (
     <>
-      {/* Double-Bezel Outer Shell */}
-      <div className={cn(glass.incidentOuter, "relative group", className)}>
-        {/* Ambient border glow */}
-        <div className="absolute inset-0 rounded-[1.25rem] bg-gradient-to-br from-red-500/[0.06] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-
-        {/* Inner Core */}
-        <div className={cn(glass.incidentInner, "relative overflow-hidden")}>
-          {/* Subtle top-edge highlight */}
-          <div className="absolute top-0 left-4 right-4 h-px bg-gradient-to-r from-transparent via-red-400/15 to-transparent pointer-events-none" />
-
+      {/* Single ledger frame; content is separated with hairline rules. */}
+      <div className={cn(panelFrame, className)}>
+        <FrameTicks />
+        <div>
           {/* Header — always visible */}
           <div className="p-3.5 sm:p-4">
             <div className="flex items-center gap-3">
               {/* Severity indicator */}
               <div className="relative flex-shrink-0">
-                <div className={cn(
-                  "w-10 h-10 rounded-xl flex items-center justify-center",
-                  "bg-gradient-to-br from-red-500/20 to-red-600/10",
-                  "border border-red-500/15",
-                  stats.total > 0 && "animate-incident-pulse"
-                )}>
-                  <AlertTriangle className="w-4.5 h-4.5 text-red-400" />
+                <div className="w-10 h-10 flex items-center justify-center bg-surface-2">
+                  <AlertTriangle aria-hidden="true" className={cn("w-5 h-5", stats.total > 0 ? "text-danger" : "text-bone-2")} />
                 </div>
                 {stats.total > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full bg-red-500 text-[9px] font-bold text-white flex items-center justify-center ring-2 ring-[#040605] tabular-nums">
+                  <span className="absolute -top-2 -right-2 min-w-5 h-5 px-1 bg-danger text-[11px] font-mono font-medium text-void flex items-center justify-center tabular-nums">
                     {stats.total > 99 ? "99+" : stats.total}
                   </span>
                 )}
@@ -535,13 +537,13 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
 
               {/* Title + summary */}
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-[13px] sm:text-sm font-semibold text-white tracking-tight">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="font-display text-[clamp(1.25rem,3vw,1.5rem)] font-semibold text-bone leading-tight tracking-[-0.03em]">
                     Safety Incidents
                   </h3>
                   <SeverityDotBar bySeverity={stats.bySeverity} total={stats.total} />
                 </div>
-                <p className="text-[10px] text-white/40 mt-0.5 font-medium tabular-nums">
+                <p className="text-[13px] text-bone-2 mt-0.5 font-medium tabular-nums">
                   {stats.total === 0
                     ? "No incidents in 90 days"
                     : `${stats.total} logged \u00b7 Last 90 days`}
@@ -551,21 +553,21 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
               {/* Expand toggle */}
               <motion.button
                 onClick={() => setExpanded((v) => !v)}
-                className="p-2 rounded-lg hover:bg-white/[0.06] text-white/40 hover:text-white/70 transition-colors active:scale-95"
+                className="min-h-11 min-w-11 p-2 rounded-none hover:bg-white/[0.06] text-bone-2 hover:text-bone transition-colors"
                 aria-label={expanded ? "Collapse incidents" : "Expand incidents"}
                 aria-expanded={expanded}
               >
                 <motion.div
-                  animate={{ rotate: expanded ? 180 : 0 }}
+                  animate={{ rotate: reduceMotion ? 0 : expanded ? 180 : 0 }}
                   transition={springTransition}
                 >
-                  <ChevronDown className="w-4 h-4" />
+                  <ChevronDown aria-hidden="true" className="w-4 h-4" />
                 </motion.div>
               </motion.button>
             </div>
 
             {/* Quick actions row + latest incident preview (collapsed) */}
-            <div className="flex items-center gap-2 mt-3">
+            <div className="flex flex-wrap items-center gap-2 mt-4">
               <button
                 type="button"
                 onClick={async () => {
@@ -585,12 +587,12 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
                 disabled={osha300PreviewLoading}
                 aria-label="Preview and export OSHA 300 log (CSV)"
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold transition-all duration-200 active:scale-[0.97]",
-                  "bg-white/[0.04] border border-white/[0.08] text-white/50 hover:text-white/70 hover:bg-white/[0.07] hover:border-white/[0.12]",
-                  "disabled:opacity-40 focus-visible:outline focus-visible:ring-2 focus-visible:ring-red-400/40"
+                  "inline-flex min-h-11 items-center gap-1.5 px-2.5 py-2 rounded-none text-[13px] font-semibold transition-all duration-200 ",
+                  "bg-white/[0.04] border border-line-dark text-bone-2 hover:text-bone hover:bg-white/[0.07] hover:border-line-dark",
+                  "disabled:bg-surface-3 disabled:text-bone-2 disabled:border-line-dark focus-visible:outline focus-visible:ring-2 focus-visible:ring-ember"
                 )}
               >
-                <Download className="w-3 h-3" aria-hidden />
+                <Download aria-hidden="true" className="w-3 h-3" />
                 OSHA 300
               </button>
 
@@ -599,27 +601,26 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
                 onClick={onLogIncident}
                 aria-label="Log new safety incident"
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-semibold transition-all duration-200 active:scale-[0.97]",
-                  "bg-red-500/15 border border-red-500/20 text-red-300 hover:bg-red-500/25 hover:border-red-500/30",
-                  "shadow-[0_0_12px_rgba(239,68,68,0.08)]"
+                  "inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-none text-[13px] font-semibold transition-colors duration-150",
+                  "bg-ember border border-ember text-void hover:bg-ember/90"
                 )}
               >
-                <Plus className="w-3 h-3" aria-hidden />
+                <Plus aria-hidden="true" className="w-3 h-3" />
                 Log Incident
               </button>
 
               {/* Latest incident preview (collapsed only) */}
               {!expanded && latestIncident && (
                 <motion.button
-                  initial={{ opacity: 0, x: -8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.1, ...itemSpring }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={itemSpring}
                   onClick={() => setSelectedIncident(latestIncident)}
-                  className="flex-1 min-w-0 flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.05] transition-colors text-left"
+                  className="basis-full min-w-0 flex min-h-11 items-center gap-1.5 px-2 py-2 rounded-none bg-white/[0.03] hover:bg-white/[0.06] border border-line-dark transition-colors text-left"
                 >
                   <div className={cn("w-1.5 h-1.5 rounded-full flex-shrink-0", SEVERITY_CONFIG[latestIncident.severity].dotClass)} />
-                  <span className="text-[10px] text-white/50 truncate">{latestIncident.description}</span>
-                  <ChevronRight className="w-2.5 h-2.5 text-white/25 flex-shrink-0 ml-auto" />
+                  <span className="text-[13px] text-bone-2 truncate">{latestIncident.description}</span>
+                  <ChevronRight aria-hidden="true" className="w-2.5 h-2.5 text-bone-2 flex-shrink-0 ml-auto" />
                 </motion.button>
               )}
             </div>
@@ -630,22 +631,22 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
             {expanded && (
               <motion.div
                 key="expanded-content"
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
+                initial={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                animate={reduceMotion ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+                exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
                 transition={springTransition}
                 className="overflow-hidden"
               >
                 <div className="px-3.5 sm:px-4 pb-3.5 sm:pb-4 space-y-3">
                   {/* Separator */}
-                  <div className="h-px bg-gradient-to-r from-transparent via-red-500/15 to-transparent" />
+                  <div className="h-px bg-line-dark" />
 
                   {/* Severity breakdown chips */}
                   <motion.div
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.05, ...itemSpring }}
-                    className="grid grid-cols-5 gap-1.5"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={itemSpring}
+                    className="grid grid-cols-2 gap-2 xs:grid-cols-3 sm:grid-cols-5"
                   >
                     {Object.entries(SEVERITY_CONFIG).map(([key, config]) => {
                       const count = stats.bySeverity[key] || 0;
@@ -653,24 +654,25 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
                         <button
                           key={key}
                           onClick={() => handleFilterChange(filterSeverity === key ? "all" : key)}
+                          aria-pressed={filterSeverity === key}
                           className={cn(
-                            "flex flex-col items-center gap-0.5 py-2 px-1 rounded-lg border transition-all duration-200 active:scale-[0.97]",
+                            "flex flex-col items-center gap-0.5 py-2 px-1 rounded-none border transition-all duration-200 ",
                             filterSeverity === key
-                              ? cn(config.bgClass, config.borderClass, config.glowClass)
+                              ? "bg-ember/10 border-ember"
                               : count > 0
-                              ? "bg-white/[0.03] border-white/[0.06] hover:bg-white/[0.05] hover:border-white/[0.1]"
-                              : "bg-white/[0.02] border-white/[0.03] opacity-40"
+                              ? "bg-white/[0.03] border-line-dark hover:bg-white/[0.05] hover:border-line-dark"
+                              : "bg-transparent border-line-dark"
                           )}
                         >
                           <span className={cn(
                             "text-sm font-bold tabular-nums leading-none",
-                            filterSeverity === key ? config.textClass : count > 0 ? "text-white/70" : "text-white/30"
+                            filterSeverity === key ? "text-bone" : "text-bone-2"
                           )}>
                             {count}
                           </span>
                           <span className={cn(
-                            "text-[8px] font-medium tracking-wide leading-none",
-                            filterSeverity === key ? config.textClass : "text-white/35"
+                            "text-[11px] font-mono font-medium leading-snug",
+                            filterSeverity === key ? "text-bone" : "text-bone-2"
                           )}>
                             {config.label.split(" ")[0]}
                           </span>
@@ -684,60 +686,60 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
                     <motion.div
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      transition={{ delay: 0.1 }}
-                      className="text-center py-6"
+                      transition={itemSpring}
+                      className="border-t border-line-dark py-8 text-center"
                     >
-                      <div className="w-10 h-10 rounded-xl bg-white/[0.03] mx-auto mb-2 flex items-center justify-center">
-                        <AlertTriangle className="w-5 h-5 text-white/15" />
+                      <div className="w-10 h-10 rounded-none bg-white/[0.03] mx-auto mb-2 flex items-center justify-center">
+                        <AlertTriangle aria-hidden="true" className="w-5 h-5 text-bone-2" />
                       </div>
-                      <p className="text-[11px] text-white/35 font-medium">
+                      <p className="text-[13px] text-bone-2 font-medium">
                         {stats.total === 0 ? "No incidents logged in 90 days" : "No incidents match this filter"}
                       </p>
                       {stats.total === 0 && (
                         <button
                           onClick={onLogIncident}
-                          className="mt-2 text-[10px] font-semibold text-red-400/70 hover:text-red-300 transition-colors"
+                          className="mt-2 min-h-11 px-2 text-[13px] font-semibold text-bone underline decoration-ember underline-offset-4 hover:text-bone transition-colors"
                         >
                           Log the first incident
                         </button>
                       )}
                     </motion.div>
                   ) : (
-                    <div className="space-y-1.5">
-                      {paginatedIncidents.map((incident, idx) => {
+                    <div>
+                      {paginatedIncidents.map((incident) => {
                         const sc = SEVERITY_CONFIG[incident.severity];
                         return (
                           <motion.button
                             key={incident.id}
-                            initial={{ opacity: 0, y: 6 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.08 + idx * 0.03, ...itemSpring }}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={itemSpring}
                             onClick={() => setSelectedIncident(incident)}
                             className={cn(
-                              "w-full flex items-center gap-2.5 p-2.5 rounded-xl text-left transition-all duration-200",
-                              "bg-white/[0.02] border border-white/[0.05] hover:bg-white/[0.05] hover:border-white/[0.1]",
-                              "active:scale-[0.99] group/item"
+                              "w-full flex items-center gap-2.5 p-2.5 rounded-none text-left transition-all duration-200",
+                              "border-b border-line-dark hover:bg-surface-2",
+                              " group/item"
                             )}
                           >
                             {/* Severity dot + label */}
                             <div className="flex items-center gap-2 flex-shrink-0">
-                              <div className={cn("w-2 h-2 rounded-full", sc.dotClass, sc.glowClass)} />
-                              <span className={cn("text-[10px] font-semibold w-[52px]", sc.textClass)}>
+                              <div className={cn("w-2 h-2 rounded-full", sc.dotClass)} />
+                              <span className={cn("text-[13px] font-semibold w-[68px]", sc.textClass)}>
                                 {sc.label.split(" ").map(w => w.charAt(0) + w.slice(1).toLowerCase()).join(" ")}
                               </span>
                             </div>
 
                             {/* Description */}
-                            <p className="text-[11px] text-white/50 truncate flex-1 min-w-0 group-hover/item:text-white/65 transition-colors">
+                            <p className="text-[13px] text-bone-2 truncate flex-1 min-w-0 group-hover/item:text-bone transition-colors">
                               {incident.description}
                             </p>
 
                             {/* Date */}
-                            <span className="text-[9px] text-white/30 font-medium tabular-nums flex-shrink-0">
+                            <span className="text-[13px] text-bone-2 font-medium tabular-nums flex-shrink-0">
                               {getRelativeTime(incident.reported_at)}
                             </span>
 
-                            <ChevronRight className="w-3 h-3 text-white/20 flex-shrink-0 group-hover/item:text-white/40 group-hover/item:translate-x-0.5 transition-all" />
+                            <ChevronRight aria-hidden="true" className="w-3 h-3 text-bone-2 flex-shrink-0 group-hover/item:text-bone transition-all" />
                           </motion.button>
                         );
                       })}
@@ -747,33 +749,34 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
                         <motion.div
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
-                          transition={{ delay: 0.2 }}
-                          className="flex items-center justify-between pt-2 border-t border-white/[0.05]"
+                          transition={itemSpring}
+                          className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line-dark"
                         >
                           <button
                             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                             disabled={currentPage === 1}
                             className={cn(
-                              "flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-medium transition-all duration-200 active:scale-[0.97]",
+                              "flex min-h-11 items-center gap-1 px-2.5 py-2 rounded-none text-[13px] font-medium transition-all duration-200 ",
                               currentPage === 1
-                                ? "text-white/20 cursor-not-allowed"
-                                : "text-white/50 hover:text-white/70 hover:bg-white/[0.05]"
+                                ? "text-bone-2 cursor-not-allowed"
+                                : "text-bone-2 hover:text-bone hover:bg-white/[0.05]"
                             )}
                           >
-                            <ChevronLeft className="w-3 h-3" />
+                            <ChevronLeft aria-hidden="true" className="w-3 h-3" />
                             Prev
                           </button>
 
-                          <div className="flex items-center gap-1">
+                          <div className="flex flex-wrap items-center gap-1">
                             {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
                               <button
                                 key={page}
                                 onClick={() => setCurrentPage(page)}
+                                aria-current={page === currentPage ? "page" : undefined}
                                 className={cn(
-                                  "w-6 h-6 rounded-lg text-[10px] font-semibold transition-all duration-200 tabular-nums",
+                                  "min-w-11 h-11 rounded-none text-[13px] font-semibold transition-all duration-200 tabular-nums",
                                   page === currentPage
-                                    ? "bg-red-500/20 text-red-300 border border-red-500/25 shadow-[0_0_8px_rgba(239,68,68,0.1)]"
-                                    : "text-white/40 hover:text-white/60 hover:bg-white/[0.05]"
+                                    ? "bg-ember/10 text-bone border border-ember "
+                                    : "text-bone-2 hover:text-bone hover:bg-white/[0.05]"
                                 )}
                               >
                                 {page}
@@ -785,21 +788,21 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
                             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                             disabled={currentPage === totalPages}
                             className={cn(
-                              "flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-medium transition-all duration-200 active:scale-[0.97]",
+                              "flex min-h-11 items-center gap-1 px-2.5 py-2 rounded-none text-[13px] font-medium transition-all duration-200 ",
                               currentPage === totalPages
-                                ? "text-white/20 cursor-not-allowed"
-                                : "text-white/50 hover:text-white/70 hover:bg-white/[0.05]"
+                                ? "text-bone-2 cursor-not-allowed"
+                                : "text-bone-2 hover:text-bone hover:bg-white/[0.05]"
                             )}
                           >
                             Next
-                            <ChevronRight className="w-3 h-3" />
+                            <ChevronRight aria-hidden="true" className="w-3 h-3" />
                           </button>
                         </motion.div>
                       )}
 
                       {/* Items indicator */}
                       {filteredIncidents.length > ITEMS_PER_PAGE && (
-                        <p className="text-[9px] text-white/25 text-center font-medium tabular-nums">
+                        <p className="text-[13px] text-bone-2 text-center font-medium tabular-nums">
                           {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredIncidents.length)} of {filteredIncidents.length}
                         </p>
                       )}
@@ -816,6 +819,7 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
       <AnimatePresence>
         {selectedIncident && (
           <IncidentDetailModal
+            key={selectedIncident.id}
             incident={selectedIncident}
             onClose={() => setSelectedIncident(null)}
           />
@@ -823,14 +827,15 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
       </AnimatePresence>
 
       {/* OSHA 300 Preview Modal */}
-      {showOsha300Preview &&
-        createPortal(
+      {createPortal(
           <AnimatePresence>
-            <motion.div style={{ zIndex: Z.modal }}
+            {showOsha300Preview && (
+            <motion.div key="osha-preview" style={{ zIndex: Z.modal }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+              transition={itemSpring}
+              className="fixed inset-0 flex items-center justify-center p-4 bg-void/[0.72]"
               onClick={(e) => {
                 if (e.target === e.currentTarget) {
                   setShowOsha300Preview(false);
@@ -839,25 +844,26 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
               }}
             >
               <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: 16 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 16 }}
-                transition={{ type: "spring", stiffness: 350, damping: 30 }}
-                className={cn("w-full max-w-4xl max-h-[90vh] flex flex-col", glass.incidentModal)}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={itemSpring}
+                className={cn("w-full max-w-4xl max-h-[90vh] flex flex-col", panelFrame)}
                 onClick={(e) => e.stopPropagation()}
               >
+                <FrameTicks />
                 {/* Header */}
                 <div className={cn(
-                  "flex items-center justify-between px-5 py-4 border-b border-red-500/10",
-                  "bg-gradient-to-r from-red-500/[0.06] to-transparent"
+                  "flex items-center justify-between px-5 py-4 border-b border-line-dark",
+                  "bg-surface-2"
                 )}>
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-red-500/15 border border-red-500/15 flex items-center justify-center">
-                      <FileText className="w-4 h-4 text-red-400" />
+                    <div className="w-9 h-9 rounded-none bg-surface-2 flex items-center justify-center">
+                      <FileText aria-hidden="true" className="w-4 h-4 text-bone-2" />
                     </div>
                     <div>
-                      <h3 className="text-base font-semibold text-white tracking-tight">OSHA 300 Log Preview</h3>
-                      <p className="text-[10px] text-white/40 mt-0.5">Review before downloading</p>
+                      <h3 className="text-base font-semibold text-bone tracking-tight">OSHA 300 Log Preview</h3>
+                      <p className="text-[13px] text-bone-2 mt-0.5">Review before downloading</p>
                     </div>
                   </div>
                   <button
@@ -866,38 +872,38 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
                       setShowOsha300Preview(false);
                       setOsha300PreviewData(null);
                     }}
-                    className="p-2 rounded-lg hover:bg-white/10 text-white/40 hover:text-white transition-all duration-200 active:scale-95"
+                    className="min-h-11 min-w-11 p-2 rounded-none hover:bg-white/10 text-bone-2 hover:text-bone transition-all duration-200"
                     aria-label="Close preview"
                   >
-                    <X className="w-5 h-5" />
+                    <X aria-hidden="true" className="w-5 h-5" />
                   </button>
                 </div>
 
                 {/* Table Content */}
                 <div className="flex-1 overflow-auto min-h-0 p-5">
                   {osha300PreviewLoading ? (
-                    <div className="flex flex-col items-center justify-center py-16 text-white/50">
-                      <Loader2 className="w-8 h-8 animate-spin text-red-400/60 mb-4" />
+                    <div className="flex flex-col items-center justify-center py-16 text-bone-2">
+                      <Loader2 aria-hidden="true" className="w-8 h-8 animate-spin text-bone-2 mb-4" />
                       <span className="text-sm font-medium">Loading OSHA 300 log...</span>
                     </div>
                   ) : osha300PreviewData?.rows.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-16 text-white/40 text-center max-w-sm mx-auto">
-                      <div className="w-14 h-14 rounded-leaf-sm bg-white/[0.03] flex items-center justify-center mb-4">
-                        <FileText className="w-7 h-7 opacity-30" />
+                    <div className="flex flex-col items-center justify-center py-16 text-bone-2 text-center max-w-sm mx-auto">
+                      <div className="w-14 h-14 rounded-none bg-white/[0.03] flex items-center justify-center mb-4">
+                        <FileText aria-hidden="true" className="w-7 h-7 opacity-30" />
                       </div>
-                      <p className="text-sm font-semibold text-white/60 mb-2">No recordable incidents</p>
-                      <p className="text-xs leading-relaxed">
-                        The OSHA 300 log only includes <strong className="text-white/50">Recordable</strong>, <strong className="text-white/50">Lost Time</strong>, and <strong className="text-white/50">Fatality</strong> incidents from the last 366 days.
+                      <p className="text-sm font-semibold text-bone-2 mb-2">No recordable incidents</p>
+                      <p className="text-[13px] leading-relaxed">
+                        The OSHA 300 log only includes <strong className="text-bone-2">Recordable</strong>, <strong className="text-bone-2">Lost Time</strong>, and <strong className="text-bone-2">Fatality</strong> incidents from the last 366 days.
                       </p>
-                      <p className="text-[10px] mt-3 text-white/30">You can still download a CSV with headers.</p>
+                      <p className="text-[13px] mt-3 text-bone-2">You can still download a CSV with headers.</p>
                     </div>
                   ) : osha300PreviewData ? (
-                    <div className="overflow-x-auto rounded-xl border border-white/[0.06]">
-                      <table className="w-full text-left text-xs border-collapse">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-[13px] border-collapse">
                         <thead>
-                          <tr className="border-b border-white/[0.08] bg-white/[0.02]">
+                          <tr className="border-b border-line-dark bg-white/[0.02]">
                             {OSHA_300_PREVIEW_COLUMNS.map((col) => (
-                              <th key={col.key} className="py-2.5 px-3 text-white/50 whitespace-nowrap text-[11px] uppercase font-mono font-medium tracking-[0.14em]">
+                              <th key={col.key} className="py-2.5 px-3 text-bone-2 whitespace-nowrap text-[13px] uppercase font-mono tracking-[0.12em]">
                                 {col.label}
                               </th>
                             ))}
@@ -909,11 +915,11 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
                               key={row.case_number ?? idx}
                               initial={{ opacity: 0 }}
                               animate={{ opacity: 1 }}
-                              transition={{ delay: idx * 0.02 }}
-                              className="border-b border-white/[0.04] hover:bg-white/[0.02] transition-colors"
+                              transition={itemSpring}
+                              className="border-b border-line-dark hover:bg-white/[0.02] transition-colors"
                             >
                               {OSHA_300_PREVIEW_COLUMNS.map((col) => (
-                                <td key={col.key} className="py-2.5 px-3 text-white/70 max-w-[180px] truncate tabular-nums" title={String(row[col.key] ?? "")}>
+                                <td key={col.key} className="py-2.5 px-3 text-bone-2 max-w-[180px] truncate tabular-nums" title={String(row[col.key] ?? "")}>
                                   {row[col.key] != null ? String(row[col.key]) : "\u2014"}
                                 </td>
                               ))}
@@ -926,14 +932,14 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
                 </div>
 
                 {/* Footer actions */}
-                <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-white/[0.06] bg-black/20">
+                <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-line-dark bg-black/20">
                   <button
                     type="button"
                     onClick={() => {
                       setShowOsha300Preview(false);
                       setOsha300PreviewData(null);
                     }}
-                    className="px-4 py-2.5 rounded-xl text-sm font-medium text-white/50 hover:text-white/70 hover:bg-white/[0.06] transition-all duration-200 active:scale-[0.98]"
+                    className="px-4 py-2.5 rounded-none text-sm font-medium text-bone-2 hover:text-bone hover:bg-white/[0.06] transition-all duration-200"
                   >
                     Close
                   </button>
@@ -958,18 +964,18 @@ export default function SafetyIncidentsList({ onLogIncident, className }: Safety
                       }
                     }}
                     className={cn(
-                      "inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 active:scale-[0.97]",
-                      "bg-red-500/15 text-red-300 border border-red-500/20 hover:bg-red-500/25",
-                      "shadow-[0_0_16px_rgba(239,68,68,0.1)]",
-                      "disabled:opacity-40 disabled:pointer-events-none"
+                      "inline-flex items-center gap-2 px-5 py-2.5 rounded-none text-sm font-semibold transition-all duration-200 ",
+                      "bg-ember text-void border border-ember hover:bg-ember/90",
+                      "disabled:bg-surface-3 disabled:text-bone-2 disabled:border-line-dark disabled:pointer-events-none"
                     )}
                   >
-                    <Download className="w-4 h-4" />
+                    <Download aria-hidden="true" className="w-4 h-4" />
                     Download CSV
                   </button>
                 </div>
               </motion.div>
             </motion.div>
+            )}
           </AnimatePresence>,
           document.body
         )}

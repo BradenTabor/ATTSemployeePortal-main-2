@@ -1,4 +1,4 @@
-import { lazy, ReactNode, Suspense } from "react";
+import { lazy, ReactNode, Suspense, useLayoutEffect, useRef } from "react";
 import { InstrumentBar } from "../components/canopy/InstrumentBar";
 
 // Only renders when a graded test result is waiting; keep its hooks/UI out of the startup bundle.
@@ -25,7 +25,7 @@ interface DashboardLayoutProps {
  *   │ shader survives route changes.            │
  *   │  ┌─────────────────────────────────────┐  │
  *   │  │ InstrumentBar                       │  │
- *   │  │ ───────── vein ─────────            │  │
+ *   │  │ ───────── hairline ─────────        │  │
  *   │  │ <main>                              │  │
  *   │  └─────────────────────────────────────┘  │
  *   │  ◐ Return dock (mounted at router root)   │
@@ -42,24 +42,49 @@ export default function DashboardLayout({
   hideHeader = false,
   pageHeading = false,
 }: DashboardLayoutProps) {
+  const layoutRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const layout = layoutRef.current;
+    const header = headerRef.current;
+    if (!layout || !header || hideHeader) return;
+
+    // Include the border, optional desktop title and iOS safe area in every
+    // sticky consumer's offset. CSS provides the first-paint fallback.
+    const measureHeader = () => {
+      layout.style.setProperty("--app-header-h", `${Math.ceil(header.getBoundingClientRect().height)}px`);
+    };
+    measureHeader();
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measureHeader);
+    observer?.observe(header);
+    window.addEventListener("resize", measureHeader);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measureHeader);
+      layout.style.removeProperty("--app-header-h");
+    };
+  }, [hideHeader]);
+
   return (
-    <div className="relative h-dvh-safe w-full overflow-hidden text-bone-100">
+    <div
+      ref={layoutRef}
+      className={`relative isolate h-dvh-safe w-full overflow-hidden font-body text-bone [--app-section-rail-top:var(--app-header-h)] [--app-section-rail-desktop-top:calc(var(--app-header-h)+16px)] ${hideHeader ? "[--app-header-h:0px]" : "[--app-header-h:calc(56px+env(safe-area-inset-top,0px))] sm:[--app-header-h:calc(64px+env(safe-area-inset-top,0px))]"}`}
+    >
       <div
         data-scroll-container
-        // Padding is floored by the iOS safe-area insets (viewport-fit=cover) so
-        // the InstrumentBar clears the status bar / Dynamic Island in standalone
-        // mode and content never sits under the notch in landscape.
-        className={`relative z-10 h-full overflow-y-auto overflow-x-hidden scroll-container scroll-smooth-touch px-[max(1rem,env(safe-area-inset-left))] sm:px-[max(2rem,env(safe-area-inset-left))] lg:px-[max(3rem,env(safe-area-inset-left))] ${
-          hideHeader
-            ? "pt-[env(safe-area-inset-top)]"
-            : "pt-[max(1.25rem,env(safe-area-inset-top))] sm:pt-[max(1.75rem,env(safe-area-inset-top))]"
-        } pb-6 safe-area-inset-bottom`}
+        // Keep the scroll viewport full-height; content passes cleanly under
+        // the solid dock. Matching bottom padding and scroll padding let final
+        // rows and focused fields clear the dock, safe area and 52px breathing room.
+        // Safe-area top padding belongs inside the opaque header so its
+        // background always paints from y=0, including in standalone mode.
+        className="relative z-10 h-full overflow-y-auto overflow-x-hidden scroll-container scroll-smooth-touch pb-[var(--canopy-dock-clearance)] scroll-pb-[var(--canopy-dock-clearance)] motion-reduce:scroll-auto"
       >
         {!hideHeader && (
-          <InstrumentBar title={title} hideTitle={pageHeading} className="mx-auto mb-8 w-full max-w-[1400px]" />
+          <InstrumentBar ref={headerRef} title={title} hideTitle={pageHeading} className="pt-[env(safe-area-inset-top,0px)]" />
         )}
 
-        <main className="flex w-full flex-col items-center justify-start pb-8">
+        <main className={`relative z-0 mx-auto flex w-full min-w-0 max-w-[1320px] flex-col items-stretch justify-start px-5 sm:px-8 ${hideHeader ? "pt-[env(safe-area-inset-top,0px)]" : "pt-2 sm:pt-6"}`}>
           {title && !pageHeading && <h1 className="sr-only">{title}</h1>}
           {children}
         </main>

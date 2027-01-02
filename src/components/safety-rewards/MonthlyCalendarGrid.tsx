@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { motion } from 'framer-motion';
 import { Check, X, Trophy } from 'lucide-react';
 
 export interface MonthlyCalendarGridProps {
@@ -99,13 +98,19 @@ export default function MonthlyCalendarGrid({
   }, [streakRanges]);
 
   return (
-    <div className="w-full">
+    <div className="relative mx-auto w-full min-w-0 max-w-[1320px] border border-line-light bg-paper p-2 text-ink sm:p-5">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-px text-ink-2">
+        <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+        <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+        <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+        <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+      </span>
       {/* Day name headers */}
-      <div className="grid grid-cols-7 gap-1 mb-1">
+      <div className="mb-2 grid grid-cols-7 gap-1 border-b border-line-light">
         {DAY_NAMES.map((name) => (
           <div
             key={name}
-            className="text-center text-[10px] sm:text-xs font-medium text-white/30 py-1"
+            className="py-2 text-center font-mono text-[11px] text-ink-2"
           >
             {name}
           </div>
@@ -113,7 +118,7 @@ export default function MonthlyCalendarGrid({
       </div>
 
       {/* Day cells */}
-      <div className="grid grid-cols-7 gap-1">
+      <div className="grid grid-cols-7 gap-x-1 gap-y-2">
         {cells.map((cell, i) => {
           if (cell.state === 'empty') {
             return <div key={`blank-${i}`} />;
@@ -137,8 +142,8 @@ export default function MonthlyCalendarGrid({
 
         {/* Trophy cell after last day */}
         <div className="flex items-center justify-center">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#E4EAE1]/10 border border-[#E4EAE1]/20 flex items-center justify-center">
-            <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#E4EAE1]" />
+          <div className="flex h-14 w-full min-w-0 items-center justify-center border border-line-light bg-paper">
+            <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-ink-2" />
           </div>
         </div>
       </div>
@@ -155,7 +160,7 @@ function DayCell({
   state: DayState;
   inStreak: boolean;
 }) {
-  const base = 'w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-xs sm:text-sm relative';
+  const base = 'relative flex h-14 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-none border border-line-light font-mono text-[11px]';
 
   switch (state) {
     case 'claimed':
@@ -163,12 +168,13 @@ function DayCell({
         <div
           className={`${base} ${
             inStreak
-              ? 'bg-emerald-500/25 border-2 border-emerald-400/50 shadow-[0_0_8px_rgba(47,164,90,0.2)]'
-              : 'bg-emerald-500/20 border border-emerald-500/40'
-          } text-emerald-300`}
+              ? 'bg-paper border-ink/50'
+              : 'bg-paper border-line-light'
+          } text-ink`}
         >
+          <span aria-hidden="true" className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-verdant-500" />
           <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          <span className="absolute -bottom-3.5 text-[9px] text-white/30">
+          <span className="text-[11px] leading-none text-ink-2">
             {day}
           </span>
         </div>
@@ -177,10 +183,10 @@ function DayCell({
     case 'missed':
       return (
         <div
-          className={`${base} border border-red-500/30 text-red-400/60`}
+          className={`${base} border-danger/40 text-danger`}
         >
           <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          <span className="absolute -bottom-3.5 text-[9px] text-white/30">
+          <span className="text-[11px] leading-none text-ink-2">
             {day}
           </span>
         </div>
@@ -189,8 +195,8 @@ function DayCell({
     case 'no-announcement':
       return (
         <div className={`${base}`}>
-          <div className="w-2 h-2 rounded-full bg-white/10" />
-          <span className="absolute -bottom-3.5 text-[9px] text-white/20">
+          <div className="h-px w-2 bg-ink-2" />
+          <span className="text-[11px] leading-none text-ink-2">
             {day}
           </span>
         </div>
@@ -198,20 +204,19 @@ function DayCell({
 
     case 'today':
       return (
-        <motion.div
-          animate={{ boxShadow: ['0 0 0 0 rgba(47,164,90,0.3)', '0 0 0 6px rgba(47,164,90,0)', '0 0 0 0 rgba(47,164,90,0.3)'] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className={`${base} border-2 border-emerald-400 text-white font-bold`}
+        <div
+          className={base + " border-ember bg-[color-mix(in_srgb,var(--ember)_10%,var(--surface-1))] font-semibold text-ember"}
+          aria-current="date"
         >
           {day}
-        </motion.div>
+        </div>
       );
 
     case 'future':
       return (
-        <div className={`${base} text-white/20`}>
-          <div className="w-2 h-2 rounded-full bg-white/5" />
-          <span className="absolute -bottom-3.5 text-[9px] text-white/10">
+        <div className={`${base} border-dashed text-ink-2`}>
+          <div className="h-px w-2 bg-ink-3" />
+          <span className="text-[11px] leading-none text-ink-2">
             {day}
           </span>
         </div>

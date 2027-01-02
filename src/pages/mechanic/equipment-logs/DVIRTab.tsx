@@ -8,6 +8,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   ChevronRight,
+  ChevronDown,
   X,
   Images,
   FileSignature,
@@ -25,8 +26,6 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { supabase } from "../../../lib/supabaseClient";
-import TableSkeleton from "../../../components/skeletons/TableSkeleton";
-import CardListSkeleton from "../../../components/skeletons/CardListSkeleton";
 import { AdvancedPagination } from "../../../components/ui/AdvancedPagination";
 import { DateRangeChips } from "../../../components/ui/QuickFilterChips";
 import { DataExporter, generateFilename, type ExportMetadata } from "../../../lib/exportUtils";
@@ -44,16 +43,61 @@ import {
   hasMechanicUpdate,
   formatDateTime,
 } from "./helpers";
-import {
-  ScrollRevealSection,
-} from "./animations";
-import {
-  listItemVariants,
-  listItemVariantsReduced,
-  detailTransition,
-  detailTransitionReduced,
-} from "../../../lib/animationVariants";
 import { dvirExportColumns, DVIR_PDF_EXPORT_COLUMNS } from "./exportColumns";
+
+const PANEL = "relative min-w-0 border border-line-light bg-paper text-ink";
+const INSET = "min-w-0 border border-line-light bg-paper-2 p-4";
+const FIELD = "min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper px-3 py-3 text-sm text-ink placeholder:text-ink-2 focus:border-ember focus-visible:outline-ember transition-colors motion-reduce:transition-none";
+const SECONDARY = "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border border-line-dark bg-surface-1 px-4 py-3 text-sm text-bone transition-colors hover:bg-surface-2 hover:border-bone-3 focus-visible:outline-ember disabled:border-dashed motion-reduce:transition-none";
+const PAPER_ACTION = "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border border-line-light bg-paper px-3 py-2 text-sm text-ink transition-colors hover:bg-paper-3 hover:border-ink-2 focus-visible:outline-ember motion-reduce:transition-none";
+
+function FrameTicks({ paper = false }: { paper?: boolean }) {
+  return (
+    <span aria-hidden="true" className={`pointer-events-none absolute inset-px !m-0 ${paper ? "text-ink-2" : "text-bone-2"}`}>
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
+// These shared controls keep their existing callbacks and pagination behavior.
+const SHARED_CONTROL_STYLES = `
+  [data-dvir-canopy] .dvir-ranges { min-width: 0; max-width: 100%; }
+  [data-dvir-canopy] .dvir-ranges > div { flex-wrap: wrap; }
+  [data-dvir-canopy] .dvir-ranges button {
+    min-height: 44px; border: 1px solid var(--line-dark); border-radius: 0;
+    background: var(--surface-1); color: var(--bone); box-shadow: none;
+    font-family: var(--font-mono); font-size: 11px;
+  }
+  [data-dvir-canopy] .dvir-ranges button:is([class*="bg-amber"], [aria-pressed="true"]) {
+    border-color: var(--ember); background: rgba(255,61,0,.1); color: var(--ember);
+  }
+  [data-dvir-canopy] .dvir-pagination { --canopy-disabled-text: var(--ink-2); }
+  [data-dvir-canopy] .dvir-pagination :is(button, select) {
+    min-height: 44px; min-width: 44px; border: 1px solid var(--line-light);
+    border-radius: 0; background-color: var(--paper); color: var(--ink);
+    box-shadow: none;
+  }
+  [data-dvir-canopy] .dvir-pagination :is(span, label, p) { color: var(--ink-2); }
+  [data-dvir-canopy] .dvir-pagination button:is([class*="bg-amber"], [aria-current="page"]) {
+    border-color: var(--ember); background-color: rgba(255,61,0,.1); color: var(--ember);
+  }
+  [data-dvir-canopy] .dvir-pagination select {
+    appearance: none; padding-right: 2.25rem; color-scheme: light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23272625' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right .75rem center;
+  }
+  [data-dvir-canopy] .dvir-pagination :disabled {
+    border-color: var(--line-light) !important; color: var(--ink-2) !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-dvir-canopy] *, [data-dvir-canopy] *::before, [data-dvir-canopy] *::after {
+      animation: none !important; transition: none !important;
+    }
+  }
+`;
 
 interface DVIRTabProps {
   dvirReports: DVIRReport[];
@@ -327,702 +371,297 @@ export function DVIRTab({
 
   const dvirTotalPages = Math.max(1, Math.ceil(dvirTotalCount / dvirPageSize));
 
+  const fade = {
+    initial: prefersReducedMotion ? false as const : { opacity: 0.84 },
+    animate: { opacity: 1 },
+    exit: { opacity: 0 },
+    transition: { duration: 0.15 },
+  };
+
   return (
-    <div className="space-y-4">
-      {/* DVIR FILTER BAR */}
-      <ScrollRevealSection delay={0}>
-        <motion.div 
-          layout
-          className="rounded-leaf-sm border-2 border-orange-600/40 bg-gradient-to-br from-gray-900 via-orange-950/50 to-gray-900 p-4 shadow-xl shadow-orange-500/10"
-        >
-          <div className="flex flex-col gap-4">
-            {/* Primary filters row */}
-            <div className="flex flex-col sm:flex-row gap-3">
-              {/* Status toggle */}
-              <div className="flex gap-1.5 p-1.5 bg-gray-950 rounded-xl border border-gray-800 hover:scale-[1.02]">
-                {[
-                  { id: "failed" as const, label: "Need Review", shortLabel: "Review", icon: AlertTriangle, count: failedDvirCount, activeGradient: "from-rose-600 to-red-700", activeBorder: "border-rose-400/50", inactiveIcon: "text-rose-400" },
-                  { id: "passed" as const, label: "Passed", shortLabel: "Pass", icon: CheckCircle2, count: passedDvirCount, activeGradient: "from-emerald-600 to-green-700", activeBorder: "border-emerald-400/50", inactiveIcon: "text-emerald-400" },
-                ].map(({ id, label, shortLabel, icon: Icon, count, activeGradient, activeBorder, inactiveIcon }) => (
-                  <motion.button
-                    key={id}
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => { setDvirStatus(id); setDvirPage(1); }}
-                    className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-bold transition-all duration-300 ${
-                      dvirStatus === id
-                        ? `bg-gradient-to-r ${activeGradient} text-white shadow-lg border ${activeBorder}`
-                        : "text-gray-400 hover:text-white hover:bg-gray-800/50 border border-transparent"
-                    }`}
-                  >
-                    <Icon className={`w-4 h-4 ${dvirStatus === id ? "text-white" : inactiveIcon}`} />
-                    <span className="hidden sm:inline">{label}</span>
-                    <span className="sm:hidden">{shortLabel}</span>
-                    <motion.span 
-                      key={count}
-                      initial={{ scale: 0.8 }}
-                      animate={{ scale: 1 }}
-                      className={`px-2 py-0.5 rounded-md text-[10px] font-black ${dvirStatus === id ? "bg-white/30" : "bg-gray-800 text-gray-400"}`}
-                    >
-                      {count}
-                    </motion.span>
-                  </motion.button>
-                ))}
-              </div>
-              
-              {/* Search */}
-              <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-orange-400" />
-                <input
-                  type="text"
-                  placeholder="Search truck # or driver name..."
-                  value={dvirSearch}
-                  onChange={(e) => { setDvirSearch(e.target.value); setDvirPage(1); }}
-                  className="w-full bg-gray-950 border-2 border-gray-800 rounded-xl pl-11 pr-11 py-2.5 text-sm text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 focus-visible:border-orange-500/50 transition-all"
-                />
-                {dvirSearch && (
-                  <motion.button 
-                    initial={{ scale: 0, rotate: -180 }}
-                    animate={{ scale: 1, rotate: 0 }}
-                    onClick={() => { setDvirSearch(""); setDvirPage(1); }} 
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors p-1.5 rounded-lg hover:bg-gray-800"
-                    aria-label="Clear search"
-                  >
-                    <X className="w-4 h-4" />
-                  </motion.button>
-                )}
-              </div>
-              
-              {/* Actions */}
-              <div className="flex gap-2">
-                <motion.button
-                  whileHover={{ scale: 1.08, rotate: 180 }}
-                  whileTap={{ scale: 0.92 }}
-                  onClick={onRefresh}
-                  disabled={dvirLoading}
-                  className="p-3 rounded-xl bg-gradient-to-br from-orange-600 to-amber-700 border border-orange-400/50 text-white hover:shadow-lg hover:shadow-orange-500/30 disabled:opacity-50 transition-all"
-                  title="Refresh data"
+    <div data-dvir-canopy className="min-w-0 space-y-6">
+      <style>{SHARED_CONTROL_STYLES}</style>
+      <section aria-label="DVIR filters" className="relative border border-line-dark bg-surface-1 p-4 sm:p-5">
+        <FrameTicks />
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3 xl:flex-row">
+            <div className="grid grid-cols-2 gap-1 border border-line-dark bg-void p-1">
+              {[
+                { id: "failed" as const, label: "Need Review", shortLabel: "Review", icon: AlertTriangle, count: failedDvirCount },
+                { id: "passed" as const, label: "Passed", shortLabel: "Pass", icon: CheckCircle2, count: passedDvirCount },
+              ].map(({ id, label, shortLabel, icon: Icon, count }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => { setDvirStatus(id); setDvirPage(1); }}
+                  aria-pressed={dvirStatus === id}
+                  className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-2 border px-3 py-2 text-sm transition-colors motion-reduce:transition-none ${dvirStatus === id ? "border-ember bg-ember/10 text-ember" : "border-transparent text-bone-2 hover:border-line-dark hover:bg-surface-2 hover:text-bone"}`}
                 >
-                  <RefreshCw className={`w-4 h-4 ${dvirLoading ? "animate-spin" : ""}`} />
-                </motion.button>
-                
-                {/* Export Dropdown */}
-                <div className="relative group hover:scale-[1.02]">
-                  <motion.button
-                    whileTap={{ scale: 0.98 }}
-                    disabled={isExporting || filteredDvirReports.length === 0}
-                    className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 border border-blue-400/50 text-white text-xs font-bold hover:shadow-lg hover:shadow-blue-500/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                  >
-                    {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                    <span className="hidden sm:inline">Export</span>
-                  </motion.button>
-                  <div className="absolute right-0 top-full mt-2 w-40 bg-gray-950 border-2 border-gray-800 rounded-xl shadow-2xl shadow-black/50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-20 overflow-hidden">
-                    <button type="button" onClick={() => handleExportDvir("csv")} disabled={isExporting} aria-label="Export DVIR as CSV" className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-300 hover:text-white hover:bg-orange-600/20 transition-colors min-h-[44px] focus-visible:outline focus-visible:ring-2 focus-visible:ring-orange-400/50 focus-visible:ring-inset">
-                      <FileSpreadsheet className="w-4 h-4 text-orange-400" aria-hidden /> CSV
-                    </button>
-                    <button type="button" onClick={() => handleExportDvir("excel")} disabled={isExporting} aria-label="Export DVIR as Excel" className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-300 hover:text-white hover:bg-orange-600/20 transition-colors border-t border-gray-800 min-h-[44px] focus-visible:outline focus-visible:ring-2 focus-visible:ring-orange-400/50 focus-visible:ring-inset">
-                      <Table className="w-4 h-4 text-orange-400" aria-hidden /> Excel
-                    </button>
-                    <button type="button" onClick={() => handleExportDvir("pdf")} disabled={isExporting} aria-label="Export DVIR as PDF" className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-300 hover:text-white hover:bg-orange-600/20 transition-colors border-t border-gray-800 min-h-[44px] focus-visible:outline focus-visible:ring-2 focus-visible:ring-orange-400/50 focus-visible:ring-inset">
-                      <FileDown className="w-4 h-4 text-orange-400" aria-hidden /> PDF
-                    </button>
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="hidden sm:inline">{label}</span><span className="sm:hidden">{shortLabel}</span>
+                  <span className="border border-current px-1.5 py-0.5 font-mono text-[11px]">{count}</span>
+                </button>
+              ))}
+            </div>
+            <div className="relative min-w-0 flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden="true" />
+              <input type="text" placeholder="Search truck # or driver name..." aria-label="Search truck number or driver name" value={dvirSearch}
+                onChange={(e) => { setDvirSearch(e.target.value); setDvirPage(1); }}
+                className={`${FIELD} h-full pl-10 pr-12`} />
+              {dvirSearch && (
+                <button type="button" onClick={() => { setDvirSearch(""); setDvirPage(1); }} aria-label="Clear search"
+                  className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-ink-2 hover:text-ink focus-visible:outline-ember">
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+            <div className="flex gap-2">
+              <button type="button" onClick={onRefresh} disabled={dvirLoading} title="Refresh data" aria-label="Refresh data" className={SECONDARY}>
+                <RefreshCw className={`h-4 w-4 ${dvirLoading ? "motion-safe:animate-spin" : ""}`} aria-hidden="true" />
+              </button>
+              <div className="group relative">
+                <button type="button" disabled={isExporting || filteredDvirReports.length === 0} className={SECONDARY}>
+                  {isExporting ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />}
+                  <span>Export</span><ChevronDown className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <div className="invisible absolute left-0 top-full z-20 w-44 pt-2 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 motion-reduce:transition-none xl:left-auto xl:right-0">
+                  <div className="relative border border-line-dark bg-surface-1 p-1">
+                    <FrameTicks />
+                    <button type="button" onClick={() => handleExportDvir("csv")} disabled={isExporting} aria-label="Export DVIR as CSV" className={`${SECONDARY} w-full justify-start border-transparent`}><FileSpreadsheet className="h-4 w-4" aria-hidden />CSV</button>
+                    <button type="button" onClick={() => handleExportDvir("excel")} disabled={isExporting} aria-label="Export DVIR as Excel" className={`${SECONDARY} w-full justify-start border-x-transparent border-b-transparent`}><Table className="h-4 w-4" aria-hidden />Excel</button>
+                    <button type="button" onClick={() => handleExportDvir("pdf")} disabled={isExporting} aria-label="Export DVIR as PDF" className={`${SECONDARY} w-full justify-start border-x-transparent border-b-transparent`}><FileDown className="h-4 w-4" aria-hidden />PDF</button>
                   </div>
                 </div>
               </div>
             </div>
-            
-            {/* Advanced filters row - collapsible */}
-            <AnimatePresence>
-              {showFilters && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="overflow-hidden"
-                >
-                  <div className="pt-4 border-t-2 border-gray-800 flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-orange-600/20 border border-orange-500/30">
-                      <Calendar className="w-4 h-4 text-orange-400" />
-                      <span className="text-xs font-semibold text-orange-200">Date Range:</span>
-                    </div>
-                    <DateRangeChips
-                      activeRange={dvirDateRange}
-                      onRangeChange={(range) => { setDvirDateRange(range); setDvirPage(1); }}
-                      variant="amber"
-                    />
+          </div>
+          <AnimatePresence initial={false}>
+            {showFilters && (
+              <motion.div key="date-filters" {...fade} className="flex min-w-0 flex-col gap-3 border-t border-line-dark pt-4">
+                <p className="type-instrument flex items-center gap-2 text-bone-2"><Calendar className="h-4 w-4" aria-hidden="true" />Date Range:</p>
+                <div className="dvir-ranges">
+                  <DateRangeChips activeRange={dvirDateRange} onRangeChange={(range) => { setDvirDateRange(range); setDvirPage(1); }} variant="amber" />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+        <AnimatePresence initial={false}>
+          {exportSuccess && <motion.div key="export-success" {...fade} role="status" className="mt-4 flex items-center gap-3 border border-line-dark bg-surface-2 px-4 py-3 text-sm text-bone"><span className="h-2 w-2 shrink-0 rounded-full bg-verdant-500" aria-hidden="true" /><CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />{exportSuccess}</motion.div>}
+        </AnimatePresence>
+      </section>
+
+      {dvirLoading && (
+        <div role="status" aria-label="Loading DVIR reports" className={`${PANEL} space-y-3 p-5`}>
+          <FrameTicks paper /><span className="type-instrument text-ink-2">Loading DVIR reports</span>
+          {Array.from({ length: 5 }, (_, index) => <div key={index} className="flex min-h-16 items-center gap-4 border border-line-light bg-paper-2 px-4"><span className="h-3 w-3 bg-ink/20" /><span className="h-3 w-1/3 bg-ink/20" /><span className="ml-auto h-3 w-1/5 bg-ink/20" /></div>)}
+        </div>
+      )}
+      {dvirError && <div role="alert" className="relative border border-danger bg-surface-1 px-5 py-4 text-sm text-bone"><FrameTicks /><AlertTriangle className="mb-2 h-5 w-5 text-danger" aria-hidden="true" />{dvirError}</div>}
+      {!dvirLoading && !dvirError && (
+        <div className="grid min-w-0 items-start gap-6 lg:grid-cols-3">
+          <section aria-label="DVIR reports" className={`${PANEL} flex flex-col`}>
+            <FrameTicks paper />
+            <div className="flex items-center gap-3 border-b border-line-light px-4 py-4">
+              <span className={`h-2 w-2 shrink-0 rounded-full ${dvirStatus === "failed" ? "bg-danger" : "bg-verdant-500"}`} aria-hidden="true" />
+              <h2 className="type-instrument text-ink">{dvirStatus === "failed" ? "Need Review" : "Passed"}</h2>
+              <span className="ml-auto border border-line-light px-2 py-1 font-mono text-[11px] text-ink">{filteredDvirReports.length}</span>
+            </div>
+            <div className="max-h-[420px] flex-1 overflow-y-auto">
+              {filteredDvirReports.length === 0 ? (
+                <div className="px-5 py-10 text-center">
+                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center border border-line-light bg-paper-2 text-ink-2">
+                    {dvirSearch ? <Search className="h-6 w-6" aria-hidden="true" /> : dvirStatus === "failed" ? <CheckCircle2 className="h-6 w-6" aria-hidden="true" /> : <ClipboardList className="h-6 w-6" aria-hidden="true" />}
                   </div>
+                  <p className="type-novel text-xl text-ink">{dvirSearch ? "No matches found" : dvirStatus === "failed" ? "All clear!" : "No records"}</p>
+                  <p className="mt-2 text-sm text-ink-2">{dvirSearch ? "Try a different search term" : dvirStatus === "failed" ? "No DVIRs need review" : "No passed DVIRs yet"}</p>
+                </div>
+              ) : filteredDvirReports.map((report) => {
+                const { allFails } = getFailedDVIRItems(report);
+                const status = getDVIRStatus(report);
+                const mechanicFlag = hasMechanicUpdate(report);
+                const isSelected = report.id === selectedDvirId;
+                return (
+                  <button key={report.id} type="button" onClick={() => setSelectedDvirId(isSelected ? null : report.id)} aria-pressed={isSelected}
+                    className={`group flex min-h-20 w-full min-w-0 items-start gap-3 border px-4 py-4 text-left transition-colors motion-reduce:transition-none ${isSelected ? "relative border-ember bg-ember/10 text-ember" : "border-x-transparent border-b-line-light border-t-transparent bg-paper text-ink hover:bg-paper-2"}`}>
+                    <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${status === "failed" ? "bg-danger" : "bg-verdant-500"}`} aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="break-words text-sm font-semibold">{report.truck_number || "N/A"}</span>
+                        {mechanicFlag && <span className="type-instrument inline-flex items-center gap-1 border border-line-light px-1.5 py-1 text-ink"><CheckCircle2 className="h-3 w-3" aria-hidden="true" />Fixed</span>}
+                      </div>
+                      <p className="mt-2 break-words text-sm text-ink-2">{report.drivers_name || "Unknown"}</p>
+                      <p className="mt-1 font-mono text-[11px] leading-relaxed text-ink-2">{formatDateTime(report.created_at)}</p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      {allFails.length > 0 && <span className="border border-danger/50 px-2 py-1 font-mono text-[11px] text-ink">{allFails.length}</span>}
+                      <ChevronRight className={`h-4 w-4 ${isSelected ? "rotate-90 text-ember" : "text-ink-2"}`} aria-hidden="true" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+            {dvirTotalCount > 0 && (
+              <div className="dvir-pagination min-w-0 border-t border-line-light bg-paper-2 px-3 py-3">
+                <AdvancedPagination currentPage={dvirPage} totalPages={dvirTotalPages} totalItems={dvirTotalCount} pageSize={dvirPageSize} onPageChange={setDvirPage}
+                  onPageSizeChange={(size) => { setDvirPageSize(size); setDvirPage(1); }} pageSizeOptions={[10, 15, 25, 50]} variant="amber" compact />
+              </div>
+            )}
+          </section>
+
+          <div className="min-w-0 lg:col-span-2">
+            <AnimatePresence initial={false} mode="wait">
+              {!selectedDvir ? (
+                <motion.div key="empty-state" {...fade} className="relative flex min-h-[300px] flex-col items-center justify-center border border-line-dark bg-surface-1 px-5 py-8 text-center">
+                  <FrameTicks />
+                  <ClipboardList className="mb-5 h-10 w-10 text-bone-2" aria-hidden="true" />
+                  <h2 className="type-novel text-2xl text-bone">Select a DVIR Report</h2>
+                  <p className="mt-3 max-w-sm text-sm leading-relaxed text-bone-2">Choose a report from the list to view details and record fixes</p>
+                </motion.div>
+              ) : (
+                <motion.div key={selectedDvirId} {...fade} className="min-w-0 space-y-6">
+                  <section aria-label="Report Details" className={PANEL}>
+                    <FrameTicks paper />
+                    <div className="border-b border-line-dark bg-surface-1 px-5 py-5 text-bone">
+                      <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="flex min-w-0 items-start gap-3">
+                          <Truck className="mt-1 h-6 w-6 shrink-0 text-bone-2" aria-hidden="true" />
+                          <div className="min-w-0">
+                            <h2 className="type-novel break-words text-2xl text-bone">Truck {selectedDvir.truck_number || "N/A"}</h2>
+                            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-bone-2">
+                              <span className="break-words">{selectedDvir.drivers_name || "Unknown"}</span>
+                              <span className="font-mono text-[11px] leading-5">{selectedDvir.mileage?.toLocaleString() || "—"} mi</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 flex-wrap gap-2">
+                          {hasMechanicUpdate(selectedDvir) && <span className="type-instrument inline-flex items-center gap-2 border border-line-dark px-2 py-2 text-bone"><Wrench className="h-3.5 w-3.5" aria-hidden="true" />Fixed</span>}
+                          <span className="type-instrument inline-flex items-center gap-2 border border-line-dark px-2 py-2 text-bone">
+                            <span className={`h-1.5 w-1.5 rounded-full ${getDVIRStatus(selectedDvir) === "failed" ? "bg-danger" : "bg-verdant-500"}`} aria-hidden="true" />
+                            {getDVIRStatus(selectedDvir) === "failed" ? <><AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />Needs Review</> : <><CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />Passed</>}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-5 px-4 py-5 sm:px-5">
+                      {(() => {
+                        const { vehicleFails, aerialFails, allFails } = getFailedDVIRItems(selectedDvir);
+                        if (allFails.length === 0) {
+                          return <div className={`${INSET} flex items-start gap-3`}><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-verdant-500" aria-hidden="true" /><div><p className="font-semibold text-ink">All items passed inspection</p><p className="mt-1 text-sm text-ink-2">No issues detected during review</p></div></div>;
+                        }
+                        return (
+                          <div className="space-y-4">
+                            <div className="flex items-start gap-3 border border-danger/50 bg-paper-2 p-4">
+                              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
+                              <div><p className="font-semibold text-ink">{allFails.length} Failed Item{allFails.length !== 1 ? "s" : ""}</p><p className="mt-1 text-sm text-ink-2">Requires mechanic attention</p></div>
+                            </div>
+                            <div className="grid gap-4 sm:grid-cols-2">
+                              {vehicleFails.length > 0 && <div className={`${INSET} max-h-48 overflow-y-auto`}><h3 className="type-instrument mb-3 text-ink-2">Vehicle / Trailer</h3><ul className="space-y-2">{vehicleFails.map((label) => <li key={label} className="flex items-start gap-2 text-sm text-ink"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-danger" aria-hidden="true" />{label}</li>)}</ul></div>}
+                              {aerialFails.length > 0 && <div className={`${INSET} max-h-48 overflow-y-auto`}><h3 className="type-instrument mb-3 text-ink-2">Aerial Lift</h3><ul className="space-y-2">{aerialFails.map((label) => <li key={label} className="flex items-start gap-2 text-sm text-ink"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-danger" aria-hidden="true" />{label}</li>)}</ul></div>}
+                            </div>
+                          </div>
+                        );
+                      })()}
+
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <div className={INSET}><h3 className="type-instrument mb-3 flex items-center gap-2 text-ink-2"><ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />Driver Notes</h3><p className="line-clamp-2 break-words text-sm text-ink">{selectedDvir.notes?.trim() || "No notes provided"}</p></div>
+                        <div className={INSET}><h3 className="type-instrument mb-3 flex items-center gap-2 text-ink-2"><Truck className="h-3.5 w-3.5" aria-hidden="true" />Vehicle Info</h3><div className="grid gap-2 text-sm text-ink-2"><p className="break-words">Chipper: <span className="font-semibold text-ink">{selectedDvir.chipper_number || "—"}</span></p><p className="break-words">Trailer: <span className="font-semibold text-ink">{selectedDvir.trailer_number || "—"}</span></p></div></div>
+                      </div>
+                      {hasMechanicUpdate(selectedDvir) && (
+                        <div className={INSET}>
+                          <h3 className="type-instrument mb-3 flex items-center gap-2 text-ink-2"><span className="h-1.5 w-1.5 rounded-full bg-verdant-500" aria-hidden="true" /><Wrench className="h-3.5 w-3.5" aria-hidden="true" />Mechanic Fix Applied</h3>
+                          <p className="break-words font-semibold text-ink">{selectedDvir.deficiency_corrected || "—"}</p>
+                          {selectedDvir.mechanic_remarks && <p className="mt-3 break-words border-t border-line-light pt-3 text-sm text-ink-2">Remarks: {selectedDvir.mechanic_remarks}</p>}
+                          {selectedDvir.mechanic_date && <p className="mt-2 font-mono text-[11px] text-ink-2">Date: {selectedDvir.mechanic_date}</p>}
+                        </div>
+                      )}
+                      <details className="group min-w-0 border border-line-light">
+                        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 bg-paper-2 px-4 py-3 text-sm font-semibold text-ink hover:bg-paper-3"><span className="flex items-center gap-2"><ListChecks className="h-4 w-4 shrink-0 text-ink-2" aria-hidden="true" />Full Checklist Review</span><ChevronRight className="h-4 w-4 shrink-0 group-open:rotate-90" aria-hidden="true" /></summary>
+                        <div className="grid gap-3 p-3 sm:grid-cols-2">
+                          <div className={INSET}><h3 className="type-instrument mb-3 text-ink-2">Vehicle / Trailer</h3><div className="max-h-52 space-y-1 overflow-y-auto">
+                            {VEHICLE_TRAILER_ITEMS.map((item) => {
+                              const value = selectedDvir.vehicle_trailer_checklist?.[item.id];
+                              const status = value === "P" ? "pass" : value === "F" ? "fail" : value === "N/A" ? "na" : "pending";
+                              return <div key={item.id} className="flex items-start justify-between gap-3 border-b border-line-light py-2 text-sm text-ink"><span>{item.label}</span><span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${status === "pass" ? "bg-verdant-500" : status === "fail" ? "bg-danger" : status === "na" ? "bg-ink-2" : "bg-ink-3"}`} aria-label={status} /></div>;
+                            })}
+                          </div></div>
+                          <div className={INSET}><h3 className="type-instrument mb-3 text-ink-2">Aerial Lift</h3><div className="max-h-52 space-y-1 overflow-y-auto">
+                            {AERIAL_LIFT_ITEMS.map((item) => {
+                              const value = selectedDvir.aerial_checklist?.[item.id];
+                              const status = value === "P" ? "pass" : value === "F" ? "fail" : value === "N/A" ? "na" : "pending";
+                              return <div key={item.id} className="flex items-start justify-between gap-3 border-b border-line-light py-2 text-sm text-ink"><span>{item.label}</span><span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${status === "pass" ? "bg-verdant-500" : status === "fail" ? "bg-danger" : status === "na" ? "bg-ink-2" : "bg-ink-3"}`} aria-label={status} /></div>;
+                            })}
+                          </div></div>
+                        </div>
+                      </details>
+                      <details className="group min-w-0 border border-line-light">
+                        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 bg-paper-2 px-4 py-3 text-sm font-semibold text-ink hover:bg-paper-3"><span className="flex items-center gap-2"><Images className="h-4 w-4 shrink-0 text-ink-2" aria-hidden="true" />Photos ({dvirMediaEntries.length})</span><ChevronRight className="h-4 w-4 shrink-0 group-open:rotate-90" aria-hidden="true" /></summary>
+                        {dvirMediaEntries.length === 0 ? <p className="px-4 py-3 text-sm text-ink-2">No photos uploaded</p> : <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3">{dvirMediaEntries.map((media) => <a key={media.label} href={media.url} target="_blank" rel="noopener noreferrer" className="block min-w-0 border border-line-light bg-paper-2 hover:border-ink-2"><img loading="lazy" src={media.url} alt={media.label} className="h-24 w-full object-cover" /><div className="truncate px-2 py-3 text-xs text-ink">{media.label}</div></a>)}</div>}
+                      </details>
+                      <details className="group min-w-0 border border-line-light">
+                        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 bg-paper-2 px-4 py-3 text-sm font-semibold text-ink hover:bg-paper-3"><span className="flex items-center gap-2"><FileSignature className="h-4 w-4 shrink-0 text-ink-2" aria-hidden="true" />Signatures ({dvirSignatureEntries.length})</span><ChevronRight className="h-4 w-4 shrink-0 group-open:rotate-90" aria-hidden="true" /></summary>
+                        {dvirSignatureEntries.length === 0 ? <p className="px-4 py-3 text-sm text-ink-2">No signatures</p> : <div className="grid gap-3 p-3 sm:grid-cols-2">{dvirSignatureEntries.map((sig) => "url" in sig && sig.url ? <a key={sig.label} href={sig.url} target="_blank" rel="noopener noreferrer" className="min-w-0 border border-line-light bg-paper-2 p-3 hover:border-ink-2"><div className="type-instrument mb-2 text-ink-2">{sig.label}</div><img loading="lazy" src={sig.url} alt={sig.label} className="h-20 w-full bg-paper object-contain" /></a> : <div key={sig.label} className={INSET}><div className="type-instrument mb-2 text-ink-2">{sig.label}</div><p className="break-words text-sm text-ink">{sig.text ?? "—"}</p></div>)}</div>}
+                      </details>
+                    </div>
+                  </section>
+
+                  <section aria-label="Record Mechanic Fix" className={`${PANEL} [--canopy-disabled-text:var(--ink-2)]`}>
+                    <FrameTicks paper />
+                    <div className="flex items-start gap-3 border-b border-line-light bg-paper-2 px-5 py-5">
+                      <Wrench className="mt-1 h-5 w-5 shrink-0 text-ink-2" aria-hidden="true" />
+                      <div><h2 className="type-novel text-2xl text-ink">Record Mechanic <span className="type-editorial-alt">Fix</span></h2><p className="mt-2 text-sm text-ink-2">Document repair work and parts used</p></div>
+                    </div>
+                    <div className="space-y-5 px-4 py-5 sm:px-5">
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <div><label htmlFor="dvir-fix-truck" className="type-instrument mb-2 block text-ink-2">Truck #</label><input id="dvir-fix-truck" value={dvirUpdateTruckNumber} onChange={(e) => setDvirUpdateTruckNumber(e.target.value)} placeholder="e.g., 101" className={FIELD} /></div>
+                        <div><label htmlFor="dvir-fix-date" className="type-instrument mb-2 block text-ink-2">Date</label><div className="relative group"><ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden="true" /><input id="dvir-fix-date" type="date" value={dvirUpdateDate} onChange={(e) => setDvirUpdateDate(e.target.value)} className={`${FIELD} pr-9 [color-scheme:light]`} /></div></div>
+                      </div>
+                      <div><label htmlFor="dvir-fix-applied" className="type-instrument mb-2 block text-ink-2">Fix Applied <span className="text-[#9D2026]">*</span></label><textarea id="dvir-fix-applied" value={dvirUpdateDeficiency} onChange={(e) => setDvirUpdateDeficiency(e.target.value)} rows={2} placeholder="What was done? E.g., Replaced brake pads..." className={`${FIELD} resize-y`} /></div>
+                      <div><label htmlFor="dvir-fix-cost" className="type-instrument mb-2 block text-ink-2">Repair Cost <span>(Optional)</span></label><div className="relative"><DollarSign className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-2" aria-hidden="true" /><input id="dvir-fix-cost" type="number" step="0.01" min="0" value={dvirUpdateCost} onChange={(e) => setDvirUpdateCost(e.target.value)} placeholder="0.00" className={`${FIELD} pl-10`} /></div></div>
+
+                      <div>
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                          <span className="type-instrument text-ink-2">Parts Used <span>(Optional)</span></span>
+                          <button type="button" onClick={handleAddDvirPart} className={PAPER_ACTION}><Plus className="h-4 w-4" aria-hidden="true" />Add Part</button>
+                        </div>
+                        <AnimatePresence initial={false} mode="popLayout">
+                          {dvirUpdateParts.length > 0 ? (
+                            <motion.div key="parts-list" {...fade} className="space-y-3">
+                              {dvirUpdateParts.map((part, index) => (
+                                <div key={index} className="flex min-w-0 items-start gap-2 border border-line-light bg-paper-2 p-3">
+                                  <div className="grid min-w-0 flex-1 grid-cols-2 gap-2">
+                                    <input type="text" placeholder="Part name" aria-label={`Part ${index + 1} name`} value={part.part_name} onChange={(e) => handleDvirPartChange(index, { ...part, part_name: e.target.value })} className={`${FIELD} col-span-2`} />
+                                    <input type="number" placeholder="Qty" aria-label={`Part ${index + 1} quantity`} min={1} value={part.quantity || ""} onChange={(e) => handleDvirPartChange(index, { ...part, quantity: parseInt(e.target.value) || 1 })} className={FIELD} />
+                                    <input type="text" placeholder="Part #" aria-label={`Part ${index + 1} number`} value={part.part_number || ""} onChange={(e) => handleDvirPartChange(index, { ...part, part_number: e.target.value })} className={FIELD} />
+                                  </div>
+                                  <button type="button" onClick={() => handleDvirPartRemove(index)} aria-label={`Remove part ${index + 1}`} className="flex h-11 w-11 shrink-0 items-center justify-center border border-danger/40 text-[#9D2026] hover:bg-danger/10 focus-visible:outline-ember"><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
+                                </div>
+                              ))}
+                            </motion.div>
+                          ) : <motion.div key="no-parts" {...fade} className="border border-dashed border-line-light bg-paper-2 px-4 py-6 text-center"><Package className="mx-auto mb-3 h-8 w-8 text-ink-2" aria-hidden="true" /><p className="text-sm text-ink-2">No parts added yet</p></motion.div>}
+                        </AnimatePresence>
+                      </div>
+                      <div><label htmlFor="dvir-fix-notes" className="type-instrument mb-2 block text-ink-2">Additional Notes <span>(Optional)</span></label><textarea id="dvir-fix-notes" value={dvirUpdateRemarks} onChange={(e) => setDvirUpdateRemarks(e.target.value)} rows={2} placeholder="Any additional details..." className={`${FIELD} resize-y`} /></div>
+                      <AnimatePresence initial={false}>
+                        {dvirSaveMessage && (
+                          <motion.div key="save-message" {...fade} role={dvirSaveMessage.includes("success") ? "status" : "alert"} className={`flex items-start gap-3 border px-4 py-3 text-sm ${dvirSaveMessage.includes("success") ? "border-line-light bg-paper-2 text-ink" : "border-danger bg-paper-2 text-[#9D2026]"}`}>
+                            {dvirSaveMessage.includes("success") ? <><span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-verdant-500" aria-hidden="true" /><CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" /></> : <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />}{dvirSaveMessage}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                      <button type="button" onClick={handleSaveDvirUpdate} disabled={savingDvirUpdate}
+                        className="cta-ember cta-shape-leaf inline-flex min-h-11 w-full items-center justify-center gap-3 border px-4 py-4 text-sm font-semibold focus-visible:outline-ember disabled:border-dashed motion-reduce:transition-none">
+                        {savingDvirUpdate ? <><Loader2 className="h-5 w-5 motion-safe:animate-spin" aria-hidden="true" />Saving...</> : <><CheckCircle2 className="h-5 w-5" aria-hidden="true" />Save Mechanic Update</>}
+                      </button>
+                    </div>
+                  </section>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
-          
-          {/* Export Success Message */}
-          <AnimatePresence>
-            {exportSuccess && (
-              <motion.div 
-                initial={{ opacity: 0, y: -10, scale: 0.95 }} 
-                animate={{ opacity: 1, y: 0, scale: 1 }} 
-                exit={{ opacity: 0, y: -10, scale: 0.95 }} 
-                className="mt-4 px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-600/20 to-green-600/20 border-2 border-emerald-500/40 text-sm text-emerald-300 font-semibold flex items-center gap-2"
-              >
-                <CheckCircle2 className="w-5 h-5" /> {exportSuccess}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.div>
-      </ScrollRevealSection>
-
-      {/* DVIR Content */}
-      <ScrollRevealSection delay={0.1}>
-        {dvirLoading && (
-          <div className="space-y-3">
-            <div className="hidden lg:block"><TableSkeleton rows={5} columns={4} variant="ember" /></div>
-            <div className="lg:hidden"><CardListSkeleton rows={4} variant="ember" /></div>
-          </div>
-        )}
-        {dvirError && <div className="rounded-xl border-2 border-red-500/50 bg-red-950/80 px-4 py-3 text-sm text-red-200 font-medium">{dvirError}</div>}
-        {!dvirLoading && !dvirError && (
-          <div className="grid gap-4 lg:grid-cols-3">
-            {/* DVIR LIST PANEL */}
-            <motion.div 
-              layout
-              className="rounded-leaf-sm border-2 border-orange-600/40 bg-gradient-to-b from-gray-900 via-orange-950/40 to-gray-950 overflow-hidden flex flex-col shadow-2xl shadow-orange-500/10"
-            >
-              {/* Panel Header */}
-              <div className={`flex items-center justify-between px-4 py-3 ${
-                dvirStatus === "failed" 
-                  ? "bg-gradient-to-r from-rose-700/80 to-rose-900/60" 
-                  : "bg-gradient-to-r from-emerald-700/80 to-emerald-900/60"
-              }`}>
-                <div className="flex items-center gap-3">
-                  <motion.div 
-                    animate={{ scale: [1, 1.3, 1], opacity: [1, 0.7, 1] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                    className={`w-3 h-3 rounded-full ${dvirStatus === "failed" ? "bg-rose-300" : "bg-emerald-300"}`} 
-                  />
-                  <span className="text-sm font-bold text-white">{dvirStatus === "failed" ? "Need Review" : "Passed"}</span>
-                  <span className="px-2.5 py-1 rounded-lg text-xs font-black bg-white/20 text-white">
-                    {filteredDvirReports.length}
-                  </span>
-                </div>
-              </div>
-              
-              {/* List content */}
-              <div className="max-h-[420px] overflow-y-auto flex-1">
-                {filteredDvirReports.length === 0 ? (
-                  <motion.div 
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="p-8 text-center"
-                  >
-                    <motion.div
-                      animate={{ scale: [1, 1.1, 1], rotate: [0, 5, -5, 0] }}
-                      transition={{ duration: 4, repeat: Infinity }}
-                      className="w-20 h-20 mx-auto mb-4 rounded-leaf-sm bg-gradient-to-br from-orange-700 to-amber-800 border-2 border-orange-500/50 flex items-center justify-center shadow-lg shadow-orange-500/30"
-                    >
-                      {dvirSearch ? <Search className="w-9 h-9 text-white/70" /> : dvirStatus === "failed" ? <CheckCircle2 className="w-9 h-9 text-white" /> : <ClipboardList className="w-9 h-9 text-white/70" />}
-                    </motion.div>
-                    <p className="text-base font-bold text-white mb-1">
-                      {dvirSearch ? "No matches found" : dvirStatus === "failed" ? "All clear!" : "No records"}
-                    </p>
-                    <p className="text-sm text-gray-400">
-                      {dvirSearch ? "Try a different search term" : dvirStatus === "failed" ? "No DVIRs need review" : "No passed DVIRs yet"}
-                    </p>
-                  </motion.div>
-                ) : (
-                  filteredDvirReports.map((report, index) => {
-                    const { allFails } = getFailedDVIRItems(report);
-                    const status = getDVIRStatus(report);
-                    const mechanicFlag = hasMechanicUpdate(report);
-                    const isSelected = report.id === selectedDvirId;
-                    return (
-                      <motion.button
-                        key={report.id}
-                        custom={index}
-                        variants={prefersReducedMotion ? listItemVariantsReduced : listItemVariants}
-                        initial="hidden"
-                        animate="visible"
-                        whileHover={{ backgroundColor: "rgba(200,245,94, 0.15)" }}
-                        onClick={() => setSelectedDvirId(isSelected ? null : report.id)}
-                        className={`w-full text-left px-4 py-3.5 transition-all duration-200 flex items-center gap-3 group border-b border-gray-800/50 ${
-                          isSelected 
-                            ? "bg-gradient-to-r from-orange-600/30 to-transparent border-l-4 border-l-orange-500" 
-                            : "border-l-4 border-l-transparent hover:border-l-orange-500/50"
-                        }`}
-                      >
-                        <motion.div 
-                          whileHover={{ scale: 1.4 }}
-                          className={`w-3 h-3 rounded-full flex-shrink-0 shadow-lg ${status === "failed" ? "bg-rose-500 shadow-rose-500/50" : "bg-emerald-500 shadow-emerald-500/50"}`} 
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-bold text-sm text-white">{report.truck_number || "N/A"}</span>
-                            {mechanicFlag && (
-                              <motion.span 
-                                initial={{ scale: 0 }}
-                                animate={{ scale: 1 }}
-                                className="inline-flex items-center px-2 py-0.5 bg-emerald-600/30 border border-emerald-500/50 rounded-md text-[9px] text-emerald-300 font-bold"
-                              >
-                                <CheckCircle2 className="w-3 h-3 mr-1" />
-                                Fixed
-                              </motion.span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-2 mt-1">
-                            <span className="text-xs text-gray-400 truncate">{report.drivers_name || "Unknown"}</span>
-                            <span className="text-gray-600">•</span>
-                            <span className="text-[10px] text-gray-500">{formatDateTime(report.created_at)}</span>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2 flex-shrink-0 hover:scale-110">
-                          {allFails.length > 0 && (
-                            <motion.span 
-                              className="text-xs font-black text-white bg-gradient-to-r from-rose-600 to-red-700 px-2.5 py-1 rounded-lg shadow-lg shadow-rose-500/30"
-                            >
-                              {allFails.length}
-                            </motion.span>
-                          )}
-                          <ChevronRight className={`w-5 h-5 transition-all duration-200 ${isSelected ? "text-orange-400 rotate-90" : "text-gray-600 group-hover:text-orange-400"}`} />
-                        </div>
-                      </motion.button>
-                    );
-                  })
-                )}
-              </div>
-              
-              {/* Pagination */}
-              {dvirTotalCount > 0 && (
-                <div className="px-3 py-3 border-t-2 border-gray-800 bg-gray-950/80">
-                  <AdvancedPagination
-                    currentPage={dvirPage}
-                    totalPages={dvirTotalPages}
-                    totalItems={dvirTotalCount}
-                    pageSize={dvirPageSize}
-                    onPageChange={setDvirPage}
-                    onPageSizeChange={(size) => { setDvirPageSize(size); setDvirPage(1); }}
-                    pageSizeOptions={[10, 15, 25, 50]}
-                    variant="amber"
-                    compact
-                  />
-                </div>
-              )}
-            </motion.div>
-
-            {/* DVIR DETAIL PANEL */}
-            <div className="lg:col-span-2">
-              <AnimatePresence mode="wait">
-                {!selectedDvir ? (
-                  <motion.div 
-                    key="empty-state" 
-                    {...(prefersReducedMotion ? detailTransitionReduced : detailTransition)} 
-                    className="h-full min-h-[300px] rounded-leaf-sm border-2 border-orange-600/30 bg-gradient-to-br from-gray-900 via-orange-950/30 to-gray-950 p-8 flex flex-col items-center justify-center text-center shadow-xl"
-                  >
-                    <motion.div 
-                      animate={{ scale: [1, 1.1, 1], rotate: [0, 5, -5, 0] }}
-                      transition={{ duration: 4, repeat: Infinity }}
-                      className="inline-flex items-center justify-center w-20 h-20 rounded-leaf-sm bg-gradient-to-br from-orange-700 to-amber-800 border-2 border-orange-500/50 mb-5 shadow-xl shadow-orange-500/30"
-                    >
-                      <ClipboardList className="w-9 h-9 text-white" />
-                    </motion.div>
-                    <p className="text-lg font-bold text-white mb-2">Select a DVIR Report</p>
-                    <p className="text-sm text-gray-400">Choose a report from the list to view details and record fixes</p>
-                  </motion.div>
-                ) : (
-                  <motion.div key={selectedDvirId} {...(prefersReducedMotion ? detailTransitionReduced : detailTransition)} className="space-y-4">
-                    {/* Report Details */}
-                    <motion.div 
-                      initial={{ opacity: 0, scale: 0.98 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="relative rounded-leaf-sm border-2 border-orange-500/50 bg-gradient-to-br from-orange-950 via-amber-950/80 to-gray-950 overflow-hidden shadow-2xl shadow-orange-500/20"
-                    >
-                      {/* Detail Header */}
-                      <div className={`relative px-5 py-5 ${
-                        getDVIRStatus(selectedDvir) === "failed"
-                          ? "bg-gradient-to-r from-orange-700 via-amber-800 to-orange-800"
-                          : "bg-gradient-to-r from-emerald-700 via-teal-800 to-emerald-800"
-                      }`}>
-                        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                          <div className="flex items-center gap-4 min-w-0">
-                            <motion.div 
-                              whileHover={{ rotate: 15, scale: 1.15 }}
-                              className="w-16 h-16 rounded-leaf-sm bg-gradient-to-br from-white/30 to-white/10 border-2 border-white/40 flex items-center justify-center flex-shrink-0 shadow-2xl backdrop-blur-sm"
-                            >
-                              <Truck className="w-8 h-8 text-white drop-shadow-lg" />
-                            </motion.div>
-                            <div className="min-w-0">
-                              <h3 className="text-2xl font-black text-white truncate drop-shadow-lg">Truck {selectedDvir.truck_number || "N/A"}</h3>
-                              <div className="flex items-center gap-3 text-sm text-white/90 mt-1.5">
-                                <span className="truncate font-medium">{selectedDvir.drivers_name || "Unknown"}</span>
-                                <span className="text-white/40">•</span>
-                                <span className="text-amber-200 font-bold">{selectedDvir.mileage?.toLocaleString() || "—"} mi</span>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-3 flex-shrink-0 flex-wrap">
-                            {hasMechanicUpdate(selectedDvir) && (
-                              <motion.span 
-                                initial={{ scale: 0 }}
-                                animate={{ scale: 1 }}
-                                className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-green-700 border-2 border-emerald-400/60 rounded-xl text-sm font-bold text-white shadow-xl shadow-emerald-500/30"
-                              >
-                                <Wrench className="w-4 h-4 hover:scale-105" />Fixed
-                              </motion.span>
-                            )}
-                            <motion.span 
-                              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold shadow-xl ${
-                                getDVIRStatus(selectedDvir) === "failed" 
-                                  ? "bg-gradient-to-r from-rose-600 to-red-700 text-white border-2 border-rose-400/60 shadow-rose-500/30" 
-                                  : "bg-gradient-to-r from-emerald-600 to-green-700 text-white border-2 border-emerald-400/60 shadow-emerald-500/30"
-                              }`}
-                            >
-                              {getDVIRStatus(selectedDvir) === "failed" 
-                                ? <><AlertTriangle className="w-4 h-4" />Needs Review</> 
-                                : <><CheckCircle2 className="w-4 h-4" />Passed</>}
-                            </motion.span>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <div className="relative px-5 py-5 space-y-4">
-                        {/* Failures */}
-                        {(() => {
-                          const { vehicleFails, aerialFails, allFails } = getFailedDVIRItems(selectedDvir);
-                          if (allFails.length === 0) {
-                            return (
-                              <motion.div 
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                className="rounded-xl border-2 border-emerald-500/50 bg-gradient-to-r from-emerald-900/60 to-green-900/40 px-5 py-4 flex items-center gap-4"
-                              >
-                                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center shadow-lg shadow-emerald-500/30">
-                                  <CheckCircle2 className="w-6 h-6 text-white" />
-                                </div>
-                                <div>
-                                  <span className="text-base font-bold text-emerald-100 block">All items passed inspection</span>
-                                  <span className="text-sm text-emerald-200/60">No issues detected during review</span>
-                                </div>
-                              </motion.div>
-                            );
-                          }
-                          return (
-                            <div className="space-y-4">
-                              <motion.div 
-                                initial={{ opacity: 0, x: -10 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                className="flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-rose-800/60 to-red-900/40 border-2 border-rose-500/50 rounded-xl"
-                              >
-                                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-rose-500 to-red-600 flex items-center justify-center shadow-lg shadow-rose-500/30">
-                                  <AlertTriangle className="w-5 h-5 text-white" />
-                                </div>
-                                <div>
-                                  <span className="text-base font-bold text-rose-100">{allFails.length} Failed Item{allFails.length !== 1 ? "s" : ""}</span>
-                                  <span className="text-sm text-rose-200/60 block">Requires mechanic attention</span>
-                                </div>
-                              </motion.div>
-                              <div className="grid gap-4 sm:grid-cols-2">
-                                {vehicleFails.length > 0 && (
-                                  <motion.div 
-                                    initial={{ opacity: 0, y: 10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.1 }}
-                                    className="rounded-xl border-2 border-rose-500/40 bg-gradient-to-br from-rose-950/80 to-red-950/60 p-4 max-h-48 overflow-y-auto"
-                                  >
-                                    <div className="text-xs uppercase text-rose-300 mb-3 flex items-center gap-2 font-mono font-medium tracking-[0.14em]">
-                                      <div className="w-2 h-2 rounded-full bg-rose-400 animate-pulse" />
-                                      Vehicle / Trailer
-                                    </div>
-                                    <ul className="space-y-2">{vehicleFails.map((label) => <li key={label} className="flex items-start gap-3 text-sm text-rose-100 font-medium"><span className="w-2 h-2 bg-rose-500 rounded-full mt-1.5 flex-shrink-0" />{label}</li>)}</ul>
-                                  </motion.div>
-                                )}
-                                {aerialFails.length > 0 && (
-                                  <motion.div 
-                                    initial={{ opacity: 0, y: 10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.15 }}
-                                    className="rounded-xl border-2 border-amber-500/40 bg-gradient-to-br from-amber-950/80 to-orange-950/60 p-4 max-h-48 overflow-y-auto"
-                                  >
-                                    <div className="text-xs uppercase text-amber-300 mb-3 flex items-center gap-2 font-mono font-medium tracking-[0.14em]">
-                                      <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                                      Aerial Lift
-                                    </div>
-                                    <ul className="space-y-2">{aerialFails.map((label) => <li key={label} className="flex items-start gap-3 text-sm text-amber-100 font-medium"><span className="w-2 h-2 bg-amber-500 rounded-full mt-1.5 flex-shrink-0" />{label}</li>)}</ul>
-                                  </motion.div>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })()}
-                        
-                        {/* Notes and Info */}
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          <div className="rounded-xl border-2 border-orange-600/30 bg-gradient-to-br from-orange-950/60 to-gray-950 p-4">
-                            <div className="text-xs uppercase text-orange-300 mb-2 flex items-center gap-2 font-mono font-medium tracking-[0.14em]">
-                              <ClipboardList className="w-3.5 h-3.5" />Driver Notes
-                            </div>
-                            <p className="text-sm text-gray-200 line-clamp-2">{selectedDvir.notes?.trim() || "No notes provided"}</p>
-                          </div>
-                          <div className="rounded-xl border-2 border-orange-600/30 bg-gradient-to-br from-orange-950/60 to-gray-950 p-4">
-                            <div className="text-xs uppercase text-orange-300 mb-2 flex items-center gap-2 font-mono font-medium tracking-[0.14em]">
-                              <Truck className="w-3.5 h-3.5" />Vehicle Info
-                            </div>
-                            <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                              <div className="text-gray-400">Chipper: <span className="font-bold text-white">{selectedDvir.chipper_number || "—"}</span></div>
-                              <div className="text-gray-400">Trailer: <span className="font-bold text-white">{selectedDvir.trailer_number || "—"}</span></div>
-                            </div>
-                          </div>
-                        </div>
-                        
-                        {/* Existing Fix */}
-                        {hasMechanicUpdate(selectedDvir) && (
-                          <motion.div 
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="rounded-xl border-2 border-emerald-500/40 bg-gradient-to-br from-emerald-950/70 to-green-950/50 p-5"
-                          >
-                            <div className="text-xs uppercase text-emerald-300 mb-3 flex items-center gap-2 font-mono font-medium tracking-[0.14em]">
-                              <div className="w-6 h-6 rounded-lg bg-emerald-500 flex items-center justify-center">
-                                <Wrench className="w-3.5 h-3.5 text-white" />
-                              </div>
-                              Mechanic Fix Applied
-                            </div>
-                            <p className="text-base text-white font-semibold">{selectedDvir.deficiency_corrected || "—"}</p>
-                            {selectedDvir.mechanic_remarks && <p className="text-sm text-gray-300 mt-3 border-t border-emerald-500/20 pt-3">Remarks: {selectedDvir.mechanic_remarks}</p>}
-                            {selectedDvir.mechanic_date && <p className="text-xs text-emerald-300/60 mt-2">Date: {selectedDvir.mechanic_date}</p>}
-                          </motion.div>
-                        )}
-                        
-                        {/* Checklists */}
-                        <details className="group rounded-xl border-2 border-gray-700/50 overflow-hidden">
-                          <summary className="flex items-center justify-between cursor-pointer px-4 py-3 bg-gray-900/80 text-sm font-bold text-gray-200 hover:text-white hover:bg-gray-800/80 transition-colors">
-                            <span className="flex items-center gap-2"><ListChecks className="w-4 h-4 text-orange-400" />Full Checklist Review</span>
-                            <ChevronRight className="w-4 h-4 transition-transform group-open:rotate-90 text-orange-400" />
-                          </summary>
-                          <div className="grid gap-3 sm:grid-cols-2 p-3 bg-gray-950/80">
-                            <div className="rounded-xl border border-gray-800 bg-gray-900 p-3">
-                              <div className="text-[10px] uppercase text-orange-300 mb-3 font-mono font-medium tracking-[0.14em]">Vehicle / Trailer</div>
-                              <div className="max-h-52 overflow-y-auto space-y-1">
-                                {VEHICLE_TRAILER_ITEMS.map((item) => {
-                                  const value = selectedDvir.vehicle_trailer_checklist?.[item.id];
-                                  const status = value === "P" ? "pass" : value === "F" ? "fail" : value === "N/A" ? "na" : "pending";
-                                  return (
-                                    <div key={item.id} className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-gray-800/50 text-sm text-gray-300 gap-2">
-                                      <span className="truncate">{item.label}</span>
-                                      <span className={`w-3 h-3 rounded-full flex-shrink-0 ${status === "pass" ? "bg-emerald-500" : status === "fail" ? "bg-rose-500" : status === "na" ? "bg-amber-500" : "bg-gray-600"}`} />
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                            <div className="rounded-xl border border-gray-800 bg-gray-900 p-3">
-                              <div className="text-[10px] uppercase text-orange-300 mb-3 font-mono font-medium tracking-[0.14em]">Aerial Lift</div>
-                              <div className="max-h-52 overflow-y-auto space-y-1">
-                                {AERIAL_LIFT_ITEMS.map((item) => {
-                                  const value = selectedDvir.aerial_checklist?.[item.id];
-                                  const status = value === "P" ? "pass" : value === "F" ? "fail" : value === "N/A" ? "na" : "pending";
-                                  return (
-                                    <div key={item.id} className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-gray-800/50 text-sm text-gray-300 gap-2">
-                                      <span className="truncate">{item.label}</span>
-                                      <span className={`w-3 h-3 rounded-full flex-shrink-0 ${status === "pass" ? "bg-emerald-500" : status === "fail" ? "bg-rose-500" : status === "na" ? "bg-amber-500" : "bg-gray-600"}`} />
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          </div>
-                        </details>
-                        
-                        {/* Photos */}
-                        <details className="group rounded-xl border-2 border-gray-700/50 overflow-hidden">
-                          <summary className="flex items-center justify-between cursor-pointer px-4 py-3 bg-gray-900/80 text-sm font-bold text-gray-200 hover:text-white hover:bg-gray-800/80 transition-colors">
-                            <span className="flex items-center gap-2"><Images className="w-4 h-4 text-orange-400" />Photos ({dvirMediaEntries.length})</span>
-                            <ChevronRight className="w-4 h-4 transition-transform group-open:rotate-90 text-orange-400" />
-                          </summary>
-                          {dvirMediaEntries.length === 0 ? <p className="px-4 py-3 text-sm text-gray-500 bg-gray-950/80">No photos uploaded</p> : (
-                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-gray-950/80">
-                              {dvirMediaEntries.map((media) => (
-                                <a key={media.label} href={media.url} target="_blank" rel="noopener noreferrer" className="group/img block rounded-xl border-2 border-gray-800 bg-gray-900 overflow-hidden transition-all hover:border-orange-500/50 hover:shadow-lg">
-                                  <img loading="lazy" src={media.url} alt={media.label} className="h-24 w-full object-cover transition-transform duration-200 group-hover/img:scale-105" />
-                                  <div className="px-2 py-2 text-xs text-gray-300 truncate font-medium">{media.label}</div>
-                                </a>
-                              ))}
-                            </div>
-                          )}
-                        </details>
-                        
-                        {/* Signatures */}
-                        <details className="group rounded-xl border-2 border-gray-700/50 overflow-hidden">
-                          <summary className="flex items-center justify-between cursor-pointer px-4 py-3 bg-gray-900/80 text-sm font-bold text-gray-200 hover:text-white hover:bg-gray-800/80 transition-colors">
-                            <span className="flex items-center gap-2"><FileSignature className="w-4 h-4 text-orange-400" />Signatures ({dvirSignatureEntries.length})</span>
-                            <ChevronRight className="w-4 h-4 transition-transform group-open:rotate-90 text-orange-400" />
-                          </summary>
-                          {dvirSignatureEntries.length === 0 ? <p className="px-4 py-3 text-sm text-gray-500 bg-gray-950/80">No signatures</p> : (
-                            <div className="grid grid-cols-2 gap-3 p-3 bg-gray-950/80">
-                              {dvirSignatureEntries.map((sig) =>
-                                "url" in sig && sig.url ? (
-                                  <a key={sig.label} href={sig.url} target="_blank" rel="noopener noreferrer" className="rounded-xl border-2 border-gray-800 bg-gray-900 p-3 transition-all hover:border-orange-500/50">
-                                    <div className="text-xs text-gray-400 mb-2 truncate font-semibold">{sig.label}</div>
-                                    <img loading="lazy" src={sig.url} alt={sig.label} className="h-20 w-full object-contain bg-white/5 rounded-lg" />
-                                  </a>
-                                ) : (
-                                  <div key={sig.label} className="rounded-xl border-2 border-gray-800 bg-gray-900 p-3">
-                                    <div className="text-xs text-gray-400 mb-2 truncate font-semibold">{sig.label}</div>
-                                    <p className="text-sm text-white truncate">{sig.text ?? "—"}</p>
-                                  </div>
-                                )
-                              )}
-                            </div>
-                          )}
-                        </details>
-                      </div>
-                    </motion.div>
-
-                    {/* MECHANIC UPDATE FORM */}
-                    <motion.div 
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.2 }}
-                      className="rounded-leaf-sm border-2 border-orange-600/40 bg-gradient-to-br from-gray-900 via-orange-950/40 to-gray-950 overflow-hidden shadow-2xl shadow-orange-500/10"
-                    >
-                      <div className="px-5 py-4 bg-gradient-to-r from-orange-700 to-amber-800">
-                        <div className="flex items-center gap-3">
-                          <motion.div 
-                            whileHover={{ rotate: 20, scale: 1.1 }}
-                            className="w-10 h-10 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center shadow-lg"
-                          >
-                            <Wrench className="w-5 h-5 text-white" />
-                          </motion.div>
-                          <div>
-                            <span className="text-base font-bold text-white block">Record Mechanic Fix</span>
-                            <span className="text-xs text-orange-100/70">Document repair work and parts used</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="px-5 py-5 space-y-5">
-                        {/* Truck # & Date */}
-                        <div className="grid grid-cols-2 gap-4">
-                          <div>
-                            <label className="block text-xs uppercase text-orange-300 mb-2 font-mono font-medium tracking-[0.14em]">Truck #</label>
-                            <input value={dvirUpdateTruckNumber} onChange={(e) => setDvirUpdateTruckNumber(e.target.value)} placeholder="e.g., 101" className="w-full bg-gray-950 border-2 border-gray-700 text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 focus-visible:border-orange-500/50 transition-all placeholder:text-gray-600" />
-                          </div>
-                          <div>
-                            <label className="block text-xs uppercase text-orange-300 mb-2 font-mono font-medium tracking-[0.14em]">Date</label>
-                            <input type="date" value={dvirUpdateDate} onChange={(e) => setDvirUpdateDate(e.target.value)} className="w-full bg-gray-950 border-2 border-gray-700 text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 focus-visible:border-orange-500/50 transition-all [color-scheme:dark]" />
-                          </div>
-                        </div>
-                        
-                        {/* Fix Description */}
-                        <div>
-                          <label className="block text-xs uppercase text-orange-300 mb-2 font-mono font-medium tracking-[0.14em]">Fix Applied <span className="text-rose-400">*</span></label>
-                          <textarea value={dvirUpdateDeficiency} onChange={(e) => setDvirUpdateDeficiency(e.target.value)} rows={2} placeholder="What was done? E.g., Replaced brake pads..." className="w-full bg-gray-950 border-2 border-gray-700 text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 focus-visible:border-orange-500/50 transition-all resize-none placeholder:text-gray-600" />
-                        </div>
-                        
-                        {/* Cost */}
-                        <div>
-                          <label className="block text-xs uppercase text-orange-300 mb-2 font-mono font-medium tracking-[0.14em]">Repair Cost <span className="text-gray-500">(Optional)</span></label>
-                          <div className="relative">
-                            <DollarSign className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-orange-400" />
-                            <input type="number" step="0.01" min="0" value={dvirUpdateCost} onChange={(e) => setDvirUpdateCost(e.target.value)} placeholder="0.00" className="w-full bg-gray-950 border-2 border-gray-700 text-white text-sm rounded-xl pl-12 pr-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 focus-visible:border-orange-500/50 transition-all placeholder:text-gray-600" />
-                          </div>
-                        </div>
-                        
-                        {/* Parts */}
-                        <div>
-                          <div className="flex items-center justify-between mb-3">
-                            <label className="text-xs uppercase text-orange-300 hover:scale-105 font-mono font-medium tracking-[0.14em]">Parts Used <span className="text-gray-500">(Optional)</span></label>
-                            <motion.button 
-                              whileTap={{ scale: 0.95 }}
-                              type="button" 
-                              onClick={handleAddDvirPart} 
-                              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-orange-600 to-amber-600 hover:shadow-lg hover:shadow-orange-500/30 border border-orange-400/30 transition-all"
-                            >
-                              <Plus className="w-4 h-4" />Add Part
-                            </motion.button>
-                          </div>
-                          <AnimatePresence mode="popLayout">
-                            {dvirUpdateParts.length > 0 ? (
-                              <motion.div layout className="space-y-3">
-                                {dvirUpdateParts.map((part, index) => (
-                                  <motion.div 
-                                    key={index} 
-                                    initial={{ opacity: 0, x: -20 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    exit={{ opacity: 0, x: 20 }}
-                                    className="flex gap-3 items-start p-3 rounded-xl bg-gray-900 border-2 border-gray-700"
-                                  >
-                                    <div className="flex-1 grid grid-cols-3 gap-2">
-                                      <input type="text" placeholder="Part name" value={part.part_name} onChange={(e) => handleDvirPartChange(index, { ...part, part_name: e.target.value })} className="col-span-2 sm:col-span-1 bg-gray-950 border-2 border-gray-700 text-white text-sm rounded-lg px-3 py-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 transition-all placeholder:text-gray-600" />
-                                      <input type="number" placeholder="Qty" min={1} value={part.quantity || ""} onChange={(e) => handleDvirPartChange(index, { ...part, quantity: parseInt(e.target.value) || 1 })} className="bg-gray-950 border-2 border-gray-700 text-white text-sm rounded-lg px-3 py-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 transition-all placeholder:text-gray-600" />
-                                      <input type="text" placeholder="Part #" value={part.part_number || ""} onChange={(e) => handleDvirPartChange(index, { ...part, part_number: e.target.value })} className="bg-gray-950 border-2 border-gray-700 text-white text-sm rounded-lg px-3 py-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 transition-all placeholder:text-gray-600 hover:scale-110" />
-                                    </div>
-                                    <motion.button 
-                                      whileTap={{ scale: 0.9 }}
-                                      type="button" 
-                                      onClick={() => handleDvirPartRemove(index)} 
-                                      className="p-3 rounded-xl bg-rose-600/20 text-rose-400 hover:text-white hover:bg-rose-600/40 border border-rose-500/30 transition-all"
-                                    >
-                                      <Trash2 className="w-4 h-4" />
-                                    </motion.button>
-                                  </motion.div>
-                                ))}
-                              </motion.div>
-                            ) : (
-                              <motion.div 
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                className="rounded-xl border-2 border-dashed border-gray-700 p-6 text-center bg-gray-950/50"
-                              >
-                                <Package className="w-10 h-10 text-gray-600 mx-auto mb-3" />
-                                <p className="text-sm text-gray-500 font-medium">No parts added yet</p>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                        
-                        {/* Remarks */}
-                        <div>
-                          <label className="block text-xs uppercase text-orange-300 mb-2 font-mono font-medium tracking-[0.14em]">Additional Notes <span className="text-gray-500">(Optional)</span></label>
-                          <textarea value={dvirUpdateRemarks} onChange={(e) => setDvirUpdateRemarks(e.target.value)} rows={2} placeholder="Any additional details..." className="w-full bg-gray-950 border-2 border-gray-700 text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 focus-visible:border-orange-500/50 transition-all resize-none placeholder:text-gray-600" />
-                        </div>
-                        
-                        {/* Save Message */}
-                        <AnimatePresence>
-                          {dvirSaveMessage && (
-                            <motion.div 
-                              initial={{ opacity: 0, y: -10, scale: 0.95 }} 
-                              animate={{ opacity: 1, y: 0, scale: 1 }} 
-                              exit={{ opacity: 0, y: -10, scale: 0.95 }} 
-                              className={`rounded-xl px-4 py-3 text-sm font-bold flex items-center gap-3 ${
-                                dvirSaveMessage.includes("success") 
-                                  ? "bg-emerald-900/50 border-2 border-emerald-500/50 text-emerald-200" 
-                                  : "bg-rose-900/50 border-2 border-rose-500/50 text-rose-200"
-                              }`}
-                            >
-                              {dvirSaveMessage.includes("success") ? <CheckCircle2 className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
-                              {dvirSaveMessage}
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                        
-                        {/* Save Button */}
-                        <motion.button 
-                          whileHover={{ scale: 1.02, y: -2 }}
-                          whileTap={{ scale: 0.98 }}
-                          type="button" 
-                          onClick={handleSaveDvirUpdate} 
-                          disabled={savingDvirUpdate} 
-                          className="w-full inline-flex items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-orange-600 via-amber-600 to-orange-600 animate-gradient px-6 py-4 text-base font-black text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-xl shadow-orange-500/30 border-2 border-orange-400/30"
-                        >
-                          {savingDvirUpdate ? <><Loader2 className="w-5 h-5 animate-spin" />Saving...</> : <><CheckCircle2 className="w-5 h-5" />Save Mechanic Update</>}
-                        </motion.button>
-                      </div>
-                    </motion.div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-        )}
-      </ScrollRevealSection>
+        </div>
+      )}
     </div>
   );
 }

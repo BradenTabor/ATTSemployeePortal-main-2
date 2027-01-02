@@ -6,7 +6,7 @@
  */
 
 import { memo, useState, useRef, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Users, Check, ChevronDown, X, Search } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import type { CrewMember as CrewMemberType } from '../../types/jobs';
@@ -28,6 +28,7 @@ function CrewMemberSelectorComponent({
   disabled = false,
   label = 'Select Members',
 }: CrewMemberSelectorProps) {
+  const reduce = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
@@ -75,8 +76,8 @@ function CrewMemberSelectorComponent({
 
   return (
     <div className="space-y-2 relative" ref={containerRef}>
-      <label className="text-xs uppercase text-[#DDFF85]/70 flex items-center gap-2 font-mono font-medium tracking-[0.14em]">
-        <Users className="w-4 h-4 text-[#F4F7F2]" />
+      <label className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2">
+        <Users aria-hidden="true" className="h-4 w-4 text-bone-2" />
         {label}
       </label>
 
@@ -90,13 +91,14 @@ function CrewMemberSelectorComponent({
               return (
                 <motion.span
                   key={user.user_id}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.8 }}
-                  layout
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F4F7F2]/15 border border-[#F4F7F2]/30 text-[#E4EAE1] text-xs"
+                  initial={reduce ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.1 }}
+                  layout={!reduce}
+                  className="inline-flex min-h-11 max-w-full items-center gap-2 border border-ember bg-ember/10 pl-3 text-xs text-ember"
                 >
-                  <span className="w-5 h-5 rounded-full bg-gradient-to-br from-[#F4F7F2] to-[#8DF5A8] flex items-center justify-center text-[#040605] text-[10px] font-bold">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center border border-ember/40 font-mono text-[11px] text-ember">
                     {avatarInitial}
                   </span>
                   <span className="max-w-[120px] truncate">
@@ -105,11 +107,11 @@ function CrewMemberSelectorComponent({
                   <button
                     type="button"
                     onClick={() => removeUser(user.user_id)}
-                    className="ml-1 text-[#F4F7F2]/60 hover:text-white transition-colors"
+                    className="flex min-h-11 min-w-11 shrink-0 items-center justify-center border-l border-ember/30 text-ember transition-colors hover:bg-ember/10 disabled:border-dashed motion-reduce:transition-none"
                     disabled={disabled}
                     aria-label={`Remove ${displayName}`}
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X aria-hidden="true" className="w-3.5 h-3.5" />
                   </button>
                 </motion.span>
               );
@@ -123,23 +125,24 @@ function CrewMemberSelectorComponent({
         type="button"
         onClick={() => !disabled && !loading && setIsOpen(!isOpen)}
         disabled={disabled || loading}
+        aria-expanded={isOpen}
         className={cn(
-          'w-full flex items-center justify-between px-4 py-3 rounded-xl border text-left transition-all',
-          'bg-black/40 border-white/10 text-white',
-          'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60',
-          disabled && 'opacity-50 cursor-not-allowed',
-          isOpen && 'ring-2 ring-[#F4F7F2]/60'
+          'relative flex min-h-11 w-full min-w-0 items-center justify-between rounded-none border px-3 py-3 pr-9 text-left text-sm transition-colors motion-reduce:transition-none',
+          'border-line-light bg-paper text-ink [color-scheme:light]',
+          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember',
+          disabled && 'cursor-not-allowed border-dashed',
+          isOpen && 'border-ember'
         )}
       >
-        <span className={selectedIds.length === 0 ? 'text-white/30' : 'text-white'}>
+        <span className={cn("min-w-0 break-words", selectedIds.length === 0 ? 'text-ink-2' : 'text-ink')}>
           {loading
             ? 'Loading users...'
             : selectedIds.length === 0
             ? 'Click to select members...'
             : `${selectedIds.length} member${selectedIds.length !== 1 ? 's' : ''} selected`}
         </span>
-        <ChevronDown className={cn(
-          'w-4 h-4 text-[#F4F7F2] transition-transform',
+        <ChevronDown aria-hidden="true" className={cn(
+          'absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2 transition-transform motion-reduce:transition-none',
           isOpen && 'rotate-180'
         )} />
       </button>
@@ -148,31 +151,32 @@ function CrewMemberSelectorComponent({
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
+            key="crew-members-options"
+            initial={reduce ? false : { opacity: 1, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="absolute z-50 mt-1 w-full max-h-64 overflow-hidden rounded-xl border border-[#E4EAE1]/20 bg-[#0B100D] shadow-[0_20px_40px_rgba(0,0,0,0.5)]"
+            className="relative z-50 mt-1 w-full min-w-0 overflow-hidden rounded-none border border-line-light bg-paper text-ink [color-scheme:light]"
           >
             {/* Search input */}
-            <div className="sticky top-0 p-2 bg-[#0B100D] border-b border-white/5">
+            <div className="sticky top-0 border-b border-line-light bg-paper-2 p-2">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#F4F7F2]/50" />
+                <Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
                 <input
                   ref={searchInputRef}
                   type="text"
                   placeholder="Search by name or email..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 rounded-lg bg-[#040605] border border-[#E4EAE1]/10 text-white text-sm placeholder:text-white/30 focus:outline-none focus-visible:border-[#F4F7F2]/40"
+                  className="min-h-11 w-full rounded-none border border-line-light bg-paper pl-9 pr-3 py-3 text-base text-ink placeholder:text-ink-2 focus-visible:outline-ember sm:text-sm"
                 />
               </div>
             </div>
 
             {/* Options list */}
-            <div className="max-h-48 overflow-y-auto py-1">
+            <div className="max-h-60 overflow-y-auto overscroll-contain py-1">
               {filteredUsers.length === 0 ? (
-                <div className="px-4 py-6 text-center text-sm text-white/50">
+                <div className="px-4 py-6 text-center text-sm text-ink-2">
                   {searchQuery ? 'No users match your search' : 'No users available'}
                 </div>
               ) : (
@@ -186,17 +190,17 @@ function CrewMemberSelectorComponent({
                       type="button"
                       onClick={() => toggleUser(user.user_id)}
                       className={cn(
-                        'w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors',
+                        'flex min-h-11 w-full min-w-0 items-center gap-3 border px-3 py-3 text-left transition-colors motion-reduce:transition-none',
                         isSelected
-                          ? 'bg-[#F4F7F2]/10 text-white'
-                          : 'text-white/80 hover:bg-white/5'
+                          ? 'border-ember bg-ember/10 text-ember'
+                          : 'border-transparent border-b-line-light text-ink hover:bg-paper-3'
                       )}
                     >
                       <div className={cn(
-                        'w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold',
+                        'flex h-8 w-8 shrink-0 items-center justify-center border font-mono text-[11px]',
                         isSelected
-                          ? 'bg-gradient-to-br from-[#F4F7F2] to-[#8DF5A8] text-[#040605]'
-                          : 'bg-white/10 text-white/60'
+                          ? 'border-ember/40 bg-transparent text-ember'
+                          : 'border-line-light bg-paper-2 text-ink-2'
                       )}>
                         {avatarInitial}
                       </div>
@@ -204,17 +208,17 @@ function CrewMemberSelectorComponent({
                         <p className="text-sm font-medium truncate">
                           {displayName}
                         </p>
-                        <p className="text-xs text-white/50 truncate">
+                        <p className="truncate text-xs text-ink-2">
                           {user.email} • <span className="capitalize">{user.role}</span>
                         </p>
                       </div>
                       <div className={cn(
-                        'w-5 h-5 rounded-md border flex items-center justify-center transition-colors',
+                        'flex h-5 w-5 shrink-0 items-center justify-center rounded-none border transition-colors motion-reduce:transition-none',
                         isSelected
-                          ? 'bg-[#F4F7F2] border-[#F4F7F2]'
-                          : 'border-white/20'
+                          ? 'border-ember bg-ember/10'
+                          : 'border-line-light'
                       )}>
-                        {isSelected && <Check className="w-3 h-3 text-[#040605]" />}
+                        {isSelected && <Check aria-hidden="true" className="h-3 w-3 text-ember" />}
                       </div>
                     </button>
                   );

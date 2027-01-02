@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r16.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "auth-r16",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 16 offline sign-in polish for ATTS CANOPY/ORBITAL (round-14 feedback docs/design/review/round14-feedback.md \u2014 Opus 4.13 PASS; D6 note). Read coordination/design-contract-r16.md, docs/design/review/round14-feedback.md, src/pages/home/AuthForm.tsx, src/pages/home/useAuthForm.ts and src/pages/home/AuthShell.tsx first.\n\nEdit ONLY src/pages/home/AuthForm.tsx and src/pages/home/useAuthForm.ts.\n\n1) Offline state currently repeats its message twice and turns 'Forgot your password?' into a heavy dark block. Merge the offline copy into ONE concise sentence, keep 'Forgot your password?' as a normal muted link (not a filled block; no duplicate off-line message above/below), and ensure the offline notice text is readable >=13px with ember square marker.\n2) Make the disabled Sign In button clearly lighter than an active primary: no solid ember fill; use transparent/void surface with dashed hairline border-line-dark, bone-2 text at ~60-70% opacity, cursor-not-allowed; remain disabled while offline with aria-describedby pointing at the one offline sentence; instant re-enable when online. Keep loading/error/validation behavior online.\n3) Ensure no other network-dependent auth action renders as an active primary while offline; style muted/dashed with explanation.\n4) Keep all labels/ids/aria/handlers/motion/reduced-motion; no rounded pills.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r16.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round14-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/useAuthForm.ts",
+        "src/pages/home/AuthShell.tsx",
+        "tests/vitest.config.ts"
+      ],
+      "outputs": [
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/useAuthForm.ts"
+      ]
+    },
+    {
+      "id": "forms-profile-r16",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 16 Forms + Profile polish for ATTS CANOPY/ORBITAL (round-14 feedback docs/design/review/round14-feedback.md \u2014 Opus 4.13 PASS). Read coordination/design-contract-r16.md, docs/design/review/round14-feedback.md, src/pages/forms/Forms.tsx, src/pages/Profile.tsx and src/index.css first.\n\nEdit ONLY src/pages/forms/Forms.tsx and src/pages/Profile.tsx.\n\nFORMS:\n1) Mobile: the visible hint 'Swipe or scroll\u2026 Use Tab to reach each filter' must be screen-reader only (sr-only) on touch layouts \u2014 remove visible text; rely on clear edge fade + a partial next chip so the row is discoverable. Keep an accessible description for keyboard users.\n2) Loosen the vertical rhythm: increase spacing between search panel, category chips, 'required today' strip and first section header so the top isn't stacked tightly; ensure first card still visible early at 1440x900 (balance).\n3) Raise the forms hero tree illustration depth/detail closer to sign-in/admin (varied line weights, glow, dotted texture) or vary the motif (e.g. canopy contour); keep behind heading only, clear of search/chips.\n4) Keep ink ticks inside paper edges, unified paper token & selected chips; desktop secondary >=14px.\n\nPROFILE:\n5) Normalize the displayed profile name casing (currently 'Braden tabor' \u2014 capitalize each word, e.g. 'Braden Tabor'; apply wherever first/last name is rendered, without altering stored data). Also check any other casing display in this file.\n6) Raise the profile header tree/field illustration depth/clarity similar to sign-in/admin (or distinct ridge/field motif); keep clear of heading on mobile.\n7) Ensure offline network actions disabled/explained and freshness timestamp present; keep single photo action, all hooks/ids/aria/handlers.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r16.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round14-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx",
+        "src/components/profile/AvatarUpload.tsx",
+        "tests/vitest.config.ts"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx"
+      ]
+    },
+    {
+      "id": "admin-r16",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 16 admin polish for ATTS CANOPY/ORBITAL (round-14 feedback docs/design/review/round14-feedback.md \u2014 Opus 4.13 PASS). Read coordination/design-contract-r16.md, docs/design/review/round14-feedback.md, src/pages/admin/AdminDashboard.tsx, src/components/canopy/SectionRail.tsx and src/index.css first.\n\nEdit ONLY src/pages/admin/AdminDashboard.tsx.\n\n1) Mobile admin tab rail still cuts off hard at '0' (third tab). Provide a clear edge fade + partial next tab peek/scroll affordance (or integrate SectionRail fade) and keep tabs aligned to the 20px page gutter; ensure all tabs reachable by horizontal scroll with no hard clip.\n2) Generated briefing headline: 'Safety Briefing - Thursday, December 31, 2026 (4:00 AM)' is heavy/redundant. Shorten the hero headline (e.g. 'Safety Briefing' as display title) and move the formatted date/time into a separate mono meta row ('THU \u00b7 DEC 31 \u00b7 4:00 AM' via Intl/locale parts). Remove the raw hyphen/parenthetical from the display while preserving the underlying data.\n3) Normalize displayed user name casing where rendered in this file ('Braden tabor' -> 'Braden Tabor') without altering stored data.\n4) Ensure selected chips/paper ticks consistent; keep contrast, authoritative counts, hooks/guards/SECTION_IDS/aria.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r16.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round14-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/canopy/SectionRail.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminDashboard.tsx"
+      ]
+    },
+    {
+      "id": "announcements-r16",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 16 Announcements polish for ATTS CANOPY/ORBITAL (round-14 feedback docs/design/review/round14-feedback.md \u2014 Opus 4.13 PASS). Read coordination/design-contract-r16.md, docs/design/review/round14-feedback.md, src/pages/Announcements.tsx and src/index.css first.\n\nEdit ONLY src/pages/Announcements.tsx.\n\n1) Desktop hero leaves a large dead centre: fill meaningfully or reduce height \u2014 e.g. add a compact featured/latest broadcast preview panel or broadcast stats/sync-status block in the hero (from existing data), or shrink the hero vertical space so search/filter/cards move up; keep mobile compact.\n2) Raise the announcements hero tree illustration depth/detail to match sign-in/admin (varied line weights, soft glow, dotted point-cloud, brighter strokes) or vary motif; keep clear of heading/search.\n3) Contrast: small orange text on the pale peach 'All broadcasts' selected chip is low \u2014 use ink text on paper selected chip or ember-on-void treatment with >=4.5:1; verify all small text >= 13px and contrast.\n4) Keep unified paper token, ink ticks inside paper edges, selected chip system, mobile title wrap/placeholder, single ember offline notice; keep hooks/handlers/ids/aria/labels.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r16.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round14-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/Announcements.tsx",
+        "src/components/AnnouncementDetailModal.tsx",
+        "src/pages/forms/Forms.tsx"
+      ],
+      "outputs": [
+        "src/pages/Announcements.tsx"
+      ]
+    }
+  ]
+}

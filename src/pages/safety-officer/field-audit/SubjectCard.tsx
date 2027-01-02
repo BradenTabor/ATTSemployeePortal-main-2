@@ -29,10 +29,10 @@ import {
 type DotStatus = "none" | "in_progress" | "pass" | "fail";
 
 const DOT_CLASS: Record<DotStatus, string> = {
-  none: "bg-white/20",
-  in_progress: "bg-amber-400",
-  pass: "bg-emerald-400",
-  fail: "bg-rose-400",
+  none: "bg-bone-3",
+  in_progress: "bg-ember",
+  pass: "bg-verdant-500",
+  fail: "bg-danger",
 };
 
 const DOT_LABEL: Record<DotStatus, string> = {
@@ -57,6 +57,17 @@ interface SubjectCardProps {
   deletePhoto: (path: string) => Promise<void>;
   getSignedUrl: (path: string) => Promise<string | null>;
   onRemove: () => void;
+}
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
 }
 
 export default function SubjectCard({
@@ -97,9 +108,10 @@ export default function SubjectCard({
   const Icon = subject.subject_type === "person" ? User : Wrench;
 
   return (
-    <div className="rounded-xl border border-rose-500/15 bg-gradient-to-br from-rose-950/20 to-[#121A15] shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
+    <div className="relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone">
+      <FrameTicks />
       {/* Header */}
-      <div className="flex items-center gap-3 p-3.5">
+      <div className="flex flex-wrap items-center gap-2 border-b border-line-dark p-3 sm:gap-3 sm:p-4">
         <span
           className={`w-2.5 h-2.5 rounded-full shrink-0 ${DOT_CLASS[status]}`}
           title={DOT_LABEL[status]}
@@ -108,22 +120,22 @@ export default function SubjectCard({
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="flex min-w-0 flex-1 items-center gap-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 rounded-lg"
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left focus:outline-none focus-visible:outline-2 focus-visible:outline-ember rounded-none"
           aria-expanded={expanded}
         >
-          <span className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-center shrink-0">
-            <Icon className="w-4 h-4 text-rose-200/80" aria-hidden />
+          <span className="hidden w-8 h-8 rounded-none bg-void border border-line-dark sm:flex items-center justify-center shrink-0">
+            <Icon className="w-4 h-4 text-bone-2" aria-hidden />
           </span>
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold text-white truncate">
+          <span className="min-w-0 flex-1">
+            <span className="type-novel block truncate text-lg text-bone">
               {displayName}
             </span>
-            <span className="block text-[11px] text-white/45 truncate">
+            <span className="type-instrument mt-1 block truncate text-bone-2">
               {subtitle}
             </span>
           </span>
           <ChevronDown
-            className={`w-4 h-4 text-white/40 shrink-0 transition-transform ${
+            className={`w-4 h-4 text-bone-2 shrink-0 transition-transform motion-reduce:transition-none ${
               expanded ? "rotate-180" : ""
             }`}
             aria-hidden
@@ -139,10 +151,10 @@ export default function SubjectCard({
           aria-label="Add note"
           aria-expanded={noteOpen}
           data-testid="field-audit-subject-note-btn"
-          className={`rounded-lg p-1.5 transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 ${
+          className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-none border p-2 transition-colors motion-reduce:transition-none shrink-0 focus:outline-none focus-visible:outline-2 focus-visible:outline-ember ${
             noteOpen
-              ? "text-rose-300 bg-rose-500/10"
-              : "text-white/40 hover:text-rose-300 hover:bg-rose-500/10"
+              ? "border-ember text-ember bg-ember/10"
+              : "border-line-dark bg-void text-bone-2 hover:text-bone hover:bg-surface-3"
           }`}
         >
           <StickyNote className="w-4 h-4" aria-hidden />
@@ -154,10 +166,10 @@ export default function SubjectCard({
           disabled={removing}
           aria-label="Remove subject"
           data-testid="field-audit-remove-subject"
-          className="rounded-lg p-1.5 text-white/40 hover:text-rose-300 hover:bg-rose-500/10 transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 shrink-0"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-none border border-line-dark bg-void p-2 text-bone-2 hover:border-danger hover:text-danger transition-colors motion-reduce:transition-none disabled:border-dashed focus:outline-none focus-visible:outline-2 focus-visible:outline-ember shrink-0"
         >
           {removing ? (
-            <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
+            <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" aria-hidden />
           ) : (
             <Trash2 className="w-4 h-4" aria-hidden />
           )}
@@ -165,7 +177,7 @@ export default function SubjectCard({
       </div>
 
       {expanded && (
-        <div className="px-3.5 pb-3.5 space-y-3">
+        <div className="p-3 space-y-4 sm:p-4">
           {/* Quick-note composer (per-subject entry point) */}
           {noteOpen && (
             <FieldNoteComposer
@@ -182,8 +194,8 @@ export default function SubjectCard({
           )}
 
           {/* Read-only recent notes (memory layer) */}
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.01] p-2.5">
-            <p className="px-1 pb-1.5 text-[10px] uppercase text-rose-200/50 font-mono font-medium tracking-[0.14em]">
+          <div className="rounded-none border border-line-dark bg-void p-3">
+            <p className="type-instrument pb-3 text-bone-2">
               Recent notes
             </p>
             <RecentNotesStrip subject={notesSubject} />

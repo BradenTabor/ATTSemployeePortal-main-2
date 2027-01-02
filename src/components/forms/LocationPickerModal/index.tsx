@@ -8,7 +8,7 @@
 import { useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { X, AlertCircle, Check } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { cn } from '../../../lib/utils';
 import { useGoogleMaps } from '../../../hooks/useGoogleMaps';
 import { useLocationPicker } from '../../../hooks/useLocationPicker';
@@ -20,12 +20,24 @@ import { SearchBar } from './SearchBar';
 import { MapView } from './MapView';
 import { ResultsList } from './ResultsList';
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px z-10 text-bone">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 export function LocationPickerModal({
   isOpen,
   onClose,
   onSelect,
   locationType,
 }: Omit<LocationPickerModalProps, 'initialValue'>) {
+  const reduceMotion = useReducedMotion();
   const { modalRef, zIndex } = useModalOverlay({ isOpen, onClose, zIndex: 100 });
   const { isLoaded, loadError, isApiKeyMissing } = useGoogleMaps();
 
@@ -72,65 +84,60 @@ export function LocationPickerModal({
   const title = getModalTitle(locationType);
   const placeholder = getSearchPlaceholder(locationType);
 
-  if (!isOpen) return null;
-
   const content = (
     <AnimatePresence>
+      {isOpen && (
       <motion.div
+        key="location-picker"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
-        className="fixed inset-0 flex items-end sm:items-center justify-center sm:p-6"
+        transition={{ duration: 0.15 }}
+        className="fixed inset-0 flex items-center justify-center px-5 py-4 sm:px-8 sm:py-8"
         style={{ zIndex }}
         onClick={handleBackdropClick}
         aria-hidden
       >
           {/* Backdrop */}
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+          <div className="pointer-events-none absolute inset-0 bg-void/80" />
 
-          {/* Modal - Full screen on mobile, centered modal on desktop */}
+          {/* Opaque framed dialog with a bounded scroll region. */}
           <motion.div
             ref={modalRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="location-picker-title"
-            initial={{ y: '100%', opacity: 0 }}
+            initial={reduceMotion ? false : { y: 16, opacity: 1 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: '100%', opacity: 0 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            exit={reduceMotion ? { opacity: 0 } : { y: 16, opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0.15 : 0.45, ease: [0.2, 0.7, 0.2, 1] }}
             onClick={(e) => e.stopPropagation()}
             className={cn(
-              "relative w-full overflow-hidden",
-              "bg-gradient-to-b from-gray-900/95 to-black/95",
-              "border-t sm:border border-white/10",
-              "rounded-t-2xl sm:rounded-leaf-sm shadow-2xl",
-              "flex flex-col",
-              // Full height on mobile (sheet-style), constrained on desktop
-              "h-[92vh] sm:h-auto sm:max-h-[85vh] sm:max-w-2xl"
+              "relative flex w-full min-w-0 max-w-[1320px] flex-col overflow-hidden rounded-none",
+              "border border-line-dark bg-surface-1 text-bone",
+              "h-[calc(100dvh-2rem)] max-h-[900px] sm:h-[min(85dvh,760px)]"
             )}
           >
-            {/* Header with drag handle on mobile */}
-            <div className="flex flex-col border-b border-white/10">
-              {/* Mobile drag indicator */}
-              <div className="flex justify-center py-2 sm:hidden">
-                <div className="w-12 h-1.5 rounded-full bg-white/20" />
-              </div>
+            <FrameTicks />
+            <div className="flex shrink-0 flex-col border-b border-line-dark">
               
-              <div className="flex items-center justify-between px-4 py-2 sm:py-3">
+              <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-8 sm:py-5">
+                <div className="min-w-0">
+                <p className="type-instrument mb-2 text-bone-2">Field / <span className="font-sans normal-case italic tracking-normal">Location</span></p>
                 <h2
                   id="location-picker-title"
-                  className="text-lg font-semibold text-white"
+                  className="type-novel text-[clamp(1.25rem,5vw,2rem)] text-bone"
                 >
                   {title}
                 </h2>
+                </div>
                 <button
                   type="button"
                   onClick={onClose}
                   className={cn(
-                    "p-3 -mr-1 rounded-xl text-gray-400 hover:text-white",
-                    "hover:bg-white/10 active:bg-white/20 transition-colors",
-                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30",
+                    "shrink-0 rounded-none border border-line-dark bg-surface-2 p-3 text-bone-2 hover:text-bone",
+                    "hover:border-bone/40 hover:bg-surface-3 transition-colors duration-150 motion-reduce:transition-none",
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember",
                     "min-w-[44px] min-h-[44px] flex items-center justify-center"
                   )}
                   aria-label="Close modal"
@@ -141,13 +148,13 @@ export function LocationPickerModal({
             </div>
 
             {/* Content */}
-            <div className="flex-1 overflow-hidden flex flex-col p-4 gap-4">
+            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4 sm:px-8 sm:py-5">
               {/* API Error State */}
               {(loadError || isApiKeyMissing) && (
-                <div className="flex items-center gap-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30">
-                  <AlertCircle className="h-5 w-5 text-amber-400 flex-shrink-0" />
-                  <div className="flex-1">
-                    <p className="text-sm text-amber-200">
+                <div className="flex shrink-0 items-start gap-3 border border-danger/40 bg-surface-2 p-3" role="alert">
+                  <AlertCircle className="h-5 w-5 flex-shrink-0 text-danger" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-bone">
                       {isApiKeyMissing
                         ? 'Google Maps API key not configured. You can still enter locations manually.'
                         : 'Unable to load Google Maps. You can still enter locations manually.'}
@@ -168,9 +175,9 @@ export function LocationPickerModal({
               />
 
               {/* Map and Results Grid - Mobile optimized layout */}
-              <div className="flex-1 flex flex-col sm:grid sm:grid-cols-2 gap-3 sm:gap-4 min-h-0 overflow-hidden">
+              <div className="flex min-h-64 flex-1 flex-col gap-3 sm:grid sm:min-h-0 sm:grid-cols-2 sm:gap-4">
                 {/* Map - Smaller on mobile, equal on desktop */}
-                <div className="h-[180px] sm:h-full flex-shrink-0 rounded-xl overflow-hidden border border-white/10">
+                <div className="h-[clamp(100px,18dvh,180px)] shrink-0 overflow-hidden rounded-none border border-line-dark bg-void sm:h-full sm:min-h-0">
                   <MapView
                     results={results}
                     selectedLocation={selectedLocation}
@@ -181,7 +188,7 @@ export function LocationPickerModal({
                 </div>
 
                 {/* Results List - Scrollable on mobile */}
-                <div className="flex-1 min-h-0 overflow-hidden">
+                <div className="min-h-32 min-w-0 flex-1 overflow-hidden sm:min-h-0">
                   <ResultsList
                     results={results}
                     recentLocations={recentLocations}
@@ -196,15 +203,15 @@ export function LocationPickerModal({
             </div>
 
             {/* Footer - Safe area padding for mobile */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-white/10 bg-black/30">
+            <div className="flex shrink-0 flex-col items-stretch justify-between gap-3 border-t border-line-dark bg-void px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:px-8">
               {/* Selected location preview - Hidden on very small screens */}
               <div className="hidden sm:block flex-1 min-w-0">
                 {selectedLocation ? (
-                  <p className="text-sm text-emerald-300 truncate">
+                  <p className="truncate text-sm text-bone">
                     {selectedLocation.name}
                   </p>
                 ) : (
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-bone-2">
                     Select a location from the list or map
                   </p>
                 )}
@@ -216,10 +223,10 @@ export function LocationPickerModal({
                   type="button"
                   onClick={onClose}
                   className={cn(
-                    "flex-1 sm:flex-none px-4 py-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-medium",
-                    "text-gray-300 hover:text-white",
-                    "hover:bg-white/10 active:bg-white/20 transition-colors",
-                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20",
+                    "flex-1 rounded-none border border-line-dark bg-surface-2 px-4 py-3 text-sm font-medium sm:flex-none sm:py-2",
+                    "text-bone hover:border-bone/40 hover:bg-surface-3",
+                    "transition-colors duration-150 motion-reduce:transition-none",
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember",
                     "min-h-[44px]"
                   )}
                 >
@@ -230,11 +237,10 @@ export function LocationPickerModal({
                   onClick={handleConfirm}
                   disabled={!selectedLocation}
                   className={cn(
-                    "flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-medium",
-                    "bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white",
-                    "transition-colors",
-                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50",
-                    "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-emerald-600",
+                    "cta-ember cta-shape-leaf flex flex-1 items-center justify-center gap-2 border px-4 py-3 text-sm font-semibold sm:flex-none sm:py-2",
+                    "transition-colors duration-150 motion-reduce:transition-none",
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember",
+                    "disabled:cursor-not-allowed disabled:border-dashed",
                     "min-h-[44px]"
                   )}
                   aria-label="Confirm selection"
@@ -246,6 +252,7 @@ export function LocationPickerModal({
             </div>
           </motion.div>
         </motion.div>
+      )}
     </AnimatePresence>
   );
 

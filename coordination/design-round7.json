@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "concurrency": 3,
+  "contract": "coordination/design-contract-r7.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "forms-r7",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Restyle the ATTS Company Forms hub (/forms) to the CANOPY / ORBITAL design system. Read coordination/design-contract-r7.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round5-admin-feedback.md, src/pages/forms/Forms.tsx, src/components/AdaptiveCardWrapper.tsx, src/components/forms/JsaTypePicker.tsx and src/index.css first.\n\nEdit ONLY: src/pages/forms/Forms.tsx, src/components/AdaptiveCardWrapper.tsx, src/components/forms/JsaTypePicker.tsx.\n\nRequirements:\n1) Rebuild the legacy green/glass/rounded visual layer in these files to CANOPY / ORBITAL: square corners (0px) everywhere (status dots only round), 1px hairline borders, 8px corner ticks on the hero/panels, dark void/surface panels, warm paper panel allowed for the page intro, Bricolage display header with Fraunces italic accent word, Martian Mono numbered eyebrows/labels >= 11px, body >= 13px, secondary text >= rgba(224,222,215,0.72), placeholders >= 0.55. Remove rounded-xl/rounded-leaf/rounded-full pills, backdrop blur, emerald/white-alpha legacy colors, glow shadows.\n2) Accent discipline: ember #FF3D00 is the single signal accent for active category filter, selected chip, focus rings, primary actions and card hover/arrow; verdant only for completed/success check; blueprint only for technical accents; danger red only for errors. Keep category identity visible via neutral mono labels/squares rather than colored dots (or ember/neutral markers).\n3) Form cards: square hairline cards with index mono label (e.g. 01 / FORM), icon in a square hairline tile, Bricolage title, 13px description (bone-2), mono tag/type chip, ember arrow/next action on hover/focus, clear focus-visible ring (ember), all states: hover, focus, active, disabled/unavailable if applicable. Preserve external vs internal link behavior and all aria labels.\n4) Search + filters: square hairline search field with clear button (\u00d7) when text present, selected category filter chips square with ember underline/border + aria-pressed/current, counts in mono; empty-search result state with message + reset button; keep #forms-search id and aria-label 'Search forms'; 44px targets. Keep keyboard accessibility.\n5) Page structure: DashboardLayout title 'Company Forms' pageHeading; hero/intro header with mono eyebrow 'COMPANY FORMS', display heading, count meta ('10 of 10 forms'), hairline rules between sections; ensure mobile layout has no horizontal overflow and sticky filter rail/scroll tabs work cleanly.\n6) JsaTypePicker modal: restyle to square hairline CANOPY / ORBITAL modal (corner ticks, dark surface, ember primary, visible focus, readable body 13px, danger only alerts), keep open/close/selection/accessibility intact. AdaptiveCardWrapper: keep its animation purpose but align to new tokens/easing and reduced-motion.\n7) Improve perceived performance/UX where obvious in your files: avoid layout shift on filter/search (reserved heights/animate carefully), reduce heavy effects, ensure loading skeletons (if present) are square hairline, and error/retry states are styled.\n\nKeep all logic, data catalog, links, ids, labels and handlers intact. Run bash scripts/design/check.sh typecheck, lint, unit, build and fix until all pass. Report changes in 5 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r7.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round5-admin-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/pages/forms/Forms.tsx",
+        "src/components/AdaptiveCardWrapper.tsx",
+        "src/components/forms/JsaTypePicker.tsx",
+        "src/motion/presets.ts",
+        "src/lib/mobilePerf.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx",
+        "src/components/AdaptiveCardWrapper.tsx",
+        "src/components/forms/JsaTypePicker.tsx"
+      ]
+    },
+    {
+      "id": "profile-r7",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Restyle the ATTS Profile page (/profile) to the CANOPY / ORBITAL design system. Read coordination/design-contract-r7.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round5-admin-feedback.md, src/pages/Profile.tsx, src/components/profile/AvatarUpload.tsx and src/index.css first.\n\nEdit ONLY: src/pages/Profile.tsx, src/components/profile/AvatarUpload.tsx. Do not touch MyCertificationsSection (another job owns it) or other files.\n\nRequirements:\n1) Replace the green/glass/rounded visual layer in these files with CANOPY / ORBITAL: square corners (0px; only avatar image circle/dots), 1px hairline borders, 8px corner ticks on hero/section panels, dark void/surface-1 panels, a warm paper panel where useful for identity/license summary, Bricolage display title with Fraunces italic accent, Martian Mono numbered eyebrows >= 11px, body >= 13px, secondary text >= rgba(224,222,215,0.72), placeholders >= 0.55. Remove rounded-xl/2xl/leaf, rounded-full pills, backdrop blur, emerald/white legacy colors, neon glow shadows.\n2) Accent discipline: ember #FF3D00 single signal accent for active tab/section, primary buttons, focus rings, selected states; verdant only for verified/success dots; blueprint only for technical accents; danger red only for errors/alerts. No lime accents.\n3) Layout: structure the page with numbered hairline sections (01 / PROFILE, 02 / CERTIFICATIONS, 03 / NOTIFICATIONS, 04 / SECURITY or as existing sections dictate) inside square hairline panels; ensure grid columns collapse cleanly at 390px with no horizontal scroll, 44px targets, sticky section nav if existing. Hero: avatar + name/role/email + mono metadata, ember edit action. Keep all fields/handlers/aria intact.\n4) States: visible focus-visible ember rings, hover states, loading/error/empty states for profile load, avatar upload (progress/disabled/error), saving states with readable labels and contrast; disabled buttons keep visible hairline container. Ensure success/error toasts/alerts are styled (danger red only errors).\n5) AvatarUpload: restyle to square hairline control group with clear change/remove buttons, preview states, accessible labels; keep upload/remove handlers and validation. Do not break camera/upload behavior.\n6) Motion/perf: restrained reveals (respect reduced motion), avoid heavy blur/shadows; keep layout stable during load, skeleton/placeholder states square and legible.\n\nKeep all hooks, data, data-testids, aria labels, copy and handlers intact. Run bash scripts/design/check.sh typecheck, lint, unit, build and fix until all pass. Report changes in 5 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r7.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round5-admin-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/pages/Profile.tsx",
+        "src/components/profile/AvatarUpload.tsx",
+        "src/motion/presets.ts",
+        "src/components/profile/MyCertificationsSection.tsx",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json"
+      ],
+      "outputs": [
+        "src/pages/Profile.tsx",
+        "src/components/profile/AvatarUpload.tsx"
+      ]
+    },
+    {
+      "id": "certs-r7",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Restyle the ATTS MyCertificationsSection (used on Profile) to CANOPY / ORBITAL. Read coordination/design-contract-r7.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round5-admin-feedback.md, src/components/profile/MyCertificationsSection.tsx and src/index.css first.\n\nEdit ONLY: src/components/profile/MyCertificationsSection.tsx.\n\nRequirements:\n- Replace the legacy green/glass/rounded styling with CANOPY / ORBITAL: square corners (0px; only status dots round), 1px hairline borders, hairline rows, numbered/mono labels >= 11px, body >= 13px, secondary text >= rgba(224,222,215,0.72); no rounded-xl/leaf, no backdrop blur, no emerald/white legacy palette, no glow shadows.\n- Accent discipline: ember #FF3D00 for active/selected/primary/focus; verdant only for valid/success status dots; danger red #E5484D only for expired/errors (with AlertTriangle/Circle icon); blueprint only technical accents. No lime accents.\n- Design clear status chips (valid/expiring/expired/missing) as square hairline badges with readable contrast; empty state (no certifications) with a calm icon + helper copy + optional action link; loading skeleton square hairline; error/retry state styled; progress/summary counts in mono/Bricolage display numbers.\n- Ensure mobile 390px layout stacks cleanly with 44px targets and no horizontal overflow; long cert names wrap; focus-visible ember rings on links/buttons.\n- Keep all hooks/queries/status logic, data-testids, aria labels, links and text intact. Run bash scripts/design/check.sh typecheck, lint, unit, build and fix until all pass. Report changes in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r7.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round5-admin-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/components/profile/MyCertificationsSection.tsx",
+        "src/lib/certStatus.ts",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json"
+      ],
+      "outputs": [
+        "src/components/profile/MyCertificationsSection.tsx"
+      ]
+    }
+  ]
+}

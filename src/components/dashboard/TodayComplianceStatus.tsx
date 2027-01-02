@@ -10,15 +10,15 @@
  * Quick action buttons enable one-tap navigation to submit missing forms.
  * 
  * UX Philosophy:
- * - Green checkmarks = peace of mind, no action needed
- * - Amber/Red indicators = clear call to action with urgency
+ * - Neutral completion checks with verdant status dots
+ * - Ember outlines call attention to pending forms
  * - Time until cutoff creates healthy urgency without stress
  * - Weekend mode = celebratory, premium experience showing week accomplishments
  */
 
 import { memo, useMemo, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   CheckCircle2,
   Clock,
@@ -31,11 +31,13 @@ import {
   Sun,
   Trophy,
   Star,
+  AlertTriangle,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../contexts/AuthContext';
 import { getDeviceCapabilities } from '../../lib/mobilePerf';
 import { useComplianceQuery } from '../../hooks/queries/useComplianceQuery';
+import { WidgetFrameTicks } from './WidgetHeader';
 
 // ============================================================================
 // TYPES
@@ -80,34 +82,19 @@ interface TodayComplianceStatusProps {
 // THEME CONFIG
 // ============================================================================
 
-const themeConfig = {
-  emerald: {
-    border: 'border-emerald-400/20',
-    bg: 'rgba(11,16,13, 0.95)',
-    headerBg: 'from-emerald-500/10 to-emerald-600/5',
-    accent: 'text-emerald-400',
-    accentBg: 'bg-emerald-500/10',
-    accentBorder: 'border-emerald-500/30',
-    glow: 'rgba(47,164,90, 0.15)',
-    checkColor: 'text-emerald-400',
-    pendingColor: 'text-amber-400',
-    pendingBg: 'bg-amber-500/10',
-    pendingBorder: 'border-amber-500/30',
-  },
-  blue: {
-    border: 'border-blue-400/20',
-    bg: 'rgba(18,26,21, 0.95)',
-    headerBg: 'from-blue-500/10 to-blue-600/5',
-    accent: 'text-blue-400',
-    accentBg: 'bg-blue-500/10',
-    accentBorder: 'border-blue-500/30',
-    glow: 'rgba(125,205,162, 0.15)',
-    checkColor: 'text-emerald-400',
-    pendingColor: 'text-amber-400',
-    pendingBg: 'bg-amber-500/10',
-    pendingBorder: 'border-amber-500/30',
-  },
+const complianceTheme = {
+  border: 'border-line-dark',
+  bg: '#0B100D',
+  headerBg: 'bg-surface-2',
+  accent: 'text-bone-2',
+  accentBg: 'bg-surface-2',
+  accentBorder: 'border-line-dark',
+  checkColor: 'text-bone',
+  pendingColor: 'text-ember',
+  pendingBg: 'bg-ember/10',
+  pendingBorder: 'border-ember/50',
 };
+const themeConfig = { emerald: complianceTheme, blue: complianceTheme };
 
 // ============================================================================
 // HELPER FUNCTIONS
@@ -175,7 +162,7 @@ interface WeekendModeProps {
   userId: string;
 }
 
-const WeekendModeCard = memo(function WeekendModeCard({ theme, themeKey, userId, firstName }: WeekendModeProps & { firstName?: string }) {
+const WeekendModeCard = memo(function WeekendModeCard({ theme, userId, firstName }: WeekendModeProps & { firstName?: string }) {
   const capsData = useMemo(() => getDeviceCapabilities(), []);
   const enableAnimations = !capsData.prefersReducedMotion && !capsData.isLowEnd;
   const [showStats, setShowStats] = useState(false);
@@ -254,11 +241,8 @@ const WeekendModeCard = memo(function WeekendModeCard({ theme, themeKey, userId,
   const totalForms = weekStats.dvirCount + weekStats.equipmentCount + weekStats.jsaCount;
   const name = firstName || 'there';
   
-  const borderColor = themeKey === 'emerald' ? 'border-emerald-500/25' : 'border-blue-500/25';
-  const bgGradient = themeKey === 'emerald' 
-    ? 'rgba(47,164,90, 0.12)' 
-    : 'rgba(125,205,162, 0.12)';
-  
+  const borderColor = theme.border;
+
   // Personalized weekend messages based on performance
   const getMessage = useMemo(() => {
     if (weekStats.loading) return { title: 'Weekend Mode', subtitle: 'Loading your stats...' };
@@ -277,32 +261,32 @@ const WeekendModeCard = memo(function WeekendModeCard({ theme, themeKey, userId,
   
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={enableAnimations ? { opacity: 1, y: 8 } : false}
       animate={{ opacity: 1, y: 0 }}
-      className={`relative overflow-hidden rounded-xl border ${borderColor}`}
+      transition={{ duration: enableAnimations ? 0.45 : 0.15 }}
+      className={`relative min-w-0 rounded-none border ${borderColor}`}
       style={{
-        background: `linear-gradient(135deg, ${bgGradient} 0%, ${theme.bg} 100%)`,
+        background: theme.bg,
       }}
     >
-      {/* Subtle shine */}
-      <div className={`absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-${themeKey === 'emerald' ? 'emerald' : 'blue'}-400/30 to-transparent`} />
-      
+      <WidgetFrameTicks />
+
       {/* Main content - Compact */}
-      <div className="relative px-4 py-3">
+      <div className="relative p-5">
         <div className="flex items-center justify-between gap-3">
           {/* Left: Icon + Message */}
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <motion.div 
-              className={`w-10 h-10 rounded-xl ${theme.accentBg} border ${theme.accentBorder} flex items-center justify-center flex-shrink-0`}
-              animate={enableAnimations ? { rotate: [0, 5, -5, 0] } : undefined}
-              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+              className={`w-10 h-10 rounded-none ${theme.accentBg} border ${theme.accentBorder} flex items-center justify-center flex-shrink-0`}
+              animate={enableAnimations ? { rotate: [0, 5, 0] } : undefined}
+              transition={{ duration: enableAnimations ? 0.45 : 0.15, ease: 'easeOut' }}
             >
-              <Sun className={`w-5 h-5 ${theme.accent}`} />
+              <Sun aria-hidden="true" className={`w-5 h-5 ${theme.accent}`} />
             </motion.div>
             
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-white truncate">{getMessage.title}</h3>
-              <p className="text-xs text-white/50 truncate">{getMessage.subtitle}</p>
+              <h3 className="type-novel break-words text-lg leading-tight text-bone">{getMessage.title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-bone-2">{getMessage.subtitle}</p>
             </div>
           </div>
           
@@ -313,11 +297,11 @@ const WeekendModeCard = memo(function WeekendModeCard({ theme, themeKey, userId,
               onClick={() => setShowStats(!showStats)}
               aria-label={showStats ? "Hide week stats" : "Show week stats"}
               aria-expanded={showStats}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg ${theme.accentBg} border ${theme.accentBorder} hover:opacity-80 transition-colors focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]`}
+              className={`flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-none border px-2.5 py-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ${showStats ? 'border-ember bg-ember/10 text-ember' : 'border-line-dark bg-surface-2 text-bone hover:border-bone/40'}`}
             >
-              <Trophy className={`w-3.5 h-3.5 ${theme.accent}`} aria-hidden />
-              <span className={`text-xs font-semibold ${theme.accent}`}>{totalForms}</span>
-              <ChevronRight className={`w-3 h-3 ${theme.accent} opacity-70 transition-transform ${showStats ? 'rotate-90' : ''}`} aria-hidden />
+              <Trophy className="h-3.5 w-3.5" aria-hidden />
+              <span className="font-mono text-[11px] tabular-nums">{totalForms}</span>
+              <ChevronRight className={`w-3 h-3 transition-transform motion-reduce:transition-none ${showStats ? 'rotate-90' : ''}`} aria-hidden />
             </button>
           )}
         </div>
@@ -326,29 +310,30 @@ const WeekendModeCard = memo(function WeekendModeCard({ theme, themeKey, userId,
         <AnimatePresence>
           {showStats && (
             <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              key="week-stats"
+              initial={enableAnimations ? { height: 0, opacity: 0 } : { opacity: 0 }}
+              animate={enableAnimations ? { height: 'auto', opacity: 1 } : { opacity: 1 }}
+              exit={enableAnimations ? { height: 0, opacity: 0 } : { opacity: 0 }}
+              transition={{ duration: enableAnimations ? 0.25 : 0.15 }}
               className="overflow-hidden"
             >
-              <div className={`flex items-center gap-3 mt-3 pt-3 border-t ${borderColor}`}>
-                <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/5">
-                  <Truck className={`w-3 h-3 ${theme.accent}`} />
-                  <span className="text-xs font-medium text-white/70">{weekStats.dvirCount}</span>
+              <div className={`mt-4 flex flex-wrap items-center gap-2 border-t pt-4 ${borderColor}`}>
+                <div className="flex items-center gap-1.5 border border-line-light bg-paper px-2 py-1.5">
+                  <Truck aria-hidden="true" className="h-3 w-3 text-ink-2" />
+                  <span className="font-mono text-[11px] tabular-nums text-ink">{weekStats.dvirCount}</span>
                 </div>
-                <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/5">
-                  <Wrench className={`w-3 h-3 ${theme.accent}`} />
-                  <span className="text-xs font-medium text-white/70">{weekStats.equipmentCount}</span>
+                <div className="flex items-center gap-1.5 border border-line-light bg-paper px-2 py-1.5">
+                  <Wrench aria-hidden="true" className="h-3 w-3 text-ink-2" />
+                  <span className="font-mono text-[11px] tabular-nums text-ink">{weekStats.equipmentCount}</span>
                 </div>
-                <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/5">
-                  <ClipboardCheck className={`w-3 h-3 ${theme.accent}`} />
-                  <span className="text-xs font-medium text-white/70">{weekStats.jsaCount}</span>
+                <div className="flex items-center gap-1.5 border border-line-light bg-paper px-2 py-1.5">
+                  <ClipboardCheck aria-hidden="true" className="h-3 w-3 text-ink-2" />
+                  <span className="font-mono text-[11px] tabular-nums text-ink">{weekStats.jsaCount}</span>
                 </div>
                 {weekStats.perfectDays > 0 && (
-                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-500/10 ml-auto">
-                    <Star className="w-3 h-3 text-amber-400" />
-                    <span className="text-xs font-medium text-amber-400">{weekStats.perfectDays} perfect</span>
+                  <div className="flex items-center gap-1.5 border border-line-light bg-paper px-2 py-1.5">
+                    <Star aria-hidden="true" className="h-3 w-3 text-ink-2" />
+                    <span className="font-mono text-[11px] text-ink">{weekStats.perfectDays} perfect</span>
                   </div>
                 )}
               </div>
@@ -377,34 +362,34 @@ const ComplianceItem = memo(function ComplianceItem({ form, theme, index }: Comp
   
   return (
     <motion.div
-      initial={prefersReducedMotion ? undefined : { opacity: 0, x: -10 }}
+      initial={prefersReducedMotion ? false : { opacity: 1, x: -10 }}
       animate={prefersReducedMotion ? undefined : { opacity: 1, x: 0 }}
       transition={prefersReducedMotion ? undefined : { delay: index * 0.05, duration: 0.3 }}
-      className="flex items-center justify-between gap-2"
+      className="flex min-h-11 items-center justify-between gap-2 border-b border-line-dark py-2 last:border-0"
     >
       <div className="flex items-center gap-2 min-w-0">
         <div className={`
-          w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0
+          w-8 h-8 rounded-none flex items-center justify-center flex-shrink-0
           ${form.submitted ? theme.accentBg : theme.pendingBg}
           ${form.submitted ? theme.accentBorder : theme.pendingBorder}
           border
         `}>
-          <Icon className={`w-3.5 h-3.5 ${form.submitted ? theme.checkColor : theme.pendingColor}`} />
+          <Icon aria-hidden="true" className={`w-3.5 h-3.5 ${form.submitted ? theme.checkColor : theme.pendingColor}`} />
         </div>
-        <span className="text-xs font-medium text-white/80 truncate">
+        <span className="min-w-0 break-words text-sm text-bone">
           {form.shortLabel}
         </span>
       </div>
       
       {form.submitted ? (
         <motion.div
-          initial={prefersReducedMotion ? undefined : { scale: 0 }}
-          animate={prefersReducedMotion ? undefined : { scale: 1 }}
-          transition={prefersReducedMotion ? undefined : { type: 'spring', stiffness: 400, damping: 15, delay: index * 0.05 + 0.2 }}
-          className="flex items-center gap-1"
+          initial={false}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.15 }}
+          className="flex shrink-0 items-center gap-1.5 border border-line-dark bg-surface-2 px-2 py-1.5"
         >
-          <CheckCircle2 className={`w-4 h-4 ${theme.checkColor}`} />
-          <span className="text-[10px] text-emerald-400 uppercase font-mono font-medium tracking-[0.14em]">Done</span>
+          <CheckCircle2 aria-hidden="true" className={`w-4 h-4 ${theme.checkColor}`} />
+          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">Done</span>
         </motion.div>
       ) : (
         <motion.div
@@ -414,14 +399,14 @@ const ComplianceItem = memo(function ComplianceItem({ form, theme, index }: Comp
           <Link
             to={form.formPath}
             className={`
-              flex items-center gap-1 px-2 py-1 rounded-lg
+              flex min-h-11 items-center gap-1 px-3 py-2 rounded-none
               ${theme.pendingBg} ${theme.pendingBorder} border
-              hover:bg-amber-500/20 transition-colors
+              hover:border-ember hover:bg-ember/15 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none
               group
             `}
           >
-            <span className="text-[10px] text-amber-400 uppercase font-mono font-medium tracking-[0.14em]">Submit</span>
-            <ChevronRight className="w-3 h-3 text-amber-400 group-hover:translate-x-0.5 transition-transform" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ember">Submit</span>
+            <ChevronRight aria-hidden="true" className="h-3 w-3 text-ember motion-safe:group-hover:translate-x-0.5 transition-transform motion-reduce:transition-none" />
           </Link>
         </motion.div>
       )}
@@ -438,6 +423,7 @@ function TodayComplianceStatusComponent({
   onComplianceChange,
 }: TodayComplianceStatusProps) {
   const { user, fullName } = useAuth();
+  const prefersReducedMotion = useReducedMotion();
   const themeStyles = themeConfig[theme];
   
   // Extract first name from full name
@@ -511,24 +497,27 @@ function TodayComplianceStatusComponent({
   if (compliance.loading) {
     return (
       <div 
-        className={`rounded-leaf-sm border ${themeStyles.border} p-4 animate-pulse`}
+        className={`relative min-w-0 rounded-none border ${themeStyles.border} p-5 motion-safe:animate-pulse`}
         style={{ background: themeStyles.bg }}
+        role="status"
+        aria-label="Loading today's compliance"
       >
-        <div className="flex items-center gap-3 mb-3">
-          <div className="w-10 h-10 rounded-xl bg-white/5" />
+        <WidgetFrameTicks />
+        <div className="flex items-center gap-3 mb-3" aria-hidden="true">
+          <div className="w-10 h-10 rounded-none bg-bone/15" />
           <div className="flex-1">
-            <div className="h-4 w-32 bg-white/10 rounded mb-1" />
-            <div className="h-3 w-24 bg-white/5 rounded" />
+            <div className="h-4 w-32 bg-bone/20 mb-1" />
+            <div className="h-3 w-24 bg-bone/15" />
           </div>
         </div>
-        <div className="space-y-2">
+        <div className="space-y-2" aria-hidden="true">
           {[1, 2, 3].map(i => (
-            <div key={i} className="flex items-center justify-between">
+            <div key={i} className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-white/5" />
-                <div className="h-3 w-16 bg-white/10 rounded" />
+                <div className="w-8 h-8 rounded-none bg-bone/15" />
+                <div className="h-3 w-16 bg-bone/20" />
               </div>
-              <div className="h-5 w-12 bg-white/5 rounded" />
+              <div className="h-5 w-12 bg-bone/15" />
             </div>
           ))}
         </div>
@@ -538,44 +527,43 @@ function TodayComplianceStatusComponent({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={prefersReducedMotion ? false : { opacity: 1, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: prefersReducedMotion ? 0.15 : 0.45 }}
       className={`
-        relative overflow-hidden rounded-leaf-sm border ${themeStyles.border}
+        relative min-w-0 rounded-none border ${themeStyles.border}
       `}
       style={{ 
         background: themeStyles.bg,
-        boxShadow: '0px 0px 0px 0px rgba(0,0,0, 0), 0px 0px 0px 0px rgba(0,0,0, 0), 0px 10px 15px -3px rgba(0,0,0, 0.3), 0px 4px 6px -4px rgba(0,0,0, 0.6)',
       }}
     >
-      {/* Top shine */}
-      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+      <WidgetFrameTicks />
       
       {/* Header */}
-      <div className={`px-4 py-3 bg-gradient-to-r ${themeStyles.headerBg} border-b border-white/5`}>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
+      <div className={`px-5 py-4 ${themeStyles.headerBg} border-b border-line-dark`}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-start gap-2.5">
             <motion.div 
-              className={`w-9 h-9 rounded-xl ${themeStyles.accentBg} border ${themeStyles.accentBorder} flex items-center justify-center`}
-              animate={allComplete ? { scale: [1, 1.1, 1] } : undefined}
-              transition={{ duration: 0.5, delay: 0.3 }}
+              className={`w-9 h-9 shrink-0 rounded-none ${themeStyles.accentBg} border ${themeStyles.accentBorder} flex items-center justify-center`}
+              animate={allComplete && !prefersReducedMotion ? { scale: [1, 1.05, 1] } : undefined}
+              transition={{ duration: prefersReducedMotion ? 0.15 : 0.45 }}
             >
               {allComplete ? (
-                <Shield className={`w-4.5 h-4.5 ${themeStyles.checkColor}`} />
+                <Shield aria-hidden="true" className={`w-4.5 h-4.5 ${themeStyles.checkColor}`} />
               ) : (
-                <Clock className={`w-4.5 h-4.5 ${themeStyles.pendingColor}`} />
+                <Clock aria-hidden="true" className={`w-4.5 h-4.5 ${themeStyles.pendingColor}`} />
               )}
             </motion.div>
             <div>
-              <h3 className="text-sm font-bold text-white">Today's Mission</h3>
-              <p className="text-[10px] text-white/40">
+              <h3 className="type-novel text-xl text-bone">Today's <span className="type-editorial-alt">Mission</span></h3>
+              <p className="mt-1 font-mono text-[11px] leading-relaxed text-bone-2">
                 {allComplete ? (
-                  <span className="text-emerald-400 font-medium">All forms complete ✓</span>
+                  <span className="text-bone">All forms complete ✓</span>
                 ) : (
                   <>
                     {completedCount}/{formStatuses.length} complete
                     {!timeUntilCutoff.isPast && (
-                      <span className="text-amber-400 ml-1">
+                      <span className="ml-1 text-bone-2">
                         · {timeUntilCutoff.hours > 0 ? `${timeUntilCutoff.hours}h ` : ''}{timeUntilCutoff.minutes}m until 9 AM
                       </span>
                     )}
@@ -586,16 +574,16 @@ function TodayComplianceStatusComponent({
           </div>
           
           {/* Progress indicator */}
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1.5 border border-line-dark bg-surface-2 px-2 py-1.5">
             {formStatuses.map((form, i) => (
               <motion.div
                 key={form.type}
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: i * 0.1 + 0.2 }}
+                initial={prefersReducedMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.15, delay: prefersReducedMotion ? 0 : i * 0.07 }}
                 className={`
                   w-2 h-2 rounded-full
-                  ${form.submitted ? 'bg-emerald-400' : 'bg-amber-400/50'}
+                  ${form.submitted ? 'bg-verdant-500' : 'bg-bone/25'}
                 `}
               />
             ))}
@@ -603,8 +591,15 @@ function TodayComplianceStatusComponent({
         </div>
       </div>
       
+      {compliance.error && (
+        <p role="alert" className="mx-5 mt-4 flex items-start gap-2 border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 break-words">{compliance.error}</span>
+        </p>
+      )}
+
       {/* Form list */}
-      <div className="p-4 space-y-2.5">
+      <div className="px-5 py-2">
         {formStatuses.map((form, index) => (
           <ComplianceItem
             key={form.type}
@@ -619,14 +614,16 @@ function TodayComplianceStatusComponent({
       <AnimatePresence>
         {allComplete && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="px-4 pb-4"
+            key="all-complete"
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0.15 : 0.25 }}
+            className="px-5 pb-5"
           >
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-              <Sparkles className="w-4 h-4 text-emerald-400" />
-              <span className="text-xs font-medium text-emerald-300">
+            <div className="flex items-start gap-2 rounded-none border border-line-dark bg-surface-2 px-3 py-3">
+              <Sparkles aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-bone-2" />
+              <span className="text-xs leading-relaxed text-bone">
                 You're all set for today! Great job staying compliant.
               </span>
             </div>

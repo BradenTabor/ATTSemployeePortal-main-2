@@ -9,7 +9,7 @@ import { supabase } from "../../lib/supabaseClient";
 import { fetchDvirMetrics } from "../../lib/dvirMetrics";
 import { toZonedTime } from "date-fns-tz";
 import { useDashboardCardTheme } from "../../contexts/dashboardCardTheme";
-import WidgetHeader from "./WidgetHeader";
+import { DashboardFrameTicks } from "./DashboardGrid";
 
 const TZ = "America/Chicago";
 
@@ -18,7 +18,8 @@ function getTodayStr(): string {
 }
 
 export default function CrewSiteOverview() {
-  const { cardClass } = useDashboardCardTheme();
+  useDashboardCardTheme();
+  const cardClass = "relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone";
   const today = getTodayStr();
   const jsaQuery = useQuery({
     queryKey: ["daily_jsa_by_site", today],
@@ -58,9 +59,13 @@ export default function CrewSiteOverview() {
   if (isLoading) {
     return (
       <div className={`${cardClass} p-4`}>
-        <WidgetHeader title="Crew / site overview" icon={Users} />
+        <DashboardFrameTicks />
+        <div className="mb-4 flex items-start gap-3 border-b border-line-dark pb-4">
+          <Users className="mt-0.5 h-5 w-5 shrink-0 text-bone-2" aria-hidden="true" />
+          <h3 className="type-novel min-w-0 text-xl text-bone">Crew / site <em className="type-editorial-alt">overview</em></h3>
+        </div>
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 animate-spin text-rose-300/80" aria-hidden />
+          <Loader2 className="w-6 h-6 animate-spin text-bone-2 motion-reduce:animate-none" aria-hidden />
         </div>
       </div>
     );
@@ -69,8 +74,12 @@ export default function CrewSiteOverview() {
   if (error) {
     return (
       <div className={`${cardClass} p-4`}>
-        <WidgetHeader title="Crew / site overview" icon={Users} />
-        <div className="flex items-center gap-2 py-4 text-red-300 text-sm">
+        <DashboardFrameTicks />
+        <div className="mb-4 flex items-start gap-3 border-b border-line-dark pb-4">
+          <Users className="mt-0.5 h-5 w-5 shrink-0 text-bone-2" aria-hidden="true" />
+          <h3 className="type-novel min-w-0 text-xl text-bone">Crew / site <em className="type-editorial-alt">overview</em></h3>
+        </div>
+        <div className="flex items-center gap-2 break-words py-4 text-danger text-sm">
           <AlertTriangle className="w-5 h-5 flex-shrink-0" />
           <span>{error instanceof Error ? error.message : "Failed to load"}</span>
         </div>
@@ -80,55 +89,59 @@ export default function CrewSiteOverview() {
 
   return (
     <div className={`${cardClass} p-4`}>
-      <WidgetHeader title="Crew / site overview" icon={Users} />
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm min-w-[320px]">
-          <thead>
-            <tr className="border-b border-white/[0.08] text-white/80">
-              <th className="py-2 pr-3 font-medium">Crew / Site</th>
-              <th className="py-2 pr-3 font-medium">JSA today</th>
-              <th className="py-2 pr-3 font-medium">DVIR today</th>
-              <th className="py-2 font-medium">Open defects</th>
+      <DashboardFrameTicks />
+        <div className="mb-4 flex items-start gap-3 border-b border-line-dark pb-4">
+          <Users className="mt-0.5 h-5 w-5 shrink-0 text-bone-2" aria-hidden="true" />
+          <h3 className="type-novel min-w-0 text-xl text-bone">Crew / site <em className="type-editorial-alt">overview</em></h3>
+        </div>
+      <div className="border border-line-light bg-paper text-ink">
+        <table className="block w-full text-left text-sm sm:table sm:table-fixed">
+          <thead className="sr-only sm:not-sr-only">
+            <tr className="border-b border-line-light text-ink-2">
+              <th className="type-instrument break-words px-2 py-3">Crew / Site</th>
+              <th className="type-instrument break-words px-2 py-3">JSA today</th>
+              <th className="type-instrument break-words px-2 py-3">DVIR today</th>
+              <th className="type-instrument break-words px-2 py-3">Open defects</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="block sm:table-row-group">
             {rows.length === 0 ? (
-              <tr>
-                <td colSpan={4} className="py-4 text-white/80 text-center">
+              <tr className="block sm:table-row">
+                <td colSpan={4} className="px-3 py-6 text-center text-ink-2">
                   No JSA submissions today by site. DVIR summary below.
                 </td>
               </tr>
             ) : (
               rows.map((r) => (
-                <tr key={r.site} className="border-b border-white/5">
-                  <td className="py-2 pr-3 text-white/90 flex items-center gap-2">
-                    <Users className="w-4 h-4 text-white/40" aria-hidden />
+                <tr key={r.site} className="grid grid-cols-2 border-b border-line-light sm:table-row sm:align-top">
+                  <td data-label="Crew / Site" className="block before:mb-1 before:block before:font-mono before:text-[11px] before:uppercase before:text-ink-2 before:content-[attr(data-label)] sm:table-cell sm:before:hidden break-words px-2 py-3 text-ink [&>svg]:mb-1">
+                    <Users className="w-4 h-4 text-ink-2" aria-hidden />
                     {r.site}
                   </td>
-                  <td className="py-2 pr-3">
-                    <span className="flex items-center gap-1 text-emerald-400/90">
+                  <td data-label="JSA today" className="block before:mb-1 before:block before:font-mono before:text-[11px] before:uppercase before:text-ink-2 before:content-[attr(data-label)] sm:table-cell sm:before:hidden break-words px-2 py-3">
+                    <span className="inline-flex flex-wrap items-center gap-1 text-ink">
                       <ClipboardCheck className="w-4 h-4" aria-hidden />
                       {r.jsaCount} submitted
                     </span>
                   </td>
-                  <td className="py-2 pr-3 text-white/50">—</td>
-                  <td className="py-2 text-white/50">—</td>
+                  <td data-label="DVIR today" className="block before:mb-1 before:block before:font-mono before:text-[11px] before:uppercase before:text-ink-2 before:content-[attr(data-label)] sm:table-cell sm:before:hidden break-words px-2 py-3 text-ink-2">—</td>
+                  <td data-label="Open defects" className="block before:mb-1 before:block before:font-mono before:text-[11px] before:uppercase before:text-ink-2 before:content-[attr(data-label)] sm:table-cell sm:before:hidden py-2 text-ink-2">—</td>
                 </tr>
               ))
             )}
-            <tr className="border-t border-white/[0.08] bg-gray-800/50">
-              <td className="py-2 pr-3 text-white/70 font-medium">All</td>
-              <td className="py-2 pr-3 text-white/70">
+            <tr className="grid grid-cols-2 border-t border-line-light bg-paper-2 sm:table-row">
+              <td data-label="Crew / Site" className="block before:mb-1 before:block before:font-mono before:text-[11px] before:uppercase before:text-ink-2 before:content-[attr(data-label)] sm:table-cell sm:before:hidden break-words px-2 py-3 text-ink-2 font-medium">All</td>
+              <td data-label="JSA today" className="block before:mb-1 before:block before:font-mono before:text-[11px] before:uppercase before:text-ink-2 before:content-[attr(data-label)] sm:table-cell sm:before:hidden break-words px-2 py-3 text-ink-2">
                 {rows.reduce((a, r) => a + r.jsaCount, 0)} submitted
               </td>
-              <td className="py-2 pr-3">
-                <span className="flex items-center gap-1 text-white/80">
+              <td data-label="DVIR today" className="block before:mb-1 before:block before:font-mono before:text-[11px] before:uppercase before:text-ink-2 before:content-[attr(data-label)] sm:table-cell sm:before:hidden break-words px-2 py-3">
+                <span className="inline-flex flex-wrap items-center gap-1 text-ink-2">
                   <Truck className="w-4 h-4" aria-hidden />
                   {metrics?.todaysReports ?? 0} submitted
                 </span>
               </td>
-              <td className="py-2">
-                <span className={metrics?.totalOpen ? "text-amber-400" : "text-white/70"}>
+              <td data-label="Open defects" className="block before:mb-1 before:block before:font-mono before:text-[11px] before:uppercase before:text-ink-2 before:content-[attr(data-label)] sm:table-cell sm:before:hidden break-words px-2 py-3">
+                <span className={metrics?.totalOpen ? "text-danger" : "text-ink-2"}>
                   {metrics?.totalOpen ?? 0} open
                 </span>
               </td>

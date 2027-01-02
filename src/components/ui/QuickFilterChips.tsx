@@ -17,20 +17,15 @@ interface QuickFilterChipsProps {
   variant?: "emerald" | "amber" | "purple";
 }
 
+const inactiveStyle = "border-line-dark bg-surface-1 text-bone-2 hover:border-bone/40 hover:bg-surface-2 hover:text-bone";
+const selectedStyle = "border-ember bg-ember/10 text-ember hover:bg-ember/15";
 const colorStyles = {
-  emerald: "bg-emerald-500/20 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30",
-  amber: "bg-amber-500/20 border-amber-500/40 text-amber-300 hover:bg-amber-500/30",
-  red: "bg-red-500/20 border-red-500/40 text-red-300 hover:bg-red-500/30",
-  blue: "bg-blue-500/20 border-blue-500/40 text-blue-300 hover:bg-blue-500/30",
-  purple: "bg-purple-500/20 border-purple-500/40 text-purple-300 hover:bg-purple-500/30",
+  emerald: inactiveStyle, amber: inactiveStyle, red: inactiveStyle,
+  blue: inactiveStyle, purple: inactiveStyle,
 };
-
 const activeColorStyles = {
-  emerald: "bg-gradient-to-r from-emerald-500 to-teal-500 border-emerald-400 text-white shadow-lg shadow-emerald-500/30",
-  amber: "bg-gradient-to-r from-amber-500 to-orange-500 border-amber-400 text-white shadow-lg shadow-amber-500/30",
-  red: "bg-gradient-to-r from-red-500 to-rose-500 border-red-400 text-white shadow-lg shadow-red-500/30",
-  blue: "bg-gradient-to-r from-blue-500 to-indigo-500 border-blue-400 text-white shadow-lg shadow-blue-500/30",
-  purple: "bg-gradient-to-r from-purple-500 to-violet-500 border-purple-400 text-white shadow-lg shadow-purple-500/30",
+  emerald: selectedStyle, amber: selectedStyle, red: selectedStyle,
+  blue: selectedStyle, purple: selectedStyle,
 };
 
 export const QuickFilterChips = memo(function QuickFilterChips({
@@ -43,18 +38,19 @@ export const QuickFilterChips = memo(function QuickFilterChips({
   const hasActiveFilters = activeChips.length > 0;
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
       <motion.div
-        initial={{ opacity: 0, x: -10 }}
-        animate={{ opacity: 1, x: 0 }}
-        className={`flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/5 border border-white/10`}
+        initial={false}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.15 }}
+        className="flex min-h-11 items-center gap-2 border border-line-dark bg-void px-3 py-2"
       >
-        <Sparkles className="w-3 h-3 text-white/40" />
-        <span className="text-[10px] uppercase text-white/40 font-medium font-mono font-medium tracking-[0.14em]">Quick Filters</span>
+        <Sparkles aria-hidden="true" className="w-3 h-3 text-bone-2" />
+        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2">Quick Filters</span>
       </motion.div>
 
       <AnimatePresence mode="popLayout">
-        {chips.map((chip, index) => {
+        {chips.map((chip) => {
           const isActive = activeChips.includes(chip.id);
           const chipColor = chip.color || variant;
           const Icon = chip.icon;
@@ -62,30 +58,32 @@ export const QuickFilterChips = memo(function QuickFilterChips({
           return (
             <motion.button
               key={chip.id}
-              layout
-              initial={{ opacity: 0, scale: 0.8, x: -10 }}
-              animate={{ opacity: 1, scale: 1, x: 0 }}
-              exit={{ opacity: 0, scale: 0.8, x: -10 }}
-              transition={{ delay: index * 0.03, duration: 0.2 }}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              initial={false}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              whileHover={{ opacity: 0.9 }}
+              whileTap={{ opacity: 0.8 }}
               onClick={() => onToggle(chip.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium 
-                border transition-all duration-200 ${
+              type="button"
+              aria-pressed={isActive}
+              className={`inline-flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-none px-3 py-2 font-mono text-[11px] font-medium uppercase tracking-wide
+                border transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-60 motion-reduce:transition-none ${
                 isActive 
                   ? activeColorStyles[chipColor]
                   : colorStyles[chipColor]
               }`}
             >
-              {Icon && <Icon className="w-3 h-3" />}
-              <span>{chip.label}</span>
+              {Icon && <span aria-hidden="true" className="shrink-0"><Icon className="w-3 h-3" /></span>}
+              <span className="min-w-0 break-words">{chip.label}</span>
               {isActive && (
                 <motion.span
-                  initial={{ opacity: 0, scale: 0 }}
-                  animate={{ opacity: 1, scale: 1 }}
+                  initial={false}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.15 }}
                   className="ml-0.5"
                 >
-                  <X className="w-3 h-3" />
+                  <X aria-hidden="true" className="w-3 h-3" />
                 </motion.span>
               )}
             </motion.button>
@@ -97,16 +95,18 @@ export const QuickFilterChips = memo(function QuickFilterChips({
       <AnimatePresence>
         {hasActiveFilters && onClearAll && (
           <motion.button
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+            key="clear-filters"
+            initial={false}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            whileHover={{ opacity: 0.9 }}
+            whileTap={{ opacity: 0.8 }}
             onClick={onClearAll}
-            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[10px] font-medium 
-              bg-white/5 border border-white/10 text-white/60 hover:text-white hover:bg-white/10 transition-all`}
+            type="button"
+            className="inline-flex min-h-11 items-center gap-2 rounded-none border border-line-dark bg-surface-1 px-3 py-2 font-mono text-[11px] font-medium uppercase tracking-wide text-bone-2 transition-colors hover:bg-surface-2 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
           >
-            <X className="w-3 h-3" />
+            <X aria-hidden="true" className="w-3 h-3" />
             Clear All
           </motion.button>
         )}
@@ -136,16 +136,16 @@ export const DateRangeChips = memo(function DateRangeChips({
 
   const variantStyles = {
     emerald: {
-      active: "bg-gradient-to-r from-emerald-500/30 to-teal-500/30 border-emerald-500/50 text-emerald-200",
-      inactive: "bg-white/5 border-white/10 text-white/50 hover:text-white/80 hover:border-emerald-500/30",
+      active: selectedStyle,
+      inactive: inactiveStyle,
     },
     amber: {
-      active: "bg-gradient-to-r from-amber-500/30 to-orange-500/30 border-amber-500/50 text-amber-200",
-      inactive: "bg-white/5 border-white/10 text-white/50 hover:text-white/80 hover:border-amber-500/30",
+      active: selectedStyle,
+      inactive: inactiveStyle,
     },
     purple: {
-      active: "bg-gradient-to-r from-purple-500/30 to-violet-500/30 border-purple-500/50 text-purple-200",
-      inactive: "bg-white/5 border-white/10 text-white/50 hover:text-white/80 hover:border-purple-500/30",
+      active: selectedStyle,
+      inactive: inactiveStyle,
     },
   };
 
@@ -155,18 +155,18 @@ export const DateRangeChips = memo(function DateRangeChips({
     <div
       role="group"
       aria-label="Date range"
-      className="flex flex-wrap items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 bg-black/20 rounded-lg sm:rounded-xl border border-white/5 hover:scale-[1.02]"
+      className="flex min-w-0 flex-wrap items-center gap-1 rounded-none border border-line-dark bg-void p-1"
     >
-      {ranges.map((range, index) => (
+      {ranges.map((range) => (
         <motion.button
           key={range.id}
           type="button"
-          initial={{ opacity: 0 }}
+          initial={false}
           animate={{ opacity: 1 }}
-          transition={{ delay: index * 0.05 }}
-          whileTap={{ scale: 0.98 }}
+          transition={{ duration: 0.15 }}
+          whileTap={{ opacity: 0.8 }}
           onClick={() => onRangeChange(range.id)}
-          className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-medium border transition-all duration-200 min-h-[32px] sm:min-h-0
+          className={`min-h-11 min-w-0 flex-1 rounded-none border px-2 py-2 font-mono text-[11px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none sm:flex-none sm:px-3
             ${activeRange === range.id ? styles.active : styles.inactive}`}
           aria-pressed={activeRange === range.id}
           aria-label={`${range.label}${activeRange === range.id ? ", selected" : ""}`}

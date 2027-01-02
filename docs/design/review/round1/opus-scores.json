@@ -1,0 +1,66 @@
+{
+  "grader": "opus",
+  "criteria": [
+    {
+      "id": "D1",
+      "score": 4,
+      "reason": "The split screen clearly inherits both targets: warm paper, corner-tick panel frame, hairlines and #FF3D00-style orange from Sumslab, plus a starfield, blue square eyebrow and orbital linework from Endurosat, though the orbit is far fainter than Endurosat's glowing planet and satellite."
+    },
+    {
+      "id": "D2",
+      "score": 4,
+      "reason": "The large tightly tracked grotesque 'Welcome' paired with a serif italic 'back', mono eyebrows ('01 / FIELD OPERATIONS') and mono field labels form a deliberate editorial hierarchy, held back by very small microcopy such as 'Min. 6 characters' and the footer lines on desktop."
+    },
+    {
+      "id": "D3",
+      "score": 4,
+      "reason": "Near-black space, warm paper and a single orange CTA with black text are disciplined and hairline-led, but the dim grey footer text ('The field operations portal...', 'ATTS / PORTAL') looks low in contrast and the dark panel is flat black without the references' atmospheric glow."
+    },
+    {
+      "id": "D4",
+      "score": 4,
+      "reason": "Sign-in has a strong 58/42 split, consistent left margins and generous space, but on desktop sign-up the form panel nearly touches the 900 px fold and the left footer text and 'Secure portal' line fall out of view, leaving a bare rule at the bottom."
+    },
+    {
+      "id": "D5",
+      "score": 3,
+      "reason": "Frame 00 shows a staged entrance with the orbit drawing in and the splash fading out, but frames 03, 05 and 08 appear identical, so there is no visible ambient motion, and the first frame overlaps a ghosted green-bar splash with the hero beside an empty paper panel."
+    },
+    {
+      "id": "D6",
+      "score": 3,
+      "reason": "Tabs, square inputs, the arrow CTA and the ticked panel are consistent, but only default and active-tab states are shown, with no focus, error, loading or disabled evidence, and the License Class select and Expiration date field use native browser chevron and calendar controls."
+    },
+    {
+      "id": "D7",
+      "score": 4,
+      "reason": "The 390 px layout stacks cleanly with no horizontal overflow, roughly 50 px inputs, a 56 px CTA and legible type, though the hero takes about 350 px and pushes the Sign In button to the bottom edge of the first viewport."
+    },
+    {
+      "id": "D8",
+      "score": 3,
+      "reason": "The serif-italic headline and crew-oriented copy give it some character, but the generic orbit motif says nothing about tree work, the visual lacks the ambition of the references' 3D satellite and cube scenes, and only the auth screen is shown rather than the screens crews use daily."
+    }
+  ],
+  "overall": 3.63,
+  "verdict": "fail",
+  "strengths": [
+    "Convincing fusion of Sumslab's paper, hairline and corner-tick language with Endurosat's dark starfield in one split composition",
+    "Expressive display typography pairing a tight grotesque with a serif italic, supported by consistent mono eyebrows and labels",
+    "Disciplined orange accent reserved for the active tab and primary CTA, giving an unmistakable next action",
+    "Clean mobile stacking with large inputs and CTA and no horizontal overflow",
+    "Sign-in and sign-up share one coherent panel, tab and field system"
+  ],
+  "top_fixes": [
+    "Add visible, restrained ambient motion to the hero (slow orbit rotation, a node travelling the path, star parallax) so later motion frames differ, with a static version under prefers-reduced-motion",
+    "Rebuild the 'Restoring your session' splash in the new design system, replacing the rounded logo and green progress bar, and finish its fade before the hero appears so the two never overlap",
+    "Design and capture the missing component states: input focus, inline validation error, CTA hover, loading and disabled, and auth failure",
+    "Replace the native select chevron and date picker indicator with custom controls matching the square hairline inputs",
+    "Make the hero visual specific to ATTS and more ambitious, for example a dotted terrain, canopy or utility-line form with atmospheric glow, and raise the orbit's brightness",
+    "Capture the dashboard, forms and other daily-use screens so the design system can be judged beyond authentication",
+    "Tighten desktop sign-up so the panel has clear bottom margin at 900 px and the left footer text is not cut off below its rule",
+    "Increase the size and contrast of the smallest text, including the dark-panel footer, 'ATTS / PORTAL', 'Min. 6 characters' and 'SHOW'",
+    "Compress the mobile hero so the full Sign In button sits comfortably within the first 844 px viewport"
+  ],
+  "raw_model": "claude-opus-5-6"
+}

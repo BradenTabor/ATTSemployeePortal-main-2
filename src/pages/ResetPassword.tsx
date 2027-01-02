@@ -6,18 +6,29 @@ import { logger } from "../lib/logger";
 import { AuthShell } from "./home/AuthShell";
 import { AuthBrandPanel } from "./home/AuthBrandPanel";
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 type ResetMode = "request" | "update";
 
 const inputStyles =
-  "w-full rounded-leaf-sm border border-white/10 bg-white/[0.03] px-4 py-3.5 text-base text-white placeholder-white/30 outline-none transition-all duration-200 focus:bg-white/[0.06] focus-visible:border-emerald-400/50 focus-visible:ring-2 focus-visible:ring-emerald-400/15";
-const labelStyles = "text-[11px] font-medium uppercase tracking-[0.2em] text-white/40";
+  "min-h-11 w-full rounded-none border border-line-light bg-paper px-4 py-3.5 text-base text-ink placeholder:text-ink-2 transition-colors duration-150 focus:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
+const labelStyles = "type-instrument text-ink-2";
 const submitStyles =
-  "group flex w-full items-center justify-center gap-2 rounded-leaf-sm bg-gradient-to-r from-emerald-600 to-emerald-500 px-6 py-3.5 text-base font-semibold text-white shadow-lg shadow-emerald-900/30 transition-all duration-200 hover:from-emerald-500 hover:to-emerald-400 hover:shadow-emerald-500/25 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#040605] disabled:cursor-not-allowed disabled:opacity-50";
+  "cta-ember cta-shape-leaf flex min-h-11 w-full items-center justify-center gap-2 border px-6 py-3.5 text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-light disabled:bg-paper-2 disabled:text-ink-2";
 
 function Spinner({ label }: { label: string }) {
   return (
     <span className="flex items-center gap-2">
-      <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+      <svg className="h-4 w-4 motion-safe:animate-spin motion-reduce:animate-none" viewBox="0 0 24 24" fill="none">
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
       </svg>
@@ -155,26 +166,26 @@ export default function ResetPassword() {
     <AuthShell
       brand={<AuthBrandPanel title={hero.title} subtitle={hero.subtitle} />}
       footer={
-        <p className="text-center text-[11px] text-white/25">Secure portal powered by Supabase</p>
+        <p className="text-center text-[11px] text-bone-2">Secure portal powered by Supabase</p>
       }
     >
       <div
-        className="w-full rounded-leaf border border-white/10 bg-white/[0.04] p-6 shadow-[0_8px_48px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:p-7
-          xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none xl:backdrop-blur-none"
+        className="relative w-full max-w-[1320px] border border-line-light bg-paper p-5 text-ink sm:p-8"
       >
+        <FrameTicks />
         {mode === "request" ? (
           emailSent ? (
-            <div className="py-2 text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/20">
-                <CheckCircle className="h-8 w-8 text-emerald-400" aria-hidden="true" />
+            <div className="py-2 text-left">
+              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-none border border-line-light bg-paper-2">
+                <CheckCircle className="h-8 w-8 text-ink-2" aria-hidden="true" />
               </div>
-              <h3 className="text-lg font-semibold text-white">Check your email</h3>
-              <p className="mt-2 text-sm text-white/50">
+              <h3 className="type-novel text-2xl text-ink">Check your email</h3>
+              <p className="mt-2 text-sm text-ink-2">
                 We've sent a password reset link to
                 <br />
-                <span className="font-medium text-emerald-400">{email}</span>
+                <span className="break-all font-medium text-ink">{email}</span>
               </p>
-              <p className="mb-6 mt-4 text-xs text-white/30">
+              <p className="mb-6 mt-4 text-xs text-ink-2">
                 Didn't receive the email? Check your spam folder or try again.
               </p>
               <button
@@ -184,7 +195,7 @@ export default function ResetPassword() {
                   setEmail("");
                   setSuccess(null);
                 }}
-                className="text-sm text-emerald-400 transition-colors hover:text-emerald-300"
+                className="min-h-11 border border-line-light px-4 text-sm text-ink transition-colors hover:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
               >
                 Try a different email
               </button>
@@ -209,7 +220,7 @@ export default function ResetPassword() {
               </div>
 
               {error && (
-                <div role="alert" className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                <div role="alert" className="rounded-none border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
                   {error}
                 </div>
               )}
@@ -233,7 +244,7 @@ export default function ResetPassword() {
                 <label htmlFor="new-password" className={labelStyles}>
                   New Password
                 </label>
-                <span className="flex items-center gap-1 text-[10px] text-white/30">
+                <span className="flex items-center gap-1 text-[10px] text-ink-2">
                   <Lock className="h-3 w-3" aria-hidden="true" />
                   Min. 6 characters
                 </span>
@@ -253,7 +264,7 @@ export default function ResetPassword() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-1 top-1/2 flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center text-[11px] font-medium text-white/30 transition-colors hover:text-white/60 focus-visible:text-white/70 focus-visible:outline-none"
+                  className="absolute right-1 top-1/2 flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center text-[11px] font-medium text-ink-2 transition-colors hover:text-ink focus-visible:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? "Hide" : "Show"}
@@ -278,15 +289,16 @@ export default function ResetPassword() {
             </div>
 
             {error && (
-              <div role="alert" className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+              <div role="alert" className="rounded-none border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
                 {error}
               </div>
             )}
 
             {success && (
-              <div role="status" className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+              <div role="status" className="rounded-none border border-line-light bg-paper px-4 py-3 text-sm text-ink-2">
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4" aria-hidden="true" />
+                  <CheckCircle className="h-4 w-4 text-ink" aria-hidden="true" />
+                  <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" />
                   {success}
                 </div>
               </div>
@@ -309,7 +321,7 @@ export default function ResetPassword() {
         <button
           type="button"
           onClick={() => navigate("/")}
-          className="mt-4 flex w-full items-center justify-center gap-2 py-3 text-sm text-white/40 transition-colors hover:text-white/70 focus-visible:text-white/80 focus-visible:outline-none"
+          className="mt-4 flex w-full items-center justify-center gap-2 py-3 text-sm text-ink-2 transition-colors hover:text-ink focus-visible:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to Sign In

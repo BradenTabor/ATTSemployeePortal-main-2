@@ -17,18 +17,18 @@ export const WeeklyStreakChip = memo(function WeeklyStreakChip({
   if (weeks <= 0) return null;
 
   const iconSize = size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4';
-  const textSize = size === 'sm' ? 'text-[10px] sm:text-xs' : 'text-xs sm:text-sm';
+  const textSize = size === 'sm' ? 'text-[11px]' : 'text-[11px] sm:text-xs';
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border border-orange-400/30 bg-orange-500/10 px-2 py-0.5 font-medium text-orange-200',
+        'inline-flex max-w-full items-start gap-1.5 border border-line-dark bg-surface-2 px-2 py-1 font-mono font-medium leading-relaxed text-bone-2',
         textSize,
         className,
       )}
       title={`${weeks}-week weekly streak`}
     >
-      <Flame className={cn(iconSize, 'text-orange-400')} aria-hidden />
+      <Flame className={cn(iconSize, 'mt-px shrink-0 text-ember')} aria-hidden />
       <span>
         {weeks}-week weekly streak
       </span>

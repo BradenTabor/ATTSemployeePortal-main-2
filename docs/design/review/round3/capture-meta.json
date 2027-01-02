@@ -1,0 +1,28 @@
+{
+  "capturedAt": "2026-12-31T23:51:26.584Z",
+  "routes": [
+    {
+      "route": "/",
+      "label": "home",
+      "desktop": [
+        "desktop-home.jpg"
+      ],
+      "mobile": [
+        "mobile-home.jpg"
+      ],
+      "states": [
+        "desktop-home-signup.jpg",
+        "desktop-home-hover.jpg",
+        "desktop-home-focus.jpg",
+        "desktop-home-validation.jpg",
+        "desktop-home-loading.jpg",
+        "desktop-home-error.jpg",
+        "mobile-home-signup.jpg",
+        "reduced-motion-desktop-home.jpg"
+      ],
+      "motion": 12,
+      "body": "FIELD GRID / 01 CANOPY LAYER / 05 UTILITY SPAN / 02 ALL TERRAIN TREE SERVICE PORTAL ATTS / PORTAL 01 / FIELD OPERATIONS Welcome back Sign in to reach your dashboard and stay connec"
+    }
+  ],
+  "totalImages": 22
+}

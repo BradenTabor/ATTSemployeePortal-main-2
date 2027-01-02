@@ -1,57 +1,108 @@
 import { memo } from "react";
-import { BrandMark } from "@/components/canopy/BrandMark";
-import { Z } from "@/lib/zIndex";
 
-/**
- * LoadingScreen — the CANOPY splash.
- *
- * CSS-only (no framer) so it paints before any chunk finishes: a breathing
- * brand tile on ink, the display-serif wordmark, and a single vein of light
- * sweeping a hairline track. Every animation is opacity/transform, and all
- * of it collapses to a static frame under prefers-reduced-motion.
- */
 interface LoadingScreenProps {
-  /** Mono status line under the vein. Defaults to the generic splash copy. */
   message?: string;
 }
 
-function LoadingScreenComponent({ message = "Preparing your canopy" }: LoadingScreenProps) {
+/** A single signal rail; reduced-motion users get a static ember segment. */
+export function LoadingRail() {
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      aria-label={`${message}. All Terrain Tree Service portal.`}
-      className="fixed inset-0 flex flex-col items-center justify-center overflow-hidden bg-ink-950 text-bone-100"
-      style={{ zIndex: Z.modal }}
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(61,220,132,0.14),rgba(61,220,132,0.04)_45%,transparent_70%)] animate-breathe motion-reduce:animate-none"
-      />
-      <div aria-hidden className="grain pointer-events-none absolute inset-0 opacity-[0.35]" />
+    <div aria-hidden="true" className="relative h-px w-full overflow-hidden bg-line-dark">
+      <span className="absolute inset-y-0 left-0 w-1/4 bg-ember motion-safe:animate-[loading-sweep_1.8s_linear_infinite]" />
+    </div>
+  );
+}
 
-      <div className="relative flex flex-col items-center animate-unfurl motion-reduce:animate-none">
-        <div className="relative" style={{ animation: "leaf-pulse 3.2s ease-in-out infinite" }}>
-          <BrandMark size={84} live />
+/** Shared geometry for session restoration and lazy route content. No fake data. */
+export function RouteSkeleton({ pathname, showHeading = true }: { pathname: string; showHeading?: boolean }) {
+  const isDashboard = pathname === "/admin" || pathname.endsWith("dashboard");
+  const isGrid = pathname === "/forms" || pathname === "/resources";
+  const isForm = pathname.startsWith("/dashboard/forms/") || pathname.startsWith("/forms/") || pathname === "/settings";
+
+  return (
+    <div aria-hidden="true" className="w-full min-w-0 space-y-6">
+      {showHeading && (
+        <div className="space-y-4 border-b border-line-dark py-6 sm:py-10">
+          <div className="h-3 w-32 bg-surface-3" />
+          <div className="h-10 w-3/4 max-w-lg bg-surface-3 sm:h-14" />
+          <div className="h-3 w-1/2 max-w-sm bg-surface-2" />
         </div>
+      )}
 
-        <p className="type-display mt-8 text-[clamp(1.6rem,4vw,2.4rem)] font-light text-bone-50">
-          All Terrain
-        </p>
-        <p className="type-instrument mt-2 text-verdant-300/80">Tree Service · Employee Portal</p>
-
-        <div className="relative mt-8 h-px w-44 overflow-hidden bg-bone-50/[0.08]">
-          <span
-            aria-hidden
-            className="absolute inset-y-0 left-0 w-1/3 bg-[linear-gradient(90deg,transparent,#B8FF7A,#3DDC84,transparent)] motion-reduce:hidden"
-            style={{ animation: "loading-sweep 1.6s cubic-bezier(0.16,1,0.3,1) infinite" }}
-          />
-          <span aria-hidden className="absolute inset-0 hidden bg-verdant-400/60 motion-reduce:block" />
+      {isDashboard && (
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((item) => (
+            <div key={item} className="space-y-5 border border-line-dark bg-surface-1 p-5">
+              <div className="h-3 w-2/3 bg-surface-3" />
+              <div className="h-10 w-1/2 bg-surface-3" />
+              <div className="h-3 w-3/4 bg-surface-2" />
+            </div>
+          ))}
         </div>
+      )}
 
-        <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.22em] text-bone-400">
-          {message}
-        </p>
+      {isGrid ? (
+        <>
+          <div className="h-12 w-full border border-line-dark bg-surface-1" />
+          <div className="flex flex-wrap gap-2">
+            {["w-20", "w-28", "w-24"].map((width) => (
+              <div key={width} className={`h-11 border border-line-dark bg-surface-1 ${width}`} />
+            ))}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[0, 1, 2, 3].map((item) => (
+              <div key={item} className="space-y-5 border border-line-dark bg-surface-1 p-6">
+                <div className="h-10 w-10 border border-line-dark bg-surface-2" />
+                <div className="h-5 w-2/3 bg-surface-3" />
+                <div className="h-3 w-full bg-surface-2" />
+                <div className="h-3 w-3/4 bg-surface-2" />
+              </div>
+            ))}
+          </div>
+        </>
+      ) : isForm ? (
+        <div className="grid gap-6 border border-line-dark bg-surface-1 p-5 sm:grid-cols-2 sm:p-8">
+          {[0, 1, 2, 3, 4, 5].map((item) => (
+            <div key={item} className="space-y-3">
+              <div className="h-3 w-1/3 bg-surface-3" />
+              <div className="h-12 border border-line-dark bg-void" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="divide-y divide-line-dark border border-line-dark bg-surface-1">
+          {[0, 1, 2, 3].map((item) => (
+            <div key={item} className="space-y-4 p-5 sm:p-6">
+              <div className="h-4 w-1/2 bg-surface-3 sm:w-1/3" />
+              <div className="h-3 w-full bg-surface-2" />
+              <div className="h-3 w-2/3 bg-surface-2" />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Minimal public/first-boot screen, independent of the old centered splash CSS. */
+function LoadingScreenComponent({ message = "Loading employee portal…" }: LoadingScreenProps) {
+  return (
+    <div className="min-h-dvh-safe w-full bg-void px-5 pb-12 pt-[max(1.25rem,env(safe-area-inset-top,0px))] font-body text-bone" aria-busy="true" aria-label="Employee portal loading">
+      <div className="mx-auto w-full max-w-[1320px] lg:px-7">
+        <div className="flex min-h-14 items-center gap-4 border-b border-line-dark pb-4">
+          <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center border border-line-dark bg-surface-2 font-display text-sm font-extrabold tracking-tight">ATTS</span>
+          <p className="font-mono text-sm uppercase tracking-[0.12em] text-bone-2">Employee portal</p>
+        </div>
+        <div className="max-w-xl space-y-6 py-12 sm:py-24">
+          <p className="font-display text-[clamp(2.5rem,7vw,4rem)] font-bold leading-none tracking-tight">All Terrain</p>
+          <p className="text-sm text-bone-2">Tree Service · Field operations</p>
+          <LoadingRail />
+          <p className="text-sm text-bone-2" role="status" aria-live="polite">{message}</p>
+          <div aria-hidden="true" className="space-y-4 border border-line-dark bg-surface-1 p-6">
+            <div className="h-3 w-1/3 bg-surface-3" />
+            <div className="h-3 w-3/4 bg-surface-2" />
+          </div>
+        </div>
       </div>
     </div>
   );

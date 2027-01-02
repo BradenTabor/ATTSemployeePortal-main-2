@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { useAuth } from "../../contexts/AuthContext";
 import {
@@ -11,8 +11,7 @@ import {
 } from "../../hooks/useCertifications";
 import { useWorkerQualifications } from "../../hooks/queries/useWorkerQualifications";
 import { useWorkerExternalCertifications } from "../../hooks/queries/useExternalCertifications";
-import { CheckCircle2, Clock, RefreshCw, Shield, X } from "lucide-react";
-import { glass } from "../../lib/glass";
+import { Clock, RefreshCw, Shield, X } from "lucide-react";
 import { PendingReviewCard } from "../../components/admin/certifications/PendingReviewCard";
 import { createNotificationSilent } from "../../lib/pushNotifications";
 import { toast } from "../../lib/toast";
@@ -31,6 +30,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 export default function CertificationsHub() {
+  const prefersReducedMotion = useReducedMotion();
   const [searchParams, setSearchParams] = useSearchParams();
   const { role } = useAuth();
   const tabParam = searchParams.get("tab") as TabId | null;
@@ -97,6 +97,7 @@ export default function CertificationsHub() {
   const {
     data: pendingReviews,
     isLoading: reviewsLoading,
+    error: reviewsError,
     refetch: refetchPendingReviews,
   } = usePendingCertificationReviews();
   const displayedPendingReviews = useMemo(
@@ -279,6 +280,8 @@ export default function CertificationsHub() {
   const showExtCertsExpiringChip = isAdmin;
   const allTriageZero =
     !triageLoading &&
+    !reviewsError &&
+    !workersError &&
     (showAwaitingChip ? awaitingCount === 0 : true) &&
     (showExpiringChip ? expiringThisWeekCount === 0 : true) &&
     (showUnqualifiedChip ? unqualifiedCount === 0 : true) &&
@@ -317,39 +320,63 @@ export default function CertificationsHub() {
   });
 
   return (
-    <DashboardLayout title="Certifications & Qualifications">
-      <div className="mx-auto max-w-5xl space-y-6">
+    <DashboardLayout title="Certifications & Qualifications" pageHeading>
+      <div className="w-full min-w-0 space-y-6 pt-8 pb-12 sm:space-y-8 sm:pt-12">
+        <header className="border-b border-line-dark pb-8">
+          <div className="mb-4 flex min-w-0 items-center justify-between gap-3">
+            <p className="min-w-0 font-mono text-[10px] uppercase tracking-[0.16em] text-bone-2">
+              Field operations / Credentials
+            </p>
+            <button
+              type="button"
+              onClick={handleRefreshCurrentTab}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-line-dark p-2 text-bone-2 transition-colors hover:bg-surface-2 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
+              aria-label={`Refresh ${visibleTabs.find((t) => t.id === effectiveTab)?.label ?? effectiveTab} tab`}
+              title={`Refresh ${visibleTabs.find((t) => t.id === effectiveTab)?.label ?? effectiveTab}`}
+              data-testid="cert-hub-refresh-tab"
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden />
+            </button>
+          </div>
+          <h1 className="type-novel break-words text-[clamp(2.25rem,5vw,4rem)] text-bone">
+            Certifications <span className="type-editorial-alt">&amp;</span><br />
+            Qualifications
+          </h1>
+          <p className="mt-5 max-w-[60ch] text-sm leading-relaxed text-bone-2 sm:text-base">
+            Review test submissions, track credentials, and manage worker qualifications.
+          </p>
+        </header>
         {/* Triage summary row — always visible above tab nav */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid min-w-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-stretch">
           {triageLoading ? (
             <>
               {showAwaitingChip && (
                 <div
-                  className={`h-9 w-32 animate-pulse rounded-xl ${glass.subtle}`}
+                  className={`h-11 w-full sm:w-48 motion-safe:animate-pulse border border-line-dark bg-paper/20`}
                   aria-hidden
                 />
               )}
               {showExpiringChip && (
                 <div
-                  className={`h-9 w-36 animate-pulse rounded-xl ${glass.subtle}`}
+                  className={`h-11 w-full sm:w-48 motion-safe:animate-pulse border border-line-dark bg-paper/20`}
                   aria-hidden
                 />
               )}
               {showUnqualifiedChip && (
                 <div
-                  className={`h-9 w-36 animate-pulse rounded-xl ${glass.subtle}`}
+                  className={`h-11 w-full sm:w-48 motion-safe:animate-pulse border border-line-dark bg-paper/20`}
                   aria-hidden
                 />
               )}
             </>
           ) : allTriageZero ? (
             <div
-              className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 ${glass.subtle}`}
+              className={`col-span-2 inline-flex min-h-11 items-center gap-2 px-3 py-2 border border-line-dark bg-surface-1`}
               role="status"
               aria-live="polite"
             >
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400/90" aria-hidden />
-              <span className="text-sm font-medium text-white/80">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" aria-hidden />
+              <span className="text-sm font-medium text-bone">
                 All clear — nothing needs attention
               </span>
             </div>
@@ -360,10 +387,10 @@ export default function CertificationsHub() {
                   type="button"
                   onClick={() => setTab("pending")}
                   data-testid="cert-hub-triage-awaiting"
-                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50 ${
+                  className={`inline-flex min-h-[44px] min-w-0 items-center gap-2 border px-3 py-2 text-left text-sm font-medium transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember ${
                     awaitingCount > 0
-                      ? "bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/40 hover:bg-amber-500/30"
-                      : "bg-white/5 text-gray-500 hover:bg-white/10"
+                      ? "border-ember bg-ember/10 text-ember hover:bg-ember/15"
+                      : "border-line-dark bg-surface-1 text-bone-2 hover:bg-surface-2"
                   }`}
                 >
                   <Clock className="h-4 w-4 shrink-0" aria-hidden />
@@ -375,10 +402,10 @@ export default function CertificationsHub() {
                   type="button"
                   onClick={() => setTab("certifications")}
                   data-testid="cert-hub-triage-expiring"
-                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50 ${
+                  className={`inline-flex min-h-[44px] min-w-0 items-center gap-2 border px-3 py-2 text-left text-sm font-medium transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember ${
                     expiringThisWeekCount > 0
-                      ? "bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/40 hover:bg-amber-500/30"
-                      : "bg-white/5 text-gray-500 hover:bg-white/10"
+                      ? "border-ember bg-ember/10 text-ember hover:bg-ember/15"
+                      : "border-line-dark bg-surface-1 text-bone-2 hover:bg-surface-2"
                   }`}
                 >
                   <span>{expiringThisWeekCount} expiring this week</span>
@@ -389,10 +416,10 @@ export default function CertificationsHub() {
                   type="button"
                   onClick={() => setTab("worker-qualifications")}
                   data-testid="cert-hub-triage-unqualified"
-                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50 ${
+                  className={`inline-flex min-h-[44px] min-w-0 items-center gap-2 border px-3 py-2 text-left text-sm font-medium transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember ${
                     unqualifiedCount > 0
-                      ? "bg-red-500/20 text-red-300 ring-1 ring-red-500/40 hover:bg-red-500/30"
-                      : "bg-white/5 text-gray-500 hover:bg-white/10"
+                      ? "border-ember bg-ember/10 text-ember hover:bg-ember/15"
+                      : "border-line-dark bg-surface-1 text-bone-2 hover:bg-surface-2"
                   }`}
                 >
                   <span>{unqualifiedCount} workers unqualified</span>
@@ -403,10 +430,10 @@ export default function CertificationsHub() {
                   type="button"
                   onClick={() => setTab("worker-qualifications")}
                   data-testid="cert-hub-triage-ext-certs-expiring"
-                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50 ${
+                  className={`inline-flex min-h-[44px] min-w-0 items-center gap-2 border px-3 py-2 text-left text-sm font-medium transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember ${
                     extCertsExpiringSoonCount > 0
-                      ? "bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/40 hover:bg-amber-500/30"
-                      : "bg-white/5 text-gray-500 hover:bg-white/10"
+                      ? "border-ember bg-ember/10 text-ember hover:bg-ember/15"
+                      : "border-line-dark bg-surface-1 text-bone-2 hover:bg-surface-2"
                   }`}
                 >
                   <Shield className="h-4 w-4 shrink-0" aria-hidden />
@@ -418,11 +445,15 @@ export default function CertificationsHub() {
         </div>
 
         <div
-          className={`relative overflow-hidden px-4 py-4 ${glass.card}`}
+          className={`relative p-2 border border-line-dark bg-surface-1`}
           role="tablist"
           aria-label="Certifications sections"
         >
-          <div className="flex flex-wrap items-center gap-2">
+          <span aria-hidden className="pointer-events-none absolute -left-px -top-px h-2 w-2 border-l border-t border-bone-2" />
+          <span aria-hidden className="pointer-events-none absolute -right-px -top-px h-2 w-2 border-r border-t border-bone-2" />
+          <span aria-hidden className="pointer-events-none absolute -left-px -bottom-px h-2 w-2 border-l border-b border-bone-2" />
+          <span aria-hidden className="pointer-events-none absolute -right-px -bottom-px h-2 w-2 border-r border-b border-bone-2" />
+          <div className="grid grid-cols-2 items-stretch gap-2 sm:flex sm:flex-wrap">
             {visibleTabs.map((t) => (
               <button
                 key={t.id}
@@ -433,25 +464,15 @@ export default function CertificationsHub() {
                 id={`tab-${t.id}`}
                 data-testid={`cert-hub-tab-${t.id}`}
                 onClick={() => setTab(t.id)}
-                className={`min-h-[44px] rounded-lg px-4 py-2 text-sm font-medium transition focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50 ${
+                className={`min-h-[44px] min-w-0 border px-3 py-2 text-sm font-medium transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember ${
                   effectiveTab === t.id
-                    ? "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40"
-                    : "bg-white/5 text-white/80 hover:bg-white/10 hover:text-white"
+                    ? "border-ember bg-ember/10 text-ember"
+                    : "border-transparent text-bone-2 hover:border-line-dark hover:bg-surface-2 hover:text-bone"
                 }`}
               >
                 {t.label}
               </button>
             ))}
-            <button
-              type="button"
-              onClick={handleRefreshCurrentTab}
-              className="ml-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-2 text-white/60 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400/50"
-              aria-label={`Refresh ${visibleTabs.find((t) => t.id === effectiveTab)?.label ?? effectiveTab} tab`}
-              title={`Refresh ${visibleTabs.find((t) => t.id === effectiveTab)?.label ?? effectiveTab}`}
-              data-testid="cert-hub-refresh-tab"
-            >
-              <RefreshCw className="h-4 w-4" aria-hidden />
-            </button>
           </div>
         </div>
 
@@ -464,26 +485,36 @@ export default function CertificationsHub() {
         >
           {effectiveTab === "pending" && (
             <>
-              <div className={`p-4 ${glass.card}`}>
-                <h2 className="text-lg font-semibold text-white mb-1">
+              <div className="border-b border-line-dark pb-4">
+                <h2 className="type-novel text-2xl text-bone mb-2">
                   Pending Reviews
                 </h2>
-                <p className="text-sm text-white/60">
+                <p className="text-sm text-bone-2">
                   Review and grade written response questions from certification
                   tests.
                 </p>
               </div>
 
               {reviewsLoading && (
-                <div className={`p-6 text-center text-white/60 ${glass.subtle}`}>
-                  Loading pending reviews…
+                <div role="status" className="space-y-3 border border-line-dark bg-surface-1 p-6 text-bone-2">
+                  <p className="font-mono text-xs">Loading pending reviews…</p>
+                  {[0, 1, 2].map((row) => (
+                    <div key={row} aria-hidden className="h-16 border border-line-dark bg-paper/20 motion-safe:animate-pulse" />
+                  ))}
                 </div>
               )}
 
-              {!reviewsLoading && displayedPendingReviews.length === 0 && (
-                <div className={`p-6 text-center ${glass.subtle}`}>
-                  <p className="text-white font-medium">All caught up!</p>
-                  <p className="text-sm text-white/60 mt-1">
+              {reviewsError && (
+                <div role="alert" className="border border-ember bg-surface-1 p-6 text-bone">
+                  <p className="font-semibold">Unable to load pending reviews.</p>
+                  <p className="mt-1 text-sm text-bone-2">Use the refresh control above to try again.</p>
+                </div>
+              )}
+
+              {!reviewsLoading && !reviewsError && displayedPendingReviews.length === 0 && (
+                <div className={`p-6 text-center border border-line-dark bg-surface-1`}>
+                  <p className="text-bone font-medium">All caught up!</p>
+                  <p className="text-sm text-bone-2 mt-1">
                     No certification tests pending review.
                   </p>
                 </div>
@@ -492,27 +523,27 @@ export default function CertificationsHub() {
               {!reviewsLoading && displayedPendingReviews.length > 0 && (
                 <>
                   {/* Desktop (>= 768px): scrolling list */}
-                  <section className={`hidden md:block rounded-leaf-sm border border-amber-500/25 p-4 sm:p-6 ${glass.card}`}>
+                  <section className={`hidden md:block relative p-4 sm:p-6 border border-line-dark bg-surface-1`}>
                     <div className="mb-3 flex items-center gap-3">
-                      <Clock className="h-5 w-5 text-amber-400 shrink-0" aria-hidden />
-                      <h3 className="text-base font-semibold text-amber-400 sm:text-lg">
+                      <Clock className="h-5 w-5 text-bone shrink-0" aria-hidden />
+                      <h3 className="text-base font-semibold text-bone sm:text-lg">
                         Pending Reviews ({displayedPendingReviews.length})
                       </h3>
                       {eligibleForBulkApproval.length > 0 && (
-                        <label className="ml-auto flex cursor-pointer items-center gap-2 text-sm text-amber-200/90">
+                        <label className="ml-auto flex min-h-11 cursor-pointer items-center gap-2 text-sm text-bone-2">
                           <input
                             type="checkbox"
                             checked={selectAllChecked}
                             onChange={handleSelectAll}
                             aria-label="Select all approval-only"
                             data-testid="pending-review-select-all"
-                            className="h-4 w-4 rounded border-white/30 bg-white/5 text-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+                            className="h-5 w-5 rounded-none border-line-dark accent-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                           />
                           Select all
                         </label>
                       )}
                     </div>
-                    <p className="mb-3 text-sm text-amber-100/80">
+                    <p className="mb-3 text-sm text-bone-2">
                       Grade written responses from certification tests.
                     </p>
                     <div className="space-y-2">
@@ -538,15 +569,15 @@ export default function CertificationsHub() {
                   {/* Mobile (< 768px): full-screen single-card or list */}
                   <div className="md:hidden">
                     {mobileGradingView === "list" ? (
-                      <section className={`rounded-leaf-sm border border-amber-500/25 p-4 ${glass.card}`}>
-                        <div className="mb-3 flex items-center justify-between gap-2">
-                          <h3 className="text-base font-semibold text-amber-400">
+                      <section className={`relative p-4 border border-line-dark bg-surface-1`}>
+                        <div className="mb-3 flex flex-col items-start justify-between gap-3">
+                          <h3 className="text-base font-semibold text-bone">
                             Pending Reviews ({displayedPendingReviews.length})
                           </h3>
                           <button
                             type="button"
                             onClick={() => setMobileGradingView("single")}
-                            className="rounded-lg bg-emerald-500/20 px-3 py-2 text-sm font-medium text-emerald-300 ring-1 ring-emerald-500/40 hover:bg-emerald-500/30 focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400"
+                            className="min-h-11 border border-line-dark px-3 py-2 text-sm font-medium text-bone hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                           >
                             Grade in full screen
                           </button>
@@ -571,15 +602,15 @@ export default function CertificationsHub() {
                         </div>
                       </section>
                     ) : (
-                      <div className="fixed inset-0 z-30 flex flex-col bg-gray-950 safe-area-inset">
-                        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-gray-900/95 px-4 py-3">
-                          <span className="text-sm font-medium text-white">
+                      <div className="fixed inset-0 z-30 flex flex-col bg-void safe-area-inset">
+                        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line-dark bg-surface-1 px-4 py-3">
+                          <span className="text-sm font-medium text-bone">
                             1 of {displayedPendingReviews.length} remaining
                           </span>
                           <button
                             type="button"
                             onClick={() => setMobileGradingView("list")}
-                            className="rounded-lg p-2 text-gray-400 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400"
+                            className="min-h-11 min-w-11 p-2 text-bone-2 hover:bg-surface-2 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                             aria-label="Exit to list view"
                           >
                             <X className="h-5 w-5" aria-hidden />
@@ -594,15 +625,15 @@ export default function CertificationsHub() {
                                 <motion.div
                                   key={currentReview.attempt_id}
                                   initial={{
-                                    x: slideDirection === "pass" ? -80 : slideDirection === "fail" ? 80 : 0,
+                                    x: prefersReducedMotion ? 0 : slideDirection === "pass" ? -80 : slideDirection === "fail" ? 80 : 0,
                                     opacity: slideDirection ? 0 : 1,
                                   }}
                                   animate={{ x: 0, opacity: 1 }}
                                   exit={{
-                                    x: slideDirection === "pass" ? 80 : slideDirection === "fail" ? -80 : 0,
+                                    x: prefersReducedMotion ? 0 : slideDirection === "pass" ? 80 : slideDirection === "fail" ? -80 : 0,
                                     opacity: 0,
                                   }}
-                                  transition={{ duration: 0.2, ease: "easeOut" }}
+                                  transition={{ duration: prefersReducedMotion ? 0.1 : 0.2, ease: "easeOut" }}
                                   className="absolute inset-0 flex flex-col p-4 pt-2"
                                 >
                                   <PendingReviewCard
@@ -628,14 +659,14 @@ export default function CertificationsHub() {
               )}
               {effectiveTab === "pending" && selectedAttemptIds.size > 0 && (
                 <div
-                  className="fixed bottom-0 left-0 right-0 z-40 hidden md:flex border-t border-white/[0.08] bg-gray-900 px-4 py-3 safe-area-pb shadow-[0_-4px_24px_rgba(0,0,0,0.4)]"
+                  className="fixed bottom-0 left-0 right-0 z-40 hidden md:flex border-t border-line-dark bg-surface-1 px-4 py-3 safe-area-pb"
                   role="region"
                   aria-label="Bulk pass actions"
                 >
-                  <div className="mx-auto max-w-5xl flex items-center justify-between gap-4">
+                  <div className="mx-auto w-full max-w-[1320px] flex items-center justify-between gap-4">
                     {confirmBulkPass ? (
                       <>
-                        <p className="text-sm text-white">
+                        <p className="text-sm text-bone">
                           Pass {selectedAttemptIds.size} selected submission
                           {selectedAttemptIds.size === 1 ? "" : "s"}? They will
                           be marked as passed and employees will be notified.
@@ -644,7 +675,7 @@ export default function CertificationsHub() {
                           <button
                             type="button"
                             onClick={() => setConfirmBulkPass(false)}
-                            className="rounded-lg border border-white/20 px-3 py-1.5 text-sm font-medium text-white hover:bg-white/10"
+                            className="min-h-11 border border-line-dark px-3 py-2 text-sm font-medium text-bone hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                           >
                             Cancel
                           </button>
@@ -653,7 +684,7 @@ export default function CertificationsHub() {
                             onClick={handleBulkPassConfirm}
                             disabled={bulkPassInProgress}
                             data-testid="bulk-pass-confirm"
-                            className="rounded-lg bg-emerald-500/20 px-3 py-1.5 text-sm font-medium text-emerald-300 ring-1 ring-emerald-500/40 hover:bg-emerald-500/30 disabled:opacity-50"
+                            className="min-h-11 border border-ember bg-ember px-3 py-2 text-sm font-semibold text-void hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:opacity-50"
                           >
                             {bulkPassInProgress ? "Passing…" : "Confirm"}
                           </button>
@@ -661,21 +692,21 @@ export default function CertificationsHub() {
                       </>
                     ) : (
                       <>
-                        <span className="text-sm text-white">
+                        <span className="text-sm text-bone">
                           {selectedAttemptIds.size} selected
                         </span>
                         <div className="flex shrink-0 gap-2">
                           <button
                             type="button"
                             onClick={() => setSelectedAttemptIds(new Set())}
-                            className="rounded-lg border border-white/20 px-3 py-1.5 text-sm font-medium text-white hover:bg-white/10"
+                            className="min-h-11 border border-line-dark px-3 py-2 text-sm font-medium text-bone hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                           >
                             Clear
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmBulkPass(true)}
-                            className="rounded-lg bg-emerald-500/20 px-3 py-1.5 text-sm font-medium text-emerald-300 ring-1 ring-emerald-500/40 hover:bg-emerald-500/30"
+                            className="min-h-11 border border-ember bg-ember px-3 py-2 text-sm font-semibold text-void hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
                           >
                             Pass selected ({selectedAttemptIds.size})
                           </button>

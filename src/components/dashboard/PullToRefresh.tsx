@@ -1,9 +1,9 @@
 /**
  * PullToRefresh Component
- * 
+ *
  * A native-feeling pull-to-refresh wrapper for mobile devices.
  * Provides visual feedback during refresh and haptic feedback on iOS.
- * 
+ *
  * UX Philosophy:
  * - Natural gesture-based interaction
  * - Clear visual feedback during pull
@@ -23,6 +23,17 @@ import {
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
 import { RefreshCw, ArrowDown } from 'lucide-react';
 import { getDeviceCapabilities } from '../../lib/mobilePerf';
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 // ============================================================================
 // TYPES
@@ -206,38 +217,40 @@ function PullToRefreshComponent({
   }
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="relative min-w-0">
       {/* Pull indicator */}
       <motion.div
+        role="status"
         className="absolute left-0 right-0 -top-16 h-16 flex flex-col items-center justify-end pb-2 pointer-events-none z-50"
-        style={{ 
+        style={{
           opacity: indicatorOpacity,
-          y: pullDistance,
+          y: caps.prefersReducedMotion ? 0 : pullDistance,
         }}
       >
         <motion.div
-          className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#0B100D]/90 border border-emerald-500/30 shadow-lg"
-          style={{ scale: indicatorScale }}
+          className="relative flex min-h-11 items-center gap-2 px-4 py-2 rounded-none bg-surface-1 border border-line-dark "
+          style={{ scale: caps.prefersReducedMotion ? 1 : indicatorScale }}
         >
+          <FrameTicks />
           {refreshing ? (
             <motion.div
-              animate={{ rotate: 360 }}
+              animate={caps.prefersReducedMotion ? undefined : { rotate: 360 }}
               transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
             >
-              <RefreshCw className="w-4 h-4 text-emerald-400" />
+              <RefreshCw className="w-4 h-4 text-bone-2" aria-hidden />
             </motion.div>
           ) : (
-            <motion.div style={{ rotate: indicatorRotation }}>
-              <ArrowDown className="w-4 h-4 text-emerald-400" />
+            <motion.div style={{ rotate: caps.prefersReducedMotion ? 0 : indicatorRotation }}>
+              <ArrowDown className="w-4 h-4 text-bone-2" aria-hidden />
             </motion.div>
           )}
-          <span className="text-xs font-medium text-emerald-300">{stateText}</span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone">{stateText}</span>
         </motion.div>
       </motion.div>
 
       {/* Content wrapper */}
       <motion.div
-        style={{ y: pullDistance }}
+        style={{ y: caps.prefersReducedMotion ? 0 : pullDistance }}
         className="relative"
       >
         {children}

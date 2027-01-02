@@ -1,9 +1,9 @@
 /**
  * ComplianceHeroGrid Component
- * 
+ *
  * A prominent, static 3-column grid showing daily compliance status.
  * Designed to be the HERO section - the first thing users see.
- * 
+ *
  * UX Philosophy:
  * - Instantly scannable (no scrolling/waiting)
  * - Large visual indicators for status
@@ -28,6 +28,19 @@ import {
 import { getDeviceCapabilities } from '../../lib/mobilePerf';
 import { useComplianceQuery } from '../../hooks/queries/useComplianceQuery';
 
+const PANEL = 'relative mx-auto w-full min-w-0 max-w-[1320px] border border-line-dark bg-surface-1 p-5 text-bone sm:p-8';
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 text-bone-2">
+      <span className="absolute -left-px -top-px h-2 w-2 border-l border-t border-current" />
+      <span className="absolute -right-px -top-px h-2 w-2 border-r border-t border-current" />
+      <span className="absolute -bottom-px -left-px h-2 w-2 border-b border-l border-current" />
+      <span className="absolute -bottom-px -right-px h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 // ============================================================================
 // TYPES
 // ============================================================================
@@ -39,8 +52,8 @@ interface FormStatus {
   icon: typeof Truck;
   submitted: boolean;
   formPath: string;
-  gradient: string;
-  completedGradient: string;
+  surface: string;
+  completedSurface: string;
   iconColor: string;
 }
 
@@ -64,17 +77,17 @@ interface ComplianceHeroGridProps {
 function getTimeUntilCutoff(): { hours: number; minutes: number; isPast: boolean; urgencyLevel: 'calm' | 'warning' | 'urgent' | 'missed' } {
   const now = new Date();
   const chicagoNow = new Date(now.toLocaleString('en-US', { timeZone: 'America/Chicago' }));
-  
+
   const cutoff = new Date(chicagoNow);
   cutoff.setHours(9, 0, 0, 0);
-  
+
   const diff = cutoff.getTime() - chicagoNow.getTime();
   const isPast = diff <= 0;
-  
+
   const absDiff = Math.abs(diff);
   const hours = Math.floor(absDiff / (1000 * 60 * 60));
   const minutes = Math.floor((absDiff % (1000 * 60 * 60)) / (1000 * 60));
-  
+
   let urgencyLevel: 'calm' | 'warning' | 'urgent' | 'missed' = 'calm';
   if (isPast) {
     urgencyLevel = 'missed';
@@ -83,7 +96,7 @@ function getTimeUntilCutoff(): { hours: number; minutes: number; isPast: boolean
   } else if (hours < 2) {
     urgencyLevel = 'warning';
   }
-  
+
   return { hours, minutes, isPast, urgencyLevel };
 }
 
@@ -107,118 +120,100 @@ const ComplianceCard = memo(function ComplianceCard({ form, index }: ComplianceC
   const Icon = form.icon;
   const caps = useMemo(() => getDeviceCapabilities(), []);
   const shouldAnimate = !caps.prefersReducedMotion;
-  
+
   return (
     <motion.div
-      initial={shouldAnimate ? { opacity: 0, y: 20, scale: 0.95 } : undefined}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ delay: index * 0.1, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="relative"
+      initial={false}
+      animate={{ opacity: 1 }}
+      transition={{ delay: shouldAnimate ? index * 0.07 : 0, duration: 0.15 }}
+      className="relative min-w-0"
     >
       <div
-        className={`
-          relative overflow-hidden rounded-leaf-sm p-4 h-full min-h-[140px]
-          border transition-all duration-300
-          ${form.submitted 
-            ? 'border-emerald-500/40 shadow-lg shadow-emerald-500/20' 
-            : 'border-amber-500/30 shadow-lg shadow-amber-500/10'
-          }
-        `}
+        className="relative h-full min-h-[160px] min-w-0 rounded-none border border-line-dark p-4 transition-colors duration-150 motion-reduce:transition-none"
         style={{
-          background: form.submitted ? form.completedGradient : form.gradient,
+          background: form.submitted ? form.completedSurface : form.surface,
         }}
       >
-        {/* Top shine effect */}
-        <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/30 to-transparent" />
-        
+        <FrameTicks />
+
         {/* Content */}
         <div className="relative flex flex-col h-full">
           {/* Icon + Status Badge */}
-          <div className="flex items-start justify-between mb-3">
-            <div 
+          <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div
               className={`
-                w-12 h-12 rounded-xl flex items-center justify-center
-                ${form.submitted 
-                  ? 'bg-emerald-500/20 border border-emerald-400/40' 
-                  : 'bg-white/10 border border-white/20'
+                w-11 h-11 rounded-none flex shrink-0 items-center justify-center
+                ${form.submitted
+                  ? 'bg-surface-2 border border-line-dark'
+                  : 'bg-void border border-line-dark'
                 }
               `}
             >
-              <Icon 
-                className={`w-6 h-6 ${form.submitted ? 'text-emerald-300' : form.iconColor}`} 
+              <Icon aria-hidden
+                className={`w-6 h-6 ${form.submitted ? 'text-bone-2' : form.iconColor}`}
               />
             </div>
-            
+
             {/* Status indicator */}
             <motion.div
-              initial={shouldAnimate ? { scale: 0 } : undefined}
-              animate={{ scale: 1 }}
-              transition={{ delay: index * 0.1 + 0.3, type: 'spring', stiffness: 400 }}
+              initial={false}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.15 }}
             >
               {form.submitted ? (
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="text-[10px] text-emerald-300 uppercase font-mono font-medium tracking-[0.14em]">Done</span>
+                <div className="flex items-center gap-1.5 px-2.5 py-1 border border-line-dark text-bone-2">
+                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-verdant-500" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-bone-2" aria-hidden />
+                  <span className="type-instrument text-bone-2">Done</span>
                 </div>
               ) : (
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40">
-                  <Clock className="w-3.5 h-3.5 text-amber-400" />
-                  <span className="text-[10px] text-amber-300 uppercase font-mono font-medium tracking-[0.14em]">Pending</span>
+                <div className="flex items-center gap-1.5 px-2.5 py-1 border border-line-dark text-bone-2">
+                  <Clock aria-hidden className="w-3.5 h-3.5 text-bone-2" />
+                  <span className="type-instrument text-bone-2">Pending</span>
                 </div>
               )}
             </motion.div>
           </div>
-          
+
           {/* Label */}
           <div className="flex-1">
-            <h3 className="text-base font-bold text-white mb-0.5">{form.shortLabel}</h3>
-            <p className="text-[10px] text-white/50 leading-tight">{form.label}</p>
+            <h3 className="type-novel mb-2 break-words text-2xl text-bone">{form.shortLabel}</h3>
+            <p className="text-sm leading-relaxed text-bone-2">{form.label}</p>
           </div>
-          
+
           {/* Action button - only show if not submitted */}
           {!form.submitted && (
             <Link
               to={form.formPath}
               className="
-                mt-3 flex items-center justify-center gap-2 
-                px-4 py-2.5 rounded-xl
-                bg-white/10 hover:bg-white/20 
-                border border-white/20 hover:border-white/30
-                text-sm font-semibold text-white
-                transition-all duration-200
+                mt-3 flex items-center justify-center gap-2
+                px-4 py-2.5 cta-shape-leaf
+                bg-ember hover:bg-[#ff5a1f]
+                border border-ember hover:border-[#ff5a1f]
+                text-sm font-semibold text-void
+                transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none
                 min-h-[44px]
               "
             >
               Submit Now
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight aria-hidden className="w-4 h-4" />
             </Link>
           )}
-          
+
           {/* Completed celebration effect */}
           {form.submitted && shouldAnimate && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: index * 0.1 + 0.5 }}
-              className="mt-3 flex items-center gap-1.5 text-emerald-300/60"
+              transition={{ duration: 0.15 }}
+              className="mt-3 flex items-center gap-1.5 text-bone-2"
             >
-              <Sparkles className="w-3 h-3" />
-              <span className="text-[10px] font-medium">Submitted today</span>
+              <Sparkles aria-hidden className="w-3 h-3" />
+              <span className="type-instrument">Submitted today</span>
             </motion.div>
           )}
         </div>
-        
-        {/* Completed glow effect */}
-        {form.submitted && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background: 'radial-gradient(ellipse at 50% 0%, rgba(47,164,90, 0.15) 0%, transparent 60%)',
-            }}
-          />
-        )}
+
       </div>
     </motion.div>
   );
@@ -230,27 +225,28 @@ const ComplianceCard = memo(function ComplianceCard({ form, index }: ComplianceC
 
 const ComplianceHeroSkeleton = memo(function ComplianceHeroSkeleton() {
   return (
-    <div className="space-y-4">
+    <div className={PANEL} aria-busy>
+      <FrameTicks />
       {/* Header skeleton */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-white/10 animate-pulse" />
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="w-10 h-10 bg-bone/15" />
           <div>
-            <div className="h-5 w-40 bg-white/10 rounded animate-pulse mb-1" />
-            <div className="h-3 w-24 bg-white/5 rounded animate-pulse" />
+            <div className="h-5 w-40 max-w-full bg-bone/20 mb-2" />
+            <div className="h-3 w-24 bg-bone/15" />
           </div>
         </div>
         <div className="flex gap-1.5">
           {[1, 2, 3].map(i => (
-            <div key={i} className="w-3 h-3 rounded-full bg-white/10 animate-pulse" />
+            <div key={i} className="w-3 h-3 bg-bone/20" />
           ))}
         </div>
       </div>
-      
+
       {/* Grid skeleton */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {[1, 2, 3].map(i => (
-          <div key={i} className="rounded-leaf-sm bg-white/5 h-[140px] animate-pulse" />
+          <div key={i} className="border border-line-dark bg-bone/10 h-[160px]" />
         ))}
       </div>
     </div>
@@ -264,20 +260,19 @@ const ComplianceHeroSkeleton = memo(function ComplianceHeroSkeleton() {
 const WeekendMode = memo(function WeekendMode() {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="relative overflow-hidden rounded-leaf-sm border border-emerald-500/30 p-5"
-      style={{
-        background: 'linear-gradient(145deg, rgba(11,16,13, 0.95) 0%, rgba(4,6,5, 0.98) 100%)',
-      }}
+      initial={false}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.15 }}
+      className={PANEL}
     >
+      <FrameTicks />
       <div className="flex items-center gap-4">
-        <div className="w-14 h-14 rounded-leaf-sm bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center">
-          <Sparkles className="w-7 h-7 text-emerald-400" />
+        <div className="w-11 h-11 shrink-0 border border-line-dark flex items-center justify-center">
+          <Sparkles aria-hidden className="w-5 h-5 text-bone-2" />
         </div>
         <div>
-          <h3 className="text-lg font-bold text-white mb-1">Enjoy Your Weekend! 🎉</h3>
-          <p className="text-sm text-emerald-300/60">
+          <h3 className="type-novel text-2xl text-bone mb-2">Enjoy Your <span className="type-editorial-alt">weekend</span></h3>
+          <p className="text-sm leading-relaxed text-bone-2">
             No compliance forms required. See you Monday!
           </p>
         </div>
@@ -315,9 +310,9 @@ function ComplianceHeroGridComponent({ onComplianceChange }: ComplianceHeroGridP
       icon: Truck,
       submitted: compliance.dvir,
       formPath: '/dashboard/forms/dvir',
-      gradient: 'linear-gradient(145deg, rgba(31,122,68, 0.2) 0%, rgba(31,122,68, 0.15) 50%, rgba(18,72,42, 0.1) 100%)',
-      completedGradient: 'linear-gradient(145deg, rgba(47,164,90, 0.25) 0%, rgba(31,122,68, 0.2) 50%, rgba(31,122,68, 0.15) 100%)',
-      iconColor: 'text-emerald-400',
+      surface: '#0B100D',
+      completedSurface: '#121A15',
+      iconColor: 'text-bone-2',
     },
     {
       type: 'equipment',
@@ -326,9 +321,9 @@ function ComplianceHeroGridComponent({ onComplianceChange }: ComplianceHeroGridP
       icon: Wrench,
       submitted: compliance.equipment,
       formPath: '/dashboard/forms/equipment-inspection',
-      gradient: 'linear-gradient(145deg, rgba(141,181,42, 0.2) 0%, rgba(107,138,31, 0.15) 50%, rgba(107,138,31, 0.1) 100%)',
-      completedGradient: 'linear-gradient(145deg, rgba(47,164,90, 0.25) 0%, rgba(31,122,68, 0.2) 50%, rgba(31,122,68, 0.15) 100%)',
-      iconColor: 'text-amber-400',
+      surface: '#0B100D',
+      completedSurface: '#121A15',
+      iconColor: 'text-bone-2',
     },
     {
       type: 'jsa',
@@ -337,9 +332,9 @@ function ComplianceHeroGridComponent({ onComplianceChange }: ComplianceHeroGridP
       icon: ClipboardCheck,
       submitted: compliance.jsa,
       formPath: '/forms/jsa',
-      gradient: 'linear-gradient(145deg, rgba(95,175,134, 0.2) 0%, rgba(95,175,134, 0.15) 50%, rgba(70,138,104, 0.1) 100%)',
-      completedGradient: 'linear-gradient(145deg, rgba(47,164,90, 0.25) 0%, rgba(31,122,68, 0.2) 50%, rgba(31,122,68, 0.15) 100%)',
-      iconColor: 'text-blue-400',
+      surface: '#0B100D',
+      completedSurface: '#121A15',
+      iconColor: 'text-bone-2',
     },
   ], [compliance]);
 
@@ -361,42 +356,44 @@ function ComplianceHeroGridComponent({ onComplianceChange }: ComplianceHeroGridP
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
+      initial={false}
       animate={{ opacity: 1 }}
-      className="space-y-4"
+      transition={{ duration: 0.15 }}
+      className={PANEL}
     >
+      <FrameTicks />
       {/* Header with overall status */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <motion.div 
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <motion.div
             className={`
-              w-10 h-10 rounded-xl flex items-center justify-center
-              ${allComplete 
-                ? 'bg-emerald-500/20 border border-emerald-400/40' 
-                : 'bg-amber-500/20 border border-amber-400/40'
+              w-11 h-11 shrink-0 flex items-center justify-center border border-line-dark
+              ${allComplete
+                ? 'bg-surface-2 border border-line-dark'
+                : 'bg-void border border-line-dark'
               }
             `}
-            animate={allComplete ? { scale: [1, 1.1, 1] } : undefined}
-            transition={{ duration: 0.5 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
           >
             {allComplete ? (
-              <Shield className="w-5 h-5 text-emerald-400" />
+              <Shield aria-hidden className="w-5 h-5 text-bone-2" />
             ) : (
-              <AlertCircle className="w-5 h-5 text-amber-400" />
+              <AlertCircle aria-hidden className="w-5 h-5 text-bone-2" />
             )}
           </motion.div>
-          <div>
-            <h2 className="text-base font-bold text-white">
-              {allComplete ? "Great Work Today! 🎉" : "Today's Forms"}
+          <div className="min-w-0">
+            <h2 className="type-novel text-[clamp(1.5rem,4vw,2rem)] text-bone">
+              {allComplete ? <>Great work <span className="type-editorial-alt">today</span></> : <>Today&apos;s <span className="type-editorial-alt">forms</span></>}
             </h2>
-            <p className="text-xs text-white/50">
+            <p className="mt-2 text-sm text-bone-2">
               {allComplete ? (
-                <span className="text-emerald-400">All 3 forms complete ✓</span>
+                <span className="text-bone-2">All 3 forms complete ✓</span>
               ) : (
                 <>
                   <span>{completedCount}/3 complete</span>
                   {!timeUntilCutoff.isPast && timeUntilCutoff.urgencyLevel !== 'calm' && (
-                    <span className={`ml-2 ${timeUntilCutoff.urgencyLevel === 'urgent' ? 'text-red-400' : 'text-amber-400'}`}>
+                    <span className={`ml-2 ${timeUntilCutoff.urgencyLevel === 'urgent' ? 'text-danger' : 'text-bone-2'}`}>
                       · {timeUntilCutoff.hours > 0 ? `${timeUntilCutoff.hours}h ` : ''}{timeUntilCutoff.minutes}m left
                     </span>
                   )}
@@ -405,26 +402,29 @@ function ComplianceHeroGridComponent({ onComplianceChange }: ComplianceHeroGridP
             </p>
           </div>
         </div>
-        
+
         {/* Progress dots */}
         <div className="flex items-center gap-1.5">
-          {formStatuses.map((form, i) => (
+          {formStatuses.map((form) => (
             <motion.div
               key={form.type}
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: i * 0.1 + 0.2 }}
+              initial={false}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.15, delay: 0 }}
               className={`
-                w-3 h-3 rounded-full transition-colors
-                ${form.submitted ? 'bg-emerald-400' : 'bg-amber-400/60'}
+                w-2 h-2 shrink-0 rounded-full
+                ${form.submitted ? 'bg-verdant-500' : 'bg-bone-3'}
               `}
             />
           ))}
         </div>
       </div>
 
-      {/* 3-Column Grid */}
-      <div className="grid grid-cols-3 gap-3">
+      {compliance.error && (
+        <p role="alert" className="mt-4 border-l-2 border-danger py-3 pl-3 text-sm text-bone">{compliance.error}</p>
+      )}
+      {/* Form grid */}
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {formStatuses.map((form, index) => (
           <ComplianceCard key={form.type} form={form} index={index} />
         ))}
@@ -434,13 +434,15 @@ function ComplianceHeroGridComponent({ onComplianceChange }: ComplianceHeroGridP
       <AnimatePresence>
         {allComplete && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
+            key="complete"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
           >
-            <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-              <Sparkles className="w-4 h-4 text-emerald-400" />
-              <span className="text-sm font-medium text-emerald-300">
+            <div className="mt-4 flex items-center gap-2 border-t border-line-dark pt-4">
+              <Sparkles aria-hidden className="w-4 h-4 text-bone-2" />
+              <span className="text-sm font-medium text-bone-2">
                 Great job! You're all set for today.
               </span>
             </div>

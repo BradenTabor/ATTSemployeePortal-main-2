@@ -28,12 +28,12 @@ export function SearchBar({
   disabled,
 }: SearchBarProps) {
   return (
-    <div className="space-y-2">
+    <div className="min-w-0 space-y-3">
       {/* Search Input - Touch optimized */}
-      <div className="relative">
-        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500/60">
+      <div className="relative bg-paper text-ink [--canopy-disabled-text:var(--ink-2)] [--line-dark:var(--line-light)]">
+        <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-2">
           {isSearching ? (
-            <Loader2 className="h-5 w-5 animate-spin" />
+            <Loader2 className="h-5 w-5 motion-safe:animate-spin" />
           ) : (
             <Search className="h-5 w-5" />
           )}
@@ -46,12 +46,12 @@ export function SearchBar({
           placeholder={placeholder}
           disabled={disabled}
           className={cn(
-            "w-full rounded-xl border border-white/10 bg-black/60 backdrop-blur-sm",
-            "pl-12 pr-12 py-3.5 text-base sm:text-sm text-white placeholder:text-gray-500",
-            "focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 focus-visible:border-emerald-500/30",
-            "transition-all duration-200",
+            "w-full min-w-0 rounded-none border border-line-light bg-paper [color-scheme:light]",
+            "pl-12 pr-14 py-3.5 text-base sm:text-sm text-ink placeholder:text-ink-2",
+            "focus:border-ember focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember",
+            "transition-colors duration-150 motion-reduce:transition-none disabled:border-dashed",
             "min-h-[48px]", // Touch-friendly height
-            disabled && "opacity-50 cursor-not-allowed"
+            disabled && "cursor-not-allowed"
           )}
           aria-label="Search for locations"
           autoComplete="off"
@@ -67,12 +67,12 @@ export function SearchBar({
             onClick={() => onChange('')}
             className={cn(
               "absolute right-2 top-1/2 -translate-y-1/2",
-              "p-2 rounded-full hover:bg-white/10 active:bg-white/20 transition-colors",
+              "rounded-none p-2 text-ink-2 hover:bg-paper-3 hover:text-ink active:bg-paper-2 transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-ember",
               "min-w-[44px] min-h-[44px] flex items-center justify-center"
             )}
             aria-label="Clear search"
           >
-            <X className="h-5 w-5 text-gray-400" />
+            <X className="h-5 w-5" />
           </button>
         )}
       </div>
@@ -83,17 +83,17 @@ export function SearchBar({
         onClick={onGetCurrentLocation}
         disabled={disabled || isGettingLocation}
         className={cn(
-          "flex items-center gap-2 px-4 py-3 rounded-xl w-full sm:w-auto",
-          "text-sm text-emerald-400 hover:text-emerald-300",
-          "hover:bg-emerald-500/10 active:bg-emerald-500/20 transition-all duration-200",
-          "focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30",
+          "flex w-full items-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-3 sm:w-auto",
+          "text-sm text-bone hover:border-bone/40 hover:bg-surface-3",
+          "active:bg-void transition-colors duration-150 motion-reduce:transition-none disabled:border-dashed",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember",
           "min-h-[44px] justify-center sm:justify-start",
-          (disabled || isGettingLocation) && "opacity-50 cursor-not-allowed"
+          (disabled || isGettingLocation) && "cursor-not-allowed"
         )}
         aria-label="Use my current location"
       >
         {isGettingLocation ? (
-          <Loader2 className="h-5 w-5 animate-spin" />
+          <Loader2 className="h-5 w-5 motion-safe:animate-spin" />
         ) : (
           <MapPin className="h-5 w-5" />
         )}

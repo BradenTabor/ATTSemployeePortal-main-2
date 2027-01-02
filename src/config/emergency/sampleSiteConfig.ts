@@ -11,6 +11,9 @@ import type { EmergencyActionPlanConfig } from './types';
 import { EMERGENCY_PROTOCOLS } from './protocols';
 
 const config: EmergencyActionPlanConfig = {
+  // Everything below except OSHA, Poison Control and protocols is fictional.
+  siteDataVerified: false,
+
   metadata: {
     version: '3.2',
     effectiveDate: '2025-01-15',

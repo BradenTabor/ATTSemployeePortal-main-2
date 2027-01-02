@@ -359,8 +359,8 @@ export default function SubjectChecklist({
 
   if (seededItems.length === 0 && adHocKeys.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-white/10 bg-white/[0.01] px-3.5 py-4 text-center">
-        <p className="text-xs text-white/40">
+      <div className="rounded-none border border-dashed border-line-dark bg-void px-4 py-6 text-left">
+        <p className="text-sm leading-relaxed text-bone-2">
           {subject
             ? "No standard checklist items for this subject. Use “+ Add item” to record a finding."
             : "No site checks are configured. Use “+ Add item” to record a site finding."}
@@ -371,12 +371,12 @@ export default function SubjectChecklist({
   }
 
   return (
-    <div className="space-y-2.5">
-      <div className="flex items-center justify-between">
-        <p className="text-[11px] uppercase text-white/40 font-mono font-medium tracking-[0.14em]">
+    <div className="min-w-0 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="type-instrument text-bone-2">
           Checklist
         </p>
-        <span className="text-[11px] font-mono tabular-nums text-white/35">
+        <span className="border border-line-dark px-2 py-1 font-mono text-[11px] tabular-nums text-bone-2">
           {answeredCount}/{totalCount}
         </span>
       </div>
@@ -464,7 +464,7 @@ function AddItemButton({
       type="button"
       onClick={onClick}
       data-testid="field-audit-add-item"
-      className={`inline-flex items-center gap-1.5 rounded-lg border border-dashed border-white/15 bg-white/[0.02] px-3 py-2 text-xs font-medium text-white/60 hover:text-white hover:border-white/25 hover:bg-white/[0.04] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 ${className}`}
+      className={`inline-flex min-h-11 items-center gap-2 rounded-none border border-line-dark bg-surface-2 px-3 py-2 text-xs font-medium text-bone-2 hover:text-bone hover:border-bone-3 hover:bg-surface-3 transition-colors motion-reduce:transition-none focus:outline-none focus-visible:outline-2 focus-visible:outline-ember ${className}`}
     >
       <Plus className="w-3.5 h-3.5" aria-hidden />
       Add item

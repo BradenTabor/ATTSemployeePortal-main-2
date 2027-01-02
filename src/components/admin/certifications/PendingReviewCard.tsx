@@ -282,52 +282,56 @@ export function PendingReviewCard({ review, onBeforeSubmit, onSubmitError, bulkS
 
   return (
     <div
-      className={`rounded-lg border border-white/10 bg-black/20 overflow-hidden ${singleCardMode ? "touch-none flex flex-col min-h-0 flex-1" : ""}`}
+      className={`relative min-w-0 border border-line-light bg-paper text-ink ${singleCardMode ? "touch-none flex flex-col min-h-0 flex-1" : ""}`}
       onTouchStart={singleCardMode ? handleTouchStart : undefined}
       onTouchEnd={singleCardMode ? handleTouchEnd : undefined}
     >
+      <span aria-hidden className="pointer-events-none absolute -left-px -top-px h-2 w-2 border-l border-t border-ink/50" />
+      <span aria-hidden className="pointer-events-none absolute -right-px -top-px h-2 w-2 border-r border-t border-ink/50" />
+      <span aria-hidden className="pointer-events-none absolute -left-px -bottom-px h-2 w-2 border-l border-b border-ink/50" />
+      <span aria-hidden className="pointer-events-none absolute -right-px -bottom-px h-2 w-2 border-r border-b border-ink/50" />
       {!singleCardMode && (
       <div className="flex items-center gap-2 px-3 py-2.5">
         {bulkSelect && (
-          <label className="flex shrink-0 cursor-pointer">
+          <label className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center">
             <input
               type="checkbox"
               checked={bulkSelect.checked}
               onChange={() => bulkSelect.onToggle()}
               aria-label="Select for bulk pass"
               data-testid="pending-review-bulk-select"
-              className="h-4 w-4 rounded border-white/30 bg-white/5 text-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+              className="h-5 w-5 rounded-none accent-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
             />
           </label>
         )}
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="flex flex-1 min-w-0 items-center justify-between gap-2 hover:bg-white/5 transition rounded -m-1 p-1"
+          className="flex min-h-11 flex-1 min-w-0 items-center justify-between gap-2 p-1 text-left hover:bg-paper-3 transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex items-center gap-1.5">
-              <User className="h-3.5 w-3.5 text-gray-400 shrink-0" aria-hidden />
-              <span className="font-medium text-white text-sm truncate">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <User className="h-3.5 w-3.5 text-ink-2 shrink-0" aria-hidden />
+              <span className="min-w-0 font-medium text-ink text-sm [overflow-wrap:anywhere]">
                 {review.user_name ?? "Unknown"}
               </span>
             </div>
-            <span className="text-xs text-gray-400 truncate hidden sm:inline">
+            <span className="text-xs text-ink-2 truncate hidden sm:inline">
               {review.certification_name}
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <span className="flex items-center gap-1 text-xs text-blue-400">
+            <span className="flex items-center gap-1 text-xs text-ink-2">
               <Clock className="h-3 w-3" aria-hidden />
               {review.pending_count}
             </span>
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-ink-2">
               {autoGradedCorrect}/{autoGradedTotal}
             </span>
             {isExpanded ? (
-              <ChevronUp className="h-4 w-4 text-gray-400" aria-hidden />
+              <ChevronUp className="h-4 w-4 text-ink-2" aria-hidden />
             ) : (
-              <ChevronDown className="h-4 w-4 text-gray-400" aria-hidden />
+              <ChevronDown className="h-4 w-4 text-ink-2" aria-hidden />
             )}
           </div>
         </button>
@@ -335,10 +339,10 @@ export function PendingReviewCard({ review, onBeforeSubmit, onSubmitError, bulkS
       )}
 
       {effectiveExpanded && (
-        <div className={singleCardMode ? "border-t border-white/10 p-3 space-y-3 flex-1 flex flex-col min-h-0 overflow-hidden" : "border-t border-white/10 p-3 space-y-3"}>
+        <div className={singleCardMode ? "border-t border-line-light p-3 space-y-3 flex-1 flex flex-col min-h-0 overflow-hidden" : "border-t border-line-light p-3 space-y-3"}>
           {otherGraderActive && (
             <div
-              className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-200"
+              className="border border-line-light bg-paper-2 px-3 py-2 text-sm text-ink"
               role="status"
             >
               {review.grading_started_by_name ?? "Another admin"} is currently
@@ -346,7 +350,7 @@ export function PendingReviewCard({ review, onBeforeSubmit, onSubmitError, bulkS
             </div>
           )}
 
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-ink-2">
             {review.certification_name} · Submitted{" "}
             {new Date(review.submitted_at).toLocaleDateString()}
           </p>
@@ -355,29 +359,29 @@ export function PendingReviewCard({ review, onBeforeSubmit, onSubmitError, bulkS
             {pendingAnswers.map((answer, idx) => (
               <div
                 key={answer.question_id}
-                className="rounded-lg border border-white/10 bg-white/5 p-3"
+                className="relative border border-line-light bg-paper-2 p-3 [overflow-wrap:anywhere]"
               >
-                <p className="text-xs text-gray-400 mb-1">
+                <p className="text-xs text-ink-2 mb-1">
                   Written Response #{idx + 1}
                 </p>
-                <div className="text-sm font-medium text-white bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2 mb-3">
-                  <span className="text-[10px] uppercase text-amber-400/70 block mb-1 font-mono font-medium tracking-[0.14em]">
+                <div className="text-sm font-medium text-ink bg-paper border border-line-light px-3 py-2 mb-3">
+                  <span className="text-[10px] uppercase text-ink-2 block mb-1 font-mono font-medium tracking-[0.14em]">
                     Question
                   </span>
                   {answer.question_text ?? (
-                    <em className="text-gray-400">Question text not available</em>
+                    <em className="text-ink-2">Question text not available</em>
                   )}
                 </div>
-                <div className="text-sm text-gray-300 bg-white/5 border border-white/10 rounded-lg px-3 py-2 mb-3">
-                  <span className="text-[10px] uppercase text-gray-500 block mb-1 font-mono font-medium tracking-[0.14em]">
+                <div className="text-sm text-ink bg-paper border border-line-light px-3 py-2 mb-3">
+                  <span className="text-[10px] uppercase text-ink-2 block mb-1 font-mono font-medium tracking-[0.14em]">
                     Employee&apos;s Answer
                   </span>
                   {answer.user_answer || (
-                    <em className="text-gray-500">No answer provided</em>
+                    <em className="text-ink-2">No answer provided</em>
                   )}
                 </div>
                 {answer.correct_answer && answer.correct_answer !== "MANUAL_GRADE" && (
-                  <div className="text-xs text-emerald-400/80 bg-emerald-500/10 border border-emerald-500/20 rounded px-2 py-1.5 mb-3">
+                  <div className="text-xs leading-relaxed text-ink bg-paper border border-line-light px-2 py-1.5 mb-3">
                     <span className="font-medium">Reference answer:</span>{" "}
                     {answer.correct_answer}
                   </div>
@@ -385,15 +389,15 @@ export function PendingReviewCard({ review, onBeforeSubmit, onSubmitError, bulkS
 
                 {!singleCardMode && (
                   <>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 border border-line-dark bg-void p-1">
                       <button
                         type="button"
                         onClick={() => handleGrade(answer.question_id, true)}
                         data-testid={`pending-review-correct-${answer.question_id}`}
-                        className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                        className={`flex min-h-11 flex-1 items-center justify-center gap-1 border px-2.5 py-2 text-xs font-medium transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember ${
                           grades[answer.question_id]?.is_correct === true
-                            ? "bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/50"
-                            : "bg-white/5 text-gray-400 hover:bg-emerald-500/10 hover:text-emerald-400"
+                            ? "border-ember bg-ember/10 text-ember"
+                            : "border-line-dark bg-surface-1 text-bone hover:bg-surface-2"
                         }`}
                       >
                         <CheckCircle className="h-3.5 w-3.5" aria-hidden />
@@ -403,10 +407,10 @@ export function PendingReviewCard({ review, onBeforeSubmit, onSubmitError, bulkS
                         type="button"
                         onClick={() => handleGrade(answer.question_id, false)}
                         data-testid={`pending-review-incorrect-${answer.question_id}`}
-                        className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                        className={`flex min-h-11 flex-1 items-center justify-center gap-1 border px-2.5 py-2 text-xs font-medium transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember ${
                           grades[answer.question_id]?.is_correct === false
-                            ? "bg-red-500/20 text-red-400 ring-1 ring-red-500/50"
-                            : "bg-white/5 text-gray-400 hover:bg-red-500/10 hover:text-red-400"
+                            ? "border-ember bg-ember/10 text-ember"
+                            : "border-line-dark bg-surface-1 text-bone hover:bg-surface-2"
                         }`}
                       >
                         <XCircle className="h-3.5 w-3.5" aria-hidden />
@@ -419,7 +423,7 @@ export function PendingReviewCard({ review, onBeforeSubmit, onSubmitError, bulkS
                       placeholder="Optional notes..."
                       value={grades[answer.question_id]?.admin_notes ?? ""}
                       onChange={(e) => handleNotes(answer.question_id, e.target.value)}
-                      className="mt-2 w-full rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs text-white placeholder-gray-500 focus-visible:border-emerald-500/50 focus:outline-none"
+                      className="mt-2 min-h-11 w-full border border-line-light bg-paper px-3 py-2 text-base text-ink placeholder:text-ink-2 focus-visible:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                       aria-label="Admin notes for this response"
                     />
                   </>
@@ -435,7 +439,7 @@ export function PendingReviewCard({ review, onBeforeSubmit, onSubmitError, bulkS
                 onClick={handlePass}
                 disabled={gradeShortAnswers.isPending}
                 data-testid="pending-review-pass"
-                className="flex-1 min-h-[56px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-base transition disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:ring-2 focus-visible:ring-emerald-400 flex items-center justify-center gap-2"
+                className="flex-1 min-h-[56px] border border-ember bg-ember hover:brightness-110 text-void font-semibold text-base transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:ring-2 focus-visible:ring-ember flex items-center justify-center gap-2"
                 aria-label="Pass"
               >
                 <CheckCircle className="h-5 w-5" aria-hidden />
@@ -446,7 +450,7 @@ export function PendingReviewCard({ review, onBeforeSubmit, onSubmitError, bulkS
                 onClick={handleFail}
                 disabled={gradeShortAnswers.isPending}
                 data-testid="pending-review-fail"
-                className="flex-1 min-h-[56px] rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-base transition disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:ring-2 focus-visible:ring-red-400 flex items-center justify-center gap-2"
+                className="flex-1 min-h-[56px] border border-line-light bg-paper-2 hover:bg-paper-3 text-ink font-semibold text-base transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:ring-2 focus-visible:ring-ember flex items-center justify-center gap-2"
                 aria-label="Fail"
               >
                 <XCircle className="h-5 w-5" aria-hidden />
@@ -459,12 +463,12 @@ export function PendingReviewCard({ review, onBeforeSubmit, onSubmitError, bulkS
                 type="button"
                 onClick={handleSubmit}
                 disabled={!allGraded || gradeShortAnswers.isPending}
-                className="rounded-lg bg-emerald-500/20 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/30 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                className="min-h-11 w-full sm:w-auto border border-ember bg-ember px-4 py-2 text-sm font-semibold text-void hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none"
               >
                 {gradeShortAnswers.isPending ? "Submitting..." : "Submit Grades"}
               </button>
               <p
-                className="hidden text-xs text-gray-500 [@media(hover:hover)]:block"
+                className="hidden text-xs text-ink-2 [@media(hover:hover)]:block"
                 aria-hidden
               >
                 Tip: P to pass · F to fail

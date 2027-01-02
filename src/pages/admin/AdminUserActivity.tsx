@@ -21,14 +21,12 @@ import {
   Eye,
   ChevronDown,
   ChevronUp,
-  Zap,
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { supabase } from "../../lib/supabaseClient";
 import { useAuth } from "../../contexts/AuthContext";
 import { subscribeToTableChanges } from "../../lib/realtime";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
-import { TextEffect } from "../../components/ui/TextEffect";
 import { getDeviceCapabilities } from "../../lib/mobilePerf";
 import { UserAvatar } from "../../components/ui/UserAvatar";
 import { logger } from "../../lib/logger";
@@ -66,67 +64,46 @@ interface ActivityStats {
   peakHour: string;
 }
 
-// Status badge component
+const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember";
+const PANEL = "relative min-w-0 rounded-none border border-line-dark bg-surface-1";
+
+function FrameTicks({ paper = false }: { paper?: boolean }) {
+  return (
+    <span aria-hidden="true" className={cn("pointer-events-none absolute inset-px !m-0", paper ? "text-ink/40" : "text-bone/50")}>
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
+// Color is carried by status dots; labels remain legible ink on paper.
 const StatusBadge = memo(({ status }: { status: "active" | "idle" | "offline" }) => {
   const config = {
-    active: {
-      bg: "bg-emerald-500/20",
-      border: "border-emerald-500/50",
-      text: "text-emerald-300",
-      dot: "bg-emerald-400",
-      glow: "shadow-[0_0_12px_rgba(61,220,132,0.5)]",
-      label: "Active",
-      icon: <Wifi className="w-3 h-3" />,
-    },
-    idle: {
-      bg: "bg-amber-500/20",
-      border: "border-amber-500/50",
-      text: "text-amber-300",
-      dot: "bg-amber-400",
-      glow: "shadow-[0_0_12px_rgba(174,219,63,0.4)]",
-      label: "Idle",
-      icon: <Moon className="w-3 h-3" />,
-    },
-    offline: {
-      bg: "bg-gray-500/20",
-      border: "border-gray-500/50",
-      text: "text-gray-400",
-      dot: "bg-gray-500",
-      glow: "",
-      label: "Offline",
-      icon: <WifiOff className="w-3 h-3" />,
-    },
+    active: { dot: "bg-verdant-500", label: "Active", icon: <Wifi className="h-3 w-3" aria-hidden /> },
+    idle: { dot: "bg-ink-2", label: "Idle", icon: <Moon className="h-3 w-3" aria-hidden /> },
+    offline: { dot: "bg-ink-3", label: "Offline", icon: <WifiOff className="h-3 w-3" aria-hidden /> },
   };
-
   const c = config[status];
-
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] sm:text-xs font-semibold",
-        c.bg,
-        c.border,
-        c.text,
-        "border"
-      )}
-    >
-      <span className={cn("w-2 h-2 rounded-full animate-pulse", c.dot, c.glow)} />
+    <span className="inline-flex shrink-0 items-center gap-1.5 border border-line-light bg-paper-2 px-2 py-1 font-mono text-[11px] text-ink">
+      <span aria-hidden="true" className={cn("h-1.5 w-1.5 rounded-full", c.dot)} />
       {c.icon}
-      <span className="hidden sm:inline">{c.label}</span>
+      <span>{c.label}</span>
     </span>
   );
 });
 StatusBadge.displayName = "StatusBadge";
 
-// Device icon component
 const DeviceIcon = memo(({ deviceType }: { deviceType?: string }) => {
   switch (deviceType) {
     case "mobile":
-      return <Smartphone className="w-4 h-4 text-[#F4F7F2]/60" />;
+      return <Smartphone className="h-4 w-4 text-ink-2" aria-hidden />;
     case "tablet":
-      return <Tablet className="w-4 h-4 text-[#F4F7F2]/60" />;
+      return <Tablet className="h-4 w-4 text-ink-2" aria-hidden />;
     default:
-      return <Monitor className="w-4 h-4 text-[#F4F7F2]/60" />;
+      return <Monitor className="h-4 w-4 text-ink-2" aria-hidden />;
   }
 });
 DeviceIcon.displayName = "DeviceIcon";
@@ -153,6 +130,8 @@ const formatDuration = (startStr: string, endStr?: string | null): string => {
   const start = new Date(startStr);
   const end = endStr ? new Date(endStr) : new Date();
   const diffMs = end.getTime() - start.getTime();
+  const diffSecs = Math.floor(diffMs / 1000);
+  if (diffSecs < 30) return "Just now";
   const diffMins = Math.floor(diffMs / 60000);
   const diffHours = Math.floor(diffMins / 60);
   const mins = diffMins % 60;
@@ -184,185 +163,57 @@ const formatPageName = (path: string | null): string => {
   return routes[path] || path.split("/").pop()?.replace(/-/g, " ") || path;
 };
 
-// Role badge styling
-const getRoleBadgeClass = (role: string | null): string => {
-  const badgeClasses: Record<string, string> = {
-    admin: "bg-[#121A15] text-[#ffb199] border border-[#ff6b4a]/40",
-    mechanic: "bg-[#121A15] text-[#B4E6C9] border border-[#5FAF86]/40",
-    employee: "bg-[#1E2A23] text-[#B5F0D0] border border-[#7FE0B0]/40",
-    manager: "bg-[#1E2A23] text-[#8DF5A8] border border-[#3DDC84]/40",
-    general_foreman: "bg-[#12482A]/30 text-[#C8FFD4] border border-[#5EE898]/40",
-    safety_officer: "bg-[#1E2A23]/30 text-[#fef2f2] border border-[#fecaca]/40",
-    foreman: "bg-[#0B100D]/30 text-[#EFFFF3] border border-[#5EE898]/35",
-  };
-  return badgeClasses[role || ""] || "bg-white/5 text-[#F4F7F2] border border-white/15";
-};
+// Roles share a neutral document label treatment.
+const ROLE_BADGE = "border border-line-light bg-paper-2 text-ink-2";
 
-// Compact Stats Strip for Mobile - Shows all key stats in one row
-const CompactStatsStrip = memo(({ stats }: { stats: ActivityStats }) => {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: 0.1 }}
-      className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-white/10 bg-[#0B100D]/70 sm:hidden"
-    >
-      {/* Active */}
-      <div className="flex items-center gap-2 flex-1 min-w-0">
-        <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_6px_rgba(61,220,132,0.6)]" />
-        <div className="min-w-0">
-          <p className="text-[10px] text-emerald-300/70 uppercase font-mono font-medium tracking-[0.14em]">Active</p>
-          <p className="text-lg font-bold text-emerald-50 leading-tight">{stats.totalActive}</p>
-        </div>
+const CompactStatsStrip = memo(({ stats }: { stats: ActivityStats }) => (
+  <div className={cn(PANEL, "grid grid-cols-3 divide-x divide-line-dark sm:hidden")}>
+    <FrameTicks />
+    {[
+      { label: "Active", value: stats.totalActive, dot: "bg-verdant-500" },
+      { label: "Idle", value: stats.totalIdle, dot: "bg-bone-3" },
+      { label: "Today", value: stats.totalToday, dot: "bg-bone" },
+    ].map(({ label, value, dot }) => (
+      <div key={label} className="min-w-0 px-3 py-3">
+        <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-bone-2">
+          <span aria-hidden="true" className={cn("h-1.5 w-1.5 shrink-0 rounded-full", dot)} />{label}
+        </p>
+        <p className="type-numeric mt-2 text-xl text-bone">{value}</p>
       </div>
-      
-      <div className="w-px h-8 bg-white/10" />
-      
-      {/* Idle */}
-      <div className="flex items-center gap-2 flex-1 min-w-0">
-        <div className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(174,219,63,0.4)]" />
-        <div className="min-w-0">
-          <p className="text-[10px] text-amber-300/70 uppercase font-mono font-medium tracking-[0.14em]">Idle</p>
-          <p className="text-lg font-bold text-amber-50 leading-tight">{stats.totalIdle}</p>
-        </div>
-      </div>
-      
-      <div className="w-px h-8 bg-white/10" />
-      
-      {/* Today */}
-      <div className="flex items-center gap-2 flex-1 min-w-0">
-        <div className="w-2 h-2 rounded-full bg-[#F4F7F2]" />
-        <div className="min-w-0">
-          <p className="text-[10px] text-[#F4F7F2]/70 uppercase font-mono font-medium tracking-[0.14em]">Today</p>
-          <p className="text-lg font-bold text-[#FBFFE8] leading-tight">{stats.totalToday}</p>
-        </div>
-      </div>
-    </motion.div>
-  );
-});
+    ))}
+  </div>
+));
 CompactStatsStrip.displayName = "CompactStatsStrip";
 
-// Stats Card Component - Premium solid design for better readability (desktop)
 const StatsCard = memo(
-  ({
-    icon,
-    label,
-    value,
-    subValue,
-    color,
-    delay = 0,
-  }: {
+  ({ icon, label, value, subValue, color, delay = 0 }: {
     icon: React.ReactNode;
     label: string;
     value: number | string;
     subValue?: string;
     color: "emerald" | "amber" | "gray" | "gold";
     delay?: number;
-  }) => {
-    const colorClasses = {
-      emerald: {
-        bg: "from-[#121A15] via-[#121A15] to-[#0B100D]",
-        border: "border-emerald-500/50",
-        accent: "bg-emerald-500",
-        icon: "text-emerald-400",
-        iconBg: "bg-emerald-500/20 border-emerald-500/40",
-        label: "text-emerald-300/80",
-        value: "text-emerald-50",
-        subValue: "text-emerald-300/60",
-        glow: "shadow-[0_0_40px_rgba(61,220,132,0.15),inset_0_1px_0_rgba(255,255,255,0.05)]",
-      },
-      amber: {
-        bg: "from-[#121A15] via-[#0B100D] to-[#0B100D]",
-        border: "border-amber-500/50",
-        accent: "bg-amber-500",
-        icon: "text-amber-400",
-        iconBg: "bg-amber-500/20 border-amber-500/40",
-        label: "text-amber-300/80",
-        value: "text-amber-50",
-        subValue: "text-amber-300/60",
-        glow: "shadow-[0_0_40px_rgba(174,219,63,0.15),inset_0_1px_0_rgba(255,255,255,0.05)]",
-      },
-      gray: {
-        bg: "from-[#121A15] via-[#121A15] to-[#0B100D]",
-        border: "border-gray-500/40",
-        accent: "bg-gray-500",
-        icon: "text-gray-400",
-        iconBg: "bg-gray-500/20 border-gray-500/40",
-        label: "text-gray-400",
-        value: "text-gray-100",
-        subValue: "text-gray-500",
-        glow: "shadow-[0_0_30px_rgba(90,107,96,0.1),inset_0_1px_0_rgba(255,255,255,0.03)]",
-      },
-      gold: {
-        bg: "from-[#121A15] via-[#0B100D] to-[#0B100D]",
-        border: "border-[#F4F7F2]/50",
-        accent: "bg-[#F4F7F2]",
-        icon: "text-[#F4F7F2]",
-        iconBg: "bg-[#F4F7F2]/20 border-[#F4F7F2]/40",
-        label: "text-[#E4EAE1]/80",
-        value: "text-[#FBFFE8]",
-        subValue: "text-[#F4F7F2]/60",
-        glow: "shadow-[0_0_40px_rgba(221,255,133,0.15),inset_0_1px_0_rgba(255,255,255,0.05)]",
-      },
-    };
-
-    const c = colorClasses[color];
-
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 20, scale: 0.95 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
-        className={cn(
-          "relative overflow-hidden rounded-leaf-sm border p-3 sm:p-4",
-          "bg-gradient-to-br",
-          c.bg,
-          c.border,
-          c.glow
-        )}
-      >
-        {/* Top accent line */}
-        <div className={cn("absolute top-0 left-3 right-3 h-[2px] rounded-full", c.accent, "opacity-60")} />
-        
-        {/* Subtle inner highlight */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.03] via-transparent to-transparent" />
-
-        <div className="relative flex items-start justify-between gap-2">
-          <div className="space-y-0.5 min-w-0 flex-1">
-            <p className={cn("text-[9px] sm:text-[10px] uppercase tracking-[0.15em] font-semibold truncate", c.label)}>
-              {label}
-            </p>
-            <p className={cn("text-xl sm:text-2xl font-black tabular-nums tracking-tight", c.value)}>
-              {value}
-            </p>
-            {subValue && (
-              <p className={cn("text-[9px] sm:text-[10px] font-medium truncate", c.subValue)}>
-                {subValue}
-              </p>
-            )}
-          </div>
-          <div className={cn(
-            "p-2 rounded-lg border backdrop-blur-sm flex-shrink-0",
-            c.iconBg,
-            c.icon
-          )}>
-            {icon}
-          </div>
-        </div>
-      </motion.div>
-    );
-  }
+  }) => (
+    <div className={cn(PANEL, "anim-lift p-4 motion-reduce:transform-none")} style={{ animationDelay: `${delay}s` }}>
+      <FrameTicks />
+      <div className="flex items-start justify-between gap-3">
+        <p className="type-instrument flex items-center gap-2 text-bone-2">
+          {color === "emerald" && <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" />}
+          {label}
+        </p>
+        <span aria-hidden="true" className="shrink-0 text-bone-3">{icon}</span>
+      </div>
+      <p className={cn("type-numeric mt-4 break-words text-bone", typeof value === "number" ? "text-3xl" : "text-[clamp(1rem,1.6vw,1.4rem)]")}>
+        {value}
+      </p>
+      {subValue && <p className="mt-2 text-xs text-bone-2">{subValue}</p>}
+    </div>
+  )
 );
 StatsCard.displayName = "StatsCard";
 
-// User Activity Card Component - Compact for mobile
 const UserActivityCard = memo(
-  ({
-    session,
-    index,
-    isExpanded,
-    onToggle,
-  }: {
+  ({ session, index, isExpanded, onToggle }: {
     session: UserActivitySession;
     index: number;
     isExpanded: boolean;
@@ -370,176 +221,103 @@ const UserActivityCard = memo(
   }) => {
     const isActive = session.status === "active";
     const isIdle = session.status === "idle";
-
     return (
       <motion.article
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ delay: index * 0.02, duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
-        layout
+        initial={false}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.15, delay: Math.min(index * 0.02, 0.1) }}
         className={cn(
-          "group relative rounded-xl border transition-all duration-200",
-          "bg-gradient-to-br from-[#121A15]/80 to-[#0B100D]/60",
-          isActive
-            ? "border-emerald-500/30 hover:border-emerald-500/50"
-            : isIdle
-            ? "border-amber-500/20 hover:border-amber-500/40"
-            : "border-white/10 hover:border-white/20"
+          "relative min-w-0 border bg-paper text-ink transition-colors motion-reduce:transition-none",
+          isExpanded ? "border-ember" : "border-line-light hover:border-ink/40"
         )}
       >
-        {/* Live indicator pulse for active users */}
-        {isActive && (
-          <div className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5">
-            <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-75" />
-            <span className="absolute inset-0 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(61,220,132,0.8)]" />
-          </div>
-        )}
-
-        <div className="p-3 space-y-2">
-          {/* Header Row - More compact */}
-          <div className="flex items-center gap-2.5">
-            {/* Avatar with status ring - smaller on mobile */}
-            <div className="relative flex-shrink-0">
-              <div
-                className={cn(
-                  "rounded-full p-0.5",
-                  isActive
-                    ? "bg-gradient-to-br from-emerald-400 to-emerald-600"
-                    : isIdle
-                    ? "bg-gradient-to-br from-amber-400 to-amber-600"
-                    : "bg-gradient-to-br from-gray-500 to-gray-600"
-                )}
-              >
-                <div className="rounded-full bg-[#0B100D] p-0.5">
-                  <UserAvatar
-                    avatarUrl={session.avatar_url}
-                    name={session.full_name}
-                    email={session.email}
-                    size="sm"
-                  />
-                </div>
-              </div>
+        <FrameTicks paper />
+        <div className="space-y-3 p-3 sm:p-4">
+          <div className="flex items-start gap-2.5">
+            <div className="relative shrink-0 rounded-full border border-line-light bg-paper-2 p-1">
+              <UserAvatar avatarUrl={session.avatar_url} name={session.full_name} email={session.email} size="sm" />
+              <span aria-hidden="true" className={cn(
+                "absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-paper",
+                isActive ? "bg-verdant-500" : isIdle ? "bg-ink-2" : "bg-ink-3"
+              )} />
             </div>
-
-            {/* User Info - Condensed */}
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5">
-                <p className="font-semibold text-white text-xs sm:text-sm truncate">
-                  {session.full_name || session.email?.split("@")[0] || "Unknown"}
-                </p>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">
+                {session.full_name?.trim() || session.email?.split("@")[0] || "Team member"}
+              </p>
+              <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5">
                 <StatusBadge status={session.status} />
-              </div>
-              <div className="flex items-center gap-2 mt-0.5">
                 {session.role && (
-                  <span
-                    className={cn(
-                      "inline-flex items-center px-1.5 py-0.5 rounded text-[8px] sm:text-[9px] font-semibold",
-                      getRoleBadgeClass(session.role)
-                    )}
-                  >
+                  <span className={cn("max-w-full break-words px-1.5 py-1 font-mono text-[11px]", ROLE_BADGE)}>
                     {session.role.charAt(0).toUpperCase() + session.role.slice(1).replace("_", " ")}
                   </span>
                 )}
-                <span className="text-[9px] text-white/40 truncate hidden sm:inline">
-                  {session.email}
-                </span>
               </div>
+              <span className="mt-1 hidden truncate text-xs text-ink-2 sm:block">{session.email}</span>
             </div>
-
-            {/* Quick info + Expand Button */}
-            <div className="flex items-center gap-1.5 flex-shrink-0">
-              <span className="text-[9px] text-white/50 hidden sm:inline">
-                {formatRelativeTime(session.last_seen_at)}
-              </span>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <span className="hidden text-[11px] text-ink-2 xl:inline">{formatRelativeTime(session.last_seen_at)}</span>
               <button
                 type="button"
                 onClick={onToggle}
-                className="p-1.5 rounded-lg border border-white/10 hover:border-[#F4F7F2]/30 hover:bg-white/5 transition-all focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+                className={cn(
+                  "rounded-none flex min-h-11 min-w-11 items-center justify-center border transition-colors motion-reduce:transition-none",
+                  isExpanded ? "border-ember bg-ember/10 text-ember" : "border-line-light bg-paper-2 text-ink hover:bg-paper-3 active:bg-paper",
+                  FOCUS
+                )}
                 aria-label={isExpanded ? "Collapse details" : "Expand details"}
               >
-                {isExpanded ? (
-                  <ChevronUp className="w-3.5 h-3.5 text-[#F4F7F2]" aria-hidden />
-                ) : (
-                  <ChevronDown className="w-3.5 h-3.5 text-white/50" aria-hidden />
-                )}
+                {isExpanded ? <ChevronUp className="h-4 w-4" aria-hidden /> : <ChevronDown className="h-4 w-4" aria-hidden />}
               </button>
             </div>
           </div>
-
-          {/* Quick Stats Row - Mobile optimized */}
-          <div className="flex items-center gap-3 text-[9px] sm:text-[10px] text-white/50">
-            <span className="inline-flex items-center gap-1">
-              <Clock className="w-3 h-3" />
-              {formatRelativeTime(session.last_seen_at)}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Activity className="w-3 h-3" />
-              {formatDuration(session.started_at, session.ended_at)}
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 border-t border-line-light pt-2 font-mono text-[11px] text-ink-2">
+            <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" aria-hidden />{formatRelativeTime(session.last_seen_at)}</span>
+            <span
+              className="inline-flex flex-wrap items-center gap-1"
+              title={session.status === "offline"
+                ? "Time since account creation; no active session is recorded."
+                : "Elapsed time from this session's start to its end, or now for an open session. Includes idle time; this is not hours worked."}
+            >
+              <Activity className="h-3 w-3" aria-hidden />
+              {session.status === "offline" ? "Account age:" : "Session elapsed:"} {formatDuration(session.started_at, session.ended_at)}
             </span>
             {session.current_page && (
-              <span className="inline-flex items-center gap-1 text-[#F4F7F2]/70 truncate">
-                <MapPin className="w-3 h-3 flex-shrink-0" />
-                <span className="truncate">{formatPageName(session.current_page)}</span>
+              <span className="inline-flex min-w-0 max-w-full items-center gap-1 text-ink">
+                <MapPin className="h-3 w-3 shrink-0" aria-hidden /><span className="truncate">{formatPageName(session.current_page)}</span>
               </span>
             )}
           </div>
-
-          {/* Expanded Details */}
-          <AnimatePresence>
+          <AnimatePresence initial={false}>
             {isExpanded && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.15 }}
-                className="overflow-hidden"
-              >
-                <div className="pt-2 border-t border-white/5 space-y-2">
-                  {/* Email on mobile (shown in expanded) */}
-                  <p className="text-[10px] text-[#B8C4B6] truncate sm:hidden">
-                    {session.email}
-                  </p>
-                  
-                  {/* Device Info - Compact */}
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-white/5 border border-white/10">
+              <motion.div key="session-details" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+                <div className="space-y-3 border-t border-line-light pt-3">
+                  <p className="break-all text-xs text-ink-2 sm:hidden">{session.email}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex min-w-0 items-center gap-1.5 border border-line-light bg-paper-2 px-2 py-1">
                       <DeviceIcon deviceType={session.device_info?.device_type} />
-                      <span className="text-[9px] sm:text-[10px] text-white/70">
-                        {session.device_info?.device_type || "Desktop"}
-                      </span>
+                      <span className="break-words text-[11px] text-ink-2">{session.device_info?.device_type || "Desktop"}</span>
                     </div>
                     {session.device_info?.browser && (
-                      <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-white/5 border border-white/10">
-                        <Globe className="w-3 h-3 text-[#F4F7F2]/60" />
-                        <span className="text-[9px] sm:text-[10px] text-white/70">
-                          {session.device_info.browser}
-                        </span>
+                      <div className="flex min-w-0 items-center gap-1.5 border border-line-light bg-paper-2 px-2 py-1">
+                        <Globe className="h-3 w-3 shrink-0 text-ink-2" aria-hidden /><span className="break-all text-[11px] text-ink-2">{session.device_info.browser}</span>
                       </div>
                     )}
                     {session.device_info?.os && (
-                      <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-white/5 border border-white/10">
-                        <Monitor className="w-3 h-3 text-[#F4F7F2]/60" />
-                        <span className="text-[9px] sm:text-[10px] text-white/70">
-                          {session.device_info.os}
-                        </span>
+                      <div className="flex min-w-0 items-center gap-1.5 border border-line-light bg-paper-2 px-2 py-1">
+                        <Monitor className="h-3 w-3 shrink-0 text-ink-2" aria-hidden /><span className="break-all text-[11px] text-ink-2">{session.device_info.os}</span>
                       </div>
                     )}
                   </div>
-
-                  {/* Session Timeline - Compact */}
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="px-2 py-1.5 rounded bg-white/5 border border-white/10">
-                      <p className="text-[8px] uppercase text-white/40 font-mono font-medium tracking-[0.14em]">Started</p>
-                      <p className="text-[10px] text-white/80">
-                        {new Date(session.started_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </p>
+                    <div className="border border-line-light bg-paper-2 px-2 py-2">
+                      <p className="type-instrument text-ink-2">Started</p>
+                      <p className="mt-1 text-xs text-ink">{new Date(session.started_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                     </div>
-                    <div className="px-2 py-1.5 rounded bg-white/5 border border-white/10">
-                      <p className="text-[8px] uppercase text-white/40 font-mono font-medium tracking-[0.14em]">Last Active</p>
-                      <p className="text-[10px] text-white/80">
-                        {new Date(session.last_seen_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </p>
+                    <div className="border border-line-light bg-paper-2 px-2 py-2">
+                      <p className="type-instrument text-ink-2">Last Active</p>
+                      <p className="mt-1 text-xs text-ink">{new Date(session.last_seen_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                     </div>
                   </div>
                 </div>
@@ -805,372 +583,213 @@ function AdminUserActivity({ embedded = false }: AdminUserActivityProps) {
   if (currentUserRole !== "admin") {
     if (embedded) return null;
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-900 via-black to-neutral-900 flex items-center justify-center">
-        <div className="text-center">
-          <Shield className="w-16 h-16 text-red-400 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-white mb-2">Access Denied</h2>
-          <p className="text-gray-400">You do not have permission to view this page.</p>
+      <div className="flex min-h-screen items-center justify-center bg-void p-5 text-bone">
+        <div className={cn(PANEL, "w-full max-w-md p-6")}>
+          <FrameTicks />
+          <Shield className="mb-4 h-10 w-10 text-danger" aria-hidden />
+          <h2 className="type-novel mb-3 text-2xl">Access Denied</h2>
+          <p className="text-sm text-bone-2">You do not have permission to view this page.</p>
         </div>
       </div>
     );
   }
 
   const inner = (
-    <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 pb-4 pt-3 sm:pt-6">
-        {/* Compact Header for Mobile / Premium Glass Header for Desktop */}
-        <div className="mb-3 sm:mb-5">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="relative"
-          >
-            <div
-              className="relative overflow-hidden rounded-xl sm:rounded-leaf-sm md:rounded-leaf border border-white/[0.12] shadow-[0_8px_32px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.1)]"
-              style={{
-                background:
-                  "linear-gradient(145deg, rgba(221,255,133, 0.1) 0%, rgba(30,42,35, 0.65) 40%, rgba(11,16,13, 0.75) 100%)",
-                backdropFilter: "blur(24px) saturate(1.6)",
-                WebkitBackdropFilter: "blur(24px) saturate(1.6)",
-              }}
+    <div className={cn("mx-auto w-full min-w-0 max-w-[1320px] text-bone", !embedded && "pt-5 sm:pt-8")}>
+      <header className={cn("mb-3 sm:mb-5", !embedded && [PANEL, "overflow-hidden bg-surface-2 p-4 sm:p-6"])}>
+        {!embedded && <FrameTicks />}
+        <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2", !embedded && "mb-3")}>
+          <span className="type-instrument inline-flex items-center gap-2 text-bone-2">
+            <Sparkles className="h-3.5 w-3.5 text-ember" aria-hidden />Admin • Live
+          </span>
+          <span className="type-instrument inline-flex items-center gap-2 text-bone-2">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-verdant-500" />Real-time
+          </span>
+        </div>
+        {!embedded && <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-bone">
+          Activity <span className="type-editorial-alt">Monitor</span>
+        </h1>}
+        {!embedded && <p className="mt-3 hidden max-w-xl text-sm text-bone-2 sm:block">
+          Track who's online and monitor real-time user activity
+        </p>}
+      </header>
+
+      <div className="mb-3 sm:hidden"><CompactStatsStrip stats={stats} /></div>
+      <div className={cn("mb-5 hidden grid-cols-2 gap-3 sm:grid lg:grid-cols-4", enableAnimations && "anim-stagger")}>
+        <StatsCard icon={<Wifi className="h-5 w-5" />} label="Active Now" value={stats.totalActive} subValue="Currently online" color="emerald" delay={0.1} />
+        <StatsCard icon={<Moon className="h-5 w-5" />} label="Idle" value={stats.totalIdle} subValue="Away from app" color="amber" delay={0.15} />
+        <StatsCard icon={<Users className="h-5 w-5" />} label="Today's Visitors" value={stats.totalToday} subValue="Unique users" color="gold" delay={0.2} />
+        <StatsCard icon={<TrendingUp className="h-5 w-5" />} label="Peak Activity" value={stats.peakHour} subValue="Most active time" color="gold" delay={0.25} />
+      </div>
+
+      <div className={cn(PANEL, "mb-3 p-4 sm:mb-5")}>
+        <FrameTicks />
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-3 sm:flex">
+          <div className="relative col-span-2 min-w-0 flex-1 sm:col-span-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-3" aria-hidden />
+            <input
+              type="text"
+              placeholder="Search..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className={cn(
+                "min-h-11 w-full min-w-0 rounded-none border border-line-dark bg-void py-2 pl-9 pr-3 text-base text-bone placeholder:text-bone-3 hover:border-bone/40 sm:text-sm",
+                FOCUS
+              )}
+            />
+          </div>
+          <div className="relative shrink-0">
+            <Filter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-2" aria-hidden />
+            <select
+              value={statusFilter || ""}
+              onChange={(e) => setStatusFilter(e.target.value || null)}
+              className={cn(
+                "min-h-11 w-full cursor-pointer appearance-none rounded-none border py-2 pl-9 pr-9 text-base sm:w-36 sm:text-sm",
+                statusFilter ? "border-ember bg-ember/10 text-ember" : "border-line-dark bg-void text-bone hover:border-bone/40",
+                "[&_option]:bg-surface-1 [&_option]:text-bone",
+                FOCUS
+              )}
             >
-              {/* Glass effects - hidden on mobile for perf */}
-              <div
-                className="absolute inset-0 pointer-events-none hidden sm:block"
-                style={{
-                  background:
-                    "linear-gradient(125deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 25%, transparent 50%)",
-                }}
-              />
-              <div
-                className="absolute inset-0 pointer-events-none hidden sm:block"
-                style={{
-                  background: "radial-gradient(ellipse at 25% 0%, rgba(221,255,133, 0.2) 0%, transparent 45%)",
-                }}
-              />
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-white/5 via-white/25 to-white/5 rounded-t-[inherit]" />
+              <option value="">All</option>
+              <option value="active">Active</option>
+              <option value="idle">Idle</option>
+              <option value="offline">Offline</option>
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-2" aria-hidden />
+          </div>
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={refreshing}
+            aria-label={refreshing ? "Refreshing activity..." : "Refresh user activity"}
+            className={cn(
+              "rounded-none inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 border border-line-light bg-paper px-3 text-ink transition-colors hover:bg-paper-3 active:bg-paper-2 sm:px-4",
+              "disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-dark disabled:bg-transparent disabled:text-bone-3 motion-reduce:transition-none",
+              FOCUS
+            )}
+          >
+            <RefreshCw className={cn("h-4 w-4", refreshing && "animate-spin motion-reduce:animate-none")} aria-hidden />
+            <span className="hidden text-sm font-semibold sm:inline">Refresh</span>
+          </button>
+        </div>
 
-              <div className="relative px-3 py-2.5 sm:px-5 sm:py-4 md:px-7 md:py-5">
-                {/* Eyebrow badges - Compact on mobile */}
-                <div className="flex items-center gap-2 mb-2 sm:mb-3 flex-wrap">
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.3, delay: 0.1 }}
-                    className="flex items-center gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl bg-[#F4F7F2]/15 border border-[#F4F7F2]/30"
-                  >
-                    <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#F4F7F2]" />
-                    <span className="text-[9px] sm:text-[10px] uppercase sm:tracking-[0.2em] text-[#E4EAE1] font-mono font-medium tracking-[0.14em]">
-                      Admin • Live
-                    </span>
-                  </motion.div>
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.3, delay: 0.15 }}
-                    className="flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/30"
-                  >
-                    <Zap className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-400" />
-                    <span className="text-[8px] sm:text-[9px] uppercase text-emerald-300 font-mono font-medium tracking-[0.14em]">
-                      Real-time
-                    </span>
-                  </motion.div>
-                </div>
+        {(searchQuery || statusFilter) && (
+          <div className="mt-3 flex min-w-0 flex-wrap gap-2 border-t border-line-dark pt-3">
+            {searchQuery && (
+              <span className="inline-flex min-h-11 max-w-full items-center gap-2 border border-ember bg-ember/10 pl-3 font-mono text-[11px] text-ember">
+                <span className="min-w-0 break-all">{searchQuery}</span>
+                <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search" className={cn("min-h-11 min-w-11 shrink-0 hover:bg-ember/10 active:bg-ember/20", FOCUS)}>✕</button>
+              </span>
+            )}
+            {statusFilter && (
+              <span className="inline-flex min-h-11 max-w-full items-center gap-2 border border-ember bg-ember/10 pl-3 font-mono text-[11px] text-ember">
+                {statusFilter}
+                <button type="button" onClick={() => setStatusFilter(null)} aria-label="Clear status filter" className={cn("min-h-11 min-w-11 shrink-0 hover:bg-ember/10 active:bg-ember/20", FOCUS)}>✕</button>
+              </span>
+            )}
+          </div>
+        )}
+      </div>
 
-                {/* Title and description - Compact on mobile */}
-                <div className="flex items-center gap-2.5 sm:gap-4">
-                  <motion.div
-                    initial={{ scaleY: 0, opacity: 0 }}
-                    animate={{ scaleY: 1, opacity: 1 }}
-                    transition={{ duration: 0.4, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="w-0.5 sm:w-1 h-10 sm:h-14 md:h-16 rounded-full bg-gradient-to-b from-[#E4EAE1] via-[#F4F7F2] to-[#8DF5A8] origin-top flex-shrink-0"
-                    style={{
-                      boxShadow: "0 0 20px rgba(221,255,133, 0.5), 0 0 40px rgba(221,255,133, 0.25)",
-                    }}
-                  />
-                  <div className="flex-1 min-w-0">
-                    {enableAnimations ? (
-                      <TextEffect
-                        as="h1"
-                        preset="blurSlide"
-                        per="char"
-                        delay={0.1}
-                        className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]"
-                        segmentWrapperClassName="text-glow"
-                      >
-                        Activity Monitor
-                      </TextEffect>
-                    ) : (
-                      <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">
-                        Activity Monitor
-                      </h1>
-                    )}
-                    {/* Description - hidden on mobile */}
-                    <motion.p
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.4, delay: 0.5 }}
-                      className="hidden sm:block mt-1 md:mt-2 text-xs sm:text-sm text-[#E4EAE1]/50 font-medium leading-relaxed max-w-xl"
-                    >
-                      Track who's online and monitor real-time user activity
-                    </motion.p>
+      <section className={cn(PANEL, "overflow-hidden")}>
+        <FrameTicks />
+        <div className="flex items-center gap-3 border-b border-line-dark bg-surface-2 px-4 py-3 sm:px-5 sm:py-4">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-line-dark text-bone-2">
+            <Eye className="h-5 w-5" aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <h2 className="type-novel text-xl text-bone">Live Feed</h2>
+            <p className="mt-1 font-mono text-[11px] text-bone-2">
+              {filteredSessions.length} session{filteredSessions.length !== 1 ? "s" : ""} • Auto-updates
+            </p>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="p-3 sm:p-4">
+            <div className="mb-3 h-4 w-28 bg-surface-3 motion-safe:animate-pulse" aria-hidden="true" />
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} aria-hidden="true" className="relative min-h-[140px] border border-line-light bg-paper p-3 motion-safe:animate-pulse sm:p-4">
+                  <FrameTicks paper />
+                  <div className="flex items-start gap-2.5">
+                    <div className="h-10 w-10 shrink-0 rounded-full bg-paper-3" />
+                    <div className="min-w-0 flex-1 space-y-2 pt-1">
+                      <div className="h-3 w-3/4 bg-paper-3" />
+                      <div className="h-6 w-20 border border-line-light bg-paper-2" />
+                    </div>
+                    <div className="h-11 w-11 border border-line-light bg-paper-2" />
+                  </div>
+                  <div className="mt-3 flex gap-3 border-t border-line-light pt-3">
+                    <div className="h-3 w-20 bg-paper-3" /><div className="h-3 w-12 bg-paper-3" />
                   </div>
                 </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Compact Stats Strip for Mobile */}
-        <div className="mb-3">
-          <CompactStatsStrip stats={stats} />
-        </div>
-
-        {/* Stats Grid - Hidden on mobile, shown on sm+ */}
-        <div className="hidden sm:grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 mb-4 sm:mb-6">
-          <StatsCard
-            icon={<Wifi className="w-5 h-5" />}
-            label="Active Now"
-            value={stats.totalActive}
-            subValue="Currently online"
-            color="emerald"
-            delay={0.1}
-          />
-          <StatsCard
-            icon={<Moon className="w-5 h-5" />}
-            label="Idle"
-            value={stats.totalIdle}
-            subValue="Away from app"
-            color="amber"
-            delay={0.15}
-          />
-          <StatsCard
-            icon={<Users className="w-5 h-5" />}
-            label="Today's Visitors"
-            value={stats.totalToday}
-            subValue="Unique users"
-            color="gold"
-            delay={0.2}
-          />
-          <StatsCard
-            icon={<TrendingUp className="w-5 h-5" />}
-            label="Peak Activity"
-            value={stats.peakHour}
-            subValue="Most active time"
-            color="gold"
-            delay={0.25}
-          />
-        </div>
-
-        {/* Filters and Search - Compact on mobile */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.2 }}
-          className="rounded-xl sm:rounded-leaf-sm border border-[#E4EAE1]/20 bg-gradient-to-br from-[#121A15] via-[#0B100D] to-[#040605] p-2.5 sm:p-4 mb-3 sm:mb-6 shadow-[0_25px_50px_rgba(0,0,0,0.55)]"
-        >
-          <div className="flex gap-2 sm:gap-3">
-            {/* Search */}
-            <div className="relative flex-1 min-w-0">
-              <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#8A9A8E] absolute left-3 sm:left-4 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Search..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-lg sm:rounded-xl bg-[#040605]/70 border border-[#F4F7F2]/20 pl-9 sm:pl-11 pr-3 sm:pr-4 py-2 sm:py-3 text-xs sm:text-sm text-[#F4F7F2] placeholder:text-[#8A9A8E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60 min-h-[40px] sm:min-h-[48px]"
-              />
-            </div>
-
-            {/* Status Filter */}
-            <div className="relative flex-shrink-0">
-              <Filter className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#8A9A8E] absolute left-3 sm:left-4 top-1/2 -translate-y-1/2" />
-              <select
-                value={statusFilter || ""}
-                onChange={(e) => setStatusFilter(e.target.value || null)}
-                className="w-[90px] sm:w-auto rounded-lg sm:rounded-xl bg-[#040605]/70 border border-[#F4F7F2]/20 pl-8 sm:pl-11 pr-2 sm:pr-10 py-2 sm:py-3 text-xs sm:text-sm text-[#F4F7F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60 appearance-none cursor-pointer min-h-[40px] sm:min-h-[48px]"
-              >
-                <option value="">All</option>
-                <option value="active">Active</option>
-                <option value="idle">Idle</option>
-                <option value="offline">Offline</option>
-              </select>
-            </div>
-
-            {/* Refresh Button */}
-            <button
-              type="button"
-              onClick={handleRefresh}
-              disabled={refreshing}
-              aria-label={refreshing ? "Refreshing activity..." : "Refresh user activity"}
-              className={cn(
-                "inline-flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2 sm:py-3 rounded-lg sm:rounded-xl",
-                "bg-gradient-to-r from-[#E4EAE1]/10 to-[#F4F7F2]/10",
-                "border border-[#F4F7F2]/30 text-[#F4F7F2]",
-                "hover:from-[#E4EAE1]/20 hover:to-[#F4F7F2]/20",
-                "transition-all duration-200 min-h-[40px] sm:min-h-[48px] flex-shrink-0",
-                "disabled:opacity-50 disabled:cursor-not-allowed",
-                "focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
-              )}
-            >
-              <RefreshCw className={cn("w-3.5 h-3.5 sm:w-4 sm:h-4", refreshing && "animate-spin")} aria-hidden />
-              <span className="text-xs sm:text-sm font-semibold hidden sm:inline">Refresh</span>
-            </button>
-          </div>
-
-          {/* Active filters - Compact */}
-          {(searchQuery || statusFilter) && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              className="flex flex-wrap gap-1.5 sm:gap-2 pt-2 sm:pt-3 mt-2 sm:mt-3 border-t border-white/5"
-            >
-              {searchQuery && (
-                <span className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-[#F4F7F2]/30 bg-[#F4F7F2]/10 text-[10px] sm:text-xs text-[#F4F7F2]">
-                  {searchQuery}
-                  <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search" className="hover:text-white focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 rounded">✕</button>
-                </span>
-              )}
-              {statusFilter && (
-                <span className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-[#E4EAE1]/30 bg-[#E4EAE1]/10 text-[10px] sm:text-xs text-[#F4F7F2]">
-                  {statusFilter}
-                  <button type="button" onClick={() => setStatusFilter(null)} aria-label="Clear status filter" className="hover:text-white focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 rounded">✕</button>
-                </span>
-              )}
-            </motion.div>
-          )}
-        </motion.div>
-
-        {/* Activity Feed */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.25 }}
-          className="rounded-xl sm:rounded-leaf-sm md:rounded-leaf border border-[#E4EAE1]/20 bg-gradient-to-br from-[#0B100D] via-[#040605] to-[#040605] overflow-hidden shadow-[0_40px_80px_rgba(0,0,0,0.65)]"
-        >
-          {/* Section Header - Compact on mobile */}
-          <div className="px-3 py-2.5 sm:px-5 sm:py-4 border-b border-white/5 bg-gradient-to-r from-[#1E2A23]/50 to-[#121A15]/50">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 sm:gap-3">
-                <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-[#F4F7F2]/15 border border-[#F4F7F2]/30">
-                  <Eye className="w-4 h-4 sm:w-5 sm:h-5 text-[#F4F7F2]" />
-                </div>
-                <div>
-                  <h2 className="text-sm sm:text-lg font-semibold text-white">Live Feed</h2>
-                  <p className="text-[10px] sm:text-xs text-white/50">
-                    {filteredSessions.length} session{filteredSessions.length !== 1 ? "s" : ""} • Auto-updates
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {loading ? (
-            <div className="p-3 sm:p-6 space-y-2 sm:space-y-4">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-16 sm:h-24 rounded-xl sm:rounded-leaf-sm bg-white/5 animate-pulse"
-                />
               ))}
             </div>
-          ) : filteredSessions.length === 0 ? (
-            <div className="text-center py-10 sm:py-16 px-4">
-              <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-leaf-sm bg-[#121A15] border border-[#E4EAE1]/30 mx-auto mb-3 sm:mb-4">
-                <Activity className="w-5 h-5 sm:w-7 sm:h-7 text-[#F4F7F2]" />
+          </div>
+        ) : filteredSessions.length === 0 ? (
+          <div className="relative m-3 border border-line-light bg-paper px-4 py-8 text-ink sm:m-4 sm:px-6 sm:py-12">
+            <FrameTicks paper />
+            <div className="mb-4 inline-flex h-11 w-11 items-center justify-center border border-line-light bg-paper-2">
+              <Activity className="h-5 w-5 text-ink-2" aria-hidden />
+            </div>
+            <h3 className="type-novel mb-2 text-xl sm:text-2xl">No Activity Found</h3>
+            <p className="max-w-sm text-sm text-ink-2">
+              {searchQuery || statusFilter ? "No matches. Try adjusting filters." : "Activity will appear as users interact."}
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-5 p-3 sm:space-y-6 sm:p-4">
+            {groupedSessions.active.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-verdant-500" />
+                  <h3 className="type-instrument text-bone-2">Active ({groupedSessions.active.length})</h3>
+                </div>
+                <div className={cn("grid gap-3 sm:grid-cols-2 xl:grid-cols-3", enableAnimations && "anim-stagger")}>
+                  {groupedSessions.active.map((session, index) => (
+                    <UserActivityCard key={session.id} session={session} index={index} isExpanded={expandedSessions.has(session.id)} onToggle={() => toggleExpanded(session.id)} />
+                  ))}
+                </div>
               </div>
-              <h3 className="text-base sm:text-xl font-semibold text-white mb-1 sm:mb-2">No Activity Found</h3>
-              <p className="text-xs sm:text-sm text-[#E4EAE1]/70 max-w-sm mx-auto">
-                {searchQuery || statusFilter
-                  ? "No matches. Try adjusting filters."
-                  : "Activity will appear as users interact."}
-              </p>
-            </div>
-          ) : (
-            <div className="p-2.5 sm:p-4 md:p-6 space-y-3 sm:space-y-6">
-              {/* Active Users Section */}
-              {groupedSessions.active.length > 0 && (
-                <div className="space-y-2 sm:space-y-3">
-                  <div className="flex items-center gap-1.5 sm:gap-2 px-0.5 sm:px-1">
-                    <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(61,220,132,0.6)]" />
-                    <h3 className="text-xs sm:text-sm text-emerald-300 uppercase font-mono font-medium tracking-[0.14em]">
-                      Active ({groupedSessions.active.length})
-                    </h3>
-                  </div>
-                  <div className="grid gap-2 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    <AnimatePresence mode="popLayout">
-                      {groupedSessions.active.map((session, index) => (
-                        <UserActivityCard
-                          key={session.id}
-                          session={session}
-                          index={index}
-                          isExpanded={expandedSessions.has(session.id)}
-                          onToggle={() => toggleExpanded(session.id)}
-                        />
-                      ))}
-                    </AnimatePresence>
-                  </div>
-                </div>
-              )}
+            )}
 
-              {/* Idle Users Section */}
-              {groupedSessions.idle.length > 0 && (
-                <div className="space-y-2 sm:space-y-3">
-                  <div className="flex items-center gap-1.5 sm:gap-2 px-0.5 sm:px-1">
-                    <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(174,219,63,0.4)]" />
-                    <h3 className="text-xs sm:text-sm text-amber-300 uppercase font-mono font-medium tracking-[0.14em]">
-                      Idle ({groupedSessions.idle.length})
-                    </h3>
-                  </div>
-                  <div className="grid gap-2 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    <AnimatePresence mode="popLayout">
-                      {groupedSessions.idle.map((session, index) => (
-                        <UserActivityCard
-                          key={session.id}
-                          session={session}
-                          index={index}
-                          isExpanded={expandedSessions.has(session.id)}
-                          onToggle={() => toggleExpanded(session.id)}
-                        />
-                      ))}
-                    </AnimatePresence>
-                  </div>
+            {groupedSessions.idle.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-bone-3" />
+                  <h3 className="type-instrument text-bone-2">Idle ({groupedSessions.idle.length})</h3>
                 </div>
-              )}
+                <div className={cn("grid gap-3 sm:grid-cols-2 xl:grid-cols-3", enableAnimations && "anim-stagger")}>
+                  {groupedSessions.idle.map((session, index) => (
+                    <UserActivityCard key={session.id} session={session} index={index} isExpanded={expandedSessions.has(session.id)} onToggle={() => toggleExpanded(session.id)} />
+                  ))}
+                </div>
+              </div>
+            )}
 
-              {/* Offline Users Section (Collapsed by default) */}
-              {groupedSessions.offline.length > 0 && (
-                <details className="group">
-                  <summary className="flex items-center gap-1.5 sm:gap-2 px-0.5 sm:px-1 cursor-pointer list-none">
-                    <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-gray-500" />
-                    <h3 className="text-xs sm:text-sm text-gray-400 uppercase font-mono font-medium tracking-[0.14em]">
-                      Offline ({groupedSessions.offline.length})
-                    </h3>
-                    <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500 transition-transform group-open:rotate-180" />
-                  </summary>
-                  <div className="grid gap-2 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3 mt-2 sm:mt-3">
-                    <AnimatePresence mode="popLayout">
-                      {groupedSessions.offline.slice(0, 12).map((session, index) => (
-                        <UserActivityCard
-                          key={session.id}
-                          session={session}
-                          index={index}
-                          isExpanded={expandedSessions.has(session.id)}
-                          onToggle={() => toggleExpanded(session.id)}
-                        />
-                      ))}
-                    </AnimatePresence>
-                  </div>
-                </details>
-              )}
-            </div>
-          )}
-        </motion.div>
+            {groupedSessions.offline.length > 0 && (
+              <details className="group min-w-0 border-t border-line-dark pt-2">
+                <summary className={cn("flex min-h-11 cursor-pointer list-none items-center gap-2 text-bone-2 hover:text-bone", FOCUS)}>
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-bone-3" />
+                  <h3 className="type-instrument">Offline ({groupedSessions.offline.length})</h3>
+                  <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+                </summary>
+                <div className={cn("mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3", enableAnimations && "anim-stagger")}>
+                  {groupedSessions.offline.slice(0, 12).map((session, index) => (
+                    <UserActivityCard key={session.id} session={session} index={index} isExpanded={expandedSessions.has(session.id)} onToggle={() => toggleExpanded(session.id)} />
+                  ))}
+                </div>
+              </details>
+            )}
+          </div>
+        )}
+      </section>
     </div>
   );
 
   if (embedded) return inner;
-  return <DashboardLayout title="User Activity" pageHeading>{inner}</DashboardLayout>;
+  return <DashboardLayout>{inner}</DashboardLayout>;
 }
 
 export default memo(AdminUserActivity);

@@ -12,7 +12,6 @@ import { UserAvatar } from '../../components/ui/UserAvatar';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
 import { cn } from '../../lib/utils';
-import { glass } from '../../lib/glass';
 import { getTodayDateString } from '../../lib/complianceHelpers';
 import {
   formatDate,
@@ -29,7 +28,6 @@ import {
 } from '../../hooks/queries/useAttendanceQuery';
 import { useRTOAttendanceSync } from '../../hooks/queries/useRTOAttendanceSync';
 import { toast } from '../../lib/toast';
-import { ScrollReveal } from '../../motion';
 import StatusButton from './attendance/StatusButton';
 import WeeklyStatsCard from './attendance/WeeklyStatsCard';
 import BulkActionBar from './attendance/BulkActionBar';
@@ -40,44 +38,54 @@ import { ALL_STATUSES, STATUS_CONFIG } from './attendance/types';
 type ViewMode = 'rollcall' | 'summary';
 
 const containerVariants = {
-  hidden: { opacity: 0 },
+  hidden: { opacity: 1 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.03, delayChildren: 0.05 },
+    transition: { duration: 0.15 },
   },
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 6 },
+  hidden: { opacity: 0.84 },
   visible: {
     opacity: 1,
-    y: 0,
-    transition: { type: 'spring' as const, stiffness: 500, damping: 30 },
+    transition: { duration: 0.15 },
   },
 };
 
 type StatusFilter = AttendanceStatus | 'unmarked' | 'all';
 type RoleFilter = 'all' | 'employee' | 'foreman';
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 function SkeletonRow() {
   return (
-    <div className="animate-pulse border-b border-white/[0.04]">
+    <div className="motion-safe:animate-pulse border-b border-line-dark">
       <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3">
-        <div className="w-4 h-4 rounded bg-white/[0.06] flex-shrink-0" />
-        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/[0.06] flex-shrink-0" />
+        <div className="w-4 h-4 bg-bone/20 flex-shrink-0" />
+        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-bone/20 flex-shrink-0" />
         <div className="flex-1 space-y-1.5">
-          <div className="h-3 w-24 sm:w-32 rounded bg-white/[0.06]" />
-          <div className="h-2.5 w-16 rounded bg-white/[0.06]" />
+          <div className="h-3 w-24 sm:w-32 bg-bone/20" />
+          <div className="h-2.5 w-16 bg-bone/15" />
         </div>
         <div className="hidden sm:flex gap-1.5">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="w-14 h-7 rounded-lg bg-white/[0.06]" />
+            <div key={i} className="w-14 h-11 bg-bone/15" />
           ))}
         </div>
       </div>
       <div className="sm:hidden flex gap-1.5 px-3 pb-2.5">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="flex-1 h-8 rounded-lg bg-white/[0.06]" />
+          <div key={i} className="flex-1 h-11 bg-bone/15" />
         ))}
       </div>
     </div>
@@ -215,15 +223,13 @@ export default function EmployeeAttendance() {
   if (role !== 'general_foreman' && role !== 'admin') {
     return (
       <DashboardLayout title="Access Denied" pageHeading>
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="text-center">
-            <div className="w-20 h-20 rounded-full bg-[#5EE898]/10 flex items-center justify-center mx-auto mb-4">
-              <Users className="w-10 h-10 text-[#5EE898]" />
+        <div className="mx-auto flex min-h-[60vh] w-full max-w-[1320px] items-center justify-center">
+          <div className="relative w-full border border-line-dark bg-surface-1 p-6 text-center">
+            <FrameTicks />
+            <div className="w-16 h-16 border border-line-dark flex items-center justify-center mx-auto mb-4">
+              <Users className="w-8 h-8 text-bone-2" aria-hidden="true" />
             </div>
-            <h2 className="text-2xl font-bold text-white mb-2">
-              Access Denied
-            </h2>
-            <p className="text-gray-400 mb-6">
+            <p className="text-bone-2">
               You don&apos;t have permission to view this page.
             </p>
           </div>
@@ -234,19 +240,19 @@ export default function EmployeeAttendance() {
 
   return (
     <DashboardLayout title="Employee Attendance" pageHeading>
-      <div className="w-full max-w-7xl mx-auto px-2 xs:px-3 sm:px-6 pb-24 pt-3 sm:pt-6">
-        {/* Compact header — solid premium surface */}
-        <ScrollReveal variant="fadeUp" delay={0}>
-          <header className="mb-4">
-            <div className={`${glass.cardPurple} px-4 py-3 sm:px-6 sm:py-4`}>
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-1 h-10 sm:h-12 rounded-full bg-gradient-to-b from-purple-400 via-violet-500 to-purple-600 flex-shrink-0" aria-hidden />
+      <div className="w-full min-w-0 max-w-[1320px] mx-auto pt-4 sm:pt-8 text-bone">
+        <div>
+          <header className="mb-6">
+            <div className="relative border border-line-dark bg-surface-1 p-4 sm:p-6">
+              <FrameTicks />
+              <div className="flex flex-col xl:flex-row xl:items-end xl:justify-between gap-5">
+                <div className="min-w-0">
+                  <p className="type-instrument mb-3 text-bone-2">01 / Crew operations</p>
                   <div>
-                    <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">
-                      Employee Attendance
+                    <h1 className="type-novel text-bone text-[clamp(1.875rem,5vw,3.5rem)]">
+                      Employee <span className="type-editorial-alt">Attendance</span>
                     </h1>
-                    <p className="text-xs sm:text-sm text-white/50 mt-0.5">
+                    <p className="text-sm text-bone-2 mt-3">
                       {viewMode === 'rollcall'
                         ? 'Track daily roll-call for crew members'
                         : 'View attendance summary and AI insights'}
@@ -254,17 +260,17 @@ export default function EmployeeAttendance() {
                   </div>
                 </div>
 
-                <div className="flex flex-col xs:flex-row items-stretch xs:items-center gap-2 ml-4 sm:ml-0">
+                <div className="flex min-w-0 flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center xl:justify-end">
                   {/* View mode toggle */}
-                  <div className="flex rounded-xl border border-white/10 overflow-hidden bg-white/[0.03]">
+                  <div className="flex border border-line-dark bg-void">
                     <button
                       type="button"
                       onClick={() => setViewMode('rollcall')}
                       className={cn(
-                        'px-3 py-2 text-sm font-medium transition-colors',
+                        'min-h-11 flex-1 border px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none',
                         viewMode === 'rollcall'
-                          ? 'bg-purple-500/20 text-purple-200 border-r border-white/10'
-                          : 'text-gray-400 hover:text-white'
+                          ? 'bg-ember/10 text-ember border-ember'
+                          : 'border-transparent text-bone-2 hover:bg-surface-2 hover:text-bone'
                       )}
                     >
                       Roll Call
@@ -273,10 +279,10 @@ export default function EmployeeAttendance() {
                       type="button"
                       onClick={() => setViewMode('summary')}
                       className={cn(
-                        'px-3 py-2 text-sm font-medium transition-colors',
+                        'min-h-11 flex-1 border px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none',
                         viewMode === 'summary'
-                          ? 'bg-purple-500/20 text-purple-200 border-l border-white/10'
-                          : 'text-gray-400 hover:text-white'
+                          ? 'bg-ember/10 text-ember border-ember'
+                          : 'border-transparent text-bone-2 hover:bg-surface-2 hover:text-bone'
                       )}
                     >
                       Summary
@@ -285,16 +291,16 @@ export default function EmployeeAttendance() {
 
                   {/* Date navigator (roll call only) */}
                   {viewMode === 'rollcall' && (
-                    <div className="flex items-center gap-2 bg-white/[0.03] border border-white/10 rounded-xl px-3 py-2">
+                    <div className="flex items-center justify-between gap-2 bg-surface-2 border border-line-dark p-1">
                       <button
                         type="button"
                         onClick={handlePrevDay}
-                        className="tap-44 relative p-1 hover:bg-white/[0.06] rounded-lg transition-colors"
+                        className="flex min-h-11 min-w-11 items-center justify-center border border-transparent text-bone-2 hover:bg-surface-3 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
                         aria-label="Previous day"
                       >
-                        <ChevronLeft className="w-4 h-4 text-gray-400" />
+                        <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                       </button>
-                      <span className="text-sm font-medium text-white min-w-[120px] text-center">
+                      <span className="font-mono text-[11px] uppercase tracking-wide text-bone min-w-0 text-center">
                         {isToday ? 'Today' : formatDate(selectedDate, 'EEE, MMM d')}
                       </span>
                       <button
@@ -302,14 +308,14 @@ export default function EmployeeAttendance() {
                         onClick={handleNextDay}
                         disabled={isToday}
                         className={cn(
-                          'tap-44 relative p-1 rounded-lg transition-colors',
+                          'flex min-h-11 min-w-11 items-center justify-center border text-bone-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none',
                           isToday
-                            ? 'opacity-30 cursor-not-allowed'
-                            : 'hover:bg-white/[0.06]'
+                            ? 'border-dashed border-line-dark text-bone-3 cursor-not-allowed'
+                            : 'border-transparent hover:bg-surface-3 hover:text-bone'
                         )}
                         aria-label="Next day"
                       >
-                        <ChevronRight className="w-4 h-4 text-gray-400" />
+                        <ChevronRight className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
                   )}
@@ -317,54 +323,62 @@ export default function EmployeeAttendance() {
               </div>
             </div>
           </header>
-        </ScrollReveal>
+        </div>
 
         {viewMode === 'summary' ? (
           <AttendanceSummaryView />
         ) : (
           <>
         {/* Filters */}
-        <ScrollReveal variant="fadeUp" delay={0.05}>
-          <div className="space-y-2 mb-4">
+        <div>
+          <div className="space-y-3 mb-4 border border-line-light bg-paper p-3 text-ink sm:p-4">
             {/* Search */}
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-2" aria-hidden="true" />
               <input
                 type="text"
                 placeholder="Search by name..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-8 py-2 sm:py-2.5 text-sm bg-white/[0.03] border border-white/10 rounded-xl text-white placeholder:text-gray-600 focus:outline-none focus-visible:border-[#5EE898]/40 transition-colors"
+                className="min-h-11 w-full rounded-none pl-9 pr-12 py-2.5 text-sm bg-paper border border-line-light text-ink placeholder:text-ink-2 focus:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
+                aria-label="Search employees"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300"
+                  className="absolute right-0 top-0 flex min-h-11 min-w-11 items-center justify-center text-ink-2 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
+                  aria-label="Clear search"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               )}
             </div>
 
             {/* Role + Status filters side by side */}
-            <div className="flex gap-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="relative min-w-0">
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value as RoleFilter)}
-                className="flex-1 px-2 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-sm bg-white/[0.03] border border-white/10 rounded-xl text-white focus:outline-none focus-visible:border-[#5EE898]/40 transition-colors appearance-none cursor-pointer"
+                className="min-h-11 w-full min-w-0 appearance-none rounded-none pl-3 pr-9 py-2.5 text-sm bg-paper border border-line-light text-ink focus:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember cursor-pointer"
+                aria-label="Filter by role"
               >
                 <option value="all">All Roles</option>
                 <option value="employee">Employee</option>
                 <option value="foreman">Foreman</option>
               </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden="true" />
+              </div>
 
+              <div className="relative min-w-0">
               <select
                 value={statusFilter}
                 onChange={(e) =>
                   setStatusFilter(e.target.value as StatusFilter)
                 }
-                className="flex-1 px-2 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-sm bg-white/[0.03] border border-white/10 rounded-xl text-white focus:outline-none focus-visible:border-[#5EE898]/40 transition-colors appearance-none cursor-pointer"
+                className="min-h-11 w-full min-w-0 appearance-none rounded-none pl-3 pr-9 py-2.5 text-sm bg-paper border border-line-light text-ink focus:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember cursor-pointer"
+                aria-label="Filter by status"
               >
                 <option value="all">All Statuses</option>
                 <option value="present">Present</option>
@@ -373,19 +387,21 @@ export default function EmployeeAttendance() {
                 <option value="rto">RTO</option>
                 <option value="unmarked">Unmarked</option>
               </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden="true" />
+              </div>
             </div>
           </div>
-        </ScrollReveal>
+        </div>
 
         {/* Summary strip */}
         {usersWithAttendance && !isLoading && (
-          <ScrollReveal variant="fadeUp" delay={0.08}>
-            <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-4">
+          <div>
+            <div className="grid grid-cols-2 gap-px border border-line-dark bg-line-dark mb-4 sm:grid-cols-5">
               {[
                 {
                   label: 'Total',
                   count: usersWithAttendance.length,
-                  dot: 'bg-purple-400',
+                  dot: 'bg-bone-2',
                 },
                 ...ALL_STATUSES.map((s) => ({
                   label: STATUS_CONFIG[s].shortLabel,
@@ -396,40 +412,41 @@ export default function EmployeeAttendance() {
               ].map((item) => (
                 <div
                   key={item.label}
-                  className="flex items-center gap-1.5 bg-white/[0.03] border border-white/[0.06] rounded-lg px-2 py-1.5 sm:px-3 sm:py-2 sm:rounded-xl"
+                  className="flex min-w-0 flex-wrap items-center gap-2 bg-surface-1 px-3 py-3"
                 >
-                  <div className={cn('w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full', item.dot)} />
-                  <span className="text-[10px] sm:text-xs text-gray-400">{item.label}</span>
-                  <span className="text-xs sm:text-sm font-bold text-white ml-auto tabular-nums">
+                  <div aria-hidden="true" className={cn('w-1.5 h-1.5 rounded-full', item.dot)} />
+                  <span className="font-mono text-[11px] uppercase tracking-wide text-bone-2">{item.label}</span>
+                  <span className="text-lg font-semibold text-bone ml-auto tabular-nums">
                     {item.count}
                   </span>
                 </div>
               ))}
             </div>
-          </ScrollReveal>
+          </div>
         )}
 
         {/* Employee list */}
-        <ScrollReveal variant="fadeUp" delay={0.1}>
-          <div className="bg-gray-900 border border-white/[0.06] rounded-leaf-sm shadow-[0_1px_3px_rgba(0,0,0,0.5),0_4px_16px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.04)] overflow-hidden">
+        <div>
+          <div className="relative min-w-0 bg-surface-1 border border-line-dark">
+            <FrameTicks />
             {/* Select all header */}
             {!isLoading && filteredUsers.length > 0 && (
-              <div className="flex items-center gap-2 px-3 sm:px-4 py-2.5 sm:py-3 border-b border-white/[0.06] bg-white/[0.02]">
+              <div className="flex items-center gap-2 px-3 sm:px-4 py-2 border-b border-line-dark bg-surface-2">
                 <label className="flex min-h-[44px] items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={allSelected}
                     onChange={handleSelectAll}
-                    className="w-4 h-4 rounded border-white/20 bg-white/[0.04] text-purple-500 focus-visible:ring-purple-500/30 focus-visible:ring-offset-0 cursor-pointer"
+                    className="w-4 h-4 rounded-none border-line-dark bg-void accent-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember cursor-pointer"
                   />
-                  <span className="text-[11px] sm:text-xs text-gray-400 select-none">
+                  <span className="font-mono text-[11px] uppercase tracking-wide text-bone-2 select-none">
                     {allSelected
                       ? 'Deselect all'
                       : `Select all (${filteredUsers.length})`}
                   </span>
                 </label>
 
-                <div className="hidden lg:flex items-center ml-auto gap-2 text-[10px] text-gray-600 uppercase font-mono font-medium tracking-[0.14em]">
+                <div className="hidden lg:flex items-center ml-auto gap-2 text-[11px] text-bone-2 uppercase font-mono font-medium tracking-[0.12em]">
                   <span className="w-[72px] text-center">Present</span>
                   <span className="w-[72px] text-center">Absent</span>
                   <span className="w-[72px] text-center">NCNS</span>
@@ -441,7 +458,7 @@ export default function EmployeeAttendance() {
 
             {/* Loading */}
             {isLoading && (
-              <div>
+              <div role="status" aria-label="Loading attendance">
                 {Array.from({ length: 8 }).map((_, i) => (
                   <SkeletonRow key={i} />
                 ))}
@@ -450,14 +467,14 @@ export default function EmployeeAttendance() {
 
             {/* Error */}
             {isError && (
-              <div className="flex flex-col items-center justify-center py-16 px-4">
-                <div className="w-14 h-14 rounded-full bg-red-500/10 flex items-center justify-center mb-3">
-                  <X className="w-7 h-7 text-red-400" />
+              <div className="flex flex-col items-center justify-center py-16 px-4 text-center" role="alert">
+                <div className="w-14 h-14 border border-danger/50 bg-danger/10 flex items-center justify-center mb-3">
+                  <X className="w-7 h-7 text-danger" aria-hidden="true" />
                 </div>
-                <p className="text-sm font-medium text-white mb-1">
+                <p className="text-sm font-medium text-bone mb-1">
                   Failed to load attendance
                 </p>
-                <p className="text-xs text-gray-500">
+                <p className="text-sm text-bone-2">
                   Please try refreshing the page.
                 </p>
               </div>
@@ -466,13 +483,13 @@ export default function EmployeeAttendance() {
             {/* Empty: no users */}
             {!isLoading && !isError && usersWithAttendance?.length === 0 && (
               <div className="flex flex-col items-center justify-center py-16 px-4">
-                <div className="w-14 h-14 rounded-full bg-[#5EE898]/10 flex items-center justify-center mb-3">
-                  <Users className="w-7 h-7 text-[#5EE898]" />
+                <div className="w-14 h-14 border border-line-dark flex items-center justify-center mb-3">
+                  <Users className="w-7 h-7 text-bone-2" aria-hidden="true" />
                 </div>
-                <p className="text-sm font-medium text-white mb-1">
+                <p className="text-sm font-medium text-bone mb-1">
                   No active employees found
                 </p>
-                <p className="text-xs text-gray-500">
+                <p className="text-sm text-bone-2 text-center">
                   Check that user accounts are set up in the admin panel.
                 </p>
               </div>
@@ -485,19 +502,19 @@ export default function EmployeeAttendance() {
               usersWithAttendance.length > 0 &&
               filteredUsers.length === 0 && (
                 <div className="flex flex-col items-center justify-center py-16 px-4">
-                  <div className="w-14 h-14 rounded-full bg-[#5EE898]/10 flex items-center justify-center mb-3">
-                    <Search className="w-7 h-7 text-[#5EE898]" />
+                  <div className="w-14 h-14 border border-line-dark flex items-center justify-center mb-3">
+                    <Search className="w-7 h-7 text-bone-2" aria-hidden="true" />
                   </div>
-                  <p className="text-sm font-medium text-white mb-1">
+                  <p className="text-sm font-medium text-bone mb-1">
                     No employees match your filters
                   </p>
-                  <p className="text-xs text-gray-500 mb-3">
+                  <p className="text-sm text-bone-2 mb-3 text-center">
                     Try adjusting your search or filter criteria.
                   </p>
                   <button
                     type="button"
                     onClick={handleClearFilters}
-                    className="text-xs text-[#5EE898] hover:text-[#C8FFD4] transition-colors"
+                    className="min-h-11 border border-line-dark bg-surface-2 px-4 text-sm text-bone hover:border-bone-2 hover:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                   >
                     Clear filters
                   </button>
@@ -531,7 +548,7 @@ export default function EmployeeAttendance() {
               </motion.div>
             )}
           </div>
-        </ScrollReveal>
+        </div>
           </>
         )}
       </div>
@@ -577,8 +594,8 @@ function EmployeeRow({
     <motion.div
       variants={itemVariants}
       className={cn(
-        'border-b border-white/[0.04] transition-colors',
-        isSelected && 'bg-purple-500/[0.04]'
+        'border-b border-line-dark border-l border-l-transparent transition-colors motion-reduce:transition-none',
+        isSelected && 'border-l-ember bg-ember/10'
       )}
     >
       {/* Top row: checkbox, avatar, name, status pill, chevron */}
@@ -588,7 +605,7 @@ function EmployeeRow({
             type="checkbox"
             checked={isSelected}
             onChange={onToggleSelect}
-            className="w-4 h-4 rounded border-white/20 bg-white/[0.04] text-purple-500 focus-visible:ring-purple-500/30 focus-visible:ring-offset-0 cursor-pointer flex-shrink-0"
+            className="w-4 h-4 rounded-none border-line-dark bg-void accent-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember cursor-pointer flex-shrink-0"
           />
         </label>
 
@@ -608,18 +625,15 @@ function EmployeeRow({
         />
 
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] sm:text-sm font-medium text-white truncate">
+          <p className={cn('text-sm font-medium truncate', isSelected ? 'text-ember' : 'text-bone')}>
             {user.full_name ?? user.email}
           </p>
-          <p className="text-[10px] sm:text-[11px] text-gray-500">{roleBadge}</p>
+          <p className="font-mono text-[11px] text-bone-2">{roleBadge}</p>
         </div>
 
         {user.status && (
           <div
-            className={cn(
-              'sm:hidden px-1.5 py-0.5 rounded-full text-[9px] font-semibold border flex-shrink-0',
-              STATUS_CONFIG[user.status].bgClass
-            )}
+            className="sm:hidden px-1.5 py-1 font-mono text-[11px] text-bone border border-line-dark bg-surface-2 flex-shrink-0"
           >
             {STATUS_CONFIG[user.status].shortLabel}
           </div>
@@ -641,15 +655,16 @@ function EmployeeRow({
         <button
           type="button"
           onClick={onToggleExpand}
-          className="tap-44 relative p-1 sm:p-1.5 hover:bg-white/[0.06] rounded-lg transition-colors flex-shrink-0"
+          className="flex min-h-11 min-w-11 items-center justify-center hover:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember flex-shrink-0"
           aria-label={isExpanded ? 'Collapse weekly stats' : 'Expand weekly stats'}
           aria-expanded={isExpanded}
         >
           <ChevronDown
             className={cn(
-              'w-4 h-4 text-gray-500 transition-transform duration-200',
+              'w-4 h-4 text-bone-2 transition-transform duration-150 motion-reduce:transition-none',
               isExpanded && 'rotate-180'
             )}
+            aria-hidden="true"
           />
         </button>
       </div>

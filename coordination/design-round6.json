@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "concurrency": 2,
+  "contract": "coordination/design-contract-r6.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "shell-r6",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 6 shell fixes for the ATTS redesign, driven by both graders' round-5 feedback (docs/design/review/round5-admin-feedback.md). Read coordination/design-contract-r6.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round5-admin-feedback.md, src/components/canopy/SectionRail.tsx, InstrumentBar.tsx, BrandMark.tsx, src/components/ReturnButton.tsx, src/components/CollectPointsButton.tsx and src/index.css first.\n\nEdit ONLY: src/components/canopy/SectionRail.tsx, src/components/canopy/InstrumentBar.tsx, src/components/ReturnButton.tsx, src/components/CollectPointsButton.tsx. Do not touch admin files, auth, design primitives, index.css or tailwind.config.js.\n\n1) SectionRail: switch the active accent to ember #FF3D00 (remove verdant/lime active indicators). Desktop: square hairline numbered rows, active = 2px ember left bar + brighter type; count badge square outlined ember/ink, no rounded-full pills, no glow. Mobile strip: square hairline chips (mono uppercase 11px+, min 44px tall), active chip = ember border + ember text, and it MUST auto-scroll the active tab into view whenever it mounts or `active` changes (useEffect + refs + el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' })). Add an edge fade/mask on both sides of the horizontal strip so clipped tabs are discoverable. Keep props, aria-current, labels, counts.\n\n2) InstrumentBar: replace the white-boxed logo look on the dark bar with a clean reversed/transparent-brand treatment: e.g. a 36-40px square hairline tile with dark surface and the ATTS mark (or a bold Bricolage 'ATTS' monogram) plus 'All Terrain' + mono meta; no white rounded block. Keep the brand link to getRoleDashboard(role), aria-label, Central clock, LINK/OFFLINE square chip with verdant dot (aria-live), role chip + initials square, props title/hideTitle/className, and the animated hairline rule. Secondary text >= rgba(224,222,215,0.72) and >= 11px.\n\n3) ReturnButton (the floating 'Main' pill): restyle to a square hairline dock control in the new system \u2014 no rounded-full, no verdant glow/blur, ink/void surface with 1px hairline border, mono label, min 44px height; place it so it never covers page content: on mobile dock it bottom-left with safe-area padding (bottom: max(12px, env(safe-area-inset-bottom))), on desktop keep it unobtrusive bottom-left. Ensure it sits in a fixed dock layer (e.g. z-30) with a small gap. Keep routing/labels/behavior.\n\n4) CollectPointsButton (the floating gift button): restyle to a square hairline 44px control, dark surface, ember or blueprint icon (no round button, no glow). Dock it on mobile bottom-right aligned with the ReturnButton row with safe-area padding so it never overlaps cards/messages; on desktop bottom-right; ensure it is hidden while overlays/modals are open if existing behavior already does so. Keep reward behavior and aria labels.\n\nRun bash scripts/design/check.sh typecheck, lint, unit, build and fix until all pass. Report changes in 5 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r6.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round5-admin-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/components/canopy/SectionRail.tsx",
+        "src/components/canopy/InstrumentBar.tsx",
+        "src/components/canopy/BrandMark.tsx",
+        "src/components/ReturnButton.tsx",
+        "src/components/CollectPointsButton.tsx"
+      ],
+      "outputs": [
+        "src/components/canopy/SectionRail.tsx",
+        "src/components/canopy/InstrumentBar.tsx",
+        "src/components/ReturnButton.tsx",
+        "src/components/CollectPointsButton.tsx"
+      ]
+    },
+    {
+      "id": "admin-r6",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 6 admin dashboard fixes for the ATTS redesign, driven by both graders' round-5 feedback (docs/design/review/round5-admin-feedback.md \u2014 Opus 3.38, Astra 3.0). Read coordination/design-contract-r6.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round5-admin-feedback.md, src/pages/admin/AdminDashboard.tsx, src/components/dashboard/AdminKpiBand.tsx, AdminQuickAccess.tsx, AdminMonitorAccess.tsx and src/index.css first.\n\nEdit ONLY: src/pages/admin/AdminDashboard.tsx, src/components/dashboard/AdminKpiBand.tsx, src/components/dashboard/AdminQuickAccess.tsx, src/components/dashboard/AdminMonitorAccess.tsx. Another job owns SectionRail/InstrumentBar/ReturnButton/CollectPointsButton \u2014 do not edit them.\n\nAddress the grader feedback precisely inside your files:\n1) ACCENT DISCIPLINE: make ember #FF3D00 the single signal accent for active/primary/selected controls and section there; remove lime/lime-* colour classes and verdant decorative accents in your files (verdant only for a live/success status dot; blueprint only for data/illustration linework; danger red only for alerts). Tune KPI icons to neutral bone/ember; the hero eyebrow marker to ember; any selected/active states to ember.\n2) CONTRAST + TYPE: raise push/incident microcopy (delivery instructions, 'No incidents in 90 days', audit notice, character counters, placeholders, disabled labels, helper text) to at least 12-13px; use bone at >= rgba(224,222,215,0.72) for body and >= 0.55 only for truly disabled; make form placeholders readable (e.g. placeholder:text-[rgba(224,222,215,0.55)]). Check dark surfaces throughout your files.\n3) BROADCAST + INBOX LAYOUT: rebalance the two-column Broadcast area so the 'Create announcement' card and 'Broadcast log' card stretch to equal height (items-stretch + h-full / flex) and fill the void beneath the form (e.g. the log fills the column; or add a restrained mono helper panel listing recent stats). Inbox: let a single message span the full panel width, and make the list end on a full row or add a bottom fade + 'View all' link; ensure no cut-off row at the section's scroll edge (add bottom padding).\n4) PUSH FORM: give category, priority and audience option groups clear selected states (square segmented/radio cards with ember border + check indicator + aria-pressed/checked as appropriate); give the disabled 'Send Push Notification' button a visible container (hairline border + readable muted label, not invisible); ensure focus-visible rings are visible (ember).\n5) SAFETY INCIDENTS: use one frame/panel instead of three nested bordered frames; make the 90-day empty state and YTD metric coherent, legible (12-13px) and visibly distinct.\n6) BOTTOM DOCK CLEARANCE: add bottom padding to the admin page container (e.g. pb-24 sm:pb-20) so docked Main/gift controls never cover content; if a section's content could sit under the mobile dock, add matching padding.\n\nKeep all hooks, auth guards, SECTION_IDS, aria labels, copy, handlers (announcements, inbox, push, monitor) and logic intact \u2014 styling/layout only. Run bash scripts/design/check.sh typecheck, lint, unit, build and fix until all pass. Report changes in 5 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r6.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round5-admin-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx",
+        "src/components/dashboard/AdminQuickAccess.tsx",
+        "src/components/dashboard/AdminMonitorAccess.tsx",
+        "src/components/canopy/SectionRail.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/dashboard/AdminKpiBand.tsx",
+        "src/components/dashboard/AdminQuickAccess.tsx",
+        "src/components/dashboard/AdminMonitorAccess.tsx"
+      ]
+    }
+  ]
+}

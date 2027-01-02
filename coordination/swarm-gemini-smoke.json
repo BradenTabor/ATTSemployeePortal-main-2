@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "concurrency": 1,
+  "jobs": [
+    {
+      "id": "gemini-smoke",
+      "agent": "gemini",
+      "sensitive": false,
+      "model": "gemini-2.5-flash",
+      "prompt": "Write one sentence acknowledging this bounded communication test. Do not claim to run tests.",
+      "context": [],
+      "outputs": [
+        "coordination/gemini-handshake.md"
+      ],
+      "maxOutputTokens": 1024,
+      "timeoutMs": 120000
+    }
+  ]
+}

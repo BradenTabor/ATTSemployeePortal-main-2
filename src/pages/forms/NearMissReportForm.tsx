@@ -8,7 +8,6 @@ import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { MapPin, Loader2, ChevronDown, AlertCircle, Camera } from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout';
-import { glass } from '../../lib/glass';
 import { cn } from '../../lib/utils';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNearMissSubmission } from '../../hooks/nearMiss/useNearMissSubmission';
@@ -64,6 +63,17 @@ interface NearMissValidatedFields {
   description: string;
   location: string;
   signature: string;
+}
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
 }
 
 export default function NearMissReportForm() {
@@ -281,9 +291,9 @@ export default function NearMissReportForm() {
   if (!user) return null;
 
   const inputBase =
-    'w-full bg-gray-800 border border-white/10 rounded-xl px-4 py-3 text-base text-white placeholder:text-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 transition-colors duration-150';
-  const inputError = 'border-red-500/50 focus-visible:ring-red-500/50';
-  const labelClass = 'block text-sm font-medium text-white/80 mb-2';
+    'min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper px-3 py-3 text-base text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember transition-colors duration-150 motion-reduce:transition-none [color-scheme:light]';
+  const inputError = '!border-danger focus-visible:ring-danger';
+  const labelClass = 'type-instrument block text-ink-2 mb-2';
 
   return (
     <DashboardLayout pageHeading>
@@ -294,73 +304,68 @@ export default function NearMissReportForm() {
         onRestore={restoreDraft}
         onDiscard={discardDraft}
       />
-      {/* w-full: <main> is items-center, so without a definite width this
-          wrapper shrink-to-fits the <select>'s longest option and overflows. */}
-      <div className="relative w-full max-w-lg mx-auto">
-        {/* Layer 1 — static atmospheric depth (no animation) */}
-        <div
-          className="absolute inset-0 pointer-events-none select-none -z-[1] overflow-hidden rounded-leaf-sm"
-          aria-hidden="true"
-        >
-          <div
-            className="absolute -top-24 -right-24 w-80 h-80 rounded-full opacity-[0.06]"
-            style={{
-              background: 'radial-gradient(circle, rgb(47, 164, 90), transparent 70%)',
-              filter: 'blur(60px)',
-            }}
-          />
-        </div>
-
+      <div className="mx-auto w-full min-w-0 max-w-[1320px]">
         <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2, ease: 'easeOut' }}
-          className={cn(glass.card, 'p-6 sm:p-8 space-y-6 relative z-0')}
+          initial={false}
+          animate={{ opacity: 1 }}
+          transition={{ duration: shouldReduceMotion ? 0.15 : 0.45 }}
+          className="relative space-y-6"
         >
-          <header className="space-y-1">
-            <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">Report Near-Miss</h1>
-            <p className="text-sm text-white/60 leading-relaxed">
+          <header className="relative space-y-3 border border-line-dark bg-surface-1 p-5 text-bone sm:p-8">
+            <FrameTicks />
+            <h1 className="type-novel text-[clamp(2rem,5vw,3.5rem)]">Report <span className="type-editorial-alt">Near-Miss</span></h1>
+            <p className="text-sm text-bone-2 leading-relaxed">
               Your report helps prevent future incidents.
             </p>
             {lastSaved && (
-              <p className="text-xs text-white/40 mt-1">
+              <p className="type-instrument text-bone-2 mt-1">
                 Draft saved {lastSaved.toLocaleTimeString()}
               </p>
             )}
           </header>
 
-          <div className="space-y-6">
+          <div className="relative grid grid-cols-1 gap-6 border border-line-light bg-paper md:grid-cols-2 p-5 text-ink sm:p-8 [--canopy-disabled-text:#6A6966] [--line-dark:rgba(39,38,37,0.32)]">
+            <FrameTicks />
             <div>
               <label className={labelClass}>Date & Time</label>
-              <div className="flex gap-3">
-                <input
-                  type="date"
-                  value={incidentDate}
-                  readOnly
-                  className={cn(inputBase, 'flex-1 min-w-0 min-h-[48px]')}
-                  aria-readonly="true"
-                />
-                <input
-                  type="time"
-                  value={incidentTime}
-                  readOnly
-                  className={cn(inputBase, 'flex-1 min-w-0 min-h-[48px]')}
-                  aria-readonly="true"
-                />
+              <div className="grid grid-cols-1 gap-3 xs:grid-cols-2">
+                <div className="relative min-w-0">
+                  <input
+                    type="date"
+                    aria-label="Incident date"
+                    value={incidentDate}
+                    readOnly
+                    className={cn(inputBase, 'min-w-0 min-h-[48px] !pr-9 [&::-webkit-calendar-picker-indicator]:opacity-0')}
+                    aria-readonly="true"
+                  />
+                  <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-4 h-4 w-4 text-ink-2" />
+                </div>
+                <div className="relative min-w-0">
+                  <input
+                    type="time"
+                    aria-label="Incident time"
+                    value={incidentTime}
+                    readOnly
+                    className={cn(inputBase, 'min-w-0 min-h-[48px] !pr-9 [&::-webkit-calendar-picker-indicator]:opacity-0')}
+                    aria-readonly="true"
+                  />
+                  <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-4 h-4 w-4 text-ink-2" />
+                </div>
               </div>
             </div>
 
             <div>
-              <label className={labelClass}>Location <span className="text-red-400">*</span></label>
+              <label htmlFor="near-miss-location" className={labelClass}>Location <span className="text-danger">*</span></label>
               <div className="flex gap-2">
                 <input
                   type="text"
+                  id="near-miss-location"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   onBlur={() => handleFieldBlur('location')}
                   placeholder="Describe location or use GPS"
                   className={cn(
-                    'flex-1 min-h-[48px]',
+                    'flex-1 min-w-0 min-h-[48px]',
                     inputBase,
                     shouldShowError('location') && inputError
                   )}
@@ -370,14 +375,14 @@ export default function NearMissReportForm() {
                   type="button"
                   onClick={handleGps}
                   disabled={gpsLoading}
-                  className="shrink-0 w-12 h-12 rounded-xl border border-white/10 bg-gray-800 text-white hover:bg-white/10 active:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-none border border-line-light bg-paper-2 text-ink hover:bg-paper-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember disabled:border-dashed disabled:cursor-not-allowed transition-colors duration-150 motion-reduce:transition-none"
                   aria-label="Use GPS for location"
                 >
-                  {gpsLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <MapPin className="w-5 h-5" />}
+                  {gpsLoading ? <Loader2 className="w-5 h-5 animate-spin motion-reduce:animate-none" /> : <MapPin className="w-5 h-5" />}
                 </button>
               </div>
               {shouldShowError('location') && (
-                <p className="flex items-center gap-1.5 text-red-400 text-xs mt-1.5" role="alert">
+                <p className="flex items-center gap-1.5 text-danger text-xs mt-1.5" role="alert">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden />
                   {getFieldError('location')}
                 </p>
@@ -385,14 +390,15 @@ export default function NearMissReportForm() {
             </div>
 
             <div>
-              <label className={labelClass}>Category <span className="text-red-400">*</span></label>
+              <label htmlFor="near-miss-category" className={labelClass}>Category <span className="text-danger">*</span></label>
               <div className="relative">
                 <select
+                  id="near-miss-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value as NearMissCategory)}
                   onBlur={() => handleFieldBlur('category')}
                   className={cn(
-                    'w-full appearance-none min-h-[48px] pr-10 cursor-pointer',
+                    'w-full appearance-none min-h-[48px] !pr-9 cursor-pointer',
                     inputBase,
                     shouldShowError('category') && inputError
                   )}
@@ -400,15 +406,15 @@ export default function NearMissReportForm() {
                 >
                   <option value="">— Select —</option>
                   {CATEGORIES.map((c) => (
-                    <option key={c.value} value={c.value} className="bg-gray-900">
+                    <option key={c.value} value={c.value} className="bg-paper text-ink">
                       {c.label}
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40 pointer-events-none" aria-hidden />
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-2 pointer-events-none" aria-hidden />
               </div>
               {shouldShowError('category') && (
-                <p className="flex items-center gap-1.5 text-red-400 text-xs mt-1.5" role="alert">
+                <p className="flex items-center gap-1.5 text-danger text-xs mt-1.5" role="alert">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden />
                   {getFieldError('category')}
                 </p>
@@ -416,16 +422,17 @@ export default function NearMissReportForm() {
             </div>
 
             <div>
-              <label className={labelClass}>Description <span className="text-red-400">*</span> (min 10 chars)</label>
+              <label htmlFor="near-miss-description" className={labelClass}>Description <span className="text-danger">*</span> (min 10 chars)</label>
               <div className="flex gap-2">
                 <textarea
+                  id="near-miss-description"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   onBlur={() => handleFieldBlur('description')}
                   placeholder="What happened? What could have been worse?"
                   rows={4}
                   className={cn(
-                    'flex-1 min-h-[120px] resize-none',
+                    'flex-1 min-w-0 min-h-[120px] resize-y',
                     inputBase,
                     shouldShowError('description') && inputError
                   )}
@@ -436,11 +443,11 @@ export default function NearMissReportForm() {
                   currentValue={description}
                   appendMode
                   disabled={submitting}
-                  className="shrink-0 rounded-xl border border-white/10 bg-gray-800 hover:bg-white/10 transition-colors duration-150"
+                  className="!min-h-11 !min-w-11 shrink-0 !rounded-none !border-line-light !bg-paper-2 !text-ink hover:!bg-paper-3 motion-reduce:transition-none"
                 />
               </div>
               {shouldShowError('description') && (
-                <p className="flex items-center gap-1.5 text-red-400 text-xs mt-1.5" role="alert">
+                <p className="flex items-center gap-1.5 text-danger text-xs mt-1.5" role="alert">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden />
                   {getFieldError('description')}
                 </p>
@@ -463,7 +470,7 @@ export default function NearMissReportForm() {
                         type="file"
                         accept="image/*"
                         capture="environment"
-                        className="sr-only"
+                        className="peer sr-only"
                         onChange={(e) => {
                           const f = e.target.files?.[0];
                           handlePhotoChange(i, f ?? null);
@@ -473,13 +480,13 @@ export default function NearMissReportForm() {
                       <label
                         htmlFor={inputId}
                         className={cn(
-                          'flex min-h-[44px] min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors duration-150',
+                          'flex min-h-[44px] min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-none border px-3 py-2 text-sm transition-colors duration-150 motion-reduce:transition-none peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-ember',
                           file
-                            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-100'
-                            : 'border-white/10 bg-black/40 text-white/70 hover:border-emerald-500/30 hover:text-white',
+                            ? 'border-ember bg-ember/10 text-ember'
+                            : 'border-line-light bg-paper-2 text-ink hover:border-ink-2 hover:bg-paper-3',
                         )}
                       >
-                        <Camera className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden />
+                        <Camera className="h-4 w-4 shrink-0 text-ink-2" aria-hidden />
                         <span className="min-w-0 flex-1 truncate">
                           {file ? file.name : `Add photo ${i + 1}`}
                         </span>
@@ -488,7 +495,7 @@ export default function NearMissReportForm() {
                         <button
                           type="button"
                           onClick={() => handlePhotoChange(i, null)}
-                          className="tap-44 relative shrink-0 rounded-md px-2 py-2 text-xs text-red-400 transition-colors duration-150 hover:text-red-300"
+                          className="tap-44 relative shrink-0 min-h-11 min-w-11 rounded-none px-2 py-2 text-xs text-danger transition-colors duration-150 hover:bg-paper-3 motion-reduce:transition-none"
                           aria-label={`Remove photo ${i + 1}`}
                         >
                           Remove
@@ -501,9 +508,10 @@ export default function NearMissReportForm() {
             </div>
 
             <div>
-              <label className={labelClass}>Suggested corrective action (optional)</label>
+              <label htmlFor="near-miss-suggestedCorrectiveAction" className={labelClass}>Suggested corrective action (optional)</label>
               <textarea
-                value={suggestedCorrectiveAction}
+                id="near-miss-suggestedCorrectiveAction"
+                  value={suggestedCorrectiveAction}
                 onChange={(e) => setSuggestedCorrectiveAction(e.target.value)}
                 placeholder="What could prevent this?"
                 rows={2}
@@ -512,10 +520,11 @@ export default function NearMissReportForm() {
             </div>
 
             <div>
-              <label className={labelClass}>Signature <span className="text-red-400">*</span></label>
+              <label htmlFor="near-miss-signature" className={labelClass}>Signature <span className="text-danger">*</span></label>
               <input
                 type="text"
-                value={signature}
+                id="near-miss-signature"
+                  value={signature}
                 onChange={(e) => setSignature(e.target.value)}
                 onBlur={() => handleFieldBlur('signature')}
                 placeholder="Type your full name"
@@ -528,13 +537,13 @@ export default function NearMissReportForm() {
                 autoComplete="name"
               />
               {shouldShowError('signature') && (
-                <p className="flex items-center gap-1.5 text-red-400 text-xs mt-1.5" role="alert">
+                <p className="flex items-center gap-1.5 text-danger text-xs mt-1.5" role="alert">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden />
                   {getFieldError('signature')}
                 </p>
               )}
-              <p className="text-xs text-white/50 mt-2">
-                Email: <span className="text-white/70">{reporterEmail || '—'}</span>
+              <p className="text-xs text-ink-2 mt-2 break-words">
+                Email: <span className="text-ink">{reporterEmail || '—'}</span>
               </p>
             </div>
           </div>
@@ -543,9 +552,9 @@ export default function NearMissReportForm() {
             type="button"
             onClick={handleSubmit}
             disabled={submitting}
-            className="w-full py-3 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-base min-h-[48px] flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-150"
+            className="cta-ember cta-shape-leaf flex min-h-12 w-full items-center justify-center gap-2 border px-5 py-3 font-semibold text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:cursor-not-allowed motion-reduce:transition-none"
           >
-            {submitting ? <Loader2 className="w-5 h-5 animate-spin" aria-hidden /> : null}
+            {submitting ? <Loader2 className="w-5 h-5 animate-spin motion-reduce:animate-none" aria-hidden /> : null}
             Submit Report
           </button>
         </motion.div>

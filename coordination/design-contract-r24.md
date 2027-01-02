@@ -1,0 +1,5 @@
+# Design contract — round 24 (expansion: Settings, Safety Briefing, Contact/TeamContacts, Dashboard)
+
+Spec: docs/design/design-system.md + docs/design/tokens.json. Recent feedback: docs/design/review/round22-feedback.md.
+Ownership: settings-r24 = Settings.tsx; safety-r24 = SafetyBriefingPage.tsx; contact-r24 = Contact.tsx, TeamContacts.tsx; dashboard-r24 = Dashboard.tsx.
+Invariants: CANOPY/ORBITAL tokens; square corners (status dots/avatar circles only); hairline frames + ticks (ink on paper, bone on dark); ember #FF3D00 single signal for active/selected/primary/focus; selected chips = ember border + ember text + ember/10 tint; verdant live dots only; blueprint linework; near-black deep-space surfaces (no muddy teal/green gradients, no legacy emerald/white/glass/rounded-xl/pills/blur); loading/empty/error/offline/dashed-disabled states designed; pages visible on first paint (no opacity-0 entrance on main content); desktop body/secondary >=14px, paper secondary contrast >=4.5:1, dark secondary >=0.72; keep single photo actions; keep all hooks/ids/aria/handlers/routes/data; prefers-reduced-motion; gates = bash scripts/design/check.sh typecheck|lint|unit|build.

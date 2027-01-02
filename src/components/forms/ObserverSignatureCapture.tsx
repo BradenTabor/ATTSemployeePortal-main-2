@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { User, Briefcase, PenLine, Trash2 } from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { User, Briefcase, PenLine, Trash2, ChevronDown } from "lucide-react";
 import { cn } from "../../lib/utils";
 import type { ObserverSignature } from "../../pages/forms/DailyJSAForm";
 
@@ -26,12 +26,24 @@ interface ValidationErrors {
   signature: string;
 }
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-ink-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 export function ObserverSignatureCapture({
   observers,
   onAddObserver,
   onDeleteObserver,
   className,
 }: ObserverSignatureCaptureProps) {
+  const reduceMotion = useReducedMotion();
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
   const [signature, setSignature] = useState("");
@@ -93,15 +105,15 @@ export function ObserverSignatureCapture({
   };
 
   return (
-    <div className={cn("space-y-4", className)}>
+    <div className={cn("min-w-0 space-y-4 text-bone", className)}>
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-            <User className="w-4 h-4 text-emerald-300" />
-            Observer Signatures
+      <div className="flex flex-col items-start justify-between gap-3 border-b border-line-dark pb-4 sm:flex-row sm:items-center">
+        <div className="min-w-0">
+          <h3 className="type-novel flex flex-wrap items-center gap-2 text-xl text-bone">
+            <User className="h-4 w-4 text-bone-2" aria-hidden="true" />
+            Observer <span className="font-sans font-medium italic">Signatures</span>
           </h3>
-          <p className="text-xs text-white/60 mt-0.5">
+          <p className="mt-2 max-w-prose text-sm text-bone-2">
             Optional: Add crew leads, foremen, or safety officers who reviewed this JSA
           </p>
         </div>
@@ -109,7 +121,7 @@ export function ObserverSignatureCapture({
           <button
             type="button"
             onClick={() => setShowForm(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 hover:text-emerald-200 hover:bg-emerald-500/25 hover:border-emerald-400/40 transition text-sm font-medium touch-manipulation min-h-[44px]"
+            className="inline-flex min-h-11 w-full shrink-0 touch-manipulation items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-2.5 text-sm font-medium text-bone transition-colors duration-150 hover:border-bone/40 hover:bg-surface-3 focus-visible:outline-ember motion-reduce:transition-none sm:w-auto"
           >
             <PenLine className="w-4 h-4" />
             Add Observer
@@ -121,26 +133,28 @@ export function ObserverSignatureCapture({
       <AnimatePresence>
         {showForm && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
+            key="observer-form"
+            initial={reduceMotion ? false : { opacity: 1, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            transition={{ duration: reduceMotion ? 0.15 : 0.25 }}
             className="overflow-hidden"
           >
             <div 
-              className="rounded-leaf-sm border border-emerald-500/30 bg-emerald-500/10 p-4 space-y-4"
-              style={{ boxShadow: 'inset 0px 2px 15px 8px rgba(0,0,0, 0.85)' }}
+              className="relative space-y-4 rounded-none border border-line-light bg-paper p-4 text-ink sm:p-5"
             >
-              <p className="text-xs uppercase text-emerald-300 font-mono font-medium tracking-[0.14em]">
+              <FrameTicks />
+              <p className="type-instrument border-b border-line-light pb-3 text-ink-2">
                 New Observer Signature
               </p>
 
               {/* Name Input */}
               <div className="space-y-1.5">
-                <label className="block text-sm font-medium text-white">
-                  Observer Name <span className="text-red-400">*</span>
+                <label className="type-instrument block text-ink">
+                  Observer Name <span className="text-[#AD232A]">*</span>
                 </label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+                  <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
                   <input
                     type="text"
                     value={name}
@@ -150,30 +164,30 @@ export function ObserverSignatureCapture({
                     }}
                     placeholder="Enter observer's full name"
                     className={cn(
-                      "w-full rounded-lg border bg-black/50 pl-10 pr-3 py-3 text-base text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 transition-all min-h-[44px]",
+                      "min-h-11 w-full min-w-0 rounded-none border bg-paper-2 py-3 pl-10 pr-3 text-base text-ink placeholder:text-ink-2 focus:outline-none focus-visible:outline-ember transition-colors duration-150 motion-reduce:transition-none [color-scheme:light]",
                       errors.name
-                        ? "border-red-500/50 focus-visible:ring-red-500/50"
-                        : "border-white/10 focus-visible:ring-emerald-500/50"
+                        ? "border-danger"
+                        : "border-line-light focus:border-ember"
                     )}
                     maxLength={100}
                   />
                 </div>
                 {errors.name && (
-                  <p className="text-xs text-red-300">{errors.name}</p>
+                  <p className="text-sm text-[#AD232A]">{errors.name}</p>
                 )}
               </div>
 
               {/* Role Dropdown */}
               <div className="space-y-1.5">
-                <label className="block text-sm font-medium text-white">
+                <label className="type-instrument block text-ink">
                   Role (Optional)
                 </label>
                 <div className="relative">
-                  <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+                  <Briefcase className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
-                    className="w-full rounded-lg border border-white/10 bg-black/50 pl-10 pr-3 py-3 text-base text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/50 transition-all appearance-none min-h-[44px]"
+                    className="min-h-11 w-full min-w-0 appearance-none rounded-none border border-line-light bg-paper-2 py-3 pl-10 pr-9 text-base text-ink transition-colors duration-150 focus:border-ember focus:outline-none focus-visible:outline-ember motion-reduce:transition-none [color-scheme:light]"
                   >
                     {ROLE_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -181,16 +195,17 @@ export function ObserverSignatureCapture({
                       </option>
                     ))}
                   </select>
+                  <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
                 </div>
               </div>
 
               {/* Signature Input (Handwriting Font) */}
               <div className="space-y-1.5">
-                <label className="block text-sm font-medium text-white">
-                  Signature <span className="text-red-400">*</span>
+                <label className="type-instrument block text-ink">
+                  Signature <span className="text-[#AD232A]">*</span>
                 </label>
                 <div className="relative">
-                  <PenLine className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+                  <PenLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
                   <input
                     type="text"
                     value={signature}
@@ -200,35 +215,35 @@ export function ObserverSignatureCapture({
                     }}
                     placeholder="Type observer's signature"
                     className={cn(
-                      "w-full rounded-lg border bg-black/50 pl-10 pr-3 py-3 text-base text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-1 transition-all min-h-[44px]",
+                      "min-h-11 w-full min-w-0 rounded-none border bg-paper-2 py-3 pl-10 pr-3 text-base text-ink placeholder:text-ink-2 focus:outline-none focus-visible:outline-ember transition-colors duration-150 motion-reduce:transition-none [color-scheme:light]",
                       errors.signature
-                        ? "border-red-500/50 focus-visible:ring-red-500/50"
-                        : "border-white/10 focus-visible:ring-emerald-500/50"
+                        ? "border-danger"
+                        : "border-line-light focus:border-ember"
                     )}
                     style={{ fontFamily: "Caveat, cursive" }}
                   />
                 </div>
                 {errors.signature && (
-                  <p className="text-xs text-red-300">{errors.signature}</p>
+                  <p className="text-sm text-[#AD232A]">{errors.signature}</p>
                 )}
-                <p className="text-[10px] text-white/50">
+                <p className="text-sm text-ink-2">
                   Signature will appear in handwriting font
                 </p>
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center gap-2 pt-2">
+              <div className="flex flex-wrap items-center gap-2 border-t border-line-light pt-4">
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 transition touch-manipulation min-h-[44px]"
+                  className="cta-ember cta-shape-leaf min-h-11 flex-1 touch-manipulation border px-4 py-2.5 text-sm font-semibold focus-visible:outline-ember motion-reduce:transition-none"
                 >
                   Save Observer
                 </button>
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className="rounded-xl border border-white/20 px-4 py-2.5 text-sm text-white/70 hover:text-white hover:border-white/40 transition touch-manipulation min-h-[44px]"
+                  className="min-h-11 touch-manipulation rounded-none border border-line-light bg-paper px-4 py-2.5 text-sm font-medium text-ink transition-colors duration-150 hover:border-ink-2 hover:bg-paper-3 focus-visible:outline-ember motion-reduce:transition-none"
                 >
                   Cancel
                 </button>
@@ -241,28 +256,29 @@ export function ObserverSignatureCapture({
       {/* Existing Observers List */}
       {observers.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs uppercase text-white/50 font-mono font-medium tracking-[0.14em]">
+          <p className="type-instrument text-bone-2">
             Added Observers ({observers.length})
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
             {observers.map((observer) => (
               <motion.div
                 key={observer.timestamp}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="rounded-xl border border-white/10 bg-white/5 p-3 space-y-2"
-                style={{ boxShadow: 'inset 0px 2px 10px 4px rgba(0,0,0, 0.85)' }}
+                initial={reduceMotion ? false : { opacity: 1, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className="relative min-w-0 space-y-3 rounded-none border border-line-light bg-paper p-4 text-ink"
               >
+                <FrameTicks />
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-white truncate">
+                    <p className="break-words text-sm font-semibold text-ink">
                       {observer.name}
                     </p>
                     {observer.role && (
-                      <p className="text-xs text-white/50">{observer.role}</p>
+                      <p className="mt-1 inline-block border border-line-light px-2 py-1 font-mono text-[11px] text-ink-2">{observer.role}</p>
                     )}
-                    <p className="text-[10px] text-white/40 mt-0.5">
+                    <p className="mt-2 break-words font-mono text-[11px] text-ink-2">
                       {new Date(observer.timestamp).toLocaleDateString()} at{" "}
                       {new Date(observer.timestamp).toLocaleTimeString()}
                     </p>
@@ -270,7 +286,7 @@ export function ObserverSignatureCapture({
                   <button
                     type="button"
                     onClick={() => handleDelete(observer)}
-                    className="flex-shrink-0 p-1.5 rounded-lg text-red-400 hover:text-red-300 hover:bg-red-500/10 transition touch-manipulation"
+                    className="flex min-h-11 min-w-11 shrink-0 touch-manipulation items-center justify-center rounded-none border border-line-light p-2 text-[#AD232A] transition-colors duration-150 hover:border-danger hover:bg-danger/10 focus-visible:outline-ember motion-reduce:transition-none"
                     aria-label={`Delete signature by ${observer.name}`}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -278,9 +294,9 @@ export function ObserverSignatureCapture({
                 </div>
                 
                 {/* Signature Display */}
-                <div className="rounded-lg bg-black/30 border border-white/5 px-3 py-2">
+                <div className="border border-line-light bg-paper-2 px-3 py-2">
                   <p 
-                    className="text-2xl text-white/90 truncate"
+                    className="truncate text-2xl text-ink"
                     style={{ fontFamily: "Caveat, cursive" }}
                   >
                     {observer.signature_data}

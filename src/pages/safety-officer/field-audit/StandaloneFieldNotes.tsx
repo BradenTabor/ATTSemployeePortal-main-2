@@ -33,6 +33,17 @@ interface SelectedSubject {
 
 const EMPTY_IDS: Set<string> = new Set();
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 export default function StandaloneFieldNotes() {
   const { crewMembers } = useCrewMembers();
   const [open, setOpen] = useState(false);
@@ -85,29 +96,30 @@ export default function StandaloneFieldNotes() {
 
   return (
     <section
-      className="rounded-leaf-sm border border-white/[0.07] bg-white/[0.02] overflow-hidden"
+      className="relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone"
       data-testid="field-audit-standalone-notes"
     >
+      <FrameTicks />
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         data-testid="field-audit-standalone-notes-toggle"
-        className="w-full flex items-center gap-3 px-4 py-3.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50"
+        className="flex min-h-11 w-full items-center gap-3 px-4 py-4 text-left hover:bg-surface-2 transition-colors motion-reduce:transition-none focus:outline-none focus-visible:outline-2 focus-visible:outline-ember"
       >
-        <span className="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/25 flex items-center justify-center shrink-0">
-          <StickyNote className="w-5 h-5 text-rose-300" aria-hidden />
+        <span className="w-9 h-9 rounded-none bg-void border border-line-dark flex items-center justify-center shrink-0">
+          <StickyNote className="w-5 h-5 text-bone-2" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold text-white">
-            Field notes
+          <span className="type-novel block text-xl text-bone">
+            Field <span className="type-editorial-alt">notes</span>
           </span>
-          <span className="block text-xs text-white/50">
+          <span className="mt-1 block text-sm leading-relaxed text-bone-2">
             Log a quick note about a person or equipment — no audit needed.
           </span>
         </span>
         <ChevronDown
-          className={`w-4 h-4 text-white/40 shrink-0 transition-transform ${
+          className={`w-4 h-4 text-bone-2 shrink-0 transition-transform motion-reduce:transition-none ${
             open ? "rotate-180" : ""
           }`}
           aria-hidden
@@ -115,10 +127,10 @@ export default function StandaloneFieldNotes() {
       </button>
 
       {open && (
-        <div className="px-4 pb-4 space-y-3 border-t border-white/[0.06] pt-3.5">
+        <div className="px-4 pb-4 space-y-4 border-t border-line-dark pt-4">
           {!selected ? (
             <>
-              <p className="text-xs text-white/45">
+              <p className="text-sm text-bone-2">
                 Who or what is this note about?
               </p>
               <AddSubjectPanel
@@ -133,15 +145,15 @@ export default function StandaloneFieldNotes() {
             </>
           ) : (
             <>
-              <div className="flex items-center gap-3 rounded-xl border border-rose-500/15 bg-rose-950/20 px-3 py-2.5">
-                <span className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-center shrink-0">
-                  <SubjectIcon className="w-4 h-4 text-rose-200/80" aria-hidden />
+              <div className="flex flex-wrap items-center gap-3 rounded-none border border-ember bg-ember/10 px-3 py-3">
+                <span className="w-8 h-8 rounded-none bg-void border border-line-dark flex items-center justify-center shrink-0">
+                  <SubjectIcon className="w-4 h-4 text-ember" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-white truncate">
+                  <span className="type-novel block text-xl text-bone truncate">
                     {selected.displayName}
                   </span>
-                  <span className="block text-[11px] text-white/45 truncate">
+                  <span className="type-instrument mt-1 block truncate text-bone-2">
                     {selected.subtitle}
                   </span>
                 </span>
@@ -149,7 +161,7 @@ export default function StandaloneFieldNotes() {
                   type="button"
                   onClick={() => setSelected(null)}
                   data-testid="field-audit-standalone-change-subject"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs font-medium text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-none border border-line-dark bg-surface-1 px-3 py-2 text-xs font-medium text-bone-2 hover:bg-surface-3 hover:text-bone transition-colors motion-reduce:transition-none shrink-0 focus:outline-none focus-visible:outline-2 focus-visible:outline-ember"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden />
                   Change
@@ -168,8 +180,8 @@ export default function StandaloneFieldNotes() {
               />
 
               {notesSubject && (
-                <div className="rounded-xl border border-white/[0.06] bg-white/[0.01] p-2.5">
-                  <p className="px-1 pb-1.5 text-[10px] uppercase text-rose-200/50 font-mono font-medium tracking-[0.14em]">
+                <div className="rounded-none border border-line-dark bg-void p-3">
+                  <p className="type-instrument pb-3 text-bone-2">
                     Recent notes
                   </p>
                   <RecentNotesStrip subject={notesSubject} />

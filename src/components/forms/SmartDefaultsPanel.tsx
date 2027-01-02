@@ -2,7 +2,7 @@
  * Smart Defaults Panel Component
  * 
  * A compact, collapsible module that displays AI-assisted suggestions for form fields.
- * Features a premium emerald-themed design with clean organization and smooth animations.
+ * Uses flat instrument panels with square controls and readable field suggestions.
  * 
  * - Collapsed: Shows a compact bar with suggestion count, click to expand
  * - Expanded: Shows all suggestions in an organized grid/list with Apply/Apply All controls
@@ -11,7 +11,7 @@
  */
 
 import { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Sparkles,
   X,
@@ -52,15 +52,15 @@ interface SmartDefaultsPanelProps {
 
 const confidenceConfig = {
   high: {
-    dotColor: 'bg-emerald-400',
+    dotColor: 'bg-blueprint',
     label: 'High',
   },
   medium: {
-    dotColor: 'bg-blue-400',
+    dotColor: 'bg-bone',
     label: 'Med',
   },
   low: {
-    dotColor: 'bg-gray-400',
+    dotColor: 'border border-bone-2',
     label: 'Low',
   },
 };
@@ -82,6 +82,7 @@ function SuggestionCard({
   isApplied,
   onApply,
 }: SuggestionCardProps) {
+  const reduceMotion = useReducedMotion();
   const config = confidenceConfig[suggestion.confidence];
 
   const displayValue =
@@ -93,37 +94,39 @@ function SuggestionCard({
 
   return (
     <motion.div
-      className={`relative p-2 sm:p-3 rounded-lg sm:rounded-xl transition-all duration-200 ${
+      className={`relative rounded-none border p-3 transition-colors duration-150 ${
         isApplied
-          ? 'bg-emerald-500/15 ring-1 ring-emerald-500/40'
-          : 'bg-white/5 hover:bg-white/10'
+          ? 'border-ember bg-ember/10'
+          : 'border-line-dark bg-surface-1 hover:border-bone-2'
       }`}
-      layout
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
+      layout={!reduceMotion}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
       transition={{ duration: 0.15 }}
     >
       {/* Applied checkmark badge */}
       {isApplied && (
         <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          className="absolute -top-1 -right-1 sm:-top-1.5 sm:-right-1.5 w-4 h-4 sm:w-5 sm:h-5 bg-emerald-500 rounded-full flex items-center justify-center shadow-lg"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.15 }}
+          className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center border border-ember bg-ember text-void"
         >
-          <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" />
+          <Check aria-hidden="true" className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-void" />
         </motion.div>
       )}
 
       {/* Field label with confidence dot */}
       <div className="flex items-center gap-1.5 sm:gap-2 mb-1 sm:mb-1.5">
-        <span className={`w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full ${config.dotColor}`} />
-        <span className="text-[10px] sm:text-xs font-medium text-gray-300 uppercase truncate font-mono font-medium tracking-[0.14em]">
+        <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 ${config.dotColor}`} />
+        <span className="sr-only">{config.label} confidence:</span>
+        <span className="type-instrument min-w-0 break-words text-bone-2">
           {label}
         </span>
       </div>
 
       {/* Value */}
-      <div className="text-xs sm:text-sm font-semibold text-white mb-1.5 sm:mb-2 truncate" title={displayValue}>
+      <div className="mb-3 break-words text-sm font-semibold text-bone" title={displayValue}>
         {displayValue}
       </div>
 
@@ -131,10 +134,10 @@ function SuggestionCard({
       <button
         onClick={onApply}
         disabled={isApplied}
-        className={`w-full py-1 sm:py-1.5 px-1.5 sm:px-2 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-medium transition-all ${
+        className={`min-h-11 w-full rounded-none border px-2 py-2 text-sm font-medium transition-colors ${
           isApplied
-            ? 'bg-emerald-600/20 text-emerald-400/60 cursor-default'
-            : 'bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 active:scale-[0.98]'
+            ? 'cursor-not-allowed border-dashed border-line-dark bg-transparent text-bone-2'
+            : 'border-ember bg-transparent text-ember hover:bg-ember/10'
         }`}
       >
         {isApplied ? 'Applied' : 'Apply'}
@@ -156,6 +159,7 @@ export function SmartDefaultsPanel({
   onApplyAll,
   onDismiss,
 }: SmartDefaultsPanelProps) {
+  const reduceMotion = useReducedMotion();
   const [appliedFields, setAppliedFields] = useState<Set<string>>(new Set());
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -171,18 +175,26 @@ export function SmartDefaultsPanel({
   if (isLoading) {
     return (
       <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.15 }}
         className="mb-3 sm:mb-5"
+        aria-label="Loading smart suggestions" role="status"
       >
-        <div className="rounded-xl sm:rounded-leaf-sm bg-gradient-to-r from-emerald-900/20 via-emerald-800/10 to-emerald-900/20 ring-1 ring-emerald-500/20 p-2.5 sm:p-3.5">
+        <div className="relative rounded-none border border-line-dark bg-surface-2 p-3.5">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-bone-2">
+            <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+            <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+            <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+            <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+          </div>
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-emerald-500/20 animate-pulse">
-              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400/50" />
+            <div className="border border-line-dark bg-surface-3 p-2">
+              <Sparkles aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-bone-2" />
             </div>
-            <div className="flex-1">
-              <div className="h-3 sm:h-4 w-28 sm:w-32 bg-emerald-500/20 rounded animate-pulse mb-1 sm:mb-1.5" />
-              <div className="h-2.5 sm:h-3 w-40 sm:w-48 bg-emerald-500/10 rounded animate-pulse" />
+            <div className="min-w-0 flex-1">
+              <div className="mb-2 h-4 w-28 max-w-full bg-bone/30 sm:w-32" />
+              <div className="h-3 w-40 max-w-full bg-bone/20 sm:w-48" />
             </div>
           </div>
         </div>
@@ -231,47 +243,43 @@ export function SmartDefaultsPanel({
   return (
     <motion.div
       id="smart-defaults-panel"
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.15 }}
       className="mb-3 sm:mb-5"
     >
       {/* Collapsed State - Compact Clickable Bar */}
       <motion.div
         onClick={() => setIsExpanded(!isExpanded)}
-        className={`relative cursor-pointer rounded-xl sm:rounded-leaf-sm overflow-hidden transition-all duration-300 ${
-          isExpanded
-            ? 'bg-gradient-to-br from-emerald-900/40 via-emerald-800/20 to-emerald-900/30 ring-1 ring-emerald-500/30'
-            : 'bg-gradient-to-r from-emerald-900/30 via-emerald-800/20 to-emerald-900/30 hover:from-emerald-900/40 hover:via-emerald-800/30 hover:to-emerald-900/40 ring-1 ring-emerald-500/20 hover:ring-emerald-500/40'
-        }`}
-        style={{
-          boxShadow: isExpanded 
-            ? '0 8px 32px rgba(47,164,90, 0.15)' 
-            : '0 4px 16px rgba(0,0,0, 0.2)',
-        }}
-        layout
+        className={`relative cursor-pointer overflow-hidden rounded-none border bg-surface-2 text-bone transition-colors duration-150 ${isExpanded ? 'border-bone-2' : 'border-line-dark hover:border-bone-2'}`}
+        layout={!reduceMotion}
       >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-bone-2">
+          <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+          <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+          <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+          <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+        </div>
         {/* Header Bar */}
-        <div className="flex items-center justify-between p-2.5 sm:p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-3.5">
           <div className="flex items-center gap-2 sm:gap-3">
             {/* Icon */}
-            <div className={`p-1.5 sm:p-2 rounded-lg sm:rounded-xl transition-colors ${
-              isExpanded ? 'bg-emerald-500/30' : 'bg-emerald-500/20'
-            }`}>
-              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400" />
+            <div className="border border-line-dark p-2">
+              <Sparkles aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blueprint" />
             </div>
 
             {/* Title & Count */}
             <div>
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <h3 className="font-semibold text-white text-xs sm:text-sm">
+                <h3 className="font-display text-base font-semibold text-bone">
                   Smart Suggestions
                 </h3>
-                <span className="px-1.5 sm:px-2 py-0.5 bg-emerald-500/20 rounded-full text-[10px] sm:text-xs font-medium text-emerald-300">
+                <span className="type-instrument border border-line-dark px-1.5 py-1 text-bone-2">
                   {totalCount}
                 </span>
               </div>
-              <p className="text-[10px] sm:text-xs text-emerald-300/60 mt-0.5">
+              <p className="mt-0.5 text-sm text-bone-2">
                 {allApplied
                   ? 'All suggestions applied!'
                   : appliedCount > 0
@@ -286,24 +294,25 @@ export function SmartDefaultsPanel({
             {/* Quick Apply All (when collapsed) */}
             {!isExpanded && !allApplied && (
               <motion.button
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.15 }}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleApplyAll();
                 }}
                 data-apply-all-btn
-                className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 bg-emerald-600/40 hover:bg-emerald-600/60 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-medium text-emerald-200 transition-colors"
+                className="flex min-h-11 items-center gap-1.5 rounded-none border border-ember bg-ember px-3 py-2 text-sm font-medium text-void transition-colors hover:bg-ember/90"
               >
-                <Zap className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                <Zap aria-hidden="true" className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                 <span className="hidden xs:inline">Apply</span> All
               </motion.button>
             )}
 
             {/* All Applied Badge */}
             {allApplied && (
-              <span className="flex items-center gap-1 text-[10px] sm:text-xs text-emerald-400">
-                <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <span className="flex items-center gap-1 text-sm text-bone-2">
+                <CheckCircle2 aria-hidden="true" className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 Done
               </span>
             )}
@@ -311,18 +320,18 @@ export function SmartDefaultsPanel({
             {/* Dismiss */}
             <button
               onClick={handleDismiss}
-              className="p-1 sm:p-1.5 rounded-md sm:rounded-lg hover:bg-white/10 transition-colors"
+              className="flex h-11 w-11 items-center justify-center rounded-none text-bone-2 transition-colors hover:bg-surface-3"
               aria-label="Dismiss suggestions"
             >
-              <X className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-400 hover:text-white" />
+              <X aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-bone-2 hover:text-bone" />
             </button>
 
             {/* Expand/Collapse Arrow */}
             <motion.div
-              animate={{ rotate: isExpanded ? 90 : 0 }}
-              transition={{ duration: 0.2 }}
+              animate={{ rotate: reduceMotion ? 0 : isExpanded ? 90 : 0 }}
+              transition={{ duration: reduceMotion ? 0 : 0.2 }}
             >
-              <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-400" />
+              <ChevronRight aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-bone-2" />
             </motion.div>
           </div>
         </div>
@@ -331,22 +340,23 @@ export function SmartDefaultsPanel({
         <AnimatePresence>
           {isExpanded && (
             <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.25, ease: 'easeInOut' }}
+              key="suggestions-content"
+              initial={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+              animate={reduceMotion ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
+              exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0.15 : 0.25, ease: 'easeInOut' }}
               className="overflow-hidden"
             >
               <div className="px-2.5 sm:px-3.5 pb-2.5 sm:pb-3.5 pt-0.5 sm:pt-1">
                 {/* Divider */}
-                <div className="h-px bg-emerald-500/20 mb-2 sm:mb-3" />
+                <div className="mb-3 h-px bg-blueprint/40" />
 
                 {/* Warnings */}
                 {warnings.length > 0 && (
-                  <div className="mb-2 sm:mb-3 p-2 sm:p-2.5 bg-amber-500/10 border border-amber-500/30 rounded-lg sm:rounded-xl">
+                  <div className="mb-3 rounded-none border border-line-dark border-l-ember bg-surface-1 p-3">
                     <div className="flex items-start gap-1.5 sm:gap-2">
-                      <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 mt-0.5 flex-shrink-0" />
-                      <p className="text-[10px] sm:text-xs text-amber-200">{warnings.join(' ')}</p>
+                      <AlertTriangle aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-ember mt-0.5 flex-shrink-0" />
+                      <p className="text-sm leading-relaxed text-bone-2">{warnings.join(' ')}</p>
                     </div>
                   </div>
                 )}
@@ -356,9 +366,9 @@ export function SmartDefaultsPanel({
                   {suggestionEntries.map(([field, suggestion], index) => (
                     <motion.div
                       key={field}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.03 }}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.15, delay: reduceMotion ? 0 : index * 0.03 }}
                     >
                       <SuggestionCard
                         label={FIELD_LABELS[field] || getFieldLabel(field)}
@@ -371,19 +381,19 @@ export function SmartDefaultsPanel({
                 </div>
 
                 {/* Footer Actions */}
-                <div className="flex items-center justify-between mt-3 pt-3 border-t border-emerald-500/20">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line-dark pt-3">
                   {/* Confidence Legend */}
-                  <div className="flex items-center gap-3 text-xs text-gray-400">
+                  <div className="flex flex-wrap items-center gap-3 text-sm text-bone-2">
                     <span className="flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      <span className="h-1.5 w-1.5 bg-blueprint" />
                       High
                     </span>
                     <span className="flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />
+                      <span className="h-1.5 w-1.5 bg-bone" />
                       Med
                     </span>
                     <span className="flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-gray-400" />
+                      <span className="h-1.5 w-1.5 border border-bone-2" />
                       Low
                     </span>
                   </div>
@@ -396,20 +406,20 @@ export function SmartDefaultsPanel({
                       handleApplyAll();
                     }}
                     disabled={allApplied}
-                    className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+                    className={`flex min-h-11 items-center gap-1.5 rounded-none border px-4 py-2 text-sm font-medium transition-colors ${
                       allApplied
-                        ? 'bg-emerald-600/20 text-emerald-400/60 cursor-default'
-                        : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/30 active:scale-[0.98]'
+                        ? 'cursor-not-allowed border-dashed border-line-dark bg-transparent text-bone-2'
+                        : 'border-ember bg-ember text-void hover:bg-ember/90'
                     }`}
                   >
                     {allApplied ? (
                       <>
-                        <CheckCircle2 className="w-4 h-4" />
+                        <CheckCircle2 aria-hidden="true" className="w-4 h-4" />
                         All Applied
                       </>
                     ) : (
                       <>
-                        <Zap className="w-4 h-4" />
+                        <Zap aria-hidden="true" className="w-4 h-4" />
                         Apply All ({totalCount - appliedCount})
                       </>
                     )}

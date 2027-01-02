@@ -16,6 +16,17 @@ import MonthlyCalendarGrid from '../components/safety-rewards/MonthlyCalendarGri
 import WaysToEarn from '../components/safety-rewards/WaysToEarn';
 import { useDashboardCardTheme } from '../contexts/dashboardCardTheme';
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
@@ -23,7 +34,9 @@ const MONTHS = [
 
 function SafetyRewardsPage() {
   const { user, role } = useAuth();
-  const { cardClass, subtleClass } = useDashboardCardTheme();
+  const theme = useDashboardCardTheme();
+  const cardClass = theme.cardClass + " relative !rounded-none !border !border-line-dark !bg-surface-1 !bg-none !shadow-none !backdrop-blur-none";
+  const subtleClass = theme.subtleClass + " !rounded-none !border !border-line-dark !bg-surface-2 !bg-none !shadow-none !backdrop-blur-none";
 
   const now = useMemo(() => {
     const d = new Date();
@@ -81,68 +94,70 @@ function SafetyRewardsPage() {
 
   return (
     <DashboardLayout title="Safety Rewards" pageHeading>
-      <div className="space-y-5 pb-8 max-w-2xl mx-auto">
+      <div className="mx-auto w-full max-w-[1320px] space-y-6 pb-8">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.15 }}
+          className="relative border border-line-dark bg-surface-1 p-5 text-left sm:p-8"
         >
-          <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">Safety Rewards</h1>
-          <p className="text-sm text-white/50 mt-1">
+          <FrameTicks />
+          <h1 className="type-novel text-bone text-[clamp(2rem,5vw,4rem)]">Safety <span className="type-editorial-alt">Rewards</span></h1>
+          <p className="type-instrument mt-3 text-bone-2">
             {MONTHS[now.month - 1]} {now.year}
           </p>
         </motion.div>
 
         {/* My Points + Rewards Store links */}
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-          className="space-y-3"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.15 }}
+          className="grid gap-3 sm:grid-cols-2"
         >
           <Link
             to="/my-points"
-            className={`${cardClass} flex items-center justify-between gap-3 p-4 hover:border-emerald-500/30 transition-colors`}
+            className={`${cardClass} flex items-center justify-between gap-3 min-h-11 p-4 hover:!border-ember transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember`}
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center">
-                <Wallet className="w-5 h-5 text-emerald-400" aria-hidden />
+              <div className="w-10 h-10 rounded-none bg-surface-2 flex items-center justify-center">
+                <Wallet className="w-5 h-5 text-bone-2" aria-hidden />
               </div>
               <div>
-                <p className="text-sm font-semibold text-white">My Progress</p>
-                <p className="text-xs text-white/50">Wallet, breakdown, and activity</p>
+                <p className="text-sm font-semibold text-bone">My Progress</p>
+                <p className="text-xs text-bone-2">Wallet, breakdown, and activity</p>
               </div>
             </div>
-            <ChevronRight className="w-5 h-5 text-emerald-400/60" aria-hidden />
+            <ChevronRight className="w-5 h-5 text-bone-2" aria-hidden />
           </Link>
           <Link
             to="/rewards-store"
-            className={`${cardClass} flex items-center justify-between gap-3 p-4 hover:border-[#F4F7F2]/30 transition-colors`}
+            className={`${cardClass} flex items-center justify-between gap-3 min-h-11 p-4 hover:!border-ember transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember`}
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#F4F7F2]/15 flex items-center justify-center">
-                <ShoppingBag className="w-5 h-5 text-[#F4F7F2]" aria-hidden />
+              <div className="w-10 h-10 rounded-none bg-surface-1 flex items-center justify-center">
+                <ShoppingBag className="w-5 h-5 text-bone-2" aria-hidden />
               </div>
               <div>
-                <p className="text-sm font-semibold text-white">Rewards Store</p>
-                <p className="text-xs text-white/50">Spend points on gear and gift cards</p>
+                <p className="text-sm font-semibold text-bone">Rewards Store</p>
+                <p className="text-xs text-bone-2">Spend points on gear and gift cards</p>
               </div>
             </div>
-            <ChevronRight className="w-5 h-5 text-[#F4F7F2]/60" aria-hidden />
+            <ChevronRight className="w-5 h-5 text-bone-2" aria-hidden />
           </Link>
         </motion.div>
 
         {/* Prize Display Card */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.15 }}
         >
           {rewardLoading ? (
-            <div className={`${cardClass} p-5 animate-pulse`}>
-              <div className="h-40 bg-white/[0.03] rounded-xl mb-4" />
-              <div className="h-5 w-48 bg-white/5 rounded mx-auto" />
+            <div className={`${cardClass} p-5 motion-safe:animate-pulse motion-reduce:animate-none`}>
+              <div className="h-40 bg-bone/15 rounded-none mb-4" />
+              <div className="h-5 w-48 bg-bone/15 rounded-none mx-auto" />
             </div>
           ) : reward ? (
             <div className={`${cardClass} overflow-hidden`}>
@@ -155,19 +170,19 @@ function SafetyRewardsPage() {
                   />
                 </div>
               ) : (
-                <div className="w-full h-40 bg-gradient-to-br from-[#E4EAE1]/10 via-transparent to-emerald-500/10 flex items-center justify-center">
-                  <Trophy className="w-16 h-16 text-[#E4EAE1]/20" />
+                <div className="w-full h-40 bg-surface-2 flex items-center justify-center">
+                  <Trophy className="w-16 h-16 text-bone-2" />
                 </div>
               )}
-              <div className="p-4 text-center">
-                <p className="text-xs text-[#E4EAE1]/60 font-medium uppercase mb-1 font-mono font-medium tracking-[0.14em]">
+              <div className="border-t border-line-light bg-paper p-5 text-left [&_p]:text-ink-2 [&_h2]:text-ink">
+                <p className="type-instrument mb-2 text-bone-2">
                   Grand Prize
                 </p>
-                <h2 className="text-lg font-bold text-white">
+                <h2 className="text-lg font-bold text-bone">
                   {reward.grand_prize_name}
                 </h2>
                 {reward.grand_prize_description && (
-                  <p className="text-sm text-white/50 mt-1">
+                  <p className="mt-2 text-sm text-ink-2">
                     {reward.grand_prize_description}
                   </p>
                 )}
@@ -175,23 +190,23 @@ function SafetyRewardsPage() {
 
               {/* Runner-up prizes */}
               {(reward.runner_up_1_name || reward.runner_up_2_name) && (
-                <div className="border-t border-white/[0.06] px-4 py-3 flex gap-3">
+                <div className="border-t border-line-dark px-4 py-3 flex gap-3">
                   {reward.runner_up_1_name && (
                     <div className="flex-1 text-center">
-                      <p className="text-[10px] text-white/30 uppercase font-mono font-medium tracking-[0.14em]">
+                      <p className="type-instrument text-bone-2">
                         Runner-up
                       </p>
-                      <p className="text-sm text-white/70 font-medium mt-0.5">
+                      <p className="text-sm text-bone-2 font-medium mt-0.5">
                         {reward.runner_up_1_name}
                       </p>
                     </div>
                   )}
                   {reward.runner_up_2_name && (
                     <div className="flex-1 text-center">
-                      <p className="text-[10px] text-white/30 uppercase font-mono font-medium tracking-[0.14em]">
+                      <p className="type-instrument text-bone-2">
                         Runner-up
                       </p>
-                      <p className="text-sm text-white/70 font-medium mt-0.5">
+                      <p className="text-sm text-bone-2 font-medium mt-0.5">
                         {reward.runner_up_2_name}
                       </p>
                     </div>
@@ -201,8 +216,8 @@ function SafetyRewardsPage() {
             </div>
           ) : (
             <div className={`${cardClass} p-8 text-center`}>
-              <Gift className="w-10 h-10 text-white/10 mx-auto mb-3" />
-              <p className="text-sm text-white/40">
+              <Gift className="w-10 h-10 text-bone-2 mx-auto mb-3" />
+              <p className="text-sm text-bone-2">
                 Reward coming soon — check back!
               </p>
             </div>
@@ -212,27 +227,28 @@ function SafetyRewardsPage() {
         {/* Entries Summary (field roles only) */}
         {isField ? (
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
             className={cardClass}
           >
+            <FrameTicks />
             {entriesLoading || raffleEntriesLoading ? (
-              <div className="p-4 animate-pulse">
-                <div className="h-12 w-20 bg-white/5 rounded mx-auto mb-2" />
-                <div className="h-4 w-40 bg-white/5 rounded mx-auto" />
+              <div className="p-4 motion-safe:animate-pulse motion-reduce:animate-none">
+                <div className="h-12 w-20 bg-bone/15 rounded-none mx-auto mb-2" />
+                <div className="h-4 w-40 bg-bone/15 rounded-none mx-auto" />
               </div>
             ) : entries ? (
-              <div className="p-4">
+              <div className="bg-paper p-5 text-ink [&_p]:text-ink-2 [&_span]:text-ink-2 [&_p.type-numeric]:text-ink">
                 <div className="text-center mb-3">
-                  <p className="text-xs text-white/40 mb-1">Your entries this month</p>
-                  <p className="text-4xl font-bold text-emerald-400">
+                  <p className="type-instrument text-ink-2 mb-2">Your entries this month</p>
+                  <p className="type-numeric text-4xl !text-ink">
                     {raffleEntries}
                   </p>
-                  <p className="text-xs text-white/40 mt-1">
+                  <p className="text-xs text-bone-2 mt-1">
                     {entries.baseEntries} daily claim{entries.baseEntries !== 1 ? 's' : ''}
                     {entries.totalBonus > 0 && (
-                      <span className="text-emerald-400">
+                      <span className="text-bone-2">
                         {' '}+ {entries.totalBonus} streak bonus
                       </span>
                     )}
@@ -241,15 +257,15 @@ function SafetyRewardsPage() {
 
                 {/* Streak indicator */}
                 {entries.currentStreak > 0 && (
-                  <div className={`${subtleClass} p-3 rounded-lg mt-3`}>
+                  <div className="mt-4 border border-line-light bg-paper p-4 [&_span]:text-ink [&_p]:text-ink-2">
                     <div className="flex items-center gap-2">
-                      <Flame className="w-4 h-4 text-orange-400" />
-                      <span className="text-sm text-white/80 font-medium">
+                      <Flame className="w-4 h-4 text-bone-2" />
+                      <span className="text-sm text-bone-2 font-medium">
                         {entries.currentStreak}-day streak
                       </span>
                     </div>
                     {entries.nextMilestone && (
-                      <p className="text-xs text-white/40 mt-1 ml-6">
+                      <p className="text-xs text-bone-2 mt-1 ml-6">
                         {entries.nextMilestone.daysNeeded} more day{entries.nextMilestone.daysNeeded !== 1 ? 's' : ''} to earn +{entries.nextMilestone.bonusEntries} bonus entries!
                       </p>
                     )}
@@ -258,15 +274,15 @@ function SafetyRewardsPage() {
 
                 {/* Participant count */}
                 {stats && stats.totalParticipants > 0 && (
-                  <div className="flex items-center justify-center gap-1.5 mt-3 text-xs text-white/30">
+                  <div className="flex items-center justify-center gap-1.5 mt-3 text-xs text-bone-2">
                     <Users className="w-3 h-3" />
                     {stats.totalParticipants} participant{stats.totalParticipants !== 1 ? 's' : ''} this month
                   </div>
                 )}
               </div>
             ) : (
-              <div className="p-4 text-center">
-                <p className="text-sm text-white/40">
+              <div className="border-t border-line-light bg-paper p-5 text-left [&_p]:text-ink-2 [&_h2]:text-ink">
+                <p className="text-sm text-bone-2">
                   Claim your daily safety briefing to start earning raffle entries!
                 </p>
               </div>
@@ -274,17 +290,17 @@ function SafetyRewardsPage() {
           </motion.div>
         ) : (
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
             className={`${cardClass} p-4 text-center`}
           >
-            <Trophy className="w-6 h-6 text-[#E4EAE1]/30 mx-auto mb-2" />
-            <p className="text-sm text-white/50">
+            <Trophy className="w-6 h-6 text-bone-2 mx-auto mb-2" />
+            <p className="text-sm text-bone-2">
               Watch the drawing at month end!
             </p>
             {stats && stats.totalParticipants > 0 && (
-              <p className="text-xs text-white/30 mt-1">
+              <p className="text-xs text-bone-2 mt-1">
                 {stats.totalParticipants} participant{stats.totalParticipants !== 1 ? 's' : ''} entered so far
               </p>
             )}
@@ -292,39 +308,39 @@ function SafetyRewardsPage() {
         )}
 
         {/* Ways to Earn — static reference (no live point_rules fetch) */}
-        <WaysToEarn />
+        <div className="[&_*]:!rounded-none [&_*]:!shadow-none [&_*]:!bg-none [&_*]:!backdrop-blur-none [&_[class*='bg-emerald']]:!bg-transparent [&_[class*='bg-green']]:!bg-transparent [&_[class*='text-emerald']]:!text-bone [&_[class*='text-green']]:!text-bone [&_[class*='border-emerald']]:!border-line-dark [&_[class*='bg-amber']]:!bg-transparent [&_[class*='text-amber']]:!text-bone [&_[class*='bg-orange']]:!bg-transparent [&_[class*='text-orange']]:!text-bone-2 [&_[class*='bg-purple']]:!bg-transparent [&_[class*='text-purple']]:!text-bone-2 [&_*]:motion-reduce:!transform-none [&_*]:motion-reduce:!animate-none"><WaysToEarn /></div>
 
         {/* Calendar Grid */}
         {isField && (
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
             className={`${cardClass} p-4`}
           >
-            <h3 className="text-sm font-semibold text-white mb-3">
+            <h3 className="text-sm font-semibold text-bone mb-3">
               {MONTHS[now.month - 1]} Progress
             </h3>
-            <MonthlyCalendarGrid
+            <div className="[&_*]:!rounded-none [&_*]:!shadow-none [&_*]:!bg-none [&_*]:!backdrop-blur-none [&_[class*='bg-emerald']]:!bg-transparent [&_[class*='bg-green']]:!bg-transparent [&_[class*='text-emerald']]:!text-bone [&_[class*='text-green']]:!text-bone [&_[class*='border-emerald']]:!border-line-dark [&_[class*='bg-amber']]:!bg-transparent [&_[class*='text-amber']]:!text-bone [&_[class*='bg-orange']]:!bg-transparent [&_[class*='text-orange']]:!text-bone-2 [&_[class*='bg-purple']]:!bg-transparent [&_[class*='text-purple']]:!text-bone-2 [&_*]:motion-reduce:!transform-none [&_*]:motion-reduce:!animate-none"><MonthlyCalendarGrid
               year={now.year}
               month={now.month}
               claimedDays={calendarData.claimed}
               announcementDays={calendarData.announcements}
               today={now.day}
-            />
+            /></div>
 
             {/* Legend */}
             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-5 justify-center">
-              <div className="flex items-center gap-1.5 text-[10px] text-white/40">
-                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/40" />
+              <div className="flex items-center gap-1.5 text-[10px] text-bone-2">
+                <div className="w-2.5 h-2.5 rounded-full bg-verdant-500" />
                 Claimed
               </div>
-              <div className="flex items-center gap-1.5 text-[10px] text-white/40">
-                <div className="w-2.5 h-2.5 rounded-full border border-red-500/40" />
+              <div className="flex items-center gap-1.5 text-[10px] text-bone-2">
+                <div className="w-2.5 h-2.5 rounded-none border border-danger/40" />
                 Missed
               </div>
-              <div className="flex items-center gap-1.5 text-[10px] text-white/40">
-                <div className="w-2.5 h-2.5 rounded-full bg-white/10" />
+              <div className="flex items-center gap-1.5 text-[10px] text-bone-2">
+                <div className="w-2.5 h-2.5 rounded-none bg-surface-2" />
                 No briefing
               </div>
             </div>
@@ -334,41 +350,41 @@ function SafetyRewardsPage() {
         {/* Drawing Result */}
         {drawing && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.35 }}
-            className={`${cardClass} p-5 text-center border-emerald-500/20`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
+            className={`${cardClass} p-5 text-left border-line-dark`}
           >
-            <PartyPopper className="w-8 h-8 text-emerald-400 mx-auto mb-2" />
-            <p className="text-xs text-emerald-400/60 font-medium uppercase mb-1 font-mono font-medium tracking-[0.14em]">
+            <PartyPopper className="w-8 h-8 text-bone-2 mx-auto mb-2" />
+            <p className="type-instrument mb-2 text-bone-2">
               Winner
             </p>
-            <p className="text-lg font-bold text-white">
+            <p className="text-lg font-bold text-bone">
               {drawing.grand_prize_winner?.full_name ?? 'No winner'}
             </p>
             {reward && (
-              <p className="text-sm text-white/50 mt-0.5">
+              <p className="text-sm text-bone-2 mt-0.5">
                 won {reward.grand_prize_name}
               </p>
             )}
 
             {(drawing.runner_up_1_winner || drawing.runner_up_2_winner) && (
-              <div className="mt-3 pt-3 border-t border-white/[0.06] space-y-1">
+              <div className="mt-3 pt-3 border-t border-line-dark space-y-1">
                 {drawing.runner_up_1_winner && (
-                  <p className="text-xs text-white/50">
-                    Runner-up: <span className="text-white/70">{drawing.runner_up_1_winner.full_name}</span>
+                  <p className="text-xs text-bone-2">
+                    Runner-up: <span className="text-bone-2">{drawing.runner_up_1_winner.full_name}</span>
                   </p>
                 )}
                 {drawing.runner_up_2_winner && (
-                  <p className="text-xs text-white/50">
-                    Runner-up: <span className="text-white/70">{drawing.runner_up_2_winner.full_name}</span>
+                  <p className="text-xs text-bone-2">
+                    Runner-up: <span className="text-bone-2">{drawing.runner_up_2_winner.full_name}</span>
                   </p>
                 )}
               </div>
             )}
 
             {isField && entries && (
-              <p className="text-xs text-white/30 mt-3">
+              <p className="text-xs text-bone-2 mt-3">
                 You had {entries.totalEntries} of {drawing.total_entries} total entries
               </p>
             )}
@@ -377,8 +393,8 @@ function SafetyRewardsPage() {
 
         {/* Drawing not yet run message */}
         {!drawing && !rewardLoading && reward && (
-          <div className={`${subtleClass} p-3 rounded-xl text-center`}>
-            <p className="text-xs text-white/30">
+          <div className={`${subtleClass} p-3 rounded-none text-center`}>
+            <p className="text-xs text-bone-2">
               Drawing at month end — keep claiming daily!
             </p>
           </div>
@@ -386,11 +402,11 @@ function SafetyRewardsPage() {
 
         {/* Past Winners */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.15 }}
         >
-          <h3 className="text-sm font-semibold text-white mb-3">Past Winners</h3>
+          <h3 className="text-sm font-semibold text-bone mb-3">Past Winners</h3>
           <div className="space-y-2">
             {pastMonths.map(({ year, month }) => (
               <PastWinnerCard
@@ -429,31 +445,31 @@ function PastWinnerCard({
         <img
           src={reward.grand_prize_image_url}
           alt={reward?.grand_prize_name ?? ''}
-          className="w-10 h-10 rounded-lg object-cover border border-white/10 shrink-0"
+          className="w-10 h-10 rounded-none object-cover border border-line-dark shrink-0"
         />
       ) : (
-        <div className="w-10 h-10 rounded-lg bg-white/[0.03] border border-white/[0.04] flex items-center justify-center shrink-0">
-          <Trophy className="w-4 h-4 text-white/10" />
+        <div className="w-10 h-10 rounded-none bg-surface-2 border border-line-dark flex items-center justify-center shrink-0">
+          <Trophy className="w-4 h-4 text-bone-2" />
         </div>
       )}
       <div className="flex-1 min-w-0">
-        <p className="text-xs text-white/40">
+        <p className="text-xs text-bone-2">
           {MONTHS[month - 1]} {year}
         </p>
-        <p className="text-sm text-white font-medium truncate">
+        <p className="text-sm text-bone font-medium truncate">
           {reward?.grand_prize_name ?? 'Reward'}
         </p>
         {drawing?.grand_prize_winner ? (
-          <p className="text-xs text-emerald-400/70 truncate">
+          <p className="text-xs text-bone-2 truncate">
             Winner: {drawing.grand_prize_winner.full_name}
           </p>
         ) : (
-          <p className="text-xs text-white/30">No drawing</p>
+          <p className="text-xs text-bone-2">No drawing</p>
         )}
       </div>
       {drawing && (
         <div className="text-right shrink-0">
-          <p className="text-xs text-white/30">
+          <p className="text-xs text-bone-2">
             {drawing.total_participants} entered
           </p>
         </div>

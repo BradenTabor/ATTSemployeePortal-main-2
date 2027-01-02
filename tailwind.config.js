@@ -112,21 +112,43 @@ export default {
     extend: {
       fontFamily: {
         sans: ['"Bricolage Grotesque"', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['Fraunces', 'Georgia', 'serif'],
+        display: ['"Bricolage Grotesque"', 'system-ui', '-apple-system', 'sans-serif'],
+        editorial: ['Fraunces', 'Georgia', 'serif'],
+        body: ['"Bricolage Grotesque"', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"Martian Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        novel: ['"Syne"', '"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+        numeric: ['"Unbounded"', '"Syne"', 'system-ui', 'sans-serif'],
+        editorialAlt: ['"Instrument Serif"', 'Fraunces', 'Georgia', 'serif'],
       },
       screens: {
         xs: '375px',
       },
       colors: {
-        ink,
-        bone,
+        ink: { ...ink, DEFAULT: '#272625' },
+        bone: { ...bone, DEFAULT: '#E4EAE1' },
         verdant,
         lime,
+        // ORBITAL tokens
+        paper: { DEFAULT: '#EFEEEA' },
+        'paper-2': '#E6E4DF',
+        'paper-3': '#DDDAD3',
+        'ink-2': '#6A6966',
+        'ink-3': '#A6A39D',
+        'line-light': 'rgba(39,38,37,0.16)',
+        void: '#040605',
+        'surface-1': '#0B100D',
+        'surface-2': '#121A15',
+        'surface-3': '#1E2A23',
+        'bone-2': 'rgba(224,222,215,0.82)',
+        'bone-3': 'rgba(224,222,215,0.55)',
+        'line-dark': 'rgba(224,222,215,0.14)',
+        ember: '#FF3D00',
+        blueprint: '#00A1FF',
+        danger: '#E5484D',
         // The legacy "gold" admin brand + amber warnings both re-point at the
         // acid-lime scale: yellow-green is the closest brand-legal hue that
-        // still reads as "attention".
-        amber: lime,
+        // still reads as "attention". Bare `amber` is the ORBITAL warning signal.
+        amber: { ...lime, DEFAULT: '#FCB900' },
         yellow: lime,
         moss,
         glacier,
@@ -202,6 +224,22 @@ export default {
           '0%': { transform: 'translateX(0)' },
           '100%': { transform: 'translateX(-50%)' },
         },
+        'reveal-rise': {
+          '0%': { opacity: '0', transform: 'translateY(16px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        'frame-draw': {
+          '0%': { transform: 'scaleX(0)' },
+          '100%': { transform: 'scaleX(1)' },
+        },
+        'signal-pulse': {
+          '0%, 100%': { opacity: '1', boxShadow: '0 0 0 0 rgba(61,220,132,0.45)' },
+          '50%': { opacity: '0.65', boxShadow: '0 0 0 6px rgba(61,220,132,0)' },
+        },
+        'scan-line': {
+          '0%': { transform: 'translateY(-100%)' },
+          '100%': { transform: 'translateY(100%)' },
+        },
       },
       animation: {
         unfurl: 'unfurl 0.9s cubic-bezier(0.16, 1, 0.3, 1) both',
@@ -211,6 +249,10 @@ export default {
         grain: 'grain 1.2s steps(6) infinite',
         'pulse-ring': 'pulse-ring 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite',
         marquee: 'marquee 40s linear infinite',
+        'reveal-rise': 'reveal-rise 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both',
+        'frame-draw': 'frame-draw 700ms cubic-bezier(0.76, 0, 0.24, 1) both',
+        'signal-pulse': 'signal-pulse 2s ease-in-out infinite',
+        'scan-line': 'scan-line 4s linear infinite',
       },
     },
   },

@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r43.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "certshub-r43",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 43 CertificationsHub restyle (route /admin/certifications actually renders CertificationsHub, currently legacy green/rounded/maroon pills with title colliding header and no mobile title). Read coordination/design-contract-r43.md, docs/design/design-system.md, src/index.css, src/pages/admin/CertificationsHub.tsx and its child cards PendingReviewCard, WorkerCertificationsCard, WorkerCertsSummaryCell, WorkerExternalCertsBadge, WorkerInternalCertsList first.\n\nEdit ONLY CertificationsHub.tsx and those five card components.\n\n1) CertificationsHub: ONE editorial header (mono eyebrow + Syne .type-novel title + Instrument italic accent), aligned within shared 1320px grid with correct top spacing (not jammed against header bar); mobile visible page title; tabs use AdminSegmentedControl or unified ember border + ember text + ember/10 tint (NO green active tabs, NO maroon pills, NO rounded pills/rounded-xl, no gradients/glow); remove all lime/emerald/green fills except tiny verdant success dots; square ticked panels/cards, warm paper tables; loading skeletons lit; empty/error states.\n2) Child cards (PendingReviewCard, WorkerCertificationsCard, WorkerCertsSummaryCell, WorkerExternalCertsBadge, WorkerInternalCertsList): replace rounded/pill/green/maroon styles with square hairline CANOPY paper/void chips + 4-corner ticks; readable contrast (>=4.5:1) for status chips; ember primary actions; neutral secondary; mobile 390x844 no ragged chip wrapping/overflow, 44px targets.\n3) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/tab logic exactly. No data changes; reduced motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r43.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/CertificationsHub.tsx",
+        "src/components/admin/certifications/PendingReviewCard.tsx",
+        "src/components/admin/certifications/WorkerCertificationsCard.tsx",
+        "src/components/admin/certifications/WorkerCertsSummaryCell.tsx",
+        "src/components/admin/certifications/WorkerExternalCertsBadge.tsx",
+        "src/components/admin/certifications/WorkerInternalCertsList.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/CertificationsHub.tsx",
+        "src/components/admin/certifications/PendingReviewCard.tsx",
+        "src/components/admin/certifications/WorkerCertificationsCard.tsx",
+        "src/components/admin/certifications/WorkerCertsSummaryCell.tsx",
+        "src/components/admin/certifications/WorkerExternalCertsBadge.tsx",
+        "src/components/admin/certifications/WorkerInternalCertsList.tsx"
+      ]
+    },
+    {
+      "id": "certsections-r43",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 43 Certifications sections restyle (legacy green/rounded styles inside the Certifications hub tabs). Read coordination/design-contract-r43.md, docs/design/design-system.md, src/index.css, CertificationsManagementSection.tsx, CertificationsReportsSection.tsx, CertificationAuditLogPanel.tsx and CertificationsHub.tsx (hub reads these sections) first.\n\nEdit ONLY CertificationsManagementSection.tsx, CertificationsReportsSection.tsx, CertificationAuditLogPanel.tsx.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface panels + hairlines, warm paper for tables/document/forms, 4-corner ticks, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; no solid ember except primary CTA leaf), neutral secondary buttons, blueprint info only, verdant status dots ONLY (no lime/emerald/green fills, no green active tabs), danger errors, dashed disabled, square corners; no rounded-xl/full, pill, gradient, glow, backdrop-blur.\n2) Tables/lists: paper/document rows, square hairline status chips with readable contrast; selects/dates styled square with inset ChevronDown pr-9, 44px; modals/panels opaque + ticks; loading skeleton lit; empty/error states; mobile 390x844 single-column card reflow, 44px targets, no horizontal overflow.\n3) Keep EVERY hook/query/mutation/handler/id/aria/testid/table semantics/filter logic/copy intent exactly. No data changes; reduced motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r43.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/components/admin/certifications/CertificationsManagementSection.tsx",
+        "src/components/admin/certifications/CertificationsReportsSection.tsx",
+        "src/components/admin/certifications/CertificationAuditLogPanel.tsx",
+        "src/pages/admin/CertificationsHub.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/components/admin/certifications/CertificationsManagementSection.tsx",
+        "src/components/admin/certifications/CertificationsReportsSection.tsx",
+        "src/components/admin/certifications/CertificationAuditLogPanel.tsx"
+      ]
+    },
+    {
+      "id": "fixes-r43",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 43 functional/data fixes from round-41 graders. Read coordination/design-contract-r43.md, src/pages/admin/AdminRTO.tsx, AdminUserActivity.tsx, SafetyComplianceHub.tsx, AdminWorkSites.tsx and src/index.css first.\n\nEdit ONLY AdminRTO.tsx, AdminUserActivity.tsx, SafetyComplianceHub.tsx, AdminWorkSites.tsx.\n\n1) AdminRTO duration BUG: a May 6\u20137 request displays '47h 58m'. Stop trusting the possibly-wrong stored total_duration alone; compute the real elapsed duration from start_date/start_time and end_date/end_time (handle overnight/next-day end by adding a day when end <= start; subtract unpaid break fields if the record has them; if only dates are present, compute calendar days). Display a clear human duration (e.g., '23h 58m' or '~1 day'); keep stored total_duration as fallback only when date/time fields are missing. Use one shared local helper in the file for table + cards. Do not change stored data \u2014 display only.\n2) AdminUserActivity clock skew: elapsed/relative time shows negative ('-1m'); clamp negative diffs to 'Just now' (if diffSecs < 30 or negative \u2192 'Just now') in both relative formatters; keep 'Unknown' fallback fix (Team member when no name/email).\n3) SafetyComplianceHub mobile tabs truncate ('Analyti...', 'Repo...'): provide shortLabel values that fit 390px in the shared AdminSegmentedControl / tab strip (e.g., Analytics \u2192 'Stats' or let equal grid show full 'Analytics' without truncate; Risk \u2192 'Risk'; Compliance \u2192 'Audit'; Briefing \u2192 'Briefing'/'Brief') \u2014 ensure NO label truncates, each tab fully readable, 44px targets.\n4) AdminWorkSites mobile: 'Add Site' button must not wrap alone onto its own row \u2014 group header actions in a flex-wrap row with consistent widths (e.g., full-width stacked buttons on mobile or inline pair), whitespace-nowrap labels; ensure no orphan; keep filter/search layout.\n5) Keep EVERY hook/query/mutation/handler/id/aria/testid/logic exactly except these fixes; gates must pass.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r43.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminRTO.tsx",
+        "src/pages/admin/AdminUserActivity.tsx",
+        "src/pages/admin/SafetyComplianceHub.tsx",
+        "src/pages/admin/AdminWorkSites.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminRTO.tsx",
+        "src/pages/admin/AdminUserActivity.tsx",
+        "src/pages/admin/SafetyComplianceHub.tsx",
+        "src/pages/admin/AdminWorkSites.tsx"
+      ]
+    },
+    {
+      "id": "ppe-r43",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 43 PPE reconciliation + field contrast (round-41/40 graders: JSA review shows 0 PPE items despite visible 'Good' selections; placeholder text too pale; weak unchecked borders; orphaned Spans view toggle on mobile). Read coordination/design-contract-r43.md, src/index.css, StepSafetyPpe.tsx, StepReview.tsx and StepSpans.tsx first.\n\nEdit ONLY StepSafetyPpe.tsx, StepReview.tsx, StepSpans.tsx.\n\n1) PPE semantics/counts: inspect how ppe state stores required vs condition. StepReview currently counts items where ppe[key].required === true, while StepSafetyPpe renders Good/Needs-Replaced controls where defaults can look selected. Align them: make it visually unmistakable what is selected vs unselected (unselected neutral paper with strong 1px border-line/border-ink/30; selected = ember border + ember/10 tint + ember check), and make the review PPE count reflect the same condition the user sees (count items the user explicitly marked good or needs_replaced; if items are required-by-default only when explicitly chosen, reflect that). If the form model truly requires ppe.required for 'Good' items, set required=true when user selects Good/Needs Replaced so count matches. Do NOT fabricate counts; keep validation rules intact.\n2) Strengthen contrast: unchecked option borders visible (border-ink/35 or border-line-dark on paper), labels >=13px ink; StepSpans placeholders legible but clearly lighter than values (placeholder:text-ink-2/75 instead of /50), uppercase cell placeholder still readable.\n3) StepSpans mobile: fix orphaned view toggle/page control \u2014 put pagination/view controls in a clean full-width row or grid so nothing wraps alone at 390px; 44px targets; no overflow.\n4) Keep all hooks/handlers/ids/aria/testid/validation logic exact apart from the PPE consistency fix; no data changes; reduced-motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r43.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/components/forms/jsa-steps/StepSafetyPpe.tsx",
+        "src/components/forms/jsa-steps/StepReview.tsx",
+        "src/components/forms/jsa-steps/StepSpans.tsx",
+        "src/components/forms/jsa-steps/StepJobInfo.tsx",
+        "src/pages/forms/DailyJSAForm.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/components/forms/jsa-steps/StepSafetyPpe.tsx",
+        "src/components/forms/jsa-steps/StepReview.tsx",
+        "src/components/forms/jsa-steps/StepSpans.tsx"
+      ]
+    }
+  ]
+}

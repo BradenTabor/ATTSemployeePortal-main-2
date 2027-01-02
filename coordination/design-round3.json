@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "concurrency": 1,
+  "contract": "coordination/design-contract.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "auth-polish-r3",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 3 fix pass on the ATTS auth experience, driven by the independent Opus 5.6 grader's round-2 report (docs/design/review/round2/opus-scores.json \u2014 overall 3.88, only D5=3 remains failing; D2/D3/D4/D6/D7/D8 are 4 with notes). Read coordination/design-contract.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round2/opus-scores.json, src/pages/Home.tsx, all of src/pages/home/*, src/components/LoadingScreen.tsx, src/components/SessionOverlay.tsx and index.html before editing.\n\nEdit ONLY: src/pages/Home.tsx, files under src/pages/home/ (scope open), src/components/LoadingScreen.tsx, src/components/SessionOverlay.tsx, index.html. Do not touch src/components/design/*, src/index.css, tailwind.config.js or any other page.\n\nFix these items:\n\n1) D5 \u2014 STAGED ENTRANCE + STRONGER MOTION (primary): The capture now takes frames at ~0.45s, 0.77s, 1.1s ... 3.9s after first paint, so the staging must be visible in that window. (a) First painted frame must be the styled splash (never an empty black frame) \u2014 the splash is the immediate first paint. (b) After the splash leaves, play a clearly staged hero entrance (hero stagger already exists \u2014 make it obvious): headline lines rise/fade in sequence, the blueprint tree draws itself via SVG stroke-dashoffset over ~0.9s, HUD labels appear in sequence ~120ms apart, trust rows rise last; total ~1.2-1.6s. (c) Add continuous ambient motion so frames at 1.5s/2.5s/3.5s differ clearly: orbit rings rotate visibly (period ~18-30s, not almost imperceptible), one or two bright nodes travel along the ellipse with a glow, nodes pulse, and a thin radar/scan sweep or scan line crosses the illustration every few seconds. Keep it premium/restrained, GPU-light, and freeze to a composed static frame under prefers-reduced-motion.\n\n2) D8/D1 \u2014 HERO LUMINOSITY + DEPTH: Make the illustration richer like Endurosat's luminous satellite/globe: add soft glow filters (SVG feGaussianBlur / drop-shadow) around the tree and bright nodes, vary line weights (major orbit full opacity/thicker, minor rings thinner/dashed), add dotted/point-cloud texture (e.g. dotted sphere/grid or dotted canopy rings) and a brighter core. Keep the ATTS-specific blueprint conifer. Replace the filler 'ALT 000m' label with meaningful metadata (e.g. 'CANOPY LAYER / 05' or 'FIELD GRID / 01 \u00b7 CREW 24/7') and keep every callout label inside the left panel's right margin (currently CANOPY LAYER / ALT 000m overshoot the 777px boundary). Mask/fade orbit lines behind the body copy and trust list (CSS mask or radial gradient overlay over the text column) so lines never run through text.\n\n3) D3/D6 \u2014 ERROR vs FOCUS DISTINCTION + FRIENDLY ERRORS: Use the danger hue #E5484D (distinct from the ember #FF3D00 focus ring) for invalid field borders/messages and add an AlertCircle icon to inline errors and the error banner. Map raw/network errors to human-readable copy in the form (e.g. replace 'Failed to fetch' with \"Couldn't reach the portal. Check your connection and try again.\"); never show raw JS error strings. Make the submit button's loading/disabled state unmistakable (spinner + 'Signing in\u2026' / 'Creating account\u2026' + disabled ink/paper treatment) so it is obvious in a screenshot while the request is in flight.\n\n4) D3 \u2014 Stronger input borders on paper (use at least rgba(39,38,37,0.28), hover 0.45) so fields read clearly; keep hairline aesthetic.\n\n5) D2 \u2014 Raise remaining small secondary copy (Forgot your password?, helper text, footer, Min. 6 characters) to >=12px with comfortable contrast on paper and dark; keep mono labels as the only small type (>=11px).\n\n6) D4/D7 \u2014 Increase tab-to-heading vertical gap slightly; increase touch target of 'Forgot your password?' / Show links to >=44px; compact the mobile hero a little (<=280px) so more of the form is visible on first mobile viewport; no horizontal overflow.\n\nMUST preserve: #auth-email, #auth-password, button[type=submit], aria-label='Authentication mode', Show/Hide password aria-labels, forgot password flow, online/offline notice, signup field ids/values (auth-phone, license-class, license-expiration), and all useAuthForm auth logic (you may add error-message mapping / validation helpers). Use only existing deps. Run `bash scripts/design/check.sh typecheck`, `lint`, `unit`, `build` and fix until all four pass. Report what changed in 6 bullets or fewer.",
+      "context": [
+        "coordination/design-contract.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round2/opus-scores.json",
+        "src/pages/Home.tsx",
+        "src/pages/home/AuthShell.tsx",
+        "src/pages/home/AuthBrandPanel.tsx",
+        "src/pages/home/AuthForm.tsx",
+        "src/pages/home/authCopy.ts",
+        "src/pages/home/useAuthForm.ts",
+        "src/components/LoadingScreen.tsx",
+        "src/components/SessionOverlay.tsx",
+        "index.html",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "tests/e2e/helpers/auth.ts",
+        "src/components/canopy/BrandMark.tsx",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md"
+      ],
+      "outputs": [
+        "src/pages/Home.tsx",
+        "src/components/LoadingScreen.tsx",
+        "src/components/SessionOverlay.tsx",
+        "index.html"
+      ],
+      "scope": "open",
+      "outputDirs": [
+        "src/pages/home"
+      ]
+    }
+  ]
+}

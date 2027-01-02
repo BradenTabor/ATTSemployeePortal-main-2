@@ -1,11 +1,11 @@
-import { memo, useEffect, useState } from "react";
+import { forwardRef, memo, useEffect, useState, type ForwardedRef } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { BrandMark } from "@/components/canopy/BrandMark";
+import { motion, useReducedMotion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { getRoleDashboard } from "@/lib/navigation";
 import { useNetworkStore } from "@/lib/networkStatus";
 import { cn } from "@/lib/utils";
+import { BrandMark } from "@/components/canopy/BrandMark";
 import { EASE_CANOPY } from "@/motion/presets";
 
 const ROLE_LABEL: Record<string, string> = {
@@ -46,12 +46,13 @@ interface InstrumentBarProps {
 
 /**
  * InstrumentBar — the CANOPY app header. A thin instrument rail: brand mark,
- * page title in the display serif, and a live readout (Central time, link
+ * page title in the display face, and a live readout (Central time, link
  * status, role) set in the mono face. Back/return navigation is the sticky
  * <ReturnButton> dock, not the header, so it never scrolls out of reach.
  */
-function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarProps) {
+function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarProps, ref: ForwardedRef<HTMLElement>) {
   const { role, fullName } = useAuth();
+  const reduceMotion = useReducedMotion();
   const { time, date } = useCentralClock();
   const online = useNetworkStore((s) => s.isOnline);
   const home = getRoleDashboard(role);
@@ -63,71 +64,57 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
     .join("");
 
   return (
-    <header className={cn("relative w-full", className)}>
-      <div className="flex items-center justify-between gap-3 sm:gap-4">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+    <header ref={ref} className={cn("sticky top-0 z-50 w-full border-b border-line-dark bg-void", className)}>
+      <div className="mx-auto flex min-h-[55px] w-full min-w-0 max-w-[1320px] items-center justify-between gap-2 px-5 sm:min-h-[63px] sm:gap-4 sm:px-8">
+        <div className="flex min-w-0 items-center">
           <Link
             to={home}
-            className="group tap-44 relative flex min-h-[44px] items-center gap-3 rounded-leaf-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-verdant-400"
+            className="group relative flex min-h-11 min-w-11 items-center gap-2 rounded-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ember sm:gap-3 sm:justify-start"
             aria-label="Go to dashboard"
           >
-            <BrandMark size={38} className="transition-transform duration-500 ease-canopy group-hover:-rotate-6" />
-            <span className="hidden sm:flex flex-col leading-none">
-              <span className="type-display text-[1.05rem] font-medium text-bone-50">
-                All Terrain
+            <BrandMark size={36} />
+            <span className="flex min-w-0 flex-col leading-none">
+              <span className="type-novel text-[13px] uppercase tracking-[-0.01em] text-bone transition-colors duration-150 group-hover:text-paper motion-reduce:transition-none sm:text-[clamp(1.15rem,2vw,1.35rem)]">
+                ATTS
               </span>
-              <span className="type-instrument mt-1 text-verdant-300/80">Tree Service · Portal</span>
+              <span className="type-instrument mt-1 hidden text-bone-2 sm:block">All Terrain Tree Service</span>
             </span>
           </Link>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="hidden md:flex items-baseline gap-2 font-mono text-[11px] tracking-[0.18em] text-bone-300">
-            <span className="tabular-nums text-bone-100">{time}</span>
-            <span className="text-ink-500">CT</span>
-            <span className="text-ink-400">{date}</span>
+        <div className="flex shrink-0 items-center justify-end gap-2">
+          <div className="type-instrument flex shrink-0 flex-col gap-1 text-bone-2" role="group" aria-label={`${time} Central time, ${date}`}>
+            <span className="flex items-baseline gap-2"><span className="text-bone">{time}</span><span>CT</span></span>
+            <span className="sr-only sm:not-sr-only">{date}</span>
           </div>
 
           <span
-            className={cn(
-              "inline-flex items-center gap-2 rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em]",
-              online
-                ? "border-verdant-400/30 bg-verdant-500/10 text-verdant-200"
-                : "border-amber-400/40 bg-amber-500/10 text-amber-200"
-            )}
+            className="type-instrument inline-flex min-h-11 shrink-0 items-center gap-2 rounded-none text-bone-2 sm:border sm:border-line-dark sm:bg-surface-2 sm:px-3"
+            role="status"
+            aria-label={online ? "Link online" : "Offline"}
             aria-live="polite"
+            aria-atomic="true"
           >
-            <span className="relative flex h-1.5 w-1.5">
-              <span className={cn("absolute inset-0 rounded-full", online ? "bg-verdant-400" : "bg-amber-400")} />
-              {online && <span className="absolute inset-0 rounded-full bg-verdant-400 animate-pulse-ring" />}
-            </span>
-            <span className="hidden xs:inline">{online ? "Link" : "Offline"}</span>
+            <span aria-hidden="true" className={cn("h-1.5 w-1.5 rounded-full", online ? "bg-verdant-500" : "bg-ember")} />
+            <span className="sr-only sm:not-sr-only">{online ? "Link" : "Offline"}</span>
           </span>
 
-          <span className="hidden sm:inline-flex items-center gap-2 rounded-full border border-bone-50/[0.1] bg-ink-900/70 py-1 pl-1 pr-3">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[linear-gradient(135deg,#8DF5A8,#1F7A44)] font-display text-[11px] font-semibold text-ink-950">
-              {initials || "•"}
+          <span role="group" aria-label={`${fullName || initials || "User"}, ${(role && ROLE_LABEL[role]) ?? role ?? "Guest"}`} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-none border border-line-dark bg-surface-2 px-2 py-1 sm:pl-1 sm:pr-3">
+            <span aria-hidden="true" className="type-instrument hidden h-8 w-8 shrink-0 items-center justify-center border border-line-dark bg-surface-3 text-bone sm:flex">
+              {initials || "—"}
             </span>
-            <span className="type-instrument text-bone-300">{(role && ROLE_LABEL[role]) ?? role ?? "Guest"}</span>
+            <span className="type-instrument max-w-[6.5em] truncate whitespace-nowrap text-bone-2 sm:max-w-[9em]">{(role && ROLE_LABEL[role]) ?? role ?? "Guest"}</span>
           </span>
         </div>
       </div>
 
-      <motion.div
-        className="vein mt-4"
-        initial={{ scaleX: 0, originX: 0 }}
-        animate={{ scaleX: 1 }}
-        transition={{ duration: 1.2, ease: EASE_CANOPY, delay: 0.1 }}
-        aria-hidden
-      />
-
       {title && !hideTitle && (
         <motion.p
           aria-hidden="true"
-          className="type-display mt-5 text-[clamp(1.75rem,4.5vw,3rem)] font-light text-bone-50"
-          initial={{ opacity: 0, y: "0.4em", filter: "blur(10px)" }}
-          animate={{ opacity: 1, y: "0em", filter: "blur(0px)" }}
-          transition={{ duration: 0.9, ease: EASE_CANOPY, delay: 0.15 }}
+          className="type-display sr-only text-bone sm:not-sr-only sm:mx-auto sm:w-full sm:max-w-[1320px] sm:break-words sm:px-8 sm:pb-3 sm:text-[clamp(2rem,4.5vw,3rem)]"
+          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.45, ease: EASE_CANOPY }}
         >
           {title}
         </motion.p>
@@ -136,5 +123,5 @@ function InstrumentBarComponent({ title, hideTitle, className }: InstrumentBarPr
   );
 }
 
-export const InstrumentBar = memo(InstrumentBarComponent);
+export const InstrumentBar = memo(forwardRef(InstrumentBarComponent));
 export default InstrumentBar;

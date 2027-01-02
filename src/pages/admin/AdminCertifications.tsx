@@ -17,22 +17,45 @@ import {
 import { useUsersQuery } from "../../hooks/queries/useUsersQuery";
 import { Award, AlertTriangle, Lock, Unlock, UserPlus, X, CheckCircle, XCircle, Clock, User, ChevronDown, ChevronUp } from "lucide-react";
 import type { CertificationType } from "../../types/certifications";
-import { BrandMark } from "@/components/canopy/BrandMark";
 import { getDeviceCapabilities } from "../../lib/mobilePerf";
 import { toast } from "../../lib/toast";
 import { createNotificationSilent } from "../../lib/pushNotifications";
 import { Z } from "@/lib/zIndex";
 
-const SECTION_TITLE_STYLE = {
-  backgroundImage:
-    "linear-gradient(105deg, rgba(141,245,168, 1) 0%, rgba(94,232,152, 1) 25%, rgba(61,220,132, 1) 50%, rgba(47,164,90, 1) 75%, rgba(94,232,152, 1) 100%)",
-  WebkitBackgroundClip: "text",
-  backgroundClip: "text",
-  textShadow: "0 0 10px rgba(61,220,132, 0.35)",
-} as const;
-
 const cardBase =
-  "rounded-xl border border-emerald-500/20 bg-gradient-to-br from-emerald-950/40 to-neutral-900/60 backdrop-blur-sm shadow-lg";
+  "relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone";
+
+const paperBase =
+  "relative min-w-0 rounded-none border border-line-light bg-paper text-ink [color-scheme:light] [--canopy-disabled-text:var(--ink-2)] [--line-dark:var(--line-light)]";
+
+const controlBase =
+  "min-h-11 rounded-none border px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed motion-reduce:transition-none";
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
+function LoadingPanel({ label }: { label: string }) {
+  return (
+    <div className={`${paperBase} space-y-5 p-5 sm:p-6`} role="status" aria-label={label}>
+      <FrameTicks />
+      <p className="type-instrument text-ink-2">{label}</p>
+      {[0, 1, 2].map((row) => (
+        <div key={row} aria-hidden="true" className="space-y-3 border-t border-line-light pt-4">
+          <div className="h-4 w-2/3 bg-ink/20" />
+          <div className="h-3 w-1/2 bg-ink/10" />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Review Card Component for Grading
@@ -119,8 +142,8 @@ function ReviewCard({ review }: { review: PendingReview }) {
         target_type: 'user',
         target_ref: review.user_id,
         title: result.passed 
-          ? `✅ Certification Passed: ${review.certification_name}`
-          : `❌ Certification Not Passed: ${review.certification_name}`,
+          ? `Certification Passed: ${review.certification_name}`
+          : `Certification Not Passed: ${review.certification_name}`,
         body: result.passed
           ? `Congratulations! You passed with ${result.score_percentage.toFixed(1)}%. Your certification is now active.`
           : `Your score was ${result.score_percentage.toFixed(1)}%. You can retake the test after 24 hours.`,
@@ -140,42 +163,42 @@ function ReviewCard({ review }: { review: PendingReview }) {
   };
 
   return (
-    <div className="rounded-lg border border-white/10 bg-black/20 overflow-hidden">
+    <div className={`${paperBase} overflow-hidden [overflow-wrap:anywhere]`}>
       <button
         type="button"
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full px-3 py-2.5 flex items-center justify-between hover:bg-white/5 transition"
+        className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-ink/5 focus-visible:outline-ember motion-reduce:transition-none"
       >
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="flex items-center gap-1.5">
-            <User className="h-3.5 w-3.5 text-gray-400 shrink-0" />
-            <span className="font-medium text-white text-sm truncate">
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <User className="h-4 w-4 shrink-0 text-ink-2" aria-hidden />
+            <span className="truncate text-sm font-semibold text-ink">
               {review.user_name ?? "Unknown"}
             </span>
           </div>
-          <span className="text-xs text-gray-400 truncate hidden sm:inline">
+          <span className="text-xs text-ink-2">
             {review.certification_name}
           </span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <span className="flex items-center gap-1 text-xs text-blue-400">
-            <Clock className="h-3 w-3" />
+          <span className="type-instrument flex items-center gap-1 border border-line-light px-2 py-1 text-ink">
+            <Clock className="h-3 w-3" aria-hidden />
             {review.pending_count}
           </span>
-          <span className="text-xs text-gray-500">
+          <span className="type-instrument text-ink-2">
             {autoGradedCorrect}/{autoGradedTotal}
           </span>
           {isExpanded ? (
-            <ChevronUp className="h-4 w-4 text-gray-400" />
+            <ChevronUp className="h-4 w-4 text-ink-2" aria-hidden />
           ) : (
-            <ChevronDown className="h-4 w-4 text-gray-400" />
+            <ChevronDown className="h-4 w-4 text-ink-2" aria-hidden />
           )}
         </div>
       </button>
 
       {isExpanded && (
-        <div className="border-t border-white/10 p-3 space-y-3">
-          <p className="text-xs text-gray-400">
+        <div className="space-y-4 border-t border-line-light p-4">
+          <p className="text-xs text-ink-2">
             {review.certification_name} · Submitted {new Date(review.submitted_at).toLocaleDateString()}
           </p>
 
@@ -183,49 +206,49 @@ function ReviewCard({ review }: { review: PendingReview }) {
             {pendingAnswers.map((answer: PendingReview["answers"][number], idx: number) => (
               <div
                 key={answer.question_id}
-                className="rounded-lg border border-white/10 bg-white/5 p-3"
+                className="rounded-none border border-line-light bg-paper p-4"
               >
-                <p className="text-xs text-gray-400 mb-1">Written Response #{idx + 1}</p>
+                <p className="type-instrument mb-3 text-ink-2">Written Response #{idx + 1}</p>
                 {/* Question text */}
-                <div className="text-sm font-medium text-white bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2 mb-3">
-                  <span className="text-[10px] uppercase text-amber-400/70 block mb-1 font-mono font-medium tracking-[0.14em]">Question</span>
-                  {answer.question_text || <em className="text-gray-400">Question text not available</em>}
+                <div className="mb-3 rounded-none border border-line-light bg-ink/5 px-3 py-3 text-sm font-medium leading-relaxed text-ink">
+                  <span className="type-instrument mb-2 block text-ink-2">Question</span>
+                  {answer.question_text || <em className="text-ink-2">Question text not available</em>}
                 </div>
                 {/* User's answer */}
-                <div className="text-sm text-gray-300 bg-white/5 border border-white/10 rounded-lg px-3 py-2 mb-3">
-                  <span className="text-[10px] uppercase text-gray-500 block mb-1 font-mono font-medium tracking-[0.14em]">Employee's Answer</span>
-                  {answer.user_answer || <em className="text-gray-500">No answer provided</em>}
+                <div className="mb-3 rounded-none border border-line-light bg-paper px-3 py-3 text-sm leading-relaxed text-ink">
+                  <span className="type-instrument mb-2 block text-ink-2">Employee's Answer</span>
+                  {answer.user_answer || <em className="text-ink-2">No answer provided</em>}
                 </div>
                 {/* Expected answer hint (for grading reference) */}
                 {answer.correct_answer && answer.correct_answer !== 'MANUAL_GRADE' && (
-                  <div className="text-xs text-emerald-400/80 bg-emerald-500/10 border border-emerald-500/20 rounded px-2 py-1.5 mb-3">
+                  <div className="mb-3 rounded-none border border-line-light bg-ink/5 px-3 py-3 text-sm text-ink-2">
                     <span className="font-medium">Reference answer:</span> {answer.correct_answer}
                   </div>
                 )}
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() => handleGrade(answer.question_id, true)}
-                    className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                    className={`${controlBase} flex items-center gap-2 ${
                       grades[answer.question_id]?.is_correct === true
-                        ? "bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/50"
-                        : "bg-white/5 text-gray-400 hover:bg-emerald-500/10 hover:text-emerald-400"
+                        ? "border-ember bg-ember/10 text-ember"
+                        : "border-line-light bg-transparent text-ink-2 hover:border-ink/50 hover:bg-ink/5 hover:text-ink"
                     }`}
                   >
-                    <CheckCircle className="h-3.5 w-3.5" />
+                    <CheckCircle className="h-4 w-4" aria-hidden />
                     Correct
                   </button>
                   <button
                     type="button"
                     onClick={() => handleGrade(answer.question_id, false)}
-                    className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                    className={`${controlBase} flex items-center gap-2 ${
                       grades[answer.question_id]?.is_correct === false
-                        ? "bg-red-500/20 text-red-400 ring-1 ring-red-500/50"
-                        : "bg-white/5 text-gray-400 hover:bg-red-500/10 hover:text-red-400"
+                        ? "border-ember bg-ember/10 text-ember"
+                        : "border-line-light bg-transparent text-ink-2 hover:border-ink/50 hover:bg-ink/5 hover:text-ink"
                     }`}
                   >
-                    <XCircle className="h-3.5 w-3.5" />
+                    <XCircle className="h-4 w-4" aria-hidden />
                     Incorrect
                   </button>
                 </div>
@@ -235,7 +258,7 @@ function ReviewCard({ review }: { review: PendingReview }) {
                   placeholder="Optional notes..."
                   value={grades[answer.question_id]?.admin_notes ?? ""}
                   onChange={(e) => handleNotes(answer.question_id, e.target.value)}
-                  className="mt-2 w-full rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs text-white placeholder-gray-500 focus-visible:border-emerald-500/50 focus:outline-none"
+                  className="mt-3 min-h-11 w-full rounded-none border border-line-light bg-paper px-3 py-3 text-base text-ink placeholder:text-ink-2 focus:border-ember focus-visible:outline-ember"
                 />
               </div>
             ))}
@@ -246,7 +269,7 @@ function ReviewCard({ review }: { review: PendingReview }) {
               type="button"
               onClick={handleSubmit}
               disabled={!allGraded || gradeShortAnswers.isPending}
-              className="rounded-lg bg-emerald-500/20 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/30 disabled:opacity-50 disabled:cursor-not-allowed transition"
+              className={`${controlBase} w-full border-ember bg-ember px-4 font-semibold text-white hover:bg-[#E63700] sm:w-auto`}
             >
               {gradeShortAnswers.isPending ? "Submitting..." : "Submit Grades"}
             </button>
@@ -265,22 +288,18 @@ function SectionHeader({
   prefersReducedMotion: boolean;
 }) {
   return (
-    <div className="mb-2 flex items-center gap-2 sm:mb-3 sm:gap-4">
+    <div className="mb-4 flex min-w-0 items-center gap-3">
       <motion.div
-        className="flex shrink-0 items-center justify-center"
+        className="h-2 w-2 shrink-0 border border-current text-bone-2"
         aria-hidden
-        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-      >
-        <BrandMark size={52} />
-      </motion.div>
-      <h2
-        className="text-base font-semibold tracking-tight text-transparent bg-clip-text sm:text-lg"
-        style={SECTION_TITLE_STYLE}
-      >
+        initial={false}
+        animate={{ opacity: 1 }}
+        transition={{ duration: prefersReducedMotion ? 0 : 0.15 }}
+      />
+      <h2 className="type-instrument text-bone-2">
         {title}
       </h2>
+      <span aria-hidden="true" className="h-px min-w-3 flex-1 bg-line-dark" />
     </div>
   );
 }
@@ -345,7 +364,7 @@ function ManageAccessModal({
 
   return (
     <div style={{ zIndex: Z.modal }}
-      className="fixed inset-0 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 flex items-center justify-center bg-void/80 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="manage-access-title"
@@ -353,49 +372,50 @@ function ManageAccessModal({
       onKeyDown={handleKeyDown}
     >
       <div
-        className={`${cardBase} w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden`}
+        className={`${cardBase} flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col overflow-hidden [overflow-wrap:anywhere]`}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3 sm:px-6">
-          <h3 id="manage-access-title" className="text-base font-semibold text-white">
+        <FrameTicks />
+        <div className="flex items-start justify-between gap-3 border-b border-line-dark px-4 py-4 sm:px-6">
+          <h3 id="manage-access-title" className="type-novel min-w-0 text-xl leading-tight text-bone">
             Manage access: {cert.name}
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-gray-400 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+            className={`${controlBase} min-w-11 shrink-0 border-line-dark p-3 text-bone-2 hover:bg-surface-3 hover:text-bone`}
             aria-label="Close"
           >
             <X className="h-5 w-5" aria-hidden />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 space-y-4">
-          <p className="text-sm text-emerald-100/90">
+        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
+          <p className="text-sm leading-relaxed text-bone-2">
             By default only admins have access. Grant access to all users, or add individual users below.
           </p>
 
-          <div className="rounded-lg border border-white/10 bg-black/20 p-3">
-            <h4 className="mb-2 text-sm font-medium text-white">Access for all users</h4>
+          <div className="rounded-none border border-line-dark bg-surface-2 p-4">
+            <h4 className="type-instrument mb-3 text-bone">Access for all users</h4>
             {allowAllUsers ? (
-              <p className="text-sm text-emerald-100/80 mb-2">All authenticated users can access this certification.</p>
+              <p className="mb-3 text-sm text-bone-2">All authenticated users can access this certification.</p>
             ) : (
-              <p className="text-sm text-emerald-100/80 mb-2">Only admins and individually granted users can access.</p>
+              <p className="mb-3 text-sm text-bone-2">Only admins and individually granted users can access.</p>
             )}
             <button
               type="button"
               disabled={setAllowAllPending}
               onClick={() => onSetAllowAllUsers(!allowAllUsers)}
-              className="min-h-[44px] rounded-lg px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:opacity-60 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30"
+              className={`${controlBase} w-full border-line-dark bg-transparent py-3 text-bone hover:border-bone/40 hover:bg-surface-3`}
             >
               {allowAllUsers ? "Revoke access from all users (except admins)" : "Grant access to all users"}
             </button>
           </div>
 
           <div>
-            <h4 className="mb-2 text-sm font-medium text-white">Individual grantees</h4>
+            <h4 className="type-instrument mb-3 text-bone">Individual grantees</h4>
             {grantsForCert.length === 0 ? (
-              <p className="text-sm text-emerald-100/80">No individual grants. Use &quot;Grant access to all users&quot; or add users below.</p>
+              <p className="border border-dashed border-line-dark p-4 text-sm text-bone-2">No individual grants. Use &quot;Grant access to all users&quot; or add users below.</p>
             ) : (
               <ul className="space-y-2">
                 {grantsForCert.map((g) => {
@@ -404,19 +424,19 @@ function ManageAccessModal({
                   return (
                     <li
                       key={g.user_id}
-                      className="flex min-h-[44px] items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm"
+                      className="flex min-h-11 flex-wrap items-center justify-between gap-3 rounded-none border border-line-dark bg-surface-2 px-3 py-3 text-sm"
                     >
-                      <div>
-                        <p className="font-medium text-white">{name}</p>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium text-bone">{name}</p>
                         {user?.email && (
-                          <p className="text-xs text-emerald-100/80">{user.email}</p>
+                          <p className="text-xs text-bone-2">{user.email}</p>
                         )}
                       </div>
                       <button
                         type="button"
                         onClick={() => handleRevoke(g.user_id)}
                         disabled={revokePending}
-                        className="min-h-[44px] rounded-lg px-3 py-2 text-xs font-medium text-amber-300 hover:bg-amber-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+                        className={`${controlBase} shrink-0 border-line-dark text-bone-2 hover:border-bone/40 hover:bg-surface-3 hover:text-bone`}
                       >
                         Revoke
                       </button>
@@ -428,33 +448,33 @@ function ManageAccessModal({
           </div>
 
           <div>
-            <h4 className="mb-2 text-sm font-medium text-white">Grant access</h4>
+            <h4 className="type-instrument mb-3 text-bone">Grant access</h4>
             <input
               type="search"
               value={userSearch}
               onChange={(e) => onUserSearchChange(e.target.value)}
               placeholder="Search by name or email..."
               aria-label="Search users to grant access"
-              className="mb-2 w-full min-h-[44px] rounded-lg border border-white/20 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-gray-500 focus-visible:border-emerald-500/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30"
+              className="mb-3 min-h-11 w-full rounded-none border border-line-dark bg-void px-3 py-3 text-base text-bone placeholder:text-bone-3 focus:border-ember focus-visible:outline-ember [color-scheme:dark]"
             />
-            <ul className="max-h-48 overflow-y-auto space-y-1 rounded-lg border border-white/10 bg-black/20 p-2">
+            <ul className="max-h-48 space-y-px overflow-y-auto rounded-none border border-line-dark bg-void p-2">
               {usersToShow.slice(0, 20).map((u) => (
                 <li key={u.user_id}>
                   <button
                     type="button"
                     onClick={() => onGrant(u.user_id)}
                     disabled={grantPending}
-                    className="flex w-full min-h-[44px] items-center justify-between gap-2 rounded px-3 py-2 text-left text-sm text-white hover:bg-emerald-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+                    className={`${controlBase} flex w-full items-center justify-between gap-3 border-transparent py-3 text-left text-bone hover:border-line-dark hover:bg-surface-3`}
                   >
                     <span className="truncate">
                       {u.full_name ?? u.email ?? u.user_id.slice(0, 8)}
                     </span>
-                    <UserPlus className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden />
+                    <UserPlus className="h-4 w-4 shrink-0 text-bone-2" aria-hidden />
                   </button>
                 </li>
               ))}
               {usersToShow.length === 0 && (
-                <li className="px-3 py-2 text-sm text-emerald-100/80">
+                <li className="px-3 py-3 text-sm text-bone-2">
                   {userSearch.trim() ? "No matching users" : "All users already granted or no users."}
                 </li>
               )}
@@ -467,9 +487,9 @@ function ManageAccessModal({
 }
 
 export default function AdminCertifications() {
-  const { data: types, isLoading: typesLoading } = useCertificationTypes();
-  const { data: stats, isLoading: statsLoading } = useCertificationCompletionStats();
-  const { data: expiring, isLoading: matrixLoading } = useUserCertificationMatrix({
+  const { data: types, isLoading: typesLoading, error: typesError } = useCertificationTypes();
+  const { data: stats, isLoading: statsLoading, error: statsError } = useCertificationCompletionStats();
+  const { data: expiring, isLoading: matrixLoading, error: matrixError } = useUserCertificationMatrix({
     compliance_status: "expiring_soon",
   });
   const { data: allGrants } = useAllCertificationGrants();
@@ -477,7 +497,7 @@ export default function AdminCertifications() {
   const grantAccess = useGrantCertificationAccess();
   const revokeAccess = useRevokeCertificationAccess();
   const setAllowAllUsers = useSetCertificationAllowAllUsers();
-  const { data: pendingReviews, isLoading: reviewsLoading } = usePendingCertificationReviews();
+  const { data: pendingReviews, isLoading: reviewsLoading, error: reviewsError } = usePendingCertificationReviews();
 
   const [manageCert, setManageCert] = useState<CertificationType | null>(null);
   const [userSearch, setUserSearch] = useState("");
@@ -551,23 +571,57 @@ export default function AdminCertifications() {
   );
 
   return (
-    <DashboardLayout title="Certification Management">
-      <div className="mx-auto max-w-3xl space-y-5 px-3 sm:space-y-8 sm:px-4">
-        <p className="text-sm text-emerald-100/90">
-          Track certifications, run practical evaluations, and manage who can access tests and study
-          guides.
-        </p>
+    <DashboardLayout title="Certification Management" pageHeading>
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-8 pb-8 text-bone [overflow-wrap:anywhere] sm:space-y-10">
+        <header className="relative border-b border-line-dark py-6 sm:py-10">
+          <div className="type-instrument mb-5 flex flex-wrap items-center justify-between gap-3 text-bone-2">
+            <span>ATTS / Credential control</span>
+            <span className="inline-flex items-center gap-2">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-verdant-500" />
+              Training operations
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-6">
+            <div className="min-w-0 max-w-3xl">
+              <h1 className="type-novel text-[clamp(2rem,5vw,4.5rem)] leading-[0.98] tracking-[-0.04em] text-bone">
+                Certification <span className="font-editorial font-normal italic">Management</span>
+              </h1>
+              <p className="mt-5 max-w-xl text-sm leading-relaxed text-bone-2 sm:text-base">
+                Track certifications, run practical evaluations, and manage who can access tests and study
+                guides.
+              </p>
+            </div>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 180 160" fill="none" className="hidden h-40 w-44 shrink-0 text-blueprint lg:block">
+              <path d="M8 20H172M8 140H172M20 8V152M160 8V152" stroke="currentColor" strokeOpacity="0.25" strokeDasharray="2 5" />
+              <path d="M46 24H116L140 48V132H46V24ZM116 24V48H140M62 48H100M62 62H124M62 76H112" stroke="currentColor" />
+              <path d="M106 106L116 128L105 124L100 134L90 112M90 106L80 128L80 116L68 120L78 98" stroke="currentColor" />
+              <circle cx="92" cy="99" r="18" stroke="currentColor" />
+              <path d="M84 99L90 105L101 93M6 20H14M20 4V12M156 140H164M160 148V156" stroke="currentColor" />
+            </svg>
+          </div>
+        </header>
+
+        {(typesError || statsError || matrixError || reviewsError) && (
+          <div role="alert" className="relative border border-danger/50 bg-surface-1 p-5 text-sm text-bone">
+            <FrameTicks />
+            <p className="type-instrument mb-2 flex items-center gap-2 text-danger">
+              <AlertTriangle className="h-4 w-4" aria-hidden /> Data unavailable
+            </p>
+            Some certification information could not load. Check your connection and reload to try again.
+          </div>
+        )}
 
         {/* Pending Reviews Section */}
         {!reviewsLoading && (pendingReviews?.length ?? 0) > 0 && (
-          <section className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 sm:p-6">
-            <div className="mb-3 flex items-center gap-2">
-              <Clock className="h-5 w-5 text-amber-400" aria-hidden />
-              <h2 className="text-base font-semibold text-amber-400 sm:text-lg">
+          <section className={`${cardBase} border-t-ember p-4 sm:p-6`}>
+            <FrameTicks />
+            <div className="mb-3 flex items-center gap-3">
+              <Clock className="h-5 w-5 text-ember" aria-hidden />
+              <h2 className="type-instrument text-bone">
                 Pending Reviews ({pendingReviews?.length})
               </h2>
             </div>
-            <p className="mb-3 text-sm text-amber-100/80">
+            <p className="mb-5 text-sm text-bone-2">
               Grade written responses from certification tests.
             </p>
             <div className="space-y-2">
@@ -578,18 +632,23 @@ export default function AdminCertifications() {
           </section>
         )}
 
-        {statsLoading ? null : stats?.length ? (
+        {statsLoading ? <LoadingPanel label="Loading completion stats" /> : stats?.length ? (
           <section className={cardBase + " p-4 sm:p-6"}>
+            <FrameTicks />
             <SectionHeader title="Completion stats" prefersReducedMotion={prefersReducedMotion} />
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-px border border-line-dark bg-line-dark sm:grid-cols-2 xl:grid-cols-3">
               {stats.map((s) => (
                 <div
                   key={s.certification_type_id}
-                  className="rounded-lg border border-white/10 bg-black/20 p-3"
+                  className="min-w-0 bg-surface-2 p-5"
                 >
-                  <p className="font-medium text-white">{s.certification_name}</p>
-                  <p className="mt-1 text-xs text-emerald-100/80">
-                    {s.passed_users} passed / {s.total_attempts} attempts
+                  <p className="type-instrument min-h-8 text-bone-2">{s.certification_name}</p>
+                  <p className="mt-4 flex flex-wrap items-baseline gap-3">
+                    <span className="type-numeric text-[clamp(2rem,4vw,3rem)] leading-none text-bone">{s.passed_users}</span>
+                    <span className="type-instrument text-bone-2">passed</span>
+                  </p>
+                  <p className="mt-4 text-sm tabular-nums text-bone-2">
+                    {s.total_attempts} attempts
                     {s.avg_passing_score != null && ` · avg ${s.avg_passing_score}%`}
                   </p>
                 </div>
@@ -598,32 +657,33 @@ export default function AdminCertifications() {
           </section>
         ) : null}
 
-        {matrixLoading ? null : (expiring?.length ?? 0) > 0 ? (
-          <section className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 sm:p-6">
-            <div className="mb-2 flex items-center gap-2 sm:mb-3">
-              <AlertTriangle className="h-5 w-5 text-amber-400" aria-hidden />
-              <h2 className="text-base font-semibold text-amber-400 sm:text-lg">
+        {matrixLoading ? <LoadingPanel label="Loading renewal schedule" /> : (expiring?.length ?? 0) > 0 ? (
+          <section className={`${cardBase} p-4 sm:p-6`}>
+            <FrameTicks />
+            <div className="mb-4 flex items-center gap-3">
+              <AlertTriangle className="h-5 w-5 shrink-0 text-ember" aria-hidden />
+              <h2 className="type-instrument text-bone">
                 Expiring within 30 days
               </h2>
             </div>
-            <ul className="space-y-2">
+            <ul className={`${paperBase} divide-y divide-line-light`}>
               {expiring!.slice(0, 15).map((r, i) => (
                 <li
                   key={`${r.user_id}-${r.certification_type_id}-${i}`}
-                  className="flex min-h-[44px] flex-col justify-center gap-0.5 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm"
+                  className="flex min-h-11 min-w-0 flex-col justify-center gap-2 px-4 py-4 text-sm"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-white">
+                  <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-4">
+                    <span className="min-w-0 text-ink">
                       {r.full_name ?? "Unknown"} · {r.certification_name}
                     </span>
                     {r.expires_at && (
-                      <span className="text-xs text-amber-400">
+                      <span className="type-instrument shrink-0 border border-line-light px-2 py-1 text-ink">
                         {new Date(r.expires_at).toLocaleDateString()}
                       </span>
                     )}
                   </div>
                   {r.reviewed_by != null && r.reviewed_by_name != null && r.reviewed_at && (
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-ink-2">
                       Graded by {r.reviewed_by_name} on{" "}
                       {new Date(r.reviewed_at).toLocaleDateString()}
                     </p>
@@ -632,40 +692,41 @@ export default function AdminCertifications() {
               ))}
             </ul>
             {(expiring?.length ?? 0) > 15 && (
-              <p className="mt-2 text-xs text-emerald-100/70">
+              <p className="type-instrument mt-4 text-bone-2">
                 +{(expiring?.length ?? 0) - 15} more
               </p>
             )}
           </section>
         ) : null}
 
-        <section>
-          <SectionHeader title="Certifications" prefersReducedMotion={prefersReducedMotion} />
-          <p className="mb-3 text-sm text-emerald-100/90">
+        <section className="min-w-0">
+          <SectionHeader title="Test & study guide access" prefersReducedMotion={prefersReducedMotion} />
+          <p className="mb-5 text-sm text-bone-2">
             Manage who can access each certification test and study guide.
           </p>
           {typesLoading ? (
-            <div className={`${cardBase} p-6 text-center text-emerald-200`}>Loading…</div>
+            <LoadingPanel label="Loading certifications" />
           ) : types?.length ? (
-            <div className="space-y-2 sm:space-y-3">
+            <div className={`${paperBase} divide-y divide-line-light`}>
+              <FrameTicks />
               {types.map((cert) => {
                 const allowAll = cert.allow_all_users === true;
                 const grantCount = grantsByCert.get(cert.id)?.length ?? 0;
                 return (
                   <div
                     key={cert.id}
-                    className={`${cardBase} flex min-h-[44px] flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4`}
+                    className="flex min-h-11 min-w-0 flex-col gap-5 bg-paper p-5 transition-colors hover:bg-paper-2 motion-reduce:transition-none md:flex-row md:items-center md:justify-between md:gap-6 md:p-6"
                   >
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/20">
-                        <Award className="h-5 w-5 text-amber-400" aria-hidden />
+                    <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-4">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line-light text-ink-2">
+                        <Award className="h-5 w-5" aria-hidden />
                       </div>
                       <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="font-medium text-white">{cert.name}</p>
+                        <div className="flex flex-col items-start gap-2 md:flex-row md:flex-wrap md:items-center">
+                          <p className="text-lg font-semibold leading-tight text-ink">{cert.name}</p>
                           {allowAll ? (
                             <span
-                              className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-medium text-emerald-300"
+                              className="type-instrument inline-flex items-center gap-2 rounded-none border border-line-light px-2 py-1 text-ink"
                               title="All users can access"
                             >
                               <Unlock className="h-3 w-3" aria-hidden />
@@ -673,7 +734,7 @@ export default function AdminCertifications() {
                             </span>
                           ) : (
                             <span
-                              className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-medium text-amber-300"
+                              className="type-instrument inline-flex items-center gap-2 rounded-none border border-line-light px-2 py-1 text-ink"
                               title="Only admins and granted users"
                             >
                               <Lock className="h-3 w-3" aria-hidden />
@@ -681,7 +742,7 @@ export default function AdminCertifications() {
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-emerald-100/80">
+                        <p className="mt-3 text-sm tabular-nums text-ink-2">
                           {cert.question_count ?? "—"} questions · {cert.passing_score}% pass
                         </p>
                       </div>
@@ -692,7 +753,7 @@ export default function AdminCertifications() {
                         setManageCert(cert);
                         setUserSearch("");
                       }}
-                      className="flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-200 hover:bg-emerald-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+                      className={`${controlBase} flex w-full shrink-0 items-center justify-center gap-2 border-line-light bg-transparent px-4 text-ink hover:border-ink/50 hover:bg-ink/5 md:w-auto`}
                     >
                       Manage access
                     </button>
@@ -701,8 +762,10 @@ export default function AdminCertifications() {
               })}
             </div>
           ) : (
-            <div className={`${cardBase} p-6 text-center text-emerald-200`}>
-              No certifications configured.
+            <div className={`${paperBase} p-6 sm:p-8`}>
+              <FrameTicks />
+              <Award className="mb-5 h-7 w-7 text-ink-2" aria-hidden />
+              {typesError ? "Certification list unavailable." : "No certifications configured."}
             </div>
           )}
         </section>

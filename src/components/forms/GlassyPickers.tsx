@@ -11,38 +11,21 @@ import { cn } from "../../lib/utils";
 type PickerValueFormatter = (value: string) => string;
 type PickerVariant = "emerald" | "ember" | "gold";
 
-// Theme configurations for different variants
+// Keep the public variant names compatible with existing forms. Every variant
+// shares the paper field treatment and the global square ember focus outline.
+const PAPER_FIELD_STYLES = {
+  iconColor: "text-ink-2",
+  focusRing: "focus-visible:ring-ember",
+  helperHighlight: "text-ink",
+  badge: "text-ink-2",
+  border: "border-line-light",
+  hoverBorder: "hover:border-ink-2",
+};
+
 const VARIANT_STYLES = {
-  emerald: {
-    iconColor: "text-emerald-300",
-    focusRing: "focus-visible:ring-emerald-400/70",
-    shadow: "shadow-[0_0_20px_rgba(47,164,90,0.15)]",
-    background: "radial-gradient(circle at 50% 50%, rgba(0,0,0, 1) 0%, rgba(18,72,42, 1) 100%)",
-    helperHighlight: "text-emerald-200",
-    badge: "text-emerald-200",
-    border: "border-white/10",
-    hoverBorder: "hover:border-emerald-500/30",
-  },
-  ember: {
-    iconColor: "text-amber-400",
-    focusRing: "focus-visible:ring-amber-500/50",
-    shadow: "shadow-[0_0_20px_rgba(174,219,63,0.12)]",
-    background: "linear-gradient(135deg, rgba(4,6,5, 1) 0%, rgba(46,61,14, 1) 50%, rgba(18,26,21, 1) 100%)",
-    helperHighlight: "text-amber-300",
-    badge: "text-amber-300",
-    border: "border-amber-500/25",
-    hoverBorder: "hover:border-amber-400/40",
-  },
-  gold: {
-    iconColor: "text-[#F4F7F2]",
-    focusRing: "focus-visible:ring-[#F4F7F2]/60",
-    shadow: "shadow-[0_0_20px_rgba(221,255,133,0.15)]",
-    background: "radial-gradient(ellipse at 30% 30%, rgba(18,26,21, 0.95) 0%, rgba(11,16,13, 1) 60%, rgba(4,6,5, 1) 100%)",
-    helperHighlight: "text-[#E4EAE1]",
-    badge: "text-[#F4F7F2]",
-    border: "border-[#F4F7F2]/30",
-    hoverBorder: "hover:border-[#F4F7F2]/50",
-  },
+  emerald: PAPER_FIELD_STYLES,
+  ember: PAPER_FIELD_STYLES,
+  gold: PAPER_FIELD_STYLES,
 };
 
 interface BasePickerProps
@@ -89,7 +72,7 @@ const BasePicker = forwardRef<HTMLInputElement, InternalPickerProps>(
       typeof rest.value === "string" ? rest.value : rest.value?.toString();
     const formattedValue =
       value && displayValueFormatter ? displayValueFormatter(value) : undefined;
-    
+
     // Get theme styles based on variant
     const theme = VARIANT_STYLES[variant];
 
@@ -99,20 +82,21 @@ const BasePicker = forwardRef<HTMLInputElement, InternalPickerProps>(
     };
 
     return (
-      <div className={cn("space-y-1 sm:space-y-2", containerClassName)}>
+      <div className={cn("min-w-0 space-y-1.5 bg-paper text-ink [--canopy-disabled-text:var(--ink-2)]", containerClassName)}>
         {label && (
           <label
             htmlFor={inputId}
             className={cn(
-              "text-xs sm:text-sm font-medium text-white/80 tracking-wide",
+              "block font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-2",
               labelClassName
             )}
           >
             {label}
+            {rest.required && <span className="ml-0.5 text-ember">*</span>}
           </label>
         )}
         <div className="relative group">
-          <div className={cn("pointer-events-none absolute left-3 sm:left-4 top-1/2 -translate-y-1/2", theme.iconColor)}>
+          <div aria-hidden="true" className={cn("pointer-events-none absolute left-3 top-1/2 -translate-y-1/2", theme.iconColor)}>
             <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </div>
           <input
@@ -122,25 +106,22 @@ const BasePicker = forwardRef<HTMLInputElement, InternalPickerProps>(
             type={pickerType}
             onChange={handleChange}
             className={cn(
-              "w-full rounded-xl sm:rounded-leaf-sm border px-9 sm:px-12 py-2 sm:py-3 text-xs sm:text-sm text-white placeholder:text-gray-500 focus:outline-none focus-visible:ring-2 focus-visible:border-transparent transition-all [color-scheme:dark]",
+              "min-h-11 w-full min-w-0 rounded-none border bg-paper py-2.5 pl-9 pr-3 text-base text-ink placeholder:text-ink-2 transition-colors motion-reduce:transition-none focus-visible:border-ember focus-visible:ring-2 motion-reduce:transition-none sm:text-sm [color-scheme:light]",
+              pickerType === "time" && value && "pr-12",
               theme.border,
               theme.hoverBorder,
               theme.focusRing,
-              theme.shadow,
               className
             )}
-            style={{
-              background: theme.background,
-            }}
           />
           {value && pickerType === "time" && (
-            <div className={cn("pointer-events-none absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 text-[0.5rem] sm:text-[0.6rem] uppercase tracking-[0.3em]", theme.badge)}>
+            <div className={cn("pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] uppercase tracking-[0.12em]", theme.badge)}>
               24H
             </div>
           )}
         </div>
         {(helperText || formattedValue) && (
-          <p className="text-[10px] sm:text-xs text-gray-400">
+          <p className="text-sm leading-relaxed text-ink-2">
             {formattedValue ? (
               <>
                 <span className={cn("font-semibold", theme.helperHighlight)}>

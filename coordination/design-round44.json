@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "concurrency": 4,
+  "contract": "coordination/design-contract-r44.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "dash-a-r44",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 44 expansion: restyle the Mechanic and Foreman role dashboards to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r44.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/pages/mechanic/MechanicDashboard.tsx, src/pages/foreman/ForemanDashboard.tsx and src/pages/admin/AdminDashboard.tsx (visual reference) first.\n\nEdit ONLY MechanicDashboard.tsx and ForemanDashboard.tsx.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface panels + hairlines, warm paper for documents/lists, 4-corner ticks, .type-novel/italic-serif single header, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection), neutral secondary buttons, blueprint info only, verdant status dots ONLY (no green fills/glow), danger errors, square corners; NO gradients, glow, rounded-xl/full pills, backdrop-blur.\n2) Restyle role hero/welcome strip, KPI/stat cards (.type-numeric), quick action tiles, task lists/cards, empty/loading skeletons (lit)/error states; mobile 390x844 single-column reflow, 16-20px gutters, 44px targets, no overflow; first content visible early.\n3) Keep EVERY hook/query/component import/handler/id/aria/testid/route/copy intent exactly; no data/logic changes; reduced-motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r44.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/mechanic/MechanicDashboard.tsx",
+        "src/pages/foreman/ForemanDashboard.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/mechanic/MechanicDashboard.tsx",
+        "src/pages/foreman/ForemanDashboard.tsx"
+      ]
+    },
+    {
+      "id": "dash-b-r44",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 44 expansion: restyle General Foreman, Safety Officer dashboards and the main Dashboard to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r44.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/pages/general-foreman/GeneralForemanDashboard.tsx, src/pages/safety-officer/SafetyOfficerDashboard.tsx, src/pages/Dashboard.tsx and src/pages/admin/AdminDashboard.tsx (reference) first.\n\nEdit ONLY GeneralForemanDashboard.tsx, SafetyOfficerDashboard.tsx, Dashboard.tsx.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface panels + hairlines, warm paper for documents/lists, 4-corner ticks, .type-novel/italic-serif single header, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection), neutral secondary buttons, blueprint info only, verdant status dots ONLY, danger errors, square corners; NO gradients/glow/rounded-xl/pills/lime fills.\n2) Restyle role hero/welcome strip, KPI/stat cards (.type-numeric), quick actions, schedule/crew/compliance widgets, loading skeletons lit, empty/error states; mobile 390x844 single-column reflow, 16-20px gutters, 44px targets, no overflow; first content early.\n3) Keep EVERY hook/query/component import/handler/id/aria/testid/route/copy intent exactly; no data/logic changes; reduced-motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r44.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/general-foreman/GeneralForemanDashboard.tsx",
+        "src/pages/safety-officer/SafetyOfficerDashboard.tsx",
+        "src/pages/Dashboard.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/general-foreman/GeneralForemanDashboard.tsx",
+        "src/pages/safety-officer/SafetyOfficerDashboard.tsx",
+        "src/pages/Dashboard.tsx"
+      ]
+    },
+    {
+      "id": "certrest-r44",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 44 expansion: restyle the remaining certification sections/modals to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r44.md, docs/design/design-system.md, src/index.css, WorkerQualificationsSection.tsx, ExternalCertTypesManager.tsx, ExternalCertModal.tsx, GrantCertAccessModal.tsx, WorkerQualificationsImportModal.tsx and CertificationsHub.tsx (reference) first.\n\nEdit ONLY those five files.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface panels + hairlines, warm paper for tables/document/forms, 4-corner ticks, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; no solid ember except primary CTA leaf), neutral secondary buttons, blueprint info only, verdant status dots only (no lime/emerald/green fills), danger errors, dashed disabled, square corners; no rounded-xl/full/pill/gradient/glow.\n2) Tables/lists: paper rows with square hairline status chips and readable contrast; modals/drawers: opaque void/paper + ticks + hairline (no translucent bleed), action rows aligned to text; selects/dates styled square with inset ChevronDown pr-9; loading skeleton lit; empty/error states; mobile 390x844 card reflow 44px targets no overflow.\n3) Keep EVERY hook/query/mutation/handler/id/aria/testid/file import/preview logic exactly; no data changes; reduced-motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r44.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/components/admin/certifications/WorkerQualificationsSection.tsx",
+        "src/components/admin/certifications/ExternalCertTypesManager.tsx",
+        "src/components/admin/certifications/ExternalCertModal.tsx",
+        "src/components/admin/certifications/GrantCertAccessModal.tsx",
+        "src/components/admin/certifications/WorkerQualificationsImportModal.tsx",
+        "src/pages/admin/CertificationsHub.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/components/admin/certifications/WorkerQualificationsSection.tsx",
+        "src/components/admin/certifications/ExternalCertTypesManager.tsx",
+        "src/components/admin/certifications/ExternalCertModal.tsx",
+        "src/components/admin/certifications/GrantCertAccessModal.tsx",
+        "src/components/admin/certifications/WorkerQualificationsImportModal.tsx"
+      ]
+    },
+    {
+      "id": "adminpolish-r44",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 44 admin shell/polish from round-42a grader notes (Opus D4=3): content left edges vary (60/76/84/108px) while header logo starts at 92px; Users has dead gap under eyebrow, uneven filter padding, dense row actions; Telemetry warning is a 16-row bullet list leaving the panel empty; Certifications stacks four full-width stat rows + full-width refresh on mobile; Add Site wraps alone; RTO selects lack chevrons; mobile admin gutters ~40px. Read coordination/design-contract-r44.md, src/index.css, src/layouts/DashboardLayout.tsx, src/components/canopy/InstrumentBar.tsx, AdminUsers.tsx, AdminUsersHub.tsx, AdminRTO.tsx, AdminTelemetry.tsx, CertificationsHub.tsx, AdminWorkSites.tsx first.\n\nEdit ONLY those eight files.\n\n1) Shared shell alignment: make DashboardLayout main content wrapper and InstrumentBar inner container use the SAME horizontal padding/max-width (max-w-[1320px] mx-auto px-5 sm:px-8) so header logo/controls and all page left/right edges align; remove page-level horizontal margins/padding that double up (pages should not add extra outer max-width narrower than 1320 or extra px-10 on mobile). Ensure admin pages fill the shared container (allow profile/settings widths if intentionally narrower? No \u2014 unify all to shared 1320 content inside shared padding; inner cards handle readability). Mobile gutters 16-20px everywhere.\n2) AdminUsers/AdminUsersHub: remove dead vertical gap between eyebrow ('ADMIN \u2022 DIRECTORY') and description; align 'Email Recipients' action with stats row; even filter card top/bottom padding; collapse row Edit Role/Edit Experience/Block/Delete into a compact action group/overflow menu that fits one row and visually separates destructive Delete (danger) \u2014 preserve all handlers/aria/testids.\n3) AdminTelemetry: replace 16-row bullet warning list with a compact multi-column grid (sm:grid-cols-2/3 inside max-h with scroll) or collapsible summary with 'View all (N)' toggle; keep all data.\n4) CertificationsHub mobile: 2x2 stat grid instead of 4 stacked full-width rows; compact refresh icon button in header row (not full-width); no orphaned controls.\n5) AdminWorkSites: keep Add Site with sibling header controls in one row (flex-wrap, whitespace-nowrap, compact full-width mobile pair) so it never wraps alone.\n6) AdminRTO: add custom ChevronDown inset right (pr-9) + styled square selects/date inputs matching Users.\n7) Keep EVERY hook/query/mutation/handler/id/aria/testid/logic exact; only geometry/toggles for warning expansion allowed; reduced motion.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 4 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r44.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/canopy/InstrumentBar.tsx",
+        "src/pages/admin/AdminUsers.tsx",
+        "src/pages/admin/AdminUsersHub.tsx",
+        "src/pages/admin/AdminRTO.tsx",
+        "src/pages/admin/AdminTelemetry.tsx",
+        "src/pages/admin/CertificationsHub.tsx",
+        "src/pages/admin/AdminWorkSites.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/canopy/InstrumentBar.tsx",
+        "src/pages/admin/AdminUsers.tsx",
+        "src/pages/admin/AdminUsersHub.tsx",
+        "src/pages/admin/AdminRTO.tsx",
+        "src/pages/admin/AdminTelemetry.tsx",
+        "src/pages/admin/CertificationsHub.tsx",
+        "src/pages/admin/AdminWorkSites.tsx"
+      ]
+    }
+  ]
+}

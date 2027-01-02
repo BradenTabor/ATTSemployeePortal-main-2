@@ -1,0 +1,5 @@
+# Design contract — round 38 (Telemetry deep restyle, admin header/tab unification, Safety Rewards icons, AdminCertifications)
+
+Spec: docs/design/design-system.md + docs/design/tokens.json. Feedback: round-37 grader notes.
+Ownership: telemetry-r38 = AdminTelemetry.tsx; headers-r38 = AdminUsers.tsx, AdminUserActivity.tsx, AdminComplianceAudit.tsx; safetyrewards-r38 = AdminSafetyRewardsPage.tsx; certs-r38 = AdminCertifications.tsx.
+Invariants: CANOPY/ORBITAL; ember #FF3D00 single solid primary; NO lime/emerald accents (verdant status dots only); neutral secondary buttons; square corners + ticks; warm paper documents; dark chrome; ONE editorial header per page (no duplicate stacked titles); selected tabs/chips = ember border + ember text + ember/10 tint (prefer shared AdminSegmentedControl); styled selects/date inputs matching system; no native select chevrons hugging edge; no emoji; preserve hooks/queries/handlers/ids/aria/testids/routes; reduced-motion; gates = bash scripts/design/check.sh typecheck|lint|unit|build.

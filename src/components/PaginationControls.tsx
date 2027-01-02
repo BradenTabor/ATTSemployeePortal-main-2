@@ -9,27 +9,12 @@ interface PaginationControlsProps {
   pageSize: number;
   onPreviousClick: () => void;
   onNextClick: () => void;
-  label?: string; // e.g., "reports", "users", "items"
+  label?: string;
 }
 
-/**
- * Reusable pagination footer component
- * Use this on any list/history page to show consistent pagination UI
- * 
- * @example
- * ```typescript
- * <PaginationControls
- *   currentPage={currentPage}
- *   totalPages={totalPages}
- *   totalItems={totalReports}
- *   loading={loading}
- *   pageSize={pageSize}
- *   onPreviousClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
- *   onNextClick={() => setCurrentPage(prev => Math. min(totalPages, prev + 1))}
- *   label="reports"
- * />
- * ```
- */
+const navigationButton = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 border border-line-dark bg-surface-2 px-3 py-2 text-sm font-medium text-bone transition-colors hover:border-ember hover:bg-ember/10 hover:text-ember disabled:cursor-not-allowed disabled:border-line-dark disabled:bg-surface-1 disabled:text-bone-2 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
+
+/** Shared, keyboard-accessible pagination for list and history pages. */
 export function PaginationControls({
   currentPage,
   totalPages,
@@ -40,59 +25,49 @@ export function PaginationControls({
   onNextClick,
   label = "items",
 }: PaginationControlsProps) {
-  const startItem = (currentPage - 1) * pageSize + 1;
+  const startItem = totalItems ? (currentPage - 1) * pageSize + 1 : 0;
   const endItem = Math.min(currentPage * pageSize, totalItems || 0);
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
-      className="flex flex-col sm:flex-row items-center justify-between px-6 py-5 rounded-leaf gap-4"
-      style={{
-        background: 'radial-gradient(circle at 50% 50%, rgba(11,16,13, 0.5) 0%, rgba(4,6,5, 1) 0%, rgba(31,122,68, 1) 0%, rgba(18,72,42, 1) 100%)',
-        boxShadow: '0px 4px 25px 8px rgba(0,0,0, 0.85)'
-      }}
+      initial={false}
+      className="relative flex min-w-0 flex-col items-center justify-between gap-4 border border-line-dark bg-surface-1 px-4 py-5 text-bone sm:flex-row sm:px-6"
+      aria-busy={loading}
     >
-      {/* Left: Item Range */}
-      <div className="text-sm text-gray-300 text-center sm:text-left">
-        <span className="font-semibold text-green-400">{startItem}</span>
+      <span aria-hidden="true" className="pointer-events-none absolute -left-px -top-px h-2 w-2 border-l border-t border-bone" />
+      <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -right-px h-2 w-2 border-b border-r border-bone" />
+      <div className="text-center text-sm text-bone-2 sm:text-left" aria-live="polite">
+        <span className="font-mono tabular-nums text-bone">{startItem}</span>
         {" - "}
-        <span className="font-semibold text-green-400">{endItem}</span>
+        <span className="font-mono tabular-nums text-bone">{endItem}</span>
         {" of "}
-        <span className="font-semibold text-green-400">{totalItems || 0}</span>
-        <span className="text-gray-400"> {label}</span>
+        <span className="font-mono tabular-nums text-bone">{totalItems || 0}</span>
+        <span> {label}</span>
       </div>
-
-      {/* Right: Navigation Buttons */}
-      <div className="flex items-center gap-2 hover:scale-105">
+      <div className="flex min-w-0 items-center gap-2">
         <motion.button
           type="button"
-          whileTap={{ scale: 0.95 }}
           disabled={currentPage === 1 || loading}
           onClick={onPreviousClick}
           aria-label="Previous page"
-          className="inline-flex min-h-[44px] items-center justify-center gap-1 px-4 py-2 rounded-lg text-sm font-medium bg-white/5 text-white hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed transition-all border border-white/10 hover:border-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+          className={navigationButton}
         >
-          <ChevronLeft className="w-4 h-4" aria-hidden />
+          <ChevronLeft className="h-4 w-4" aria-hidden />
           <span className="hidden sm:inline">Previous</span>
         </motion.button>
-
-        <div className="px-4 py-2 rounded-lg text-sm font-medium bg-white/5 border border-white/10 text-gray-300 min-w-[100px] text-center">
-          Page <span className="font-semibold text-white">{currentPage}</span> of{" "}
-          <span className="font-semibold text-white hover:scale-105">{totalPages}</span>
+        <div className="px-2 py-2 text-center text-sm tabular-nums text-bone-2" aria-live="polite">
+          Page <span className="font-semibold text-bone">{currentPage}</span> of{" "}
+          <span className="font-semibold text-bone">{totalPages}</span>
         </div>
-
         <motion.button
           type="button"
-          whileTap={{ scale: 0.95 }}
           disabled={currentPage >= totalPages || loading}
           onClick={onNextClick}
           aria-label="Next page"
-          className="inline-flex min-h-[44px] items-center justify-center gap-1 px-4 py-2 rounded-lg text-sm font-medium bg-white/5 text-white hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed transition-all border border-white/10 hover:border-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+          className={navigationButton}
         >
           <span className="hidden sm:inline">Next</span>
-          <ChevronRight className="w-4 h-4" aria-hidden />
+          <ChevronRight className="h-4 w-4" aria-hidden />
         </motion.button>
       </div>
     </motion.div>

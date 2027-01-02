@@ -10,8 +10,8 @@
  */
 
 import { useState, useCallback, memo } from 'react';
-import { motion } from 'framer-motion';
-import { Send, CheckCircle, AlertTriangle, Users, User, Briefcase } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Send, CheckCircle, AlertTriangle, Users, User, Briefcase, ChevronDown, Loader2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabaseClient';
 import { toast } from '../../lib/toast';
@@ -48,6 +48,7 @@ const initialFormState: FormState = {
 };
 
 function AdminNotificationTestComponent() {
+  const reduce = useReducedMotion();
   const { role, user } = useAuth();
   const isAdmin = role === 'admin';
 
@@ -168,25 +169,35 @@ function AdminNotificationTestComponent() {
   // Get target type icon
   const getTargetIcon = (type: NotificationTargetType) => {
     switch (type) {
-      case 'user': return <User className="w-4 h-4" />;
-      case 'all': return <Users className="w-4 h-4" />;
-      case 'role': return <Users className="w-4 h-4" />;
-      case 'crew': return <Briefcase className="w-4 h-4" />;
+      case 'user': return <User aria-hidden="true" className="w-4 h-4" />;
+      case 'all': return <Users aria-hidden="true" className="w-4 h-4" />;
+      case 'role': return <Users aria-hidden="true" className="w-4 h-4" />;
+      case 'crew': return <Briefcase aria-hidden="true" className="w-4 h-4" />;
       default: return null;
     }
   };
 
   return (
-    <div className="relative">
+    <div className="relative mx-auto w-full min-w-0 max-w-[1320px] border border-line-dark bg-surface-1 px-5 py-6 text-bone sm:px-8">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-3">
+        <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+        <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+        <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+        <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+      </span>
+      <div className="mb-6 border-b border-line-dark pb-5">
+        <p className="type-instrument mb-2 text-bone-2">Admin / Notifications</p>
+        <h3 className="type-novel text-2xl text-bone">Notification <span className="italic">test</span></h3>
+      </div>
       {/* Form Container */}
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Title Input */}
         <div className="space-y-2">
           <label 
             htmlFor="notification-title" 
-            className="block text-sm font-semibold text-[#E4EAE1]"
+            className="block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2"
           >
-            Title <span className="text-[#F4F7F2]">*</span>
+            Title <span className="text-bone">*</span>
           </label>
           <input
             id="notification-title"
@@ -196,7 +207,7 @@ function AdminNotificationTestComponent() {
             placeholder="Enter notification title..."
             required
             maxLength={100}
-            className="w-full px-4 py-3 rounded-xl bg-[#121A15]/80 border border-[#F4F7F2]/30 text-[#F4F7F2] placeholder-[#E4EAE1]/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 focus-visible:border-[#F4F7F2]/60 transition-all"
+            className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper px-4 py-3 text-base text-ink placeholder:text-ink-2 focus-visible:outline-ember sm:text-sm [color-scheme:light]"
           />
         </div>
 
@@ -204,9 +215,9 @@ function AdminNotificationTestComponent() {
         <div className="space-y-2">
           <label 
             htmlFor="notification-body" 
-            className="block text-sm font-semibold text-[#E4EAE1]"
+            className="block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2"
           >
-            Body <span className="text-[#E4EAE1]/50">(optional)</span>
+            Body <span className="text-bone-2">(optional)</span>
           </label>
           <textarea
             id="notification-body"
@@ -215,7 +226,7 @@ function AdminNotificationTestComponent() {
             placeholder="Enter notification message..."
             rows={3}
             maxLength={500}
-            className="w-full px-4 py-3 rounded-xl bg-[#121A15]/80 border border-[#F4F7F2]/30 text-[#F4F7F2] placeholder-[#E4EAE1]/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 focus-visible:border-[#F4F7F2]/60 transition-all resize-none"
+            className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper px-4 py-3 text-base text-ink placeholder:text-ink-2 focus-visible:outline-ember sm:text-sm [color-scheme:light] resize-none"
           />
         </div>
 
@@ -225,50 +236,56 @@ function AdminNotificationTestComponent() {
           <div className="space-y-2">
             <label 
               htmlFor="notification-category" 
-              className="block text-sm font-semibold text-[#E4EAE1]"
+              className="block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2"
             >
               Category
             </label>
-            <select
-              id="notification-category"
-              value={formState.category}
-              onChange={(e) => updateField('category', e.target.value as NotificationCategory)}
-              className="w-full px-4 py-3 rounded-xl bg-[#121A15]/80 border border-[#F4F7F2]/30 text-[#F4F7F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 focus-visible:border-[#F4F7F2]/60 transition-all appearance-none cursor-pointer"
-            >
-              {NOTIFICATION_CATEGORIES.map(cat => (
-                <option key={cat.value} value={cat.value}>
-                  {cat.label}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                id="notification-category"
+                value={formState.category}
+                onChange={(e) => updateField('category', e.target.value as NotificationCategory)}
+                className="min-h-11 w-full min-w-0 cursor-pointer appearance-none rounded-none border border-line-light bg-paper px-4 py-3 pr-9 text-base text-ink focus-visible:outline-ember sm:text-sm [color-scheme:light]"
+              >
+                {NOTIFICATION_CATEGORIES.map(cat => (
+                  <option key={cat.value} value={cat.value}>
+                    {cat.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+            </div>
           </div>
 
           {/* Severity Select */}
           <div className="space-y-2">
             <label 
               htmlFor="notification-severity" 
-              className="block text-sm font-semibold text-[#E4EAE1]"
+              className="block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2"
             >
               Severity
             </label>
-            <select
-              id="notification-severity"
-              value={formState.severity}
-              onChange={(e) => updateField('severity', e.target.value as NotificationSeverity)}
-              className="w-full px-4 py-3 rounded-xl bg-[#121A15]/80 border border-[#F4F7F2]/30 text-[#F4F7F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 focus-visible:border-[#F4F7F2]/60 transition-all appearance-none cursor-pointer"
-            >
-              {NOTIFICATION_SEVERITIES.map(sev => (
-                <option key={sev.value} value={sev.value}>
-                  {sev.label}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                id="notification-severity"
+                value={formState.severity}
+                onChange={(e) => updateField('severity', e.target.value as NotificationSeverity)}
+                className="min-h-11 w-full min-w-0 cursor-pointer appearance-none rounded-none border border-line-light bg-paper px-4 py-3 pr-9 text-base text-ink focus-visible:outline-ember sm:text-sm [color-scheme:light]"
+              >
+                {NOTIFICATION_SEVERITIES.map(sev => (
+                  <option key={sev.value} value={sev.value}>
+                    {sev.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+            </div>
           </div>
         </div>
 
         {/* Target Type Selection */}
         <div className="space-y-2">
-          <label className="block text-sm font-semibold text-[#E4EAE1]">
+          <label className="block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2">
             Send To
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -276,14 +293,15 @@ function AdminNotificationTestComponent() {
               <button
                 key={target.value}
                 type="button"
+                aria-pressed={formState.targetType === target.value}
                 onClick={() => {
                   updateField('targetType', target.value);
                   updateField('targetRef', ''); // Reset target ref when type changes
                 }}
-                className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border transition-all ${
+                className={`flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-none border px-2 py-3 transition-colors motion-reduce:transition-none ${
                   formState.targetType === target.value
-                    ? 'bg-[#F4F7F2]/20 border-[#F4F7F2]/60 text-[#F4F7F2]'
-                    : 'bg-[#121A15]/60 border-[#F4F7F2]/20 text-[#E4EAE1]/70 hover:border-[#F4F7F2]/40 hover:bg-[#121A15]/80'
+                    ? 'border-ember bg-ember/10 text-ember'
+                    : 'border-line-dark bg-surface-2 text-bone-2 hover:border-bone/40 hover:bg-surface-3'
                 }`}
               >
                 {getTargetIcon(target.value)}
@@ -296,44 +314,49 @@ function AdminNotificationTestComponent() {
         {/* Conditional Target Ref Input */}
         {formState.targetType === 'role' && (
           <motion.div 
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.1 }}
             className="space-y-2"
           >
             <label 
               htmlFor="notification-role" 
-              className="block text-sm font-semibold text-[#E4EAE1]"
+              className="block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2"
             >
               Select Role
             </label>
-            <select
-              id="notification-role"
-              value={formState.targetRef}
-              onChange={(e) => updateField('targetRef', e.target.value)}
-              required
-              className="w-full px-4 py-3 rounded-xl bg-[#121A15]/80 border border-[#F4F7F2]/30 text-[#F4F7F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 focus-visible:border-[#F4F7F2]/60 transition-all appearance-none cursor-pointer"
-            >
-              <option value="">Choose a role...</option>
-              {TARGETABLE_ROLES.map(role => (
-                <option key={role.value} value={role.value}>
-                  {role.label}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                id="notification-role"
+                value={formState.targetRef}
+                onChange={(e) => updateField('targetRef', e.target.value)}
+                required
+                className="min-h-11 w-full min-w-0 cursor-pointer appearance-none rounded-none border border-line-light bg-paper px-4 py-3 pr-9 text-base text-ink focus-visible:outline-ember sm:text-sm [color-scheme:light]"
+              >
+                <option value="">Choose a role...</option>
+                {TARGETABLE_ROLES.map(role => (
+                  <option key={role.value} value={role.value}>
+                    {role.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+            </div>
           </motion.div>
         )}
 
         {formState.targetType === 'crew' && (
           <motion.div 
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.1 }}
             className="space-y-2"
           >
             <label 
               htmlFor="notification-job" 
-              className="block text-sm font-semibold text-[#E4EAE1]"
+              className="block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2"
             >
               Job ID
             </label>
@@ -344,9 +367,9 @@ function AdminNotificationTestComponent() {
               onChange={(e) => updateField('targetRef', e.target.value)}
               placeholder="Enter job UUID..."
               required
-              className="w-full px-4 py-3 rounded-xl bg-[#121A15]/80 border border-[#F4F7F2]/30 text-[#F4F7F2] placeholder-[#E4EAE1]/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 focus-visible:border-[#F4F7F2]/60 transition-all"
+              className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper px-4 py-3 text-base text-ink placeholder:text-ink-2 focus-visible:outline-ember sm:text-sm [color-scheme:light]"
             />
-            <p className="text-xs text-[#E4EAE1]/50">
+            <p className="text-xs text-bone-2">
               Enter the UUID of the job whose crew should receive this notification
             </p>
           </motion.div>
@@ -355,25 +378,27 @@ function AdminNotificationTestComponent() {
         {/* Result Message */}
         {result && (
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={`p-4 rounded-xl border ${
+            role={result.type === 'error' ? 'alert' : 'status'}
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.1 }}
+            className={`border p-4 ${
               result.type === 'success'
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                : 'bg-red-500/10 border-red-500/30 text-red-300'
+                ? 'border-line-dark bg-surface-2 text-bone'
+                : 'border-danger/40 bg-danger/10 text-danger'
             }`}
           >
             <div className="flex items-start gap-3">
               {result.type === 'success' ? (
-                <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                <CheckCircle aria-hidden="true" className="w-5 h-5 flex-shrink-0 mt-0.5 text-bone-2" />
               ) : (
-                <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                <AlertTriangle aria-hidden="true" className="w-5 h-5 flex-shrink-0 mt-0.5" />
               )}
               <div className="flex-1 min-w-0">
-                <p className="font-medium">{result.message}</p>
+                <p className="break-words font-medium [overflow-wrap:anywhere]">{result.message}</p>
                 {result.type === 'success' && (
-                  <div className="mt-2 text-sm opacity-80 space-y-1">
-                    <p>Event ID: <code className="text-xs bg-black/20 px-1.5 py-0.5 rounded">{result.eventId}</code></p>
+                  <div className="mt-2 space-y-2 text-sm text-bone-2">
+                    <p>Event ID: <code className="break-all border border-line-dark bg-void px-1.5 py-0.5 font-mono text-[11px] text-bone-2">{result.eventId}</code></p>
                     <p>Dispatched: {result.dispatched} | Skipped: {result.skipped}</p>
                   </div>
                 )}
@@ -386,27 +411,23 @@ function AdminNotificationTestComponent() {
         <button
           type="submit"
           disabled={loading || !formState.title.trim()}
-          className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-[#0B100D] bg-gradient-to-r from-[#F4F7F2] via-[#E4EAE1] to-[#F4F7F2] hover:from-[#E4EAE1] hover:via-[#F4F7F2] hover:to-[#E4EAE1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-[#F4F7F2]/20 hover:shadow-[#F4F7F2]/30"
+          className="cta-ember cta-shape-leaf flex min-h-11 w-full items-center justify-center gap-2 border px-6 py-3.5 font-semibold focus-visible:outline-ember disabled:cursor-not-allowed disabled:border-dashed motion-reduce:transition-none"
         >
           {loading ? (
             <>
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-                className="w-5 h-5 border-2 border-[#0B100D]/30 border-t-[#0B100D] rounded-full"
-              />
+              <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin motion-reduce:animate-none" />
               <span>Sending...</span>
             </>
           ) : (
             <>
-              <Send className="w-5 h-5" />
+              <Send aria-hidden="true" className="w-5 h-5" />
               <span>Send Test Notification</span>
             </>
           )}
         </button>
 
         {/* Security Notice */}
-        <p className="text-xs text-[#E4EAE1]/40 text-center">
+        <p className="text-xs leading-relaxed text-bone-2">
           This notification will be processed through the secure admin gateway.
           All actions are logged for audit purposes.
         </p>

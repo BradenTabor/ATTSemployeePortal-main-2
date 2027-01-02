@@ -35,7 +35,6 @@ import {
   X,
 } from "lucide-react";
 import { useModalOverlay } from "../../../hooks/useModalOverlay";
-import { glass } from "../../../lib/glass";
 import { formToast } from "../../../lib/formToast";
 import { useAuth } from "../../../contexts/AuthContext";
 import {
@@ -59,6 +58,19 @@ import {
 
 const RESUME_PATH = "/safety-officer/field-audit";
 
+const PAPER_PANEL = "min-w-0 rounded-none border border-line-light bg-paper p-4 text-ink";
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px z-20 !m-0 text-bone-3">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 interface FieldAuditDetailModalProps {
   auditId: string;
   onClose: () => void;
@@ -71,9 +83,9 @@ interface TimelineTarget {
 }
 
 const RESULT_CHIP: Record<FieldAuditResult, string> = {
-  pass: "border-emerald-500/30 bg-emerald-500/10 text-emerald-200",
-  fail: "border-rose-500/30 bg-rose-500/10 text-rose-200",
-  na: "border-white/10 bg-white/[0.04] text-white/55",
+  pass: "border-line-light bg-paper text-ink",
+  fail: "border-danger bg-paper text-ink",
+  na: "border-line-light bg-paper text-ink-2",
 };
 
 const RESULT_LABEL: Record<FieldAuditResult, string> = {
@@ -110,28 +122,28 @@ function formatSubmittedAt(iso: string): string {
 function RollupBadge({ rollup }: { rollup: RollupCounts }) {
   if (rollup.total === 0) {
     return (
-      <span className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] uppercase text-white/45 font-mono font-medium tracking-[0.14em]">
+      <span className="type-instrument inline-flex items-center rounded-none border border-line-light bg-paper px-2 py-1 text-ink-2">
         No checks
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold">
+    <span className="inline-flex flex-wrap items-center gap-2 font-mono text-[11px] font-medium">
       {rollup.fail > 0 ? (
-        <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-rose-200">
+        <span className="inline-flex flex-wrap items-center gap-1 rounded-none border border-danger bg-paper px-2 py-1 text-ink">
           <AlertTriangle className="w-3 h-3" aria-hidden />
           {rollup.fail} fail
           {rollup.openFail > 0 && (
-            <span className="text-rose-300/80">· {rollup.openFail} open</span>
+            <span className="text-ink-2">· {rollup.openFail} open</span>
           )}
         </span>
       ) : (
-        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-200">
+        <span className="inline-flex items-center gap-1 rounded-none border border-line-light bg-paper px-2 py-1 text-ink">
           <CheckCircle2 className="w-3 h-3" aria-hidden />
           All pass
         </span>
       )}
-      <span className="text-white/40">
+      <span className="text-ink-2">
         {rollup.pass}/{rollup.total}
       </span>
     </span>
@@ -140,29 +152,29 @@ function RollupBadge({ rollup }: { rollup: RollupCounts }) {
 
 function ItemRow({ item, label }: { item: FieldAuditItem; label: string }) {
   return (
-    <li className="flex items-start gap-2 py-1.5">
+    <li className="flex items-start gap-3 py-3">
       <span
-        className={`mt-0.5 inline-flex shrink-0 items-center rounded-full border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${RESULT_CHIP[item.result]}`}
+        className={`type-instrument mt-0.5 inline-flex shrink-0 items-center rounded-none border px-2 py-1 ${RESULT_CHIP[item.result]}`}
       >
         {RESULT_LABEL[item.result]}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm text-white/85 leading-snug">{label}</p>
+        <p className="break-words text-sm text-ink leading-relaxed">{label}</p>
         {item.note && (
-          <p className="mt-0.5 text-xs text-white/55 whitespace-pre-wrap leading-snug">
+          <p className="mt-1 break-words text-sm text-ink-2 whitespace-pre-wrap leading-relaxed">
             {item.note}
           </p>
         )}
         {(item.photo_path || item.corrective_action_id) && (
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             {item.photo_path && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10px] font-medium text-white/55">
+              <span className="inline-flex items-center gap-1 rounded-none border border-line-light bg-paper px-2 py-1 font-mono text-[11px] text-ink-2">
                 <ImageIcon className="w-3 h-3" aria-hidden />
                 Photo
               </span>
             )}
             {item.corrective_action_id && (
-              <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] uppercase text-amber-200 font-mono font-medium tracking-[0.14em]">
+              <span className="type-instrument inline-flex items-center rounded-none border border-line-light bg-paper px-2 py-1 text-ink">
                 Escalated
               </span>
             )}
@@ -273,13 +285,13 @@ export default function FieldAuditDetailModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-      className="fixed inset-0 flex items-end sm:items-center justify-center"
+      transition={{ duration: prefersReducedMotion ? 0.1 : 0.2 }}
+      className="fixed inset-0 flex items-center justify-center px-5 py-5 sm:px-8"
       style={{ zIndex }}
       aria-hidden
     >
       <motion.div
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 bg-void/75"
         onClick={onClose}
         aria-hidden
       />
@@ -297,28 +309,27 @@ export default function FieldAuditDetailModal({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={
           prefersReducedMotion
-            ? { duration: 0.2 }
-            : { type: "spring", damping: 28, stiffness: 300 }
+            ? { duration: 0.1 }
+            : { duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }
         }
-        className={`relative z-10 w-full max-w-3xl max-h-[92vh] sm:max-h-[85vh] flex flex-col rounded-t-2xl sm:rounded-leaf-sm overflow-hidden mx-0 sm:mx-4 ${glass.elevated}`}
+        className="relative z-10 flex max-h-[calc(100dvh-40px)] w-full min-w-0 max-w-[1320px] flex-col overflow-hidden rounded-none border border-line-dark bg-surface-1 text-bone shadow-[0_24px_80px_rgba(0,0,0,0.55)] sm:max-h-[85dvh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Sticky header */}
-        <div className="sticky top-0 z-10 bg-gray-800 border-b border-white/[0.06] px-5 sm:px-6 py-4">
-          <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3 sm:hidden" />
-          <div className="flex items-start justify-between gap-3">
+        <div className="sticky top-0 z-10 shrink-0 border-b border-line-dark bg-surface-1 px-5 py-5 sm:px-8">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="p-1.5 rounded-lg bg-rose-500/10 border border-rose-500/20">
-                <ClipboardCheck className="w-4 h-4 text-rose-300" aria-hidden />
+              <div className="hidden border border-line-dark bg-void p-2 sm:block">
+                <ClipboardCheck className="w-4 h-4 text-bone-2" aria-hidden />
               </div>
               <div className="min-w-0">
-                <h2 id="fa-detail-title" className="text-lg sm:text-xl font-bold text-white truncate">
-                  {audit ? locationLabel : "Field audit"}
+                <h2 id="fa-detail-title" className="type-novel break-words text-2xl leading-tight text-bone sm:text-3xl">
+                  {audit ? locationLabel : <>Field <span className="type-editorial-alt">audit</span></>}
                 </h2>
-                <p className="text-xs text-white/40" data-testid="field-audit-detail-subline">
+                <p className="mt-2 font-mono text-[11px] leading-relaxed text-bone-2" data-testid="field-audit-detail-subline">
                   {audit ? formatAuditDate(audit.audit_date) : ""}
                   {audit?.status === "submitted" && audit.submitted_at && (
-                    <span className="text-white/30">
+                    <span className="text-bone-2">
                       {" "}
                       · submitted {formatSubmittedAt(audit.submitted_at)} CT
                     </span>
@@ -329,10 +340,10 @@ export default function FieldAuditDetailModal({
             <div className="flex items-center gap-2 shrink-0">
               {audit && (
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                  className={`type-instrument inline-flex items-center gap-2 rounded-none border px-2.5 py-2 ${
                     audit.status === "draft"
-                      ? "border-amber-500/40 bg-amber-500/15 text-amber-200"
-                      : "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
+                      ? "border-line-dark bg-void text-bone-2"
+                      : "border-line-dark bg-surface-2 text-bone"
                   }`}
                 >
                   {audit.status === "draft" ? "Draft" : "Submitted"}
@@ -341,7 +352,7 @@ export default function FieldAuditDetailModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-2 rounded-xl hover:bg-white/10 text-white/50 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line-dark bg-surface-1 text-bone-2 transition-colors hover:bg-surface-3 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
@@ -351,53 +362,56 @@ export default function FieldAuditDetailModal({
         </div>
 
         {/* Scrollable content */}
-        <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-5">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 space-y-5 sm:px-8">
           {isLoading ? (
-            <div className="flex items-center justify-center gap-2 py-12 text-sm text-white/50">
-              <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
+            <div className="space-y-4 py-6 text-sm text-bone-2" role="status">
+              <div aria-hidden="true" className="grid gap-3 sm:grid-cols-3">
+                {[0, 1, 2].map((index) => <div key={index} className="h-20 border border-line-dark bg-bone/15" />)}
+              </div>
+              <Loader2 className="inline h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />{" "}
               Loading audit…
             </div>
           ) : isError || !audit ? (
-            <div className="rounded-xl border border-rose-500/30 bg-rose-500/[0.06] px-4 py-3 text-sm text-rose-200">
+            <div className="rounded-none border border-danger bg-surface-1 px-4 py-3 text-sm text-bone" role="alert">
               Could not load this audit.
             </div>
           ) : (
             <>
               {/* Meta + overall rollup */}
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className={`${glass.subtle} p-3.5`}>
-                  <p className="flex items-center gap-1.5 text-[10px] uppercase text-white/40 font-mono font-medium tracking-[0.14em]">
+                <div className={PAPER_PANEL}>
+                  <p className="type-instrument flex items-center gap-2 text-ink-2">
                     <CalendarDays className="w-3.5 h-3.5" aria-hidden /> Date
                   </p>
-                  <p className="mt-1 text-sm font-medium text-white">
+                  <p className="mt-2 text-sm font-medium text-ink">
                     {formatAuditDate(audit.audit_date)}
                   </p>
                 </div>
-                <div className={`${glass.subtle} p-3.5`}>
-                  <p className="flex items-center gap-1.5 text-[10px] uppercase text-white/40 font-mono font-medium tracking-[0.14em]">
+                <div className={PAPER_PANEL}>
+                  <p className="type-instrument flex items-center gap-2 text-ink-2">
                     <MapPin className="w-3.5 h-3.5" aria-hidden /> Location
                   </p>
-                  <p className="mt-1 text-sm font-medium text-white truncate">{locationLabel}</p>
+                  <p className="mt-2 break-words text-sm font-medium text-ink">{locationLabel}</p>
                 </div>
-                <div className={`${glass.subtle} p-3.5`}>
-                  <p className="flex items-center gap-1.5 text-[10px] uppercase text-white/40 font-mono font-medium tracking-[0.14em]">
+                <div className={PAPER_PANEL}>
+                  <p className="type-instrument flex items-center gap-2 text-ink-2">
                     <Users className="w-3.5 h-3.5" aria-hidden /> Crew
                   </p>
-                  <p className="mt-1 text-sm font-medium text-white truncate">{crewLabel}</p>
+                  <p className="mt-2 break-words text-sm font-medium text-ink">{crewLabel}</p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3">
-                <span className="text-xs uppercase text-white/45 font-mono font-medium tracking-[0.14em]">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-none border border-line-light bg-paper px-4 py-4 text-ink">
+                <span className="type-instrument text-ink-2">
                   Overall result
                 </span>
                 <RollupBadge rollup={overallRollup} />
               </div>
 
               {audit.notes?.trim() && (
-                <div className={`${glass.subtle} p-3.5`}>
-                  <p className="text-[10px] uppercase text-white/40 mb-1 font-mono font-medium tracking-[0.14em]">Audit notes</p>
-                  <p className="text-sm text-white/80 whitespace-pre-wrap leading-relaxed">
+                <div className={PAPER_PANEL}>
+                  <p className="type-instrument mb-2 text-ink-2">Audit notes</p>
+                  <p className="break-words text-sm text-ink whitespace-pre-wrap leading-relaxed">
                     {audit.notes.trim()}
                   </p>
                 </div>
@@ -406,15 +420,15 @@ export default function FieldAuditDetailModal({
               {/* Subjects */}
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <Users className="w-4 h-4 text-rose-300/80" aria-hidden />
-                  <h3 className="text-sm font-semibold text-white">Subjects</h3>
-                  <span className="text-[11px] font-mono tabular-nums text-white/35">
+                  <Users className="w-4 h-4 text-bone-2" aria-hidden />
+                  <h3 className="type-novel text-xl text-bone">Subjects</h3>
+                  <span className="type-instrument text-bone-2">
                     {detail.subjects.length}
                   </span>
                 </div>
 
                 {detail.subjects.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-white/15 bg-white/[0.01] px-4 py-6 text-center text-sm text-white/50">
+                  <p className="rounded-none border border-dashed border-line-dark bg-void px-4 py-6 text-center text-sm text-bone-2">
                     No subjects were recorded on this audit.
                   </p>
                 ) : (
@@ -429,17 +443,17 @@ export default function FieldAuditDetailModal({
                     return (
                       <div
                         key={subject.id}
-                        className="rounded-xl border border-rose-500/15 bg-gradient-to-br from-rose-950/20 to-[#121A15] p-3.5"
+                        className={PAPER_PANEL}
                         data-testid="field-audit-detail-subject"
                       >
-                        <div className="flex items-start justify-between gap-3">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-center shrink-0">
-                              <Icon className="w-4 h-4 text-rose-200/80" aria-hidden />
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-line-light bg-paper">
+                              <Icon className="w-4 h-4 text-ink-2" aria-hidden />
                             </span>
                             <div className="min-w-0">
-                              <p className="text-sm font-semibold text-white truncate">{name}</p>
-                              <p className="text-[11px] text-white/45 truncate">{subtitle}</p>
+                              <p className="break-words text-sm font-semibold text-ink">{name}</p>
+                              <p className="mt-1 break-words font-mono text-[11px] text-ink-2">{subtitle}</p>
                             </div>
                           </div>
                           <button
@@ -460,19 +474,19 @@ export default function FieldAuditDetailModal({
                               })
                             }
                             data-testid="field-audit-view-timeline"
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs font-medium text-white/70 hover:text-white hover:bg-white/[0.06] transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50"
+                            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-none border border-line-light bg-paper px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-paper-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
                           >
                             <History className="w-3.5 h-3.5" aria-hidden />
                             History
                           </button>
                         </div>
 
-                        <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5">
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line-light pt-3">
                           <RollupBadge rollup={rollup} />
                         </div>
 
                         {subjectItems.length > 0 && (
-                          <ul className="mt-1 divide-y divide-white/[0.04]">
+                          <ul className="mt-1 divide-y divide-line-light">
                             {subjectItems.map((item) => (
                               <ItemRow key={item.id} item={item} label={itemLabel(item)} />
                             ))}
@@ -488,11 +502,11 @@ export default function FieldAuditDetailModal({
               {itemsBySubject.siteScoped.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <MinusCircle className="w-4 h-4 text-rose-300/80" aria-hidden />
-                    <h3 className="text-sm font-semibold text-white">Site conditions</h3>
+                    <MinusCircle className="w-4 h-4 text-bone-2" aria-hidden />
+                    <h3 className="type-novel text-xl text-bone">Site <span className="type-editorial-alt">conditions</span></h3>
                   </div>
-                  <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5">
-                    <ul className="divide-y divide-white/[0.04]">
+                  <div className={PAPER_PANEL}>
+                    <ul className="divide-y divide-line-light">
                       {sortItems(itemsBySubject.siteScoped).map((item) => (
                         <ItemRow key={item.id} item={item} label={itemLabel(item)} />
                       ))}
@@ -506,8 +520,8 @@ export default function FieldAuditDetailModal({
 
         {/* Footer actions */}
         {audit && (audit.status === "draft" || isAdmin) && (
-          <div className="border-t border-white/[0.06] bg-gray-800/80 px-5 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <p className="text-[11px] text-white/45">
+          <div className="flex shrink-0 flex-col gap-3 border-t border-line-dark bg-surface-1 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <p className="text-xs leading-relaxed text-bone-2">
               {audit.status === "draft"
                 ? "This audit hasn't been submitted yet."
                 : "Submitted audits are locked. Reopening returns it to draft for corrections."}
@@ -517,7 +531,7 @@ export default function FieldAuditDetailModal({
                 to={`${RESUME_PATH}?resume=${audit.id}`}
                 onClick={onClose}
                 data-testid="field-audit-resume-draft"
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-500/30 px-4 py-2 text-sm font-semibold text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50"
+                className="cta-ember cta-shape-leaf inline-flex min-h-11 shrink-0 items-center justify-center gap-2 border px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
               >
                 <PlayCircle className="w-4 h-4" aria-hidden />
                 Resume draft
@@ -528,10 +542,10 @@ export default function FieldAuditDetailModal({
                 onClick={() => setReopenConfirmOpen(true)}
                 disabled={isReopening}
                 data-testid="field-audit-reopen-btn"
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/[0.08] px-4 py-2 text-sm font-medium text-amber-200 hover:bg-amber-500/15 transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-sm font-medium text-bone transition-colors hover:bg-surface-3 disabled:cursor-not-allowed disabled:border-dashed disabled:text-bone-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
               >
                 {isReopening ? (
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
+                  <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" aria-hidden />
                 ) : (
                   <Unlock className="w-4 h-4" aria-hidden />
                 )}
@@ -540,6 +554,7 @@ export default function FieldAuditDetailModal({
             )}
           </div>
         )}
+        <FrameTicks />
       </motion.div>
 
       <FieldAuditConfirmDialog

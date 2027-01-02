@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "concurrency": 1,
+  "contract": "coordination/design-contract-r8.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "forms-profile-r8b",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 8 fixes for Forms hub + Profile in the ATTS CANOPY/ORBITAL redesign, driven by round-6 Opus + Astra feedback (docs/design/review/round6-feedback.md). Read coordination/design-contract-r8.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round6-feedback.md, src/pages/forms/Forms.tsx, src/pages/Profile.tsx, src/layouts/DashboardLayout.tsx and src/components/canopy/InstrumentBar.tsx first (read-only for the latter two; use them to compute the sticky offset/header height).\n\nEdit ONLY src/pages/forms/Forms.tsx and src/pages/Profile.tsx.\n\nFORMS (/forms):\n1) Sticky filter bar / card slivers: grader saw card slivers above the sticky filter bar and content clipped at a hard edge below the top band. Give the sticky filter bar a solid opaque background (void/surface-1), 1px hairline top/bottom borders, a correct top offset that accounts for the compact InstrumentBar (do not rely on negative margins that let cards show through), and ensure it sits above cards (z-index). Remove negative top bands/overlap; add proper vertical padding so content never clips under the bar.\n2) Bring the cosmic language to the page (grader: 'forms are plain black with barely visible grid'): add a restrained CANOPY / ORBITAL motif to the header \u2014 e.g. a faint blueprint #00A1FF dotted grid/contour or wireframe conifer/orbit linework at low opacity behind the hero (SVG/CSS, no heavy blur), plus corner ticks/hairlines. Keep text contrast strong.\n3) States/UX: ensure loading/compliance-error states and empty-search state are designed (square hairline, 13px, readable contrast), selected category chip = ember border/underline; focus-visible rings ember; keep 44px targets; no horizontal overflow.\n\nPROFILE (/profile):\n4) Notification preferences toggles: grader flagged solid orange ON toggles read like buttons. Rebuild notification switches as recognizable square/track switches (track + knob, distinct on/off: on = ember track or ember outline + ink knob; off = hairline track + bone-2 knob) with aria-checked/role=switch semantics; reserve solid ember buttons for primary actions only. Keep every preference update handler/queries intact.\n5) Add a restrained cosmic/blueprint motif to the profile header (faint blueprint ring/contour or dot grid, corner ticks) so it matches admin's signature; ensure fixed dock never covers the name (rely on shell-r8 dock once integrated; add bottom padding pb-28 if needed).\n6) Ensure all secondary text >= rgba(224,222,215,0.72), 13px body/helper, ember focus rings, square corners (no rounded-xl/leaf/pill). Keep all hooks/handlers/ids/aria/labels intact.\nRun bash scripts/design/check.sh typecheck, lint, unit, build and fix until all pass. Report in 5 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r8.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round6-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx",
+        "src/components/AdaptiveCardWrapper.tsx",
+        "tests/vitest.config.ts",
+        "src/layouts/DashboardLayout.tsx",
+        "src/components/canopy/InstrumentBar.tsx"
+      ],
+      "outputs": [
+        "src/pages/forms/Forms.tsx",
+        "src/pages/Profile.tsx"
+      ]
+    }
+  ]
+}

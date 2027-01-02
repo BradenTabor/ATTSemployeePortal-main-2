@@ -1,9 +1,9 @@
 /**
  * FloatingActionButton (FAB) Component
- * 
+ *
  * A sticky floating action button that appears on scroll,
  * providing quick access to the most common action.
- * 
+ *
  * UX Philosophy:
  * - Appears only when useful (after scroll)
  * - Quick access without scrolling back up
@@ -24,6 +24,17 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { getDeviceCapabilities } from '../../lib/mobilePerf';
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 // ============================================================================
 // TYPES
@@ -61,32 +72,32 @@ const quickActions: QuickAction[] = [
     label: 'DVIR',
     icon: Truck,
     path: '/dashboard/forms/dvir',
-    color: 'text-emerald-400',
-    bgColor: 'bg-emerald-500/20',
+    color: 'text-bone-2',
+    bgColor: 'bg-surface-2',
   },
   {
     id: 'equipment',
     label: 'Equipment',
     icon: Wrench,
     path: '/dashboard/forms/equipment-inspection',
-    color: 'text-amber-400',
-    bgColor: 'bg-amber-500/20',
+    color: 'text-bone-2',
+    bgColor: 'bg-surface-2',
   },
   {
     id: 'jsa',
     label: 'JSA',
     icon: ClipboardCheck,
     path: '/forms/jsa',
-    color: 'text-blue-400',
-    bgColor: 'bg-blue-500/20',
+    color: 'text-bone-2',
+    bgColor: 'bg-surface-2',
   },
   {
     id: 'jobs',
     label: 'Jobs',
     icon: Briefcase,
     path: '/assigned-jobs',
-    color: 'text-purple-400',
-    bgColor: 'bg-purple-500/20',
+    color: 'text-bone-2',
+    bgColor: 'bg-surface-2',
   },
 ];
 
@@ -108,7 +119,7 @@ function FloatingActionButtonComponent({
     const handleScroll = () => {
       const scrollY = window.scrollY;
       setIsVisible(scrollY > scrollThreshold);
-      
+
       // Collapse when scrolling
       if (isExpanded && scrollY > scrollThreshold + 100) {
         setIsExpanded(false);
@@ -121,9 +132,9 @@ function FloatingActionButtonComponent({
 
   // Scroll to top
   const scrollToTop = useCallback(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: caps.prefersReducedMotion ? 'auto' : 'smooth' });
     setIsExpanded(false);
-  }, []);
+  }, [caps.prefersReducedMotion]);
 
   // Toggle expanded state
   const toggleExpanded = useCallback(() => {
@@ -140,34 +151,37 @@ function FloatingActionButtonComponent({
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          initial={{ opacity: 0, scale: 0.8, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.8, y: 20 }}
-          transition={{ duration: 0.2, type: 'spring', stiffness: 300 }}
-          className="fixed bottom-safe-6 right-4 z-50 flex flex-col items-end gap-3"
+          key="floating-actions"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: caps.prefersReducedMotion ? 0.1 : 0.2 }}
+          className="fixed bottom-[calc(var(--canopy-dock-height)+1.5rem)] right-5 z-50 flex flex-col items-end gap-3"
         >
           {/* Expanded actions menu */}
           <AnimatePresence>
             {isExpanded && (
               <motion.div
-                initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                key="expanded-actions"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
                 transition={{ duration: 0.15 }}
-                className="flex flex-col gap-2 items-end"
+                className="relative flex max-h-[65dvh] max-w-[calc(100vw-40px)] flex-col items-stretch gap-2 overflow-y-auto border border-line-dark bg-surface-1 p-3"
               >
+                <FrameTicks />
                 {/* Scroll to top button */}
                 {showScrollToTop && (
                   <motion.button
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.05 }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.1 }}
                     onClick={scrollToTop}
                     aria-label="Scroll back to top"
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/10 border border-white/20 shadow-lg backdrop-blur-sm hover:bg-white/15 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+                    className="flex min-h-11 items-center justify-between gap-3 px-4 py-2.5 rounded-none bg-surface-2 border border-line-dark   hover:bg-surface-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
                   >
-                    <span className="text-xs font-medium text-white/80">Back to top</span>
-                    <ChevronUp className="w-4 h-4 text-white/60" aria-hidden />
+                    <span className="text-xs font-medium text-bone-2">Back to top</span>
+                    <ChevronUp className="w-4 h-4 text-bone-2" aria-hidden />
                   </motion.button>
                 )}
 
@@ -177,17 +191,17 @@ function FloatingActionButtonComponent({
                   return (
                     <motion.button
                       key={action.id}
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: (index + 1) * 0.05 }}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.1, delay: caps.prefersReducedMotion ? 0 : (index + 1) * 0.05 }}
                       onClick={() => handleAction(action.path)}
                       aria-label={`Open ${action.label}`}
                       className={`
-                        flex items-center gap-2 px-4 py-2.5 rounded-full
-                        ${action.bgColor} border border-white/10
-                        shadow-lg backdrop-blur-sm
-                        hover:scale-105 transition-transform
-                        focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400
+                        flex min-h-11 items-center justify-between gap-3 px-4 py-2.5 rounded-none
+                        ${action.bgColor} border border-line-dark
+
+                        hover:border-ember hover:text-ember motion-reduce:transform-none motion-reduce:transition-none transition-transform
+                        focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember
                       `}
                     >
                       <span className={`text-xs font-medium ${action.color}`}>{action.label}</span>
@@ -207,38 +221,23 @@ function FloatingActionButtonComponent({
             aria-label={isExpanded ? "Close quick actions menu" : "Open quick actions menu"}
             aria-expanded={isExpanded}
             className={`
-              relative w-14 h-14 rounded-leaf-sm
-              bg-gradient-to-br from-emerald-400 via-emerald-500 to-emerald-700
-              shadow-lg shadow-emerald-500/30
-              flex items-center justify-center
-              border-2 border-emerald-300/30
-              transition-transform
-              focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400
+              relative flex h-14 w-14 items-center justify-center
+              cta-ember cta-shape-leaf border border-ember
+              focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember
             `}
           >
-            {/* Glow effect */}
-            <div className="absolute -inset-1 rounded-leaf-sm bg-emerald-400/30 blur-md -z-10" />
-            
             {/* Icon with rotation */}
             <motion.div
-              animate={{ rotate: isExpanded ? 45 : 0 }}
+              animate={{ opacity: 1 }}
               transition={{ duration: 0.2 }}
             >
               {isExpanded ? (
-                <X className="w-6 h-6 text-white" />
+                <X className="w-6 h-6 text-void" aria-hidden />
               ) : (
-                <Plus className="w-6 h-6 text-white" />
+                <Plus className="w-6 h-6 text-void" aria-hidden />
               )}
             </motion.div>
 
-            {/* Pulse animation when collapsed */}
-            {!isExpanded && (
-              <motion.div
-                className="absolute inset-0 rounded-leaf-sm bg-emerald-400/20"
-                animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0, 0.5] }}
-                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-              />
-            )}
           </motion.button>
         </motion.div>
       )}

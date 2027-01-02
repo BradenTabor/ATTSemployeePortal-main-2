@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CalendarRange, Megaphone, Moon, Sparkles } from 'lucide-react';
+import { CalendarRange, ChevronDown, Megaphone, Moon, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   useGamificationPhase2AdminFlags,
@@ -12,7 +12,14 @@ import {
   useUpsertGamificationSeason,
 } from '@/hooks/gamification';
 import type { GamificationProgramSeason } from '@/lib/gamification/types';
-import { SectionInfo } from './SectionInfo';
+import { SectionInfo, TelemetryFrameTicks } from './SectionInfo';
+
+const PANEL = 'relative min-w-0 rounded-none border border-line-dark bg-surface-2 p-3 text-bone sm:p-4';
+const BUTTON = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-none border border-line-dark bg-surface-2 px-3 py-2 text-sm font-medium text-bone transition-colors hover:border-bone/50 hover:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none';
+const FIELD = 'block min-h-11 w-full min-w-0 max-w-full appearance-none rounded-none border border-line-dark bg-surface-1 px-3 py-2 text-base text-bone placeholder:text-bone-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember [color-scheme:dark]';
+const DATE_FIELD = `${FIELD} pr-9 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:top-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-9 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0`;
+const PAPER_FIELD = 'block min-h-11 w-full min-w-0 max-w-full appearance-none rounded-none border border-line-light bg-paper-2 px-3 py-2 text-base text-ink placeholder:text-ink-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember [color-scheme:light]';
+const PAPER_DATE_FIELD = `${PAPER_FIELD} pr-9 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:top-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-9 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0`;
 
 function toDatetimeLocalValue(iso: string): string {
   if (!iso) return '';
@@ -28,15 +35,9 @@ function fromDatetimeLocalValue(value: string): string {
 }
 
 function StatusChip({ label, tone }: { label: string; tone: 'amber' | 'emerald' | 'blue' | 'red' | 'neutral' }) {
-  const tones = {
-    amber: 'border-amber-500/30 bg-amber-500/10 text-amber-200',
-    emerald: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200',
-    blue: 'border-blue-500/30 bg-blue-500/10 text-blue-200',
-    red: 'border-red-500/30 bg-red-500/10 text-red-200',
-    neutral: 'border-white/10 bg-white/[0.03] text-white/60',
-  };
   return (
-    <span className={cn('inline-flex px-1.5 py-0.5 rounded-md border text-[9px] sm:text-[10px] uppercase tracking-wide', tones[tone])}>
+    <span className={cn('inline-flex min-w-0 items-center gap-2 rounded-none border px-2 py-1 font-mono text-[11px] uppercase tracking-wide text-bone', tone === 'red' ? 'border-danger/50 bg-danger/10' : 'border-line-dark bg-surface-1')}>
+      {tone === 'emerald' && <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" />}
       {label}
     </span>
   );
@@ -57,10 +58,11 @@ function SeasonEditor({ season, onSaved }: SeasonEditorProps) {
   const editable = season.status === 'draft' || season.status === 'scheduled';
 
   return (
-    <div className="rounded-lg border border-white/10 bg-white/[0.02] p-2 sm:p-3 space-y-2">
+    <div className={cn(PANEL, "space-y-3")}>
+      <TelemetryFrameTicks />
       <div className="flex flex-wrap items-center gap-2 justify-between">
-        <div>
-          <p className="text-xs sm:text-sm font-medium text-white">{season.seasonKey}</p>
+        <div className="min-w-0 [overflow-wrap:anywhere]">
+          <p className="break-words text-sm font-medium text-bone">{season.seasonKey}</p>
           <div className="flex flex-wrap gap-1 mt-1">
             <StatusChip label={season.status} tone={season.status === 'active' ? 'emerald' : season.status === 'scheduled' ? 'blue' : 'neutral'} />
             {!season.mostImprovedEnabled && (
@@ -74,7 +76,7 @@ function SeasonEditor({ season, onSaved }: SeasonEditorProps) {
               type="button"
               disabled={setStatus.isPending}
               onClick={() => setStatus.mutate({ seasonKey: season.seasonKey, status: 'scheduled' }, { onSuccess: onSaved })}
-              className="tap-44 relative px-2 py-1 rounded-md border border-blue-500/30 bg-blue-500/10 text-[10px] text-blue-200 hover:bg-blue-500/20"
+              className={BUTTON}
             >
               Schedule
             </button>
@@ -84,7 +86,7 @@ function SeasonEditor({ season, onSaved }: SeasonEditorProps) {
               type="button"
               disabled={setStatus.isPending}
               onClick={() => setStatus.mutate({ seasonKey: season.seasonKey, status: 'closed' }, { onSuccess: onSaved })}
-              className="tap-44 relative px-2 py-1 rounded-md border border-red-500/30 bg-red-500/10 text-[10px] text-red-200 hover:bg-red-500/20"
+              className={BUTTON}
             >
               Close
             </button>
@@ -93,41 +95,47 @@ function SeasonEditor({ season, onSaved }: SeasonEditorProps) {
       </div>
 
       {editable ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-          <label className="space-y-1">
-            <span className="text-white/50">Name</span>
+        <div className="grid min-w-0 grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+          <label className="block min-w-0 space-y-1.5">
+            <span className="font-mono text-[11px] uppercase tracking-wide text-bone-2">Name</span>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-gray-800 px-2 py-1.5 text-base text-white"
+              className={FIELD}
             />
           </label>
-          <label className="space-y-1">
-            <span className="text-white/50">Theme</span>
+          <label className="block min-w-0 space-y-1.5">
+            <span className="font-mono text-[11px] uppercase tracking-wide text-bone-2">Theme</span>
             <input
               value={theme}
               onChange={(e) => setTheme(e.target.value)}
               placeholder="ember, gold, frost…"
-              className="w-full rounded-lg border border-white/10 bg-gray-800 px-2 py-1.5 text-base text-white"
+              className={FIELD}
             />
           </label>
-          <label className="space-y-1">
-            <span className="text-white/50">Start</span>
-            <input
-              type="datetime-local"
-              value={startAt}
-              onChange={(e) => setStartAt(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-gray-800 px-2 py-1.5 text-base text-white"
-            />
+          <label className="block min-w-0 space-y-1.5 sm:col-span-2">
+            <span className="font-mono text-[11px] uppercase tracking-wide text-bone-2">Start</span>
+            <span className="relative block min-w-0">
+              <input
+                type="datetime-local"
+                value={startAt}
+                onChange={(e) => setStartAt(e.target.value)}
+                className={DATE_FIELD}
+              />
+              <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-2" />
+            </span>
           </label>
-          <label className="space-y-1">
-            <span className="text-white/50">End</span>
-            <input
-              type="datetime-local"
-              value={endAt}
-              onChange={(e) => setEndAt(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-gray-800 px-2 py-1.5 text-base text-white"
-            />
+          <label className="block min-w-0 space-y-1.5 sm:col-span-2">
+            <span className="font-mono text-[11px] uppercase tracking-wide text-bone-2">End</span>
+            <span className="relative block min-w-0">
+              <input
+                type="datetime-local"
+                value={endAt}
+                onChange={(e) => setEndAt(e.target.value)}
+                className={DATE_FIELD}
+              />
+              <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-2" />
+            </span>
           </label>
           <div className="sm:col-span-2">
             <button
@@ -147,19 +155,19 @@ function SeasonEditor({ season, onSaved }: SeasonEditorProps) {
                   { onSuccess: onSaved },
                 )
               }
-              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-100 text-xs font-medium hover:bg-amber-500/20"
+              className={BUTTON}
             >
               {upsert.isPending ? 'Saving…' : 'Save season'}
             </button>
             {(upsert.isError || setStatus.isError) && (
-              <p className="mt-1 text-[10px] text-red-300" role="alert">
+              <p className="mt-2 text-sm text-red-200" role="alert">
                 {upsert.error?.message ?? setStatus.error?.message}
               </p>
             )}
           </div>
         </div>
       ) : (
-        <p className="text-[10px] sm:text-xs text-white/50">
+        <p className="text-sm leading-relaxed text-bone-2">
           {season.name} · {season.theme ?? 'no theme'} · lifecycle-managed while {season.status}
         </p>
       )}
@@ -197,13 +205,14 @@ export function GamificationProgramAdminSection() {
   };
 
   return (
-    <div className="rounded-xl border border-amber-500/20 bg-white/[0.02] p-3 sm:p-4 space-y-3">
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+    <div className={cn(PANEL, "space-y-4 bg-surface-1 sm:space-y-5")}>
+      <TelemetryFrameTicks />
+      <div className="relative flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-2">
-          <Sparkles className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden />
+          <Sparkles className="w-4 h-4 text-bone-2 shrink-0 mt-0.5" aria-hidden />
           <div>
-            <h3 className="text-xs sm:text-sm font-semibold text-white">Phase 2 Program Admin</h3>
-            <p className="text-[10px] sm:text-xs text-white/50 mt-0.5">
+            <h3 className="font-mono text-xs font-medium uppercase tracking-[0.1em] text-bone">Phase 2 Program Admin</h3>
+            <p className="mt-1 text-sm leading-relaxed text-bone-2">
               Stage seasons and campaigns before kickoff. Staged rows stay inert until flags flip and you activate campaigns.
             </p>
           </div>
@@ -229,7 +238,7 @@ export function GamificationProgramAdminSection() {
       </div>
 
       {!flags?.phase2Enabled && (
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-2 flex items-start gap-2 text-[10px] sm:text-xs text-amber-100/90">
+        <div className="flex min-w-0 items-start gap-3 border border-line-dark bg-surface-2 p-3 text-sm leading-relaxed text-bone-2">
           <Moon className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden />
           <span>
             Master flag off — prep tooling is available, but payouts, lifecycle transitions, and owner nudges all no-op until kickoff.
@@ -237,11 +246,11 @@ export function GamificationProgramAdminSection() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <section className="space-y-2">
+      <div className="min-w-0 space-y-5">
+        <section className="min-w-0 space-y-3">
           <div className="relative flex items-center gap-2">
-            <CalendarRange className="w-4 h-4 text-blue-300" aria-hidden />
-            <h4 className="text-xs font-semibold text-white">Seasons</h4>
+            <CalendarRange className="w-4 h-4 text-blueprint" aria-hidden />
+            <h4 className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-bone">Seasons</h4>
             <SectionInfo tone="blue" title="Seasons">
               <p>Competition windows — like a sports season or themed quarter — with a name, optional theme, and start/end dates.</p>
               <p>They move through <b>draft → scheduled → active → closed</b> automatically by date (a daily job flips them). At the close, top scorers get podium recognition.</p>
@@ -249,9 +258,26 @@ export function GamificationProgramAdminSection() {
             </SectionInfo>
           </div>
           {seasonsLoading ? (
-            <div className="h-24 rounded-lg border border-white/10 bg-white/[0.03] animate-pulse" />
+            <div role="status" aria-label="Loading seasons" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {[0, 1, 2].map((item) => (
+                <div key={item} className={cn(PANEL, 'space-y-3 motion-safe:animate-pulse')}>
+                  <TelemetryFrameTicks />
+                  <div className="h-5 w-1/2 bg-bone/20" />
+                  <div className="h-6 w-1/3 bg-bone/15" />
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {[0, 1, 2, 3].map((field) => <div key={field} className={cn('h-[66px] bg-bone/10', field > 1 && 'sm:col-span-2')} />)}
+                  </div>
+                  <div className="h-11 w-32 bg-bone/20" />
+                </div>
+              ))}
+            </div>
+          ) : seasons.length === 0 ? (
+            <div className={cn(PANEL, 'text-sm leading-relaxed text-bone-2')}>
+              <TelemetryFrameTicks />
+              No seasons available. Scheduled competition windows will appear here.
+            </div>
           ) : (
-            <div className="space-y-2">
+            <div className="grid min-w-0 grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {seasons.map((season) => (
                 <SeasonEditor key={season.seasonKey} season={season} onSaved={refresh} />
               ))}
@@ -259,10 +285,10 @@ export function GamificationProgramAdminSection() {
           )}
         </section>
 
-        <section className="space-y-2">
+        <section className="min-w-0 space-y-3">
           <div className="relative flex items-center gap-2">
-            <Megaphone className="w-4 h-4 text-emerald-300" aria-hidden />
-            <h4 className="text-xs font-semibold text-white">Campaigns</h4>
+            <Megaphone className="w-4 h-4 text-bone-2" aria-hidden />
+            <h4 className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-bone">Campaigns</h4>
             <SectionInfo tone="emerald" title="Campaigns">
               <p>Limited-time point boosts built on a challenge — for example, "double points for compliance this week."</p>
               <p>Pick a challenge, set a window, and a <b>multiplier</b> (≥ 1.00). New campaigns start <b>staged</b> (inactive); click <b>Activate</b> when you're ready.</p>
@@ -270,67 +296,77 @@ export function GamificationProgramAdminSection() {
             </SectionInfo>
           </div>
 
-          <div className="rounded-lg border border-white/10 bg-white/[0.02] p-2 sm:p-3 space-y-2">
-            <p className="text-[10px] text-white/50">New campaigns are staged (inactive) until you activate them after kickoff prep.</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <label className="space-y-1 sm:col-span-2">
-                <span className="text-white/50">Campaign key</span>
+          <div className="relative min-w-0 space-y-3 border border-line-light bg-paper p-3 text-ink sm:p-4">
+            <TelemetryFrameTicks />
+            <p className="text-sm leading-relaxed text-ink-2">New campaigns are staged (inactive) until you activate them after kickoff prep.</p>
+            <div className="grid min-w-0 grid-cols-1 gap-3 text-sm sm:grid-cols-2 xl:grid-cols-3">
+              <label className="block min-w-0 space-y-1.5 sm:col-span-2 xl:col-span-1">
+                <span className="font-mono text-[11px] uppercase tracking-wide text-ink-2">Campaign key</span>
                 <input
                   value={campaignKey}
                   onChange={(e) => setCampaignKey(e.target.value.trim().replace(/\s+/g, '_'))}
                   placeholder="q3_compliance_push"
-                  className="w-full rounded-lg border border-white/10 bg-gray-800 px-2 py-1.5 text-base text-white"
+                  className={PAPER_FIELD}
                 />
               </label>
-              <label className="space-y-1 sm:col-span-2">
-                <span className="text-white/50">Challenge</span>
-                <select
-                  value={challengeKey}
-                  onChange={(e) => setChallengeKey(e.target.value)}
-                  className="w-full rounded-lg border border-white/10 bg-gray-800 px-2 py-1.5 text-base text-white"
-                >
-                  {challengeOptions.map((c) => (
-                    <option key={c.challengeKey} value={c.challengeKey}>
-                      {c.title} ({c.challengeKey})
-                    </option>
-                  ))}
-                </select>
+              <label className="block min-w-0 space-y-1.5 sm:col-span-2 xl:col-span-1">
+                <span className="font-mono text-[11px] uppercase tracking-wide text-ink-2">Challenge</span>
+                <span className="relative block min-w-0">
+                  <select
+                    value={challengeKey}
+                    onChange={(e) => setChallengeKey(e.target.value)}
+                    className={cn(PAPER_FIELD, "pr-9")}
+                  >
+                    {challengeOptions.map((c) => (
+                      <option key={c.challengeKey} value={c.challengeKey}>
+                        {c.title} ({c.challengeKey})
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+                </span>
               </label>
-              <label className="space-y-1 sm:col-span-2">
-                <span className="text-white/50">Title (optional)</span>
+              <label className="block min-w-0 space-y-1.5 sm:col-span-2 xl:col-span-1">
+                <span className="font-mono text-[11px] uppercase tracking-wide text-ink-2">Title (optional)</span>
                 <input
                   value={campaignTitle}
                   onChange={(e) => setCampaignTitle(e.target.value)}
-                  className="w-full rounded-lg border border-white/10 bg-gray-800 px-2 py-1.5 text-base text-white"
+                  className={PAPER_FIELD}
                 />
               </label>
-              <label className="space-y-1">
-                <span className="text-white/50">Starts</span>
-                <input
-                  type="datetime-local"
-                  value={startsAt}
-                  onChange={(e) => setStartsAt(e.target.value)}
-                  className="w-full rounded-lg border border-white/10 bg-gray-800 px-2 py-1.5 text-base text-white"
-                />
+              <label className="block min-w-0 space-y-1.5">
+                <span className="font-mono text-[11px] uppercase tracking-wide text-ink-2">Starts</span>
+                <span className="relative block min-w-0">
+                  <input
+                    type="datetime-local"
+                    value={startsAt}
+                    onChange={(e) => setStartsAt(e.target.value)}
+                    className={PAPER_DATE_FIELD}
+                  />
+                  <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+                </span>
               </label>
-              <label className="space-y-1">
-                <span className="text-white/50">Ends</span>
-                <input
-                  type="datetime-local"
-                  value={endsAt}
-                  onChange={(e) => setEndsAt(e.target.value)}
-                  className="w-full rounded-lg border border-white/10 bg-gray-800 px-2 py-1.5 text-base text-white"
-                />
+              <label className="block min-w-0 space-y-1.5">
+                <span className="font-mono text-[11px] uppercase tracking-wide text-ink-2">Ends</span>
+                <span className="relative block min-w-0">
+                  <input
+                    type="datetime-local"
+                    value={endsAt}
+                    onChange={(e) => setEndsAt(e.target.value)}
+                    className={PAPER_DATE_FIELD}
+                  />
+                  <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+                </span>
               </label>
-              <label className="space-y-1">
-                <span className="text-white/50">Multiplier ≥ 1.00</span>
+              <label className="block min-w-0 space-y-1.5">
+                <span className="font-mono text-[11px] uppercase tracking-wide text-ink-2">Multiplier ≥ 1.00</span>
                 <input
                   type="number"
                   min="1"
                   step="0.01"
                   value={multiplier}
                   onChange={(e) => setMultiplier(e.target.value)}
-                  className="w-full rounded-lg border border-white/10 bg-gray-800 px-2 py-1.5 text-base text-white"
+                  className={PAPER_FIELD}
                 />
               </label>
               <div className="flex items-end">
@@ -356,37 +392,47 @@ export function GamificationProgramAdminSection() {
                       },
                     )
                   }
-                  className="w-full min-h-[44px] px-3 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-100 text-xs font-medium hover:bg-emerald-500/20 disabled:opacity-40"
+                  className={cn(BUTTON, "w-full border-line-light bg-paper-2 text-ink hover:border-ink/50 hover:bg-paper-3")}
                 >
                   {upsertCampaign.isPending ? 'Staging…' : 'Stage campaign'}
                 </button>
               </div>
             </div>
             {upsertCampaign.isError && (
-              <p className="text-[10px] text-red-300" role="alert">{upsertCampaign.error.message}</p>
+              <p className="text-sm text-red-700" role="alert">{upsertCampaign.error.message}</p>
             )}
           </div>
 
           {campaignsLoading ? (
-            <div className="h-16 rounded-lg border border-white/10 bg-white/[0.03] animate-pulse" />
+            <div role="status" aria-label="Loading campaigns" className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {[0, 1].map((item) => (
+                <div key={item} className={cn(PANEL, 'space-y-3 motion-safe:animate-pulse')}>
+                  <TelemetryFrameTicks />
+                  <div className="h-5 w-2/3 bg-bone/20" />
+                  <div className="h-4 w-1/2 bg-bone/15" />
+                  <div className="h-11 w-32 bg-bone/20" />
+                </div>
+              ))}
+            </div>
           ) : campaigns.length === 0 ? (
-            <p className="text-[10px] text-white/40">No campaigns staged yet.</p>
+            <p className="border border-line-dark bg-surface-2 p-3 text-sm text-bone-2">No campaigns staged yet.</p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
               {campaigns.map((campaign) => (
                 <li
                   key={campaign.campaignKey}
-                  className="rounded-lg border border-white/10 bg-white/[0.02] p-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+                  className={cn(PANEL, "flex flex-col items-start justify-between gap-3")}
                 >
-                  <div>
-                    <p className="text-xs text-white font-medium">
+                  <TelemetryFrameTicks />
+                  <div className="min-w-0 [overflow-wrap:anywhere]">
+                    <p className="text-sm font-medium text-bone">
                       {campaign.title ?? campaign.campaignKey}
                     </p>
-                    <p className="text-[10px] text-white/50">
+                    <p className="text-sm leading-relaxed text-bone-2">
                       {campaign.challengeKey} · {Number(campaign.multiplier).toFixed(2)}×
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <StatusChip
                       label={campaign.isActive ? 'active' : 'staged'}
                       tone={campaign.isActive ? 'emerald' : 'amber'}
@@ -400,7 +446,7 @@ export function GamificationProgramAdminSection() {
                           { onSuccess: refresh },
                         )
                       }
-                      className="tap-44 relative px-2 py-1 rounded-md border border-white/10 bg-white/5 text-[10px] text-white/70 hover:text-white"
+                      className={BUTTON}
                     >
                       {campaign.isActive ? 'Deactivate' : 'Activate'}
                     </button>

@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "concurrency": 1,
+  "contract": "coordination/design-contract-r13.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "shell-r13b",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 13 bottom-dock polish for ATTS CANOPY/ORBITAL (round-11 feedback docs/design/review/round11-feedback.md \u2014 Opus 4.00 PASS). Read coordination/design-contract-r13.md, docs/design/design-system.md, docs/design/tokens.json, docs/design/review/round11-feedback.md, src/components/ReturnButton.tsx, src/components/manual-awards/ManualAwardsShell.tsx, src/components/CollectPointsButton.tsx and src/layouts/DashboardLayout.tsx first.\n\nEdit ONLY src/components/ReturnButton.tsx, src/components/manual-awards/ManualAwardsShell.tsx, src/components/CollectPointsButton.tsx, src/layouts/DashboardLayout.tsx (DashboardLayout renders the full-width 68px desktop bar and owns reserved bottom space).\n\nGrader: the fixed bottom bar takes ~68px and slices through content/headings on desktop. Requirements:\n1) On desktop (lg+), reduce visual weight: keep the dock controls as compact square hairline buttons in the outer bottom corners (not a full-width bar), keep them below the content column or add generous scroll padding so the last rows/headings are never obscured; add a subtle bottom fade (gradient from transparent to void) behind the corner controls if helpful; keep min 44px targets. On mobile keep the solid full-width bottom dock bar with safe-area padding.\n2) Ensure ReturnButton reserves bottom space (existing spacer) and the admin/forms/profile pages have bottom padding to never be covered; if needed adjust the spacer height to match mobile bar / desktop corner controls.\n3) Keep everything square/hairline/ember (no rounded-full/mint/glow); keep all handlers/routes/aria/data-testids.\nRun bash scripts/design/check.sh typecheck, lint, unit, build; fix until all pass. Report in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r13.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "docs/design/review/round11-feedback.md",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "src/components/ReturnButton.tsx",
+        "src/components/manual-awards/ManualAwardsShell.tsx",
+        "src/components/CollectPointsButton.tsx",
+        "src/layouts/DashboardLayout.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/redemption/AdminRedemptionFulfillment.test.tsx",
+        "tests/unit/pages/AdminRewardCatalog.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/components/ReturnButton.tsx",
+        "src/components/manual-awards/ManualAwardsShell.tsx",
+        "src/components/CollectPointsButton.tsx",
+        "src/layouts/DashboardLayout.tsx"
+      ]
+    }
+  ]
+}

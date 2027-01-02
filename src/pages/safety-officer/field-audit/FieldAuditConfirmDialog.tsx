@@ -7,9 +7,8 @@
 
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { AlertTriangle, Loader2, Trash2 } from "lucide-react";
-import { glass } from "../../../lib/glass";
 import { Z } from "../../../lib/zIndex";
 
 const TRANSITION = { duration: 0.2 };
@@ -42,6 +41,8 @@ export default function FieldAuditConfirmDialog({
   const titleId = useId();
   const descId = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const transition = prefersReducedMotion ? { duration: 0.15 } : TRANSITION;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -58,68 +59,67 @@ export default function FieldAuditConfirmDialog({
   const Icon = tone === "danger" ? Trash2 : AlertTriangle;
   const iconWrap =
     tone === "danger"
-      ? "bg-rose-500/10 text-rose-300"
-      : "bg-amber-500/10 text-amber-300";
-  const confirmClass =
-    tone === "danger"
-      ? "bg-rose-600 hover:bg-rose-500 border-rose-500/30 text-white focus-visible:ring-rose-400/50"
-      : "bg-amber-500 hover:bg-amber-400 border-amber-400/30 text-ink-950 focus-visible:ring-amber-400/50";
+      ? "border-danger/50 text-danger"
+      : "border-ember/50 text-ember";
 
   return createPortal(
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 flex items-center justify-center p-4"
+          key="field-audit-confirm-overlay"
+          className="fixed inset-0 flex items-center justify-center overflow-y-auto px-5 py-6 sm:px-8"
           style={{ zIndex: Z.modalNested }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={TRANSITION}
+          transition={transition}
         >
           <motion.div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-[rgba(4,6,5,0.72)]"
             onClick={confirmLoading ? undefined : onCancel}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={transition}
             aria-hidden
           />
           <motion.div
-            className={`relative w-full max-w-sm p-5 sm:p-6 ${glass.elevated}`}
-            initial={{ opacity: 0, scale: 0.97, y: 8 }}
+            className="relative max-h-[calc(100dvh-3rem)] w-full min-w-0 max-w-md overflow-y-auto rounded-none border border-line-dark bg-surface-1 p-5 text-bone shadow-[0_24px_80px_rgba(0,0,0,0.55)] sm:p-6"
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 8 }}
-            transition={TRANSITION}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}
+            transition={transition}
             role="alertdialog"
             aria-modal="true"
             aria-labelledby={titleId}
             aria-describedby={descId}
             data-testid={testId}
           >
+            <FrameTicks />
             <div className="flex items-start gap-3">
               <div
-                className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${iconWrap}`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-none border bg-void ${iconWrap}`}
               >
                 <Icon className="w-5 h-5" aria-hidden />
               </div>
-              <div className="min-w-0">
-                <h3 id={titleId} className="text-base font-semibold text-white">
+              <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                <h3 id={titleId} className="type-novel text-2xl leading-tight text-bone">
                   {title}
                 </h3>
-                <div id={descId} className="text-sm text-white/60 mt-1 leading-relaxed">
+                <div id={descId} className="mt-3 text-sm leading-relaxed text-bone-2">
                   {description}
                 </div>
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 mt-5">
+            <div className="mt-6 flex flex-col gap-2 border-t border-line-dark pt-4 sm:flex-row sm:justify-end">
               <button
                 ref={cancelRef}
                 type="button"
                 onClick={onCancel}
                 disabled={confirmLoading}
                 data-testid={`${testId}-cancel`}
-                className="min-h-[44px] rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2 text-sm font-medium text-white/70 hover:text-white hover:bg-white/[0.06] transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+                className="min-h-11 rounded-none border border-line-dark bg-void px-4 py-3 text-sm font-medium text-bone-2 transition-colors hover:border-bone-3 hover:bg-surface-2 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:border-dashed motion-reduce:transition-none"
               >
                 {cancelLabel}
               </button>
@@ -128,10 +128,10 @@ export default function FieldAuditConfirmDialog({
                 onClick={onConfirm}
                 disabled={confirmLoading}
                 data-testid={`${testId}-confirm`}
-                className={`min-h-[44px] inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 ${confirmClass}`}
+                className="cta-ember cta-shape-leaf inline-flex min-h-11 items-center justify-center gap-2 border px-4 py-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:border-dashed motion-reduce:transform-none motion-reduce:transition-none"
               >
                 {confirmLoading && (
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
+                  <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />
                 )}
                 {confirmLabel}
               </button>
@@ -141,5 +141,16 @@ export default function FieldAuditConfirmDialog({
       )}
     </AnimatePresence>,
     document.body,
+  );
+}
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
   );
 }

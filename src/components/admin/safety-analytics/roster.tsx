@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   AlertTriangle,
+  ChevronDown,
   ChevronRight,
   ClipboardCheck,
   Flame,
@@ -11,7 +12,6 @@ import {
   Trophy,
   X,
 } from 'lucide-react';
-import { glass } from '@/lib/glass';
 import { Z } from '@/lib/zIndex';
 import { ANALYTICS_COPY, type Period, type UnifiedLeaderboardEntry } from '@/lib/analytics';
 import { useUserSafetyDetail } from '@/hooks/queries/useSafetyAnalytics';
@@ -19,6 +19,7 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useModalOverlay } from '@/hooks/useModalOverlay';
 import { cn } from '@/lib/utils';
 import { analytics, analyticsFocus, fillTone, scoreTone } from './tokens';
+import { AnalyticsFrameTicks } from './instruments';
 
 function FormTicks({ entry }: { entry: UnifiedLeaderboardEntry }) {
   const ticks = [
@@ -33,8 +34,8 @@ function FormTicks({ entry }: { entry: UnifiedLeaderboardEntry }) {
           key={tick.key}
           title={`${tick.label}: ${tick.count}`}
           className={cn(
-            'inline-flex h-5 min-w-[20px] items-center justify-center rounded px-1 font-mono text-[10px]',
-            tick.count > 0 ? 'bg-verdant-500/15 text-verdant-200' : 'bg-white/5 text-bone-200/30',
+            'inline-flex h-5 min-w-[20px] items-center justify-center rounded-none px-1 font-mono text-[11px]',
+            tick.count > 0 ? 'border border-line-light bg-paper-2 text-ink' : 'border border-line-light bg-paper text-ink-2',
           )}
         >
           {tick.key}
@@ -56,40 +57,40 @@ const LeaderboardRow = memo(function LeaderboardRow({
       type="button"
       onClick={onClick}
       className={cn(
-        'flex w-full min-h-[52px] items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors duration-150',
+        'grid w-full min-h-[52px] grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-2 rounded-none border bg-paper px-3 py-3 text-left transition-colors duration-150 sm:flex sm:gap-3',
         analyticsFocus,
         entry.is_at_risk
-          ? 'border-rose-500/20 bg-rose-500/[0.06] hover:border-rose-400/35'
+          ? 'border-danger/40 bg-paper hover:border-danger/40'
           : entry.rank <= 3
-            ? 'border-verdant-400/20 bg-verdant-500/[0.06] hover:border-verdant-400/35'
-            : 'border-bone-50/8 bg-white/[0.02] hover:border-bone-50/16 hover:bg-white/[0.04]',
+            ? 'border-line-light bg-paper-2 hover:border-line-light'
+            : 'border-line-light bg-paper-2 hover:border-line-light hover:bg-paper-2',
       )}
     >
-      <span className={cn(analytics.value, 'w-6 text-center text-xs text-bone-200/50')}>
+      <span className={cn(analytics.paperValue, 'w-6 text-center text-xs text-ink-2')}>
         {entry.rank}
       </span>
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-bone-50 to-verdant-300 text-sm font-semibold text-ink-950">
+      <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-none border border-line-light bg-paper-2 text-sm font-semibold text-ink sm:flex">
         {entry.full_name.charAt(0).toUpperCase()}
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
-          <span className="truncate text-sm font-semibold text-bone-50">{entry.full_name}</span>
+          <span className="truncate text-sm font-semibold text-ink">{entry.full_name}</span>
           {entry.current_streak >= 3 && (
-            <span className="inline-flex items-center gap-0.5 rounded-full bg-orange-500/15 px-1.5 py-0.5 text-[11px] text-orange-200">
+            <span className="inline-flex items-center gap-0.5 rounded-none border border-line-light bg-paper-2 px-1.5 py-0.5 text-[11px] text-ink-2">
               <Flame className="h-3 w-3" aria-hidden />
               {entry.current_streak}
             </span>
           )}
         </span>
-        <span className="mt-0.5 block text-xs text-bone-200/50">
+        <span className="mt-0.5 block text-xs text-ink-2">
           Fill {entry.form_fill_rate}% ({entry.forms_completed}/{entry.expected_forms}) · Packet {entry.full_packet_rate}% · {entry.total_points} pts
         </span>
       </span>
       <FormTicks entry={entry} />
-      <span className={cn('rounded-full border px-2 py-0.5 text-[11px] font-semibold', scoreTone(entry.safety_score))}>
+      <span className={cn('rounded-none border px-2 py-0.5 text-[11px] font-semibold', scoreTone(entry.safety_score))}>
         {entry.safety_score}
       </span>
-      <ChevronRight className="h-4 w-4 text-bone-200/25" aria-hidden />
+      <ChevronRight className="hidden h-4 w-4 text-ink-2 sm:block" aria-hidden />
     </button>
   );
 });
@@ -125,14 +126,15 @@ export const LeaderboardPanel = memo(function LeaderboardPanel({
   }, [entries, debounced, role, sort]);
 
   return (
-    <section className={cn(glass.cardGold, 'overflow-hidden')} aria-labelledby="crew-board-title">
-      <div className="flex flex-col gap-3 border-b border-bone-50/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+    <section className={cn(analytics.paper, 'overflow-hidden')} aria-labelledby="crew-board-title">
+      <AnalyticsFrameTicks />
+      <div className="flex flex-col gap-3 border-b border-line-light px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
-          <Trophy className="h-4 w-4 text-verdant-300" aria-hidden />
-          <h3 id="crew-board-title" className="text-sm font-semibold text-bone-50">
+          <Trophy className="h-4 w-4 text-ink-2" aria-hidden />
+          <h3 id="crew-board-title" className="text-sm font-semibold text-ink">
             {ANALYTICS_COPY.leaderboardTitle}
           </h3>
-          <span className="text-xs text-bone-200/45">({filtered.length})</span>
+          <span className="text-xs text-ink-2">({filtered.length})</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {(['all', 'field', 'risk'] as const).map((key) => (
@@ -141,11 +143,11 @@ export const LeaderboardPanel = memo(function LeaderboardPanel({
               type="button"
               onClick={() => setRole(key)}
               className={cn(
-                'min-h-[40px] rounded-lg px-3 text-xs font-medium',
+                'min-h-[44px] rounded-none px-3 text-xs font-medium',
                 analyticsFocus,
                 role === key
-                  ? 'bg-verdant-500/15 text-verdant-100'
-                  : 'text-bone-200/50 hover:bg-white/5',
+                  ? 'border border-ember bg-ember/10 text-ember'
+                  : 'border border-transparent text-ink-2 hover:bg-paper-2',
               )}
             >
               {key === 'all' ? 'Everyone' : key === 'field' ? 'Field only' : 'At risk'}
@@ -154,36 +156,39 @@ export const LeaderboardPanel = memo(function LeaderboardPanel({
           <label className="sr-only" htmlFor="crew-sort">
             Sort crew board
           </label>
+          <div className="relative min-w-0">
           <select
             id="crew-sort"
             value={sort}
             onChange={(e) => setSort(e.target.value as typeof sort)}
-            className="min-h-[40px] rounded-lg border border-bone-50/10 bg-ink-950/80 px-3 text-xs text-bone-100"
+            className="min-h-[44px] w-full [color-scheme:light] appearance-none rounded-none border border-line-light bg-paper pl-3 pr-9 text-base text-ink sm:text-xs"
           >
             <option value="score">Sort: score</option>
             <option value="fill">Sort: form fill</option>
             <option value="packet">Sort: full packet</option>
             <option value="name">Sort: name</option>
           </select>
+          <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+          </div>
         </div>
       </div>
-      <div className="relative border-b border-bone-50/8 px-4 py-3">
-        <Search className="absolute left-7 top-1/2 h-4 w-4 -translate-y-1/2 text-bone-200/35" aria-hidden />
+      <div className="relative border-b border-line-light px-4 py-3">
+        <Search className="absolute left-7 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search crew…"
-          className="w-full rounded-xl border border-bone-50/10 bg-ink-950/70 py-3 pl-10 pr-3 text-base text-bone-50 placeholder:text-bone-200/30"
+          className="w-full rounded-none border border-line-light bg-paper [color-scheme:light] py-3 pl-10 pr-3 text-base text-ink-2 placeholder:text-ink-2"
         />
       </div>
-      <div className="max-h-[520px] space-y-2 overflow-y-auto p-3">
+      <div className="max-h-[520px] space-y-2 overflow-y-auto p-3 [overflow-wrap:anywhere]">
         {isLoading ? (
           Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="h-14 animate-pulse rounded-xl bg-white/5" />
+            <div key={i} className="h-14 animate-pulse motion-reduce:animate-none rounded-none bg-ink/10" />
           ))
         ) : filtered.length === 0 ? (
-          <p className="px-3 py-10 text-center text-sm text-bone-200/50">
+          <p className="px-3 py-10 text-center text-sm text-ink-2">
             {query ? ANALYTICS_COPY.emptyFilter : ANALYTICS_COPY.emptyLeaderboard}
           </p>
         ) : (
@@ -204,16 +209,17 @@ export const AtRiskPanel = memo(function AtRiskPanel({
   onSelect: (userId: string) => void;
 }) {
   return (
-    <section className={cn(glass.cardGold, 'p-5')} aria-labelledby="at-risk-title">
+    <section className={cn(analytics.paper, 'p-5')} aria-labelledby="at-risk-title">
+      <AnalyticsFrameTicks />
       <div className="mb-3 flex items-center gap-2">
-        <AlertTriangle className="h-4 w-4 text-rose-300" aria-hidden />
-        <h3 id="at-risk-title" className="text-sm font-semibold text-bone-50">
+        <AlertTriangle className="h-4 w-4 text-[#A8222B]" aria-hidden />
+        <h3 id="at-risk-title" className="text-sm font-semibold text-ink">
           {ANALYTICS_COPY.atRiskTitle}
         </h3>
       </div>
-      <p className={cn(analytics.hint, 'mb-4')}>{ANALYTICS_COPY.atRiskHint}</p>
+      <p className={cn(analytics.paperHint, 'mb-4')}>{ANALYTICS_COPY.atRiskHint}</p>
       {entries.length === 0 ? (
-        <p className="text-sm text-verdant-200/80">{ANALYTICS_COPY.emptyAtRisk}</p>
+        <p className="text-sm text-ink-2">{ANALYTICS_COPY.emptyAtRisk}</p>
       ) : (
         <ul className="space-y-2">
           {entries.map((entry) => (
@@ -222,17 +228,17 @@ export const AtRiskPanel = memo(function AtRiskPanel({
                 type="button"
                 onClick={() => onSelect(entry.user_id)}
                 className={cn(
-                  'flex w-full min-h-[44px] items-center justify-between rounded-xl border border-rose-500/15 bg-rose-500/[0.05] px-3 py-2 text-left',
+                  'flex w-full min-h-[44px] items-center justify-between rounded-none border border-danger/40 bg-paper px-3 py-2 text-left',
                   analyticsFocus,
                 )}
               >
                 <span>
-                  <span className="block text-sm font-medium text-bone-50">{entry.full_name}</span>
+                  <span className="block text-sm font-medium text-ink-2">{entry.full_name}</span>
                   <span className={cn('text-xs', fillTone(entry.form_fill_rate))}>
                     {entry.form_fill_rate}% fill · {entry.full_compliance_days === 0 ? 'no full packet' : `${entry.full_packet_rate}% packet`}
                   </span>
                 </span>
-                <ChevronRight className="h-4 w-4 text-rose-200/50" aria-hidden />
+                <ChevronRight className="h-4 w-4 text-[#A8222B]" aria-hidden />
               </button>
             </li>
           ))}
@@ -264,7 +270,8 @@ export const UserCaseDrawer = memo(function UserCaseDrawer({
         initial={reduce ? { opacity: 1 } : { opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4"
+        transition={{ duration: reduce ? 0.1 : 0.15 }}
+        className="fixed inset-0 flex items-end justify-center bg-void/[0.72] p-4 sm:items-center"
         style={{ zIndex: Z.modal }}
         onClick={onClose}
       >
@@ -275,46 +282,48 @@ export const UserCaseDrawer = memo(function UserCaseDrawer({
           aria-labelledby="user-case-title"
           initial={reduce ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduce ? 0.1 : 0.45 }}
           onClick={(e) => e.stopPropagation()}
-          className={cn(glass.elevated, 'max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-2xl p-0 sm:rounded-2xl')}
+          className={cn(analytics.paper, 'max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-none p-0')}
         >
+          <AnalyticsFrameTicks />
           {isLoading || !data ? (
-            <div className="p-8 text-center text-sm text-bone-200/50">Loading case file…</div>
+            <div className="min-h-40 bg-ink/5 p-8 text-center text-sm text-ink-2">Loading case file…</div>
           ) : (
             <>
-              <div className="flex items-center gap-3 border-b border-bone-50/10 px-5 py-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-bone-50 to-verdant-300 text-lg font-semibold text-ink-950">
+              <div className="flex items-center gap-3 border-b border-line-dark bg-void px-5 py-4 [&_h2]:text-bone [&_p]:text-bone-2 [&_button]:text-bone">
+                <div className="flex h-12 w-12 items-center justify-center rounded-none bg-paper text-lg font-semibold text-ink-950">
                   {data.full_name.charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h2 id="user-case-title" className="truncate text-lg font-semibold text-bone-50">
+                  <h2 id="user-case-title" className="truncate text-lg font-semibold text-ink-2">
                     {data.full_name}
                   </h2>
-                  <p className="text-xs capitalize text-bone-200/50">{data.role.replace('_', ' ')}</p>
+                  <p className="text-xs capitalize text-ink-2">{data.role.replace('_', ' ')}</p>
                 </div>
-                <span className={cn('rounded-full border px-2 py-0.5 text-xs font-semibold', scoreTone(data.safety_score))}>
+                <span className={cn('rounded-none border px-2 py-0.5 text-xs font-semibold', scoreTone(data.safety_score))}>
                   {data.safety_score}
                 </span>
-                <button type="button" onClick={onClose} className={cn('rounded-lg p-2 hover:bg-white/5', analyticsFocus)} aria-label="Close">
-                  <X className="h-4 w-4 text-bone-200/50" />
+                <button type="button" onClick={onClose} className={cn('min-h-11 min-w-11 rounded-none p-2 hover:bg-surface-3', analyticsFocus)} aria-label="Close">
+                  <X className="h-4 w-4 text-bone" />
                 </button>
               </div>
               <div className="space-y-4 p-5">
-                <div className="grid grid-cols-3 gap-2">
-                  <div className={cn(glass.subtle, 'p-3 text-center')}>
-                    <ClipboardCheck className="mx-auto mb-1 h-4 w-4 text-verdant-300" aria-hidden />
-                    <p className={cn(analytics.value, 'text-lg')}>{data.compliance_points}</p>
-                    <p className={analytics.label}>Forms</p>
+                <div className="grid grid-cols-1 gap-2 xs:grid-cols-3">
+                  <div className={cn(analytics.paper, 'p-3 text-center')}>
+                    <ClipboardCheck className="mx-auto mb-1 h-4 w-4 text-ink-2" aria-hidden />
+                    <p className={cn(analytics.paperValue, 'text-lg')}>{data.compliance_points}</p>
+                    <p className={analytics.paperLabel}>Forms</p>
                   </div>
-                  <div className={cn(glass.subtle, 'p-3 text-center')}>
-                    <Megaphone className="mx-auto mb-1 h-4 w-4 text-amber-300" aria-hidden />
-                    <p className={cn(analytics.value, 'text-lg')}>{data.announcement_points}</p>
-                    <p className={analytics.label}>Announce</p>
+                  <div className={cn(analytics.paper, 'p-3 text-center')}>
+                    <Megaphone className="mx-auto mb-1 h-4 w-4 text-ink-2" aria-hidden />
+                    <p className={cn(analytics.paperValue, 'text-lg')}>{data.announcement_points}</p>
+                    <p className={analytics.paperLabel}>Announce</p>
                   </div>
-                  <div className={cn(glass.subtle, 'p-3 text-center')}>
-                    <Trophy className="mx-auto mb-1 h-4 w-4 text-bone-100" aria-hidden />
-                    <p className={cn(analytics.value, 'text-lg')}>{data.total_points}</p>
-                    <p className={analytics.label}>
+                  <div className={cn(analytics.paper, 'p-3 text-center')}>
+                    <Trophy className="mx-auto mb-1 h-4 w-4 text-ink-2" aria-hidden />
+                    <p className={cn(analytics.paperValue, 'text-lg')}>{data.total_points}</p>
+                    <p className={analytics.paperLabel}>
                       Ledger
                       {data.total_points - data.compliance_points - data.announcement_points !== 0
                         ? ` · ${data.total_points - data.compliance_points - data.announcement_points} other`
@@ -322,54 +331,54 @@ export const UserCaseDrawer = memo(function UserCaseDrawer({
                     </p>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3 rounded-xl border border-bone-50/10 bg-white/[0.02] p-4">
+                <div className="grid grid-cols-2 gap-3 rounded-none border border-line-light bg-paper-2 p-4">
                   <div>
-                    <p className={cn(analytics.value, 'text-3xl', fillTone(data.form_fill_rate))}>{data.form_fill_rate}%</p>
-                    <p className={analytics.label}>Form fill · {data.expected_forms} owed</p>
+                    <p className={cn(analytics.paperValue, 'text-3xl', fillTone(data.form_fill_rate))}>{data.form_fill_rate}%</p>
+                    <p className={analytics.paperLabel}>Form fill · {data.expected_forms} owed</p>
                   </div>
                   <div>
-                    <p className={cn(analytics.value, 'text-3xl')}>{data.full_packet_rate}%</p>
-                    <p className={analytics.label}>
+                    <p className={cn(analytics.paperValue, 'text-3xl')}>{data.full_packet_rate}%</p>
+                    <p className={analytics.paperLabel}>
                       Full packet · {data.full_compliance_days}/{data.compliance_days} days with forms
                     </p>
                   </div>
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 gap-2 xs:grid-cols-3">
                   {data.forms_breakdown.map((row) => (
-                    <div key={row.form_type} className={cn(glass.subtle, 'p-3 text-center')}>
-                      <p className={cn(analytics.value, 'text-lg', fillTone(row.percentage))}>{row.submissions}</p>
-                      <p className={analytics.label}>{row.form_type.toUpperCase()}</p>
-                      <p className="text-[11px] text-bone-200/40">{row.percentage}% of owed days</p>
+                    <div key={row.form_type} className={cn(analytics.paper, 'p-3 text-center')}>
+                      <p className={cn(analytics.paperValue, 'text-lg', fillTone(row.percentage))}>{row.submissions}</p>
+                      <p className={analytics.paperLabel}>{row.form_type.toUpperCase()}</p>
+                      <p className="text-[11px] text-ink-2">{row.percentage}% of owed days</p>
                     </div>
                   ))}
                 </div>
                 {data.current_streak > 0 && (
-                  <div className="flex items-center gap-3 rounded-xl border border-orange-500/20 bg-orange-500/10 p-3">
-                    <Flame className="h-5 w-5 text-orange-300" aria-hidden />
+                  <div className="flex items-center gap-3 rounded-none border border-line-light bg-paper-2 p-3">
+                    <Flame className="h-5 w-5 text-ink-2" aria-hidden />
                     <div>
-                      <p className="text-sm font-semibold text-orange-100">{data.current_streak} weekday streak</p>
-                      <p className="text-xs text-orange-200/60">Longest: {data.longest_streak} weekdays</p>
+                      <p className="text-sm font-semibold text-ink">{data.current_streak} weekday streak</p>
+                      <p className="text-xs text-ink-2">Longest: {data.longest_streak} weekdays</p>
                     </div>
                   </div>
                 )}
                 <div>
-                  <h3 className="mb-2 text-sm font-semibold text-bone-50">Recent activity</h3>
+                  <h3 className="mb-2 text-sm font-semibold text-ink-2">Recent activity</h3>
                   <div className="max-h-48 space-y-2 overflow-y-auto">
                     {data.activity_timeline.length === 0 ? (
-                      <p className="text-sm text-bone-200/45">No form or claim activity in this window.</p>
+                      <p className="text-sm text-ink-2">No form or claim activity in this window.</p>
                     ) : (
                       data.activity_timeline.map((activity, idx) => (
-                        <div key={`${activity.date}-${idx}`} className="flex items-center gap-2 border-b border-white/5 py-2 last:border-0">
+                        <div key={`${activity.date}-${idx}`} className="flex items-center gap-2 border-b border-line-light py-2 last:border-0">
                           {activity.type === 'compliance' ? (
-                            <ClipboardCheck className="h-4 w-4 text-verdant-300" aria-hidden />
+                            <ClipboardCheck className="h-4 w-4 text-ink-2" aria-hidden />
                           ) : (
-                            <Megaphone className="h-4 w-4 text-amber-300" aria-hidden />
+                            <Megaphone className="h-4 w-4 text-ink-2" aria-hidden />
                           )}
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm text-bone-100">{activity.details}</p>
-                            <p className="text-xs text-bone-200/40">{activity.date}</p>
+                            <p className="truncate text-sm text-ink-2">{activity.details}</p>
+                            <p className="text-xs text-ink-2">{activity.date}</p>
                           </div>
-                          <span className={cn(analytics.value, 'text-xs text-verdant-200')}>+{activity.points}</span>
+                          <span className={cn(analytics.paperValue, 'text-xs text-ink-2')}>+{activity.points}</span>
                         </div>
                       ))
                     )}

@@ -9,7 +9,7 @@ import { subDays, parseISO, format } from "date-fns";
 import { ClipboardCheck, Truck, Wrench, Loader2, Activity } from "lucide-react";
 import { supabase } from "../../lib/supabaseClient";
 import { useDashboardCardTheme } from "../../contexts/dashboardCardTheme";
-import WidgetHeader from "./WidgetHeader";
+import { DashboardFrameTicks } from "./DashboardGrid";
 import { getTodayDateString } from "../../lib/complianceHelpers";
 import type { ComplianceSummaryRow } from "../../types/dashboard";
 
@@ -37,20 +37,14 @@ function Sparkline({ values }: { values: number[] }) {
   const areaPoints = `${points} ${width},${height} 0,${height}`;
   return (
     <svg width={width} height={height} className="overflow-visible shrink-0" aria-hidden>
-      <defs>
-        <linearGradient id="spark-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="rgb(47, 164, 90)" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="rgb(47, 164, 90)" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <polygon fill="url(#spark-fill)" points={areaPoints} />
+      <polygon id="spark-fill" fill="currentColor" className="text-blueprint/10" points={areaPoints} />
       <polyline
         fill="none"
         stroke="currentColor"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="text-emerald-400"
+        className="text-blueprint"
         points={points}
       />
     </svg>
@@ -58,7 +52,9 @@ function Sparkline({ values }: { values: number[] }) {
 }
 
 export default function ComplianceRatesWidget() {
-  const { cardClass, subtleClass } = useDashboardCardTheme();
+  useDashboardCardTheme();
+  const cardClass = "relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone";
+  const subtleClass = "min-w-0 border border-line-dark bg-void";
   const todayStr = getTodayDateString();
   const range = useMemo(() => getDateRange(6, todayStr), [todayStr]);
   const summaryQuery = useQuery({
@@ -135,12 +131,16 @@ export default function ComplianceRatesWidget() {
   if (summaryQuery.isLoading || summaryQuery.isError) {
     return (
       <div className={`${cardClass} p-4`}>
-        <WidgetHeader title="Compliance rates" icon={Activity} />
-        <div className="flex items-center justify-center py-6">
+        <DashboardFrameTicks />
+        <div className="mb-4 flex items-start gap-3 border-b border-line-dark pb-4">
+          <Activity className="mt-0.5 h-5 w-5 shrink-0 text-bone-2" aria-hidden="true" />
+          <h3 className="type-novel min-w-0 text-xl text-bone">Compliance <em className="type-editorial-alt">rates</em></h3>
+        </div>
+        <div className="flex items-center justify-center py-6" role="status">
           {summaryQuery.isLoading ? (
-            <Loader2 className="w-6 h-6 animate-spin text-rose-300/80" aria-hidden />
+            <Loader2 className="w-6 h-6 animate-spin text-bone-2 motion-reduce:animate-none" aria-hidden />
           ) : (
-            <p className="text-sm text-red-300">{summaryQuery.error?.message ?? "Failed to load"}</p>
+            <p className="break-words text-sm text-danger" role="alert">{summaryQuery.error?.message ?? "Failed to load"}</p>
           )}
         </div>
       </div>
@@ -149,21 +149,25 @@ export default function ComplianceRatesWidget() {
 
   return (
     <div className={`${cardClass} p-4`}>
-      <WidgetHeader title="Compliance rates" icon={Activity} />
+      <DashboardFrameTicks />
+        <div className="mb-4 flex items-start gap-3 border-b border-line-dark pb-4">
+          <Activity className="mt-0.5 h-5 w-5 shrink-0 text-bone-2" aria-hidden="true" />
+          <h3 className="type-novel min-w-0 text-xl text-bone">Compliance <em className="type-editorial-alt">rates</em></h3>
+        </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {cards.map(({ label, icon: Icon, pct, sparkValues }) => (
           <div
             key={label}
             className={`${subtleClass} flex flex-col gap-1.5 p-3`}
           >
-            <div className="flex items-center gap-2 text-white/80">
-              <Icon className="w-4 h-4 text-emerald-400/90" aria-hidden />
-              <span className="text-xs font-medium">{label}</span>
+            <div className="flex items-center gap-2 text-bone-2">
+              <Icon className="w-4 h-4 text-bone" aria-hidden />
+              <span className="type-instrument">{label}</span>
             </div>
-            <div className="text-2xl font-bold text-white">{pct}%</div>
+            <div className="type-numeric text-2xl text-bone">{pct}%</div>
             <div className="mt-0.5 flex items-center gap-2">
               <Sparkline values={sparkValues} />
-              <span className="text-xs text-white/60">7-day avg</span>
+              <span className="font-mono text-[11px] text-bone-2">7-day avg</span>
             </div>
           </div>
         ))}

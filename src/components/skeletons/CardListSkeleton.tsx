@@ -4,27 +4,23 @@ export type Variant = "emerald" | "gold" | "ember" | "purple";
 
 const VARIANT_CLASSES: Record<
   Variant,
-  { border: string; background: string; shimmer: string }
+  { border: string; background: string }
 > = {
   emerald: {
-    border: "border-emerald-500/30",
-    background: "bg-[#0B100D]/85",
-    shimmer: "bg-gradient-to-r from-emerald-500/20 via-transparent to-emerald-400/20",
+    border: "border-line-dark",
+    background: "bg-surface-1",
   },
   gold: {
-    border: "border-[#E4EAE1]/30",
-    background: "bg-[#0B100D]/85",
-    shimmer: "bg-gradient-to-r from-[#F4F7F2]/20 via-transparent to-[#ECFFAE]/20",
+    border: "border-line-dark",
+    background: "bg-surface-1",
   },
   ember: {
-    border: "border-[#B8FF7A]/30",
-    background: "bg-[#0B100D]/85",
-    shimmer: "bg-gradient-to-r from-[#B8FF7A]/20 via-transparent to-[#ECFFAE]/20",
+    border: "border-line-dark",
+    background: "bg-surface-1",
   },
   purple: {
-    border: "border-purple-500/30",
-    background: "bg-[#121A15]/85",
-    shimmer: "bg-gradient-to-r from-purple-500/20 via-transparent to-purple-400/20",
+    border: "border-line-dark",
+    background: "bg-surface-1",
   },
 };
 
@@ -43,34 +39,31 @@ export default function CardListSkeleton({
   const placeholders = Array.from({ length: rows });
 
   return (
-    <div className={cn("space-y-4", className)} aria-hidden="true">
+    <div className={cn("min-w-0 space-y-4", className)} aria-hidden="true">
       {placeholders.map((_, idx) => (
         <div
           key={`card-skeleton-${idx}`}
           className={cn(
-            "rounded-leaf-sm border p-4 sm:p-5 backdrop-blur-md overflow-hidden relative",
+            "relative min-w-0 overflow-hidden rounded-none border p-4 sm:p-5",
             styles.border,
             styles.background
           )}
         >
-          <div className="flex flex-col gap-3">
+          <div className="flex min-w-0 flex-col gap-3 motion-safe:animate-pulse">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="h-4 w-24 rounded-full bg-white/10 animate-pulse" />
-              <span className="h-4 w-16 rounded-full bg-white/5 animate-pulse" />
+              <span className="h-4 w-24 max-w-full bg-bone/25" />
+              <span className="h-4 w-16 max-w-full bg-bone/15" />
             </div>
-            <div className="h-3 w-40 rounded-full bg-white/10 animate-pulse" />
-            <div className="space-y-2">
-              <div className="h-3 w-full rounded-full bg-white/10 animate-pulse" />
-              <div className="h-3 w-3/4 rounded-full bg-white/10 animate-pulse" />
-              <div className="h-3 w-2/3 rounded-full bg-white/5 animate-pulse" />
+            <div className="h-5 w-40 max-w-full bg-bone/25" />
+            <div className="space-y-2 border-t border-line-dark pt-3">
+              <div className="h-3 w-full bg-bone/20" />
+              <div className="h-3 w-3/4 bg-bone/20" />
+              <div className="h-3 w-2/3 bg-bone/15" />
             </div>
           </div>
-          <div
-            className={cn(
-              "absolute inset-0 opacity-40 pointer-events-none blur-xl",
-              styles.shimmer
-            )}
-          />
+          {['left-0 top-0 border-l border-t', 'right-0 top-0 border-r border-t', 'left-0 bottom-0 border-l border-b', 'right-0 bottom-0 border-r border-b'].map((corner) => (
+            <span key={corner} className={`pointer-events-none absolute h-2 w-2 border-bone/50 ${corner}`} />
+          ))}
         </div>
       ))}
     </div>
