@@ -36,7 +36,10 @@ function UnderstoryComponent({ intensity = 1, fixed = false, className = "" }: U
   const reduceMotion = useReducedMotion();
   const glowIntensity = Math.max(0, Math.min(1, intensity));
   const [glFailed, setGlFailed] = useState(false);
-  const useGL = fixed && !caps.isLowEnd && !(reduceMotion ?? caps.prefersReducedMotion) && !glFailed;
+  // Phones never run the WebGL field: the CSS linework is identical, cheaper
+  // on battery, and avoids Safari's canvas-alpha compositing quirks.
+  const finePointer = typeof window !== "undefined" && window.matchMedia?.("(hover: hover) and (pointer: fine)").matches !== false;
+  const useGL = fixed && !caps.isLowEnd && !caps.isMobile && finePointer && !(reduceMotion ?? caps.prefersReducedMotion) && !glFailed;
   const onUnsupported = useCallback(() => setGlFailed(true), []);
 
   // AppAtmosphere owns the single fixed background across route changes.

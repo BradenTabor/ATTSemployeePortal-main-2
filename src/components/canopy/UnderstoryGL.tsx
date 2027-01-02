@@ -74,9 +74,11 @@ void main() {
   float rayMask = smoothstep(2.4, 0.2, dist) * smoothstep(0.0, 0.6, uv.y);
   field += rays * rayMask * 0.004;
 
-  // The CSS layer owns the base in every mode. Only composite a faint field;
-  // an opaque, vignetted canvas creates black edges against the fallback.
-  outColor = vec4(tint, field * u_intensity);
+  // The CSS layer owns the base in every mode. Output straight premultiplied
+  // alpha: iOS Safari composites a non-premultiplied (tint, alpha) buffer as
+  // opaque colour, which turned this faint field into a solid #00A1FF sheet.
+  float alpha = clamp(field * u_intensity, 0.0, 1.0);
+  outColor = vec4(tint * alpha, alpha);
 }
 `;
 
@@ -96,7 +98,6 @@ export default function UnderstoryGL({ intensity, onUnsupported }: UnderstoryGLP
     const gl = canvas.getContext("webgl2", {
       antialias: false,
       alpha: true,
-      premultipliedAlpha: false,
       depth: false,
       stencil: false,
       powerPreference: "low-power",
