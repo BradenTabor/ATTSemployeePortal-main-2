@@ -571,6 +571,9 @@ export default function DailyJSAForm() {
 
   // Calculate form completion progress (0-100)
   const formProgress = useMemo(() => {
+    // A submitted record is complete by definition — never show sub-100% next to
+    // a COMPLETED status just because optional hazard/weather sections are blank.
+    if (persistedStatus === "completed") return 100;
     let filled = 0;
     let total = 0;
 
@@ -614,7 +617,7 @@ export default function DailyJSAForm() {
     filled += (form.employeeSignature.trim() || form.employeeSignaturePath) ? 1 : 0;
 
     return Math.round((filled / total) * 100);
-  }, [form]);
+  }, [form, persistedStatus]);
 
   // Check for duplicate data from history (takes precedence over edit mode)
   useEffect(() => {
@@ -1445,6 +1448,14 @@ export default function DailyJSAForm() {
         <div className="daily-jsa-page relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-void text-bone">
         {/* Offline form indicator */}
         <OfflineFormIndicator offlineCapable={true} className="mx-5 my-2 shrink-0 sm:mx-6" />
+
+        {/* Submitted-record context: completed JSAs open in edit mode by design; say so. */}
+        {isEditMode && persistedStatus === "completed" && (
+          <div role="status" className="mx-5 mb-1 flex shrink-0 items-start gap-2.5 border border-line-dark bg-surface-2 px-4 py-3 text-sm leading-relaxed text-bone-2 sm:mx-6">
+            <span aria-hidden="true" className="mt-1.5 h-2 w-2 shrink-0 bg-verdant-500" />
+            <p><span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-bone">Submitted record</span> — this JSA is complete. Saving changes updates the submitted record.</p>
+          </div>
+        )}
 
         {/* Validation Summary - Step-aware. Floats top-right on desktop; on phones the
             wizard header is ~150px tall so we render it in-flow via the wizard's banner slot. */}
