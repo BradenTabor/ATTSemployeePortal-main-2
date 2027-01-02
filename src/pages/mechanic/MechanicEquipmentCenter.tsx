@@ -32,7 +32,7 @@ export default function MechanicEquipmentCenter() {
           <div className="relative border border-line-dark bg-surface-1 px-5 py-12 text-center">
             <FrameTicks />
             <Shield aria-hidden="true" className="mx-auto mb-4 h-12 w-12 text-danger" />
-            <h1 className="type-novel mb-3 text-[clamp(2rem,5vw,3rem)] text-bone">Access <span className="type-editorial italic">Denied</span></h1>
+            <h1 className="type-novel mb-3 text-[clamp(2rem,5vw,3rem)] text-bone">Access <span className="type-editorial-alt">Denied</span></h1>
             <p className="text-sm text-bone-2">You do not have permission to view this page.</p>
           </div>
         </div>
@@ -62,7 +62,7 @@ export default function MechanicEquipmentCenter() {
               </span>
             </div>
             <h1 className="type-novel break-words text-[clamp(2rem,5vw,4rem)] text-bone">
-              Equipment <span className="type-editorial italic">Center</span>
+              Equipment <span className="type-editorial-alt">Center</span>
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone-2">
               Review inspections and log fixes

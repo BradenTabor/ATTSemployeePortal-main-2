@@ -248,7 +248,7 @@ function CompactComplianceStripComponent({ onComplianceChange }: CompactComplian
       {/* Header */}
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="type-novel text-[clamp(1.5rem,4vw,2rem)] text-bone">Today&apos;s <span className="type-editorial italic">mission</span></h2>
+          <h2 className="type-novel text-[clamp(1.5rem,4vw,2rem)] text-bone">Today&apos;s <span className="type-editorial-alt">mission</span></h2>
           <p className="mt-2 text-sm text-bone-2">{statusLine}</p>
         </div>
 

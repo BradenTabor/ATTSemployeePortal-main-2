@@ -167,9 +167,11 @@ function AdminAiInsightsPanel({
   const [isExpanded, setIsExpanded] = useState(true);
   const hasTriggeredRef = useRef(false);
   
-  // Auto-generate on first mount if no summary exists
+  const hasData = fixes.length > 0;
+
+  // Auto-generate on first mount if no summary exists (only with real fix data)
   useEffect(() => {
-    if (!summary && !isLoading && !error && !hasTriggeredRef.current) {
+    if (hasData && !summary && !isLoading && !error && !hasTriggeredRef.current) {
       hasTriggeredRef.current = true;
       // Delay to allow data to load first
       const timer = setTimeout(() => {
@@ -177,7 +179,7 @@ function AdminAiInsightsPanel({
       }, 1000);
       return () => clearTimeout(timer);
     }
-  }, [summary, isLoading, error, onGenerate]);
+  }, [summary, isLoading, error, onGenerate, hasData]);
   
   // Calculate additional admin metrics
   const metrics = useMemo(() => {
@@ -239,8 +241,8 @@ function AdminAiInsightsPanel({
         >
           <Sparkles aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-blueprint" />
           <div className="min-w-0">
-            <h2 className="type-novel text-xl font-semibold leading-tight text-bone sm:text-2xl">
-              Fleet Maintenance <span className="type-editorial italic">Intelligence</span>
+            <h2 className="type-novel text-xl font-semibold leading-tight text-bone break-normal sm:text-2xl">
+              Fleet Maintenance <span className="type-editorial-alt">Intelligence</span>
             </h2>
             <p className="mt-2 flex items-center gap-2 text-xs text-bone-2">
               <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" />
@@ -256,8 +258,8 @@ function AdminAiInsightsPanel({
             e.stopPropagation();
             onGenerate();
           }}
-          disabled={isLoading}
-          className={SECONDARY}
+          disabled={isLoading || !hasData}
+          className={`${SECONDARY} w-full justify-center sm:w-auto`}
         >
           <RefreshCw className={`h-4 w-4 ${isLoading ? 'motion-safe:animate-spin' : ''}`} />
           <span className="sm:hidden">Refresh</span>
@@ -288,7 +290,15 @@ function AdminAiInsightsPanel({
                   <div aria-hidden="true" className="h-3 w-2/3 bg-bone/20" />
                 </div>
               )}
-              {!summary && !isLoading && !error && (
+              {!hasData && !isLoading && (
+                <div role="status" className="border border-dashed border-line-dark bg-surface-2 p-5">
+                  <p className={`${LABEL} text-bone`}>No maintenance activity recorded</p>
+                  <p className="mt-2 max-w-prose text-sm leading-relaxed text-bone-2">
+                    Zero fixes in this view does not mean the fleet is healthy. Overdue preventive maintenance and open DVIR/inspection findings are tracked separately in Preventive Maintenance and DVIR Review — start an AI summary once fixes are logged.
+                  </p>
+                </div>
+              )}
+              {hasData && !summary && !isLoading && !error && (
                 <div className="border border-dashed border-line-dark bg-surface-2 p-5 text-center">
                   <Sparkles aria-hidden="true" className="mx-auto mb-3 h-6 w-6 text-blueprint" />
                   <p className="text-sm text-bone">Ready to Analyze</p>
@@ -298,7 +308,7 @@ function AdminAiInsightsPanel({
                   </button>
                 </div>
               )}
-              {summary && (
+              {hasData && summary && (
                 <div className="border border-line-dark bg-surface-2 p-4 sm:p-5">
                   <div className="mb-3 flex flex-wrap items-center gap-2">
                     <Sparkles aria-hidden="true" className="h-4 w-4 text-blueprint" />
@@ -690,7 +700,7 @@ function FilterBar({ filters, onFiltersChange, onClear }: FilterBarProps) {
           <input
             type="text"
             aria-label="Search fixes"
-            placeholder="Search asset #, description..."
+            placeholder="Search fixes…"
             value={filters.search || ''}
             onChange={(e) => onFiltersChange({ ...filters, search: e.target.value })}
             className={`${FIELD} pl-10`}

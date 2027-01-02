@@ -54,7 +54,7 @@ function WidgetHeading({ top10 = false }: { top10?: boolean }) {
     <div className="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-line-dark pb-4">
       <div className="flex min-w-0 items-start gap-3">
         <PersonStanding className="mt-1 h-5 w-5 shrink-0 text-bone-2" aria-hidden />
-        <h3 className="type-novel text-[clamp(1.25rem,3vw,1.5rem)] text-bone">Body parts <span className="type-editorial italic">affected</span></h3>
+        <h3 className="type-novel text-[clamp(1.25rem,3vw,1.5rem)] text-bone">Body parts <span className="type-editorial-alt">affected</span></h3>
       </div>
       {top10 && <span className="type-instrument text-bone-2">Top 10</span>}
     </div>

@@ -37,7 +37,7 @@ function WidgetHeading() {
     <div className="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-line-dark pb-4">
       <div className="flex min-w-0 items-start gap-3">
         <Award className="mt-1 h-5 w-5 shrink-0 text-bone-2" aria-hidden />
-        <h3 className="type-novel text-[clamp(1.25rem,3vw,1.5rem)] text-bone">Certification <span className="type-editorial italic">expiration</span></h3>
+        <h3 className="type-novel text-[clamp(1.25rem,3vw,1.5rem)] text-bone">Certification <span className="type-editorial-alt">expiration</span></h3>
       </div>
     </div>
   );

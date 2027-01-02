@@ -74,7 +74,7 @@ function pickCandidateImages() {
   const topRank = (p) => {
     const b = path.basename(p);
     if (/^(desktop|mobile)-jsa-test-(submitted|review|record|history)/.test(b)) return 0;
-    if (/^(desktop|mobile)-(home|admin|forms|profile|announcements|settings|contact|team-contacts|admin-operations|admin-rewards|admin-jsa|forms-jsa|admin-users|admin-telemetry|admin-rto|admin-work-sites|admin-job-progress|admin-safety-rewards|admin-compliance-audit|admin-activity|admin-safety-compliance|admin-requests-oversight|admin-manual-awards|admin-grade-tests|admin-worker-qualifications|admin-reward-catalog|admin-mass-sms|admin-email-recipients)\.jpg$/.test(b)) return (b.startsWith('desktop') ? 0 : 1);
+    if (/^(desktop|mobile)-(home|admin|forms|profile|announcements|settings|contact|team-contacts|admin-operations|admin-rewards|admin-jsa|forms-jsa|admin-users|admin-telemetry|admin-rto|admin-work-sites|admin-job-progress|admin-safety-rewards|admin-compliance-audit|admin-activity|admin-redemption-fulfillment|admin-parts-fixes|my-points|rewards-store|resources|assigned-jobs|mechanic-dvir-center|mechanic-equipment-center|mechanic-parts-repairs|admin-safety-compliance|admin-requests-oversight|admin-manual-awards|admin-grade-tests|admin-worker-qualifications|admin-reward-catalog|admin-mass-sms|admin-email-recipients)\.jpg$/.test(b)) return (b.startsWith('desktop') ? 0 : 1);
     if (/keyboard/.test(b)) return 2;
     if (/-open\.|-sections|expanded|modal|jsa-step/.test(b)) return 3;
     if (/empty/.test(b)) return 4;

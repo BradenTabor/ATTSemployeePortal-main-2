@@ -220,7 +220,7 @@ export default function JSAHistory() {
           description="Review your JSA submissions, track identified hazards, and verify observer signatures."
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
-          searchPlaceholder="Search location or keywords…"
+          searchPlaceholder="Search history…"
           variant="emerald"
           totalCount={totalJsas}
         />

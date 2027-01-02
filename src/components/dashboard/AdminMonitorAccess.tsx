@@ -57,7 +57,7 @@ export default function AdminMonitorAccess() {
         <Activity className="mt-1 h-5 w-5 shrink-0 text-blueprint" aria-hidden />
         <div className="min-w-0">
           <p className="type-instrument mb-3 text-bone-2">Operations / PO# monitor</p>
-          <h3 id="po-monitor-title" className="type-novel max-w-xl text-[clamp(1.75rem,3vw,2.5rem)] text-bone">PO# analytics & system <span className="type-editorial italic">monitor</span></h3>
+          <h3 id="po-monitor-title" className="type-novel max-w-xl text-[clamp(1.75rem,3vw,2.5rem)] text-bone">PO# analytics & system <span className="type-editorial-alt">monitor</span></h3>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-bone-2">View purchase order analytics and system health. Copy the password, then open the monitor to log in.</p>
         </div>
       </div>

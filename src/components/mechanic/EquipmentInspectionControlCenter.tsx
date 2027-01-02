@@ -587,7 +587,7 @@ export function EquipmentInspectionControlCenter({
                   setSearch(e.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder="Search equipment or operator..."
+                placeholder="Search equipment…"
                 className="w-full pl-8 pr-11 py-2 min-h-11 min-w-0 rounded-none border border-line-light bg-paper text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-50 text-sm"
               />
               {search && (
@@ -939,7 +939,7 @@ export function EquipmentInspectionControlCenter({
                           <div className="w-7 h-7 rounded-none bg-surface-2 border border-line-dark flex items-center justify-center">
                             <Wrench className="w-3.5 h-3.5 text-bone-2" />
                           </div>
-                          <h2 className="type-novel text-lg text-bone">Record <span className="type-editorial italic">Fix</span></h2>
+                          <h2 className="type-novel text-lg text-bone">Record <span className="type-editorial-alt">Fix</span></h2>
                         </div>
                         {selectedInspection.last_mechanic_updated_at && (
                           <span className="text-[11px] text-bone-2">

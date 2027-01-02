@@ -722,7 +722,7 @@ export function EquipmentTab({
                           >
                             <Wrench className="w-4 h-4 text-bone-2" />
                           </motion.div>
-                          <h2 className="type-novel text-lg text-bone">Record Equipment <span className="type-editorial italic">Fix</span></h2>
+                          <h2 className="type-novel text-lg text-bone">Record Equipment <span className="type-editorial-alt">Fix</span></h2>
                         </div>
                         {selectedEquipment.last_mechanic_updated_at && (
                           <span className="text-[11px] text-bone-2">Updated {new Date(selectedEquipment.last_mechanic_updated_at).toLocaleDateString()}</span>

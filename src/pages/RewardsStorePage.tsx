@@ -115,7 +115,7 @@ export default function RewardsStorePage() {
             </Link>
           </nav>
           <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">02 / Rewards catalog</p>
-          <h1 className="type-novel text-[clamp(2.25rem,5vw,4rem)] leading-[0.95] tracking-tight text-bone">Rewards <span className="type-editorial italic">Store</span></h1>
+          <h1 className="type-novel text-[clamp(2.25rem,5vw,4rem)] leading-[0.95] tracking-tight text-bone">Rewards <span className="type-editorial-alt">Store</span></h1>
           <p className="text-sm text-bone-2 mt-1">
             Spend your earned points on ATTS gear and gift cards.
           </p>

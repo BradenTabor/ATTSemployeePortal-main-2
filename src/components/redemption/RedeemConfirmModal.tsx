@@ -86,7 +86,7 @@ export function RedeemConfirmModal({
               </div>
               <div className="min-w-0 break-words">
                 <h2 id="redeem-modal-title" className="type-novel text-2xl text-bone">
-                  Confirm <span className="type-editorial italic">redemption</span>
+                  Confirm <span className="type-editorial-alt">redemption</span>
                 </h2>
                 <p className="text-sm text-bone-2">{item.name}</p>
               </div>

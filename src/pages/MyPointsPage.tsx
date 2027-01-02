@@ -122,7 +122,7 @@ export default function MyPointsPage() {
           transition={pageEnter}
         >
           <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">01 / Safety ledger</p>
-          <h1 className="type-novel text-[clamp(2.25rem,5vw,4rem)] leading-[0.95] tracking-tight text-bone">My <span className="type-editorial italic">Progress</span></h1>
+          <h1 className="type-novel text-[clamp(2.25rem,5vw,4rem)] leading-[0.95] tracking-tight text-bone">My <span className="type-editorial-alt">Progress</span></h1>
           <p className="text-sm text-bone-2 mt-1">
             Wallet, tier ladder, badges, and crew recognition — one hub.
           </p>

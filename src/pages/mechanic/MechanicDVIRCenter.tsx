@@ -737,7 +737,7 @@ export default function MechanicDVIRCenter() {
                 <FrameTicks />
                 <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
                   {/* Status Toggle */}
-                  <div className="flex gap-1 p-1 bg-void border border-line-dark">
+                  <div className="flex w-full shrink-0 gap-1 p-1 bg-void border border-line-dark sm:w-auto">
                     {[
                       { id: "failed", label: "Need Review", icon: AlertTriangle, count: failedReports.length, color: "text-danger" },
                       { id: "passed", label: "Passed", icon: CheckCircle2, count: passedReports.length, color: "text-bone-2" },
@@ -748,7 +748,7 @@ export default function MechanicDVIRCenter() {
                           setActiveTab(id as "failed" | "passed");
                           setCurrentPage(1);
                         }}
-                        className={`${FOCUS} flex-1 inline-flex min-h-11 items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 border rounded-none text-[11px] sm:text-xs font-medium transition-colors ${
+                        className={`${FOCUS} inline-flex min-h-11 flex-1 items-center justify-center gap-1 whitespace-nowrap px-2 sm:flex-none sm:gap-1.5 sm:px-3 py-1.5 sm:py-2 border rounded-none text-[11px] sm:text-xs font-medium transition-colors ${
                           activeTab === id
                             ? "border-ember bg-ember/10 text-ember"
                             : "border-transparent text-bone-2 hover:text-bone hover:bg-surface-2"

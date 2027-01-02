@@ -271,7 +271,7 @@ const WeekendMode = memo(function WeekendMode() {
           <Sparkles aria-hidden className="w-5 h-5 text-bone-2" />
         </div>
         <div>
-          <h3 className="type-novel text-2xl text-bone mb-2">Enjoy Your <span className="type-editorial italic">weekend</span></h3>
+          <h3 className="type-novel text-2xl text-bone mb-2">Enjoy Your <span className="type-editorial-alt">weekend</span></h3>
           <p className="text-sm leading-relaxed text-bone-2">
             No compliance forms required. See you Monday!
           </p>
@@ -384,7 +384,7 @@ function ComplianceHeroGridComponent({ onComplianceChange }: ComplianceHeroGridP
           </motion.div>
           <div className="min-w-0">
             <h2 className="type-novel text-[clamp(1.5rem,4vw,2rem)] text-bone">
-              {allComplete ? <>Great work <span className="type-editorial italic">today</span></> : <>Today&apos;s <span className="type-editorial italic">forms</span></>}
+              {allComplete ? <>Great work <span className="type-editorial-alt">today</span></> : <>Today&apos;s <span className="type-editorial-alt">forms</span></>}
             </h2>
             <p className="mt-2 text-sm text-bone-2">
               {allComplete ? (
