@@ -49,20 +49,20 @@ export default function GreetingHeader() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease: "easeOut" }}
-      className="flex flex-col items-center space-y-2 text-center"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.15, ease: "easeOut" }}
+      className="mx-auto flex w-full max-w-[1320px] min-w-0 flex-col items-start space-y-2 px-5 text-left text-bone sm:px-8"
     >
       <AnimatePresence mode="wait">
         {editing ? (
           <motion.div
             key="editing"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
-            className="flex flex-col sm:flex-row items-center gap-2"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-center"
           >
             <input
               type="text"
@@ -74,18 +74,18 @@ export default function GreetingHeader() {
                 if (e.key === "Escape") handleCancel();
               }}
               autoFocus
-              className="px-3 py-2 text-base rounded-md bg-neutral-800 text-white border border-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+              className="min-h-11 min-w-0 w-full border border-line-light bg-paper px-3 py-2 text-base text-ink placeholder:text-ink-2 focus-visible:outline-ember sm:w-auto"
             />
             <div className="flex gap-2">
               <button
                 onClick={handleSave}
-                className="text-sm font-semibold text-green-400 hover:text-green-300 transition-colors"
+                className="min-h-11 border border-ember bg-ember px-4 py-2 text-sm font-semibold text-void transition-colors hover:bg-ember/90 motion-reduce:transition-none"
               >
                 Save
               </button>
               <button
                 onClick={handleCancel}
-                className="text-sm font-semibold text-gray-400 hover:text-gray-300 transition-colors"
+                className="min-h-11 border border-line-dark bg-surface-1 px-4 py-2 text-sm text-bone transition-colors hover:bg-surface-2 motion-reduce:transition-none"
               >
                 Cancel
               </button>
@@ -94,21 +94,21 @@ export default function GreetingHeader() {
         ) : (
           <motion.div
             key="display"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.4 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
           >
-            <h2 className="text-base sm:text-lg text-gray-300 italic tracking-wide">
-              {greeting}
+            <h2 className="type-novel break-words text-[clamp(1.5rem,4vw,2rem)] text-bone">
+              <span className="type-editorial">{greeting}</span>
               {name ? `, ${name}.` : `, welcome to ATTS.`}
             </h2>
 
-            <div className="flex justify-center gap-4 mt-2">
+            <div className="mt-3 flex flex-wrap gap-2">
               {!name && (
                 <button
                   onClick={() => setEditing(true)}
-                  className="text-xs font-medium text-green-400 hover:text-green-300 underline transition-colors"
+                  className="min-h-11 border border-line-dark bg-surface-1 px-3 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 transition-colors hover:border-ember hover:text-ember motion-reduce:transition-none"
                 >
                   Set your name
                 </button>
@@ -117,13 +117,13 @@ export default function GreetingHeader() {
                 <>
                   <button
                     onClick={handleEdit}
-                    className="text-xs font-medium text-green-400 hover:text-green-300 underline transition-colors"
+                    className="min-h-11 border border-line-dark bg-surface-1 px-3 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 transition-colors hover:border-ember hover:text-ember motion-reduce:transition-none"
                   >
                     Edit name
                   </button>
                   <button
                     onClick={handleClear}
-                    className="text-xs font-medium text-red-400 hover:text-red-300 underline transition-colors"
+                    className="min-h-11 border border-danger/40 px-3 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-danger transition-colors hover:bg-danger/10 motion-reduce:transition-none"
                   >
                     Clear
                   </button>

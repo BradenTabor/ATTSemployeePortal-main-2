@@ -4,6 +4,17 @@ import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { queryClient } from '../../lib/queryClient';
 import { logger } from '../../lib/logger';
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px z-10 !m-0 text-bone-3">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 interface ErrorFallbackProps {
   error: Error;
   resetErrorBoundary: () => void;
@@ -11,28 +22,29 @@ interface ErrorFallbackProps {
 
 function ErrorFallback({ error, resetErrorBoundary }: ErrorFallbackProps) {
   return (
-    <div className="min-h-[400px] flex items-center justify-center p-8">
-      <div className="max-w-md w-full text-center space-y-6">
-        <div className="w-16 h-16 mx-auto rounded-leaf-sm bg-red-500/10 border border-red-500/30 flex items-center justify-center">
-          <AlertTriangle className="w-8 h-8 text-red-400" />
+    <div className="mx-auto flex min-h-[400px] w-full max-w-[1320px] items-center justify-center px-5 py-8 sm:px-8">
+      <div className="relative w-full max-w-md border border-line-dark bg-surface-1 p-5 text-left text-bone sm:p-8 space-y-6">
+        <FrameTicks />
+        <div className="flex h-12 w-12 items-center justify-center border border-danger/40 bg-surface-2">
+          <AlertTriangle className="w-8 h-8 text-danger" />
         </div>
 
         <div className="space-y-2">
-          <h2 className="text-xl font-semibold text-white">Something went wrong</h2>
-          <p className="text-sm text-white/60">
+          <h2 className="type-novel text-2xl text-bone">Something went <span className="type-editorial">wrong</span></h2>
+          <p className="text-sm text-bone-2">
             An unexpected error occurred. Please try again.
           </p>
         </div>
 
         {import.meta.env.DEV && (
-          <pre className="text-left text-xs bg-red-950/50 border border-red-500/20 rounded-xl p-4 overflow-auto max-h-32 text-red-300">
+          <pre className="max-h-32 overflow-auto border border-line-light bg-paper p-4 text-left font-mono text-xs text-ink">
             {error.message}
           </pre>
         )}
 
         <button
           onClick={resetErrorBoundary}
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-leaf-sm bg-white/10 border border-white/20 text-white hover:bg-white/20 transition-colors"
+          className="inline-flex min-h-11 items-center gap-2 border border-ember bg-ember px-5 py-3 text-sm font-semibold text-void transition-colors hover:bg-ember/90 motion-reduce:transition-none"
         >
           <RefreshCw className="w-4 h-4" />
           Try Again
@@ -74,12 +86,13 @@ export function PageErrorBoundary({ children }: { children: React.ReactNode }) {
   return (
     <ReactErrorBoundary
       fallback={
-        <div className="p-8 text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/30 mb-4">
-            <AlertTriangle className="w-6 h-6 text-red-400" />
+        <div className="relative border border-line-dark bg-surface-1 p-5 text-left text-bone sm:p-8">
+          <FrameTicks />
+          <div className="mb-4 inline-flex h-12 w-12 items-center justify-center border border-danger/40 bg-surface-2">
+            <AlertTriangle className="w-6 h-6 text-danger" />
           </div>
-          <p className="text-red-400 font-medium">Failed to load this section.</p>
-          <p className="text-sm text-white/50 mt-1">Please refresh the page to try again.</p>
+          <p className="text-danger font-medium">Failed to load this section.</p>
+          <p className="mt-2 text-sm text-bone-2">Please refresh the page to try again.</p>
         </div>
       }
       onError={(error) => logger.error('Page error:', error)}

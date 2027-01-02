@@ -5,7 +5,7 @@
  * Displays for up to 1 hour after sync, with a dismiss button to acknowledge.
  *
  * Visual hierarchy:
- * - Green success state with checkmark icons
+ * - Neutral confirmation ledger with a verdant status dot
  * - Per-item detail: form type, photo count, timestamp
  * - Dismiss button to clear (marks items as acknowledged)
  * - Auto-hides after all items are acknowledged
@@ -22,6 +22,17 @@ import {
 import { useSyncHistory, getFormLabel, type SyncedItem } from '../lib/syncHistory';
 import { cn } from '../lib/utils';
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px z-10 !m-0 text-bone-3">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 function formatSyncTime(timestamp: number): string {
   const diff = Date.now() - timestamp;
   const seconds = Math.floor(diff / 1000);
@@ -34,20 +45,20 @@ function formatSyncTime(timestamp: number): string {
 
 function SyncedItemRow({ item }: { item: SyncedItem }) {
   return (
-    <div className="flex items-center gap-3 py-2">
-      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+    <div className="flex flex-wrap items-center gap-3 py-3">
+      <CheckCircle2 className="w-4 h-4 text-bone-2 shrink-0" />
       <div className="flex-1 min-w-0">
-        <span className="text-sm text-white/80">
+        <span className="text-sm text-bone">
           {getFormLabel(item.formType)}
         </span>
         {item.hadPhotos && (
-          <span className="inline-flex items-center gap-1 ml-2 text-xs text-white/40">
+          <span className="inline-flex items-center gap-1 ml-2 text-xs text-bone-2">
             <Camera className="w-3 h-3" />
             {item.photoCount}
           </span>
         )}
       </div>
-      <div className="flex items-center gap-1 text-xs text-white/30 shrink-0">
+      <div className="flex items-center gap-1 text-xs text-bone-2 shrink-0">
         <Clock className="w-3 h-3" />
         {formatSyncTime(item.syncedAt)}
       </div>
@@ -73,30 +84,30 @@ export function RecentlySynced() {
 
   // Only show unacknowledged items
   const unacknowledged = items.filter((i) => !i.acknowledged);
-  if (unacknowledged.length === 0) return null;
 
   return (
     <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0, y: -8, height: 0 }}
-        animate={{ opacity: 1, y: 0, height: 'auto' }}
-        exit={{ opacity: 0, y: -8, height: 0 }}
-        className="mb-3 rounded-xl border border-emerald-500/20 bg-emerald-900/15 overflow-hidden"
+      {unacknowledged.length > 0 && <motion.div
+        key="recently-synced"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.15 }}
+        className="relative mb-3 min-w-0 border border-line-dark bg-surface-1 text-bone"
       >
+        <FrameTicks />
         {/* Header */}
-        <div className="flex items-center justify-between px-4 pt-3 pb-1">
+        <div className="flex items-center justify-between gap-3 border-b border-line-dark px-5 py-3">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-emerald-500/20 flex items-center justify-center">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-            </div>
-            <span className="text-sm font-medium text-emerald-200">
+            <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-verdant-500" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone">
               {unacknowledgedCount} submission{unacknowledgedCount !== 1 ? 's' : ''} synced
             </span>
           </div>
           <button
             type="button"
             onClick={handleDismiss}
-            className="p-1 rounded-md hover:bg-white/10 transition-colors text-white/40 hover:text-white/60"
+            className="flex h-11 w-11 shrink-0 items-center justify-center border border-line-dark text-bone-2 transition-colors hover:bg-surface-2 hover:text-bone motion-reduce:transition-none"
             aria-label="Dismiss"
           >
             <X className="w-4 h-4" />
@@ -104,7 +115,7 @@ export function RecentlySynced() {
         </div>
 
         {/* Items */}
-        <div className="px-4 pb-3 divide-y divide-white/5">
+        <div className="divide-y divide-line-dark px-5">
           {unacknowledged.map((item) => (
             <SyncedItemRow key={item.id} item={item} />
           ))}
@@ -112,12 +123,12 @@ export function RecentlySynced() {
 
         {/* Footer confirmation */}
         <div className={cn(
-          "px-4 py-2 border-t border-emerald-500/10 text-xs text-emerald-300/60",
-          "bg-emerald-950/30"
+          "px-5 py-3 border-t border-line-dark text-xs text-bone-2",
+          "bg-surface-2"
         )}>
           All offline submissions have been confirmed on the server.
         </div>
-      </motion.div>
+      </motion.div>}
     </AnimatePresence>
   );
 }

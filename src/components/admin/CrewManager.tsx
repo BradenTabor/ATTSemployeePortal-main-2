@@ -7,7 +7,7 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Users,
   Plus,
@@ -32,24 +32,26 @@ interface CrewManagerProps {
 
 // Empty state
 function EmptyState({ onAdd }: { onAdd: () => void }) {
+  const reduce = useReducedMotion();
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={reduce ? false : { opacity: 1, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="flex flex-col items-center justify-center py-16 px-4"
+      transition={{ duration: reduce ? 0.1 : 0.25 }}
+      className="relative flex flex-col items-start justify-center border border-dashed border-line-dark bg-surface-1 px-5 py-12 sm:px-8"
     >
-      <div className="w-16 h-16 rounded-leaf-sm bg-[#F4F7F2]/10 border border-[#F4F7F2]/20 flex items-center justify-center mb-4">
-        <Users className="w-8 h-8 text-[#F4F7F2]/50" />
+      <div className="mb-5 flex h-12 w-12 items-center justify-center border border-line-dark bg-surface-2">
+        <Users aria-hidden="true" className="h-6 w-6 text-bone-2" />
       </div>
-      <h3 className="text-lg font-semibold text-white/90 mb-2">No Crews Yet</h3>
-      <p className="text-sm text-white/50 text-center max-w-md mb-6">
+      <h3 className="type-novel mb-2 text-2xl text-bone">No crews <span className="italic">yet</span></h3>
+      <p className="mb-6 max-w-md text-sm leading-relaxed text-bone-2">
         Create named crews to organize your team members. Crews can be assigned to work sites and jobs.
       </p>
       <button
         onClick={onAdd}
-        className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#E4EAE1] via-[#F4F7F2] to-[#8DF5A8] text-[#040605] font-semibold text-sm shadow-lg hover:scale-[1.02] transition-transform"
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-5 py-3 text-sm font-medium text-bone transition-colors hover:bg-surface-3 motion-reduce:transition-none"
       >
-        <Plus className="w-4 h-4" />
+        <Plus aria-hidden="true" className="w-4 h-4" />
         Create First Crew
       </button>
     </motion.div>
@@ -70,6 +72,7 @@ function CrewFormModal({
   onClose: () => void;
   isLoading: boolean;
 }) {
+  const reduce = useReducedMotion();
   const isEdit = !!crew;
   const { crewMembers: availableUsers, loading: usersLoading } = useCrewMembers();
   
@@ -99,68 +102,76 @@ function CrewFormModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 flex items-center justify-center px-4 py-4 bg-black/70 backdrop-blur-sm overflow-hidden"
+      transition={{ duration: 0.1 }}
+      className="fixed inset-0 flex items-center justify-center overflow-hidden bg-void/80 px-5 py-5"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={isEdit ? 'Edit crew' : 'Create crew'}
     >
       <motion.div
-        initial={{ scale: 0.95, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.95, opacity: 0 }}
+        initial={reduce ? false : { opacity: 1, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: reduce ? 0.1 : 0.25 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-leaf-sm border border-[#E4EAE1]/20 bg-gradient-to-br from-[#0B100D] via-[#040605] to-[#040605] shadow-2xl overflow-y-auto overflow-x-hidden my-auto max-h-[90vh]"
+        className="relative my-auto max-h-[90dvh] w-full min-w-0 max-w-lg overflow-y-auto overflow-x-hidden rounded-none border border-line-dark bg-surface-1 text-bone shadow-[0_24px_80px_rgba(0,0,0,0.55)]"
       >
+        <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-3">
+          <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+          <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+          <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+          <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+        </span>
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[#E4EAE1]/10 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#F4F7F2]/15 flex items-center justify-center">
-              {isEdit ? <Pencil className="w-5 h-5 text-[#F4F7F2]" /> : <UserPlus className="w-5 h-5 text-[#F4F7F2]" />}
+        <div className="flex items-center justify-between gap-3 border-b border-line-dark px-5 py-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-line-dark bg-surface-2">
+              {isEdit ? <Pencil aria-hidden="true" className="w-5 h-5 text-bone-2" /> : <UserPlus aria-hidden="true" className="w-5 h-5 text-bone-2" />}
             </div>
-            <div>
-              <h3 className="font-semibold text-white">{isEdit ? 'Edit Crew' : 'Create Crew'}</h3>
-              <p className="text-xs text-white/40">Named team for assignments</p>
+            <div className="min-w-0">
+              <h3 className="type-novel text-xl text-bone">{isEdit ? 'Edit' : 'Create'} <span className="italic">Crew</span></h3>
+              <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">Named team for assignments</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-white/5 transition-colors"
+            className="flex min-h-11 min-w-11 shrink-0 items-center justify-center border border-line-dark bg-surface-2 p-2 text-bone-2 transition-colors hover:bg-surface-3 motion-reduce:transition-none"
             aria-label="Close modal"
           >
-            <X className="w-5 h-5 text-white/50" />
+            <X aria-hidden="true" className="w-5 h-5 text-bone-2" />
           </button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="space-y-5 p-5">
           {loading ? (
             <div className="flex items-center justify-center py-8">
-              <Loader2 className="w-6 h-6 text-[#F4F7F2] animate-spin" />
+              <Loader2 aria-hidden="true" className="w-6 h-6 text-bone-2 animate-spin motion-reduce:animate-none" />
             </div>
           ) : (
             <>
               {/* Name */}
               <div>
-                <label className="block text-xs font-medium text-white/60 mb-1.5">Crew Name *</label>
+                <label className="mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2">Crew Name *</label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g., Crew A, North Team"
-                  className="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-base sm:text-sm placeholder:text-white/30 focus:outline-none focus-visible:border-[#F4F7F2]/40"
+                  className="min-h-11 w-full rounded-none border border-line-light bg-paper px-3 py-3 text-base text-ink placeholder:text-ink-2 focus-visible:outline-ember sm:text-sm [color-scheme:light]"
                 />
               </div>
 
               {/* Description */}
               <div>
-                <label className="block text-xs font-medium text-white/60 mb-1.5">Description</label>
+                <label className="mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2">Description</label>
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Optional description..."
                   rows={2}
-                  className="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-base placeholder:text-white/30 focus:outline-none focus-visible:border-[#F4F7F2]/40 resize-none"
+                  className="min-h-11 w-full resize-none rounded-none border border-line-light bg-paper px-3 py-3 text-base text-ink placeholder:text-ink-2 focus-visible:outline-ember [color-scheme:light]"
                 />
               </div>
 
@@ -178,20 +189,20 @@ function CrewFormModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex-1 py-2.5 rounded-xl border border-white/10 text-white/70 text-sm font-medium hover:bg-white/5 transition-colors"
+                  className="flex min-h-11 flex-1 items-center justify-center rounded-none border border-line-dark bg-surface-2 px-3 py-3 text-sm font-medium text-bone-2 transition-colors hover:bg-surface-3 motion-reduce:transition-none"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#E4EAE1] via-[#F4F7F2] to-[#8DF5A8] text-[#040605] text-sm font-semibold hover:scale-[1.02] transition-transform disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="cta-ember cta-shape-leaf flex min-h-11 flex-1 items-center justify-center gap-2 border px-3 py-3 text-sm font-semibold disabled:border-dashed motion-reduce:transition-none"
                 >
                   {isLoading ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin motion-reduce:animate-none" />
                   ) : (
                     <>
-                      <Check className="w-4 h-4" />
+                      <Check aria-hidden="true" className="w-4 h-4" />
                       {isEdit ? 'Save Changes' : 'Create Crew'}
                     </>
                   )}
@@ -217,33 +228,41 @@ function CrewCard({
   onDelete: () => void;
   onToggleActive: () => void;
 }) {
+  const reduce = useReducedMotion();
   const [expanded, setExpanded] = useState(false);
   const { crew: crewDetails, loading } = useCrewDetails(expanded ? crew.id : null);
 
   return (
     <motion.div
-      layout
-      initial={{ opacity: 0, y: 8 }}
+      layout={!reduce}
+      initial={reduce ? false : { opacity: 1, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      className={`rounded-xl border overflow-hidden ${
+      exit={{ opacity: 0 }}
+      transition={{ duration: reduce ? 0.1 : 0.25 }}
+      className={`relative min-w-0 rounded-none border ${
         crew.is_active
-          ? 'bg-gradient-to-br from-[#0B100D] to-[#040605] border-[#E4EAE1]/20'
-          : 'bg-[#040605] border-white/5 opacity-60'
+          ? 'border-line-dark bg-surface-1'
+          : 'border-dashed border-line-dark bg-void'
       }`}
     >
+      <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-3">
+        <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+        <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+        <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+        <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+      </span>
       {/* Header */}
       <div className="p-4">
-        <div className="flex items-start justify-between mb-2">
-          <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-              crew.is_active ? 'bg-[#F4F7F2]/15' : 'bg-white/5'
+        <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className={`flex h-10 w-10 shrink-0 items-center justify-center border border-line-dark ${
+              crew.is_active ? 'bg-surface-2' : 'bg-surface-2'
             }`}>
-              <Users className={`w-5 h-5 ${crew.is_active ? 'text-[#F4F7F2]' : 'text-white/30'}`} />
+              <Users aria-hidden="true" className={`w-5 h-5 ${crew.is_active ? 'text-bone-2' : 'text-bone-2'}`} />
             </div>
-            <div>
-              <h4 className="font-semibold text-white/90">{crew.name}</h4>
-              <div className="flex items-center gap-2 text-xs text-white/50">
+            <div className="min-w-0">
+              <h4 className="type-novel text-xl text-bone">{crew.name}</h4>
+              <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-[11px] text-bone-2">
                 <span>{crew.member_count || 0} member{(crew.member_count || 0) !== 1 ? 's' : ''}</span>
                 {crew.description && (
                   <>
@@ -256,12 +275,13 @@ function CrewCard({
           </div>
           <button
             onClick={onToggleActive}
-            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition-colors ${
+            className={`inline-flex min-h-11 items-center gap-2 rounded-none px-3 py-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors motion-reduce:transition-none ${
               crew.is_active
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25'
-                : 'bg-white/5 text-white/40 border border-white/10 hover:bg-white/10'
+                ? 'border border-line-dark bg-surface-2 text-bone hover:bg-surface-3'
+                : 'border border-dashed border-line-dark bg-void text-bone-2 hover:bg-surface-2'
             }`}
           >
+            <span aria-hidden="true" className={crew.is_active ? 'h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500' : 'h-1.5 w-1.5 shrink-0 rounded-full bg-bone-3'} />
             {crew.is_active ? 'Active' : 'Inactive'}
           </button>
         </div>
@@ -270,24 +290,25 @@ function CrewCard({
         <div className="flex items-center gap-2 mt-3">
           <button
             onClick={() => setExpanded(!expanded)}
-            className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/70 text-xs font-medium transition-colors"
+            aria-expanded={expanded}
+            className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 border border-line-dark bg-surface-2 px-2 py-2 text-xs font-medium text-bone-2 transition-colors hover:bg-surface-3 motion-reduce:transition-none"
           >
-            {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+            {expanded ? <ChevronUp aria-hidden="true" className="w-3 h-3" /> : <ChevronDown aria-hidden="true" className="w-3 h-3" />}
             {expanded ? 'Hide' : 'Show'} Members
           </button>
           <button
             onClick={onEdit}
-            className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#F4F7F2]/10 hover:bg-[#F4F7F2]/20 text-[#F4F7F2] text-xs font-medium transition-colors"
+            className="flex min-h-11 items-center justify-center gap-1.5 border border-line-dark bg-surface-2 px-3 py-2 text-xs font-medium text-bone-2 transition-colors hover:bg-surface-3 motion-reduce:transition-none"
           >
-            <Pencil className="w-3 h-3" />
+            <Pencil aria-hidden="true" className="w-3 h-3" />
             Edit
           </button>
           <button
             onClick={onDelete}
-            className="flex items-center justify-center py-2 px-3 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-medium transition-colors"
+            className="flex min-h-11 min-w-11 items-center justify-center border border-danger/40 bg-danger/10 px-3 py-2 text-xs font-medium text-danger transition-colors hover:bg-danger/20 motion-reduce:transition-none"
             aria-label="Delete crew"
           >
-            <Trash2 className="w-3 h-3" />
+            <Trash2 aria-hidden="true" className="w-3 h-3" />
           </button>
         </div>
       </div>
@@ -296,31 +317,33 @@ function CrewCard({
       <AnimatePresence>
         {expanded && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="border-t border-white/5 overflow-hidden"
+            key={crew.id}
+            initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            animate={reduce ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
+            exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            transition={{ duration: reduce ? 0.1 : 0.25 }}
+            className="overflow-hidden border-t border-line-dark"
           >
-            <div className="p-4 bg-black/20">
+            <div className="bg-void p-4">
               {loading ? (
                 <div className="flex items-center justify-center py-4">
-                  <Loader2 className="w-5 h-5 text-[#F4F7F2] animate-spin" />
+                  <Loader2 aria-hidden="true" className="w-5 h-5 text-bone-2 animate-spin motion-reduce:animate-none" />
                 </div>
               ) : crewDetails?.members && crewDetails.members.length > 0 ? (
                 <div className="space-y-2">
                   {crewDetails.members.map((member) => (
                     <div
                       key={member.id}
-                      className="flex items-center gap-3 p-2 rounded-lg bg-white/5"
+                      className="flex min-w-0 items-center gap-3 border-b border-line-dark bg-surface-1 p-3"
                     >
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#F4F7F2] to-[#8DF5A8] flex items-center justify-center text-[#040605] text-xs font-bold">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center border border-line-dark bg-surface-2 font-mono text-xs text-bone">
                         {(member.full_name?.[0] || member.email?.[0] || '?').toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-white/90 truncate">
+                        <p className="text-sm font-medium text-bone truncate">
                           {member.full_name || member.email}
                         </p>
-                        <p className="text-xs text-white/50 truncate">
+                        <p className="text-xs text-bone-2 truncate">
                           {member.email} • <span className="capitalize">{member.role}</span>
                         </p>
                       </div>
@@ -328,7 +351,7 @@ function CrewCard({
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-white/50 text-center py-4">No members assigned</p>
+                <p className="text-sm text-bone-2 text-center py-4">No members assigned</p>
               )}
             </div>
           </motion.div>
@@ -451,41 +474,48 @@ export function CrewManager({ userId }: CrewManagerProps) {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="w-8 h-8 text-[#F4F7F2] animate-spin" />
+        <Loader2 aria-hidden="true" className="w-8 h-8 text-bone-2 animate-spin motion-reduce:animate-none" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="relative mx-auto w-full min-w-0 max-w-[1320px] space-y-5 border border-line-dark bg-surface-1 px-5 py-6 text-bone sm:px-8">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-3">
+        <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+        <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+        <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+        <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+      </span>
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-[#F4F7F2]/10 border border-[#F4F7F2]/30">
-            <Users className="w-5 h-5 text-[#F4F7F2]" />
+      <div className="flex flex-col gap-4 border-b border-line-dark pb-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="border border-line-dark bg-surface-2 p-2">
+            <Users aria-hidden="true" className="w-5 h-5 text-bone-2" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-white">Crews</h3>
-            <p className="text-xs text-white/50">{filteredCrews.length} crew{filteredCrews.length !== 1 ? 's' : ''}</p>
+            <h3 className="type-novel text-2xl text-bone">Crew <span className="italic">directory</span></h3>
+            <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">{filteredCrews.length} crew{filteredCrews.length !== 1 ? 's' : ''}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setShowInactive(!showInactive)}
-            className={`px-3 py-2 rounded-xl border text-xs font-medium transition-colors ${
+            aria-pressed={showInactive}
+            className={`min-h-11 rounded-none border px-3 py-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors motion-reduce:transition-none ${
               showInactive
-                ? 'bg-[#F4F7F2]/15 border-[#F4F7F2]/30 text-[#F4F7F2]'
-                : 'border-white/10 text-white/50 hover:text-white/70'
+                ? 'border-ember bg-ember/10 text-ember'
+                : 'border-line-dark text-bone-2 hover:bg-surface-2 hover:text-bone'
             }`}
           >
             {showInactive ? 'Hide' : 'Show'} Inactive
           </button>
           <button
             onClick={handleCreateCrew}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#E4EAE1] via-[#F4F7F2] to-[#8DF5A8] text-[#040605] font-semibold text-sm hover:scale-[1.02] transition-transform"
+            className="cta-ember cta-shape-leaf flex min-h-11 items-center justify-center gap-2 border px-4 py-3 text-sm font-semibold motion-reduce:transition-none"
           >
-            <Plus className="w-4 h-4" />
+            <Plus aria-hidden="true" className="w-4 h-4" />
             New Crew
           </button>
         </div>
@@ -495,7 +525,7 @@ export function CrewManager({ userId }: CrewManagerProps) {
       {filteredCrews.length === 0 && !showInactive ? (
         <EmptyState onAdd={handleCreateCrew} />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence mode="popLayout">
             {filteredCrews.map((crew) => (
               <CrewCard

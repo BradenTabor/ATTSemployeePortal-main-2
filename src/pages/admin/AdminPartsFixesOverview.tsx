@@ -36,9 +36,7 @@ import {
 } from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
-import { TextEffect } from '../../components/ui/TextEffect';
 import { getDeviceCapabilities } from '../../lib/mobilePerf';
-import TableSkeleton from '../../components/skeletons/TableSkeleton';
 
 // Import from mechanic module
 import { useUnifiedFixes } from '../mechanic/hooks/useUnifiedFixes';
@@ -61,6 +59,22 @@ import {
   getEffectiveCost,
 } from './admin-parts-fixes';
 
+const PANEL = 'relative min-w-0 rounded-none border border-line-dark bg-surface-1';
+const LABEL = 'font-mono text-[11px] font-medium uppercase tracking-[0.12em]';
+const SECONDARY = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-none border border-line-dark bg-surface-2 px-3 py-2 text-sm text-bone transition-colors hover:border-bone/40 hover:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:border-dashed disabled:text-bone-3 motion-reduce:transition-none';
+const FIELD = 'min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper-2 px-3 py-2 text-base text-ink placeholder:text-ink-2 focus:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember';
+
+function FrameTicks({ paper = false }: { paper?: boolean }) {
+  return (
+    <span aria-hidden="true" className={`pointer-events-none absolute inset-px !m-0 ${paper ? 'text-ink/60' : 'text-bone/60'}`}>
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 // =============================================================================
 // SCROLL REVEAL COMPONENT
 // =============================================================================
@@ -80,9 +94,9 @@ function ScrollRevealSection({
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 20 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.4, delay, ease: [0.4, 0, 0.2, 1] }}
+      initial={false}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.15, delay: isInView ? Math.min(delay, 0.05) : 0 }}
       className={className}
     >
       {children}
@@ -91,7 +105,7 @@ function ScrollRevealSection({
 }
 
 // =============================================================================
-// STAT CARD COMPONENT (Gold Theme)
+// STAT CARD COMPONENT
 // =============================================================================
 
 interface StatCardProps {
@@ -108,24 +122,21 @@ function StatCard({ label, value, subValue, icon, trend, onClick }: StatCardProp
     <button
       onClick={onClick}
       disabled={!onClick}
-      className={`rounded-xl sm:rounded-leaf-sm border border-[#F4F7F2]/20 bg-gradient-to-br from-[#0B100D]/60 to-[#040605]/80 p-2.5 sm:p-4 text-left transition-all ${
-        onClick ? 'hover:border-[#F4F7F2]/40 hover:bg-[#0B100D]/70 cursor-pointer' : 'cursor-default'
-      }`}
+      className={`${PANEL} min-h-28 p-3 text-left sm:p-4 ${onClick ? 'cursor-pointer hover:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember' : 'cursor-default disabled:border-dashed'}`}
     >
-      <div className="flex items-center gap-1.5 sm:gap-2 mb-1 sm:mb-2">
-        <div className="text-[#F4F7F2]">{icon}</div>
-        <span className="text-[8px] sm:text-[10px] uppercase text-[#F4F7F2]/50 truncate font-mono font-medium tracking-[0.14em]">{label}</span>
+      <FrameTicks />
+      <div className="mb-3 flex flex-wrap items-center gap-2 text-bone-2">
+        <span aria-hidden="true">{icon}</span>
+        <span className={`${LABEL} break-words`}>{label}</span>
       </div>
-      <div className="flex items-end justify-between">
+      <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-lg sm:text-2xl font-bold text-white truncate">{value}</p>
-          {subValue && <p className="text-[9px] sm:text-[10px] text-white/40 mt-0.5 truncate">{subValue}</p>}
+          <p className="type-novel break-words text-[clamp(1.2rem,3vw,1.75rem)] font-semibold tabular-nums text-bone">{value}</p>
+          {subValue && <p className="mt-1 text-xs text-bone-2">{subValue}</p>}
         </div>
         {trend !== undefined && trend !== 0 && (
-          <div className={`flex items-center gap-0.5 text-[9px] sm:text-[10px] font-medium flex-shrink-0 ${
-            trend > 0 ? 'text-red-400' : 'text-emerald-400'
-          }`}>
-            {trend > 0 ? <TrendingUp className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> : <TrendingDown className="w-2.5 h-2.5 sm:w-3 sm:h-3" />}
+          <div className={`flex items-center gap-1 font-mono text-[11px] ${trend > 0 ? 'text-danger' : 'text-bone-2'}`}>
+            {trend > 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
             {Math.abs(trend).toFixed(0)}%
           </div>
         )}
@@ -218,420 +229,102 @@ function AdminAiInsightsPanel({
   }, [fixes]);
   
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="relative rounded-leaf-sm overflow-hidden"
-    >
-      {/* Premium Animated Border */}
-      <div className="absolute inset-0 rounded-leaf-sm p-[1px] bg-gradient-to-r from-[#F4F7F2]/60 via-[#B8FF7A]/40 to-[#F4F7F2]/60 animate-[shimmer_3s_ease-in-out_infinite]" />
-      
-      {/* Gold Shimmer Overlay */}
-      <div 
-        className="absolute inset-0 rounded-leaf-sm opacity-30 pointer-events-none"
-        style={{
-          background: 'linear-gradient(90deg, transparent 0%, rgba(174,219,63, 0.1) 50%, transparent 100%)',
-          backgroundSize: '200% 100%',
-          animation: 'shimmer 3s ease-in-out infinite',
-        }}
-      />
-      
-      {/* Main Content Container */}
-      <div className="relative rounded-leaf-sm bg-gradient-to-br from-[#0B100D]/95 via-[#0B100D]/95 to-[#040605]/95 backdrop-blur-xl">
-        {/* Floating Gold Coins Background - hidden on mobile for performance */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none hidden sm:block">
-          {/* Gold coin 1 - positioned on left side */}
-          <motion.div
-            animate={{ y: [0, -8, 0], rotate: [0, 5, 0] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute top-4 left-[35%] w-6 h-6 rounded-full bg-gradient-to-br from-[#B8FF7A] via-[#F4F7F2] to-[#7CC43F] shadow-lg shadow-[#B8FF7A]/20 flex items-center justify-center"
-          >
-            <span className="text-[8px] font-bold text-[#0B100D]">$</span>
-          </motion.div>
-          {/* Gold coin 2 - positioned center-left */}
-          <motion.div
-            animate={{ y: [0, -6, 0], rotate: [0, -3, 0] }}
-            transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-            className="absolute top-12 left-[45%] w-4 h-4 rounded-full bg-gradient-to-br from-[#B8FF7A] via-[#F4F7F2] to-[#7CC43F] shadow-md shadow-[#B8FF7A]/15 flex items-center justify-center opacity-70"
-          >
-            <span className="text-[6px] font-bold text-[#0B100D]">$</span>
-          </motion.div>
-          {/* Gold coin 3 - positioned below header area */}
-          <motion.div
-            animate={{ y: [0, -10, 0], rotate: [0, 8, 0] }}
-            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-            className="absolute top-24 left-[40%] w-5 h-5 rounded-full bg-gradient-to-br from-[#B8FF7A] via-[#F4F7F2] to-[#7CC43F] shadow-md shadow-[#B8FF7A]/20 flex items-center justify-center opacity-50"
-          >
-            <span className="text-[7px] font-bold text-[#0B100D]">$</span>
-          </motion.div>
-          
-          {/* Ambient Gold Glow */}
-          <div className="absolute top-0 left-1/3 w-64 h-64 bg-[#B8FF7A]/5 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 left-1/4 w-48 h-48 bg-[#F4F7F2]/5 rounded-full blur-3xl" />
-        </div>
-        
-        {/* Header */}
+    <section className={PANEL}>
+      <FrameTicks />
+      <div className="flex flex-wrap items-start justify-between gap-3 p-4 sm:p-5">
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className="relative w-full flex flex-col sm:flex-row items-start sm:items-center justify-between px-3 sm:px-5 py-3 sm:py-4 hover:bg-white/[0.02] transition-colors z-10 gap-3 sm:gap-0"
+          aria-expanded={isExpanded}
+          className="flex min-h-11 min-w-0 flex-1 items-start gap-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
         >
-          <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto">
-            {/* Premium AI Icon with Glow */}
-            <div className="relative flex-shrink-0">
-              <motion.div
-                animate={{ scale: [1, 1.05, 1] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute inset-0 rounded-lg sm:rounded-xl bg-gradient-to-br from-[#B8FF7A] to-[#F4F7F2] blur-lg opacity-50"
-              />
-              <div className="relative w-10 h-10 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl bg-gradient-to-br from-[#B8FF7A] via-[#F4F7F2] to-[#7CC43F] flex items-center justify-center shadow-xl shadow-[#B8FF7A]/30 border border-[#B8FF7A]/50">
-                <motion.div
-                  animate={{ rotate: [0, 360] }}
-                  transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                >
-                  <Sparkles className="w-5 h-5 sm:w-7 sm:h-7 text-[#0B100D]" />
-                </motion.div>
-              </div>
-              {/* Orbiting dot - hidden on mobile */}
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-                className="absolute inset-0 hidden sm:block"
-              >
-                <div className="absolute -top-1 left-1/2 w-2 h-2 rounded-full bg-[#B8FF7A] shadow-lg shadow-[#B8FF7A]/50" />
-              </motion.div>
-            </div>
-            
-            <div className="text-left min-w-0 flex-1">
-              <h3 className="text-sm sm:text-lg font-bold bg-gradient-to-r from-[#B8FF7A] via-[#F4F7F2] to-[#B8FF7A] bg-clip-text text-transparent flex items-center gap-1 sm:gap-2 flex-wrap">
-                <span>Fleet Maintenance Intelligence</span>
-                {isLoading && <Loader2 className="w-3 h-3 sm:w-4 sm:h-4 animate-spin text-[#B8FF7A]" />}
-              </h3>
-              <p className="text-[10px] sm:text-xs text-[#F4F7F2]/60 flex items-center gap-1 sm:gap-1.5 mt-0.5">
-                <span className="inline-block w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-[#B8FF7A] animate-pulse flex-shrink-0" />
-                <span className="sm:hidden">AI insights</span>
-                <span className="hidden sm:inline">AI-powered insights • Executive summary</span>
-              </p>
-            </div>
+          <Sparkles aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-blueprint" />
+          <div className="min-w-0">
+            <h2 className="type-novel text-xl font-semibold leading-tight text-bone sm:text-2xl">
+              Fleet Maintenance <span className="type-editorial italic">Intelligence</span>
+            </h2>
+            <p className="mt-2 flex items-center gap-2 text-xs text-bone-2">
+              <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" />
+              <span className="sm:hidden">AI insights</span>
+              <span className="hidden sm:inline">AI-powered insights • Executive summary</span>
+            </p>
           </div>
-          
-          <div className="flex items-center gap-2 sm:gap-3 self-end sm:self-auto hover:scale-105">
-            <motion.button
-              whileTap={{ scale: 0.95 }}
-              onClick={(e) => {
-                e.stopPropagation();
-                onGenerate();
-              }}
-              disabled={isLoading}
-              className="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-gradient-to-r from-[#B8FF7A]/20 to-[#F4F7F2]/20 border border-[#B8FF7A]/40 text-[#B8FF7A] text-[10px] sm:text-xs font-semibold hover:from-[#B8FF7A]/30 hover:to-[#F4F7F2]/30 hover:border-[#B8FF7A]/60 disabled:opacity-50 transition-all flex items-center gap-1.5 sm:gap-2 shadow-lg shadow-[#B8FF7A]/10"
-            >
-              <RefreshCw className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-              <span className="sm:hidden">Refresh</span>
-              <span className="hidden sm:inline">Refresh AI</span>
-            </motion.button>
-            <motion.div
-              animate={{ rotate: isExpanded ? 180 : 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <ChevronDown className="w-4 h-4 sm:w-5 sm:h-5 text-[#F4F7F2]/60" />
-            </motion.div>
-          </div>
+          {isLoading && <Loader2 className="mt-1 h-4 w-4 shrink-0 motion-safe:animate-spin text-bone-2" />}
+          <ChevronDown aria-hidden="true" className={`ml-auto mt-1 h-5 w-5 shrink-0 text-bone-2 ${isExpanded ? 'rotate-180' : ''}`} />
         </button>
-        
-        {/* Expandable Content */}
-        <AnimatePresence>
-          {isExpanded && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-hidden"
-            >
-              <div className="px-3 sm:px-5 pb-3 sm:pb-5 space-y-3 sm:space-y-5">
-                {/* Premium Key Metrics Row */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-                  {/* 30-Day Fixes */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
-                    className="relative rounded-lg sm:rounded-xl overflow-hidden"
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-br from-[#F4F7F2]/10 to-transparent" />
-                    <div className="relative border border-[#F4F7F2]/20 rounded-lg sm:rounded-xl p-2 sm:p-3 backdrop-blur-sm">
-                      <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
-                        <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg bg-[#F4F7F2]/20 flex items-center justify-center">
-                          <Package className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#F4F7F2]" />
-                        </div>
-                        <span className="text-[8px] sm:text-[9px] uppercase text-[#F4F7F2]/60 font-medium font-mono font-medium tracking-[0.14em]">30-Day Fixes</span>
-                      </div>
-                      <p className="text-xl sm:text-2xl font-black text-white">{metrics.currentPeriodFixes}</p>
-                      <p className="text-[9px] sm:text-[10px] text-white/40">vs {metrics.previousPeriodFixes} prior</p>
-                    </div>
-                  </motion.div>
-                  
-                  {/* 30-Day Spend - Gold Money Card */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.15 }}
-                    className="relative rounded-lg sm:rounded-xl overflow-hidden"
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-br from-[#B8FF7A]/15 via-[#F4F7F2]/10 to-transparent" />
-                    <motion.div
-                      animate={{ opacity: [0.5, 1, 0.5] }}
-                      transition={{ duration: 2, repeat: Infinity }}
-                      className="absolute top-1 right-1 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-gradient-to-br from-[#B8FF7A] to-[#7CC43F] hidden sm:flex items-center justify-center shadow-lg shadow-[#B8FF7A]/30"
-                    >
-                      <DollarSign className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#0B100D]" />
-                    </motion.div>
-                    <div className="relative border border-[#B8FF7A]/30 rounded-lg sm:rounded-xl p-2 sm:p-3 backdrop-blur-sm">
-                      <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
-                        <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg bg-gradient-to-br from-[#B8FF7A]/30 to-[#F4F7F2]/20 flex items-center justify-center">
-                          <DollarSign className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#B8FF7A]" />
-                        </div>
-                        <span className="text-[8px] sm:text-[9px] uppercase text-[#B8FF7A]/70 font-medium truncate font-mono font-medium tracking-[0.14em]">30-Day Spend</span>
-                      </div>
-                      <p className="text-lg sm:text-2xl font-black bg-gradient-to-r from-[#B8FF7A] to-[#F4F7F2] bg-clip-text text-transparent truncate">
-                        {formatCurrency(metrics.currentPeriodCost)}
-                      </p>
-                      <div className={`text-[9px] sm:text-[10px] flex items-center gap-0.5 ${metrics.costChange > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
-                        {metrics.costChange > 0 ? <TrendingUp className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> : <TrendingDown className="w-2.5 h-2.5 sm:w-3 sm:h-3" />}
-                        <span className="truncate">{Math.abs(metrics.costChange).toFixed(0)}% vs prior</span>
-                      </div>
-                    </div>
-                  </motion.div>
-                  
-                  {/* Avg Cost/Fix */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
-                    className="relative rounded-lg sm:rounded-xl overflow-hidden"
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent" />
-                    <div className="relative border border-blue-500/20 rounded-lg sm:rounded-xl p-2 sm:p-3 backdrop-blur-sm">
-                      <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
-                        <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg bg-blue-500/20 flex items-center justify-center">
-                          <BarChart3 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-400" />
-                        </div>
-                        <span className="text-[8px] sm:text-[9px] uppercase text-blue-400/70 font-medium truncate font-mono font-medium tracking-[0.14em]">Avg Cost/Fix</span>
-                      </div>
-                      <p className="text-xl sm:text-2xl font-black text-white truncate">{formatCurrency(metrics.avgCostPerFix)}</p>
-                    </div>
-                  </motion.div>
-                  
-                  {/* Recurring Issues */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.25 }}
-                    className="relative rounded-lg sm:rounded-xl overflow-hidden"
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-br from-amber-500/10 to-transparent" />
-                    <div className="relative border border-amber-500/20 rounded-lg sm:rounded-xl p-2 sm:p-3 backdrop-blur-sm">
-                      <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
-                        <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg bg-amber-500/20 flex items-center justify-center">
-                          <AlertTriangle className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400" />
-                        </div>
-                        <span className="text-[8px] sm:text-[9px] uppercase text-amber-400/70 font-medium font-mono font-medium tracking-[0.14em]">Recurring</span>
-                      </div>
-                      <p className="text-xl sm:text-2xl font-black text-amber-400">{metrics.recurringCount}</p>
-                      <p className="text-[9px] sm:text-[10px] text-white/40">issues</p>
-                    </div>
-                  </motion.div>
-                </div>
-                
-                {/* Error State */}
-                {error && (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="rounded-lg sm:rounded-xl border border-red-500/30 bg-red-500/10 px-3 sm:px-4 py-2.5 sm:py-3 flex items-center gap-2 sm:gap-3"
-                  >
-                    <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-red-400 flex-shrink-0" />
-                    <p className="text-xs sm:text-sm text-red-200">{error}</p>
-                  </motion.div>
-                )}
-                
-                {/* Premium Loading State */}
-                {isLoading && !summary && (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="relative rounded-lg sm:rounded-xl border border-[#B8FF7A]/20 bg-gradient-to-br from-[#B8FF7A]/5 to-transparent p-4 sm:p-8"
-                  >
-                    <div className="flex flex-col items-center justify-center">
-                      {/* AI Processing Animation */}
-                      <div className="relative mb-3 sm:mb-4">
-                        <motion.div
-                          animate={{ rotate: 360 }}
-                          transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-                          className="w-12 h-12 sm:w-16 sm:h-16 rounded-full border-2 border-[#B8FF7A]/20 border-t-[#B8FF7A] border-r-[#B8FF7A]"
-                        />
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <motion.div
-                            animate={{ scale: [1, 1.2, 1] }}
-                            transition={{ duration: 1, repeat: Infinity }}
-                          >
-                            <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-[#B8FF7A]" />
-                          </motion.div>
-                        </div>
-                      </div>
-                      <p className="text-xs sm:text-sm font-medium text-[#F4F7F2] text-center">Analyzing fleet maintenance...</p>
-                      <p className="text-[10px] sm:text-xs text-white/40 mt-1">AI is processing</p>
-                      
-                      {/* Animated dots */}
-                      <div className="flex gap-1 mt-2 sm:mt-3">
-                        {[0, 1, 2].map((i) => (
-                          <motion.div
-                            key={i}
-                            animate={{ opacity: [0.3, 1, 0.3] }}
-                            transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }}
-                            className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#B8FF7A]"
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-                
-                {/* Premium Empty State */}
-                {!summary && !isLoading && !error && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="relative rounded-lg sm:rounded-xl border border-[#B8FF7A]/20 bg-gradient-to-br from-[#B8FF7A]/5 via-transparent to-[#F4F7F2]/5 p-4 sm:p-8 text-center overflow-hidden"
-                  >
-                    {/* Background gold coins - hidden on mobile */}
-                    <div className="absolute inset-0 pointer-events-none hidden sm:block">
-                      <motion.div
-                        animate={{ y: [0, -5, 0], opacity: [0.2, 0.4, 0.2] }}
-                        transition={{ duration: 3, repeat: Infinity }}
-                        className="absolute top-4 left-8 w-4 h-4 rounded-full bg-gradient-to-br from-[#B8FF7A] to-[#7CC43F]"
-                      />
-                      <motion.div
-                        animate={{ y: [0, -8, 0], opacity: [0.15, 0.3, 0.15] }}
-                        transition={{ duration: 4, repeat: Infinity, delay: 0.5 }}
-                        className="absolute bottom-6 right-12 w-3 h-3 rounded-full bg-gradient-to-br from-[#B8FF7A] to-[#7CC43F]"
-                      />
-                      <motion.div
-                        animate={{ y: [0, -6, 0], opacity: [0.1, 0.25, 0.1] }}
-                        transition={{ duration: 3.5, repeat: Infinity, delay: 1 }}
-                        className="absolute top-1/2 right-8 w-5 h-5 rounded-full bg-gradient-to-br from-[#B8FF7A] to-[#7CC43F]"
-                      />
-                    </div>
-                    
-                    <div className="relative">
-                      <motion.div
-                        animate={{ scale: [1, 1.05, 1], rotate: [0, 5, -5, 0] }}
-                        transition={{ duration: 3, repeat: Infinity }}
-                        className="w-14 h-14 sm:w-20 sm:h-20 rounded-xl sm:rounded-leaf-sm bg-gradient-to-br from-[#B8FF7A]/20 to-[#F4F7F2]/10 border border-[#B8FF7A]/30 flex items-center justify-center mx-auto mb-3 sm:mb-4 shadow-xl shadow-[#B8FF7A]/10"
-                      >
-                        <Sparkles className="w-7 h-7 sm:w-10 sm:h-10 text-[#B8FF7A]" />
-                      </motion.div>
-                      
-                      <h4 className="text-base sm:text-lg font-bold bg-gradient-to-r from-[#B8FF7A] to-[#F4F7F2] bg-clip-text text-transparent mb-1.5 sm:mb-2">
-                        Ready to Analyze
-                      </h4>
-                      <p className="text-xs sm:text-sm text-white/50 mb-3 sm:mb-5 max-w-sm mx-auto">
-                        Generate an AI-powered summary of your fleet maintenance
-                      </p>
-                      
-                      <motion.button
-                        whileHover={{ scale: 1.03, boxShadow: '0 20px 40px rgba(174,219,63, 0.3)' }}
-                        whileTap={{ scale: 0.97 }}
-                        onClick={onGenerate}
-                        className="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg sm:rounded-xl bg-gradient-to-r from-[#B8FF7A] via-[#F4F7F2] to-[#B8FF7A] text-[#0B100D] text-xs sm:text-sm font-bold shadow-xl shadow-[#B8FF7A]/30 transition-all"
-                      >
-                        <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
-                        Generate AI Summary
-                      </motion.button>
-                    </div>
-                  </motion.div>
-                )}
-                
-                {/* Premium AI Summary Display */}
-                {summary && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="relative rounded-lg sm:rounded-xl overflow-hidden"
-                  >
-                    {/* Gold gradient border */}
-                    <div className="absolute inset-0 rounded-lg sm:rounded-xl p-[1px] bg-gradient-to-r from-[#B8FF7A]/50 via-[#F4F7F2]/30 to-[#B8FF7A]/50" />
-                    
-                    <div className="relative rounded-lg sm:rounded-xl bg-gradient-to-br from-[#B8FF7A]/10 via-[#0B100D] to-[#F4F7F2]/5 p-3 sm:p-5">
-                      <div className="flex items-start gap-2.5 sm:gap-4">
-                        {/* AI Avatar */}
-                        <div className="relative flex-shrink-0">
-                          <motion.div
-                            animate={{ scale: [1, 1.05, 1] }}
-                            transition={{ duration: 2, repeat: Infinity }}
-                            className="w-9 h-9 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-gradient-to-br from-[#B8FF7A] via-[#F4F7F2] to-[#7CC43F] flex items-center justify-center shadow-lg shadow-[#B8FF7A]/30"
-                          >
-                            <Sparkles className="w-4 h-4 sm:w-6 sm:h-6 text-[#0B100D]" />
-                          </motion.div>
-                          <div className="absolute -bottom-0.5 -right-0.5 sm:-bottom-1 sm:-right-1 w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-emerald-500 border-2 border-[#0B100D] flex items-center justify-center">
-                            <span className="text-[6px] sm:text-[8px] text-white">✓</span>
-                          </div>
-                        </div>
-                        
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
-                            <span className="text-[10px] sm:text-xs font-semibold text-[#B8FF7A]">AI Analysis</span>
-                            <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-[#B8FF7A]/20 text-[#B8FF7A] text-[8px] sm:text-[9px] font-medium">
-                              GPT-4o
-                            </span>
-                          </div>
-                          <p className="text-xs sm:text-sm text-white/90 leading-relaxed">{summary.summary}</p>
-                          <p className="text-[9px] sm:text-[10px] text-[#F4F7F2]/50 mt-2 sm:mt-3 flex items-center gap-1">
-                            <span className="inline-block w-1 h-1 rounded-full bg-[#B8FF7A]/50" />
-                            {new Date(summary.generated_at).toLocaleDateString()}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-                
-                {/* Premium Source Breakdown */}
-                <div className="grid grid-cols-3 gap-2 sm:gap-3 hover:scale-[1.02]">
-                  {Object.entries(SOURCE_CONFIG).map(([source, config], index) => (
-                    <motion.div
-                      key={source}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.3 + index * 0.1 }}
-                      className={`rounded-lg sm:rounded-xl border ${config.bgColor} p-2.5 sm:p-4 flex flex-col sm:flex-row items-center gap-2 sm:gap-4 transition-all hover:shadow-lg`}
-                    >
-                      <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl border ${config.bgColor} flex items-center justify-center`}>
-                        {config.icon}
-                      </div>
-                      <div className="text-center sm:text-left">
-                        <p className={`text-[9px] sm:text-xs font-medium ${config.color} opacity-70`}>{config.label}</p>
-                        <p className="text-lg sm:text-xl font-black text-white">
-                          {metrics.bySource[source as FixSource] || 0}
-                        </p>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onGenerate();
+          }}
+          disabled={isLoading}
+          className={SECONDARY}
+        >
+          <RefreshCw className={`h-4 w-4 ${isLoading ? 'motion-safe:animate-spin' : ''}`} />
+          <span className="sm:hidden">Refresh</span>
+          <span className="hidden sm:inline">Refresh AI</span>
+        </button>
       </div>
-      
-      {/* CSS for shimmer animation */}
-      <style>{`
-        @keyframes shimmer {
-          0%, 100% { background-position: 200% 0; }
-          50% { background-position: -200% 0; }
-        }
-      `}</style>
-    </motion.div>
+      <AnimatePresence initial={false}>
+        {isExpanded && (
+          <motion.div key="fleet-insights" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+            <div className="space-y-4 border-t border-line-dark p-4 sm:p-5">
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <StatCard label="30-Day Fixes" value={metrics.currentPeriodFixes} subValue={`vs ${metrics.previousPeriodFixes} prior`} icon={<Package className="h-4 w-4" />} />
+                <StatCard label="30-Day Spend" value={formatCurrency(metrics.currentPeriodCost)} subValue={`${Math.abs(metrics.costChange).toFixed(0)}% vs prior`} trend={metrics.costChange} icon={<DollarSign className="h-4 w-4" />} />
+                <StatCard label="Avg Cost/Fix" value={formatCurrency(metrics.avgCostPerFix)} icon={<BarChart3 className="h-4 w-4" />} />
+                <StatCard label="Recurring" value={metrics.recurringCount} subValue="issues" icon={<AlertTriangle className="h-4 w-4" />} />
+              </div>
+              {error && (
+                <div role="alert" className="flex items-start gap-3 border border-danger/40 bg-danger/10 p-4 text-sm text-bone">
+                  <AlertTriangle className="h-5 w-5 shrink-0 text-danger" />
+                  <p className="min-w-0 break-words">{error}</p>
+                </div>
+              )}
+              {isLoading && !summary && (
+                <div role="status" className="space-y-3 border border-line-dark bg-surface-2 p-5">
+                  <p className="flex items-center gap-2 text-sm text-bone"><Loader2 aria-hidden="true" className="h-4 w-4 motion-safe:animate-spin" />Analyzing fleet maintenance...</p>
+                  <p className="text-xs text-bone-2">AI is processing</p>
+                  <div aria-hidden="true" className="h-3 w-full bg-bone/20" />
+                  <div aria-hidden="true" className="h-3 w-2/3 bg-bone/20" />
+                </div>
+              )}
+              {!summary && !isLoading && !error && (
+                <div className="border border-dashed border-line-dark bg-surface-2 p-5 text-center">
+                  <Sparkles aria-hidden="true" className="mx-auto mb-3 h-6 w-6 text-blueprint" />
+                  <p className="text-sm text-bone">Ready to Analyze</p>
+                  <p className="mt-1 text-sm text-bone-2">Generate an AI-powered summary of your fleet maintenance</p>
+                  <button onClick={onGenerate} className="cta-ember cta-shape-leaf mt-4 inline-flex min-h-11 items-center justify-center gap-2 border px-5 py-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember">
+                    <Sparkles aria-hidden="true" className="h-4 w-4" />Generate AI Summary
+                  </button>
+                </div>
+              )}
+              {summary && (
+                <div className="border border-line-dark bg-surface-2 p-4 sm:p-5">
+                  <div className="mb-3 flex flex-wrap items-center gap-2">
+                    <Sparkles aria-hidden="true" className="h-4 w-4 text-blueprint" />
+                    <span className={`${LABEL} text-bone`}>AI Analysis</span>
+                    <span className="border border-line-dark px-2 py-1 font-mono text-[11px] text-bone-2">GPT-4o</span>
+                  </div>
+                  <p className="break-words text-sm leading-relaxed text-bone">{summary.summary}</p>
+                  <p className="mt-3 font-mono text-[11px] text-bone-2">{new Date(summary.generated_at).toLocaleDateString()}</p>
+                </div>
+              )}
+              <div className="grid gap-3 sm:grid-cols-3">
+                {Object.entries(SOURCE_CONFIG).map(([source, config]) => (
+                  <div key={source} className={`flex min-w-0 items-center gap-3 border ${config.bgColor} p-3`}>
+                    <span aria-hidden="true" className={config.color}>{config.icon}</span>
+                    <div className="min-w-0">
+                      <p className={`${LABEL} ${config.color}`}>{config.label}</p>
+                      <p className="type-novel mt-1 text-xl font-semibold tabular-nums text-bone">{metrics.bySource[source as FixSource] || 0}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
   );
 }
 
@@ -657,51 +350,47 @@ function TopAssetsTable({ assets, title }: TopAssetsTableProps) {
   
   if (sortedByCost.length === 0) {
     return (
-      <div className="rounded-lg sm:rounded-xl border border-white/10 bg-[#040605] p-4 sm:p-6 text-center">
-        <Truck className="w-6 h-6 sm:w-8 sm:h-8 text-white/20 mx-auto mb-2" />
-        <p className="text-xs sm:text-sm text-white/40">No data available</p>
+      <div className={`${PANEL} p-5 text-center`}>
+        <FrameTicks />
+        <h3 className="type-novel mb-4 text-lg font-semibold text-bone">{title}</h3>
+        <Truck aria-hidden="true" className="mx-auto mb-2 h-8 w-8 text-bone-2" />
+        <p className="text-sm text-bone-2">No data available</p>
       </div>
     );
   }
-  
+
   // Now maxCost is correctly the highest since we sorted by cost
   const maxCost = sortedByCost[0]?.total_cost + sortedByCost[0]?.estimated_cost || 1;
-  
+
   return (
-    <div className="rounded-lg sm:rounded-xl border border-white/10 bg-[#040605] overflow-hidden">
-      <div className="px-3 sm:px-4 py-2.5 sm:py-3 bg-gradient-to-r from-white/5 to-transparent border-b border-white/5">
-        <h3 className="text-xs sm:text-sm font-medium text-white flex items-center gap-1.5 sm:gap-2">
-          <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F4F7F2]" />
-          <span className="truncate">{title}</span>
+    <div className={`${PANEL} overflow-hidden`}>
+      <FrameTicks />
+      <div className="border-b border-line-dark bg-surface-2 px-4 py-4">
+        <h3 className="type-novel flex items-start gap-2 text-lg font-semibold leading-tight text-bone">
+          <Crown aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-bone-2" />
+          <span className="min-w-0">{title}</span>
         </h3>
       </div>
-      <div className="divide-y divide-white/[0.03] max-h-[350px] sm:max-h-none overflow-y-auto">
+      <div className="max-h-[350px] divide-y divide-line-dark overflow-y-auto sm:max-h-none">
         {sortedByCost.map((asset, i) => {
           const totalCost = asset.total_cost + asset.estimated_cost;
           const barWidth = (totalCost / maxCost) * 100;
-          
+
           return (
-            <div key={`${asset.asset_type}-${asset.asset_number}`} className="px-3 sm:px-4 py-2.5 sm:py-3">
-              <div className="flex items-center justify-between mb-1 sm:mb-1.5">
-                <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                  <span className="text-[9px] sm:text-[10px] font-bold text-white/30 w-4 sm:w-5 flex-shrink-0">{i + 1}</span>
-                  <span className="text-xs sm:text-sm font-medium text-white truncate">{asset.asset_number}</span>
-                  <span className={`text-[8px] sm:text-[9px] px-1 sm:px-1.5 py-0.5 rounded border ${ASSET_TYPE_CONFIG[asset.asset_type].color} bg-white/5 border-current/30 uppercase flex-shrink-0`}>
-                    {asset.asset_type.slice(0, 3)}
-                  </span>
+            <div key={`${asset.asset_type}-${asset.asset_number}`} className="px-4 py-3">
+              <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <span className="w-4 shrink-0 font-mono text-[11px] tabular-nums text-bone-2">{i + 1}</span>
+                  <span className="min-w-0 break-words text-sm font-medium text-bone">{asset.asset_number}</span>
+                  <span className={`${LABEL} shrink-0 border border-line-dark px-1.5 py-0.5 ${ASSET_TYPE_CONFIG[asset.asset_type].color}`}>{asset.asset_type.slice(0, 3)}</span>
                 </div>
-                <div className="text-right flex-shrink-0 ml-2">
-                  <p className="text-xs sm:text-sm font-semibold text-emerald-400">{formatCurrency(totalCost)}</p>
-                  <p className="text-[9px] sm:text-[10px] text-white/40">{asset.total_fixes} fixes</p>
+                <div className="ml-auto text-right">
+                  <p className="font-mono text-xs font-medium tabular-nums text-bone">{formatCurrency(totalCost)}</p>
+                  <p className="mt-1 text-xs text-bone-2">{asset.total_fixes} fixes</p>
                 </div>
               </div>
-              <div className="ml-5 sm:ml-7 h-1 sm:h-1.5 bg-black/30 rounded-full overflow-hidden">
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${barWidth}%` }}
-                  transition={{ delay: i * 0.05, duration: 0.4 }}
-                  className="h-full bg-gradient-to-r from-[#F4F7F2] to-[#AEDB3F] rounded-full"
-                />
+              <div className="ml-6 h-1 overflow-hidden bg-surface-3">
+                <div style={{ width: `${barWidth}%` }} className="h-full bg-blueprint" />
               </div>
             </div>
           );
@@ -723,52 +412,53 @@ interface RecentFixesTableProps {
 
 function RecentFixesTable({ fixes, onSelectFix, selectedFixId }: RecentFixesTableProps) {
   return (
-    <div className="rounded-lg sm:rounded-xl border border-white/10 bg-[#040605] overflow-hidden">
-      <div className="px-3 sm:px-4 py-2.5 sm:py-3 bg-gradient-to-r from-white/5 to-transparent border-b border-white/5">
-        <h3 className="text-xs sm:text-sm font-medium text-white flex items-center gap-1.5 sm:gap-2">
-          <Package className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F4F7F2]" />
+    <div className={`${PANEL} overflow-hidden`}>
+      <FrameTicks />
+      <div className="border-b border-line-dark bg-surface-2 px-4 py-4">
+        <h3 className="type-novel flex items-center gap-2 text-lg font-semibold text-bone">
+          <Package aria-hidden="true" className="h-4 w-4 shrink-0 text-bone-2" />
           Recent Fixes
         </h3>
       </div>
-      <div className="max-h-[300px] sm:max-h-[400px] overflow-y-auto divide-y divide-white/[0.03]">
-        {fixes.slice(0, 20).map((fix, index) => {
+      <div className="max-h-[400px] divide-y divide-line-dark overflow-y-auto">
+        {fixes.length === 0 && (
+          <div className="p-5 text-center">
+            <Package aria-hidden="true" className="mx-auto mb-3 h-6 w-6 text-bone-2" />
+            <p className="text-sm text-bone">No fixes match these filters</p>
+            <p className="mt-1 text-sm text-bone-2">Adjust or clear the filters to view maintenance records.</p>
+          </div>
+        )}
+        {fixes.slice(0, 20).map((fix) => {
           const sourceConfig = SOURCE_CONFIG[fix.source];
           // Use getEffectiveCost for consistency with aggregate metrics
           const effectiveCost = getEffectiveCost(fix);
           // Use == null to correctly handle $0 costs (warranty/no-charge repairs)
           const isEstimated = fix.cost == null;
-          
+
           return (
             <motion.button
               key={fix.id}
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: Math.min(index * 0.02, 0.2) }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.15 }}
               onClick={() => onSelectFix(fix)}
-              className={`w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 transition-all hover:bg-white/[0.02] active:bg-white/[0.04] ${
-                selectedFixId === fix.id ? 'bg-[#F4F7F2]/10 border-l-2 border-l-[#F4F7F2]' : 'border-l-2 border-l-transparent'
-              }`}
+              aria-pressed={selectedFixId === fix.id}
+              className={`min-h-11 w-full min-w-0 border px-4 py-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ember motion-reduce:transition-none ${selectedFixId === fix.id ? 'border-ember bg-ember/10 text-ember' : 'border-transparent text-bone hover:bg-surface-2'}`}
             >
-              <div className="flex items-start gap-2 sm:gap-3">
-                <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-md sm:rounded-lg flex items-center justify-center border ${sourceConfig.bgColor} flex-shrink-0`}>
-                  {sourceConfig.icon}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5">
-                    <span className="text-xs sm:text-sm font-medium text-white truncate">{fix.asset_number}</span>
-                    <span className={`text-[8px] sm:text-[9px] px-1 sm:px-1.5 py-0.5 rounded ${ASSET_TYPE_CONFIG[fix.asset_type].color} bg-white/5 uppercase flex-shrink-0`}>
-                      {fix.asset_type.slice(0, 3)}
-                    </span>
+              <div className="flex items-start gap-3">
+                <span aria-hidden="true" className={`flex h-8 w-8 shrink-0 items-center justify-center border ${sourceConfig.bgColor} ${sourceConfig.color}`}>{sourceConfig.icon}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1 flex flex-wrap items-center gap-2">
+                    <span className="min-w-0 break-words text-sm font-medium">{fix.asset_number}</span>
+                    <span className={`${LABEL} shrink-0 border border-line-dark px-1.5 py-0.5 ${ASSET_TYPE_CONFIG[fix.asset_type].color}`}>{fix.asset_type.slice(0, 3)}</span>
                   </div>
-                  <p className="text-[10px] sm:text-xs text-white/50 line-clamp-1">{fix.description}</p>
-                  <div className="flex items-center gap-2 sm:gap-3 mt-0.5 sm:mt-1">
-                    <span className="text-[9px] sm:text-[10px] text-white/30">{formatDate(fix.fix_date)}</span>
-                    <span className={`text-[9px] sm:text-[10px] font-medium ${isEstimated ? 'text-white/40' : 'text-emerald-400'}`}>
-                      {formatCurrency(effectiveCost)}{isEstimated && '*'}
-                    </span>
+                  <p className="line-clamp-2 break-words text-sm text-bone-2">{fix.description}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums text-bone-2">
+                    <span>{formatDate(fix.fix_date)}</span>
+                    <span className={isEstimated ? 'text-bone-2' : 'text-bone'}>{formatCurrency(effectiveCost)}{isEstimated && '*'}</span>
                   </div>
                 </div>
-                <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white/20 flex-shrink-0" />
+                <ChevronRight aria-hidden="true" className="mt-1 h-4 w-4 shrink-0" />
               </div>
             </motion.button>
           );
@@ -789,12 +479,13 @@ interface FixDetailPanelProps {
 function FixDetailPanel({ fix }: FixDetailPanelProps) {
   if (!fix) {
     return (
-      <div className="h-full min-h-[200px] sm:min-h-[400px] rounded-lg sm:rounded-xl border border-white/5 bg-[#040605] p-4 sm:p-6 flex flex-col items-center justify-center text-center">
-        <div className="inline-flex items-center justify-center w-10 h-10 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl bg-[#F4F7F2]/10 border border-[#F4F7F2]/20 mb-3 sm:mb-4">
-          <Package className="w-5 h-5 sm:w-6 sm:h-6 text-[#F4F7F2]/70" />
+      <div className={`${PANEL} flex min-h-[200px] h-full flex-col items-center justify-center p-5 text-center sm:min-h-[400px]`}>
+        <FrameTicks />
+        <div className="inline-flex items-center justify-center w-10 h-10 sm:w-14 sm:h-14 rounded-none bg-surface-2 border border-line-dark mb-3 sm:mb-4">
+          <Package className="w-5 h-5 sm:w-6 sm:h-6 text-bone-2" />
         </div>
-        <p className="text-xs sm:text-sm font-medium text-white/80 mb-1">Select a Fix</p>
-        <p className="text-[10px] sm:text-xs text-white/40 max-w-xs">
+        <p className="text-xs sm:text-sm font-medium text-bone-2 mb-1">Select a Fix</p>
+        <p className="text-[11px] sm:text-xs text-bone-2 max-w-xs">
           Choose a fix from the list to view details
         </p>
       </div>
@@ -810,24 +501,26 @@ function FixDetailPanel({ fix }: FixDetailPanelProps) {
   return (
     <motion.div
       key={fix.id}
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="rounded-lg sm:rounded-xl border border-white/10 bg-[#040605] overflow-hidden"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.15 }}
+      className={`${PANEL} overflow-hidden`}
     >
+      <FrameTicks />
       {/* Header */}
-      <div className="px-3 sm:px-4 py-2.5 sm:py-3 bg-gradient-to-r from-white/5 to-transparent border-b border-white/5">
+      <div className="px-3 sm:px-4 py-2.5 sm:py-3 bg-surface-2 border-b border-line-dark">
         <div className="flex items-center gap-2.5 sm:gap-3">
-          <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-md sm:rounded-lg flex items-center justify-center border ${sourceConfig.bgColor} flex-shrink-0`}>
+          <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-none flex items-center justify-center border ${sourceConfig.bgColor} flex-shrink-0`}>
             {sourceConfig.icon}
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="text-sm sm:font-semibold text-white truncate">{fix.asset_number}</span>
-              <span className={`text-[8px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded ${ASSET_TYPE_CONFIG[fix.asset_type].color} bg-white/5 uppercase flex-shrink-0`}>
+              <span className="text-sm sm:font-semibold text-bone truncate">{fix.asset_number}</span>
+              <span className={`text-[11px] px-1 sm:px-1.5 py-0.5 rounded-none ${ASSET_TYPE_CONFIG[fix.asset_type].color} border border-line-dark uppercase flex-shrink-0`}>
                 {fix.asset_type}
               </span>
             </div>
-            <p className="text-[10px] sm:text-xs text-white/50">{formatDate(fix.fix_date)}</p>
+            <p className="text-[11px] sm:text-xs text-bone-2">{formatDate(fix.fix_date)}</p>
           </div>
         </div>
       </div>
@@ -836,17 +529,17 @@ function FixDetailPanel({ fix }: FixDetailPanelProps) {
       <div className="p-3 sm:p-4 space-y-3 sm:space-y-4">
         {/* Description */}
         <div>
-          <label className="block text-[9px] sm:text-[10px] uppercase text-white/40 mb-1 font-mono font-medium tracking-[0.14em]">Description</label>
-          <p className="text-xs sm:text-sm text-white/80">{fix.description}</p>
+          <label className="block text-[11px] uppercase text-bone-2 mb-1 font-mono font-medium tracking-[0.12em]">Description</label>
+          <p className="break-words text-sm leading-relaxed text-bone">{fix.description}</p>
         </div>
         
         {/* Deficiencies */}
         {fix.deficiencies_corrected && fix.deficiencies_corrected.length > 0 && (
           <div>
-            <label className="block text-[9px] sm:text-[10px] uppercase text-white/40 mb-1.5 sm:mb-2 font-mono font-medium tracking-[0.14em]">Issues Corrected</label>
+            <label className="block text-[11px] uppercase text-bone-2 mb-1.5 sm:mb-2 font-mono font-medium tracking-[0.12em]">Issues Corrected</label>
             <div className="flex flex-wrap gap-1 sm:gap-1.5">
               {fix.deficiencies_corrected.map((def, i) => (
-                <span key={i} className="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md sm:rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                <span key={i} className="max-w-full break-words text-[11px] px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-none bg-surface-2 text-bone border border-line-dark">
                   ✓ {def}
                 </span>
               ))}
@@ -857,14 +550,14 @@ function FixDetailPanel({ fix }: FixDetailPanelProps) {
         {/* Parts */}
         {fix.parts_used && fix.parts_used.length > 0 && (
           <div>
-            <label className="block text-[9px] sm:text-[10px] uppercase text-white/40 mb-1.5 sm:mb-2 font-mono font-medium tracking-[0.14em]">Parts Used</label>
+            <label className="block text-[11px] uppercase text-bone-2 mb-1.5 sm:mb-2 font-mono font-medium tracking-[0.12em]">Parts Used</label>
             <div className="space-y-1 sm:space-y-1.5">
               {fix.parts_used.map((part, i) => (
-                <div key={i} className="flex items-center justify-between px-2 sm:px-3 py-1.5 sm:py-2 rounded-md sm:rounded-lg bg-black/30 border border-white/5">
-                  <span className="text-xs sm:text-sm text-white truncate">{part.part_name}</span>
+                <div key={i} className="flex min-w-0 flex-wrap items-start justify-between gap-2 border border-line-dark bg-surface-2 p-3">
+                  <span className="min-w-0 flex-1 break-words text-sm text-bone">{part.part_name}</span>
                   <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 ml-2">
-                    <span className="text-[10px] sm:text-xs text-white/50">×{part.quantity}</span>
-                    {part.cost && <span className="text-[10px] sm:text-xs font-medium text-emerald-400">{formatCurrency(part.cost)}</span>}
+                    <span className="text-[11px] sm:text-xs text-bone-2">×{part.quantity}</span>
+                    {part.cost && <span className="text-[11px] sm:text-xs font-medium text-bone">{formatCurrency(part.cost)}</span>}
                   </div>
                 </div>
               ))}
@@ -874,32 +567,32 @@ function FixDetailPanel({ fix }: FixDetailPanelProps) {
         
         {/* Metadata */}
         <div className="grid grid-cols-2 gap-2 sm:gap-3">
-          <div className="rounded-md sm:rounded-lg border border-white/10 bg-black/20 p-2 sm:p-3">
+          <div className="rounded-none border border-line-dark bg-surface-2 p-2 sm:p-3">
             <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
-              <DollarSign className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-400" />
-              <span className="text-[8px] sm:text-[10px] uppercase text-white/40 font-mono font-medium tracking-[0.14em]">
+              <DollarSign className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-bone" />
+              <span className="text-[11px] uppercase text-bone-2 font-mono font-medium tracking-[0.12em]">
                 {isEstimated ? 'Est. Cost' : 'Cost'}
               </span>
             </div>
-            <p className={`text-base sm:text-lg font-bold ${isEstimated ? 'text-white/50' : 'text-emerald-400'}`}>
+            <p className={`text-base sm:text-lg font-bold ${isEstimated ? 'text-bone-2' : 'text-bone'}`}>
               {formatCurrency(effectiveCost)}
             </p>
           </div>
           
-          <div className="rounded-md sm:rounded-lg border border-white/10 bg-black/20 p-2 sm:p-3">
+          <div className="rounded-none border border-line-dark bg-surface-2 p-2 sm:p-3">
             <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
-              <Truck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#F4F7F2]" />
-              <span className="text-[8px] sm:text-[10px] uppercase text-white/40 font-mono font-medium tracking-[0.14em]">Mileage</span>
+              <Truck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-bone" />
+              <span className="text-[11px] uppercase text-bone-2 font-mono font-medium tracking-[0.12em]">Mileage</span>
             </div>
-            <p className="text-base sm:text-lg font-bold text-white">{formatMileage(fix.mileage_at_fix)}</p>
+            <p className="break-words font-mono text-base sm:text-lg font-medium tabular-nums text-bone">{formatMileage(fix.mileage_at_fix)}</p>
           </div>
         </div>
         
         {/* Notes */}
         {fix.notes && (
           <div>
-            <label className="block text-[9px] sm:text-[10px] uppercase text-white/40 mb-1 font-mono font-medium tracking-[0.14em]">Notes</label>
-            <p className="text-[10px] sm:text-xs text-white/60 p-2 sm:p-3 rounded-md sm:rounded-lg bg-black/30 border border-white/5">{fix.notes}</p>
+            <label className="block text-[11px] uppercase text-bone-2 mb-1 font-mono font-medium tracking-[0.12em]">Notes</label>
+            <p className="break-words border border-line-dark bg-surface-2 p-3 text-sm leading-relaxed text-bone-2">{fix.notes}</p>
           </div>
         )}
       </div>
@@ -963,9 +656,9 @@ function ExportPanel({ fixes }: ExportPanelProps) {
       <button
         onClick={handleExportCSV}
         disabled={isExporting || fixes.length === 0}
-        className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-md sm:rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[10px] sm:text-xs font-medium hover:bg-emerald-500/30 active:bg-emerald-500/40 disabled:opacity-50 transition-colors"
+        className={SECONDARY}
       >
-        {isExporting ? <Loader2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-spin" /> : <FileSpreadsheet className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
+        {isExporting ? <Loader2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 motion-safe:animate-spin" /> : <FileSpreadsheet className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
         <span className="hidden sm:inline">Export CSV</span>
         <span className="sm:hidden">CSV</span>
       </button>
@@ -989,125 +682,130 @@ function FilterBar({ filters, onFiltersChange, onClear }: FilterBarProps) {
   const hasActiveFilters = filters.search || filters.asset_type !== 'all' || filters.source !== 'all' || filters.date_from || filters.date_to || filters.cost_min !== undefined || filters.cost_max !== undefined;
   
   return (
-    <div className="rounded-lg sm:rounded-xl border border-[#F4F7F2]/15 bg-gradient-to-r from-[#040605] to-[#0B100D] p-2.5 sm:p-3">
-      <div className="flex flex-col gap-2 sm:gap-3">
-        {/* Search - full width on mobile */}
+    <section className="relative min-w-0 rounded-none border border-line-light bg-paper p-4 text-ink sm:p-5">
+      <FrameTicks paper />
+      <div className="flex flex-col gap-3">
         <div className="relative w-full">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 sm:w-4 sm:h-4 text-white/30" />
+          <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
           <input
             type="text"
+            aria-label="Search fixes"
             placeholder="Search asset #, description..."
             value={filters.search || ''}
             onChange={(e) => onFiltersChange({ ...filters, search: e.target.value })}
-            className="w-full bg-black/30 border border-white/10 rounded-md sm:rounded-lg pl-8 pr-3 py-2 text-xs sm:text-sm text-white placeholder:text-white/30 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F7F2]/50 transition-all"
+            className={`${FIELD} pl-10`}
           />
         </div>
-        
-        {/* Filters row */}
-        <div className="flex flex-wrap gap-2 sm:gap-3">
-          {/* Asset Type */}
-          <select
-            value={filters.asset_type || 'all'}
-            onChange={(e) => onFiltersChange({ ...filters, asset_type: e.target.value as AssetType | 'all' })}
-            className="flex-1 min-w-[100px] bg-black/30 border border-white/10 rounded-md sm:rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F7F2]/50"
-          >
-            <option value="all">All Assets</option>
-            <option value="truck">Trucks</option>
-            <option value="chipper">Chippers</option>
-            <option value="trailer">Trailers</option>
-            <option value="equipment">Equipment</option>
-          </select>
-          
-          {/* Source */}
-          <select
-            value={filters.source || 'all'}
-            onChange={(e) => onFiltersChange({ ...filters, source: e.target.value as FixSource | 'all' })}
-            className="flex-1 min-w-[100px] bg-black/30 border border-white/10 rounded-md sm:rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F7F2]/50"
-          >
-            <option value="all">All Sources</option>
-            <option value="repairs_log">Repair Logs</option>
-            <option value="dvir">DVIR</option>
-            <option value="equipment">Equipment</option>
-          </select>
-          
-          {/* More Filters */}
+        <div className="grid min-w-0 grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+          <div className="relative min-w-0 sm:flex-1">
+            <select
+              aria-label="Asset type"
+              value={filters.asset_type || 'all'}
+              onChange={(e) => onFiltersChange({ ...filters, asset_type: e.target.value as AssetType | 'all' })}
+              className={`${FIELD} appearance-none pr-9`}
+            >
+              <option value="all">All Assets</option>
+              <option value="truck">Trucks</option>
+              <option value="chipper">Chippers</option>
+              <option value="trailer">Trailers</option>
+              <option value="equipment">Equipment</option>
+            </select>
+            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+          </div>
+          <div className="relative min-w-0 sm:flex-1">
+            <select
+              aria-label="Fix source"
+              value={filters.source || 'all'}
+              onChange={(e) => onFiltersChange({ ...filters, source: e.target.value as FixSource | 'all' })}
+              className={`${FIELD} appearance-none pr-9`}
+            >
+              <option value="all">All Sources</option>
+              <option value="repairs_log">Repair Logs</option>
+              <option value="dvir">DVIR</option>
+              <option value="equipment">Equipment</option>
+            </select>
+            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+          </div>
           <button
             onClick={() => setShowAdvanced(!showAdvanced)}
-            className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-medium transition-colors ${
-              showAdvanced ? 'bg-[#F4F7F2]/20 text-[#F4F7F2]' : 'text-white/50 hover:text-white hover:bg-white/5 active:bg-white/10'
-            }`}
+            aria-expanded={showAdvanced}
+            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-none border px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember ${showAdvanced ? 'border-ember bg-ember/10 text-ember' : 'border-line-light text-ink hover:bg-paper-3'}`}
           >
-            <Filter className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-            <span className="hidden sm:inline">More</span>
+            <Filter aria-hidden="true" className="h-4 w-4" />
+            <span>More</span>
           </button>
-          
           {hasActiveFilters && (
             <button
               onClick={onClear}
-              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-medium text-[#F4F7F2]/80 hover:text-[#F4F7F2] hover:bg-[#F4F7F2]/10 active:bg-[#F4F7F2]/20 border border-[#F4F7F2]/20 transition-colors"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-light px-3 py-2 text-sm text-ink hover:bg-paper-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
             >
-              <X className="w-3 h-3" />
-              <span className="hidden sm:inline">Clear</span>
+              <X aria-hidden="true" className="h-4 w-4" />
+              <span>Clear</span>
             </button>
           )}
         </div>
       </div>
-      
-      {/* Advanced Filters */}
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {showAdvanced && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden"
+            key="advanced-filters"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
           >
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3 pt-2 sm:pt-3 mt-2 sm:mt-3 border-t border-white/5">
-              <div>
-                <label className="block text-[9px] sm:text-[10px] uppercase text-white/40 mb-1 font-mono font-medium tracking-[0.14em]">From</label>
-                <input
-                  type="date"
-                  value={filters.date_from || ''}
-                  onChange={(e) => onFiltersChange({ ...filters, date_from: e.target.value })}
-                  className="w-full bg-black/30 border border-white/10 rounded-md sm:rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F7F2]/50 [color-scheme:dark]"
-                />
-              </div>
-              <div>
-                <label className="block text-[9px] sm:text-[10px] uppercase text-white/40 mb-1 font-mono font-medium tracking-[0.14em]">To</label>
-                <input
-                  type="date"
-                  value={filters.date_to || ''}
-                  onChange={(e) => onFiltersChange({ ...filters, date_to: e.target.value })}
-                  className="w-full bg-black/30 border border-white/10 rounded-md sm:rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F7F2]/50 [color-scheme:dark]"
-                />
-              </div>
-              <div>
-                <label className="block text-[9px] sm:text-[10px] uppercase text-white/40 mb-1 font-mono font-medium tracking-[0.14em]">Min Cost</label>
+            <div className="mt-4 grid min-w-0 grid-cols-2 gap-3 border-t border-line-light pt-4 lg:grid-cols-4">
+              <label className="block min-w-0">
+                <span className={`${LABEL} mb-2 block text-ink-2`}>From</span>
+                <span className="relative block min-w-0">
+                  <input
+                    type="date"
+                    value={filters.date_from || ''}
+                    onChange={(e) => onFiltersChange({ ...filters, date_from: e.target.value })}
+                    className={`${FIELD} appearance-none pr-9 [color-scheme:light] [&::-webkit-calendar-picker-indicator]:opacity-0`}
+                  />
+                  <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+                </span>
+              </label>
+              <label className="block min-w-0">
+                <span className={`${LABEL} mb-2 block text-ink-2`}>To</span>
+                <span className="relative block min-w-0">
+                  <input
+                    type="date"
+                    value={filters.date_to || ''}
+                    onChange={(e) => onFiltersChange({ ...filters, date_to: e.target.value })}
+                    className={`${FIELD} appearance-none pr-9 [color-scheme:light] [&::-webkit-calendar-picker-indicator]:opacity-0`}
+                  />
+                  <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+                </span>
+              </label>
+              <label className="block min-w-0">
+                <span className={`${LABEL} mb-2 block text-ink-2`}>Min Cost</span>
                 <input
                   type="number"
                   min="0"
                   placeholder="$0"
                   value={filters.cost_min || ''}
                   onChange={(e) => onFiltersChange({ ...filters, cost_min: e.target.value ? Number(e.target.value) : undefined })}
-                  className="w-full bg-black/30 border border-white/10 rounded-md sm:rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F7F2]/50"
+                  className={FIELD}
                 />
-              </div>
-              <div>
-                <label className="block text-[9px] sm:text-[10px] uppercase text-white/40 mb-1 font-mono font-medium tracking-[0.14em]">Max Cost</label>
+              </label>
+              <label className="block min-w-0">
+                <span className={`${LABEL} mb-2 block text-ink-2`}>Max Cost</span>
                 <input
                   type="number"
                   min="0"
                   placeholder="$∞"
                   value={filters.cost_max || ''}
                   onChange={(e) => onFiltersChange({ ...filters, cost_max: e.target.value ? Number(e.target.value) : undefined })}
-                  className="w-full bg-black/30 border border-white/10 rounded-md sm:rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F7F2]/50"
+                  className={FIELD}
                 />
-              </div>
+              </label>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </section>
   );
 }
 
@@ -1167,115 +865,37 @@ export function AdminPartsFixesContent() {
   // Access check
   if (!hasAccess) {
     return (
-      <div className="min-h-[50vh] sm:min-h-[60vh] flex items-center justify-center px-4">
-        <div className="text-center">
-          <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-[#F4F7F2]/10 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-            <Shield className="w-7 h-7 sm:w-10 sm:h-10 text-[#F4F7F2]" />
+      <div className="mx-auto flex min-h-[50vh] w-full max-w-[1320px] items-center justify-center px-5 sm:min-h-[60vh] sm:px-8">
+        <div className={`${PANEL} p-6 text-center`}>
+          <FrameTicks />
+          <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-none bg-surface-2 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+            <Shield className="w-7 h-7 sm:w-10 sm:h-10 text-bone" />
           </div>
-          <h2 className="text-lg sm:text-2xl font-bold text-white mb-1.5 sm:mb-2">Admin Access Required</h2>
-          <p className="text-sm sm:text-base text-gray-400">You do not have permission to view this page.</p>
+          <h2 className="type-novel text-lg sm:text-2xl font-semibold text-bone mb-1.5 sm:mb-2">Admin Access Required</h2>
+          <p className="text-sm sm:text-base text-bone-2">You do not have permission to view this page.</p>
         </div>
       </div>
     );
   }
   
   return (
-    <div className="w-full max-w-7xl mx-auto px-2 sm:px-4 md:px-6 pb-4 pt-3 sm:pt-4 md:pt-6">
-        {/* Premium Glass Header - Gold Theme */}
-        <div className="mb-4 sm:mb-6">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="relative"
-          >
-            <div 
-              className="relative overflow-hidden rounded-xl sm:rounded-leaf-sm md:rounded-leaf border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
-              style={{
-                backdropFilter: 'blur(24px) saturate(180%)',
-                WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-                background: 'linear-gradient(145deg, rgba(11,16,13, 0.6) 0%, rgba(4,6,5, 0.5) 50%, rgba(4,6,5, 0.4) 100%)',
-                boxShadow: 'inset 0 0 15px rgba(221,255,133, 0.08), 0 8px 32px rgba(0,0,0,0.5)',
-              }}
-            >
-              {/* Decorative elements - hidden on mobile for performance */}
-              <div className="absolute inset-0 opacity-70 pointer-events-none hidden sm:block" style={{ background: 'linear-gradient(125deg, rgba(255,255,255,0.15) 0%, transparent 30%, transparent 70%, rgba(255,255,255,0.05) 100%)' }} />
-              <div className="absolute top-0 left-0 w-24 h-24 rounded-full opacity-30 pointer-events-none hidden sm:block" style={{ background: 'radial-gradient(circle at 50% 50%, rgba(221,255,133, 0.3) 0%, transparent 70%)', filter: 'blur(15px)' }} />
-              
-              <div className="relative px-3 py-3 sm:px-5 sm:py-4 md:px-7 md:py-5">
-                {/* Badges row - more compact on mobile */}
-                <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3 flex-wrap">
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.4, delay: 0.2 }}
-                    className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-[#F4F7F2]/15 border border-[#F4F7F2]/30"
-                  >
-                    <Crown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#F4F7F2]" />
-                    <span className="text-[9px] sm:text-[10px] uppercase sm:tracking-[0.2em] text-[#F4F7F2] font-mono font-medium tracking-[0.14em]">Admin</span>
-                  </motion.div>
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.4, delay: 0.3 }}
-                    className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0B100D]/60 border border-[#F4F7F2]/20"
-                  >
-                    <Package className="w-3 h-3 text-[#F4F7F2]" />
-                    <span className="text-[9px] uppercase text-[#F4F7F2]/70 font-mono font-medium tracking-[0.14em]">Fleet Overview</span>
-                  </motion.div>
-                </div>
-                
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 sm:gap-4 min-w-0">
-                    <motion.div
-                      initial={{ scaleY: 0, opacity: 0 }}
-                      animate={{ scaleY: 1, opacity: 1 }}
-                      transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                      className="w-1 h-10 sm:h-14 md:h-16 rounded-full bg-gradient-to-b from-[#F4F7F2] via-[#AEDB3F] to-[#8DB52A] origin-top flex-shrink-0"
-                      style={{ boxShadow: '0 0 20px rgba(221,255,133, 0.4), 0 0 40px rgba(221,255,133, 0.2)' }}
-                    />
-                    <div className="min-w-0">
-                      {enableAnimations ? (
-                        <TextEffect
-                          as="h1"
-                          preset="blurSlide"
-                          per="char"
-                          delay={0.15}
-                          className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]"
-                          segmentWrapperClassName="text-glow"
-                        >
-                          Parts & Fixes
-                        </TextEffect>
-                      ) : (
-                        <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">
-                          Parts & Fixes
-                        </h1>
-                      )}
-                      <motion.p
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.5, delay: 0.7 }}
-                        className="mt-0.5 sm:mt-1.5 text-[10px] sm:text-xs md:text-sm text-[#F4F7F2]/50 font-medium"
-                      >
-                        <span className="hidden sm:inline">Fleet-wide maintenance analytics and cost tracking</span>
-                        <span className="sm:hidden">Fleet maintenance & costs</span>
-                      </motion.p>
-                    </div>
-                  </div>
-                  
-                  {/* Export Button */}
-                  <div className="flex-shrink-0">
-                    <ExportPanel fixes={filteredFixes} />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-        
-        {/* Stats Summary - 3 cols on mobile, 6 on larger */}
+    <div className="mx-auto w-full min-w-0 max-w-[1320px] bg-void px-5 pb-6 pt-4 text-bone sm:px-8 sm:pt-6">
+        <motion.div
+          initial={false}
+          animate={{ opacity: 1 }}
+          transition={{ duration: enableAnimations ? 0.15 : 0 }}
+          className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line-dark pb-5"
+        >
+          <div className="min-w-0">
+            <p className={`${LABEL} text-bone-2`}>Admin / Fleet Overview</p>
+            <p className="mt-2 max-w-prose text-sm text-bone-2">Fleet-wide maintenance analytics and cost tracking</p>
+          </div>
+          <ExportPanel fixes={filteredFixes} />
+        </motion.div>
+
+        {/* Stats summary */}
         <ScrollRevealSection delay={0}>
-          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3 mb-4 sm:mb-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2 sm:gap-3 mb-4 sm:mb-6">
             <StatCard
               label="Total Fixes"
               value={stats.totalFixes}
@@ -1336,20 +956,24 @@ export function AdminPartsFixesContent() {
         {/* Main Content */}
         <ScrollRevealSection delay={0.15}>
           {isLoading && (
-            <TableSkeleton rows={5} columns={4} variant="gold" />
+            <div role="status" aria-label="Loading fleet maintenance" className={`${PANEL} space-y-4 p-5`}>
+              <p className={`${LABEL} text-bone-2`}>Loading fleet maintenance…</p>
+              {Array.from({ length: 5 }, (_, index) => <div key={index} aria-hidden="true" className="h-11 border border-line-dark bg-bone/20" />)}
+              <FrameTicks />
+            </div>
           )}
           
           {error && (
-            <div className="rounded-lg sm:rounded-xl border border-red-500/30 bg-red-500/10 px-3 sm:px-4 py-2.5 sm:py-3 flex items-center gap-2 sm:gap-3">
-              <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-red-400 flex-shrink-0" />
-              <p className="text-xs sm:text-sm text-red-200">{error}</p>
+            <div role="alert" className="rounded-none border border-danger/40 bg-danger/10 px-3 sm:px-4 py-2.5 sm:py-3 flex items-center gap-2 sm:gap-3">
+              <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-danger flex-shrink-0" />
+              <p className="text-xs sm:text-sm text-bone">{error}</p>
             </div>
           )}
           
           {!isLoading && !error && (
             <div className="space-y-4 sm:space-y-6 lg:space-y-0 lg:grid lg:grid-cols-3 lg:gap-6">
               {/* Top Assets - full width on mobile, 1/3 on lg */}
-              <div>
+              <div className="min-w-0">
                 <TopAssetsTable
                   assets={assetStats}
                   title="Top 10 Expensive Assets"
@@ -1357,7 +981,7 @@ export function AdminPartsFixesContent() {
               </div>
               
               {/* Recent Fixes - full width on mobile, 1/3 on lg */}
-              <div>
+              <div className="min-w-0">
                 <RecentFixesTable
                   fixes={filteredFixes}
                   onSelectFix={setSelectedFix}
@@ -1366,7 +990,7 @@ export function AdminPartsFixesContent() {
               </div>
               
               {/* Fix Detail - full width on mobile, 1/3 on lg */}
-              <div>
+              <div className="min-w-0">
                 <FixDetailPanel fix={selectedFix} />
               </div>
             </div>
@@ -1374,7 +998,7 @@ export function AdminPartsFixesContent() {
         </ScrollRevealSection>
         
         {/* Footer Note */}
-        <p className="text-[9px] sm:text-[10px] text-white/30 text-center mt-4 sm:mt-6">
+        <p className="text-[11px] text-bone-2 text-center mt-4 sm:mt-6">
           * Estimated costs used when actual costs not recorded
         </p>
       </div>

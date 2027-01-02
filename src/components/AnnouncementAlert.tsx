@@ -58,27 +58,27 @@ export default function AnnouncementAlert() {
     navigate("/announcements");
   };
 
-  if (!hasNew) return null;
-
   return (
     <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0, scale: 0.8, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.8, y: 20 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
+      {hasNew && <motion.button
+        key="announcement-alert"
+        type="button"
+        aria-label="View new announcements"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.15, ease: "easeOut" }}
         onClick={handleClick}
-        className="fixed bottom-safe-20 right-5 sm:bottom-8 sm:right-8 w-12 h-12 bg-green-600 text-white rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform cursor-pointer z-[60]"
-        whileTap={{ scale: 0.95 }}
+        className="fixed bottom-safe-20 right-5 z-[60] flex h-12 w-12 items-center justify-center border border-ember bg-surface-1 text-ember transition-colors hover:bg-ember/10 focus-visible:outline-ember motion-reduce:transition-none sm:bottom-8 sm:right-8"
       >
-        <Bell className="w-5 h-5 animate-pulse" />
+        <Bell className="w-5 h-5" />
 
         {hasNew && (
-          <div className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center shadow">
+          <span className="absolute -top-3 right-0 border border-ember bg-surface-1 px-1 py-0.5 font-mono text-[11px] tracking-[0.12em] text-ember">
             NEW
-          </div>
+          </span>
         )}
-      </motion.div>
+      </motion.button>}
     </AnimatePresence>
   );
 }

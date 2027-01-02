@@ -15,42 +15,30 @@ interface ProfileBarProps {
 }
 
 // Theme-specific styling configurations
-const themeStyles: Record<ProfileBarTheme, {
-  container: string;
-  label: string;
-  roleText: string;
-}> = {
-  emerald: {
-    container: "border-white/10 bg-[#0B100D]/80",
-    label: "text-emerald-200/70",
-    roleText: "text-white/60",
-  },
-  gold: {
-    container: "border-[#E4EAE1]/20 bg-[#0B100D]/80",
-    label: "text-[#ECFFAE]/70",
-    roleText: "text-[#E4EAE1]/60",
-  },
-  ember: {
-    container: "border-[#B8FF7A]/20 bg-[#0B100D]/80",
-    label: "text-[#D2FFA3]/70",
-    roleText: "text-white/60",
-  },
-  purple: {
-    container: "border-[#5EE898]/20 bg-[#12482A]/60",
-    label: "text-[#C8FFD4]/70",
-    roleText: "text-white/60",
-  },
-  redwhite: {
-    container: "border-[#fecaca]/25 bg-[#1E2A23]/60",
-    label: "text-[#fef2f2]/70",
-    roleText: "text-white/60",
-  },
-  bluewhite: {
-    container: "border-blue-500/25 bg-[#0A2A19]/60",
-    label: "text-blue-200/70",
-    roleText: "text-white/60",
-  },
+const neutralTheme = {
+  container: "border-line-dark bg-surface-1",
+  label: "text-bone-2",
+  roleText: "text-bone-2",
 };
+const themeStyles: Record<ProfileBarTheme, typeof neutralTheme> = {
+  emerald: neutralTheme,
+  gold: neutralTheme,
+  ember: neutralTheme,
+  purple: neutralTheme,
+  redwhite: neutralTheme,
+  bluewhite: neutralTheme,
+};
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px z-10 !m-0 text-bone-3">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 const ProfileBar = memo(function ProfileBar({
   email,
@@ -62,37 +50,38 @@ const ProfileBar = memo(function ProfileBar({
   const styles = themeStyles[theme];
 
   return (
-    <div className={`rounded-leaf-sm border p-4 sm:p-5 ${styles.container}`}>
+    <div className={`relative min-w-0 border p-5 text-bone sm:p-6 ${styles.container}`}>
+      <FrameTicks />
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <p className={`text-[10px] sm:text-xs uppercase tracking-[0.35em] ${styles.label}`}>
+          <p className={`font-mono text-[11px] uppercase tracking-[0.12em] ${styles.label}`}>
             Signed in as
           </p>
-          <p className="text-sm sm:text-base font-semibold text-white mt-1 truncate">
+          <p className="mt-2 break-all text-sm font-semibold text-bone sm:text-base">
             {email}
           </p>
           <p className={`text-xs sm:text-sm capitalize ${styles.roleText}`}>
             {role?.replace(/_/g, " ")}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <motion.div
-            whileHover={caps.prefersReducedMotion ? undefined : { scale: 1.02 }}
-            whileTap={caps.prefersReducedMotion ? undefined : { scale: 0.96 }}
+            whileHover={caps.prefersReducedMotion ? undefined : { opacity: 0.85 }}
+            whileTap={caps.prefersReducedMotion ? undefined : { opacity: 0.7 }}
           >
             <Link
               to="/profile"
-              className="flex-shrink-0 inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/15 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white border border-white/20 transition-colors min-h-[44px]"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 border border-line-dark bg-surface-2 px-4 py-2.5 text-sm text-bone transition-colors hover:border-ember hover:text-ember motion-reduce:transition-none"
             >
               <Settings className="w-4 h-4" />
-              <span className="hidden sm:inline">Profile</span>
+              <span>Profile</span>
             </Link>
           </motion.div>
           <motion.button
-            whileHover={caps.prefersReducedMotion ? undefined : { scale: 1.02 }}
-            whileTap={caps.prefersReducedMotion ? undefined : { scale: 0.96 }}
+            whileHover={caps.prefersReducedMotion ? undefined : { opacity: 0.85 }}
+            whileTap={caps.prefersReducedMotion ? undefined : { opacity: 0.7 }}
             onClick={onSignOut}
-            className="flex-shrink-0 inline-flex items-center gap-2 rounded-full bg-[#ff0000] px-4 py-2.5 text-xs sm:text-sm font-semibold border-4 border-[rgba(255,214,214,0.55)] hover:bg-red-600 transition-colors min-h-[44px]"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 border border-line-dark bg-surface-2 px-4 py-2.5 text-sm text-bone transition-colors hover:border-danger hover:text-danger motion-reduce:transition-none"
           >
             <LogOut className="w-4 h-4" />
             Sign out
