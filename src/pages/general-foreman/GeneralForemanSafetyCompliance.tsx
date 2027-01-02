@@ -970,18 +970,20 @@ function SelectedJsaDetail({
           <button
             type="button"
             onClick={onExport}
+            aria-label="Export JSA"
             className="p-2 rounded-none bg-[var(--gf-panel)] border border-[var(--gf-line)] text-[var(--gf-muted)] hover:bg-[var(--gf-panel)] transition-all"
             title="Export JSA"
           >
-            <Download className="w-4 h-4" />
+            <Download className="w-4 h-4" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={onToggleFullscreen}
+            aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
             className="p-2 rounded-none bg-[var(--gf-panel)] border border-[var(--gf-line)] text-[var(--gf-muted)] hover:bg-[var(--gf-panel)] transition-all"
             title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
           >
-            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            {isFullscreen ? <Minimize2 className="w-4 h-4" aria-hidden="true" /> : <Maximize2 className="w-4 h-4" aria-hidden="true" />}
           </button>
           <button
             type="button"

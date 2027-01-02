@@ -281,9 +281,10 @@ export function OfflineQueuePanel({ open, onClose }: OfflineQueuePanelProps) {
               <button
                 type="button"
                 onClick={onClose}
+                aria-label="Close sync queue"
                 className="flex h-11 w-11 items-center justify-center border border-line-dark transition-colors hover:bg-surface-2"
               >
-                <X className="w-5 h-5 text-bone-2" />
+                <X className="w-5 h-5 text-bone-2" aria-hidden="true" />
               </button>
             </div>
 

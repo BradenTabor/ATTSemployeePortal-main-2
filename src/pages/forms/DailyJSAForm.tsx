@@ -476,6 +476,12 @@ export default function DailyJSAForm() {
 
   // Calculate step completion status for visual badges
   const stepCompletionStatus = useMemo(() => {
+    // A submitted record is complete by definition: every step tick should agree
+    // with the 100% progress shown for COMPLETED JSAs, even when optional
+    // weather/hazard sections were left blank at submission.
+    if (persistedStatus === "completed") {
+      return { step1: true, step2: true, step3: true, step4: true, step5: true, step6: true };
+    }
     // Step 1: Job Info - Required fields
     const step1 = Boolean(
       form.jobDate &&
@@ -508,7 +514,7 @@ export default function DailyJSAForm() {
     const step6 = Boolean(form.employeeSignature?.trim() || form.employeeSignaturePath);
     
     return { step1, step2, step3, step4, step5, step6 };
-  }, [form]);
+  }, [form, persistedStatus]);
 
   // Paper vs digital mode switch: has user entered data that would be cleared?
   const hasNonSharedData = useMemo(() => {
