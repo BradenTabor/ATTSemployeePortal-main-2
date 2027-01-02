@@ -87,6 +87,16 @@
 /* ----------------------------------------------------------------------------
  * Keyframes
  * -------------------------------------------------------------------------- */
+/* Route entrance. `backwards` only: once finished, no transform is left behind
+ * to become the containing block for fixed dialogs inside the page. */
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(10px) scale(0.992); }
+}
+.page-enter { animation: page-enter 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .page-enter { animation: none; }
+}
+
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }

@@ -1,6 +1,5 @@
 import { memo, ReactNode } from 'react';
-import { motion } from 'framer-motion';
-import { useMotionConfig } from './hooks';
+import { cn } from '@/lib/utils';
 
 interface PageWrapperProps {
   children: ReactNode;
@@ -8,40 +7,16 @@ interface PageWrapperProps {
 }
 
 /**
- * PageWrapper - Wraps page content with route transition animations.
- * 
- * Respects prefers-reduced-motion:
- * - Full motion: Smooth fade in/out transitions
- * - Reduced motion: Instant transitions (no animation)
- * 
- * Usage:
- * ```tsx
- * <Route
- *   path="/dashboard"
- *   element={
- *     <PageWrapper>
- *       <Dashboard />
- *     </PageWrapper>
- *   }
- * />
- * ```
+ * PageWrapper - route entrance (soft dissolve, `.page-enter` in index.css).
+ *
+ * Deliberately CSS, not framer-motion. Pages behind a guard load their chunk
+ * after this wrapper mounts; that suspends the route, React tears down the
+ * wrapper's effects mid-tween, and a JS tween never resumes, which left whole
+ * dashboards stuck at opacity 0. A CSS animation always ends visible.
  */
 function PageWrapperComponent({ children, className }: PageWrapperProps) {
-  const { variants } = useMotionConfig();
-
-  return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      exit="exit"
-      variants={variants.pageTransition}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={cn('page-enter', className)}>{children}</div>;
 }
 
 export const PageWrapper = memo(PageWrapperComponent);
 export default PageWrapper;
-
