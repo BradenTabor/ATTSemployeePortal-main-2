@@ -122,9 +122,9 @@ function CrewOversight() {
             </div>
             <div className="flex items-center gap-3">
               <div>
-                <h2 className="type-novel text-bone text-[clamp(1.75rem,4vw,2.75rem)] leading-tight">
+                <h1 className="type-novel text-bone text-[clamp(1.75rem,4vw,2.75rem)] leading-tight">
                   Field <em className="type-editorial">overview</em>
-                </h2>
+                </h1>
                 <p className="text-sm leading-relaxed text-bone-2 mt-2">
                   Monitor crew assignments and job progress
                 </p>

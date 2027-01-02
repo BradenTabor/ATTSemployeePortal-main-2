@@ -76,7 +76,7 @@ const DASHBOARD_STYLES = `
     font-weight: 700; letter-spacing: -.035em; line-height: 1.05;
     white-space: normal; overflow-wrap: anywhere;
   }
-  .foreman-orbital .orbital-welcome :is(h1, h2) :is(span, em) {
+  .foreman-orbital .orbital-welcome :is(h1, h2) :is(.type-editorial, .type-editorial-alt, em) {
     font-family: var(--font-editorial-alt); font-style: italic; font-weight: 400;
   }
   .foreman-orbital .orbital-embed :is(button, a, [role="button"]) {
@@ -97,6 +97,7 @@ const DASHBOARD_STYLES = `
   .foreman-orbital .orbital-embed .rounded-full:is(.h-2.w-2, .h-1\\.5.w-1\\.5) {
     border-radius: 50% !important; background-color: #3DDC84 !important;
   }
+  .foreman-orbital .orbital-embed [class*="bg-verdant"] { border-radius: 50% !important; background-color: var(--verdant) !important; }
   .foreman-orbital .orbital-info, .foreman-orbital .orbital-info :is(p, span, svg) { color: var(--blueprint) !important; }
   @media (max-width: 639px) {
     .foreman-orbital .orbital-embed .grid { grid-template-columns: minmax(0, 1fr); }

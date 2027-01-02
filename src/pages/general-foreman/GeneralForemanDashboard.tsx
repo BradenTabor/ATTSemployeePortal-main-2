@@ -209,11 +209,11 @@ export default function GeneralForemanDashboard() {
   }
 
   return (
-    <DashboardLayout title="General Foreman Dashboard" hideHeader pageHeading>
+    <DashboardLayout title="General Foreman Dashboard" pageHeading>
       <div className="gf-orbital mx-auto w-full max-w-[1320px] pb-6 pt-3 sm:pt-4">
         <style>{DASHBOARD_STYLES}</style>
         {/* Shared welcome header remains the single editorial title. */}
-        <div className="orbital-welcome orbital-frame mb-4 border border-line-dark bg-surface-1 p-5 sm:mb-5 sm:p-6">
+        <div className="orbital-welcome mb-4 sm:mb-5">
           <WelcomeHeader
             theme="purple"
             onSignOut={handleSignOut}

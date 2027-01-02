@@ -353,7 +353,7 @@ export default function TreeFellingJSAForm() {
     ) : null;
 
   return (
-    <DashboardLayout title={isEditMode ? "Edit Tree Felling JSA" : "Tree Felling JSA"}>
+    <DashboardLayout title={isEditMode ? "Edit Tree Felling JSA" : "Tree Felling JSA"} pageHeading>
       <DraftRecoveryModal
         isOpen={showDraftModal}
         draft={draftData}

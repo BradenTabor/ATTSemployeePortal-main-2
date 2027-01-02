@@ -457,7 +457,7 @@ function WelcomeHeaderComponent({
             <span>{timeOfDay} · {roleBadgeText ?? 'Employee Hub'}</span>
           </p>
 
-          <h2 className="type-novel mt-4 max-w-3xl text-balance text-[clamp(1.75rem,5.5vw,4rem)] text-bone [overflow-wrap:anywhere]">
+          <h1 className="type-novel mt-4 max-w-3xl text-balance text-[clamp(1.75rem,5.5vw,4rem)] text-bone [overflow-wrap:anywhere]">
             {words.map((w, i) => (
               <motion.span
                 key={`${w}-${i}`}
@@ -470,7 +470,7 @@ function WelcomeHeaderComponent({
                 {i < words.length - 1 && ' '}
               </motion.span>
             ))}
-          </h2>
+          </h1>
 
           <motion.p
             initial={enableAnimations ? { opacity: 1, y: 8 } : false}

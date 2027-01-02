@@ -79,7 +79,7 @@ function FeaturedAnnouncementSectionComponent() {
   const enableAnimations = !caps.prefersReducedMotion;
 
   const header = (
-    <div className="mb-3 flex items-center justify-between gap-3 px-1">
+    <div className="mb-3 flex items-center justify-between gap-3 px-4 sm:px-5">
       <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">
         <span className="inline-flex items-center gap-2">
           <Megaphone className="h-3 w-3" aria-hidden />

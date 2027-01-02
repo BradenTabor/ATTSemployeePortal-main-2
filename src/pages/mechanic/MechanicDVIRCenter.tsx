@@ -722,9 +722,9 @@ export default function MechanicDVIRCenter() {
                 {role === "admin" ? "ADMIN" : "MECH"}
               </span>
             </div>
-            <h2 className="type-novel mt-5 text-[clamp(1.75rem,5vw,3rem)] text-bone">
+            <h1 className="type-novel mt-5 text-[clamp(1.75rem,5vw,3rem)] text-bone">
               Inspections &amp; <span className="type-editorial-alt">repairs</span>
-            </h2>
+            </h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone-2">
               Review inspections and document repairs
             </p>

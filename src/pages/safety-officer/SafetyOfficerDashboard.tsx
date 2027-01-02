@@ -234,8 +234,7 @@ export default function SafetyOfficerDashboard() {
 
         <div className="relative z-10">
           <DashboardCardThemeProvider cardClass="orbital-frame rounded-none border border-line-dark bg-surface-1" subtleClass="rounded-none border border-line-dark bg-surface-2">
-          <div className="orbital-welcome orbital-frame relative mb-5 border border-line-dark bg-surface-1 p-5 sm:p-7">
-            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">01 / Safety operations</p>
+          <div className="orbital-welcome relative mb-5">
             <WelcomeHeader
               theme="redwhite"
               onSignOut={handleSignOut}

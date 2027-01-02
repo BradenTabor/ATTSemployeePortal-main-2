@@ -1018,6 +1018,7 @@ export function AdminPartsFixesContent() {
 export default function AdminPartsFixesOverview() {
   return (
     <DashboardLayout title="Parts & Fixes Overview" pageHeading>
+      <h1 className="type-novel pt-4 text-[clamp(1.75rem,5vw,3rem)] text-bone">Parts &amp; <span className="type-editorial-alt">Fixes</span></h1>
       <AdminPartsFixesContent />
     </DashboardLayout>
   );
