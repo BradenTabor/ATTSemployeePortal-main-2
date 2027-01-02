@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "concurrency": 2,
+  "contract": "coordination/design-contract-r50.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "mech-logs-r50c",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 50c expansion (smaller jobs): restyle Mechanic Equipment Logs page and DVIRTab to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r50.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/pages/admin/AdminDashboard.tsx (reference), and every file listed in outputs first.\n\nEdit ONLY the files listed in outputs.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface panels + visible hairline separation, warm paper for tables/document/forms, 4-corner ticks, .type-novel + italic accent heading, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only primary CTA leaf), neutral secondary buttons, blueprint info only, verdant status dots ONLY (no lime/emerald/green fills, pills or green active tabs), danger errors, dashed disabled, square corners; NO gradients/glow/rounded-xl/rounded-2xl/full pills/backdrop-blur.\n2) Tables/lists: paper rows or hairline dark rows without translucent green cards; square hairline status chips readable contrast; selects/dates styled square with inset ChevronDown pr-9; modals/drawers opaque + ticks + hairline, aligned actions; loading skeletons lit; empty/error states; mobile 390x844 card reflow 44px targets no overflow; shared max-w-[1320px] with px-5 sm:px-8 gutters.\n3) Remove duplicate inner page-title heading if DashboardLayout also renders one; keep exactly one editorial H1 per view.\n4) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/filter/pagination logic/copy intent exactly. No data/logic changes; reduced-motion.\nIMPORTANT: run typecheck FIRST, fix immediately, then lint, then build. Do NOT re-run build/typecheck in loops; one pass each after edits. If a check fails due to an unrelated file, report it instead of fixing outside outputs.\nReport in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r50.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/pages/mechanic/MechanicEquipmentLogs.tsx",
+        "src/pages/mechanic/equipment-logs/DVIRTab.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/mechanic/MechanicEquipmentLogs.tsx",
+        "src/pages/mechanic/equipment-logs/DVIRTab.tsx"
+      ]
+    },
+    {
+      "id": "mech-partslog-r50c",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 50c expansion (smaller jobs): restyle the Mechanic Parts & Repairs Log page to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r50.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/pages/admin/AdminDashboard.tsx (reference), and every file listed in outputs first.\n\nEdit ONLY the files listed in outputs.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface panels + visible hairline separation, warm paper for tables/document/forms, 4-corner ticks, .type-novel + italic accent heading, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only primary CTA leaf), neutral secondary buttons, blueprint info only, verdant status dots ONLY (no lime/emerald/green fills, pills or green active tabs), danger errors, dashed disabled, square corners; NO gradients/glow/rounded-xl/rounded-2xl/full pills/backdrop-blur.\n2) Tables/lists: paper rows or hairline dark rows without translucent green cards; square hairline status chips readable contrast; selects/dates styled square with inset ChevronDown pr-9; modals/drawers opaque + ticks + hairline, aligned actions; loading skeletons lit; empty/error states; mobile 390x844 card reflow 44px targets no overflow; shared max-w-[1320px] with px-5 sm:px-8 gutters.\n3) Remove duplicate inner page-title heading if DashboardLayout also renders one; keep exactly one editorial H1 per view.\n4) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/filter/pagination logic/copy intent exactly. No data/logic changes; reduced-motion.\nIMPORTANT: run typecheck FIRST, fix immediately, then lint, then build. Do NOT re-run build/typecheck in loops; one pass each after edits. If a check fails due to an unrelated file, report it instead of fixing outside outputs.\nReport in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r50.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/pages/mechanic/MechanicPartsRepairsLog.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/mechanic/MechanicPartsRepairsLog.tsx"
+      ]
+    },
+    {
+      "id": "mech-parts-a-r50c",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 50c expansion (smaller jobs): restyle mechanic components batch A (BulkMaintenanceScheduler.tsx, ExportReportsPanel.tsx, FixesAiPanel.tsx, FleetAiSummary.tsx, MaintenanceCalendarView.tsx, MaintenanceCostChart.tsx) to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r50.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/pages/admin/AdminDashboard.tsx (reference), and every file listed in outputs first.\n\nEdit ONLY the files listed in outputs.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface panels + visible hairline separation, warm paper for tables/document/forms, 4-corner ticks, .type-novel + italic accent heading, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only primary CTA leaf), neutral secondary buttons, blueprint info only, verdant status dots ONLY (no lime/emerald/green fills, pills or green active tabs), danger errors, dashed disabled, square corners; NO gradients/glow/rounded-xl/rounded-2xl/full pills/backdrop-blur.\n2) Tables/lists: paper rows or hairline dark rows without translucent green cards; square hairline status chips readable contrast; selects/dates styled square with inset ChevronDown pr-9; modals/drawers opaque + ticks + hairline, aligned actions; loading skeletons lit; empty/error states; mobile 390x844 card reflow 44px targets no overflow; shared max-w-[1320px] with px-5 sm:px-8 gutters.\n3) Remove duplicate inner page-title heading if DashboardLayout also renders one; keep exactly one editorial H1 per view.\n4) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/filter/pagination logic/copy intent exactly. No data/logic changes; reduced-motion.\nIMPORTANT: run typecheck FIRST, fix immediately, then lint, then build. Do NOT re-run build/typecheck in loops; one pass each after edits. If a check fails due to an unrelated file, report it instead of fixing outside outputs.\nReport in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r50.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/pages/mechanic/components/BulkMaintenanceScheduler.tsx",
+        "src/pages/mechanic/components/ExportReportsPanel.tsx",
+        "src/pages/mechanic/components/FixesAiPanel.tsx",
+        "src/pages/mechanic/components/FleetAiSummary.tsx",
+        "src/pages/mechanic/components/MaintenanceCalendarView.tsx",
+        "src/pages/mechanic/components/MaintenanceCostChart.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/mechanic/components/BulkMaintenanceScheduler.tsx",
+        "src/pages/mechanic/components/ExportReportsPanel.tsx",
+        "src/pages/mechanic/components/FixesAiPanel.tsx",
+        "src/pages/mechanic/components/FleetAiSummary.tsx",
+        "src/pages/mechanic/components/MaintenanceCalendarView.tsx",
+        "src/pages/mechanic/components/MaintenanceCostChart.tsx"
+      ]
+    },
+    {
+      "id": "mech-parts-b-r50c",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 50c expansion (smaller jobs): restyle mechanic components batch B (MileageAnomalyCard.tsx, PartsCostAnalytics.tsx, PartsView.tsx, PendingDefectsWidget.tsx, RepairLogForm.tsx, VehicleMaintenanceDetail.tsx, index.ts) to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r50.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/pages/admin/AdminDashboard.tsx (reference), and every file listed in outputs first.\n\nEdit ONLY the files listed in outputs.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface panels + visible hairline separation, warm paper for tables/document/forms, 4-corner ticks, .type-novel + italic accent heading, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only primary CTA leaf), neutral secondary buttons, blueprint info only, verdant status dots ONLY (no lime/emerald/green fills, pills or green active tabs), danger errors, dashed disabled, square corners; NO gradients/glow/rounded-xl/rounded-2xl/full pills/backdrop-blur.\n2) Tables/lists: paper rows or hairline dark rows without translucent green cards; square hairline status chips readable contrast; selects/dates styled square with inset ChevronDown pr-9; modals/drawers opaque + ticks + hairline, aligned actions; loading skeletons lit; empty/error states; mobile 390x844 card reflow 44px targets no overflow; shared max-w-[1320px] with px-5 sm:px-8 gutters.\n3) Remove duplicate inner page-title heading if DashboardLayout also renders one; keep exactly one editorial H1 per view.\n4) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/filter/pagination logic/copy intent exactly. No data/logic changes; reduced-motion.\nIMPORTANT: run typecheck FIRST, fix immediately, then lint, then build. Do NOT re-run build/typecheck in loops; one pass each after edits. If a check fails due to an unrelated file, report it instead of fixing outside outputs.\nReport in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r50.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/pages/mechanic/components/MileageAnomalyCard.tsx",
+        "src/pages/mechanic/components/PartsCostAnalytics.tsx",
+        "src/pages/mechanic/components/PartsView.tsx",
+        "src/pages/mechanic/components/PendingDefectsWidget.tsx",
+        "src/pages/mechanic/components/RepairLogForm.tsx",
+        "src/pages/mechanic/components/VehicleMaintenanceDetail.tsx",
+        "src/pages/mechanic/components/index.ts",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/mechanic/components/MileageAnomalyCard.tsx",
+        "src/pages/mechanic/components/PartsCostAnalytics.tsx",
+        "src/pages/mechanic/components/PartsView.tsx",
+        "src/pages/mechanic/components/PendingDefectsWidget.tsx",
+        "src/pages/mechanic/components/RepairLogForm.tsx",
+        "src/pages/mechanic/components/VehicleMaintenanceDetail.tsx",
+        "src/pages/mechanic/components/index.ts"
+      ]
+    },
+    {
+      "id": "fieldaudit-flow-a-r50c",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 50c expansion (smaller jobs): restyle field-audit flow components A (Review & Submit, Submission Receipt, Subject Timeline, Confirm Dialog) to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r50.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/pages/admin/AdminDashboard.tsx (reference), and every file listed in outputs first.\n\nEdit ONLY the files listed in outputs.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface panels + visible hairline separation, warm paper for tables/document/forms, 4-corner ticks, .type-novel + italic accent heading, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only primary CTA leaf), neutral secondary buttons, blueprint info only, verdant status dots ONLY (no lime/emerald/green fills, pills or green active tabs), danger errors, dashed disabled, square corners; NO gradients/glow/rounded-xl/rounded-2xl/full pills/backdrop-blur.\n2) Tables/lists: paper rows or hairline dark rows without translucent green cards; square hairline status chips readable contrast; selects/dates styled square with inset ChevronDown pr-9; modals/drawers opaque + ticks + hairline, aligned actions; loading skeletons lit; empty/error states; mobile 390x844 card reflow 44px targets no overflow; shared max-w-[1320px] with px-5 sm:px-8 gutters.\n3) Remove duplicate inner page-title heading if DashboardLayout also renders one; keep exactly one editorial H1 per view.\n4) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/filter/pagination logic/copy intent exactly. No data/logic changes; reduced-motion.\nIMPORTANT: run typecheck FIRST, fix immediately, then lint, then build. Do NOT re-run build/typecheck in loops; one pass each after edits. If a check fails due to an unrelated file, report it instead of fixing outside outputs.\nReport in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r50.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/pages/safety-officer/field-audit/ReviewSubmitPanel.tsx",
+        "src/pages/safety-officer/field-audit/SubmissionReceipt.tsx",
+        "src/pages/safety-officer/field-audit/SubjectTimelineModal.tsx",
+        "src/pages/safety-officer/field-audit/FieldAuditConfirmDialog.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/safety-officer/field-audit/ReviewSubmitPanel.tsx",
+        "src/pages/safety-officer/field-audit/SubmissionReceipt.tsx",
+        "src/pages/safety-officer/field-audit/SubjectTimelineModal.tsx",
+        "src/pages/safety-officer/field-audit/FieldAuditConfirmDialog.tsx"
+      ]
+    },
+    {
+      "id": "fieldaudit-flow-b-r50c",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 50c expansion (smaller jobs): restyle field-audit flow components B (Site Conditions, Escalation, Detail Modal, Add Subject) to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r50.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/pages/admin/AdminDashboard.tsx (reference), and every file listed in outputs first.\n\nEdit ONLY the files listed in outputs.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface panels + visible hairline separation, warm paper for tables/document/forms, 4-corner ticks, .type-novel + italic accent heading, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only primary CTA leaf), neutral secondary buttons, blueprint info only, verdant status dots ONLY (no lime/emerald/green fills, pills or green active tabs), danger errors, dashed disabled, square corners; NO gradients/glow/rounded-xl/rounded-2xl/full pills/backdrop-blur.\n2) Tables/lists: paper rows or hairline dark rows without translucent green cards; square hairline status chips readable contrast; selects/dates styled square with inset ChevronDown pr-9; modals/drawers opaque + ticks + hairline, aligned actions; loading skeletons lit; empty/error states; mobile 390x844 card reflow 44px targets no overflow; shared max-w-[1320px] with px-5 sm:px-8 gutters.\n3) Remove duplicate inner page-title heading if DashboardLayout also renders one; keep exactly one editorial H1 per view.\n4) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/filter/pagination logic/copy intent exactly. No data/logic changes; reduced-motion.\nIMPORTANT: run typecheck FIRST, fix immediately, then lint, then build. Do NOT re-run build/typecheck in loops; one pass each after edits. If a check fails due to an unrelated file, report it instead of fixing outside outputs.\nReport in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r50.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/pages/safety-officer/field-audit/SiteConditionsCard.tsx",
+        "src/pages/safety-officer/field-audit/EscalationControl.tsx",
+        "src/pages/safety-officer/field-audit/FieldAuditDetailModal.tsx",
+        "src/pages/safety-officer/field-audit/AddSubjectPanel.tsx",
+        "tests/unit/components/SafetyComplianceHubAccess.integration.test.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/JSAWizardDraftStatus.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/safety-officer/field-audit/SiteConditionsCard.tsx",
+        "src/pages/safety-officer/field-audit/EscalationControl.tsx",
+        "src/pages/safety-officer/field-audit/FieldAuditDetailModal.tsx",
+        "src/pages/safety-officer/field-audit/AddSubjectPanel.tsx"
+      ]
+    }
+  ]
+}
