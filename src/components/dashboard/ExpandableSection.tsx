@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, ReactNode, memo, cloneElement, isValidElement, useRef } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { DashboardFrameTicks } from './DashboardGrid';
 import { cn } from '../../lib/utils';
 import { getPersistedBool, setPersistedBool } from '../../lib/persistence';
 import {
@@ -184,15 +185,14 @@ function ExpandableSectionComponent({
 
   return (
     <section
-      className={cn('relative border border-line-dark bg-surface-1 text-bone contain-layout', className)}
+      className={cn('relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone contain-layout', className)}
       style={{ contain: 'layout style' }}
       data-expanded={isOpen ? 'true' : 'false'}
     >
-      <span aria-hidden="true" className="pointer-events-none absolute -left-px -top-px h-2 w-2 border-l border-t border-bone" />
-      <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -right-px h-2 w-2 border-b border-r border-bone" />
+      <DashboardFrameTicks />
       {/* Header */}
       <div className="relative px-4 py-4 sm:px-6 sm:py-5">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             id={toggleId}
             type="button"
@@ -227,8 +227,9 @@ function ExpandableSectionComponent({
                     {String(index).padStart(2, '0')}
                   </span>
                 )}
-                <span className="font-display text-sm font-semibold leading-snug text-bone">
-                  {title}
+                <span className="type-novel break-words text-xl text-bone">
+                  {title.split(' ').slice(0, -1).join(' ')}{' '}
+                  <em className="type-editorial">{title.split(' ').slice(-1).join(' ')}</em>
                 </span>
               </span>
               {subtitle && (
@@ -255,7 +256,7 @@ function ExpandableSectionComponent({
             </span>
           </button>
 
-          {headerAction && <div className="ml-1 shrink-0">{headerAction}</div>}
+          {headerAction && <div className="ml-auto shrink-0">{headerAction}</div>}
         </div>
 
         {/* Hairline that draws when open */}

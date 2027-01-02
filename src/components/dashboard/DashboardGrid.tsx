@@ -43,52 +43,45 @@ interface CardThemeConfig {
   };
 }
 
-const cardThemeConfig: Record<DashboardCardTheme, CardThemeConfig> = {
-  emerald: {
-    default: {
-      bg: 'bg-[#0B100D]/80',
-      border: 'border-white/[0.08]',
-      hoverBorder: 'hover:border-emerald-500/30',
-      hoverBg: 'hover:bg-[#121A15]/80',
-    },
-    elevated: {
-      gradient: 'bg-gradient-to-br from-[#121A15]/95 via-[#0B100D]/90 to-[#0B100D]/95',
-      border: 'border-emerald-500/30',
-      shadow: 'shadow-lg shadow-emerald-900/20',
-      hoverShadow: 'hover:shadow-emerald-500/20',
-      hoverBorder: 'hover:border-emerald-400/50',
-    },
-    glass: {
-      bg: 'bg-white/[0.03]',
-      border: 'border-white/[0.12]',
-      shadow: 'shadow-[0_8px_32px_rgba(0,0,0,0.4)]',
-      hoverBg: 'hover:bg-white/[0.06]',
-      hoverBorder: 'hover:border-white/20',
-    },
+const orbitalCardTheme: CardThemeConfig = {
+  default: {
+    bg: 'bg-surface-1',
+    border: 'border-line-dark',
+    hoverBorder: 'hover:border-bone/40',
+    hoverBg: 'hover:bg-surface-2',
   },
-  blue: {
-    default: {
-      bg: 'bg-[#121A15]/80',
-      border: 'border-white/[0.08]',
-      hoverBorder: 'hover:border-blue-500/30',
-      hoverBg: 'hover:bg-[#121A15]/80',
-    },
-    elevated: {
-      gradient: 'bg-gradient-to-br from-[#1E2A23]/95 via-[#121A15]/90 to-[#0B100D]/95',
-      border: 'border-blue-500/30',
-      shadow: 'shadow-lg shadow-blue-900/20',
-      hoverShadow: 'hover:shadow-blue-500/20',
-      hoverBorder: 'hover:border-blue-400/50',
-    },
-    glass: {
-      bg: 'bg-white/[0.03]',
-      border: 'border-white/[0.12]',
-      shadow: 'shadow-[0_8px_32px_rgba(0,0,0,0.4)]',
-      hoverBg: 'hover:bg-white/[0.06]',
-      hoverBorder: 'hover:border-white/20',
-    },
+  elevated: {
+    gradient: 'bg-surface-2',
+    border: 'border-line-dark',
+    shadow: '',
+    hoverShadow: '',
+    hoverBorder: 'hover:border-bone/40',
+  },
+  glass: {
+    bg: 'bg-surface-1',
+    border: 'border-line-dark',
+    shadow: '',
+    hoverBg: 'hover:bg-surface-2',
+    hoverBorder: 'hover:border-bone/40',
   },
 };
+
+const cardThemeConfig: Record<DashboardCardTheme, CardThemeConfig> = {
+  emerald: orbitalCardTheme,
+  blue: orbitalCardTheme,
+};
+
+/** Four static registration ticks for dashboard instrument panels. */
+export const DashboardFrameTicks = memo(function DashboardFrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 !m-0 text-bone/70">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+});
 
 // ============================================================================
 // TYPES
@@ -138,17 +131,20 @@ export const DashboardSection = memo(function DashboardSection({
   return (
     <motion.div
       initial={shouldAnimate ? { opacity: 0, y: 10 } : undefined}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: 'easeOut' }}
-      className={`${padded ? 'p-3 sm:p-4' : ''} ${className}`}
+      animate={shouldAnimate ? { opacity: 1, y: 0 } : { opacity: 1 }}
+      transition={{ duration: shouldAnimate ? 0.45 : 0, ease: 'easeOut' }}
+      className={`min-w-0 ${padded ? 'p-4 sm:p-6' : ''} ${className}`}
     >
       {(title || subtitle) && (
         <div className="mb-2.5 sm:mb-3">
           {title && (
-            <h3 className="text-sm sm:text-base font-bold text-white">{title}</h3>
+            <h3 className="type-novel break-words text-lg text-bone">
+              {title.split(' ').slice(0, -1).join(' ')}{' '}
+              <em className="type-editorial">{title.split(' ').slice(-1).join(' ')}</em>
+            </h3>
           )}
           {subtitle && (
-            <p className="text-[10px] sm:text-xs text-white/40 mt-0.5">{subtitle}</p>
+            <p className="mt-2 text-sm leading-relaxed text-bone-2">{subtitle}</p>
           )}
         </div>
       )}
@@ -180,26 +176,26 @@ function DashboardGridComponent({
 
   // Grid column sizing
   const gridCols = primaryWider
-    ? 'md:grid-cols-[1.2fr_1fr]'
+    ? 'md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]'
     : 'md:grid-cols-2';
 
   return (
     <motion.div
       initial={shouldAnimate ? { opacity: 0 } : undefined}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
+      transition={{ duration: shouldAnimate ? 0.45 : 0 }}
       className={`
-        grid grid-cols-1 ${gridCols} ${gapClass}
+        mx-auto w-full min-w-0 max-w-[1320px] grid grid-cols-1 px-5 sm:px-8 ${gridCols} ${gapClass}
         ${className}
       `}
     >
       {/* Primary content - appears first on mobile */}
-      <div className={`${reverseOnDesktop ? 'md:order-2' : 'md:order-1'}`}>
+      <div className={`min-w-0 ${reverseOnDesktop ? 'md:order-2' : 'md:order-1'}`}>
         {primary}
       </div>
       
       {/* Secondary content - appears second on mobile */}
-      <div className={`${reverseOnDesktop ? 'md:order-1' : 'md:order-2'}`}>
+      <div className={`min-w-0 ${reverseOnDesktop ? 'md:order-1' : 'md:order-2'}`}>
         {secondary}
       </div>
     </motion.div>
@@ -231,7 +227,7 @@ export const DashboardCard = memo(function DashboardCard({
   interactive = false,
   theme = 'emerald',
 }: DashboardCardProps) {
-  const baseStyles = 'rounded-leaf-sm sm:rounded-leaf overflow-hidden';
+  const baseStyles = 'relative min-w-0 rounded-none text-bone';
   const themeStyles = cardThemeConfig[theme];
   
   const getVariantStyles = () => {
@@ -240,24 +236,25 @@ export const DashboardCard = memo(function DashboardCard({
         return `
           ${themeStyles.elevated.gradient}
           border ${themeStyles.elevated.border} ${themeStyles.elevated.shadow}
-          ${interactive ? `${themeStyles.elevated.hoverShadow} ${themeStyles.elevated.hoverBorder} transition-all duration-200` : ''}
+          ${interactive ? `${themeStyles.elevated.hoverShadow} ${themeStyles.elevated.hoverBorder} transition-colors duration-150 motion-reduce:transition-none` : ''}
         `;
       case 'glass':
         return `
-          ${themeStyles.glass.bg} backdrop-blur-xl border ${themeStyles.glass.border}
+          ${themeStyles.glass.bg} border ${themeStyles.glass.border}
           ${themeStyles.glass.shadow}
-          ${interactive ? `${themeStyles.glass.hoverBg} ${themeStyles.glass.hoverBorder} transition-all duration-200` : ''}
+          ${interactive ? `${themeStyles.glass.hoverBg} ${themeStyles.glass.hoverBorder} transition-colors duration-150 motion-reduce:transition-none` : ''}
         `;
       default:
         return `
           ${themeStyles.default.bg} border ${themeStyles.default.border}
-          ${interactive ? `${themeStyles.default.hoverBorder} ${themeStyles.default.hoverBg} transition-all duration-200` : ''}
+          ${interactive ? `${themeStyles.default.hoverBorder} ${themeStyles.default.hoverBg} transition-colors duration-150 motion-reduce:transition-none` : ''}
         `;
     }
   };
 
   return (
     <div className={`${baseStyles} ${getVariantStyles()} ${className}`}>
+      <DashboardFrameTicks />
       {children}
     </div>
   );
@@ -290,23 +287,23 @@ export const HorizontalScroll = memo(function HorizontalScroll({
   }[gap];
 
   return (
-    <div className={`relative ${className}`}>
+    <div className={`relative min-w-0 ${className}`}>
       {/* Scroll container */}
       <div 
         className={`
           flex ${gapClass} overflow-x-auto pb-2
-          scrollbar-hide scroll-smooth snap-x snap-mandatory
-          -mx-3 px-3 sm:-mx-4 sm:px-4
+          scrollbar-hide motion-safe:scroll-smooth snap-x snap-mandatory
+          min-w-0 max-w-full
         `}
       >
         {children}
       </div>
       
-      {/* Scroll hints (gradient fades on edges) */}
+      {/* Hairline scroll boundaries */}
       {showScrollHints && (
         <>
-          <div className="absolute left-0 top-0 bottom-2 w-4 bg-gradient-to-r from-[#0B100D] to-transparent pointer-events-none" />
-          <div className="absolute right-0 top-0 bottom-2 w-4 bg-gradient-to-l from-[#0B100D] to-transparent pointer-events-none" />
+          <div className="absolute left-0 top-0 bottom-2 w-px bg-line-dark pointer-events-none" />
+          <div className="absolute right-0 top-0 bottom-2 w-px bg-line-dark pointer-events-none" />
         </>
       )}
     </div>
@@ -338,7 +335,7 @@ export const StackedLayout = memo(function StackedLayout({
   }[gap];
 
   return (
-    <div className={`${gapClass} ${className}`}>
+    <div className={`min-w-0 ${gapClass} ${className}`}>
       {children}
     </div>
   );

@@ -1,5 +1,5 @@
 import { memo, useState, useRef, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Users, Check, ChevronDown, X, Search } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import type { CrewMember } from '../../types/jobs';
@@ -21,6 +21,7 @@ function JobCrewSelectorComponent({
   disabled = false,
   error,
 }: JobCrewSelectorProps) {
+  const reduceMotion = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [focusedIndex, setFocusedIndex] = useState(-1);
@@ -86,10 +87,10 @@ function JobCrewSelectorComponent({
     if (focusedIndex >= 0 && optionRefs.current[focusedIndex]) {
       optionRefs.current[focusedIndex]?.scrollIntoView({
         block: 'nearest',
-        behavior: 'smooth',
+        behavior: reduceMotion ? 'auto' : 'smooth',
       });
     }
-  }, [focusedIndex]);
+  }, [focusedIndex, reduceMotion]);
 
   // Keyboard navigation handler
   const handleKeyDown = useCallback((event: React.KeyboardEvent) => {
@@ -131,9 +132,9 @@ function JobCrewSelectorComponent({
   }, [isOpen, focusedIndex, filteredMembers, toggleMember]);
 
   return (
-    <div className="space-y-2 relative" ref={containerRef} onKeyDown={handleKeyDown}>
-      <label className="text-xs uppercase text-[#DDFF85]/70 flex items-center gap-2 font-mono font-medium tracking-[0.14em]">
-        <Users className="w-4 h-4 text-[#F4F7F2]" />
+    <div className="relative min-w-0 space-y-2 bg-paper text-ink" ref={containerRef} onKeyDown={handleKeyDown}>
+      <label className="text-[11px] uppercase text-ink-2 flex items-center gap-2 font-mono font-medium tracking-[0.14em]">
+        <Users className="w-4 h-4 text-ink-2" />
         Assign Crew Members
       </label>
 
@@ -147,13 +148,14 @@ function JobCrewSelectorComponent({
               return (
                 <motion.span
                   key={member.user_id}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.8 }}
-                  layout
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F4F7F2]/15 border border-[#F4F7F2]/30 text-[#E4EAE1] text-xs"
+                  initial={false}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.15 }}
+                  exit={{ opacity: 0 }}
+                  layout={!reduceMotion}
+                  className="inline-flex max-w-full items-center gap-1.5 pl-3 rounded-none bg-ember/10 border border-ember text-ember text-xs"
                 >
-                  <span className="w-5 h-5 rounded-full bg-gradient-to-br from-[#F4F7F2] to-[#8DF5A8] flex items-center justify-center text-[#040605] text-[10px] font-bold">
+                  <span className="w-5 h-5 shrink-0 border border-line-light bg-paper flex items-center justify-center text-ink text-[11px] font-bold">
                     {avatarInitial}
                   </span>
                   <span className="max-w-[150px] truncate">
@@ -162,7 +164,7 @@ function JobCrewSelectorComponent({
                   <button
                     type="button"
                     onClick={() => removeMember(member.user_id)}
-                    className="ml-1 text-[#F4F7F2]/60 hover:text-white transition-colors"
+                    className="ml-1 flex min-h-11 min-w-11 items-center justify-center text-ember hover:bg-ember/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
                     disabled={disabled}
                     aria-label={`Remove ${displayName}`}
                   >
@@ -183,14 +185,14 @@ function JobCrewSelectorComponent({
         aria-expanded={isOpen ? "true" : "false"}
         aria-haspopup="listbox"
         className={cn(
-          'w-full flex items-center justify-between px-4 py-3 rounded-leaf-sm border text-left transition-all',
-          'bg-[#040605]/80 border-[#E4EAE1]/20 text-white',
-          'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F7F2]/60',
-          disabled && 'opacity-50 cursor-not-allowed',
-          isOpen && 'ring-2 ring-[#F4F7F2]/60'
+          'relative min-h-11 w-full min-w-0 flex items-center justify-between pl-3 pr-9 py-3 rounded-none border text-left transition-colors motion-reduce:transition-none',
+          'bg-paper border-line-light text-ink',
+          'focus:outline-none focus-visible:ring-2 focus-visible:ring-ember',
+          disabled && 'border-dashed text-ink-2 cursor-not-allowed',
+          isOpen && 'border-ember bg-ember/10 text-ember'
         )}
       >
-        <span className={selectedIds.length === 0 ? 'text-white/30' : 'text-white'}>
+        <span className={selectedIds.length === 0 ? 'text-ink-2' : 'text-ink'}>
           {loading
             ? 'Loading team members...'
             : selectedIds.length === 0
@@ -198,38 +200,39 @@ function JobCrewSelectorComponent({
             : `${selectedIds.length} member${selectedIds.length !== 1 ? 's' : ''} selected`}
         </span>
         <ChevronDown className={cn(
-          'w-4 h-4 text-[#F4F7F2] transition-transform',
+          'pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-2',
           isOpen && 'rotate-180'
         )} />
       </button>
 
       {error && (
-        <p className="text-xs text-red-400" role="alert">{error}</p>
+        <p className="text-xs text-danger" role="alert">{error}</p>
       )}
 
       {/* Dropdown menu */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.15 }}
-            className="absolute z-50 mt-1 w-full max-h-64 overflow-hidden rounded-leaf-sm border border-[#E4EAE1]/20 bg-[#0B100D] shadow-[0_20px_40px_rgba(0,0,0,0.5)]"
+            initial={false}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.15 }}
+            className="absolute z-50 mt-1 w-full max-h-64 overflow-hidden rounded-none border border-line-light bg-paper text-ink"
             role="listbox"
             aria-multiselectable="true"
           >
+            <FrameTicks />
             {/* Search input */}
-            <div className="sticky top-0 p-2 bg-[#0B100D] border-b border-white/5">
+            <div className="sticky top-0 p-2 bg-paper border-b border-line-light">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#F4F7F2]/50" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-2" />
                 <input
                   ref={searchInputRef}
                   type="text"
                   placeholder="Search by name or email..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#040605] border border-[#E4EAE1]/10 text-white text-sm placeholder:text-white/30 focus:outline-none focus-visible:border-[#F4F7F2]/40"
+                  className="min-h-11 w-full min-w-0 pl-9 pr-3 py-2 rounded-none bg-paper border border-line-light text-ink text-base placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
                   aria-label="Search crew members"
                 />
               </div>
@@ -238,7 +241,7 @@ function JobCrewSelectorComponent({
             {/* Options list */}
             <div ref={listRef} className="max-h-48 overflow-y-auto py-1" role="presentation">
               {filteredMembers.length === 0 ? (
-                <div className="px-4 py-6 text-center text-sm text-white/50">
+                <div className="px-4 py-6 text-center text-sm text-ink-2">
                   {searchQuery ? 'No members match your search' : 'No team members available'}
                 </div>
               ) : (
@@ -257,19 +260,19 @@ function JobCrewSelectorComponent({
                       onClick={() => toggleMember(member.user_id)}
                       onMouseEnter={() => setFocusedIndex(index)}
                       className={cn(
-                        'w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors',
+                        'min-h-11 w-full min-w-0 flex items-center gap-3 border px-4 py-2.5 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none',
                         isSelected
-                          ? 'bg-[#F4F7F2]/10 text-white'
-                          : 'text-white/80 hover:bg-white/5',
-                        isFocused && !isSelected && 'bg-white/5',
-                        isFocused && 'ring-1 ring-inset ring-[#F4F7F2]/40'
+                          ? 'border-ember bg-ember/10 text-ember'
+                          : 'border-transparent text-ink hover:bg-paper-2',
+                        isFocused && !isSelected && 'bg-paper-2',
+                        isFocused && 'ring-1 ring-inset ring-ember'
                       )}
                     >
                       <div className={cn(
-                        'w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold',
+                        'w-8 h-8 shrink-0 rounded-none flex items-center justify-center text-xs font-bold',
                         isSelected
-                          ? 'bg-gradient-to-br from-[#F4F7F2] to-[#8DF5A8] text-[#040605]'
-                          : 'bg-white/10 text-white/60'
+                          ? 'bg-ember/10 border border-ember text-ember'
+                          : 'bg-paper-2 text-ink-2'
                       )}>
                         {avatarInitial}
                       </div>
@@ -277,17 +280,17 @@ function JobCrewSelectorComponent({
                         <p className="text-sm font-medium truncate">
                           {displayName}
                         </p>
-                        <p className="text-xs text-white/50 truncate">
+                        <p className="text-xs text-ink-2 truncate">
                           {member.email} • <span className="capitalize">{member.role}</span>
                         </p>
                       </div>
                       <div className={cn(
-                        'w-5 h-5 rounded-md border flex items-center justify-center transition-colors',
+                        'w-5 h-5 rounded-none border flex items-center justify-center transition-colors',
                         isSelected
-                          ? 'bg-[#F4F7F2] border-[#F4F7F2]'
-                          : 'border-white/20'
+                          ? 'bg-ember/10 border-ember text-ember'
+                          : 'border-line-light'
                       )}>
-                        {isSelected && <Check className="w-3 h-3 text-[#040605]" />}
+                        {isSelected && <Check className="w-3 h-3 text-ink" />}
                       </div>
                     </button>
                   );
@@ -296,7 +299,7 @@ function JobCrewSelectorComponent({
             </div>
 
             {/* Keyboard hint */}
-            <div className="sticky bottom-0 px-3 py-2 bg-[#0B100D] border-t border-white/5 text-[10px] text-white/30 flex items-center gap-3">
+            <div className="font-mono sticky bottom-0 px-3 py-2 bg-paper border-t border-line-light text-[11px] text-ink-2 flex items-center gap-3">
               <span>↑↓ Navigate</span>
               <span>Enter Select</span>
               <span>Esc Close</span>
@@ -305,6 +308,17 @@ function JobCrewSelectorComponent({
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+    </span>
   );
 }
 

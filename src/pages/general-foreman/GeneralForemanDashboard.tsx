@@ -115,6 +115,19 @@ const DASHBOARD_STYLES = `
   .gf-orbital :where([role="progressbar"]) { background-color: var(--blueprint) !important; }
   .gf-orbital :where([class*="fill-emerald"], [class*="fill-green"], [class*="fill-lime"]) { fill: var(--blueprint); }
   .gf-orbital :where([class*="stroke-emerald"], [class*="stroke-green"], [class*="stroke-lime"]) { stroke: var(--blueprint); }
+  .gf-orbital :where(button, a, input, select, summary):focus-visible {
+    outline: 2px solid var(--ember); outline-offset: 2px;
+  }
+  .gf-orbital :is(.cta-ember, .orbital-primary) {
+    border-radius: 18px 0 18px 0 !important;
+  }
+  .gf-orbital.orbital-modal :where([role="dialog"]) {
+    background-color: var(--surface-1) !important;
+    border: 1px solid var(--line-dark);
+  }
+  .gf-orbital.orbital-modal :where([class*="fixed"][class*="inset-0"]) {
+    background-color: rgb(4 6 5 / .8) !important;
+  }
   .gf-orbital .orbital-frame:empty { display: none; }
   .gf-orbital .orbital-paper :is(a, button):not(:disabled):not([aria-disabled="true"]):hover {
     border-color: var(--ember) !important; background-color: #e6e4df !important;
@@ -142,8 +155,9 @@ const DASHBOARD_STYLES = `
   @media (prefers-reduced-motion: reduce) {
     .gf-orbital *, .gf-orbital *::before, .gf-orbital *::after {
       animation: none !important; transition: none !important;
-      transform: none !important; filter: none !important;
+      filter: none !important;
     }
+    .gf-orbital :where([style*="transform"], [class*="animate-"]) { transform: none !important; }
   }
 `;
 
@@ -156,7 +170,7 @@ export default function GeneralForemanDashboard() {
   const [showIncidentModal, setShowIncidentModal] = useState(false);
   const shouldReduceMotion = caps.prefersReducedMotion || caps.isLowEnd;
 
-  // Get common nav cards with purple theme
+  // Keep shared navigation configuration and destinations
   const commonCards = useMemo(() => getCommonNavCards("purple"), []);
 
   // Sign out handler - must be called before any conditional returns
@@ -173,7 +187,7 @@ export default function GeneralForemanDashboard() {
   // Access control - redirect if not authorized (AFTER all hooks)
   if (role !== "general_foreman" && role !== "admin") {
     return (
-      <DashboardLayout title="Access Denied">
+      <DashboardLayout title="Access Denied" hideHeader>
         <div className="gf-orbital mx-auto flex min-h-[50vh] w-full max-w-[1320px] items-center justify-center px-5 py-6 sm:px-8">
           <div className="orbital-frame w-full max-w-md border border-line-dark bg-surface-1 p-6 text-left sm:p-8">
             <style>{DASHBOARD_STYLES}</style>
@@ -195,11 +209,11 @@ export default function GeneralForemanDashboard() {
   }
 
   return (
-    <DashboardLayout title="General Foreman Dashboard" pageHeading>
+    <DashboardLayout title="General Foreman Dashboard" hideHeader pageHeading>
       <div className="gf-orbital mx-auto w-full max-w-[1320px] bg-void px-5 pb-6 pt-3 sm:px-8 sm:pt-4">
         <style>{DASHBOARD_STYLES}</style>
         {/* Shared welcome header remains the single editorial title. */}
-        <div className="orbital-welcome mb-4 border-b border-line-dark pb-4 sm:mb-5">
+        <div className="orbital-welcome orbital-frame mb-4 border border-line-dark bg-surface-1 p-5 sm:mb-5 sm:p-6">
           <WelcomeHeader
             theme="purple"
             onSignOut={handleSignOut}
@@ -268,7 +282,7 @@ export default function GeneralForemanDashboard() {
                       <Shield className="w-6 h-6 sm:w-7 sm:h-7 text-bone-2" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-display text-xl sm:text-2xl font-semibold text-bone-50 group-hover:text-ember transition-colors">
+                      <h3 className="type-novel text-xl sm:text-2xl font-semibold text-bone-50 group-hover:text-ember transition-colors">
                         Safety Compliance
                       </h3>
                       <p className="text-sm text-bone-2 mt-1 leading-relaxed">
@@ -298,7 +312,7 @@ export default function GeneralForemanDashboard() {
                         <Users className="w-5 h-5 text-bone-2" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h4 className="text-sm font-semibold text-bone group-hover:text-ember transition-colors">Crew Oversight</h4>
+                        <h4 className="type-novel text-sm text-bone group-hover:text-ember transition-colors">Crew Oversight</h4>
                         <p className="font-mono text-[11px] text-bone-2 mt-0.5">Monitor assignments and progress</p>
                       </div>
                     </div>
@@ -312,7 +326,7 @@ export default function GeneralForemanDashboard() {
                         <Truck className="w-5 h-5 text-bone-2" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h4 className="text-sm font-semibold text-bone group-hover:text-ember transition-colors">Equipment Logs</h4>
+                        <h4 className="type-novel text-sm text-bone group-hover:text-ember transition-colors">Equipment Logs</h4>
                         <p className="font-mono text-[11px] text-bone-2 mt-0.5">DVIR and inspections</p>
                       </div>
                     </div>
@@ -330,7 +344,7 @@ export default function GeneralForemanDashboard() {
                     <CalendarCheck className="w-5 h-5 text-bone-2" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h4 className="text-sm font-semibold text-bone group-hover:text-ember transition-colors">Employee Attendance</h4>
+                    <h4 className="type-novel text-sm text-bone group-hover:text-ember transition-colors">Employee Attendance</h4>
                     <p className="font-mono text-[11px] text-bone-2 mt-0.5">Track daily attendance for all crew members</p>
                   </div>
                   <span className="font-mono text-[11px] text-bone-2 group-hover:text-ember transition-colors flex-shrink-0 hidden sm:block">
@@ -349,7 +363,7 @@ export default function GeneralForemanDashboard() {
                 <SafetyIncidentsList onLogIncident={() => setShowIncidentModal(true)} />
               </div>
               
-              {/* Safety Leaderboard - Purple Theme */}
+              {/* Safety leaderboard */}
               <div className="orbital-frame min-w-0 border border-line-dark bg-surface-1">
                 <SafetyPointsLeaderboard
                 theme="purple" 
@@ -379,10 +393,12 @@ export default function GeneralForemanDashboard() {
 
       {/* Incident Logging Modal - portaled so it sits above layout */}
       {createPortal(
-        <IncidentLoggingModal
-          isOpen={showIncidentModal}
-          onClose={() => setShowIncidentModal(false)}
-        />,
+        <div className="gf-orbital orbital-modal">
+          <IncidentLoggingModal
+            isOpen={showIncidentModal}
+            onClose={() => setShowIncidentModal(false)}
+          />
+        </div>,
         document.body
       )}
     </DashboardLayout>

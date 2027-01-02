@@ -59,7 +59,7 @@ const StackedJobItem = memo(function StackedJobItem({
 
   const spanProgressColors = useMemo(() => {
     if (!spanProgress) return null;
-    return getSpanProgressColors(spanProgress.percentage);
+    return { ...getSpanProgressColors(spanProgress.percentage), bg: 'bg-surface-2', border: 'border-line-dark', text: 'text-bone' };
   }, [spanProgress]);
 
   const progress = isSpanBased
@@ -70,20 +70,20 @@ const StackedJobItem = memo(function StackedJobItem({
 
   return (
     <motion.button
-      initial={{ opacity: 0, x: -10 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -10 }}
+      initial={false}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.15 }}
       onClick={onSelect}
       className={cn(
-        'w-full text-left rounded-lg sm:rounded-xl border p-2.5 sm:p-3 transition-all min-h-[48px] touch-manipulation overflow-hidden',
-        'bg-gradient-to-br active:scale-[0.98] active:brightness-110',
+        'w-full min-w-0 text-left border p-3 min-h-[48px] touch-manipulation text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember',
         isSelected
-          ? 'border-emerald-400/60 from-[#121A15]/90 via-[#0B100D]/95 to-[#0B100D]/90 shadow-lg shadow-emerald-500/20 ring-2 ring-emerald-400/40'
+          ? 'border-ember bg-ember/10 text-ember'
           : isSpanBased
-            ? 'border-blue-500/20 from-[#0B100D]/80 via-[#040605]/90 to-[#040605] active:border-blue-400/40'
+            ? 'border-line-dark bg-surface-1 hover:border-bone-2 hover:bg-surface-2'
             : isExceeded
-              ? 'border-red-500/30 from-[#132308]/80 via-[#040605]/90 to-[#040605] active:border-red-500/50'
-              : 'border-emerald-500/20 from-[#0B100D]/80 via-[#040605]/90 to-[#040605] active:border-emerald-400/40'
+              ? 'border-danger/50 bg-surface-1 hover:bg-surface-2'
+              : 'border-line-dark bg-surface-1 hover:border-bone-2 hover:bg-surface-2'
       )}
     >
       <div className="flex items-center justify-between gap-1.5 sm:gap-2">
@@ -92,18 +92,15 @@ const StackedJobItem = memo(function StackedJobItem({
             <Briefcase
               className={cn(
                 'w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0',
-                isSelected ? 'text-emerald-300' : isExceeded && !isSpanBased ? 'text-red-400' : ''
+                isSelected ? 'text-ember' : isExceeded && !isSpanBased ? 'text-danger' : 'text-bone-2'
               )}
-              style={{
-                color: isSelected ? undefined : (isSpanBased ? 'rgb(141, 181, 42)' : isExceeded ? undefined : 'rgb(47, 164, 90)')
-              }}
             />
-            <h4 className="font-semibold text-[12px] sm:text-sm text-white truncate leading-snug flex-1 min-w-0">
+            <h4 className={cn('font-semibold text-sm break-words leading-snug flex-1 min-w-0', isSelected ? 'text-ember' : 'text-bone')}>
               {job.job_name}
             </h4>
           </div>
           {job.job_location && (
-            <p className="flex items-center gap-1 mt-0.5 ml-4 sm:ml-5 text-[10px] sm:text-[11px] text-white/50">
+            <p className="flex items-center gap-1 mt-0.5 ml-4 sm:ml-5 text-[11px] sm:text-[11px] text-bone-2">
               <MapPin className="w-2 h-2 sm:w-2.5 sm:h-2.5 flex-shrink-0" />
               <span className="truncate">{job.job_location}</span>
             </p>
@@ -113,19 +110,19 @@ const StackedJobItem = memo(function StackedJobItem({
         {canViewProgress ? (
           <div
             className={cn(
-              'flex-shrink-0 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs font-bold tabular-nums',
+              'flex-shrink-0 px-2 py-1 font-mono text-[11px] tabular-nums',
               isSpanBased && spanProgressColors
                 ? cn(spanProgressColors.bg, 'border', spanProgressColors.border, spanProgressColors.text)
                 : isExceeded
-                  ? 'bg-red-500/15 border border-red-500/30 text-red-400'
-                  : 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400'
+                  ? 'bg-danger/10 border border-danger/50 text-danger'
+                  : 'bg-surface-2 border border-line-dark text-bone'
             )}
           >
             {isSpanBased && spanProgress ? spanProgress.percentage : progress.percentage}%
           </div>
         ) : (
-          <div className="flex-shrink-0 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20">
-            <Lock className="w-3 h-3 text-emerald-400/60" />
+          <div className="flex-shrink-0 px-1.5 sm:px-2 py-0.5 sm:py-1 bg-surface-2 border border-line-dark">
+            <Lock className="w-3 h-3 text-bone-2" />
           </div>
         )}
       </div>
@@ -201,70 +198,64 @@ function StackedJobCardComponent({
 
   return (
     <motion.div
-      layout
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={false}
+      animate={{ opacity: 1 }}
       className={cn(
-        'relative rounded-leaf-sm overflow-hidden',
+        'relative min-w-0 pb-3 text-bone',
         className
       )}
     >
       {/* Stacked cards background effect (visible when collapsed) */}
       <AnimatePresence>
         {!isExpanded && stackCount > 1 && (
-          <>
+          <motion.div key="stack-layers" initial={false} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} aria-hidden="true">
             {/* Third card shadow (if 3+ jobs) */}
             {stackCount >= 3 && (
               <motion.div
-                initial={{ opacity: 0 }}
+                initial={false}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="absolute inset-x-2 top-2 h-full rounded-leaf-sm border border-emerald-500/10 bg-gradient-to-br from-[#0B100D]/40 via-[#040605]/50 to-[#040605]/40"
-                style={{ transform: 'translateY(8px)' }}
+                className="absolute inset-x-2 inset-y-0 top-3 border border-line-dark bg-surface-3"
               />
             )}
             {/* Second card shadow */}
             <motion.div
-              initial={{ opacity: 0 }}
+              initial={false}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-x-1 top-1 h-full rounded-leaf-sm border border-emerald-500/15 bg-gradient-to-br from-[#0B100D]/60 via-[#040605]/70 to-[#040605]/60"
-              style={{ transform: 'translateY(4px)' }}
+              className="absolute inset-x-1 inset-y-0 top-1.5 border border-line-dark bg-surface-2"
             />
-          </>
+          </motion.div>
         )}
       </AnimatePresence>
 
       {/* Main card container */}
       <motion.div
-        layout
         className={cn(
-          'relative rounded-leaf-sm border overflow-hidden transition-all',
-          'bg-gradient-to-br',
+          'relative min-w-0 border bg-surface-1',
           hasSelectedJob
-            ? 'border-emerald-400/50 from-[#121A15]/95 via-[#0B100D]/90 to-[#0B100D]/95 shadow-lg shadow-emerald-500/15'
+            ? 'border-ember'
             : aggregateProgress.hasExceeded
-              ? 'border-red-500/30 from-[#132308]/80 via-[#040605]/90 to-[#040605]'
-              : 'border-emerald-500/25 from-[#0B100D]/90 via-[#040605]/95 to-[#040605]/90 active:border-emerald-400/40'
+              ? 'border-danger/50'
+              : 'border-line-dark active:border-line-dark'
         )}
       >
+        <FrameTicks />
         {/* Header - Always visible - Ultra-compact for small screens */}
         <button
           onClick={toggleExpanded}
-          className="w-full text-left p-2.5 xs:p-3 sm:p-4 min-h-[60px] touch-manipulation active:brightness-110 overflow-hidden"
-          style={{ 
-            background: 'radial-gradient(circle at 50% 50%, rgba(18,72,42, 0.8) 0%, rgba(11,16,13, 1) 100%)' 
-          }}
+          aria-expanded={isExpanded}
+          className={cn('w-full min-w-0 text-left p-4 min-h-[60px] touch-manipulation hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember', hasSelectedJob && 'bg-ember/10')}
         >
           {/* Row 1: Stack badge + progress + chevron */}
           <div className="flex items-center justify-between gap-1.5 mb-1.5">
             <div className="flex items-center gap-1.5 min-w-0">
               {/* Stack badge */}
-              <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex-shrink-0">
-                <Layers className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-400" />
-                <span className="text-[10px] sm:text-xs font-bold text-emerald-300">{stackCount}</span>
+              <div className="flex items-center gap-1 px-1.5 py-0.5 bg-surface-2 border border-line-dark flex-shrink-0">
+                <Layers className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-bone" />
+                <span className="font-mono text-[11px] text-bone">{stackCount}</span>
               </div>
-              <span className="text-[9px] sm:text-[10px] text-white/50 uppercase hidden xs:inline font-mono font-medium tracking-[0.14em]">Stacked</span>
+              <span className="text-[11px] sm:text-[11px] text-bone-2 uppercase hidden xs:inline font-mono font-medium tracking-[0.14em]">Stacked</span>
             </div>
             
             {/* Progress + Chevron */}
@@ -272,24 +263,23 @@ function StackedJobCardComponent({
               {canViewProgress ? (
                 <div
                   className={cn(
-                    'px-1.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg border text-[10px] sm:text-xs font-bold tabular-nums whitespace-nowrap',
+                    'px-2 py-1 border font-mono text-[11px] tabular-nums whitespace-nowrap',
                     aggregateProgress.hasExceeded
-                      ? 'bg-red-500/15 border-red-500/30 text-red-400'
-                      : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                      ? 'bg-danger/10 border-danger/50 text-danger'
+                      : 'bg-surface-2 border-line-dark text-bone'
                   )}
                 >
                   ~{aggregateProgress.averagePercentage}%
                 </div>
               ) : (
-                <div className="px-1.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                  <Lock className="w-3 h-3 text-emerald-400/60" />
+                <div className="px-1.5 py-0.5 sm:py-1 bg-surface-2 border border-line-dark">
+                  <Lock className="w-3 h-3 text-bone-2" />
                 </div>
               )}
               <motion.div
-                animate={{ rotate: isExpanded ? 180 : 0 }}
-                className="p-1 sm:p-1.5 rounded-md sm:rounded-lg bg-white/5 border border-white/10 flex items-center justify-center"
+                className={cn('p-2 bg-surface-2 border border-line-dark flex items-center justify-center motion-reduce:transform-none', isExpanded && 'rotate-180')}
               >
-                <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white/60" />
+                <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-bone-2" />
               </motion.div>
             </div>
           </div>
@@ -297,14 +287,13 @@ function StackedJobCardComponent({
           {/* Row 2: Job name */}
           <div className="flex items-center gap-1.5 min-w-0">
             <Briefcase 
-              className="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0"
-              style={{ color: 'rgb(47, 164, 90)' }}
+              className="w-3.5 h-3.5 flex-shrink-0 text-bone-2"
             />
-            <h4 className="font-semibold text-[13px] sm:text-sm text-white truncate leading-snug flex-1 min-w-0">
+            <h4 className="type-novel text-xl text-bone break-words flex-1 min-w-0">
               {primaryJob.job_name}
             </h4>
             {stackCount > 1 && (
-              <span className="text-[10px] sm:text-xs text-white/40 flex-shrink-0">
+              <span className="text-[11px] sm:text-xs text-bone-2 flex-shrink-0">
                 +{stackCount - 1}
               </span>
             )}
@@ -312,7 +301,7 @@ function StackedJobCardComponent({
 
           {/* Row 3: Location (if exists) */}
           {primaryJob.job_location && (
-            <p className="flex items-center gap-1 text-[10px] sm:text-[11px] text-white/50 mt-0.5 ml-4 sm:ml-5">
+            <p className="flex items-center gap-1 text-[11px] sm:text-[11px] text-bone-2 mt-0.5 ml-4 sm:ml-5">
               <MapPin className="w-2 h-2 sm:w-2.5 sm:h-2.5 flex-shrink-0" />
               <span className="truncate">{primaryJob.job_location}</span>
             </p>
@@ -321,7 +310,7 @@ function StackedJobCardComponent({
           {/* Mixed type indicator */}
           {aggregateProgress.isMixedType && (
             <div className="mt-1 ml-4 sm:ml-5">
-              <span className="text-[8px] sm:text-[9px] text-white/40 uppercase font-mono font-medium tracking-[0.14em]">
+              <span className="text-[11px] sm:text-[11px] text-bone-2 uppercase font-mono font-medium tracking-[0.14em]">
                 Mixed tracking
               </span>
             </div>
@@ -332,26 +321,27 @@ function StackedJobCardComponent({
         <AnimatePresence>
           {isExpanded && (
             <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.25, ease: 'easeInOut' }}
+              key="expanded-jobs"
+              initial={false}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
               className="overflow-hidden"
             >
-              <div className="px-3 sm:px-4 pb-3 sm:pb-4 space-y-2 border-t border-white/10 pt-2.5 sm:pt-3">
+              <div className="px-3 sm:px-4 pb-3 sm:pb-4 space-y-2 border-t border-line-dark pt-2.5 sm:pt-3">
                 <div className="flex items-center gap-2 mb-1.5 sm:mb-2">
-                  <span className="text-[10px] sm:text-xs text-emerald-300/70 uppercase font-medium font-mono font-medium tracking-[0.14em]">
+                  <span className="text-[11px] sm:text-xs text-bone-2 uppercase font-medium font-mono tracking-[0.14em]">
                     Select a job
                   </span>
                 </div>
                 
-                {jobs.map((job, index) => (
+                {jobs.map((job) => (
                   <motion.div
                     key={job.id}
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ delay: index * 0.05 }}
+                    initial={false}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.15 }}
                   >
                     <StackedJobItem
                       job={job}
@@ -372,3 +362,14 @@ function StackedJobCardComponent({
 export const StackedJobCard = memo(StackedJobCardComponent);
 export default StackedJobCard;
 
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+    </span>
+  );
+}

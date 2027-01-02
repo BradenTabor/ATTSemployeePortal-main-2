@@ -199,7 +199,7 @@ function JobDetailModalComponent({
       initial={false}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 flex items-center justify-center bg-void/80 p-3 sm:p-4"
+      className="fixed inset-0 flex items-center justify-center bg-void/80 p-5 sm:p-8"
       style={{ zIndex }}
       onClick={onClose}
       aria-hidden
@@ -230,28 +230,28 @@ function JobDetailModalComponent({
         ) : (
           <>
             {/* Header */}
-            <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-line-light bg-paper p-4 sm:p-6">
+            <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-line-dark bg-surface-1 p-4 text-bone sm:p-6">
               <div className="flex-1 min-w-0">
                 <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-2 border border-line-light px-2 py-1 font-mono text-[11px] text-ink">
-                    <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', job.status === 'active' || job.status === 'completed' ? 'bg-verdant-500' : job.status === 'cancelled' ? 'bg-danger' : 'bg-ink-2')} />
+                  <span className="inline-flex items-center gap-2 border border-line-dark px-2 py-1 font-mono text-[11px] text-bone">
+                    <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', job.status === 'active' || job.status === 'completed' ? 'bg-verdant-500' : job.status === 'cancelled' ? 'bg-danger' : 'bg-bone-2')} />
                     {statusConfig.label}
                   </span>
-                  <span className="text-xs text-ink-2">
+                  <span className="text-xs text-bone-2">
                     Created {formatDateForDisplay(job.created_at)}
                   </span>
                 </div>
                 <h2 id="job-detail-modal-title" className="type-novel break-words text-2xl font-semibold sm:text-3xl">{job.job_name}</h2>
                 {job.job_location && (
-                  <p className="flex items-center gap-2 text-sm text-ink-2 mt-1 [overflow-wrap:anywhere]">
-                    <MapPin className="w-4 h-4 text-ink" />
+                  <p className="flex items-center gap-2 text-sm text-bone-2 mt-1 [overflow-wrap:anywhere]">
+                    <MapPin className="w-4 h-4 text-bone" />
                     {job.job_location}
                   </p>
                 )}
               </div>
               <button
                 onClick={onClose}
-                className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none flex items-center justify-center border border-line-light p-2 rounded-none text-ink-2 hover:text-ink hover:bg-paper-2 transition-colors"
+                className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none flex items-center justify-center border border-line-dark p-2 rounded-none text-bone-2 hover:text-bone hover:bg-surface-2 transition-colors"
                 aria-label="Close job details"
               >
                 <X className="w-5 h-5" />
@@ -274,7 +274,7 @@ function JobDetailModalComponent({
                     <>
                       {/* Progress bar */}
                       <div className="space-y-2">
-                        <div className="flex items-center justify-between text-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                           <span className="type-numeric text-lg text-ink">
                             {spanProgress.percentage}%
                           </span>
@@ -337,7 +337,7 @@ function JobDetailModalComponent({
                 </div>
               ) : (
                 // Timeline-based progress display (JobProgressBar handles its own restriction)
-                <div className="space-y-3 [&_*]:!rounded-none [&_*]:!bg-none [&_*]:!shadow-none [&_[class*='bg-']]:!bg-paper-3 [&_[class*='text-']]:!text-ink-2 [&_[class*='border-']]:!border-line-light [&_[class*='absolute']]:!bg-ink">
+                <div className="space-y-3 [&_*]:!rounded-none [&_*]:!bg-none [&_*]:!shadow-none [&_[class*='bg-']]:!bg-paper-3 [&_[class*='text-']]:!text-ink-2 [&_[class*='border-']]:!border-line-light [&_[class*='absolute']]:!bg-ink [&_*]:motion-reduce:!transform-none [&_*]:motion-reduce:!animate-none">
                   <JobProgressBar
                     startDate={job.start_date}
                     endDate={job.end_date}
@@ -418,7 +418,7 @@ function JobDetailModalComponent({
               {/* Milestones */}
               {milestonesWithOptimistic.length > 0 && (
                 <div className="rounded-none border border-line-light bg-paper p-4">
-                  <div className="flex items-center justify-between mb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <h4 className="flex items-center gap-2 text-[11px] uppercase text-ink-2 font-mono font-medium tracking-[0.14em]">
                       <Target className="w-4 h-4" />
                       Milestones
@@ -455,7 +455,7 @@ function JobDetailModalComponent({
                         )}
                         <div className="flex-1 min-w-0">
                           <p className={cn(
-                            'text-sm font-medium transition-colors',
+                            'break-words text-sm font-medium transition-colors motion-reduce:transition-none',
                             milestone.is_completed ? 'text-ink-2 line-through' : 'text-ink'
                           )}>
                             {milestone.title}
@@ -605,8 +605,8 @@ function JobDetailModalComponent({
               </div>
 
               {/* Title */}
-              <h3 className="type-numeric break-all text-xl text-ink text-center mb-2">
-                {milestoneToToggle.isCompleted ? 'Undo Milestone?' : 'Complete Milestone?'}
+              <h3 className="type-novel break-words text-xl text-ink text-center mb-2">
+                {milestoneToToggle.isCompleted ? 'Undo' : 'Complete'} <em className="type-editorial">Milestone?</em>
               </h3>
 
               {/* Description */}

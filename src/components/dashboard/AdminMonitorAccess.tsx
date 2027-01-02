@@ -50,24 +50,24 @@ export default function AdminMonitorAccess() {
   }
 
   return (
-    <section aria-labelledby="po-monitor-title" className="relative min-w-0 space-y-5 rounded-none border border-line-light bg-paper p-5 text-ink before:pointer-events-none before:absolute before:-left-px before:-top-px before:h-2 before:w-2 before:border-l before:border-t before:border-ink after:pointer-events-none after:absolute after:-bottom-px after:-right-px after:h-2 after:w-2 after:border-b after:border-r after:border-ink sm:p-8">
-      <span aria-hidden className="pointer-events-none absolute -right-px -top-px h-2 w-2 border-r border-t border-ink" />
-      <span aria-hidden className="pointer-events-none absolute -bottom-px -left-px h-2 w-2 border-b border-l border-ink" />
+    <section aria-labelledby="po-monitor-title" className="relative mx-auto w-full min-w-0 max-w-[1320px] space-y-5 rounded-none border border-line-dark bg-surface-1 p-5 text-bone before:pointer-events-none before:absolute before:-left-px before:-top-px before:h-2 before:w-2 before:border-l before:border-t before:border-bone-2 after:pointer-events-none after:absolute after:-bottom-px after:-right-px after:h-2 after:w-2 after:border-b after:border-r after:border-bone-2 sm:p-8">
+      <span aria-hidden className="pointer-events-none absolute -right-px -top-px h-2 w-2 border-r border-t border-bone-2" />
+      <span aria-hidden className="pointer-events-none absolute -bottom-px -left-px h-2 w-2 border-b border-l border-bone-2" />
       <div className="flex items-start gap-3">
-        <Activity className="mt-1 h-5 w-5 shrink-0 text-ink" aria-hidden />
+        <Activity className="mt-1 h-5 w-5 shrink-0 text-blueprint" aria-hidden />
         <div className="min-w-0">
-          <p className="type-instrument mb-3 text-ink-2">Operations / PO# monitor</p>
-          <h3 id="po-monitor-title" className="type-display max-w-xl text-[clamp(1.75rem,3vw,2.5rem)] text-ink">PO# analytics & system monitor</h3>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-2">View purchase order analytics and system health. Copy the password, then open the monitor to log in.</p>
+          <p className="type-instrument mb-3 text-bone-2">Operations / PO# monitor</p>
+          <h3 id="po-monitor-title" className="type-novel max-w-xl text-[clamp(1.75rem,3vw,2.5rem)] text-bone">PO# analytics & system <span className="type-editorial italic">monitor</span></h3>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-bone-2">View purchase order analytics and system health. Copy the password, then open the monitor to log in.</p>
         </div>
       </div>
-      {loading ? <p role="status" className="border-t border-line-light pt-5 text-sm text-ink-2">Loading login password…</p> : error ? (
+      {loading ? <p role="status" className="border-t border-line-dark bg-bone/10 p-4 text-sm text-bone-2">Loading login password…</p> : error ? (
         <div className="flex flex-wrap items-center gap-3">
-          <p role="alert" className="border-l-2 border-danger pl-3 text-sm text-ink">Unable to load the login password. Check your connection and try again.</p>
-          <button type="button" onClick={() => setAttempt(value => value + 1)} className="min-h-[44px] rounded-none border border-ink px-4 text-sm text-ink transition-colors duration-150 hover:bg-paper-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none">Retry password</button>
+          <p role="alert" className="border-l-2 border-danger pl-3 text-sm text-bone">Unable to load the login password. Check your connection and try again.</p>
+          <button type="button" onClick={() => setAttempt(value => value + 1)} className="min-h-[44px] rounded-none border border-line-dark px-4 text-sm text-bone transition-colors duration-150 hover:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none">Retry password</button>
         </div>
       ) : (
-        <div className="border-t border-line-light pt-5">
+        <div className="border border-line-light bg-paper p-4 text-ink sm:p-5">
           <label htmlFor="po-monitor-password" className="type-instrument mb-3 block text-ink">Monitor login password</label>
           <div className="flex flex-col gap-3 sm:flex-row">
             <input ref={passwordInput} id="po-monitor-password" type="text" readOnly value={password} autoComplete="off" spellCheck={false}
@@ -82,7 +82,7 @@ export default function AdminMonitorAccess() {
           </p>
         </div>
       )}
-      <a href="https://atts-po-monitor.vercel.app/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[48px] w-full items-center justify-between gap-6 rounded-none border border-ember bg-ember px-5 py-3 text-sm font-semibold text-void transition-colors duration-150 hover:border-ink hover:bg-ink hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none sm:w-auto">
+      <a href="https://atts-po-monitor.vercel.app/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[48px] w-full items-center justify-between gap-6 cta-shape-leaf border border-ember bg-ember px-5 py-3 text-sm font-semibold text-void transition-colors duration-150 hover:border-ink hover:bg-ink hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none sm:w-auto">
         Open PO monitor <ExternalLink className="h-4 w-4" aria-hidden />
         <span className="sr-only">(opens in a new tab)</span>
       </a>

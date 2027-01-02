@@ -4,13 +4,14 @@
 
 import { useMemo, useState } from "react";
 import { useRiskScoreHistory } from "../../hooks/queries/useRiskCalibration";
-import { Loader2, AlertTriangle, ChevronDown, ChevronUp, Gauge } from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronUp, Gauge } from "lucide-react";
 import type { RiskScoreHistory } from "../../hooks/queries/useRiskCalibration";
 import { useDashboardCardTheme } from "../../contexts/dashboardCardTheme";
-import WidgetHeader from "./WidgetHeader";
+import WidgetHeader, { WidgetFrameTicks } from "./WidgetHeader";
 import { toZonedTime } from "date-fns-tz";
 
 const TZ = "America/Chicago";
+const PANEL = "relative min-w-0 !rounded-none !border-line-dark !bg-surface-1 !bg-none !shadow-none !backdrop-blur-none p-5";
 
 function getDateRange(daysBack: number): { start: string; end: string } {
   const now = toZonedTime(new Date(), TZ);
@@ -26,17 +27,17 @@ function getDateRange(daysBack: number): { start: string; end: string } {
 function riskColor(level: RiskScoreHistory["risk_level"]): string {
   switch (level) {
     case "LOW":
-      return "text-emerald-400 bg-emerald-500/10 border-emerald-500/20";
+      return "text-bone bg-surface-2 border-line-dark";
     case "MODERATE":
-      return "text-amber-400 bg-amber-500/10 border-amber-500/20";
+      return "text-bone bg-surface-2 border-line-dark";
     case "ELEVATED":
-      return "text-orange-400 bg-orange-500/10 border-orange-500/20";
+      return "text-ember bg-ember/10 border-ember/50";
     case "HIGH":
-      return "text-red-400 bg-red-500/10 border-red-500/20";
+      return "text-danger bg-danger/10 border-danger/50";
     case "CRITICAL":
-      return "text-red-500 bg-red-600/20 border-red-500/30";
+      return "text-danger bg-danger/10 border-danger";
     default:
-      return "text-white/70 bg-gray-800/80 border-white/[0.08]";
+      return "text-bone-2 bg-surface-2 border-line-dark";
   }
 }
 
@@ -61,10 +62,13 @@ export default function RiskScoreWidget() {
 
   if (isLoading) {
     return (
-      <div className={`${cardClass} p-4`}>
+      <div className={`${cardClass} ${PANEL}`} role="status" aria-label="Loading risk scores">
+        <WidgetFrameTicks />
         <WidgetHeader title="Risk score by site" icon={Gauge} />
-        <div className="flex items-center justify-center py-6">
-          <Loader2 className="w-6 h-6 animate-spin text-rose-300/80" aria-hidden />
+        <div className="space-y-2 py-2 motion-safe:animate-pulse" aria-hidden="true">
+          <div className="h-11 bg-bone/15" />
+          <div className="h-11 bg-bone/20" />
+          <div className="h-11 bg-bone/15" />
         </div>
       </div>
     );
@@ -72,11 +76,12 @@ export default function RiskScoreWidget() {
 
   if (error) {
     return (
-      <div className={`${cardClass} p-4`}>
+      <div className={`${cardClass} ${PANEL}`}>
+        <WidgetFrameTicks />
         <WidgetHeader title="Risk score by site" icon={Gauge} />
-        <div className="flex items-center gap-2 py-4 text-red-300 text-sm">
-          <AlertTriangle className="w-5 h-5 flex-shrink-0" />
-          <span>{error.message}</span>
+        <div role="alert" className="flex items-start gap-2 border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
+          <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 break-words">{error.message}</span>
         </div>
       </div>
     );
@@ -84,15 +89,17 @@ export default function RiskScoreWidget() {
 
   if (latestBySite.length === 0) {
     return (
-      <div className={`${cardClass} p-4`}>
+      <div className={`${cardClass} ${PANEL}`}>
+        <WidgetFrameTicks />
         <WidgetHeader title="Risk score by site" icon={Gauge} />
-        <p className="text-sm text-white/80 py-4">No risk score data for the last 7 days.</p>
+        <p className="border border-dashed border-line-dark bg-void p-4 text-sm leading-relaxed text-bone-2">No risk score data for the last 7 days.</p>
       </div>
     );
   }
 
   return (
-    <div className={`${cardClass} p-4`}>
+    <div className={`${cardClass} ${PANEL}`}>
+      <WidgetFrameTicks />
       <WidgetHeader title="Risk score by site" icon={Gauge} />
       <ul className="space-y-2">
         {latestBySite.map((row) => {
@@ -100,22 +107,26 @@ export default function RiskScoreWidget() {
           const drivers = row.top_drivers ?? [];
           const recs = row.recommendations ?? [];
           return (
-            <li key={row.id}>
+            <li key={row.id} className="min-w-0">
               <button
                 type="button"
+                aria-expanded={isExpanded}
                 onClick={() => setExpandedId(isExpanded ? null : row.id)}
                 className={`
-                  w-full flex items-center justify-between gap-2 rounded-lg border p-2.5 text-left
-                  focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]
-                  ${riskColor(row.risk_level)}
+                  flex min-h-11 w-full flex-wrap items-center justify-between gap-2 rounded-none border p-3 text-left text-bone transition-colors motion-reduce:transition-none
+                  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember
+                  ${isExpanded ? "border-ember bg-ember/10" : "border-line-dark bg-void hover:border-bone/40 hover:bg-surface-2"}
                 `}
               >
-                <span className="font-medium truncate">
+                <span className={`min-w-0 flex-1 basis-28 break-words text-sm font-medium ${isExpanded ? "text-ember" : "text-bone"}`}>
                   {row.work_site_name || row.work_site_id || "Unnamed site"}
                 </span>
-                <span className="flex items-center gap-1">
-                  <span className="text-sm font-bold">{row.total_score}</span>
-                  <span className="text-xs opacity-80">{row.risk_level}</span>
+                <span className="flex shrink-0 items-center gap-2">
+                  <span className="font-mono text-sm tabular-nums text-bone">{row.total_score}</span>
+                  <span className={`inline-flex items-center gap-1.5 border px-1.5 py-1 font-mono text-[11px] ${riskColor(row.risk_level)}`}>
+                    {row.risk_level === "LOW" && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-verdant-500" />}
+                    {row.risk_level}
+                  </span>
                   {isExpanded ? (
                     <ChevronUp className="w-4 h-4 flex-shrink-0" aria-hidden />
                   ) : (
@@ -124,16 +135,16 @@ export default function RiskScoreWidget() {
                 </span>
               </button>
               {isExpanded && (drivers.length > 0 || recs.length > 0) && (
-                <div className="mt-1 ml-2 pl-2 border-l-2 border-white/[0.08] text-xs text-white/80 space-y-1">
+                <div className="space-y-3 border-x border-b border-line-light bg-paper p-4 text-sm leading-relaxed text-ink [overflow-wrap:anywhere]">
                   {drivers.length > 0 && (
                     <div>
-                      <span className="text-white/60">Drivers: </span>
+                      <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">Drivers: </span>
                       {drivers.join("; ")}
                     </div>
                   )}
                   {recs.length > 0 && (
                     <div>
-                      <span className="text-white/60">Recommendations: </span>
+                      <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">Recommendations: </span>
                       {recs.join("; ")}
                     </div>
                   )}

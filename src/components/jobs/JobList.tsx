@@ -290,7 +290,7 @@ function JobListComponent({
   // Loading skeleton mirrors the filter bar and paper job cards.
   if (loading) {
     return (
-      <div className="space-y-4" role="status" aria-label="Loading jobs">
+      <div className="mx-auto w-full max-w-[1320px] min-w-0 space-y-4 px-5 sm:px-8" role="status" aria-label="Loading jobs">
         <div className="relative border border-line-dark bg-surface-1 p-4 sm:p-5">
           <FrameTicks />
           <div className="mb-4 h-11 w-28 bg-surface-3" />
@@ -315,7 +315,7 @@ function JobListComponent({
   }
 
   return (
-    <div className="min-w-0 space-y-4">
+    <div className="mx-auto w-full max-w-[1320px] min-w-0 space-y-4 px-5 sm:px-8">
       <AnimatePresence>
         {selectionMode && (
           <motion.div key="selection" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
@@ -409,14 +409,14 @@ function JobListComponent({
           <FrameTicks />
           <div className="mx-auto max-w-sm space-y-3">
             <Briefcase className="h-7 w-7 text-ink-2" aria-hidden />
-            <h3 className="type-novel text-2xl font-semibold">No Jobs Found</h3>
+            <h3 className="type-novel text-2xl font-semibold">No Jobs <span className="type-editorial-alt">Found</span></h3>
             <p className="text-sm text-ink-2">
               {searchQuery || statusFilter !== 'all' ? 'Adjust your filters to see more jobs.' : 'Create your first job to get started.'}
             </p>
           </div>
         </div>
       ) : (
-        <div className="anim-stagger grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence mode="popLayout">
             {displayItems.map((item, index) => {
               if (item.type === 'group') {
@@ -459,7 +459,7 @@ function JobListComponent({
                   <div key={job.id} className="relative min-w-0">
                     {selectionMode && (
                       <button onClick={() => toggleJobSelection(job.id)} aria-label={`Select ${job.job_name} for stacking`} aria-pressed={selectedForStack.has(job.id)}
-                        className={cn('absolute right-2 top-2 z-10 flex min-h-11 min-w-11 items-center justify-center border focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember', selectedForStack.has(job.id) ? 'border-ember bg-paper text-ember' : 'border-line-light bg-paper text-ink-2 hover:border-ember')}>
+                        className={cn('absolute right-2 top-2 z-10 flex min-h-11 min-w-11 items-center justify-center border focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember', selectedForStack.has(job.id) ? 'border-ember bg-ember/10 text-ember' : 'border-line-light bg-paper text-ink-2 hover:border-ember')}>
                         {selectedForStack.has(job.id) ? <CheckSquare className="h-5 w-5" /> : <Square className="h-5 w-5" />}
                       </button>
                     )}

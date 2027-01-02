@@ -1,9 +1,9 @@
 /**
  * QuickLinksRow Component
- * 
+ *
  * Compact quick access links to the three daily safety forms.
  * Designed for maximum space efficiency while maintaining readability.
- * 
+ *
  * UX Philosophy:
  * - Single-row horizontal layout
  * - Clear completion status at a glance
@@ -22,6 +22,17 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { getDeviceCapabilities } from '../../lib/mobilePerf';
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 // ============================================================================
 // TYPES
@@ -53,27 +64,27 @@ const safetyForms: SafetyForm[] = [
     label: 'DVIR',
     icon: Truck,
     path: '/dashboard/forms/dvir',
-    color: 'text-emerald-400',
-    bgColor: 'bg-emerald-500/15',
-    borderColor: 'border-emerald-500/30',
+    color: 'text-bone-2',
+    bgColor: 'bg-surface-2',
+    borderColor: 'border-line-dark',
   },
   {
     id: 'equipment',
     label: 'Equipment',
     icon: Wrench,
     path: '/dashboard/forms/equipment-inspection',
-    color: 'text-amber-400',
-    bgColor: 'bg-amber-500/15',
-    borderColor: 'border-amber-500/30',
+    color: 'text-bone-2',
+    bgColor: 'bg-surface-2',
+    borderColor: 'border-line-dark',
   },
   {
     id: 'jsa',
     label: 'JSA',
     icon: ClipboardCheck,
     path: '/forms/jsa',
-    color: 'text-blue-400',
-    bgColor: 'bg-blue-500/15',
-    borderColor: 'border-blue-500/30',
+    color: 'text-bone-2',
+    bgColor: 'bg-surface-2',
+    borderColor: 'border-line-dark',
   },
 ];
 
@@ -87,10 +98,10 @@ interface CompactFormButtonProps {
   index: number;
 }
 
-const CompactFormButton = memo(function CompactFormButton({ 
-  form, 
-  isComplete, 
-  index 
+const CompactFormButton = memo(function CompactFormButton({
+  form,
+  isComplete,
+  index
 }: CompactFormButtonProps) {
   const Icon = form.icon;
   const caps = useMemo(() => getDeviceCapabilities(), []);
@@ -98,67 +109,69 @@ const CompactFormButton = memo(function CompactFormButton({
 
   return (
     <motion.div
-      initial={shouldAnimate ? { opacity: 0, scale: 0.9 } : undefined}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay: index * 0.05, duration: 0.3 }}
-      className="flex-1"
+      initial={shouldAnimate ? { opacity: 0 } : false}
+      animate={{ opacity: 1 }}
+      transition={{ delay: shouldAnimate ? index * 0.05 : 0, duration: shouldAnimate ? 0.3 : 0.1 }}
+      className="min-w-0"
     >
       <Link
         to={form.path}
         className={`
-          relative flex items-center gap-2 sm:gap-2.5
-          px-2.5 sm:px-3 py-2 sm:py-2.5
-          rounded-xl
-          ${isComplete 
-            ? 'bg-emerald-500/10 border border-emerald-500/40' 
+          relative flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-2.5
+          px-3 py-3
+          rounded-none
+          ${isComplete
+            ? 'bg-surface-2 border border-line-dark'
             : `${form.bgColor} border ${form.borderColor}`
           }
-          hover:scale-[1.02] active:scale-[0.98]
-          transition-all duration-200
+          hover:border-ember/60 hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember
+          motion-reduce:transform-none motion-reduce:transition-none transition-colors duration-200
           group
           min-h-[44px]
         `}
       >
+        <FrameTicks />
         {/* Icon with completion indicator */}
         <div className="relative flex-shrink-0">
           <div className={`
-            w-8 h-8 sm:w-9 sm:h-9 rounded-lg
-            ${isComplete ? 'bg-emerald-500/20' : form.bgColor}
-            border ${isComplete ? 'border-emerald-400/40' : form.borderColor}
+            w-8 h-8 sm:w-9 sm:h-9 rounded-none
+            ${isComplete ? 'bg-surface-2' : form.bgColor}
+            border ${isComplete ? 'border-line-dark' : form.borderColor}
             flex items-center justify-center
             transition-colors
           `}>
-            <Icon className={`w-4 h-4 sm:w-4.5 sm:h-4.5 ${isComplete ? 'text-emerald-400' : form.color}`} />
+            <Icon className={`w-4 h-4 sm:w-4.5 sm:h-4.5 ${isComplete ? 'text-bone-2' : form.color}`} />
           </div>
-          
+
           {/* Completion checkmark */}
           <AnimatePresence>
             {isComplete && (
               <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                exit={{ scale: 0 }}
-                transition={{ type: 'spring', stiffness: 500, damping: 25 }}
-                className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-400 flex items-center justify-center shadow-sm"
+                key="complete"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.1 }}
+                className="absolute -top-1 -right-1 w-4 h-4 rounded-none border border-line-dark bg-surface-1 flex items-center justify-center "
               >
-                <Check className="w-2.5 h-2.5 text-emerald-950" strokeWidth={3} />
+                <Check className="w-2.5 h-2.5 text-bone-2" strokeWidth={3} />
               </motion.div>
             )}
           </AnimatePresence>
         </div>
-        
+
         {/* Label */}
-        <div className="flex-1 min-w-0">
-          <p className={`text-xs sm:text-sm font-semibold truncate ${isComplete ? 'text-emerald-300' : 'text-white'}`}>
+        <div className="min-w-0 w-full sm:flex-1">
+          <p className={`text-xs sm:text-sm font-semibold truncate ${isComplete ? 'text-bone-2' : 'text-bone-2'}`}>
             {form.label}
           </p>
           {isComplete && (
-            <p className="text-[9px] text-emerald-400/70 hidden sm:block">Done</p>
+            <p className="text-[11px] text-bone-2 hidden sm:block">Done</p>
           )}
         </div>
-        
+
         {/* Arrow */}
-        <ChevronRight className={`w-3.5 h-3.5 flex-shrink-0 ${isComplete ? 'text-emerald-400/50' : 'text-white/30'} group-hover:translate-x-0.5 transition-transform`} />
+        <ChevronRight className={`hidden sm:block w-3.5 h-3.5 flex-shrink-0 ${isComplete ? 'text-bone-2' : 'text-bone-2'} motion-safe:group-hover:translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none transition-transform`} />
       </Link>
     </motion.div>
   );
@@ -175,7 +188,7 @@ function QuickLinksRowComponent({
 }: QuickLinksRowProps) {
   const caps = useMemo(() => getDeviceCapabilities(), []);
   const shouldAnimate = !caps.prefersReducedMotion;
-  
+
   const getCompletionStatus = (formId: string): boolean => {
     switch (formId) {
       case 'dvir': return dvirComplete;
@@ -192,20 +205,21 @@ function QuickLinksRowComponent({
     <motion.div
       initial={shouldAnimate ? { opacity: 0 } : undefined}
       animate={{ opacity: 1 }}
-      className="space-y-2"
+      transition={{ duration: shouldAnimate ? 0.25 : 0.1 }}
+      className="mx-auto w-full min-w-0 max-w-[1320px] space-y-3"
     >
       {/* Compact inline header */}
       <div className="flex items-center justify-between px-0.5">
-        <span className="text-[10px] sm:text-xs font-semibold text-white/70">
-          Daily Forms
+        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">
+          Daily <span className="type-editorial-alt normal-case text-base">Forms</span>
         </span>
-        <span className={`text-[10px] sm:text-xs font-medium ${allComplete ? 'text-emerald-400' : 'text-white/40'}`}>
+        <span className={`font-mono text-[11px] tabular-nums ${allComplete ? 'text-bone-2' : 'text-bone-2'}`}>
           {allComplete ? '✓ Complete' : `${completedCount}/3`}
         </span>
       </div>
-      
+
       {/* Horizontal form buttons */}
-      <div className="flex gap-2">
+      <div className="grid grid-cols-1 gap-2 xs:grid-cols-3">
         {safetyForms.map((form, index) => (
           <CompactFormButton
             key={form.id}

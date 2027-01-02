@@ -20,10 +20,12 @@ import {
   Sparkles,
   ChevronRight,
   TrendingUp,
+  AlertTriangle,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../contexts/AuthContext';
 import { getDeviceCapabilities } from '../../lib/mobilePerf';
+import { WidgetFrameTicks } from './WidgetHeader';
 
 // ============================================================================
 // TYPES
@@ -47,32 +49,11 @@ interface RewardPointsCardProps {
 // THEME CONFIG
 // ============================================================================
 
-const themeConfig = {
-  emerald: {
-    border: 'border-emerald-400/20',
-    bg: 'rgba(11,16,13, 0.95)',
-    headerBg: 'from-emerald-500/10 to-emerald-600/5',
-    accent: 'text-emerald-400',
-    accentBg: 'bg-emerald-500/10',
-    accentBorder: 'border-emerald-500/30',
-    glow: 'rgba(47,164,90, 0.15)',
-    gradientFrom: 'from-emerald-400',
-    gradientTo: 'to-emerald-600',
-    starColor: 'text-amber-400',
-  },
-  blue: {
-    border: 'border-blue-400/20',
-    bg: 'rgba(18,26,21, 0.95)',
-    headerBg: 'from-blue-500/10 to-blue-600/5',
-    accent: 'text-blue-400',
-    accentBg: 'bg-blue-500/10',
-    accentBorder: 'border-blue-500/30',
-    glow: 'rgba(125,205,162, 0.15)',
-    gradientFrom: 'from-blue-400',
-    gradientTo: 'to-blue-600',
-    starColor: 'text-amber-400',
-  },
+const rewardTheme = {
+  border: 'border-line-dark',
+  bg: '#0B100D',
 };
+const themeConfig = { emerald: rewardTheme, blue: rewardTheme };
 
 // ============================================================================
 // HELPER FUNCTIONS
@@ -147,17 +128,33 @@ function RewardPointsCardComponent({ theme = 'emerald', compact = false }: Rewar
   // Loading state
   if (rewards.loading) {
     return (
-      <div 
-        className={`rounded-leaf-sm border ${themeStyles.border} p-4 animate-pulse`}
+      <div
+        role="status"
+        aria-label="Loading reward points"
+        className={`relative min-w-0 rounded-none border ${themeStyles.border} p-5 motion-safe:animate-pulse`}
         style={{ background: themeStyles.bg }}
       >
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-white/5" />
-          <div className="flex-1">
-            <div className="h-5 w-16 bg-white/10 rounded mb-1" />
-            <div className="h-3 w-24 bg-white/5 rounded" />
+        <WidgetFrameTicks />
+        <div className="flex items-center gap-3" aria-hidden="true">
+          <div className="h-12 w-12 bg-bone/15" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="h-5 w-16 bg-bone/20" />
+            <div className="h-3 w-24 bg-bone/15" />
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (rewards.error) {
+    return (
+      <div role="alert" className="relative min-w-0 border border-danger/40 bg-surface-1 p-5 text-bone">
+        <WidgetFrameTicks />
+        <h3 className="type-novel text-xl">Reward <span className="type-editorial-alt">points</span></h3>
+        <p className="mt-3 flex items-start gap-2 text-sm text-danger">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          {rewards.error}
+        </p>
       </div>
     );
   }
@@ -166,31 +163,28 @@ function RewardPointsCardComponent({ theme = 'emerald', compact = false }: Rewar
   if (compact) {
     return (
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        whileHover={caps.prefersReducedMotion ? undefined : { scale: 1.02 }}
+        initial={caps.prefersReducedMotion ? false : { opacity: 1, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: caps.prefersReducedMotion ? 0.15 : 0.45 }}
+        whileHover={caps.prefersReducedMotion ? undefined : { y: -2 }}
       >
         <Link
           to="/announcements"
-          className={`
-            flex items-center gap-3 px-4 py-3 rounded-xl
-            border ${themeStyles.border}
-            hover:border-amber-400/30 transition-colors
-            group
-          `}
+          className={`group relative flex min-h-11 min-w-0 items-center gap-3 rounded-none border ${themeStyles.border} px-5 py-4 text-bone transition-colors hover:border-ember focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none`}
           style={{ background: themeStyles.bg }}
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400/20 to-amber-600/10 border border-amber-400/30 flex items-center justify-center">
-            <Trophy className="w-5 h-5 text-amber-400" />
+          <WidgetFrameTicks />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-line-dark bg-surface-2">
+            <Trophy className="h-5 w-5 text-bone-2" aria-hidden="true" />
           </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-lg font-bold text-white">{rewards.totalPoints}</span>
-              <span className="text-xs text-white/50">pts</span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-baseline gap-1.5">
+              <span className="font-mono text-xl tabular-nums text-bone">{rewards.totalPoints}</span>
+              <span className="type-instrument text-bone-2">pts</span>
             </div>
-            <p className="text-[10px] text-amber-400/70 font-medium">{engagement.level}</p>
+            <p className="mt-1 break-words text-xs text-bone-2">{engagement.level}</p>
           </div>
-          <ChevronRight className="w-4 h-4 text-white/30 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all" />
+          <ChevronRight className="h-4 w-4 shrink-0 text-bone-2 group-hover:text-ember" aria-hidden="true" />
         </Link>
       </motion.div>
     );
@@ -198,127 +192,63 @@ function RewardPointsCardComponent({ theme = 'emerald', compact = false }: Rewar
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={caps.prefersReducedMotion ? false : { opacity: 1, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`
-        relative overflow-hidden rounded-leaf-sm border ${themeStyles.border}
-      `}
-      style={{ 
-        background: themeStyles.bg,
-        boxShadow: `0 4px 20px ${themeStyles.glow}`,
-      }}
+      transition={{ duration: caps.prefersReducedMotion ? 0.15 : 0.45 }}
+      className={`relative min-w-0 rounded-none border ${themeStyles.border}`}
+      style={{ background: themeStyles.bg }}
     >
-      {/* Top shine */}
-      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-amber-400/30 to-transparent" />
-      
-      {/* Decorative background orb */}
-      <motion.div
-        className="absolute -top-8 -right-8 w-24 h-24 rounded-full pointer-events-none opacity-30"
-        style={{
-          background: 'radial-gradient(circle, rgba(174,219,63, 0.4) 0%, transparent 70%)',
-          filter: 'blur(15px)',
-        }}
-        animate={{
-          scale: [1, 1.2, 1],
-          opacity: [0.3, 0.5, 0.3],
-        }}
-        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      
-      <div className="relative p-4">
-        {/* Main content */}
-        <div className="flex items-start gap-4">
-          {/* Trophy icon with glow */}
-          <motion.div
-            className="relative flex-shrink-0"
-            animate={rewards.totalPoints > 0 ? {
-              rotate: [0, -5, 5, 0],
-            } : undefined}
-            transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
-          >
-            <div className="absolute -inset-1 rounded-xl bg-amber-400/20 blur-md" />
-            <div className="relative w-14 h-14 rounded-xl bg-gradient-to-br from-amber-400/20 to-amber-600/10 border border-amber-400/30 flex items-center justify-center">
-              <Trophy className="w-7 h-7 text-amber-400" />
-            </div>
-            {/* Star decorations */}
+      <WidgetFrameTicks />
+      <div className="p-5">
+        <div className="mb-5 flex items-center gap-3 border-b border-line-dark pb-4">
+          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center border border-line-dark bg-surface-2">
+            <Trophy className="h-5 w-5 text-bone-2" aria-hidden="true" />
             {rewards.totalPoints >= 10 && (
-              <motion.div
-                className="absolute -top-1 -right-1"
-                animate={{ rotate: 360 }}
-                transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
-              >
-                <Star className="w-4 h-4 text-amber-400 fill-amber-400/50" />
-              </motion.div>
+              <Star className="absolute -right-1 -top-1 h-3 w-3 bg-surface-1 text-bone" aria-hidden="true" />
             )}
-          </motion.div>
-          
-          {/* Points and level */}
-          <div className="flex-1 min-w-0">
-            <div className="flex items-baseline gap-2">
-              <motion.span
-                key={rewards.totalPoints}
-                initial={{ scale: 1.2, color: '#B8FF7A' }}
-                animate={{ scale: 1, color: '#ffffff' }}
-                className="text-2xl font-black text-white"
-              >
-                {rewards.totalPoints}
-              </motion.span>
-              <span className="text-sm text-white/50 font-medium">points</span>
-            </div>
-            
-            <div className="flex items-center gap-2 mt-0.5">
-              <span className="text-xs font-semibold text-amber-400">{engagement.level}</span>
-              {engagement.nextLevel > rewards.totalPoints && (
-                <span className="text-[10px] text-white/40">
-                  · {engagement.nextLevel - rewards.totalPoints} to next level
-                </span>
-              )}
-            </div>
-            
-            {/* Progress bar to next level */}
-            {rewards.totalPoints < 100 && (
-              <div className="mt-2">
-                <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                  <motion.div
-                    className="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-500"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${Math.min(engagement.progress * 100, 100)}%` }}
-                    transition={{ duration: 0.8, ease: 'easeOut' }}
-                  />
-                </div>
-              </div>
-            )}
-            
-            {/* Stats */}
-            <div className="flex items-center gap-3 mt-2">
-              <div className="flex items-center gap-1 text-[10px] text-white/40">
-                <TrendingUp className="w-3 h-3" />
-                <span>{rewards.claimsCount} announcements read</span>
-              </div>
-            </div>
           </div>
+          <h3 className="type-novel text-xl text-bone">Reward <span className="type-editorial-alt">points</span></h3>
         </div>
-        
-        {/* CTA */}
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <span key={rewards.totalPoints} className="font-mono text-[clamp(2rem,5vw,2.75rem)] leading-none tabular-nums text-bone">
+            {rewards.totalPoints}
+          </span>
+          <span className="type-instrument text-bone-2">points</span>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="border border-line-dark bg-surface-2 px-2 py-1 font-mono text-[11px] text-bone">{engagement.level}</span>
+          {engagement.nextLevel > rewards.totalPoints && (
+            <span className="text-xs text-bone-2">· {engagement.nextLevel - rewards.totalPoints} to next level</span>
+          )}
+        </div>
+        {rewards.totalPoints < 100 && (
+          <div className="mt-4 h-1.5 overflow-hidden bg-bone/15">
+            <motion.div
+              className="h-full bg-blueprint"
+              initial={false}
+              animate={{ width: `${Math.min(engagement.progress * 100, 100)}%` }}
+              transition={{ duration: caps.prefersReducedMotion ? 0 : 0.45, ease: 'easeOut' }}
+            />
+          </div>
+        )}
+        <div className="mt-3 flex items-center gap-1.5 text-xs text-bone-2">
+          <TrendingUp className="h-3 w-3 shrink-0" aria-hidden="true" />
+          <span>{rewards.claimsCount} announcements read</span>
+        </div>
         <motion.div
-          className="mt-4"
-          whileHover={caps.prefersReducedMotion ? undefined : { scale: 1.01 }}
-          whileTap={caps.prefersReducedMotion ? undefined : { scale: 0.99 }}
+          className="mt-5"
+          whileHover={caps.prefersReducedMotion ? undefined : { y: -1 }}
+          whileTap={caps.prefersReducedMotion ? undefined : { opacity: 0.85 }}
         >
           <Link
             to="/announcements"
-            className={`
-              flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl
-              bg-gradient-to-r from-amber-500/10 to-amber-600/5
-              border border-amber-400/20 hover:border-amber-400/40
-              transition-colors group
-            `}
+            className="group flex min-h-11 items-center justify-between gap-3 rounded-none border border-line-dark bg-surface-2 px-3 py-3 text-bone transition-colors hover:border-ember hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
           >
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-400" />
-              <span className="text-xs font-medium text-white/80">Earn more by reading announcements</span>
+            <div className="flex min-w-0 items-center gap-2">
+              <Sparkles className="h-4 w-4 shrink-0 text-bone-2" aria-hidden="true" />
+              <span className="text-xs leading-relaxed">Earn more by reading announcements</span>
             </div>
-            <ChevronRight className="w-4 h-4 text-amber-400/50 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all" />
+            <ChevronRight className="h-4 w-4 shrink-0 text-bone-2 group-hover:text-ember" aria-hidden="true" />
           </Link>
         </motion.div>
       </div>

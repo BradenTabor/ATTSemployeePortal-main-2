@@ -43,14 +43,14 @@ function DashboardAvatarComponent({
   return (
     <div
       ref={containerRef}
-      className={`relative text-blueprint ${className}`}
+      className={`relative shrink-0 text-blueprint ${className}`}
       aria-hidden="true"
       style={{ contentVisibility: 'auto', containIntrinsicSize: '64px 80px' }}
     >
       {isVisible ? (
         <FieldIllustration variant={variant} detailed={!useSimplifiedAvatar} />
       ) : (
-        <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" className="h-full w-full opacity-40">
+        <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" className="h-full w-full opacity-70">
           <path d="M16 24V16h8m32 0h8v8m0 32v8h-8m-32 0h-8v-8M24 40h32M40 24v32" />
         </svg>
       )}

@@ -3,13 +3,14 @@
  */
 
 import { useQuery } from "@tanstack/react-query";
-import { Flag, Loader2, AlertTriangle } from "lucide-react";
+import { Flag, AlertTriangle } from "lucide-react";
 import { supabase } from "../../lib/supabaseClient";
 import { useDashboardCardTheme } from "../../contexts/dashboardCardTheme";
-import WidgetHeader from "./WidgetHeader";
+import WidgetHeader, { WidgetFrameTicks } from "./WidgetHeader";
 
-const FLAG_ICON_CLASS = "text-amber-300";
-const FLAG_CHIP_CLASS = "bg-amber-500/10 border-amber-500/20";
+const FLAG_ICON_CLASS = "text-bone-2";
+const FLAG_CHIP_CLASS = "bg-surface-2 border-line-dark";
+const PANEL = "relative min-w-0 !rounded-none !border-line-dark !bg-surface-1 !bg-none !shadow-none !backdrop-blur-none p-5";
 
 export default function SafetyFlagsWidget() {
   const { cardClass } = useDashboardCardTheme();
@@ -30,10 +31,13 @@ export default function SafetyFlagsWidget() {
 
   if (isLoading) {
     return (
-      <div className={`${cardClass} p-4`}>
+      <div className={`${cardClass} ${PANEL}`} role="status" aria-label="Loading safety flags">
+        <WidgetFrameTicks />
         <WidgetHeader title="Flagged for review" icon={Flag} iconClassName={FLAG_ICON_CLASS} chipClassName={FLAG_CHIP_CLASS} />
-        <div className="flex items-center justify-center py-4">
-          <Loader2 className="w-5 h-5 animate-spin text-amber-400" aria-hidden />
+        <div className="space-y-2 py-2 motion-safe:animate-pulse" aria-hidden="true">
+          <div className="h-8 w-16 bg-bone/20" />
+          <div className="h-6 bg-bone/15" />
+          <div className="h-6 bg-bone/15" />
         </div>
       </div>
     );
@@ -41,11 +45,12 @@ export default function SafetyFlagsWidget() {
 
   if (error) {
     return (
-      <div className={`${cardClass} p-4`}>
+      <div className={`${cardClass} ${PANEL}`}>
+        <WidgetFrameTicks />
         <WidgetHeader title="Flagged for review" icon={Flag} iconClassName={FLAG_ICON_CLASS} chipClassName={FLAG_CHIP_CLASS} />
-        <div className="flex items-center gap-2 py-2 text-red-300 text-sm">
-          <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-          <span>{error.message}</span>
+        <div role="alert" className="flex items-start gap-2 border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
+          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 break-words">{error.message}</span>
         </div>
       </div>
     );
@@ -54,17 +59,19 @@ export default function SafetyFlagsWidget() {
   const count = openFlags?.length ?? 0;
 
   return (
-    <div className={`${cardClass} p-4`}>
+    <div className={`${cardClass} ${PANEL}`}>
+      <WidgetFrameTicks />
       <WidgetHeader title="Flagged for review" icon={Flag} iconClassName={FLAG_ICON_CLASS} chipClassName={FLAG_CHIP_CLASS} />
-      <div className="flex items-baseline gap-2">
-        <span className="text-3xl font-bold text-white tabular-nums leading-none">{count}</span>
-        <span className="text-xs text-white/60">open flag{count !== 1 ? "s" : ""}</span>
+      <div className="flex flex-wrap items-baseline gap-2">
+        <span className="font-mono text-[clamp(2rem,5vw,2.75rem)] leading-none tabular-nums text-bone">{count}</span>
+        <span className="type-instrument text-bone-2">open flag{count !== 1 ? "s" : ""}</span>
       </div>
+      {count === 0 && <p className="mt-4 border border-dashed border-line-dark bg-void p-4 text-sm text-bone-2">No open flags to review.</p>}
       {count > 0 && (
-        <ul className="mt-3 space-y-1.5 max-h-32 overflow-y-auto">
+        <ul className="mt-4 max-h-48 overflow-y-auto border border-line-light bg-paper">
           {openFlags!.slice(0, 5).map((f) => (
-            <li key={f.id} className="text-xs text-white/90 truncate border-b border-white/[0.06] pb-1 last:border-0">
-              <span className="text-amber-400/90 font-medium">{f.form_type}</span>
+            <li key={f.id} className="border-b border-line-light px-3 py-3 text-sm leading-relaxed text-ink last:border-0 [overflow-wrap:anywhere]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">{f.form_type}</span>
               {" — "}
               {f.reason?.slice(0, 50) || "No reason"}
               {f.reason && f.reason.length > 50 ? "…" : ""}

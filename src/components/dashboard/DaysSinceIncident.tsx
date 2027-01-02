@@ -9,7 +9,7 @@ import { Shield, Loader2, AlertTriangle } from "lucide-react";
 import { supabase } from "../../lib/supabaseClient";
 import { useDashboardCardTheme } from "../../contexts/dashboardCardTheme";
 import { useCountUp } from "../../motion";
-import WidgetHeader from "./WidgetHeader";
+import { DashboardFrameTicks } from "./DashboardGrid";
 import { differenceInDays } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 
@@ -18,7 +18,8 @@ const RECORDABLE_SEVERITIES = ["recordable", "lost_time", "fatality"];
 const MILESTONES = [30, 60, 90, 180, 365];
 
 export default function DaysSinceIncident() {
-  const { cardClass } = useDashboardCardTheme();
+  useDashboardCardTheme();
+  const cardClass = "relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone";
   const { data: lastIncident, isLoading, error } = useQuery({
     queryKey: ["safety_incidents_last_recordable"],
     queryFn: async () => {
@@ -38,19 +39,19 @@ export default function DaysSinceIncident() {
   const { days, label, intensity } = useMemo(() => {
     const today = toZonedTime(new Date(), TZ);
     if (!lastIncident?.incident_date) {
-      return { days: null, label: "No recordable incidents on record.", intensity: "text-emerald-400" };
+      return { days: null, label: "No recordable incidents on record.", intensity: "text-bone" };
     }
     const incidentDate = new Date(lastIncident.incident_date);
     const days = differenceInDays(today, incidentDate);
     const nextMilestone = MILESTONES.find((m) => m > days);
     const label = nextMilestone ? `${nextMilestone - days} days to ${nextMilestone}-day milestone` : `${days}+ days`;
-    let intensity = "text-emerald-400";
-    if (days >= 365) intensity = "text-emerald-300";
-    else if (days >= 180) intensity = "text-emerald-400";
-    else if (days >= 90) intensity = "text-emerald-500";
-    else if (days >= 60) intensity = "text-emerald-500";
-    else if (days >= 30) intensity = "text-emerald-500";
-    else intensity = "text-amber-400";
+    let intensity = "text-bone";
+    if (days >= 365) intensity = "text-bone";
+    else if (days >= 180) intensity = "text-bone";
+    else if (days >= 90) intensity = "text-bone";
+    else if (days >= 60) intensity = "text-bone";
+    else if (days >= 30) intensity = "text-bone";
+    else intensity = "text-ember";
     return { days, label, intensity };
   }, [lastIncident]);
 
@@ -59,9 +60,13 @@ export default function DaysSinceIncident() {
   if (isLoading) {
     return (
       <div className={`${cardClass} p-5 h-full`}>
-        <WidgetHeader title="Days since last recordable" icon={Shield} />
+        <DashboardFrameTicks />
+        <div className="mb-4 flex items-start gap-3 border-b border-line-dark pb-4">
+          <Shield className="mt-0.5 h-5 w-5 shrink-0 text-bone-2" aria-hidden="true" />
+          <h3 className="type-novel min-w-0 text-xl text-bone">Days since last <em className="type-editorial">recordable</em></h3>
+        </div>
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 animate-spin text-rose-300/80" aria-hidden />
+          <Loader2 className="w-6 h-6 animate-spin text-bone-2 motion-reduce:animate-none" aria-hidden />
         </div>
       </div>
     );
@@ -70,8 +75,12 @@ export default function DaysSinceIncident() {
   if (error) {
     return (
       <div className={`${cardClass} p-5 h-full`}>
-        <WidgetHeader title="Days since last recordable" icon={Shield} />
-        <div className="flex items-center gap-2 py-4 text-red-300 text-sm">
+        <DashboardFrameTicks />
+        <div className="mb-4 flex items-start gap-3 border-b border-line-dark pb-4">
+          <Shield className="mt-0.5 h-5 w-5 shrink-0 text-bone-2" aria-hidden="true" />
+          <h3 className="type-novel min-w-0 text-xl text-bone">Days since last <em className="type-editorial">recordable</em></h3>
+        </div>
+        <div className="flex items-center gap-2 py-4 text-danger text-sm">
           <AlertTriangle className="w-5 h-5 flex-shrink-0" />
           <span>{error.message}</span>
         </div>
@@ -81,24 +90,28 @@ export default function DaysSinceIncident() {
 
   return (
     <div className={`${cardClass} p-5 h-full flex flex-col`}>
-      <WidgetHeader title="Days since last recordable" icon={Shield} />
+      <DashboardFrameTicks />
+        <div className="mb-4 flex items-start gap-3 border-b border-line-dark pb-4">
+          <Shield className="mt-0.5 h-5 w-5 shrink-0 text-bone-2" aria-hidden="true" />
+          <h3 className="type-novel min-w-0 text-xl text-bone">Days since last <em className="type-editorial">recordable</em></h3>
+        </div>
       {days !== null ? (
         <div className="flex flex-col flex-1">
           <div className="flex items-baseline gap-2">
-            <span className={`text-5xl sm:text-6xl font-bold leading-none tabular-nums ${intensity}`}>
+            <span className={`type-numeric text-[clamp(2.5rem,8vw,3.75rem)] ${intensity}`}>
               {animatedDays}
             </span>
-            <span className="text-sm font-medium text-white/40">days</span>
+            <span className="type-instrument text-bone-2">days</span>
           </div>
-          <div className="text-xs text-white/60 mt-2">{label}</div>
+          <div className="text-xs text-bone-2 mt-2">{label}</div>
           <div className="flex flex-wrap gap-1.5 mt-auto pt-4">
             {MILESTONES.map((m) => (
               <span
                 key={m}
-                className={`text-[10px] font-medium px-2 py-0.5 rounded-full border transition-colors ${
+                className={`type-instrument border px-2 py-1 transition-colors motion-reduce:transition-none ${
                   days >= m
-                    ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/25"
-                    : "bg-white/[0.03] text-white/40 border-white/[0.06]"
+                    ? "border-ember bg-ember/10 text-ember"
+                    : "border-dashed border-line-dark bg-void text-bone-2"
                 }`}
               >
                 {m}d
@@ -108,10 +121,10 @@ export default function DaysSinceIncident() {
         </div>
       ) : (
         <div className="flex items-center gap-3 flex-1">
-          <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
-            <Shield className="w-6 h-6 text-emerald-400" aria-hidden />
+          <div className="w-12 h-12 border border-line-dark bg-void flex items-center justify-center shrink-0">
+            <Shield className="w-6 h-6 text-bone" aria-hidden />
           </div>
-          <p className="text-sm text-white/90">{label}</p>
+          <p className="text-sm text-bone">{label}</p>
         </div>
       )}
     </div>

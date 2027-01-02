@@ -70,7 +70,7 @@ function JobCardComponent({ job, onClick, index = 0 }: JobCardProps) {
           </h3>
           {(job.circuit || job.job_location) && (
             <p className="flex items-center gap-1.5 text-sm text-ink-2 mt-1">
-              <MapPin className="w-3.5 h-3.5 text-ink" />
+              <MapPin className="w-3.5 h-3.5 shrink-0 text-ink" />
               <span className="truncate">{job.circuit || job.job_location}</span>
             </p>
           )}
@@ -95,11 +95,11 @@ function JobCardComponent({ job, onClick, index = 0 }: JobCardProps) {
         <div className="space-y-2">
           {/* Progress bar */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="type-numeric text-sm text-ink">
                 {spanProgress.percentage}%
               </span>
-              <span className="text-ink-2">
+              <span className="min-w-0 break-words text-ink-2">
                 {spanProgress.completed.toLocaleString()} / {spanProgress.total > 0 ? spanProgress.total.toLocaleString() : '?'} {spanProgress.metricLabel}
               </span>
             </div>
@@ -116,17 +116,17 @@ function JobCardComponent({ job, onClick, index = 0 }: JobCardProps) {
           {/* Stats row */}
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="flex items-center gap-1.5">
-              <Target className="w-3.5 h-3.5 text-ember" />
+              <Target aria-hidden="true" className="w-3.5 h-3.5 text-ink-2" />
               <div>
                 <p className="text-ink-2">Spans</p>
-                <p className="type-numeric text-ink">{totalSpans.toLocaleString()}</p>
+                <p className="type-numeric break-all text-ink">{totalSpans.toLocaleString()}</p>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-ink" />
+              <Calendar className="w-3.5 h-3.5 shrink-0 text-ink" />
               <div>
                 <p className="text-ink-2">Feet</p>
-                <p className="type-numeric text-ink">{totalFeet.toLocaleString()}</p>
+                <p className="type-numeric break-all text-ink">{totalFeet.toLocaleString()}</p>
               </div>
             </div>
           </div>
@@ -140,7 +140,7 @@ function JobCardComponent({ job, onClick, index = 0 }: JobCardProps) {
             showExceededBadge={false}
           />
           <div className="flex items-center gap-2 text-xs text-ink-2">
-            <Calendar className="w-3.5 h-3.5 text-ink" />
+            <Calendar className="w-3.5 h-3.5 shrink-0 text-ink" />
             <span>{formatDateRange(job.start_date, job.end_date)}</span>
           </div>
         </div>
@@ -185,7 +185,7 @@ function JobCardComponent({ job, onClick, index = 0 }: JobCardProps) {
         {/* Milestones summary */}
         {milestoneProgress.total > 0 && (
           <div className="flex items-center gap-1.5 text-xs text-ink-2">
-            <Target className="w-3.5 h-3.5 text-ink" />
+            <Target className="w-3.5 h-3.5 shrink-0 text-ink" />
             <span>
               {milestoneProgress.completed}/{milestoneProgress.total} milestones
             </span>

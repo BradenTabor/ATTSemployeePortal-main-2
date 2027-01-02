@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import {
   BarChart3,
   Calendar,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
@@ -25,7 +26,6 @@ import { getRoleDashboard } from "../../lib/navigation";
 import { supabase } from "../../lib/supabaseClient";
 import { cn } from "../../lib/utils";
 import { logger } from "../../lib/logger";
-import { TextEffect } from "../../components/ui/TextEffect";
 import { getDeviceCapabilities } from "../../lib/mobilePerf";
 import { ScrollReveal } from "../../motion";
 import { toast } from "../../lib/toast";
@@ -70,12 +70,36 @@ interface JobAnalytics {
 
 const PAGE_SIZE = 6;
 
-// Blue theme input styling
+// CANOPY paper fields and instrument labels
 const baseInput =
-  "w-full bg-[#040605]/80 border border-[#8DF5A8]/25 rounded-lg px-3 py-2.5 text-white text-sm placeholder:text-white/40 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#8DF5A8]/50 focus-visible:border-[#8DF5A8]/40 disabled:opacity-50 disabled:cursor-not-allowed min-h-[42px] touch-manipulation transition-all";
+  "min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper px-3 py-2.5 text-sm text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember disabled:border-dashed disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation transition-colors motion-reduce:transition-none";
 
 const labelClass =
-  "text-[10px] uppercase tracking-widest text-[#D9FFE3]/60 flex items-center gap-1.5 mb-1 font-medium";
+  "mb-1 flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2";
+
+const REPORT_STYLES = `
+  .daily-reports .report-frame::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; border: 1px solid currentColor; color: var(--bone-3);
+    clip-path: polygon(0 0,8px 0,8px 1px,calc(100% - 8px) 1px,calc(100% - 8px) 0,100% 0,100% 8px,calc(100% - 1px) 8px,calc(100% - 1px) calc(100% - 8px),100% calc(100% - 8px),100% 100%,calc(100% - 8px) 100%,calc(100% - 8px) calc(100% - 1px),8px calc(100% - 1px),8px 100%,0 100%,0 calc(100% - 8px),1px calc(100% - 8px),1px 8px,0 8px);
+  }
+  .daily-reports :is(button, input, select, textarea):focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+  .daily-reports :is(button, input, select, textarea):disabled { border-style: dashed; }
+  .daily-reports .report-ledger { --line-dark: var(--line-light); }
+  .daily-reports .report-ledger :is(td, th, span) { color: var(--ink); }
+  .daily-reports .report-ledger :is(thead, [class*="bg-surface"]) { background-color: var(--paper-3); }
+  .daily-reports .report-ledger tbody tr:hover { background-color: var(--paper-3); }
+  .daily-reports .report-ledger td { font-variant-numeric: tabular-nums; }
+  @media (max-width: 639px) {
+    .daily-reports .report-ledger :is(table, tbody, tr, td) { display: block; width: 100%; }
+    .daily-reports .report-ledger thead { display: none; }
+    .daily-reports .report-ledger td { max-width: none; padding: .5rem 1.25rem; text-align: left; }
+    .daily-reports .report-ledger td::before { content: attr(data-label); display: block; font: 11px var(--font-mono); text-transform: uppercase; color: var(--ink-2); margin-bottom: .25rem; }
+    .daily-reports .report-ledger tr { padding: .75rem 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .daily-reports *, .daily-reports *::after { animation: none !important; transition: none !important; transform: none !important; }
+  }
+`;
 
 // Animation variants
 const containerVariants = {
@@ -90,10 +114,9 @@ const containerVariants = {
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 6 },
+  hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    y: 0,
     transition: {
       type: "spring" as const,
       stiffness: 500,
@@ -234,26 +257,26 @@ function SubmitProgressForm({ assignedJobs, onSubmitSuccess }: SubmitFormProps) 
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="rounded-leaf-sm border border-[#8DF5A8]/25 bg-gradient-to-br from-[#0A2A19]/90 via-[#0B100D]/90 to-[#040605]/90 overflow-hidden"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="report-frame relative rounded-none border border-line-dark bg-surface-1 overflow-hidden"
     >
-      <div className="flex items-center gap-3 px-5 py-4 border-b border-[#8DF5A8]/15 bg-[#0A2A19]/50">
-        <div className="p-2 rounded-xl bg-[#8DF5A8]/15 border border-[#8DF5A8]/30">
-          <Plus className="w-5 h-5 text-[#D9FFE3]" />
+      <div className="flex items-center gap-3 px-5 py-4 border-b border-line-dark bg-surface-2">
+        <div className="p-2 rounded-none bg-surface-2 border border-line-dark">
+          <Plus className="w-5 h-5 text-bone-2" />
         </div>
         <div>
-          <h3 className="text-base font-bold text-white">Submit Progress Report</h3>
-          <p className="text-xs text-[#D9FFE3]/50">Log your daily work progress</p>
+          <h3 className="text-base font-bold text-bone">Submit Progress Report</h3>
+          <p className="text-xs text-bone-2">Log your daily work progress</p>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="p-5 space-y-4">
+      <form onSubmit={handleSubmit} className="bg-paper p-5 space-y-4 text-ink">
         {error && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            className="p-3 rounded-lg bg-red-500/15 border border-red-500/30 text-red-300 text-xs"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            role="alert" className="p-3 rounded-none bg-danger/10 border border-danger/40 text-danger text-xs"
           >
             {error}
           </motion.div>
@@ -264,23 +287,26 @@ function SubmitProgressForm({ assignedJobs, onSubmitSuccess }: SubmitFormProps) 
           <label className={labelClass}>
             <ClipboardList className="w-3 h-3" /> Select Job
           </label>
-          <select
+          <div className="relative min-w-0">
+            <select
             value={selectedJobId}
             onChange={(e) => setSelectedJobId(e.target.value)}
-            className={cn(baseInput, "pr-8 appearance-none cursor-pointer")}
+            className={cn(baseInput, "pr-9 appearance-none cursor-pointer")}
             disabled={submitting}
           >
-            <option value="" className="bg-[#0A2A19]">
+            <option value="" className="bg-paper-2">
               -- Select a job --
             </option>
             {spanBasedJobs.map((job) => (
-              <option key={job.id} value={job.id} className="bg-[#0A2A19]">
+              <option key={job.id} value={job.id} className="bg-paper-2">
                 {job.job_name} {job.circuit ? `(${job.circuit})` : ""}
               </option>
             ))}
           </select>
+            <ChevronDown className="pointer-events-none absolute inset-y-0 right-3 my-auto h-4 w-4 text-ink-2" aria-hidden />
+          </div>
           {spanBasedJobs.length === 0 && (
-            <p className="text-xs text-amber-400/70 mt-1.5">
+            <p className="text-xs text-ink-2 mt-1.5">
               No span-based jobs assigned. Contact your supervisor.
             </p>
           )}
@@ -288,11 +314,11 @@ function SubmitProgressForm({ assignedJobs, onSubmitSuccess }: SubmitFormProps) 
 
         {selectedJob && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            className="rounded-xl border border-[#8DF5A8]/20 bg-[#8DF5A8]/5 p-3"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="rounded-none border border-line-light bg-paper-2 p-3"
           >
-            <div className="flex items-center gap-2 text-xs text-[#D9FFE3]/70">
+            <div className="flex items-center gap-2 text-xs text-ink-2">
               <MapPin className="w-3.5 h-3.5" />
               <span>{selectedJob.circuit || selectedJob.job_location || "No location"}</span>
             </div>
@@ -305,14 +331,17 @@ function SubmitProgressForm({ assignedJobs, onSubmitSuccess }: SubmitFormProps) 
             <label className={labelClass}>
               <Calendar className="w-3 h-3" /> Date
             </label>
+            <div className="relative min-w-0">
             <input
               type="date"
               value={formData.date}
               onChange={(e) => setFormData((prev) => ({ ...prev, date: e.target.value }))}
               max={getTodayDateString()}
-              className={cn(baseInput, "[color-scheme:dark]")}
+              className={cn(baseInput, "[color-scheme:light] pr-9 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:opacity-0")}
               disabled={submitting}
             />
+            <ChevronDown className="pointer-events-none absolute inset-y-0 right-3 my-auto h-4 w-4 text-ink-2" aria-hidden />
+            </div>
           </div>
           <div>
             <label className={labelClass}>
@@ -342,10 +371,10 @@ function SubmitProgressForm({ assignedJobs, onSubmitSuccess }: SubmitFormProps) 
                 onClick={() => setFormData((prev) => ({ ...prev, equipment: opt.value }))}
                 disabled={submitting}
                 className={cn(
-                  "px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
+                  "min-h-11 min-w-0 px-2 py-2.5 rounded-none text-sm font-medium transition-colors motion-reduce:transition-none",
                   formData.equipment === opt.value
-                    ? "bg-[#8DF5A8]/25 text-[#D9FFE3] border border-[#8DF5A8]/50 ring-1 ring-[#8DF5A8]/30"
-                    : "bg-white/5 text-white/60 border border-white/10 hover:bg-white/10"
+                    ? "bg-ember/10 text-ember border border-ember"
+                    : "bg-paper-2 text-ink-2 border border-line-light hover:border-bone/40"
                 )}
               >
                 {opt.label}
@@ -355,8 +384,8 @@ function SubmitProgressForm({ assignedJobs, onSubmitSuccess }: SubmitFormProps) 
         </div>
 
         {/* Spans Input */}
-        <div className="rounded-xl border border-[#8DF5A8]/20 bg-[#8DF5A8]/5 p-4">
-          <div className="flex items-center justify-between gap-4">
+        <div className="rounded-none border border-line-light bg-paper-2 p-4">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 sm:gap-4">
             <div className="flex-1">
               <label className={labelClass}>
                 <Ruler className="w-3 h-3" /> Spans Completed
@@ -374,20 +403,20 @@ function SubmitProgressForm({ assignedJobs, onSubmitSuccess }: SubmitFormProps) 
               />
             </div>
             <div className="text-center px-2">
-              <span className="text-white/40 text-lg">×</span>
+              <span className="text-ink-2 text-lg">×</span>
             </div>
             <div className="flex-1 text-center">
-              <p className="text-[10px] uppercase text-[#D9FFE3]/60 mb-1 font-mono font-medium tracking-[0.14em]">Per Span</p>
-              <p className="text-xl font-bold text-[#8DF5A8]">{spanLengthFeet}</p>
-              <p className="text-[10px] text-white/40">feet</p>
+              <p className="font-mono text-[11px] uppercase text-ink-2 mb-1 font-medium tracking-[0.14em]">Per Span</p>
+              <p className="text-xl font-bold text-ink-2">{spanLengthFeet}</p>
+              <p className="font-mono text-[11px] text-ink-2">feet</p>
             </div>
             <div className="text-center px-2">
-              <span className="text-white/40 text-lg">=</span>
+              <span className="text-ink-2 text-lg">=</span>
             </div>
             <div className="flex-1 text-center">
-              <p className="text-[10px] uppercase text-[#D9FFE3]/60 mb-1 font-mono font-medium tracking-[0.14em]">Total</p>
-              <p className="text-xl font-bold text-white">{totalFeet.toLocaleString()}</p>
-              <p className="text-[10px] text-white/40">feet</p>
+              <p className="font-mono text-[11px] uppercase text-ink-2 mb-1 font-medium tracking-[0.14em]">Total</p>
+              <p className="text-xl font-bold text-ink">{totalFeet.toLocaleString()}</p>
+              <p className="font-mono text-[11px] text-ink-2">feet</p>
             </div>
           </div>
         </div>
@@ -409,18 +438,17 @@ function SubmitProgressForm({ assignedJobs, onSubmitSuccess }: SubmitFormProps) 
         <motion.button
           type="submit"
           disabled={submitting || !selectedJobId}
-          whileTap={{ scale: 0.97 }}
+          whileTap={{ opacity: 0.85 }}
           className={cn(
-            "w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold min-h-[48px] touch-manipulation",
-            "bg-gradient-to-r from-[#8DF5A8] via-[#C8FFD4] to-[#8DF5A8] text-white",
-            "shadow-lg shadow-[#8DF5A8]/25",
+            "w-full flex items-center justify-center gap-2 px-5 py-3 rounded-none text-sm font-bold min-h-[48px] touch-manipulation",
+            "border border-ember bg-ember text-void hover:bg-ember/90",
             "disabled:opacity-50 disabled:cursor-not-allowed",
-            "hover:shadow-[#8DF5A8]/40 transition-shadow"
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:border-line-light disabled:bg-paper-2 disabled:text-ink-2"
           )}
         >
           {submitting ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" />
               Submitting...
             </>
           ) : (
@@ -501,31 +529,31 @@ function ReportHistory({
   };
 
   const equipmentColors: Record<string, string> = {
-    jerraff: "text-orange-400 bg-orange-500/15 border-orange-500/30",
-    bucket: "text-blue-400 bg-blue-500/15 border-blue-500/30",
-    mulcher: "text-emerald-400 bg-emerald-500/15 border-emerald-500/30",
+    jerraff: "text-bone-2 bg-surface-2 border-line-dark",
+    bucket: "text-bone-2 bg-surface-2 border-line-dark",
+    mulcher: "text-bone-2 bg-surface-2 border-line-dark",
   };
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="rounded-leaf-sm border border-[#8DF5A8]/25 bg-gradient-to-br from-[#0A2A19]/90 via-[#0B100D]/90 to-[#040605]/90 overflow-hidden"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="report-frame relative rounded-none border border-line-dark bg-surface-1 overflow-hidden"
     >
-      <div className="flex items-center justify-between px-5 py-4 border-b border-[#8DF5A8]/15 bg-[#0A2A19]/50">
+      <div className="flex items-center justify-between px-5 py-4 border-b border-line-dark bg-surface-2">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-[#8DF5A8]/15 border border-[#8DF5A8]/30">
-            <ClipboardList className="w-5 h-5 text-[#D9FFE3]" />
+          <div className="p-2 rounded-none bg-surface-2 border border-line-dark">
+            <ClipboardList className="w-5 h-5 text-bone-2" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-white">Report History</h3>
-            <p className="text-xs text-[#D9FFE3]/50">{filteredReports.length} reports</p>
+            <h3 className="text-base font-bold text-bone">Report History</h3>
+            <p className="text-xs text-bone-2">{filteredReports.length} reports</p>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="px-5 py-3 border-b border-[#8DF5A8]/10 space-y-3">
+      <div className="px-5 py-3 border-b border-line-dark space-y-3">
         {/* Date Range Pills */}
         <div className="flex flex-wrap gap-2">
           {[
@@ -541,10 +569,10 @@ function ReportHistory({
               aria-label={`Filter by ${opt.label}`}
               aria-pressed={dateRange === opt.value}
               className={cn(
-                "px-3 py-1.5 rounded-lg text-xs font-medium transition-all focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#8DF5A8]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]",
+                "min-h-11 px-3 py-2 rounded-none text-xs font-medium transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]",
                 dateRange === opt.value
-                  ? "bg-[#8DF5A8]/25 text-[#D9FFE3] border border-[#8DF5A8]/50"
-                  : "bg-white/5 text-white/60 border border-white/10 hover:bg-white/10"
+                  ? "bg-ember/10 text-ember border border-ember"
+                  : "bg-surface-2 text-bone-2 border border-line-dark hover:border-bone/40"
               )}
             >
               {opt.label}
@@ -553,34 +581,39 @@ function ReportHistory({
         </div>
 
         {/* Job Filter */}
-        <select
+        <div className="relative min-w-0">
+          <select
           value={selectedJobId}
           onChange={(e) => handleJobFilterChange(e.target.value)}
-          className={cn(baseInput, "text-xs py-2")}
+          className={cn(baseInput, "pr-9 appearance-none cursor-pointer")}
         >
-          <option value="" className="bg-[#0A2A19]">
+          <option value="" className="bg-surface-2">
             All Jobs
           </option>
           {jobOptions.map(([id, name]) => (
-            <option key={id} value={id} className="bg-[#0A2A19]">
+            <option key={id} value={id} className="bg-surface-2">
               {name}
             </option>
           ))}
         </select>
+          <ChevronDown className="pointer-events-none absolute inset-y-0 right-3 my-auto h-4 w-4 text-ink-2" aria-hidden />
+        </div>
       </div>
 
       {/* Reports List */}
-      <div className="divide-y divide-white/5">
+      <div className="divide-y divide-line-dark">
         {loading ? (
-          <div className="p-8 text-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#8DF5A8] mx-auto mb-2" />
-            <p className="text-xs text-white/40">Loading reports...</p>
+          <div className="space-y-3 bg-surface-2 p-8 text-center" role="status">
+            <div className="h-3 w-full bg-bone/15" aria-hidden />
+            <div className="h-3 w-2/3 bg-bone/15" aria-hidden />
+            <Loader2 className="w-6 h-6 animate-spin motion-reduce:animate-none text-bone-2 mx-auto mb-2" />
+            <p className="text-xs text-bone-2">Loading reports...</p>
           </div>
         ) : pagedReports.length === 0 ? (
           <div className="p-8 text-center">
-            <ClipboardList className="w-8 h-8 text-white/20 mx-auto mb-2" />
-            <p className="text-sm text-white/60">No reports found</p>
-            <p className="text-xs text-white/40 mt-1">Try adjusting your filters</p>
+            <ClipboardList className="w-8 h-8 text-bone-2 mx-auto mb-2" />
+            <p className="text-sm text-bone-2">No reports found</p>
+            <p className="text-xs text-bone-2 mt-1">Try adjusting your filters</p>
           </div>
         ) : (
           pagedReports.map((report) => (
@@ -588,24 +621,24 @@ function ReportHistory({
               key={report.id}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="px-5 py-4 hover:bg-white/[0.02] transition-colors"
+              className="px-5 py-4 hover:bg-surface-2 transition-colors"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <span className="text-sm font-semibold text-white truncate">
+                    <span className="text-sm font-semibold text-bone truncate">
                       {report.job_name || "Unknown Job"}
                     </span>
                     <span
                       className={cn(
-                        "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border",
-                        equipmentColors[report.equipment] || "text-gray-400 bg-gray-500/15 border-gray-500/30"
+                        "inline-flex items-center px-2 py-0.5 rounded-none font-mono text-[11px] font-semibold border",
+                        equipmentColors[report.equipment] || "text-bone-2 bg-surface-2 border-line-dark"
                       )}
                     >
                       {report.equipment}
                     </span>
                   </div>
-                  <div className="flex items-center gap-3 text-xs text-white/50">
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-bone-2">
                     <span className="flex items-center gap-1">
                       <Calendar className="w-3 h-3" />
                       {formatDateForDisplay(report.date)}
@@ -618,13 +651,13 @@ function ReportHistory({
                     )}
                   </div>
                   {report.notes && (
-                    <p className="text-xs text-white/40 mt-1.5 line-clamp-1">{report.notes}</p>
+                    <p className="text-xs text-bone-2 mt-1.5 line-clamp-1">{report.notes}</p>
                   )}
                 </div>
                 <div className="text-right flex-shrink-0">
-                  <p className="text-lg font-bold text-[#8DF5A8]">{report.spans_completed}</p>
-                  <p className="text-[10px] text-white/40">spans</p>
-                  <p className="text-xs text-white/50 mt-0.5">
+                  <p className="text-lg font-bold text-bone-2">{report.spans_completed}</p>
+                  <p className="font-mono text-[11px] text-bone-2">spans</p>
+                  <p className="text-xs text-bone-2 mt-0.5">
                     {report.total_feet_completed?.toLocaleString()} ft
                   </p>
                 </div>
@@ -636,8 +669,8 @@ function ReportHistory({
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between px-5 py-3 border-t border-white/5 bg-black/20">
-          <span className="text-[11px] text-white/40">
+        <div className="flex items-center justify-between px-5 py-3 border-t border-line-dark bg-surface-2">
+          <span className="text-[11px] text-bone-2">
             {filteredReports.length} reports
           </span>
           <div className="flex items-center gap-1">
@@ -646,11 +679,11 @@ function ReportHistory({
               disabled={currentPage === 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               aria-label="Previous page"
-              className="p-1.5 rounded-lg bg-white/5 text-white/60 hover:bg-white/10 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-all focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#8DF5A8]/50 focus-visible:ring-offset-1"
+              className="min-h-11 min-w-11 border border-line-dark p-2 rounded-none bg-surface-2 text-bone-2 hover:bg-surface-2 hover:text-bone disabled:opacity-30 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-1"
             >
               <ChevronLeft className="w-3.5 h-3.5" aria-hidden />
             </button>
-            <span className="text-[11px] text-white/50 px-2 min-w-[50px] text-center" aria-live="polite">
+            <span className="text-[11px] text-bone-2 px-2 min-w-[50px] text-center" aria-live="polite">
               {currentPage} / {totalPages}
             </span>
             <button
@@ -658,7 +691,7 @@ function ReportHistory({
               disabled={currentPage >= totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               aria-label="Next page"
-              className="p-1.5 rounded-lg bg-white/5 text-white/60 hover:bg-white/10 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-all focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#8DF5A8]/50 focus-visible:ring-offset-1"
+              className="min-h-11 min-w-11 border border-line-dark p-2 rounded-none bg-surface-2 text-bone-2 hover:bg-surface-2 hover:text-bone disabled:opacity-30 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-1"
             >
               <ChevronRight className="w-3.5 h-3.5" aria-hidden />
             </button>
@@ -682,12 +715,14 @@ function JobProgressAnalytics({ analytics, loading }: AnalyticsProps) {
   if (loading) {
     return (
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="rounded-leaf-sm border border-[#8DF5A8]/25 bg-gradient-to-br from-[#0A2A19]/90 via-[#0B100D]/90 to-[#040605]/90 p-8"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="report-frame relative rounded-none border border-line-dark bg-surface-1 p-8"
       >
-        <div className="flex items-center justify-center">
-          <Loader2 className="w-6 h-6 animate-spin text-[#8DF5A8]" />
+        <div className="flex flex-col items-center justify-center gap-3" role="status">
+          <div className="h-3 w-full bg-bone/15" aria-hidden />
+          <span className="font-mono text-[11px] text-bone-2">Loading analytics...</span>
+          <Loader2 className="w-6 h-6 animate-spin motion-reduce:animate-none text-bone-2" />
         </div>
       </motion.div>
     );
@@ -696,13 +731,13 @@ function JobProgressAnalytics({ analytics, loading }: AnalyticsProps) {
   if (analytics.length === 0) {
     return (
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="rounded-leaf-sm border border-[#8DF5A8]/25 bg-gradient-to-br from-[#0A2A19]/90 via-[#0B100D]/90 to-[#040605]/90 p-8 text-center"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="report-frame relative rounded-none border border-line-dark bg-surface-1 p-8 text-center"
       >
-        <BarChart3 className="w-10 h-10 text-white/20 mx-auto mb-3" />
-        <p className="text-sm text-white/60">No analytics data yet</p>
-        <p className="text-xs text-white/40 mt-1">Submit progress reports to see job analytics</p>
+        <BarChart3 className="w-10 h-10 text-bone-2 mx-auto mb-3" />
+        <p className="text-sm text-bone-2">No analytics data yet</p>
+        <p className="text-xs text-bone-2 mt-1">Submit progress reports to see job analytics</p>
       </motion.div>
     );
   }
@@ -724,61 +759,61 @@ function JobProgressAnalytics({ analytics, loading }: AnalyticsProps) {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="grid grid-cols-3 gap-3"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-3"
       >
         <motion.div
           variants={itemVariants}
-          className="rounded-xl border border-[#8DF5A8]/25 bg-gradient-to-br from-[#0A2A19]/90 to-[#040605]/90 p-4 text-center"
+          className="report-frame relative rounded-none border border-line-dark bg-surface-1 p-4 text-center"
         >
-          <div className="w-10 h-10 rounded-xl bg-[#8DF5A8]/15 border border-[#8DF5A8]/30 flex items-center justify-center mx-auto mb-2">
-            <Ruler className="w-5 h-5 text-[#D9FFE3]" />
+          <div className="w-10 h-10 rounded-none bg-surface-2 border border-line-dark flex items-center justify-center mx-auto mb-2">
+            <Ruler className="w-5 h-5 text-bone-2" />
           </div>
-          <p className="text-2xl font-bold text-white">{totals.spans.toLocaleString()}</p>
-          <p className="text-[10px] uppercase text-white/40 mt-1 font-mono font-medium tracking-[0.14em]">Total Spans</p>
+          <p className="text-2xl font-bold text-bone">{totals.spans.toLocaleString()}</p>
+          <p className="font-mono text-[11px] uppercase text-bone-2 mt-1 font-medium tracking-[0.14em]">Total Spans</p>
         </motion.div>
 
         <motion.div
           variants={itemVariants}
-          className="rounded-xl border border-[#8DF5A8]/25 bg-gradient-to-br from-[#0A2A19]/90 to-[#040605]/90 p-4 text-center"
+          className="report-frame relative rounded-none border border-line-dark bg-surface-1 p-4 text-center"
         >
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mx-auto mb-2">
-            <TrendingUp className="w-5 h-5 text-emerald-400" />
+          <div className="w-10 h-10 rounded-none bg-surface-2 border border-line-dark flex items-center justify-center mx-auto mb-2">
+            <TrendingUp className="w-5 h-5 text-bone-2" />
           </div>
-          <p className="text-2xl font-bold text-white">{totals.feet.toLocaleString()}</p>
-          <p className="text-[10px] uppercase text-white/40 mt-1 font-mono font-medium tracking-[0.14em]">Total Feet</p>
+          <p className="text-2xl font-bold text-bone">{totals.feet.toLocaleString()}</p>
+          <p className="font-mono text-[11px] uppercase text-bone-2 mt-1 font-medium tracking-[0.14em]">Total Feet</p>
         </motion.div>
 
         <motion.div
           variants={itemVariants}
-          className="rounded-xl border border-[#8DF5A8]/25 bg-gradient-to-br from-[#0A2A19]/90 to-[#040605]/90 p-4 text-center"
+          className="report-frame relative rounded-none border border-line-dark bg-surface-1 p-4 text-center"
         >
-          <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center mx-auto mb-2">
-            <ClipboardList className="w-5 h-5 text-purple-400" />
+          <div className="w-10 h-10 rounded-none bg-surface-2 border border-line-dark flex items-center justify-center mx-auto mb-2">
+            <ClipboardList className="w-5 h-5 text-bone-2" />
           </div>
-          <p className="text-2xl font-bold text-white">{totals.reports}</p>
-          <p className="text-[10px] uppercase text-white/40 mt-1 font-mono font-medium tracking-[0.14em]">Reports</p>
+          <p className="text-2xl font-bold text-bone">{totals.reports}</p>
+          <p className="font-mono text-[11px] uppercase text-bone-2 mt-1 font-medium tracking-[0.14em]">Reports</p>
         </motion.div>
       </motion.div>
 
       {/* Job Analytics Table */}
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="rounded-leaf-sm border border-[#8DF5A8]/25 bg-gradient-to-br from-[#0A2A19]/90 via-[#0B100D]/90 to-[#040605]/90 overflow-hidden"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="report-frame relative rounded-none border border-line-dark bg-surface-1 overflow-hidden"
       >
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-[#8DF5A8]/15 bg-[#0A2A19]/50">
-          <div className="p-2 rounded-xl bg-[#8DF5A8]/15 border border-[#8DF5A8]/30">
-            <BarChart3 className="w-5 h-5 text-[#D9FFE3]" />
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-line-dark bg-surface-2">
+          <div className="p-2 rounded-none bg-surface-2 border border-line-dark">
+            <BarChart3 className="w-5 h-5 text-bone-2" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-white">Job Progress Analytics</h3>
-            <p className="text-xs text-[#D9FFE3]/50">Overall job performance stats</p>
+            <h3 className="text-base font-bold text-bone">Job Progress Analytics</h3>
+            <p className="text-xs text-bone-2">Overall job performance stats</p>
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left text-white/80">
-            <thead className="text-[10px] uppercase text-white/40 bg-black/20 font-mono font-medium tracking-[0.14em]">
+        <div className="report-ledger bg-paper text-ink">
+          <table className="w-full text-sm text-left">
+            <thead className="font-mono text-[11px] uppercase text-bone-2 bg-surface-2 font-mono font-medium tracking-[0.14em]">
               <tr>
                 <th className="px-4 py-3 font-medium">Job</th>
                 <th className="px-4 py-3 text-right font-medium">Spans</th>
@@ -787,33 +822,33 @@ function JobProgressAnalytics({ analytics, loading }: AnalyticsProps) {
                 <th className="px-4 py-3 text-right font-medium">Avg/Report</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-line-dark">
               {analytics.map((job) => (
-                <tr key={job.jobId} className="hover:bg-white/[0.02] transition-colors">
-                  <td className="px-4 py-3 max-w-[150px]">
+                <tr key={job.jobId} className="hover:bg-surface-2 transition-colors">
+                  <td data-label="Job" className="px-4 py-3 max-w-[150px]">
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-white font-medium truncate" title={job.jobName}>
+                      <span className="text-bone font-medium truncate" title={job.jobName}>
                         {job.jobName}
                       </span>
                       {job.circuit && (
-                        <span className="text-[9px] text-white/40 flex items-center gap-0.5 truncate">
+                        <span className="font-mono text-[11px] text-bone-2 flex items-center gap-0.5 truncate">
                           <MapPin className="w-2.5 h-2.5 flex-shrink-0" />
                           {job.circuit}
                         </span>
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <span className="font-semibold text-[#8DF5A8]">{job.totalSpans.toLocaleString()}</span>
+                  <td data-label="Spans" className="px-4 py-3 text-right">
+                    <span className="font-semibold text-bone-2">{job.totalSpans.toLocaleString()}</span>
                   </td>
-                  <td className="px-4 py-3 text-right hidden sm:table-cell">
-                    <span className="text-white/70">{job.totalFeet.toLocaleString()}</span>
+                  <td data-label="Feet" className="px-4 py-3 text-right hidden sm:table-cell">
+                    <span className="text-bone-2">{job.totalFeet.toLocaleString()}</span>
                   </td>
-                  <td className="px-4 py-3 text-right hidden md:table-cell">
-                    <span className="text-white/60">{job.reportsCount}</span>
+                  <td data-label="Reports" className="px-4 py-3 text-right hidden md:table-cell">
+                    <span className="text-bone-2">{job.reportsCount}</span>
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[10px] font-medium">
+                  <td data-label="Avg/Report" className="px-4 py-3 text-right">
+                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-none bg-surface-2 text-bone-2 font-mono text-[11px] font-medium">
                       <Zap className="w-2.5 h-2.5" />
                       {job.avgSpansPerReport.toFixed(1)}
                     </div>
@@ -825,9 +860,9 @@ function JobProgressAnalytics({ analytics, loading }: AnalyticsProps) {
         </div>
 
         {/* Equipment Breakdown */}
-        <div className="px-5 py-4 border-t border-[#8DF5A8]/10">
-          <p className="text-[10px] uppercase text-white/40 mb-3 font-mono font-medium tracking-[0.14em]">Equipment Usage (All Jobs)</p>
-          <div className="grid grid-cols-3 gap-3">
+        <div className="px-5 py-4 border-t border-line-dark">
+          <p className="font-mono text-[11px] uppercase text-bone-2 mb-3 font-medium tracking-[0.14em]">Equipment Usage (All Jobs)</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {["jerraff", "bucket", "mulcher"].map((equip) => {
               const totals = analytics.reduce(
                 (acc, job) => ({
@@ -837,20 +872,20 @@ function JobProgressAnalytics({ analytics, loading }: AnalyticsProps) {
                 { spans: 0, feet: 0 }
               );
               const colors: Record<string, { bg: string; text: string; border: string }> = {
-                jerraff: { bg: "bg-orange-500/10", text: "text-orange-400", border: "border-orange-500/30" },
-                bucket: { bg: "bg-blue-500/10", text: "text-blue-400", border: "border-blue-500/30" },
-                mulcher: { bg: "bg-emerald-500/10", text: "text-emerald-400", border: "border-emerald-500/30" },
+                jerraff: { bg: "bg-surface-2", text: "text-bone-2", border: "border-line-dark" },
+                bucket: { bg: "bg-surface-2", text: "text-bone-2", border: "border-line-dark" },
+                mulcher: { bg: "bg-surface-2", text: "text-bone-2", border: "border-line-dark" },
               };
               const c = colors[equip];
               return (
                 <div
                   key={equip}
-                  className={cn("rounded-xl border p-3 text-center", c.bg, c.border)}
+                  className={cn("rounded-none border p-3 text-center", c.bg, c.border)}
                 >
                   <Wrench className={cn("w-4 h-4 mx-auto mb-1", c.text)} />
-                  <p className="text-xs capitalize font-medium text-white">{equip === "jerraff" ? "Jarraff" : equip}</p>
+                  <p className="text-xs capitalize font-medium text-bone">{equip === "jerraff" ? "Jarraff" : equip}</p>
                   <p className={cn("text-lg font-bold", c.text)}>{totals.spans}</p>
-                  <p className="text-[10px] text-white/40">spans</p>
+                  <p className="font-mono text-[11px] text-bone-2">spans</p>
                 </div>
               );
             })}
@@ -1024,16 +1059,16 @@ export default function ForemanDailyReports() {
   if (role !== "foreman" && role !== "admin") {
     return (
       <DashboardLayout title="Access Denied" pageHeading>
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="text-center">
-            <div className="w-20 h-20 rounded-full bg-blue-500/10 flex items-center justify-center mx-auto mb-4">
-              <Users className="w-10 h-10 text-blue-400" />
+        <div className="daily-reports mx-auto max-w-[1320px] px-5 sm:px-8 flex items-center justify-center min-h-[60vh]">
+          <div className="border border-line-dark bg-surface-1 p-6 text-center">
+            <div className="w-20 h-20 rounded-none bg-surface-2 flex items-center justify-center mx-auto mb-4">
+              <Users className="w-10 h-10 text-bone-2" />
             </div>
-            <h2 className="text-2xl font-bold text-white mb-2">Access Denied</h2>
-            <p className="text-gray-400 mb-6">You don't have permission to view this page.</p>
+            <h2 className="text-2xl font-bold text-bone mb-2">Access Denied</h2>
+            <p className="text-bone-2 mb-6">You don't have permission to view this page.</p>
             <button
               onClick={() => navigate(getRoleDashboard(role))}
-              className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold transition-colors"
+              className="min-h-11 border border-ember bg-ember px-6 py-3 text-void font-semibold transition-colors hover:bg-ember/90 focus-visible:outline-2 focus-visible:outline-ember"
             >
               Return to Dashboard
             </button>
@@ -1051,142 +1086,35 @@ export default function ForemanDailyReports() {
 
   return (
     <DashboardLayout title="Daily Reports" pageHeading>
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pb-4 pt-4 sm:pt-6">
-        {/* Premium Glass Header - Blue Theme */}
-        <div className="mb-5 md:mb-6">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="relative"
-          >
-            <div
-              className="relative overflow-hidden rounded-leaf-sm md:rounded-leaf border border-white/[0.12] shadow-[0_8px_32px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.1)]"
-              style={{
-                background:
-                  "linear-gradient(145deg, rgba(125,205,162, 0.1) 0%, rgba(18,26,21, 0.65) 40%, rgba(4,6,5, 0.75) 100%)",
-                backdropFilter: "blur(24px) saturate(1.6)",
-                WebkitBackdropFilter: "blur(24px) saturate(1.6)",
-              }}
-            >
-              {/* Glass effects */}
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    "linear-gradient(125deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 25%, transparent 50%)",
-                }}
-              />
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 40%)" }}
-              />
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background: "radial-gradient(ellipse at 25% 0%, rgba(125,205,162, 0.2) 0%, transparent 45%)",
-                }}
-              />
-              <div
-                className="absolute top-0 left-0 w-32 h-32 pointer-events-none"
-                style={{
-                  background: "radial-gradient(circle at 20% 20%, rgba(255,255,255,0.12) 0%, transparent 50%)",
-                }}
-              />
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-white/5 via-white/25 to-white/5 rounded-t-[inherit]" />
-              <div className="absolute top-0 left-0 bottom-0 w-[1px] bg-gradient-to-b from-white/20 via-white/5 to-transparent rounded-l-[inherit]" />
-
-              <div className="relative px-5 py-4 md:px-7 md:py-5">
-                {/* Badges */}
-                <div className="flex items-center gap-3 mb-3">
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.4, delay: 0.2 }}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#8DF5A8]/15 border border-[#8DF5A8]/30"
-                  >
-                    <ClipboardList className="w-3.5 h-3.5 text-[#D9FFE3]" />
-                    <span className="text-[10px] uppercase text-[#F4FBF7] font-mono font-medium tracking-[0.14em]">
-                      Foreman • Reports
-                    </span>
-                  </motion.div>
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.4, delay: 0.3 }}
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0A2A19]/60 border border-[#8DF5A8]/20"
-                  >
-                    <Activity className="w-3 h-3 text-[#D9FFE3]" />
-                    <span className="text-[9px] uppercase text-[#F4FBF7]/70 font-mono font-medium tracking-[0.14em]">
-                      {reports.length} Reports
-                    </span>
-                  </motion.div>
-                </div>
-
-                <div className="flex items-center gap-4">
-                  {/* Accent Line */}
-                  <motion.div
-                    initial={{ scaleY: 0, opacity: 0 }}
-                    animate={{ scaleY: 1, opacity: 1 }}
-                    transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                    className="w-1 h-14 md:h-16 rounded-full bg-gradient-to-b from-[#D9FFE3] via-[#8DF5A8] to-[#2FA45A] origin-top flex-shrink-0"
-                    style={{
-                      boxShadow: "0 0 20px rgba(125,205,162, 0.5), 0 0 40px rgba(125,205,162, 0.25)",
-                    }}
-                  />
-
-                  <div className="flex-1 min-w-0">
-                    {enableAnimations ? (
-                      <TextEffect
-                        as="h1"
-                        preset="blurSlide"
-                        per="char"
-                        delay={0.15}
-                        className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]"
-                        segmentWrapperClassName="text-glow"
-                      >
-                        Daily Progress Reports
-                      </TextEffect>
-                    ) : (
-                      <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">
-                        Daily Progress Reports
-                      </h1>
-                    )}
-                    <motion.p
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.5, delay: 0.7, ease: "easeOut" }}
-                      className="mt-1.5 md:mt-2 text-xs sm:text-sm text-[#D9FFE3]/50 font-medium leading-relaxed max-w-xl"
-                    >
-                      Submit and track your daily job progress reports
-                    </motion.p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-black/30 to-transparent" />
-              <div className="absolute top-0 right-0 bottom-0 w-[1px] bg-gradient-to-b from-transparent via-black/20 to-transparent" />
-            </div>
-          </motion.div>
-        </div>
+      <MotionConfig reducedMotion="user" transition={{ duration: enableAnimations ? 0.25 : 0.1 }}>
+      <style>{REPORT_STYLES}</style>
+      <div className="daily-reports w-full max-w-[1320px] mx-auto px-5 sm:px-8 pb-6 pt-4 sm:pt-6 text-bone">
+        <header className="report-frame relative mb-5 border border-line-dark bg-surface-1 p-5 sm:p-7">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">
+            <span className="flex items-center gap-2"><ClipboardList className="h-4 w-4" aria-hidden />Foreman / field operations</span>
+            <span className="flex items-center gap-2"><Activity className="h-3 w-3" aria-hidden />{reports.length} Reports</span>
+          </div>
+          <h1 className="type-novel text-[clamp(1.8rem,4vw,3rem)] leading-tight text-bone">Daily <em className="type-editorial-alt font-normal">reports.</em></h1>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone-2">Submit and track your daily job progress reports</p>
+        </header>
 
         {/* Tab Navigation */}
-        <ScrollReveal variant="fadeUp" delay={0}>
+        <ScrollReveal variant="fadeIn" delay={0}>
           <div className="mb-5">
-            <div className="flex gap-2 p-1 rounded-xl bg-[#0A2A19]/60 border border-[#8DF5A8]/20 backdrop-blur-sm">
+            <div className="flex gap-2 p-1 rounded-none bg-surface-2 border border-line-dark ">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    "flex-1 flex min-h-[44px] items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all",
+                    "flex-1 flex min-h-[44px] items-center justify-center gap-1 px-1 py-2.5 rounded-none text-xs sm:px-4 sm:text-sm font-medium transition-colors motion-reduce:transition-none",
                     activeTab === tab.id
-                      ? "bg-[#8DF5A8]/25 text-[#D9FFE3] border border-[#8DF5A8]/40 shadow-lg shadow-[#8DF5A8]/10"
-                      : "text-white/60 hover:text-white/80 hover:bg-white/5"
+                      ? "bg-ember/10 text-ember border border-ember"
+                      : "text-bone-2 hover:text-bone-2 hover:bg-surface-2"
                   )}
                 >
-                  <tab.icon className="w-4 h-4" />
-                  <span className="hidden sm:inline">{tab.label}</span>
+                  <tab.icon className="hidden w-4 h-4 sm:block" aria-hidden />
+                  <span>{tab.label}</span>
                 </button>
               ))}
             </div>
@@ -1196,7 +1124,7 @@ export default function ForemanDailyReports() {
         {/* Tab Content */}
         <AnimatePresence mode="wait">
           {activeTab === "submit" && (
-            <ScrollReveal key="submit" variant="fadeUp" delay={0.05}>
+            <ScrollReveal key="submit" variant="fadeIn" delay={0.05}>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 <SubmitProgressForm
                   assignedJobs={assignedJobs}
@@ -1208,17 +1136,17 @@ export default function ForemanDailyReports() {
                 {/* Quick Stats */}
                 <div className="space-y-4">
                   <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="rounded-leaf-sm border border-[#8DF5A8]/25 bg-gradient-to-br from-[#0A2A19]/90 via-[#0B100D]/90 to-[#040605]/90 p-5"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="report-frame relative rounded-none border border-line-dark bg-surface-1 p-5"
                   >
                     <div className="flex items-center gap-3 mb-4">
-                      <div className="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30">
-                        <TrendingUp className="w-5 h-5 text-emerald-400" />
+                      <div className="p-2 rounded-none bg-surface-2 border border-line-dark">
+                        <TrendingUp className="w-5 h-5 text-bone-2" />
                       </div>
                       <div>
-                        <h3 className="text-base font-bold text-white">This Week's Progress</h3>
-                        <p className="text-xs text-[#D9FFE3]/50">
+                        <h3 className="text-base font-bold text-bone">This Week's Progress</h3>
+                        <p className="text-xs text-bone-2">
                           {format(startOfWeek(new Date(), { weekStartsOn: 1 }), "MMM d")} -{" "}
                           {format(endOfWeek(new Date(), { weekStartsOn: 1 }), "MMM d")}
                         </p>
@@ -1236,13 +1164,13 @@ export default function ForemanDailyReports() {
 
                       return (
                         <div className="grid grid-cols-2 gap-4">
-                          <div className="rounded-xl border border-[#8DF5A8]/20 bg-[#8DF5A8]/5 p-4 text-center">
-                            <p className="text-3xl font-bold text-[#8DF5A8]">{weekSpans}</p>
-                            <p className="text-xs text-white/50 mt-1">Spans</p>
+                          <div className="rounded-none border border-line-dark bg-surface-2 p-4 text-center">
+                            <p className="text-3xl font-bold text-bone-2">{weekSpans}</p>
+                            <p className="text-xs text-bone-2 mt-1">Spans</p>
                           </div>
-                          <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-center">
-                            <p className="text-3xl font-bold text-emerald-400">{weekFeet.toLocaleString()}</p>
-                            <p className="text-xs text-white/50 mt-1">Feet</p>
+                          <div className="rounded-none border border-line-dark bg-surface-2 p-4 text-center">
+                            <p className="text-3xl font-bold text-bone-2">{weekFeet.toLocaleString()}</p>
+                            <p className="text-xs text-bone-2 mt-1">Feet</p>
                           </div>
                         </div>
                       );
@@ -1251,32 +1179,32 @@ export default function ForemanDailyReports() {
 
                   {/* Recent Activity */}
                   <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
                     transition={{ delay: 0.1 }}
-                    className="rounded-leaf-sm border border-[#8DF5A8]/25 bg-gradient-to-br from-[#0A2A19]/90 via-[#0B100D]/90 to-[#040605]/90 overflow-hidden"
+                    className="report-frame relative rounded-none border border-line-dark bg-surface-1 overflow-hidden"
                   >
-                    <div className="flex items-center gap-3 px-5 py-4 border-b border-[#8DF5A8]/15">
-                      <div className="p-2 rounded-xl bg-purple-500/15 border border-purple-500/30">
-                        <Activity className="w-5 h-5 text-purple-400" />
+                    <div className="flex items-center gap-3 px-5 py-4 border-b border-line-dark">
+                      <div className="p-2 rounded-none bg-surface-2 border border-line-dark">
+                        <Activity className="w-5 h-5 text-bone-2" />
                       </div>
-                      <h3 className="text-base font-bold text-white">Recent Activity</h3>
+                      <h3 className="text-base font-bold text-bone">Recent Activity</h3>
                     </div>
-                    <div className="divide-y divide-white/5">
+                    <div className="divide-y divide-line-dark">
                       {reports.slice(0, 3).map((report) => (
                         <div key={report.id} className="px-5 py-3 flex items-center justify-between">
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-white truncate">{report.job_name}</p>
-                            <p className="text-xs text-white/40">{formatDateForDisplay(report.date)}</p>
+                            <p className="text-sm font-medium text-bone truncate">{report.job_name}</p>
+                            <p className="text-xs text-bone-2">{formatDateForDisplay(report.date)}</p>
                           </div>
                           <div className="text-right flex-shrink-0 ml-3">
-                            <p className="text-sm font-bold text-[#8DF5A8]">{report.spans_completed} spans</p>
+                            <p className="text-sm font-bold text-bone-2">{report.spans_completed} spans</p>
                           </div>
                         </div>
                       ))}
                       {reports.length === 0 && (
                         <div className="px-5 py-6 text-center">
-                          <p className="text-sm text-white/50">No recent activity</p>
+                          <p className="text-sm text-bone-2">No recent activity</p>
                         </div>
                       )}
                     </div>
@@ -1287,7 +1215,7 @@ export default function ForemanDailyReports() {
           )}
 
           {activeTab === "history" && (
-            <ScrollReveal key="history" variant="fadeUp" delay={0.05}>
+            <ScrollReveal key="history" variant="fadeIn" delay={0.05}>
               <ReportHistory
                 reports={reports}
                 loading={loading}
@@ -1301,12 +1229,13 @@ export default function ForemanDailyReports() {
           )}
 
           {activeTab === "analytics" && (
-            <ScrollReveal key="analytics" variant="fadeUp" delay={0.05}>
+            <ScrollReveal key="analytics" variant="fadeIn" delay={0.05}>
               <JobProgressAnalytics analytics={jobAnalytics} loading={loading} />
             </ScrollReveal>
           )}
         </AnimatePresence>
       </div>
+      </MotionConfig>
     </DashboardLayout>
   );
 }

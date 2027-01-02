@@ -1,9 +1,8 @@
 /**
  * QuickActionsBar Component
- * 
- * A premium animated carousel with smooth auto-rotation.
- * High-polish animations with 3D effects and glowing hover states.
- * 
+ *
+ * Framed quick-action rail with completion and job-count indicators.
+ *
  * UX Philosophy:
  * - Continuous smooth motion draws attention
  * - Pause on hover for easy selection
@@ -13,7 +12,7 @@
 
 import { memo, useMemo, useRef, useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence, type Variants } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Truck,
   Wrench,
@@ -21,10 +20,20 @@ import {
   Briefcase,
   FileText,
   Check,
-  Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { getDeviceCapabilities } from '../../lib/mobilePerf';
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 // ============================================================================
 // TYPES
@@ -35,12 +44,6 @@ interface QuickAction {
   label: string;
   icon: typeof Truck;
   path: string;
-  gradient: string;
-  glowColor: string;
-  borderColor: string;
-  iconBg: string;
-  textColor: string;
-  shadowColor: string;
   roles?: string[];
 }
 
@@ -52,7 +55,7 @@ interface QuickActionsBarProps {
 }
 
 // ============================================================================
-// QUICK ACTIONS CONFIG - Premium gradients with glows
+// QUICK ACTIONS CONFIG
 // ============================================================================
 
 const quickActions: QuickAction[] = [
@@ -61,60 +64,30 @@ const quickActions: QuickAction[] = [
     label: 'DVIR',
     icon: Truck,
     path: '/dashboard/forms/dvir',
-    gradient: 'linear-gradient(135deg, #2FA45A 0%, #1F7A44 50%, #12482A 100%)',
-    glowColor: 'rgba(47,164,90, 0.6)',
-    borderColor: 'rgba(61,220,132, 0.5)',
-    iconBg: 'rgba(61,220,132, 0.25)',
-    textColor: '#D9FFE3',
-    shadowColor: 'rgba(47,164,90, 0.4)',
   },
   {
     id: 'equipment',
     label: 'Equipment',
     icon: Wrench,
     path: '/dashboard/forms/equipment-inspection',
-    gradient: 'linear-gradient(135deg, #7CC43F 0%, #5E9A2C 50%, #6B8A1F 100%)',
-    glowColor: 'rgba(174,219,63, 0.6)',
-    borderColor: 'rgba(174,219,63, 0.5)',
-    iconBg: 'rgba(174,219,63, 0.25)',
-    textColor: '#F6FFE6',
-    shadowColor: 'rgba(174,219,63, 0.4)',
   },
   {
     id: 'jsa',
     label: 'JSA',
     icon: ClipboardCheck,
     path: '/forms/jsa',
-    gradient: 'linear-gradient(135deg, #5EE898 0%, #2FA45A 50%, #468A68 100%)',
-    glowColor: 'rgba(125,205,162, 0.6)',
-    borderColor: 'rgba(125,205,162, 0.5)',
-    iconBg: 'rgba(125,205,162, 0.25)',
-    textColor: '#EFFFF3',
-    shadowColor: 'rgba(125,205,162, 0.4)',
   },
   {
     id: 'jobs',
     label: 'Jobs',
     icon: Briefcase,
     path: '/assigned-jobs',
-    gradient: 'linear-gradient(135deg, #1F7A44 0%, #12482A 50%, #468A68 100%)',
-    glowColor: 'rgba(154,221,183, 0.6)',
-    borderColor: 'rgba(154,221,183, 0.5)',
-    iconBg: 'rgba(154,221,183, 0.25)',
-    textColor: '#F4FBF7',
-    shadowColor: 'rgba(154,221,183, 0.4)',
   },
   {
     id: 'forms',
     label: 'All Forms',
     icon: FileText,
     path: '/forms',
-    gradient: 'linear-gradient(135deg, #468A68 0%, #2F5F48 50%, #2F5F48 100%)',
-    glowColor: 'rgba(95,175,134, 0.6)',
-    borderColor: 'rgba(95,175,134, 0.5)',
-    iconBg: 'rgba(95,175,134, 0.25)',
-    textColor: '#E6F6EC',
-    shadowColor: 'rgba(95,175,134, 0.4)',
   },
 ];
 
@@ -144,194 +117,61 @@ const QuickActionCard = memo(function QuickActionCard({
   const Icon = action.icon;
   const [isPressed, setIsPressed] = useState(false);
 
-  // Hover animation with 3D tilt
-  const hoverVariants: Variants = {
-    idle: {
-      scale: 1,
-      y: 0,
-      rotateX: 0,
-      rotateY: 0,
-      boxShadow: `0 4px 20px -5px ${action.shadowColor}`,
-    },
-    hover: {
-      scale: 1.08,
-      y: -6,
-      rotateX: 5,
-      rotateY: -5,
-      boxShadow: `0 20px 40px -10px ${action.shadowColor}, 0 0 30px ${action.glowColor}`,
-      transition: {
-        type: 'spring' as const,
-        stiffness: 400,
-        damping: 25,
-      }
-    },
-    tap: {
-      scale: 0.95,
-      y: 0,
-    }
-  };
-
-  // Shimmer animation
-  const shimmerVariants: Variants = {
-    initial: { x: '-100%', opacity: 0 },
-    animate: { 
-      x: '200%', 
-      opacity: [0, 1, 0],
-      transition: {
-        duration: 1.5,
-        ease: 'easeInOut' as const,
-        repeat: Infinity,
-        repeatDelay: 3,
-      }
-    }
-  };
-
   return (
     <motion.div
-      initial={{ opacity: 0, x: 50, scale: 0.8 }}
-      animate={{ 
-        opacity: 1, 
-        x: 0, 
-        scale: 1,
-        y: shouldReduceMotion ? 0 : [0, -4, 0, 3, 0],
-      }}
-      transition={{
-        opacity: { duration: 0.4, delay: index * 0.08 },
-        x: { type: 'spring', stiffness: 100, damping: 15, delay: index * 0.08 },
-        scale: { type: 'spring', stiffness: 100, damping: 15, delay: index * 0.08 },
-        y: {
-          duration: 2.8 + (index * 0.5),
-          repeat: Infinity,
-          ease: 'easeInOut',
-          delay: 0.3 + (index * 0.4),
-        }
-      }}
-      className="flex-shrink-0"
-      style={{ perspective: '1000px' }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: shouldReduceMotion ? 0.1 : 0.25, delay: shouldReduceMotion ? 0 : index * 0.05 }}
+      className="min-w-0 shrink-0"
     >
-      <Link to={action.path}>
+      <Link
+        to={action.path}
+        className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
+      >
         <motion.div
-          variants={shouldReduceMotion ? undefined : hoverVariants}
-          initial="idle"
-          animate={isPressed ? 'tap' : isHovered ? 'hover' : 'idle'}
           onHoverStart={() => onHover(true)}
           onHoverEnd={() => onHover(false)}
           onTapStart={() => setIsPressed(true)}
           onTap={() => setIsPressed(false)}
           onTapCancel={() => setIsPressed(false)}
-          className="relative flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-2 sm:py-3 rounded-xl sm:rounded-leaf-sm cursor-pointer overflow-hidden"
-          style={{ 
-            background: action.gradient,
-            border: `1px solid ${action.borderColor}`,
-            transformStyle: 'preserve-3d',
-          }}
+          animate={{ opacity: isPressed ? 0.8 : 1 }}
+          transition={{ duration: 0.1 }}
+          className={'relative flex min-h-14 items-center gap-3 border px-4 py-3 transition-colors ' +
+            (isHovered ? 'border-ember bg-ember/10 text-ember' : 'border-line-dark bg-surface-1 text-bone')}
         >
-          {/* Animated background glow */}
-          <motion.div
-            className="absolute inset-0 pointer-events-none"
-            animate={{
-              background: isHovered 
-                ? `radial-gradient(circle at 50% 50%, ${action.glowColor} 0%, transparent 70%)`
-                : 'transparent',
-            }}
-            transition={{ duration: 0.3 }}
-          />
-
-          {/* Top shine reflection */}
-          <div 
-            className="absolute inset-x-0 top-0 h-1/2 pointer-events-none"
-            style={{
-              background: 'linear-gradient(to bottom, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.05) 50%, transparent 100%)',
-              borderRadius: 'inherit',
-            }}
-          />
-
-          {/* Animated shimmer */}
-          {!shouldReduceMotion && (
-            <motion.div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%)',
-                width: '50%',
-              }}
-              variants={shimmerVariants}
-              initial="initial"
-              animate="animate"
-            />
-          )}
-
-          {/* Icon container with glow */}
-          <motion.div 
-            className="relative w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center"
-            style={{ backgroundColor: action.iconBg }}
-            animate={{
-              boxShadow: isHovered ? `0 0 20px ${action.glowColor}` : 'none',
-            }}
-            transition={{ duration: 0.3 }}
-          >
-            <Icon 
-              className="w-4 h-4 sm:w-5 sm:h-5" 
-              style={{ color: action.textColor }}
-            />
-            
-            {/* Completion checkmark */}
+          <FrameTicks />
+          <span className="relative flex h-8 w-8 shrink-0 items-center justify-center border border-line-dark bg-surface-2 text-bone-2">
+            <Icon className="h-4 w-4" aria-hidden />
             <AnimatePresence>
               {isComplete && (
-                <motion.div
-                  initial={{ scale: 0, rotate: -180 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  exit={{ scale: 0, rotate: 180 }}
-                  transition={{ type: 'spring', stiffness: 500, damping: 20 }}
-                  className="absolute -top-1 -right-1 sm:-top-1.5 sm:-right-1.5 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-emerald-400 flex items-center justify-center shadow-md sm:shadow-lg"
-                  style={{ boxShadow: '0 0 8px rgba(61,220,132, 0.8)' }}
+                <motion.span
+                  key="complete"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.1 }}
+                  className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center border border-line-dark bg-surface-1 text-bone"
                 >
-                  <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-900" strokeWidth={3} />
-                </motion.div>
+                  <Check className="h-3 w-3" strokeWidth={3} />
+                </motion.span>
               )}
             </AnimatePresence>
-            
-            {/* Count badge */}
             <AnimatePresence>
               {badge !== undefined && badge > 0 && !isComplete && (
-                <motion.div
-                  initial={{ scale: 0, y: 10 }}
-                  animate={{ scale: 1, y: 0 }}
-                  exit={{ scale: 0, y: -10 }}
-                  transition={{ type: 'spring', stiffness: 500, damping: 20 }}
-                  className="absolute -top-1 -right-1 sm:-top-1.5 sm:-right-1.5 min-w-[16px] sm:min-w-[20px] h-4 sm:h-5 px-1 sm:px-1.5 rounded-full bg-white flex items-center justify-center shadow-md sm:shadow-lg"
+                <motion.span
+                  key="count"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.1 }}
+                  className="absolute -right-2 -top-2 border border-line-light bg-paper px-1 font-mono text-[11px] text-ink"
                 >
-                  <span className="text-[10px] sm:text-xs font-bold text-gray-900 leading-none">
-                    {badge > 9 ? '9+' : badge}
-                  </span>
-                </motion.div>
+                  {badge > 9 ? '9+' : badge}
+                </motion.span>
               )}
             </AnimatePresence>
-          </motion.div>
-          
-          {/* Label with subtle animation */}
-          <motion.span 
-            className="text-xs sm:text-sm font-bold whitespace-nowrap relative z-10"
-            style={{ color: action.textColor }}
-            animate={{
-              textShadow: isHovered ? `0 0 10px ${action.glowColor}` : 'none',
-            }}
-          >
-            {action.label}
-          </motion.span>
-
-          {/* Sparkle effect on hover */}
-          <AnimatePresence>
-            {isHovered && !shouldReduceMotion && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0 }}
-                className="absolute top-1 right-2"
-              >
-                <Sparkles className="w-3 h-3 text-white/60" />
-              </motion.div>
-            )}
-          </AnimatePresence>
+          </span>
+          <span className="whitespace-nowrap text-sm font-medium">{action.label}</span>
         </motion.div>
       </Link>
     </motion.div>
@@ -484,45 +324,28 @@ function QuickActionsBarComponent({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="relative"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: shouldReduceMotion ? 0.1 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className="relative mx-auto w-full min-w-0 max-w-[1320px]"
       onMouseEnter={() => handleContainerHover(true)}
       onMouseLeave={() => handleContainerHover(false)}
     >
-      {/* Decorative glow behind carousel */}
-      <div 
-        className="absolute inset-0 -z-10 blur-3xl opacity-30 pointer-events-none"
-        style={{
-          background: 'linear-gradient(90deg, rgba(47,164,90, 0.3) 0%, rgba(125,205,162, 0.3) 50%, rgba(154,221,183, 0.3) 100%)',
-        }}
-      />
 
-      {/* Navigation arrows - desktop only */}
-      {/* Gradient fade masks */}
-      <motion.div 
-        className="absolute left-0 top-0 bottom-0 w-12 pointer-events-none z-10"
-        style={{ background: 'linear-gradient(270deg, rgba(11,16,13, 1) 0%, rgba(11,16,13, 0.8) 0%, rgba(0,0,0, 0) 0%)' }}
-        animate={{ opacity: canScrollLeft ? 1 : 0 }}
-        transition={{ duration: 0.2 }}
-      />
-      <motion.div 
-        className="absolute right-0 top-0 bottom-0 w-12 pointer-events-none z-10 rounded-[10px]"
-        style={{ background: 'linear-gradient(270deg, rgba(11,16,13, 1) 0%, rgba(11,16,13, 0.8) 0%, rgba(0,0,0, 0) 0%)' }}
-        animate={{ opacity: canScrollRight ? 1 : 0 }}
-        transition={{ duration: 0.2 }}
-      />
+      <div aria-hidden className="mb-2 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">
+        <span>{canScrollLeft ? '← More actions' : 'Quick actions'}</span>
+        <span>{canScrollRight ? 'More actions →' : 'End of actions'}</span>
+      </div>
 
       {/* Scrollable carousel container */}
       <div
         ref={scrollRef}
-        className="flex items-center gap-2 sm:gap-4 overflow-x-auto py-2 sm:py-3 px-1 sm:px-2 scrollbar-hide rounded-[20px]"
+        className="flex max-w-full items-center gap-2 overflow-x-auto py-2 px-1 sm:gap-4"
         style={{
           scrollbarWidth: 'none',
           msOverflowStyle: 'none',
           WebkitOverflowScrolling: 'touch',
-          scrollBehavior: 'smooth',
+          scrollBehavior: shouldReduceMotion ? 'auto' : 'smooth',
         }}
       >
         {filteredActions.map((action, index) => {
@@ -542,40 +365,14 @@ function QuickActionsBarComponent({
         })}
       </div>
 
-      {/* Auto-scroll indicator - animated dots showing motion */}
+      {/* Auto-scroll activity indicator */}
       {!shouldReduceMotion && isAutoScrolling && !isUserHovering && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           className="absolute -bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-1.5 py-1"
         >
-          <motion.div
-            className="w-1.5 h-1.5 rounded-full bg-emerald-400"
-            animate={{ 
-              x: [0, 6, 0, -6, 0],
-              scale: [1, 1.2, 1, 1.2, 1],
-              opacity: [0.6, 1, 0.6, 1, 0.6] 
-            }}
-            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          <motion.div
-            className="w-1.5 h-1.5 rounded-full bg-emerald-400"
-            animate={{ 
-              x: [0, 6, 0, -6, 0],
-              scale: [1, 1.2, 1, 1.2, 1],
-              opacity: [0.6, 1, 0.6, 1, 0.6] 
-            }}
-            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut', delay: 0.15 }}
-          />
-          <motion.div
-            className="w-1.5 h-1.5 rounded-full bg-emerald-400"
-            animate={{ 
-              x: [0, 6, 0, -6, 0],
-              scale: [1, 1.2, 1, 1.2, 1],
-              opacity: [0.6, 1, 0.6, 1, 0.6] 
-            }}
-            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
-          />
+          <span className="h-px w-8 bg-bone-3" />
         </motion.div>
       )}
     </motion.div>

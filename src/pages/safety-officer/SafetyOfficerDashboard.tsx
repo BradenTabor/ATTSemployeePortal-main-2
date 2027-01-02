@@ -103,6 +103,7 @@ const DASHBOARD_STYLES = `
     min-height: 44px; touch-action: manipulation;
     transition-property: color, background-color, border-color;
   }
+  .safety-orbital :is(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
   .safety-orbital :where(button) { color: var(--dashboard-text); border-color: var(--dashboard-line); }
   .safety-orbital :where(button, a):hover { border-color: var(--ember); }
   .safety-orbital .orbital-primary:hover { background-color: #ff5a1f !important; }
@@ -115,7 +116,7 @@ const DASHBOARD_STYLES = `
     border: 1px solid currentColor; opacity: .55;
     clip-path: polygon(0 0, 8px 0, 8px 1px, calc(100% - 8px) 1px, calc(100% - 8px) 0, 100% 0, 100% 8px, calc(100% - 1px) 8px, calc(100% - 1px) calc(100% - 8px), 100% calc(100% - 8px), 100% 100%, calc(100% - 8px) 100%, calc(100% - 8px) calc(100% - 1px), 8px calc(100% - 1px), 8px 100%, 0 100%, 0 calc(100% - 8px), 1px calc(100% - 8px), 1px 8px, 0 8px);
   }
-  .safety-orbital .orbital-skeleton :where([class*="bg-"]) { background-color: var(--surface-3) !important; }
+  .safety-orbital .orbital-skeleton :where([class*="bg-"]) { background-color: rgb(228 234 225 / .2) !important; }
   .safety-orbital .orbital-skeleton, .safety-orbital .orbital-skeleton * { animation: none !important; }
   .safety-orbital .orbital-paper :where([class*="bg-"]) { background-color: var(--paper) !important; }
   .safety-orbital .orbital-paper :where(p, span, a, button, label, li) { color: var(--dashboard-text); }
@@ -140,6 +141,16 @@ const DASHBOARD_STYLES = `
   .safety-orbital :where([class*="fill-emerald"], [class*="fill-green"], [class*="fill-lime"]) { fill: var(--blueprint); }
   .safety-orbital :where([class*="stroke-emerald"], [class*="stroke-green"], [class*="stroke-lime"]) { stroke: var(--blueprint); }
   .safety-orbital .orbital-frame:empty { display: none; }
+  .safety-orbital .orbital-paper :where(input, textarea, select) {
+    min-height: 44px; border: 1px solid var(--line-light); border-radius: 0;
+    background-color: var(--paper); color: var(--ink); color-scheme: light;
+  }
+  .safety-orbital .orbital-paper :where(input, textarea)::placeholder { color: var(--ink-2); }
+  .safety-orbital :where([role="alert"]) { border-color: var(--danger); }
+  .safety-orbital :where([role="alert"]) :is(p, span) { color: var(--danger); }
+  .safety-orbital .orbital-welcome :is(h1, h2) { color: var(--bone); }
+  .safety-orbital .orbital-welcome :is(h1, h2) em { color: var(--bone); }
+
   .safety-orbital .orbital-paper :is(a, button):not(:disabled):not([aria-disabled="true"]):hover {
     border-color: var(--ember) !important; background-color: #e6e4df !important;
   }
@@ -206,7 +217,7 @@ export default function SafetyOfficerDashboard() {
             <p className="text-bone-2 text-sm mb-6">You don&apos;t have permission to view this page.</p>
             <button
               onClick={() => navigate(getRoleDashboard(role))}
-              className="orbital-primary min-h-11 border px-5 py-3 text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none"
+              className="orbital-primary rounded-none min-h-11 border px-5 py-3 text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none"
             >
               Return to Dashboard
             </button>
@@ -218,12 +229,13 @@ export default function SafetyOfficerDashboard() {
 
   return (
     <DashboardLayout title="Safety Officer Dashboard" pageHeading>
-      <div className="safety-orbital relative mx-auto w-full max-w-[1320px] bg-void px-5 pb-6 pt-3 sm:px-8 sm:pt-4">
+      <div className="safety-orbital relative mx-auto w-full max-w-[1320px] px-5 pb-6 pt-3 sm:px-8 sm:pt-4">
         <style>{DASHBOARD_STYLES}</style>
 
         <div className="relative z-10">
           <DashboardCardThemeProvider cardClass="orbital-frame rounded-none border border-line-dark bg-surface-1" subtleClass="rounded-none border border-line-dark bg-surface-2">
-          <div className="orbital-welcome mb-4 border-b border-line-dark pb-4 sm:mb-5">
+          <div className="orbital-welcome orbital-frame relative mb-5 border border-line-dark bg-surface-1 p-5 sm:p-7">
+            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">01 / Safety operations</p>
             <WelcomeHeader
               theme="redwhite"
               onSignOut={handleSignOut}
@@ -287,7 +299,7 @@ export default function SafetyOfficerDashboard() {
                 <RapidReportingTimer />
                 <PostingReminder />
               </div>
-              <div className="hidden peer-[:empty]:flex items-center gap-2.5 rounded-none border border-line-dark bg-surface-1 px-4 py-3">
+              <div className="orbital-frame hidden peer-[:empty]:flex items-center gap-2.5 rounded-none border border-line-dark bg-surface-1 px-4 py-3">
                 <span className="orbital-status h-2 w-2 shrink-0" aria-hidden /><ShieldCheck className="w-4 h-4 text-bone-2 shrink-0" aria-hidden />
                 <span className="text-sm text-bone-2">No active reporting deadlines — all clear.</span>
               </div>
@@ -365,9 +377,9 @@ export default function SafetyOfficerDashboard() {
             {/* Announcements */}
             <Suspense
               fallback={
-                <div className="orbital-frame orbital-skeleton space-y-2 border border-line-dark bg-surface-1 p-4">
-                  <div className="h-3 w-24 bg-surface-3 rounded-none" aria-hidden />
-                  <div className="h-3 w-full bg-surface-3 rounded-none" aria-hidden />
+                <div role="status" aria-label="Loading announcements" className="orbital-frame orbital-skeleton space-y-3 border border-line-dark bg-surface-1 p-4">
+                  <div className="h-3 w-24 bg-bone/20 rounded-none" aria-hidden />
+                  <div className="h-3 w-full bg-bone/20 rounded-none" aria-hidden />
                 </div>
               }
             >
@@ -405,7 +417,7 @@ export default function SafetyOfficerDashboard() {
               <button
                 type="button"
                 onClick={() => setCommonCollapsed((v) => !v)}
-                className="flex min-h-11 w-full items-center justify-between gap-2 border border-line-dark bg-surface-1 p-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-ember rounded-none"
+                className="flex min-h-11 w-full items-center justify-between gap-2 border border-line-dark bg-surface-1 p-4 group focus:outline-none focus-visible:ring-2 focus-visible:ring-ember rounded-none"
                 aria-expanded={!commonCollapsed}
               >
                 <SectionLabel className="px-0.5" count={commonCards.length}>Common Features</SectionLabel>

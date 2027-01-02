@@ -179,7 +179,7 @@ function AvatarDropdownPortalComponent({
           </div>
           {/* Connectivity indicator */}
           <div
-            className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 border-2 border-void ${isOnline ? 'rounded-full bg-verdant-500' : 'rounded-none bg-ember'}`}
+            className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 border-2 border-void ${isOnline ? 'rounded-full bg-verdant-500' : 'rounded-none bg-bone-3'}`}
             role="status"
             aria-label={isOnline ? 'Online' : 'Offline'}
             aria-live="polite"
@@ -187,7 +187,7 @@ function AvatarDropdownPortalComponent({
         </div>
         
         {/* Dropdown indicator - always visible on mobile for clarity */}
-        <ChevronDown className={`w-4 h-4 text-bone-2 transition-transform duration-150 motion-reduce:transform-none motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown aria-hidden className={`w-4 h-4 text-bone-2 transition-transform duration-150 motion-reduce:transform-none motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''}`} />
       </motion.button>
 
       {/* Portal-rendered dropdown */}
@@ -203,7 +203,7 @@ function AvatarDropdownPortalComponent({
                 transition={{ duration: 0.15 }}
                 onClick={() => setIsOpen(false)}
                 className="fixed inset-0 z-[9998]"
-                style={{ background: 'rgba(0,0,0,0.4)' }}
+                style={{ background: 'rgba(4,6,5,0.72)' }}
               />
               
               {/* Menu */}
@@ -221,6 +221,8 @@ function AvatarDropdownPortalComponent({
                   ),
                 }}
               >
+                <span aria-hidden className="pointer-events-none absolute -right-px -top-px h-2 w-2 border-r border-t border-bone-2" />
+                <span aria-hidden className="pointer-events-none absolute -bottom-px -left-px h-2 w-2 border-b border-l border-bone-2" />
                 {/* User info header */}
                 <div className="border-b border-line-dark p-4">
                   <div className="flex items-center gap-3">
@@ -236,16 +238,16 @@ function AvatarDropdownPortalComponent({
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="truncate text-sm font-semibold text-bone">{fullName || email}</p>
-                      <p className="mt-1 text-[13px] capitalize text-bone-2 sm:text-sm">{role?.replace(/_/g, ' ')}</p>
+                      <p className="type-novel truncate text-base text-bone">{fullName || email}</p>
+                      <p className="type-instrument mt-1 break-words text-bone-2">{role?.replace(/_/g, ' ')}</p>
                     </div>
                   </div>
                   
                   {/* Reward points badge */}
                   {rewardPoints > 0 && (
                     <div className="mt-3 flex items-center gap-2 border-t border-line-dark pt-3">
-                      <Trophy className="h-4 w-4 text-bone-2" />
-                      <span className="text-[13px] font-medium text-bone-2 sm:text-sm">{rewardPoints} reward points</span>
+                      <Trophy className="h-4 w-4 text-bone-2" aria-hidden />
+                      <span className="type-instrument text-bone-2">{rewardPoints} reward points</span>
                     </div>
                   )}
                 </div>

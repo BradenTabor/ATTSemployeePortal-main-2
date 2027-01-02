@@ -132,22 +132,28 @@ export default function AiAttendanceSummary({ startDate, endDate }: AiAttendance
   return (
     <div
       className={cn(
-        'rounded-xl border overflow-hidden',
+        'relative min-w-0 border bg-surface-1 text-bone',
         state.status === 'error'
-          ? 'border-red-500/20 bg-red-500/5'
-          : 'border-[#5EE898]/20 bg-gradient-to-br from-[#5EE898]/5 to-transparent'
+          ? 'border-danger/50'
+          : 'border-line-dark'
       )}
     >
-      <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-[#5EE898]/15 border border-[#5EE898]/25 flex items-center justify-center">
-            <Sparkles className="w-3.5 h-3.5 text-[#5EE898]" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-px text-bone-2">
+        <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+        <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+        <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+        <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+      </span>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-line-dark sm:px-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="w-8 h-8 shrink-0 border border-line-dark flex items-center justify-center">
+            <Sparkles className="w-4 h-4 text-blueprint" aria-hidden="true" />
           </div>
-          <span className="text-sm font-medium text-white">AI Attendance Summary</span>
+          <h2 className="type-novel text-lg text-bone">AI Attendance Summary</h2>
         </div>
         {state.status === 'success' && state.summary && (
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] text-white/40">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[11px] text-bone-2">
               {state.cached && 'Cached · '}
               {state.generatedAt ? formatTimeAgo(state.generatedAt) : ''}
             </span>
@@ -155,53 +161,53 @@ export default function AiAttendanceSummary({ startDate, endDate }: AiAttendance
               type="button"
               onClick={handleCopy}
               aria-label={copied ? 'Copied' : 'Copy summary'}
-              className="p-1.5 rounded-lg text-white/40 hover:text-white/70 hover:bg-white/5 transition-colors focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#5EE898]/50"
+              className="flex min-h-11 min-w-11 items-center justify-center border border-line-dark bg-surface-2 text-bone-2 hover:text-bone hover:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-4 h-4 text-bone" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
             </button>
             <button
               type="button"
               onClick={() => handleGenerate(true)}
               aria-label="Regenerate summary"
-              className="p-1.5 rounded-lg text-white/40 hover:text-white/70 hover:bg-white/5 transition-colors focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#5EE898]/50"
+              className="flex min-h-11 min-w-11 items-center justify-center border border-line-dark bg-surface-2 text-bone-2 hover:text-bone hover:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
             >
-              <RefreshCcw className="w-3.5 h-3.5" />
+              <RefreshCcw className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         )}
       </div>
 
-      <div className="px-4 py-3">
+      <div className="px-4 py-4 sm:px-5" aria-live="polite" aria-busy={state.status === 'loading'}>
         {state.status === 'idle' && (
           <div className="py-2">
-            <p className="text-sm text-gray-400 mb-3">
+            <p className="max-w-[68ch] text-sm text-bone-2 mb-4">
               Get a brief AI-generated summary of attendance trends for the selected range.
             </p>
             <button
               type="button"
               onClick={() => handleGenerate(false)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#5EE898]/20 border border-[#5EE898]/30 text-[#C8FFD4] text-sm font-medium hover:bg-[#5EE898]/30 transition-colors focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#5EE898]/50"
+              className="cta-ember cta-shape-leaf inline-flex min-h-11 items-center justify-center gap-2 border px-5 py-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
             >
-              <Sparkles className="w-4 h-4" />
+              <Sparkles className="w-4 h-4" aria-hidden="true" />
               Generate Summary
             </button>
           </div>
         )}
 
         {state.status === 'loading' && (
-          <div className="py-4 space-y-2">
-            <div className="h-3 w-full rounded-full bg-white/[0.06] overflow-hidden">
-              <div className="h-full w-1/3 rounded-full bg-[#5EE898]/40 animate-pulse" />
+          <div className="py-4 space-y-3" role="status">
+            <div className="h-3 w-full border border-line-dark bg-void overflow-hidden" aria-hidden="true">
+              <div className="h-full w-1/3 bg-bone/40 motion-safe:animate-pulse" />
             </div>
-            <p className="text-xs text-gray-500">Analyzing attendance data...</p>
+            <p className="font-mono text-[11px] text-bone-2">Analyzing attendance data...</p>
           </div>
         )}
 
         {state.status === 'success' && state.summary && (
           <div className="py-2">
-            <p className="text-sm text-white/90 whitespace-pre-wrap">{state.summary}</p>
+            <p className="max-w-[68ch] text-sm leading-relaxed text-bone whitespace-pre-wrap break-words">{state.summary}</p>
             {isStale && (
-              <p className="text-[10px] text-amber-400/80 mt-2">
+              <p className="mt-4 border-l border-blueprint pl-3 text-sm text-bone-2">
                 Summary may be outdated (over 24h). Use refresh to regenerate.
               </p>
             )}
@@ -209,17 +215,17 @@ export default function AiAttendanceSummary({ startDate, endDate }: AiAttendance
         )}
 
         {state.status === 'error' && (
-          <div className="py-2">
+          <div className="py-2" role="alert">
             <div className="flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
-              <div>
-                <p className="text-sm font-medium text-red-300">Failed to generate summary</p>
-                <p className="text-xs text-gray-400 mt-0.5">{state.error}</p>
+              <AlertCircle className="w-4 h-4 text-danger flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-danger">Failed to generate summary</p>
+                <p className="text-sm text-bone-2 mt-1 break-words">{state.error}</p>
                 {state.retryable && (
                   <button
                     type="button"
                     onClick={() => handleGenerate(true)}
-                    className="mt-2 text-xs font-medium text-[#5EE898] hover:text-[#C8FFD4] transition-colors"
+                    className="mt-3 min-h-11 border border-line-dark bg-surface-2 px-4 text-sm font-medium text-bone hover:border-bone-2 hover:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
                   >
                     Retry
                   </button>

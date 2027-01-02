@@ -1,5 +1,5 @@
 /**
- * CertExpirationWarnings — Certifications expiring in 0–30 (red), 31–60 (yellow), 61–90 (green) days.
+ * CertExpirationWarnings — Certifications expiring in 0–30, 31–60, and 61–90 days.
  */
 
 import { useQuery } from "@tanstack/react-query";
@@ -7,7 +7,6 @@ import { useMemo } from "react";
 import { Award, Loader2, AlertTriangle } from "lucide-react";
 import { supabase } from "../../lib/supabaseClient";
 import { useDashboardCardTheme } from "../../contexts/dashboardCardTheme";
-import WidgetHeader from "./WidgetHeader";
 import { differenceInDays } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 
@@ -22,8 +21,32 @@ interface CertRow {
   full_name?: string;
 }
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 text-bone-2">
+      <span className="absolute -left-px -top-px h-2 w-2 border-l border-t border-current" />
+      <span className="absolute -right-px -top-px h-2 w-2 border-r border-t border-current" />
+      <span className="absolute -bottom-px -left-px h-2 w-2 border-b border-l border-current" />
+      <span className="absolute -bottom-px -right-px h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
+function WidgetHeading() {
+  return (
+    <div className="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-line-dark pb-4">
+      <div className="flex min-w-0 items-start gap-3">
+        <Award className="mt-1 h-5 w-5 shrink-0 text-bone-2" aria-hidden />
+        <h3 className="type-novel text-[clamp(1.25rem,3vw,1.5rem)] text-bone">Certification <span className="type-editorial italic">expiration</span></h3>
+      </div>
+    </div>
+  );
+}
+
+const PANEL = "relative mx-auto w-full min-w-0 max-w-[1320px] border border-line-dark bg-surface-1 px-5 py-5 text-bone sm:px-8 sm:py-6";
+
 export default function CertExpirationWarnings() {
-  const { cardClass } = useDashboardCardTheme();
+  useDashboardCardTheme();
   const now = useMemo(() => toZonedTime(new Date(), TZ), []);
   const ninetyDaysFromNow = new Date(now);
   ninetyDaysFromNow.setDate(ninetyDaysFromNow.getDate() + 90);
@@ -73,10 +96,11 @@ export default function CertExpirationWarnings() {
 
   if (isLoading) {
     return (
-      <div className={`${cardClass} p-4`}>
-        <WidgetHeader title="Certification expiration" icon={Award} />
-        <div className="flex items-center justify-center py-6">
-          <Loader2 className="w-6 h-6 animate-spin text-rose-300/80" aria-hidden />
+      <div className={PANEL}>
+        <FrameTicks />
+        <WidgetHeading />
+        <div role="status" aria-label="Loading certification expiration" className="flex items-center justify-center bg-bone/10 py-6">
+          <Loader2 className="w-6 h-6 animate-spin text-bone-2 motion-reduce:animate-none" aria-hidden />
         </div>
       </div>
     );
@@ -84,11 +108,12 @@ export default function CertExpirationWarnings() {
 
   if (error) {
     return (
-      <div className={`${cardClass} p-4`}>
-        <WidgetHeader title="Certification expiration" icon={Award} />
-        <div className="flex items-center gap-2 py-4 text-red-300 text-sm">
-          <AlertTriangle className="w-5 h-5 flex-shrink-0" />
-          <span>{error.message}</span>
+      <div className={PANEL}>
+        <FrameTicks />
+        <WidgetHeading />
+        <div role="alert" className="flex min-w-0 items-center gap-2 border-l-2 border-danger py-4 pl-3 text-sm text-bone">
+          <AlertTriangle className="w-5 h-5 flex-shrink-0 text-danger" aria-hidden />
+          <span className="min-w-0 break-words">{error.message}</span>
         </div>
       </div>
     );
@@ -97,37 +122,39 @@ export default function CertExpirationWarnings() {
   const all = [...bands.red, ...bands.yellow, ...bands.green];
   if (all.length === 0) {
     return (
-      <div className={`${cardClass} p-4`}>
-        <WidgetHeader title="Certification expiration" icon={Award} />
-        <p className="text-sm text-white/80 py-4">No certifications expiring in the next 90 days.</p>
+      <div className={PANEL}>
+        <FrameTicks />
+        <WidgetHeading />
+        <p className="border border-dashed border-line-dark py-4 px-3 text-sm text-bone-2">No certifications expiring in the next 90 days.</p>
       </div>
     );
   }
 
   const bandClass = (r: CertRow) => {
     const days = differenceInDays(new Date(r.expires_at), now);
-    if (days <= 30) return "border-red-500/20 bg-red-500/5";
-    if (days <= 60) return "border-amber-500/20 bg-amber-500/5";
-    return "border-emerald-500/20 bg-emerald-500/5";
+    if (days <= 30) return "border-l-danger";
+    if (days <= 60) return "border-l-ember";
+    return "border-l-ink-3";
   };
 
   return (
-    <div className={`${cardClass} p-4`}>
-      <WidgetHeader title="Certification expiration" icon={Award} />
-      <ul className="space-y-2 max-h-56 overflow-y-auto">
+    <div className={PANEL}>
+      <FrameTicks />
+      <WidgetHeading />
+      <ul className="max-h-56 space-y-2 overflow-y-auto overscroll-contain">
         {all.map((r) => {
           const days = differenceInDays(new Date(r.expires_at), now);
           return (
             <li
               key={r.id}
-              className={`flex items-center gap-2 rounded-lg border p-2 ${bandClass(r)}`}
+              className={`flex min-w-0 items-start gap-3 border border-line-light bg-paper p-3 text-ink ${bandClass(r)}`}
             >
-              <Award className="w-4 h-4 text-white/60 flex-shrink-0" aria-hidden />
+              <Award className="mt-0.5 h-4 w-4 shrink-0 text-ink-2" aria-hidden />
               <div className="min-w-0 flex-1">
-                <div className="text-sm text-white/90 truncate">
+                <div className="break-words text-sm text-ink">
                   {r.full_name} — {r.certification_type_name}
                 </div>
-                <div className="text-xs text-white/50">
+                <div className="mt-1 font-mono text-[11px] leading-relaxed text-ink-2">
                   Expires {new Date(r.expires_at).toLocaleDateString()} ({days} days)
                 </div>
               </div>

@@ -328,13 +328,19 @@ function JobCreationFormComponent({
         initial={false}
         animate={{ opacity: 1, y: 0 }}
         onSubmit={handleSubmit}
-        className="min-w-0 space-y-4 bg-paper text-ink sm:space-y-6"
+        className="relative mx-auto w-full min-w-0 max-w-[1320px] space-y-4 border border-line-light bg-paper px-5 py-5 text-ink sm:space-y-6 sm:px-8 sm:py-8"
       >
+      <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-ink-2">
+        <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+        <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+        <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+        <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+      </span>
       {/* Header */}
       <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-line-light">
         <h3 id="job-form-title" className="type-novel flex min-w-0 items-center gap-2 text-xl font-semibold sm:text-2xl">
           <Briefcase className="w-4 h-4 sm:w-5 sm:h-5 text-ink flex-shrink-0" />
-          <span className="break-words">{isEditing ? 'Edit Job' : 'Create New Job'}</span>
+          <span className="break-words">{isEditing ? 'Edit' : 'Create New'} <em className="type-editorial">Job</em></span>
         </h3>
         <button
           type="button"
@@ -416,7 +422,7 @@ function JobCreationFormComponent({
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink pointer-events-none" />
+                <ChevronDown aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink pointer-events-none" />
               </div>
               {selectedSiteId && (
                 <p className="mt-1 text-xs text-ink-2">
@@ -449,7 +455,7 @@ function JobCreationFormComponent({
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink pointer-events-none" />
+                <ChevronDown aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink pointer-events-none" />
               </div>
               {selectedCrewId && selectedCrewDetails && (
                 <p className="mt-1 text-xs text-ink-2">
@@ -478,7 +484,7 @@ function JobCreationFormComponent({
               disabled={submitting}
               className="h-5 w-5 shrink-0 appearance-none rounded-none border border-line-light bg-paper checked:border-ember checked:bg-ember/10 checked:outline checked:outline-1 checked:outline-offset-[-5px] checked:outline-ember focus-visible:ring-2 focus-visible:ring-ember disabled:cursor-not-allowed disabled:border-dashed"
             />
-            <span className="text-xs sm:text-sm text-ink">Timeline Progress (Date-based)</span>
+            <span className="text-xs sm:text-sm">Timeline Progress (Date-based)</span>
           </label>
           <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-2 border border-line-light p-3 has-[:checked]:border-ember has-[:checked]:bg-ember/10 has-[:checked]:text-ember">
             <input
@@ -490,7 +496,7 @@ function JobCreationFormComponent({
               disabled={submitting}
               className="h-5 w-5 shrink-0 appearance-none rounded-none border border-line-light bg-paper checked:border-ember checked:bg-ember/10 checked:outline checked:outline-1 checked:outline-offset-[-5px] checked:outline-ember focus-visible:ring-2 focus-visible:ring-ember disabled:cursor-not-allowed disabled:border-dashed"
             />
-            <span className="text-xs sm:text-sm text-ink">Job Progress (Span-based)</span>
+            <span className="text-xs sm:text-sm">Job Progress (Span-based)</span>
           </label>
         </div>
         <p className="text-[11px] sm:text-xs text-ink-2 mt-0.5 sm:mt-1">
@@ -530,7 +536,7 @@ function JobCreationFormComponent({
                   disabled={submitting}
                   className="h-5 w-5 shrink-0 appearance-none rounded-none border border-line-light bg-paper checked:border-ember checked:bg-ember/10 checked:outline checked:outline-1 checked:outline-offset-[-5px] checked:outline-ember focus-visible:ring-2 focus-visible:ring-ember disabled:cursor-not-allowed disabled:border-dashed"
                 />
-                <span className="text-sm text-ink">Track by # of Spans</span>
+                <span className="text-sm">Track by # of Spans</span>
               </label>
               <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-2 border border-line-light p-3 has-[:checked]:border-ember has-[:checked]:bg-ember/10 has-[:checked]:text-ember">
                 <input
@@ -542,7 +548,7 @@ function JobCreationFormComponent({
                   disabled={submitting}
                   className="h-5 w-5 shrink-0 appearance-none rounded-none border border-line-light bg-paper checked:border-ember checked:bg-ember/10 checked:outline checked:outline-1 checked:outline-offset-[-5px] checked:outline-ember focus-visible:ring-2 focus-visible:ring-ember disabled:cursor-not-allowed disabled:border-dashed"
                 />
-                <span className="text-sm text-ink">Track by Total Feet</span>
+                <span className="text-sm">Track by Total Feet</span>
               </label>
             </div>
           </div>
@@ -722,7 +728,7 @@ function JobCreationFormComponent({
       </div>
 
       {/* Crew Selector */}
-      <div className={PAPER_WIDGET}>
+      <div className="min-w-0">
         <JobCrewSelector
           crewMembers={crewMembers}
           selectedIds={formData.crew_member_ids}

@@ -1,9 +1,7 @@
 /**
  * PinnedFavorites — "Quick access" shelf of the user's pinned destinations.
  *
- * Canopy edition: every destination renders as a LeafGlyph tile (Lucide icon
- * in a leaf slab) instead of raster art, so the shelf shares one silhouette
- * with NavCards and the admin tiles.
+ * ORBITAL edition: neutral destination tiles with hairlines and corner ticks.
  *
  * Behaviour retained:
  * - Pins persist via usePinnedFavorites (localStorage)
@@ -38,9 +36,18 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { getDeviceCapabilities } from '../../lib/mobilePerf';
 import { usePinnedFavorites, MAX_PINNED } from '../../hooks/usePinnedFavorites';
-import { LeafGlyph, type LeafTone } from '../canopy/LeafGlyph';
-import { Eyebrow } from '../canopy/Eyebrow';
-import { springSnappy } from '../../motion/presets';
+import { type LeafTone } from '../canopy/LeafGlyph';
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 // ============================================================================
 // THEME (kept for API compatibility — both render in Canopy tones)
@@ -116,11 +123,11 @@ const PinnedItem = memo(function PinnedItem({ item, onUnpin }: PinnedItemProps) 
 
   return (
     <motion.div
-      layout
-      initial={{ opacity: 0, scale: 0.96 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.96 }}
-      transition={{ layout: springSnappy, opacity: { duration: 0.2 }, scale: { duration: 0.2 } }}
+      layout={!caps.prefersReducedMotion}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: caps.prefersReducedMotion ? 0.1 : 0.2 }}
       className="group relative"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
@@ -128,51 +135,51 @@ const PinnedItem = memo(function PinnedItem({ item, onUnpin }: PinnedItemProps) 
     >
       <Link
         to={item.path}
-        className="relative flex items-center gap-3 overflow-hidden rounded-leaf-sm border border-bone-50/[0.1] bg-ink-950/60 px-3 py-2.5 transition-[border-color,background-color] duration-500 ease-canopy hover:border-verdant-400/50 hover:bg-ink-900/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-verdant-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 sm:px-3.5 sm:py-3"
+        className="relative flex items-center gap-3 overflow-hidden rounded-none border border-line-dark bg-surface-1 px-3 py-2.5 transition-colors duration-150 ease-canopy hover:border-ember/60 hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 sm:px-3.5 sm:py-3"
       >
-        <LeafGlyph tone={item.tone} size={40} className="transition-transform duration-500 ease-canopy group-hover:-rotate-3">
+        <FrameTicks />
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-line-dark bg-surface-2 text-bone-2">
           <Icon className="h-4 w-4" strokeWidth={2.2} />
-        </LeafGlyph>
+        </span>
 
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-bone-50">{item.label}</span>
+          <span className="block truncate text-sm font-semibold text-bone-2">{item.label}</span>
           {item.description && !caps.isMobile && (
-            <span className="mt-0.5 block truncate text-[11px] text-bone-400">{item.description}</span>
+            <span className="mt-0.5 block truncate text-[11px] text-bone-2">{item.description}</span>
           )}
         </span>
 
         <ArrowUpRight
-          className="h-4 w-4 shrink-0 text-bone-50/30 transition-all duration-300 ease-canopy group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-verdant-300"
+          className="h-4 w-4 shrink-0 text-bone-2 motion-reduce:transform-none motion-reduce:transition-none transition-colors duration-300 ease-canopy motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5 group-hover:text-bone-2"
           aria-hidden
         />
 
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-x-3 bottom-0 h-px origin-left scale-x-0 bg-[linear-gradient(90deg,#3DDC84,#B8FF7A)] transition-transform duration-500 ease-canopy group-hover:scale-x-100"
-        />
       </Link>
 
       {/* Pin badge */}
       <span
         aria-hidden
-        className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-ink-950 bg-[linear-gradient(135deg,#B8FF7A,#3DDC84)] shadow-[0_4px_10px_-2px_rgba(61,220,132,0.6)]"
+        className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-none border border-line-dark bg-surface-2 "
       >
-        <Pin className="h-2.5 w-2.5 text-ink-950" strokeWidth={2.6} />
+        <Pin className="h-2.5 w-2.5 text-bone" strokeWidth={2.6} />
       </span>
 
       {/* Unpin overlay */}
       <AnimatePresence>
         {showUnpin && (
           <motion.div
+            key="unpin-overlay"
+            transition={{ duration: 0.1 }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-10 flex items-center justify-center rounded-leaf-sm bg-ink-950/90 backdrop-blur-sm"
+            className="absolute inset-0 z-10 flex items-center justify-center rounded-none border border-line-dark bg-surface-1"
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
             }}
           >
+            <FrameTicks />
             <button
               type="button"
               onClick={(e) => {
@@ -181,7 +188,7 @@ const PinnedItem = memo(function PinnedItem({ item, onUnpin }: PinnedItemProps) 
                 onUnpin();
                 setShowUnpin(false);
               }}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-red-400/40 bg-red-500/15 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-red-200 transition-colors hover:bg-red-500/25"
+              className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember inline-flex min-h-11 items-center gap-1.5 rounded-none border border-danger/40 bg-danger/10 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.15em] text-danger transition-colors hover:bg-danger/10"
             >
               <PinOff className="h-3 w-3" aria-hidden />
               Unpin
@@ -193,7 +200,7 @@ const PinnedItem = memo(function PinnedItem({ item, onUnpin }: PinnedItemProps) 
                 e.stopPropagation();
                 setShowUnpin(false);
               }}
-              className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-bone-50/10 text-bone-300 transition-colors hover:bg-bone-50/20"
+              className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-none bg-surface-2 text-bone-2 transition-colors hover:bg-surface-2"
             >
               <span className="sr-only">Cancel</span>
               <X className="h-3 w-3" aria-hidden />
@@ -219,23 +226,25 @@ const SuggestedPinItem = memo(function SuggestedPinItem({ item, onPin }: Suggest
   return (
     <motion.button
       type="button"
-      initial={{ opacity: 0, scale: 0.94 }}
-      animate={{ opacity: 1, scale: 1 }}
-      whileTap={{ scale: 0.97 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      whileTap={{ opacity: 0.8 }}
+      transition={{ duration: 0.1 }}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
         onPin();
         if ('vibrate' in navigator) navigator.vibrate(5);
       }}
-      className="group flex min-w-[148px] items-center gap-2.5 rounded-leaf-xs border border-bone-50/[0.1] bg-ink-950/60 px-3 py-2.5 text-left transition-[border-color,background-color] duration-500 ease-canopy hover:border-lime-400/50 hover:bg-ink-900/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-verdant-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950"
+      className="group relative flex min-h-11 min-w-0 items-center gap-2.5 rounded-none border border-line-dark bg-surface-1 px-3 py-2.5 text-left transition-colors duration-150 ease-canopy hover:border-ember/60 hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950"
       aria-label={`Pin ${item.label} to quick access`}
     >
-      <LeafGlyph tone={item.tone} size={30}>
+      <FrameTicks />
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-line-dark bg-surface-2 text-bone-2">
         <Icon className="h-3.5 w-3.5" strokeWidth={2.2} />
-      </LeafGlyph>
-      <span className="truncate text-xs font-medium text-bone-100">{item.label}</span>
-      <Pin className="ml-auto h-3 w-3 shrink-0 text-bone-50/30 transition-colors group-hover:text-lime-300" aria-hidden />
+      </span>
+      <span className="truncate text-xs font-medium text-bone-2">{item.label}</span>
+      <Pin className="ml-auto h-3 w-3 shrink-0 text-bone-2 transition-colors group-hover:text-bone-2" aria-hidden />
     </motion.button>
   );
 });
@@ -252,15 +261,16 @@ interface EmptyPinnedStateProps {
 const EmptyPinnedState = memo(function EmptyPinnedState({ suggestedItems, onPinItem }: EmptyPinnedStateProps) {
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-3 rounded-leaf-xs border border-lime-400/25 bg-lime-500/[0.06] px-3.5 py-2.5">
-        <Pin className="h-3.5 w-3.5 shrink-0 text-lime-300" aria-hidden />
-        <p className="font-mono text-[10px] uppercase tracking-[0.15em] leading-relaxed text-lime-200/80">
-          <span className="text-lime-100">Add shortcuts</span> · tap below to pin, or long-press in All Tools
+      <div className="relative flex items-center gap-3 rounded-none border border-line-dark bg-surface-2 px-3.5 py-2.5">
+        <FrameTicks />
+        <Pin className="h-3.5 w-3.5 shrink-0 text-bone-2" aria-hidden />
+        <p className="font-mono text-[11px] uppercase tracking-[0.15em] leading-relaxed text-bone-2">
+          <span className="text-bone-2">Add shortcuts</span> · tap below to pin, or long-press in All Tools
         </p>
       </div>
 
       {suggestedItems.length > 0 && (
-        <div className="-mx-1 flex gap-2.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {suggestedItems.slice(0, 4).map((item) => (
             <SuggestedPinItem key={item.id} item={item} onPin={() => onPinItem(item.id)} />
           ))}
@@ -317,17 +327,17 @@ function PinnedFavoritesComponent({ showTitle = true }: PinnedFavoritesProps) {
   if (pinnedItems.length === 0 && !showTitle) return null;
 
   return (
-    <div className="space-y-3 sm:space-y-4">
+    <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-3 sm:space-y-4">
       {showTitle && (
         <div className="flex items-center justify-between gap-3 px-1">
-          <Eyebrow tone="lime" rule={false}>
+          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">
             <span className="inline-flex items-center gap-2">
               <Pin className="h-3 w-3" aria-hidden />
-              Quick access
+              Quick <span className="type-editorial-alt normal-case text-base">access</span>
             </span>
-          </Eyebrow>
+          </span>
           {pinnedItems.length > 0 && (
-            <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-bone-400">
+            <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-bone-2">
               {pinnedItems.length}/{MAX_PINNED}
             </span>
           )}

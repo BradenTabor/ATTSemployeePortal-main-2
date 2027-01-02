@@ -46,8 +46,10 @@ function CellInner({ cell, index }: { cell: KpiCell; index: number }) {
   const hot = cell.alert && cell.display > 0;
   return (
     <>
+      <span aria-hidden className="pointer-events-none absolute -right-px -top-px h-2 w-2 border-r border-t border-bone-2" />
+      <span aria-hidden className="pointer-events-none absolute -bottom-px -left-px h-2 w-2 border-b border-l border-bone-2" />
       <div className="flex items-start justify-between">
-        <span className="type-instrument text-[13px] text-bone-2">
+        <span className="type-instrument text-[11px] text-bone-2">
           {String(index + 1).padStart(2, '0')}
           {cell.qualifier && <span> / {cell.qualifier}</span>}
         </span>
@@ -58,7 +60,7 @@ function CellInner({ cell, index }: { cell: KpiCell; index: number }) {
       <div className="mt-2 sm:mt-3">
         <div className="min-h-7 sm:min-h-10">
           {cell.loading ? (
-            <div className="h-7 w-16 bg-surface-3 sm:h-10" />
+            <div className="h-7 w-16 bg-bone/15 sm:h-10" />
           ) : (
             <p className={`type-numeric leading-none text-bone [overflow-wrap:anywhere] ${cell.display >= 10000 ? 'text-[1.25rem] sm:text-[2rem]' : 'text-[clamp(1.625rem,7vw,1.875rem)] sm:text-[2.5rem]'}`}>
               {cell.display.toLocaleString()}
@@ -89,7 +91,7 @@ export default function AdminKpiBand({ pendingRequests, pendingRequestsLoading =
   ];
 
   return (
-    <div className={`grid grid-cols-2 gap-3 xl:grid-cols-4 ${reduce ? '' : 'anim-stagger'}`}>
+    <div className={`mx-auto grid w-full min-w-0 max-w-[1320px] grid-cols-2 gap-3 xl:grid-cols-4 ${reduce ? '' : 'anim-stagger'}`}>
       {cells.map((cell, i) => (
         <div key={cell.key} className="min-w-0">
           {cell.to ? (

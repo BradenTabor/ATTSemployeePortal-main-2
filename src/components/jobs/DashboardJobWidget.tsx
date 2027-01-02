@@ -1,5 +1,5 @@
 import { memo, useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Briefcase,
   ChevronDown,
@@ -35,6 +35,7 @@ interface JobWidgetCardProps {
 }
 
 function JobWidgetCard({ job, defaultExpanded = false }: JobWidgetCardProps) {
+  const reduceMotion = useReducedMotion();
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const isSpanBased = job.tracking_type === 'job_progress';
   
@@ -67,54 +68,55 @@ function JobWidgetCard({ job, defaultExpanded = false }: JobWidgetCardProps) {
   // Never show exceeded for span-based jobs
   const isExceeded = !isSpanBased && progress.status === 'exceeded';
 
-  // Card styling - span-based jobs use blue accent, never red
+  // Neutral frame with a danger signal for timeline overruns.
   const cardColors = isSpanBased
-    ? 'border-blue-500/20 from-[#0B100D] via-[#040605] to-[#040605]'
+    ? 'border-line-dark'
     : isExceeded
-      ? 'border-red-500/30 from-[#132308] via-[#040605] to-[#040605]'
-      : 'border-emerald-500/20 from-[#0B100D] via-[#040605] to-[#040605]';
+      ? 'border-danger/40'
+      : 'border-line-dark';
 
   return (
     <motion.div
-      layout
+      layout={!reduceMotion}
       className={cn(
-        'rounded-leaf-sm border bg-gradient-to-br overflow-hidden transition-colors',
+        'relative min-w-0 rounded-none border bg-surface-1 text-bone overflow-hidden transition-colors motion-reduce:transition-none',
         cardColors
       )}
     >
+      <FrameTicks />
       {/* Header - Always visible with progress bar */}
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full p-4 text-left"
+        className="min-h-11 w-full p-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
       >
         <div className="flex items-start justify-between gap-3 mb-3">
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Briefcase 
                 className={cn(
                   'w-4 h-4',
-                  isExceeded && !isSpanBased && 'text-red-400'
+                  isExceeded && !isSpanBased && 'text-danger'
                 )}
                 style={{
-                  color: isSpanBased ? 'rgb(141, 181, 42)' : isExceeded ? undefined : 'rgb(47, 164, 90)'
+                  color: isExceeded ? 'var(--danger)' : 'var(--bone-2)'
                 }}
               />
-              <h4 className="font-semibold text-white truncate">{job.job_name}</h4>
+              <h4 className="type-novel min-w-0 flex-1 text-lg text-bone break-words">{job.job_name}</h4>
               {isSpanBased && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-semibold border border-blue-500/40 bg-blue-500/10 text-blue-200">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-none font-mono text-[11px] border border-line-dark bg-surface-2 text-bone-2">
                   SPAN
                 </span>
               )}
             </div>
             {job.job_location && (
-              <p className="flex items-center gap-1.5 text-xs text-white/50 mt-1">
+              <p className="flex items-center gap-1.5 text-xs text-bone-2 mt-1">
                 <MapPin className="w-3 h-3" />
                 <span className="truncate">{job.job_location}</span>
               </p>
             )}
           </div>
           <ChevronDown className={cn(
-            'w-4 h-4 text-white/40 transition-transform',
+            'w-4 h-4 text-bone-2 transition-transform motion-reduce:transition-none',
             isExpanded && 'rotate-180'
           )} />
         </div>
@@ -123,37 +125,39 @@ function JobWidgetCard({ job, defaultExpanded = false }: JobWidgetCardProps) {
         {isSpanBased && spanProgress && spanProgressColors ? (
           // Span-based progress
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className={cn('font-medium', spanProgressColors.text)}>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className={cn('font-medium', 'text-bone')}>
                 {spanProgress.percentage}%
               </span>
-              <span className="text-white/50">
+              <span className="text-bone-2">
                 {formatSpanProgressLabel(spanProgress)}
               </span>
             </div>
             <div className={cn(
-              'relative w-full h-2 rounded-full overflow-hidden',
-              spanProgressColors.bg
+              'relative w-full h-2 rounded-none overflow-hidden',
+              'bg-surface-2'
             )}>
               <motion.div
-                initial={{ width: 0 }}
+                initial={false}
                 animate={{ width: `${spanProgress.percentage}%` }}
-                transition={{ duration: 0.6, ease: 'easeOut' }}
+                transition={{ duration: reduceMotion ? 0 : 0.15 }}
                 className={cn(
-                  'absolute inset-y-0 left-0 rounded-full bg-gradient-to-r',
-                  spanProgressColors.gradient
+                  'absolute inset-y-0 left-0 rounded-none ',
+                  'bg-bone'
                 )}
               />
             </div>
           </div>
         ) : (
           // Timeline-based progress
+          <div className="[&_*]:!rounded-none [&_*]:!bg-none [&_*]:!shadow-none [&_[class*='bg-']]:!bg-surface-2 [&_[class*='text-']]:!text-bone-2 [&_[class*='border-']]:!border-line-dark [&_[class*='absolute']]:!bg-bone [&_*]:motion-reduce:!transform-none [&_*]:motion-reduce:!animate-none">
           <JobProgressBar
             startDate={job.start_date}
             endDate={job.end_date}
             size="sm"
             showExceededBadge={false}
           />
+          </div>
         )}
       </button>
 
@@ -161,18 +165,18 @@ function JobWidgetCard({ job, defaultExpanded = false }: JobWidgetCardProps) {
       <AnimatePresence>
         {isExpanded && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            initial={false}
+            animate={reduceMotion ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.15 }}
             className="overflow-hidden"
           >
-            <div className="px-4 pb-4 space-y-3 border-t border-white/5 pt-3">
+            <div className="px-4 pb-4 space-y-3 border-t border-line-dark pt-3">
               {/* Timeline exceeded warning - only for timeline-based jobs */}
               {!isSpanBased && isExceeded && (
-                <div className="flex items-center gap-2 p-2 rounded-lg bg-red-500/10 border border-red-500/20">
-                  <AlertTriangle className="w-4 h-4 text-red-400" />
-                  <span className="text-xs text-red-400">
+                <div className="flex items-center gap-2 p-2 rounded-none bg-danger/10 border border-danger/40">
+                  <AlertTriangle className="w-4 h-4 text-danger" />
+                  <span className="text-xs text-danger">
                     {formatProgressLabel(progress)}
                   </span>
                 </div>
@@ -180,9 +184,9 @@ function JobWidgetCard({ job, defaultExpanded = false }: JobWidgetCardProps) {
 
               {/* Span progress info for span-based jobs */}
               {isSpanBased && spanProgress && (
-                <div className="flex items-center gap-2 p-2 rounded-lg bg-blue-500/10 border border-blue-500/20">
-                  <Target className="w-4 h-4 text-blue-400" />
-                  <span className="text-xs text-blue-300">
+                <div className="flex items-center gap-2 p-2 rounded-none bg-surface-2 border border-line-dark">
+                  <Target className="w-4 h-4 text-bone-2" />
+                  <span className="text-xs text-bone-2">
                     {spanProgress.remaining > 0 
                       ? `${spanProgress.remaining.toLocaleString()} ${spanProgress.metricLabel} remaining`
                       : spanProgress.total > 0 
@@ -194,15 +198,15 @@ function JobWidgetCard({ job, defaultExpanded = false }: JobWidgetCardProps) {
 
               {/* Timeline - only for timeline-based jobs */}
               {!isSpanBased && (
-                <div className="flex items-center gap-2 text-xs text-white/50">
-                  <Calendar className="w-3.5 h-3.5 text-emerald-400/60" />
+                <div className="flex items-center gap-2 text-xs text-bone-2">
+                  <Calendar className="w-3.5 h-3.5 text-bone-2" />
                   <span>{formatDateRange(job.start_date, job.end_date)}</span>
                 </div>
               )}
 
               {/* Description */}
               {job.job_description && (
-                <p className="text-xs text-white/60 line-clamp-2">
+                <p className="text-xs text-bone-2 line-clamp-2">
                   {job.job_description}
                 </p>
               )}
@@ -210,12 +214,12 @@ function JobWidgetCard({ job, defaultExpanded = false }: JobWidgetCardProps) {
               {/* Milestones */}
               {job.milestones && job.milestones.length > 0 && (
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-1.5 text-white/50">
-                      <Target className="w-3.5 h-3.5 text-emerald-400/60" />
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="flex items-center gap-1.5 text-bone-2">
+                      <Target className="w-3.5 h-3.5 text-bone-2" />
                       Milestones
                     </span>
-                    <span className="text-emerald-400">
+                    <span className="text-bone-2">
                       {milestoneProgress.completed}/{milestoneProgress.total}
                     </span>
                   </div>
@@ -226,20 +230,20 @@ function JobWidgetCard({ job, defaultExpanded = false }: JobWidgetCardProps) {
                         className="flex items-center gap-2 text-xs"
                       >
                         {milestone.is_completed ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-bone-2" />
                         ) : (
-                          <Circle className="w-3.5 h-3.5 text-white/30" />
+                          <Circle className="w-3.5 h-3.5 text-bone-2" />
                         )}
                         <span className={cn(
                           'truncate',
-                          milestone.is_completed ? 'text-white/50 line-through' : 'text-white/80'
+                          milestone.is_completed ? 'text-bone-2 line-through' : 'text-bone'
                         )}>
                           {milestone.title}
                         </span>
                       </div>
                     ))}
                     {job.milestones.length > 3 && (
-                      <p className="text-xs text-white/40 pl-5">
+                      <p className="text-xs text-bone-2 pl-5">
                         +{job.milestones.length - 3} more
                       </p>
                     )}
@@ -262,16 +266,17 @@ function DashboardJobWidgetComponent({
   // Loading skeleton
   if (loading) {
     return (
-      <div className="rounded-leaf border border-emerald-500/20 bg-[#0B100D]/80 p-5 space-y-4">
+      <div className="relative min-w-0 border border-line-dark bg-surface-1 p-5 text-bone space-y-4">
+        <FrameTicks />
         <div className="flex items-center gap-2">
-          <Briefcase className="w-4 h-4 text-emerald-300" />
-          <div className="h-3 w-32 bg-white/10 rounded-full animate-pulse" />
+          <Briefcase className="w-4 h-4 text-bone-2" />
+          <div className="h-3 w-32 bg-bone/20 rounded-none motion-safe:animate-pulse" />
         </div>
         <div className="space-y-3">
           {Array.from({ length: 2 }).map((_, i) => (
             <div
               key={i}
-              className="rounded-leaf-sm border border-white/5 bg-white/5 h-24 animate-pulse"
+              className="rounded-none border border-line-dark bg-bone/15 h-24 motion-safe:animate-pulse"
             />
           ))}
         </div>
@@ -282,8 +287,8 @@ function DashboardJobWidgetComponent({
   // Error state
   if (error) {
     return (
-      <div className="rounded-leaf border border-red-500/20 bg-[#132308]/80 p-5">
-        <div className="flex items-center gap-2 text-red-400">
+      <div role="alert" className="relative border border-danger/40 bg-surface-1 p-5 text-danger">
+        <div className="flex items-center gap-2 text-danger">
           <AlertTriangle className="w-4 h-4" />
           <span className="text-sm">{error}</span>
         </div>
@@ -297,15 +302,16 @@ function DashboardJobWidgetComponent({
   }
 
   return (
-    <div className="rounded-leaf border border-emerald-500/20 bg-[#0B100D]/80 p-5 space-y-4">
-      <div className="flex items-center justify-between">
+    <div className="relative min-w-0 border border-line-dark bg-surface-1 p-5 text-bone space-y-4">
+      <FrameTicks />
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Briefcase className="w-4 h-4 text-emerald-300" />
-          <p className="text-xs uppercase text-emerald-200/70 font-mono font-medium tracking-[0.14em]">
-            Your Assigned Jobs
+          <Briefcase className="w-4 h-4 text-bone-2" />
+          <p className="type-novel text-lg text-bone">
+            Your Assigned <em className="type-editorial normal-case text-base">Jobs</em>
           </p>
         </div>
-        <span className="text-xs text-emerald-400 font-semibold">
+        <span className="font-mono text-[11px] text-bone-2">
           {jobs.length} active
         </span>
       </div>
@@ -320,6 +326,17 @@ function DashboardJobWidgetComponent({
         ))}
       </div>
     </div>
+  );
+}
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+    </span>
   );
 }
 

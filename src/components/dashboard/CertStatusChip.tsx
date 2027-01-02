@@ -44,7 +44,7 @@ export function CertStatusChip() {
   if (isLoading) {
     return (
       <span
-        className="inline-block h-5 w-16 rounded-full animate-pulse bg-white/10"
+        className="inline-block h-11 w-24 border border-line-dark bg-bone/15"
         aria-hidden
       />
     );
@@ -57,10 +57,10 @@ export function CertStatusChip() {
       <Link
         to="/profile"
         state={{ scrollToCertifications: true }}
-        className="inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-red-500/20 border border-red-500/30 text-red-300 hover:bg-red-500/30 transition-colors"
+        className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-none border px-3 py-2 transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none border-danger text-bone hover:bg-danger/10"
       >
-        <Award className="w-2 h-2 sm:w-2.5 sm:h-2.5" />
-        <span className="text-[8px] sm:text-[9px] font-semibold">
+        <Award className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        <span className="type-instrument">
           {status.expired} Expired
         </span>
       </Link>
@@ -72,10 +72,10 @@ export function CertStatusChip() {
       <Link
         to="/profile"
         state={{ scrollToCertifications: true }}
-        className="inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-300 hover:bg-amber-500/30 transition-colors"
+        className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-none border px-3 py-2 transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none border-ember text-ember hover:bg-ember/10"
       >
-        <Award className="w-2 h-2 sm:w-2.5 sm:h-2.5" />
-        <span className="text-[8px] sm:text-[9px] font-semibold">
+        <Award className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        <span className="type-instrument">
           {status.expiring} Expiring
         </span>
       </Link>
@@ -86,10 +86,11 @@ export function CertStatusChip() {
     <Link
       to="/profile"
       state={{ scrollToCertifications: true }}
-      className="inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/30 transition-colors"
+      className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-none border px-3 py-2 transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none border-line-dark text-bone-2 hover:border-bone-2 hover:bg-surface-2"
     >
-      <Award className="w-2 h-2 sm:w-2.5 sm:h-2.5" />
-      <span className="text-[8px] sm:text-[9px] font-semibold">Certs OK</span>
+      <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" />
+      <Award className="h-3.5 w-3.5 shrink-0" aria-hidden />
+      <span className="type-instrument">Certs OK</span>
     </Link>
   );
 }

@@ -8,16 +8,15 @@ import { useAnnouncementTracking } from "../../hooks/useAnnouncementTracking";
 import { AnnouncementDetailModal } from "../AnnouncementDetailModal";
 import { CollectPointsButton } from "../CollectPointsButton";
 import { isRewardEligible } from "../../hooks/useAnnouncementRewards";
-import { canopy } from "../../lib/glass";
-import { Eyebrow } from "../canopy/Eyebrow";
+
 import { EASE_CANOPY } from "../../motion/presets";
 
 /**
- * FeaturedAnnouncementSection - Ultra Premium announcement section for dashboard hero area
- * 
+ * FeaturedAnnouncementSection — framed dashboard broadcast.
+ *
  * Features:
  * - Prominent placement directly below header
- * - Luxurious glass-morphism design with emerald theme
+ * - Opaque ORBITAL panel with hairlines and corner ticks
  * - Animated entrance and micro-interactions
  * - Quick-view modal for full announcement
  * - Optimized for both mobile and desktop
@@ -81,35 +80,36 @@ function FeaturedAnnouncementSectionComponent() {
 
   const header = (
     <div className="mb-3 flex items-center justify-between gap-3 px-1">
-      <Eyebrow tone="verdant" rule={false}>
+      <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">
         <span className="inline-flex items-center gap-2">
           <Megaphone className="h-3 w-3" aria-hidden />
           Broadcast · latest
         </span>
-      </Eyebrow>
+      </span>
       <button
         type="button"
         onClick={handleViewAll}
-        className="tap-44 group relative inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.15em] text-bone-300 transition-colors hover:text-verdant-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-verdant-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 rounded"
+        className="tap-44 group relative inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.15em] text-bone-2 transition-colors hover:text-ember focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 rounded-none"
       >
         View all
-        <ArrowUpRight className="h-3 w-3 transition-transform duration-300 ease-canopy group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+        <ArrowUpRight className="h-3 w-3 motion-reduce:transform-none motion-reduce:transition-none transition-transform duration-300 ease-canopy motion-safe:group-motion-safe:group-hover:translate-x-0.5" aria-hidden />
       </button>
     </div>
   );
 
   if (isLoading) {
     return (
-      <div className="relative">
+      <div className="relative min-w-0 w-full max-w-[1320px] mx-auto">
         {header}
-        <div className={`${canopy.instrument} animate-pulse p-5 sm:p-6`} aria-busy>
+        <div className={`relative min-w-0 overflow-hidden rounded-none border border-line-dark bg-surface-1 motion-safe:animate-pulse p-5 sm:p-6`} aria-busy>
+          <FrameTicks />
           <div className="flex items-center gap-2">
-            <div className="h-5 w-14 rounded-full bg-verdant-500/20" />
-            <div className="h-3 w-28 rounded bg-bone-50/[0.08]" />
+            <div className="h-5 w-14 rounded-none bg-bone/20" />
+            <div className="h-3 w-28 rounded-none bg-surface-2" />
           </div>
-          <div className="mt-4 h-7 w-3/4 rounded bg-bone-50/[0.1]" />
-          <div className="mt-3 h-3 w-full rounded bg-bone-50/[0.06]" />
-          <div className="mt-2 h-3 w-2/3 rounded bg-bone-50/[0.06]" />
+          <div className="mt-4 h-7 w-3/4 rounded-none bg-surface-2" />
+          <div className="mt-3 h-3 w-full rounded-none bg-surface-2" />
+          <div className="mt-2 h-3 w-2/3 rounded-none bg-surface-2" />
         </div>
       </div>
     );
@@ -117,14 +117,15 @@ function FeaturedAnnouncementSectionComponent() {
 
   if (!latestAnnouncement) {
     return (
-      <div className="relative">
+      <div className="relative min-w-0 w-full max-w-[1320px] mx-auto">
         {header}
-        <div className={`${canopy.instrument} p-8 text-center`}>
-          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-leaf-xs border border-bone-50/[0.1] bg-ink-950/70">
-            <Bell className="h-5 w-5 text-bone-400" aria-hidden />
+        <div className={`relative min-w-0 overflow-hidden rounded-none border border-line-dark bg-surface-1 p-8 text-center`}>
+          <FrameTicks />
+          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-none border border-line-dark bg-ink-950/70">
+            <Bell className="h-5 w-5 text-bone-2" aria-hidden />
           </span>
-          <p className="type-display text-lg text-bone-200">Quiet canopy</p>
-          <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.15em] text-bone-500">No announcements yet</p>
+          <p className="type-novel text-lg text-bone-2">Quiet <span className="type-editorial-alt">canopy</span></p>
+          <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.15em] text-bone-2">No announcements yet</p>
         </div>
       </div>
     );
@@ -137,14 +138,14 @@ function FeaturedAnnouncementSectionComponent() {
 
   return (
     <>
-      <div className="relative">
+      <div className="relative min-w-0 w-full max-w-[1320px] mx-auto">
         {header}
 
         <motion.article
           ref={trackingRef}
-          initial={enableAnimations ? { opacity: 0, y: 16, filter: 'blur(8px)' } : false}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          transition={{ duration: 0.8, ease: EASE_CANOPY, delay: 0.05 }}
+          initial={enableAnimations ? { opacity: 0 } : false}
+          animate={{ opacity: 1 }}
+          transition={{ duration: enableAnimations ? 0.45 : 0.1, ease: EASE_CANOPY, delay: 0.05 }}
           onClick={handleOpenModal}
           role="button"
           tabIndex={0}
@@ -155,32 +156,23 @@ function FeaturedAnnouncementSectionComponent() {
             }
           }}
           aria-label={`Open announcement: ${latestAnnouncement.title}`}
-          className={`${canopy.instrument} group cursor-pointer transition-[border-color,transform] duration-500 ease-canopy hover:-translate-y-0.5 hover:border-verdant-400/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-verdant-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950`}
+          className={`relative min-w-0 overflow-hidden rounded-none border border-line-dark bg-surface-1 group cursor-pointer transition-colors duration-150 ease-canopy hover:border-ember/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950`}
         >
-          {/* Bloom */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -left-16 -top-24 h-56 w-56 rounded-full bg-verdant-400/20 blur-3xl transition-opacity duration-700 group-hover:opacity-80"
-          />
-          {/* Sheen sweep */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 -translate-x-full bg-[linear-gradient(105deg,transparent_35%,rgba(244,247,242,0.06)_50%,transparent_65%)] transition-transform duration-[1400ms] ease-canopy group-hover:translate-x-full"
-          />
+          <FrameTicks />
 
           <div className="relative p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className={canopy.pillLive}>
+              <span className="inline-flex items-center gap-1.5 border border-ember/50 bg-ember/10 px-2 py-1 text-ember">
                 <Sparkles className="h-3 w-3" aria-hidden />
-                <span className="font-mono text-[10px] uppercase tracking-[0.18em]">New</span>
+                <span className="font-mono text-[11px] uppercase tracking-[0.18em]">New</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-bone-400">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.15em] text-bone-2">
                 <Clock className="h-3 w-3" aria-hidden />
                 {formatDate(displayDate)}
               </span>
             </div>
 
-            <h4 className="type-display mt-4 text-balance text-[1.5rem] leading-[1.05] text-bone-50 sm:text-[1.9rem] md:text-[2.2rem]">
+            <h4 className="type-novel mt-4 text-balance text-[1.5rem] leading-[1.05] text-bone-2 sm:text-[1.9rem] md:text-[2.2rem]">
               {latestAnnouncement.title}
             </h4>
 
@@ -190,8 +182,8 @@ function FeaturedAnnouncementSectionComponent() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.25 }}
-                className={`mt-3 max-w-2xl text-pretty text-sm leading-relaxed text-bone-300 sm:text-[15px] ${isExpanded ? '' : 'line-clamp-2'}`}
+                transition={{ duration: enableAnimations ? 0.25 : 0.1 }}
+                className={`mt-3 max-w-2xl text-pretty text-sm leading-relaxed text-bone-2 sm:text-[15px] ${isExpanded ? '' : 'line-clamp-2'}`}
               >
                 {isExpanded ? latestAnnouncement.message : messagePreview}
               </motion.p>
@@ -204,23 +196,23 @@ function FeaturedAnnouncementSectionComponent() {
                   e.stopPropagation();
                   setIsExpanded((v) => !v);
                 }}
-                className="tap-44 relative mt-2 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.15em] text-verdant-300/80 transition-colors hover:text-verdant-200"
+                className="tap-44 relative mt-2 min-h-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.15em] text-bone-2 transition-colors hover:text-ember"
               >
                 {isExpanded ? 'Show less' : 'Read more'}
-                <motion.span animate={{ rotate: isExpanded ? 180 : 0 }} transition={{ duration: 0.3 }} className="flex">
+                <motion.span animate={enableAnimations ? { rotate: isExpanded ? 180 : 0 } : { opacity: 1 }} transition={{ duration: enableAnimations ? 0.15 : 0 }} className="flex">
                   <ChevronDown className="h-3 w-3" aria-hidden />
                 </motion.span>
               </button>
             )}
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-bone-50/[0.08] pt-4">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line-dark pt-4">
               <div className="flex min-w-0 items-center gap-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-leaf-xs bg-[linear-gradient(135deg,#8DF5A8,#1F7A44)] font-display text-xs font-semibold text-ink-950">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-none border border-line-dark bg-surface-2 font-display text-xs font-semibold text-bone">
                   {author.charAt(0).toUpperCase()}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-xs font-medium text-bone-100">{author}</span>
-                  <span className="mt-0.5 flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.18em] text-bone-500">
+                  <span className="block truncate text-xs font-medium text-bone-2">{author}</span>
+                  <span className="mt-0.5 flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.18em] text-bone-2">
                     <User className="h-2.5 w-2.5" aria-hidden />
                     Originator
                   </span>
@@ -236,20 +228,15 @@ function FeaturedAnnouncementSectionComponent() {
                     isClaimable={true}
                   />
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-bone-300 transition-colors group-hover:text-verdant-200">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.15em] text-bone-2 transition-colors group-hover:text-bone-2">
                     Read
-                    <ArrowUpRight className="h-3 w-3 transition-transform duration-300 ease-canopy group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+                    <ArrowUpRight className="h-3 w-3 motion-reduce:transform-none motion-reduce:transition-none transition-transform duration-300 ease-canopy motion-safe:group-motion-safe:group-hover:translate-x-0.5" aria-hidden />
                   </span>
                 )}
               </div>
             </div>
           </div>
 
-          {/* Bottom vein */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-x-5 bottom-0 h-px origin-left scale-x-0 bg-[linear-gradient(90deg,#3DDC84,#B8FF7A)] transition-transform duration-700 ease-canopy group-hover:scale-x-100 sm:inset-x-6"
-          />
         </motion.article>
       </div>
 
@@ -265,3 +252,15 @@ function FeaturedAnnouncementSectionComponent() {
 
 export const FeaturedAnnouncementSection = memo(FeaturedAnnouncementSectionComponent);
 export default FeaturedAnnouncementSection;
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+

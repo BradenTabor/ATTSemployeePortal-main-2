@@ -111,13 +111,19 @@ function CollapsibleSectionComponent({
   return (
     <section
       className={cn(
-        'rounded-leaf border border-[#1F7A44]/40 bg-[#0B100D]/85 overflow-hidden transition-all',
+        'relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone',
         className
       )}
     >
+      <span aria-hidden className="pointer-events-none absolute inset-0 text-bone-2">
+        <span className="absolute -left-px -top-px h-2 w-2 border-l border-t border-current" />
+        <span className="absolute -right-px -top-px h-2 w-2 border-r border-t border-current" />
+        <span className="absolute -bottom-px -left-px h-2 w-2 border-b border-l border-current" />
+        <span className="absolute -bottom-px -right-px h-2 w-2 border-b border-r border-current" />
+      </span>
       {/* Header - clickable toggle area */}
       <div className="p-4 md:p-6">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             id={toggleId}
             type="button"
@@ -127,25 +133,25 @@ function CollapsibleSectionComponent({
             aria-controls={contentId}
             aria-label={isOpen ? `Collapse ${title}` : `Expand ${title}`}
             className={cn(
-              'flex-1 flex items-center gap-3 text-left',
-              'focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]',
-              'rounded-lg -m-2 p-2 transition-colors hover:bg-white/5'
+              'flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left',
+              'focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-void',
+              'rounded-none -m-2 p-2 transition-colors duration-150 hover:bg-surface-2 motion-reduce:transition-none'
             )}
           >
             {/* Icon */}
             {icon && (
-              <div className="flex-shrink-0 w-8 h-8 md:w-10 md:h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center border border-line-dark text-bone-2 md:h-10 md:w-10 [&_svg]:text-bone-2">
                 {icon}
               </div>
             )}
 
             {/* Title and subtitle */}
             <div className="flex-1 min-w-0">
-              <h3 className="text-base md:text-lg font-bold text-white flex items-center gap-2">
+              <h3 className="type-novel flex items-center gap-2 break-words text-lg text-bone md:text-xl">
                 {title}
               </h3>
               {subtitle && (
-                <p className="text-xs text-white/60 mt-0.5 line-clamp-1">
+                <p className="mt-1 text-sm leading-relaxed text-bone-2">
                   {subtitle}
                 </p>
               )}
@@ -154,11 +160,11 @@ function CollapsibleSectionComponent({
             {/* Chevron indicator - CSS transform for better performance */}
             <div
               className={cn(
-                'w-5 h-5 text-white/40 flex-shrink-0 will-change-transform',
+                'w-5 h-5 text-bone-2 flex-shrink-0 will-change-transform',
                 shouldAnimate ? 'transition-transform duration-200' : ''
               )}
               style={{
-                transform: `rotate(${isOpen ? 180 : 0}deg)`,
+                transform: shouldAnimate ? `rotate(${isOpen ? 180 : 0}deg)` : undefined,
               }}
             >
               <ChevronDown
@@ -170,7 +176,7 @@ function CollapsibleSectionComponent({
 
           {/* Optional header action (e.g., "View all" link) */}
           {headerAction && (
-            <div className="flex-shrink-0 ml-2">{headerAction}</div>
+            <div className="shrink-0 ml-2 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_button]:min-h-11">{headerAction}</div>
           )}
         </div>
       </div>
@@ -179,6 +185,7 @@ function CollapsibleSectionComponent({
       <AnimatePresence initial={false} mode="sync">
         {isOpen && (
           <motion.div
+            key={contentId}
             id={contentId}
             role="region"
             aria-labelledby={toggleId}
