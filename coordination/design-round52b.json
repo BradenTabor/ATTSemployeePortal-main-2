@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "concurrency": 2,
+  "contract": "coordination/design-contract-r50.md",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "typecheck"
+      ]
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "lint"
+      ]
+    },
+    {
+      "name": "unit",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "unit"
+      ]
+    },
+    {
+      "name": "build",
+      "argv": [
+        "bash",
+        "scripts/design/check.sh",
+        "build"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "admin-comps-r52b",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 52b expansion (smaller jobs): restyle admin components (notification test, compliance export, crew manager/selector, collapsible section, safety points leaderboard, user rewards detail modal) to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r50.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/pages/admin/AdminDashboard.tsx (reference), and every file listed in outputs first.\n\nEdit ONLY the files listed in outputs.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface panels + hairline separation, warm paper for tables/forms, 4-corner ticks, .type-novel + italic accent heading, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only primary CTA leaf), neutral secondary buttons, blueprint info only, verdant status dots ONLY (no lime/emerald/green fills/pills/active tabs), danger errors, dashed disabled, square corners; NO gradients/glow/rounded-xl/rounded-2xl/full pills/backdrop-blur.\n2) Tables/lists: paper rows or hairline dark rows; square hairline status chips readable contrast; selects/dates square with inset ChevronDown pr-9; modals/drawers opaque + ticks + hairline; loading skeletons lit; empty/error states; mobile 390x844 card reflow 44px targets no overflow; shared max-w-[1320px] px-5 sm:px-8.\n3) Remove duplicate inner page-title heading if DashboardLayout also renders one; one editorial H1 per view.\n4) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/filter logic exactly; no data/logic changes; reduced-motion.\nIMPORTANT: run typecheck FIRST, fix immediately, then lint, then build. One pass each; do not loop. If a check fails due to an unrelated file, report it rather than editing outside outputs.\nReport in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r50.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/admin/AdminNotificationTest.tsx",
+        "src/components/admin/ComplianceDataExportPanel.tsx",
+        "src/components/admin/CrewManager.tsx",
+        "src/components/admin/CrewMemberSelector.tsx",
+        "src/components/admin/GoldCollapsibleSection.tsx",
+        "src/components/admin/SafetyPointsLeaderboard.tsx",
+        "src/components/admin/UserRewardsDetailModal.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx"
+      ],
+      "outputs": [
+        "src/components/admin/AdminNotificationTest.tsx",
+        "src/components/admin/ComplianceDataExportPanel.tsx",
+        "src/components/admin/CrewManager.tsx",
+        "src/components/admin/CrewMemberSelector.tsx",
+        "src/components/admin/GoldCollapsibleSection.tsx",
+        "src/components/admin/SafetyPointsLeaderboard.tsx",
+        "src/components/admin/UserRewardsDetailModal.tsx"
+      ]
+    },
+    {
+      "id": "pages-rewards-r52b",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 52b expansion (smaller jobs): restyle My Points and Rewards Store pages to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r50.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/pages/admin/AdminDashboard.tsx (reference), and every file listed in outputs first.\n\nEdit ONLY the files listed in outputs.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface panels + hairline separation, warm paper for tables/forms, 4-corner ticks, .type-novel + italic accent heading, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only primary CTA leaf), neutral secondary buttons, blueprint info only, verdant status dots ONLY (no lime/emerald/green fills/pills/active tabs), danger errors, dashed disabled, square corners; NO gradients/glow/rounded-xl/rounded-2xl/full pills/backdrop-blur.\n2) Tables/lists: paper rows or hairline dark rows; square hairline status chips readable contrast; selects/dates square with inset ChevronDown pr-9; modals/drawers opaque + ticks + hairline; loading skeletons lit; empty/error states; mobile 390x844 card reflow 44px targets no overflow; shared max-w-[1320px] px-5 sm:px-8.\n3) Remove duplicate inner page-title heading if DashboardLayout also renders one; one editorial H1 per view.\n4) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/filter logic exactly; no data/logic changes; reduced-motion.\nIMPORTANT: run typecheck FIRST, fix immediately, then lint, then build. One pass each; do not loop. If a check fails due to an unrelated file, report it rather than editing outside outputs.\nReport in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r50.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/pages/MyPointsPage.tsx",
+        "src/pages/RewardsStorePage.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/pages/MyPointsPage.test.tsx"
+      ],
+      "outputs": [
+        "src/pages/MyPointsPage.tsx",
+        "src/pages/RewardsStorePage.tsx"
+      ]
+    },
+    {
+      "id": "profile-chrome-r52b",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 52b expansion (smaller jobs): restyle announcement/greeting/profile chrome components, image cropper, error boundary, mechanic collapsible section, training overlay/study guide to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r50.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/pages/admin/AdminDashboard.tsx (reference), and every file listed in outputs first.\n\nEdit ONLY the files listed in outputs.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface panels + hairline separation, warm paper for tables/forms, 4-corner ticks, .type-novel + italic accent heading, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only primary CTA leaf), neutral secondary buttons, blueprint info only, verdant status dots ONLY (no lime/emerald/green fills/pills/active tabs), danger errors, dashed disabled, square corners; NO gradients/glow/rounded-xl/rounded-2xl/full pills/backdrop-blur.\n2) Tables/lists: paper rows or hairline dark rows; square hairline status chips readable contrast; selects/dates square with inset ChevronDown pr-9; modals/drawers opaque + ticks + hairline; loading skeletons lit; empty/error states; mobile 390x844 card reflow 44px targets no overflow; shared max-w-[1320px] px-5 sm:px-8.\n3) Remove duplicate inner page-title heading if DashboardLayout also renders one; one editorial H1 per view.\n4) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/filter logic exactly; no data/logic changes; reduced-motion.\nIMPORTANT: run typecheck FIRST, fix immediately, then lint, then build. One pass each; do not loop. If a check fails due to an unrelated file, report it rather than editing outside outputs.\nReport in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r50.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/AnnouncementAlert.tsx",
+        "src/components/AnnouncementCard.tsx",
+        "src/components/GreetingHeader.tsx",
+        "src/components/ProfileBar.tsx",
+        "src/components/ProfileQuickAccess.tsx",
+        "src/components/RecentlySynced.tsx",
+        "src/components/OfflineQueuePanel.tsx",
+        "src/components/profile/ImageCropper.tsx",
+        "src/components/layout/ErrorBoundary.tsx",
+        "src/components/mechanic/EmberCollapsibleSection.tsx",
+        "src/components/content/PowerSafeTrainingOverlay.tsx",
+        "src/components/content/StudyGuideProse.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "tests/unit/components/offline/OfflineQueuePanel.test.tsx",
+        "tests/unit/components/offline/RecentlySynced.test.tsx"
+      ],
+      "outputs": [
+        "src/components/AnnouncementAlert.tsx",
+        "src/components/AnnouncementCard.tsx",
+        "src/components/GreetingHeader.tsx",
+        "src/components/ProfileBar.tsx",
+        "src/components/ProfileQuickAccess.tsx",
+        "src/components/RecentlySynced.tsx",
+        "src/components/OfflineQueuePanel.tsx",
+        "src/components/profile/ImageCropper.tsx",
+        "src/components/layout/ErrorBoundary.tsx",
+        "src/components/mechanic/EmberCollapsibleSection.tsx",
+        "src/components/content/PowerSafeTrainingOverlay.tsx",
+        "src/components/content/StudyGuideProse.tsx"
+      ]
+    },
+    {
+      "id": "admin-parts-r52b",
+      "agent": "codex",
+      "model": "gpt-6.1-sol",
+      "type": "build",
+      "tier": "mid",
+      "prompt": "Round 52b expansion (smaller jobs): restyle AdminPartsFixesOverview and admin-parts-fixes helpers/constants to ATTS CANOPY/ORBITAL. Read coordination/design-contract-r50.md, docs/design/design-system.md, docs/design/tokens.json, src/index.css, src/pages/admin/AdminDashboard.tsx (reference), and every file listed in outputs first.\n\nEdit ONLY the files listed in outputs.\n\n1) Replace ALL legacy styling with CANOPY/ORBITAL: near-black void/surface panels + hairline separation, warm paper for tables/forms, 4-corner ticks, .type-novel + italic accent heading, mono labels 11px, ember #FF3D00 active/selected/primary (tinted outline selection; solid ember only primary CTA leaf), neutral secondary buttons, blueprint info only, verdant status dots ONLY (no lime/emerald/green fills/pills/active tabs), danger errors, dashed disabled, square corners; NO gradients/glow/rounded-xl/rounded-2xl/full pills/backdrop-blur.\n2) Tables/lists: paper rows or hairline dark rows; square hairline status chips readable contrast; selects/dates square with inset ChevronDown pr-9; modals/drawers opaque + ticks + hairline; loading skeletons lit; empty/error states; mobile 390x844 card reflow 44px targets no overflow; shared max-w-[1320px] px-5 sm:px-8.\n3) Remove duplicate inner page-title heading if DashboardLayout also renders one; one editorial H1 per view.\n4) Keep EVERY hook/query/mutation/handler/id/aria/testid/route/filter logic exactly; no data/logic changes; reduced-motion.\nIMPORTANT: run typecheck FIRST, fix immediately, then lint, then build. One pass each; do not loop. If a check fails due to an unrelated file, report it rather than editing outside outputs.\nReport in 3 bullets or fewer.",
+      "context": [
+        "coordination/design-contract-r50.md",
+        "docs/design/design-system.md",
+        "docs/design/tokens.json",
+        "src/index.css",
+        "tailwind.config.js",
+        "src/motion/presets.ts",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "coordination/ORCHESTRATOR.md",
+        "coordination/HANDOFF.md",
+        "coordination/TASK.md",
+        "package.json",
+        "tests/vitest.config.ts",
+        "src/components/admin/AdminSegmentedControl.tsx",
+        "src/pages/admin/AdminDashboard.tsx",
+        "src/components/admin/AdminNotificationTest.tsx",
+        "src/components/admin/ComplianceDataExportPanel.tsx",
+        "src/components/admin/CrewManager.tsx",
+        "src/components/admin/CrewMemberSelector.tsx",
+        "src/components/admin/GoldCollapsibleSection.tsx",
+        "src/components/admin/SafetyPointsLeaderboard.tsx",
+        "src/components/admin/UserRewardsDetailModal.tsx",
+        "tests/unit/components/JSADuplicatePrecedence.integration.test.tsx",
+        "src/pages/admin/AdminPartsFixesOverview.tsx",
+        "src/pages/admin/admin-parts-fixes/constants.tsx",
+        "src/pages/admin/admin-parts-fixes/helpers.ts",
+        "src/pages/admin/admin-parts-fixes/index.ts"
+      ],
+      "outputs": [
+        "src/pages/admin/AdminPartsFixesOverview.tsx",
+        "src/pages/admin/admin-parts-fixes/constants.tsx",
+        "src/pages/admin/admin-parts-fixes/helpers.ts",
+        "src/pages/admin/admin-parts-fixes/index.ts"
+      ]
+    }
+  ]
+}
