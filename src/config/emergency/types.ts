@@ -212,6 +212,12 @@ export interface EAPMetadata {
 // ---- Complete EAP Config ----
 
 export interface EmergencyActionPlanConfig {
+  /**
+   * False while site, contacts, roles and equipment are placeholders. The page
+   * then shows only 911, live GPS and the general response steps. Set true only
+   * after every name, phone number, address and location is confirmed real.
+   */
+  siteDataVerified: boolean;
   metadata: EAPMetadata;
   site: SiteInfo;
   contacts: EmergencyContacts;

@@ -24,6 +24,7 @@ interface ActionStepsProps {
 }
 
 function getContact(config: EmergencyActionPlanConfig, key: string) {
+  if (!config.siteDataVerified) return null;
   switch (key) {
     case 'siteSuper':
       return config.contacts.siteSuper;
@@ -124,6 +125,9 @@ export default function ActionSteps({ protocol, config }: ActionStepsProps) {
         </div>
         <div className={`bg-gradient-to-b from-slate-800 to-slate-800/90 border border-slate-700/80 rounded-xl p-5 ${CARD_SHADOW}`}>
           <ul className="space-y-3 text-sm">
+            {!config.siteDataVerified && (
+              <li className="text-slate-300">Call your foreman or supervisor, then the ATTS safety officer.</li>
+            )}
             {protocol.contactPriority
               .filter((k) => k !== '911' && k !== 'utility')
               .map((key) => {
@@ -225,38 +229,40 @@ export default function ActionSteps({ protocol, config }: ActionStepsProps) {
       )}
 
       {/* Step 4: Hospital */}
-      <motion.div className="space-y-2" variants={stepVariants} initial="hidden" animate="visible" custom={stepIdx++}>
-        <div className="flex items-center gap-3">
-          <StepBadge step={protocol.call911 ? 4 : 3} />
-          <h3 className="text-sm font-bold text-red-300 uppercase tracking-wider">
-            Nearest hospital
-          </h3>
-        </div>
-        <div className={`bg-gradient-to-b from-slate-800 to-slate-800/90 border border-slate-700/80 rounded-xl p-5 ${CARD_SHADOW}`}>
-          <p className="text-white font-medium text-sm mb-1">
-            {config.site.nearestHospital.name}
-          </p>
-          <p className="text-slate-400 text-sm mb-3">
-            {config.site.nearestHospital.address}
-          </p>
-          {getTelUri(config.site.nearestHospital.phone) && (
-            <a
-              href={getTelUri(config.site.nearestHospital.phone)!}
-              className={`
-                tap-44 relative inline-flex items-center gap-2
-                text-red-300 hover:text-red-200 font-semibold text-sm
-                underline underline-offset-2 decoration-red-400/40 hover:decoration-red-300/60
-                transition-colors
-                ${FOCUS_RING}
-              `}
-              aria-label={`Call ${config.site.nearestHospital.name}`}
-            >
-              <span aria-hidden="true">📞</span>
-              {config.site.nearestHospital.phone}
-            </a>
-          )}
-        </div>
-      </motion.div>
+      {config.siteDataVerified && (
+        <motion.div className="space-y-2" variants={stepVariants} initial="hidden" animate="visible" custom={stepIdx++}>
+          <div className="flex items-center gap-3">
+            <StepBadge step={protocol.call911 ? 4 : 3} />
+            <h3 className="text-sm font-bold text-red-300 uppercase tracking-wider">
+              Nearest hospital
+            </h3>
+          </div>
+          <div className={`bg-gradient-to-b from-slate-800 to-slate-800/90 border border-slate-700/80 rounded-xl p-5 ${CARD_SHADOW}`}>
+            <p className="text-white font-medium text-sm mb-1">
+              {config.site.nearestHospital.name}
+            </p>
+            <p className="text-slate-400 text-sm mb-3">
+              {config.site.nearestHospital.address}
+            </p>
+            {getTelUri(config.site.nearestHospital.phone) && (
+              <a
+                href={getTelUri(config.site.nearestHospital.phone)!}
+                className={`
+                  tap-44 relative inline-flex items-center gap-2
+                  text-red-300 hover:text-red-200 font-semibold text-sm
+                  underline underline-offset-2 decoration-red-400/40 hover:decoration-red-300/60
+                  transition-colors
+                  ${FOCUS_RING}
+                `}
+                aria-label={`Call ${config.site.nearestHospital.name}`}
+              >
+                <span aria-hidden="true">📞</span>
+                {config.site.nearestHospital.phone}
+              </a>
+            )}
+          </div>
+        </motion.div>
+      )}
 
       <PostIncidentChecklist config={config} />
     </section>

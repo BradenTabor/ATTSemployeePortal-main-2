@@ -88,10 +88,11 @@ export default function EmergencyActionPlan() {
         >
           <PanicPath
             site={config.site}
+            siteDataVerified={config.siteDataVerified}
             liveLocation={liveLocation}
             locationStatus={locationStatus}
             onShowTriage={handleShowTriage}
-            onShowSupervisor={handleShowSupervisor}
+            onShowSupervisor={config.siteDataVerified ? handleShowSupervisor : undefined}
             onRetryLocation={refetchLocation}
           />
         </motion.div>
@@ -166,15 +167,21 @@ export default function EmergencyActionPlan() {
         </AnimatePresence>
 
         {/* ── ROLES AND EQUIPMENT ── */}
-        <div className="space-y-10 mt-10">
-          <div className="border-t border-stone-700/60" />
-          <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-40px' }} custom={0}>
-            <EmergencyRoles config={config} />
-          </motion.div>
-          <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-40px' }} custom={1}>
-            <EquipmentList equipment={config.equipment} />
-          </motion.div>
-        </div>
+        {config.siteDataVerified ? (
+          <div className="space-y-10 mt-10">
+            <div className="border-t border-stone-700/60" />
+            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-40px' }} custom={0}>
+              <EmergencyRoles config={config} />
+            </motion.div>
+            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-40px' }} custom={1}>
+              <EquipmentList equipment={config.equipment} />
+            </motion.div>
+          </div>
+        ) : (
+          <p className="mt-10 rounded-xl border border-stone-700/60 p-5 text-sm leading-relaxed text-slate-300" role="note">
+            Site contacts, muster point and AED locations are not set up in the portal yet. Ask your foreman where they are before work starts.
+          </p>
+        )}
       </div>
     </DashboardLayout>
   );

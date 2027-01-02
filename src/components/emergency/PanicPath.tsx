@@ -12,6 +12,8 @@ const LAYERED_SHADOW_LG = 'shadow-[0_2px_6px_rgba(0,0,0,0.3),0_12px_36px_rgba(0,
 
 interface PanicPathProps {
   site: SiteInfo;
+  /** Site directions are shown only once confirmed real. */
+  siteDataVerified?: boolean;
   liveLocation?: LiveLocation | null;
   locationStatus?: 'idle' | 'loading' | 'success' | 'error' | 'denied' | 'unsupported';
   onShowTriage: () => void;
@@ -21,6 +23,7 @@ interface PanicPathProps {
 
 export default function PanicPath({
   site,
+  siteDataVerified = false,
   liveLocation,
   locationStatus = 'idle',
   onShowTriage,
@@ -124,12 +127,14 @@ export default function PanicPath({
 
           <div className="bg-gradient-to-b from-red-950/70 to-red-950/50 border border-red-800/30 rounded-xl px-4 py-3 mt-2">
             <p className="text-red-200 text-sm font-medium leading-relaxed">
-              &quot;{site.emergencyAccess.instructions}&quot;
+              {siteDataVerified
+                ? `"${site.emergencyAccess.instructions}"`
+                : 'Give the road name and nearest cross street, mile marker or landmark. Send someone to the road to flag down the ambulance.'}
             </p>
           </div>
         </div>
 
-        {site.text911Available && (
+        {siteDataVerified && site.text911Available && (
           <div className="bg-[rgba(4,6,5,0.6)] border-t border-slate-700/60 px-5 py-3">
             <p className="text-slate-300 text-xs leading-relaxed">
               <span aria-hidden="true" className="mr-1.5">💬</span>
