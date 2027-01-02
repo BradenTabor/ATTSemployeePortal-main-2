@@ -2,10 +2,8 @@ import { memo, useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { useModalOverlay } from "../../hooks/useModalOverlay";
-import { glass } from "../../lib/glass";
 import {
   AlertTriangle,
-  CheckCircle2,
   Edit3,
   Users,
   CloudRain,
@@ -85,12 +83,24 @@ function formatDateTime(iso: string | null | undefined) {
   });
 }
 
-const sectionCard = `${glass.subtle} p-4`;
+const sectionCard = "min-w-0 border border-line-light bg-paper p-4 text-ink [overflow-wrap:anywhere]";
+const primaryAction = "inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-4 py-2 text-sm font-semibold text-void transition-colors hover:border-bone hover:bg-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-3 motion-reduce:transition-none";
+
+function FrameTicks() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </div>
+  );
+}
 
 function SectionHeader({
   icon: Icon,
   label,
-  accent = "text-emerald-300",
+  accent = "text-ink-2",
   count,
 }: {
   icon: React.ComponentType<{ className?: string }>;
@@ -99,13 +109,13 @@ function SectionHeader({
   count?: number;
 }) {
   return (
-    <div className="flex items-center gap-2 mb-3 pb-2 border-b border-white/[0.06]">
+    <div className="flex items-center gap-2 mb-3 pb-2 border-b border-line-light">
       <Icon className={`w-4 h-4 ${accent}`} />
-      <h3 className="text-xs uppercase text-white/50 font-mono font-medium tracking-[0.14em]">
+      <h3 className="text-[11px] uppercase text-ink-2 font-mono font-medium tracking-[0.14em]">
         {label}
       </h3>
       {count != null && (
-        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/10 text-white/50 font-medium">
+        <span className="border border-line-light px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-ink-2">
           {count}
         </span>
       )}
@@ -200,12 +210,12 @@ export function JsaPhotoSection({ paths }: { paths: string[] }) {
         <SectionHeader
           icon={ImageIcon}
           label="Paper JSA Photos"
-          accent="text-emerald-300"
+          accent="text-ink-2"
           count={paths.length}
         />
         {loading ? (
-          <div className="flex items-center gap-2 text-sm text-white/40">
-            <Loader2 className="w-4 h-4 animate-spin" />
+          <div className="flex min-h-20 items-center gap-2 border border-line-light bg-paper-3 p-4 text-sm text-ink-2">
+            <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" />
             Loading photos...
           </div>
         ) : (
@@ -217,7 +227,8 @@ export function JsaPhotoSection({ paths }: { paths: string[] }) {
                   key={path}
                   type="button"
                   onClick={() => url && openLightbox(url)}
-                  className="rounded-lg overflow-hidden border border-white/10 bg-black/40 w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 hover:border-emerald-500/30 transition-colors cursor-pointer"
+                  disabled={!url}
+                  className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-none border border-line-light bg-paper-3 transition-colors hover:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:border-dashed motion-reduce:transition-none sm:h-24 sm:w-24"
                 >
                   {url ? (
                     <img
@@ -226,8 +237,9 @@ export function JsaPhotoSection({ paths }: { paths: string[] }) {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <ImageIcon className="w-5 h-5 text-white/20" />
+                    <div className="flex h-full w-full flex-col items-center justify-center gap-1 p-1">
+                      <ImageIcon className="w-5 h-5 text-ink-2" aria-hidden />
+                      <span className="font-mono text-[11px] text-ink-2">Unavailable</span>
                     </div>
                   )}
                 </button>
@@ -242,7 +254,7 @@ export function JsaPhotoSection({ paths }: { paths: string[] }) {
           role="dialog"
           aria-modal="true"
           aria-label="Paper JSA photo (full size)"
-          className="fixed inset-0 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+          className="fixed inset-0 flex items-center justify-center bg-void/[0.96] px-5 py-20 sm:px-8"
           onClick={(e) => e.target === e.currentTarget && closeLightbox()}
           onKeyDown={(e) => {
             if (e.key !== "Tab") return;
@@ -261,11 +273,12 @@ export function JsaPhotoSection({ paths }: { paths: string[] }) {
             }
           }}
         >
+          <FrameTicks />
           <button
             ref={lightboxCloseRef}
             type="button"
             onClick={closeLightbox}
-            className="absolute top-4 right-4 p-2 rounded-full bg-black/60 text-white/80 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-none border border-line-dark bg-surface-1 text-bone-2 transition-colors hover:border-bone hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none sm:right-8"
             aria-label="Close photo"
           >
             <X className="w-5 h-5" />
@@ -274,7 +287,7 @@ export function JsaPhotoSection({ paths }: { paths: string[] }) {
             src={expandedUrl}
             alt="Paper JSA page (full size)"
             tabIndex={0}
-            className="max-w-full max-h-full object-contain rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+            className="max-h-full max-w-full rounded-none border border-line-dark bg-paper object-contain focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
             onClick={(e) => e.stopPropagation()}
           />
         </div>, document.body
@@ -323,13 +336,13 @@ export const JsaDetailModal = memo(function JsaDetailModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-      className="fixed inset-0 flex items-end sm:items-center justify-center"
+      transition={{ duration: prefersReducedMotion ? 0.15 : 0.45 }}
+      className="fixed inset-0 flex items-center justify-center px-5 py-5 sm:px-8 sm:py-8"
       style={{ zIndex }}
       aria-hidden
     >
       <motion.div
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 bg-void/[0.72]"
         onClick={onClose}
         aria-hidden
       />
@@ -346,35 +359,34 @@ export const JsaDetailModal = memo(function JsaDetailModal({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={
           prefersReducedMotion
-            ? { duration: 0.2 }
-            : { type: "spring", damping: 28, stiffness: 300 }
+            ? { duration: 0.15 }
+            : { duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }
         }
-        className={`relative z-10 w-full max-w-3xl max-h-[92vh] sm:max-h-[85vh] flex flex-col rounded-t-2xl sm:rounded-leaf-sm overflow-hidden mx-0 sm:mx-4 ${glass.elevated}`}
+        className="relative z-10 flex max-h-[calc(100dvh-2.5rem)] w-full min-w-0 max-w-[1320px] flex-col overflow-hidden rounded-none border border-line-dark bg-void text-bone shadow-[0_24px_80px_rgba(0,0,0,0.55)] sm:max-h-[calc(100dvh-4rem)]"
         onClick={(e) => e.stopPropagation()}
       >
+        <FrameTicks />
         {/* Sticky header */}
-        <div className="sticky top-0 z-10 bg-gray-800 border-b border-white/[0.06] px-5 sm:px-6 py-4">
-          <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3 sm:hidden" />
-
+        <div className="relative z-10 shrink-0 border-b border-line-dark bg-surface-1 px-5 py-5 [overflow-wrap:anywhere] sm:px-8">
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
-                <div className="p-1.5 rounded-lg bg-blue-500/10 border border-blue-500/20">
-                  <FileText className="w-4 h-4 text-blue-300" aria-hidden />
+                <div className="hidden shrink-0 border border-line-dark bg-surface-2 p-2 sm:block">
+                  <FileText className="w-4 h-4 text-bone-2" aria-hidden />
                 </div>
                 <div className="min-w-0">
                   <h2
                     id="jsa-detail-modal-title"
-                    className="text-lg sm:text-xl font-bold text-white truncate"
+                    className="type-novel break-words text-[clamp(1.25rem,3vw,2rem)] leading-tight text-bone"
                   >
-                    {jsa.work_location || "N/A"}
+                    <span className="font-editorial italic">{jsa.work_location || "N/A"}</span>
                   </h2>
                 </div>
               </div>
-              <p className="text-xs text-white/40 font-mono">
+              <p className="mt-2 font-mono text-[11px] leading-relaxed text-bone-2">
                 {formatDateTime(jsa.created_at)}
                 {jsa.circuit_number && (
-                  <span className="text-white/30">
+                  <span className="text-bone-2">
                     {" "}
                     · Circuit {jsa.circuit_number}
                   </span>
@@ -384,28 +396,28 @@ export const JsaDetailModal = memo(function JsaDetailModal({
 
             <div className="flex items-center gap-2 flex-shrink-0">
               <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                className={`inline-flex min-h-8 items-center gap-1.5 rounded-none border px-2 py-1 font-mono text-[11px] ${
                   status === "draft"
-                    ? "border-yellow-500/40 bg-yellow-500/15 text-yellow-200"
-                    : "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
+                    ? "border-dashed border-line-dark text-bone-2"
+                    : "border-line-dark text-bone"
                 }`}
               >
                 {status === "draft" ? (
                   <Edit3 className="w-3 h-3" aria-hidden />
                 ) : (
-                  <CheckCircle2 className="w-3 h-3" aria-hidden />
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" aria-hidden />
                 )}
                 {status === "draft" ? "Draft" : "Complete"}
               </span>
               {jsa.submission_type === "paper" && (
-                <span className="hidden sm:inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-200">
+                <span className="hidden min-h-8 items-center rounded-none border border-line-dark px-2 py-1 font-mono text-[11px] text-bone-2 sm:inline-flex">
                   Paper
                 </span>
               )}
               <button
                 type="button"
                 onClick={onClose}
-                className="p-2 rounded-xl hover:bg-white/10 text-white/50 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line-dark text-bone-2 transition-colors hover:border-bone hover:bg-surface-3 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
@@ -415,13 +427,13 @@ export const JsaDetailModal = memo(function JsaDetailModal({
         </div>
 
         {/* Scrollable content */}
-        <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-5">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain bg-paper-2 px-5 py-5 text-ink [overflow-wrap:anywhere] sm:px-8">
           {/* Action bar */}
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex flex-wrap items-center gap-2 border-b border-line-light pb-5">
             <button
               type="button"
               onClick={() => onEdit(jsa)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 hover:border-emerald-400/50 focus-visible:ring-2 focus-visible:ring-emerald-400/40 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 outline-none transition-all active:scale-[0.98]"
+              className={primaryAction}
             >
               <Edit3 className="w-3.5 h-3.5" aria-hidden />
               Edit
@@ -430,7 +442,7 @@ export const JsaDetailModal = memo(function JsaDetailModal({
               <button
                 type="button"
                 onClick={onDuplicate}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs font-medium text-amber-300 hover:bg-amber-500/20 hover:border-amber-400/50 focus-visible:ring-2 focus-visible:ring-amber-400/40 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 outline-none transition-all active:scale-[0.98]"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-line-light bg-paper px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-paper-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
               >
                 <Copy className="w-3.5 h-3.5" aria-hidden />
                 Duplicate
@@ -442,10 +454,10 @@ export const JsaDetailModal = memo(function JsaDetailModal({
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className={sectionCard}>
               <SectionHeader icon={Calendar} label="Job Details" />
-              <p className="text-[10px] uppercase text-white/40 mb-1">
+              <p className="text-[11px] font-mono uppercase text-ink-2 mb-1">
                 Job Date
               </p>
-              <p className="text-sm font-medium text-white mb-3">
+              <p className="text-sm font-medium text-ink mb-3">
                 {jsa.job_date
                   ? new Date(jsa.job_date).toLocaleDateString("en-US", {
                       year: "numeric",
@@ -454,20 +466,20 @@ export const JsaDetailModal = memo(function JsaDetailModal({
                     })
                   : "—"}
               </p>
-              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/[0.05]">
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-line-light">
                 <div>
-                  <p className="text-[10px] text-white/40 flex items-center gap-1">
+                  <p className="text-[11px] font-mono text-ink-2 flex items-center gap-1">
                     <Clock className="w-3 h-3" /> Call In
                   </p>
-                  <p className="text-sm font-medium text-white">
+                  <p className="text-sm font-medium text-ink">
                     {jsa.call_in_time || "—"}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-white/40 flex items-center gap-1">
+                  <p className="text-[11px] font-mono text-ink-2 flex items-center gap-1">
                     <Clock className="w-3 h-3" /> Call Out
                   </p>
-                  <p className="text-sm font-medium text-white">
+                  <p className="text-sm font-medium text-ink">
                     {jsa.call_out_time || "—"}
                   </p>
                 </div>
@@ -475,29 +487,29 @@ export const JsaDetailModal = memo(function JsaDetailModal({
             </div>
 
             <div
-              className={`${sectionCard} border-red-500/20 bg-red-500/[0.04]`}
+              className={`${sectionCard} border-l-danger`}
             >
               <SectionHeader
                 icon={AlertCircle}
                 label="Emergency Contacts"
-                accent="text-red-300"
+                accent="text-danger"
               />
-              <p className="text-[10px] text-red-200/60 mb-1 flex items-center gap-1">
+              <p className="text-[11px] font-mono text-ink-2 mb-1 flex items-center gap-1">
                 <Building2 className="w-3 h-3" /> Nearest Hospital
               </p>
-              <p className="text-sm font-semibold text-white mb-3">
+              <p className="text-sm font-semibold text-ink mb-3">
                 {jsa.nearest_hospital || (
-                  <span className="text-white/30 italic font-normal">
+                  <span className="text-ink-2 italic font-normal">
                     Not specified
                   </span>
                 )}
               </p>
-              <p className="text-[10px] text-red-200/60 mb-1 flex items-center gap-1">
+              <p className="text-[11px] font-mono text-ink-2 mb-1 flex items-center gap-1">
                 <Building2 className="w-3 h-3" /> Nearest Clinic
               </p>
-              <p className="text-sm font-semibold text-white">
+              <p className="text-sm font-semibold text-ink">
                 {jsa.nearest_clinic || (
-                  <span className="text-white/30 italic font-normal">
+                  <span className="text-ink-2 italic font-normal">
                     Not specified
                   </span>
                 )}
@@ -509,10 +521,10 @@ export const JsaDetailModal = memo(function JsaDetailModal({
                 <SectionHeader
                   icon={MapPin}
                   label="Location"
-                  accent="text-blue-300"
+                  accent="text-ink-2"
                 />
-                <p className="text-[10px] text-white/40 mb-1">Circuit</p>
-                <p className="text-lg font-bold text-white">
+                <p className="text-[11px] font-mono text-ink-2 mb-1">Circuit</p>
+                <p className="text-lg font-bold text-ink">
                   {jsa.circuit_number}
                 </p>
               </div>
@@ -535,16 +547,16 @@ export const JsaDetailModal = memo(function JsaDetailModal({
                         ) => (
                           <li
                             key={idx}
-                            className="flex items-start gap-2 text-sm text-white/80"
+                            className="flex items-start gap-2 text-sm text-ink"
                           >
-                            <CheckCircle className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
+                            <CheckCircle className="w-4 h-4 text-ink-2 mt-0.5 flex-shrink-0" />
                             <span>{job.label || job.key || "Unknown job"}</span>
                           </li>
                         )
                       )}
                     </ul>
                   ) : (
-                    <p className="text-sm text-white/40 italic">
+                    <p className="text-sm text-ink-2 italic">
                       No jobs recorded
                     </p>
                   )}
@@ -553,7 +565,7 @@ export const JsaDetailModal = memo(function JsaDetailModal({
                   <SectionHeader
                     icon={Shield}
                     label="PPE Required"
-                    accent="text-amber-300"
+                    accent="text-ink-2"
                   />
                   {jsa.ppe &&
                   Object.values(jsa.ppe).some(
@@ -570,13 +582,13 @@ export const JsaDetailModal = memo(function JsaDetailModal({
                           return (
                             <li
                               key={key}
-                              className="flex items-start gap-2 text-sm text-white/80"
+                              className="flex items-start gap-2 text-sm text-ink"
                             >
-                              <CheckCircle className="w-4 h-4 text-amber-400 mt-0.5 flex-shrink-0" />
+                              <CheckCircle className="w-4 h-4 text-ink-2 mt-0.5 flex-shrink-0" />
                               <span>
                                 {item?.label || key}
                                 {value.condition === "needs_replaced" && (
-                                  <span className="text-amber-300 text-xs ml-2">
+                                  <span className="text-ink-2 text-xs ml-2">
                                     (Needs replaced)
                                   </span>
                                 )}
@@ -587,7 +599,7 @@ export const JsaDetailModal = memo(function JsaDetailModal({
                       )}
                     </ul>
                   ) : (
-                    <p className="text-sm text-white/40 italic">
+                    <p className="text-sm text-ink-2 italic">
                       No PPE recorded
                     </p>
                   )}
@@ -599,21 +611,21 @@ export const JsaDetailModal = memo(function JsaDetailModal({
                 <SectionHeader
                   icon={CloudRain}
                   label="Weather"
-                  accent="text-blue-300"
+                  accent="text-ink-2"
                 />
                 {wc?.conditions ? (
-                  <p className="text-sm text-white/80">
+                  <p className="text-sm text-ink">
                     {Object.keys(wc.conditions)
                       .filter((k) => wc.conditions?.[k])
                       .join(", ") || "None"}
                   </p>
                 ) : (
-                  <p className="text-sm text-white/40 italic">
+                  <p className="text-sm text-ink-2 italic">
                     No weather recorded
                   </p>
                 )}
                 {jsa.weather_hazards && (
-                  <p className="text-sm text-amber-200 mt-2 pt-2 border-t border-white/[0.05]">
+                  <p className="text-sm text-ink mt-2 pt-2 border-t border-line-light">
                     {jsa.weather_hazards}
                   </p>
                 )}
@@ -621,15 +633,15 @@ export const JsaDetailModal = memo(function JsaDetailModal({
 
               {/* Hazards */}
               <div
-                className={`${sectionCard} border-red-500/20 bg-red-500/[0.04]`}
+                className={`${sectionCard} border-l-danger`}
               >
                 <SectionHeader
                   icon={AlertTriangle}
                   label="Identified Hazards"
-                  accent="text-red-300"
+                  accent="text-danger"
                 />
                 {!hasHazards ? (
-                  <div className="flex items-center gap-2 text-sm text-emerald-200">
+                  <div className="flex items-center gap-2 text-sm text-ink">
                     <CheckCircle className="w-4 h-4" />
                     No hazards recorded.
                   </div>
@@ -637,7 +649,7 @@ export const JsaDetailModal = memo(function JsaDetailModal({
                   <div className="space-y-3 max-h-52 overflow-y-auto">
                     {siteHazards.length > 0 && (
                       <div>
-                        <p className="text-xs uppercase text-red-200/60 mb-1.5 font-mono font-medium tracking-[0.14em]">
+                        <p className="text-[11px] uppercase text-ink-2 mb-1.5 font-mono font-medium tracking-[0.14em]">
                           Site ({siteHazards.length})
                         </p>
                         <ul className="space-y-1">
@@ -648,9 +660,9 @@ export const JsaDetailModal = memo(function JsaDetailModal({
                             return (
                               <li
                                 key={key}
-                                className="flex items-start gap-2 text-sm text-red-100"
+                                className="flex items-start gap-2 text-sm text-ink"
                               >
-                                <AlertTriangle className="w-3.5 h-3.5 text-red-300 mt-0.5 flex-shrink-0" />
+                                <AlertTriangle className="w-3.5 h-3.5 text-danger mt-0.5 flex-shrink-0" />
                                 <span>{item?.label || key}</span>
                               </li>
                             );
@@ -662,11 +674,11 @@ export const JsaDetailModal = memo(function JsaDetailModal({
                       <div
                         className={
                           siteHazards.length > 0
-                            ? "pt-2 border-t border-red-500/20"
+                            ? "pt-2 border-t border-danger/40"
                             : ""
                         }
                       >
-                        <p className="text-xs uppercase text-red-200/60 mb-1.5 font-mono font-medium tracking-[0.14em]">
+                        <p className="text-[11px] uppercase text-ink-2 mb-1.5 font-mono font-medium tracking-[0.14em]">
                           Traffic ({trafficHazards.length})
                         </p>
                         <ul className="space-y-1">
@@ -677,9 +689,9 @@ export const JsaDetailModal = memo(function JsaDetailModal({
                             return (
                               <li
                                 key={key}
-                                className="flex items-start gap-2 text-sm text-red-100"
+                                className="flex items-start gap-2 text-sm text-ink"
                               >
-                                <AlertTriangle className="w-3.5 h-3.5 text-red-300 mt-0.5 flex-shrink-0" />
+                                <AlertTriangle className="w-3.5 h-3.5 text-danger mt-0.5 flex-shrink-0" />
                                 <span>{item?.label || key}</span>
                               </li>
                             );
@@ -695,46 +707,46 @@ export const JsaDetailModal = memo(function JsaDetailModal({
               {Array.isArray(jsa.spans) && jsa.spans.length > 0 && (
                 <div>
                   <div className="flex items-center gap-2 mb-3">
-                    <Navigation className="w-4 h-4 text-purple-300" />
-                    <h3 className="text-sm font-semibold text-white">
+                    <Navigation className="w-4 h-4 text-ink-2" />
+                    <h3 className="text-sm font-semibold text-ink">
                       Spans ({jsa.spans.length})
                     </h3>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2 max-h-80 overflow-y-auto">
                     {jsa.spans.map((span: JsaSpan, idx: number) => (
                       <div key={idx} className={`${sectionCard} space-y-2`}>
-                        <div className="flex justify-between pb-2 border-b border-white/[0.06]">
-                          <h4 className="text-xs font-semibold text-purple-300 uppercase">
+                        <div className="flex justify-between pb-2 border-b border-line-light">
+                          <h4 className="text-xs font-semibold text-ink-2 uppercase">
                             Span {span.spanNumber}
                           </h4>
                           {span.initials && (
-                            <span className="text-[10px] text-white/40 font-mono">
+                            <span className="font-mono text-[11px] text-ink-2">
                               {span.initials}
                             </span>
                           )}
                         </div>
-                        <p className="text-[10px] text-white/40 uppercase">
+                        <p className="text-[11px] font-mono text-ink-2 uppercase">
                           Location
                         </p>
-                        <p className="text-sm text-white/80">
+                        <p className="text-sm text-ink">
                           {span.location || "—"}
                         </p>
                         {span.hazards && (
                           <>
-                            <p className="text-[10px] text-amber-300/60 uppercase">
+                            <p className="text-[11px] font-mono text-ink-2 uppercase">
                               Hazards
                             </p>
-                            <p className="text-sm text-amber-200">
+                            <p className="text-sm text-ink">
                               {span.hazards}
                             </p>
                           </>
                         )}
                         {span.mitigation && (
                           <>
-                            <p className="text-[10px] text-emerald-300/60 uppercase">
+                            <p className="text-[11px] font-mono text-ink-2 uppercase">
                               Mitigation
                             </p>
-                            <p className="text-sm text-emerald-200">
+                            <p className="text-sm text-ink">
                               {span.mitigation}
                             </p>
                           </>
@@ -760,9 +772,9 @@ export const JsaDetailModal = memo(function JsaDetailModal({
               <SectionHeader
                 icon={FileText}
                 label="Notes"
-                accent="text-amber-300"
+                accent="text-ink-2"
               />
-              <p className="text-sm text-white/80 whitespace-pre-wrap leading-relaxed">
+              <p className="text-sm text-ink whitespace-pre-wrap leading-relaxed">
                 {jsa.notes.trim()}
               </p>
             </div>
@@ -771,17 +783,17 @@ export const JsaDetailModal = memo(function JsaDetailModal({
           {/* Signatures */}
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <Users className="w-4 h-4 text-emerald-300" />
-              <h3 className="text-sm font-semibold text-white">Signatures</h3>
+              <Users className="w-4 h-4 text-ink-2" />
+              <h3 className="text-sm font-semibold text-ink">Signatures</h3>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className={sectionCard}>
-                <h4 className="text-xs uppercase text-white/40 mb-2 font-mono font-medium tracking-[0.14em]">
+                <h4 className="text-[11px] uppercase text-ink-2 mb-2 font-mono font-medium tracking-[0.14em]">
                   Employee
                 </h4>
                 {jsa.employee_signature_path ? (
                   <>
-                    <div className="rounded-lg border border-white/10 bg-black/30 p-2 flex justify-center">
+                    <div className="rounded-none border border-line-light bg-paper-3 p-2 flex justify-center">
                       <img
                         src={
                           supabase.storage
@@ -793,32 +805,32 @@ export const JsaDetailModal = memo(function JsaDetailModal({
                         className="max-h-20 object-contain"
                       />
                     </div>
-                    <p className="text-[10px] text-white/40 text-center mt-2">
+                    <p className="text-[11px] font-mono text-ink-2 text-center mt-2">
                       Verified
                     </p>
                   </>
                 ) : jsa.employee_signature?.trim() ? (
                   <>
-                    <div className="rounded-lg border border-white/10 bg-black/30 px-3 py-3">
+                    <div className="rounded-none border border-line-light bg-paper-3 px-3 py-3">
                       <p
-                        className="text-2xl text-white/80 break-words"
-                        style={{ fontFamily: "Caveat, cursive" }}
+                        className="text-2xl text-ink break-words"
+                        style={{ fontFamily: "var(--font-editorial)" }}
                       >
                         {jsa.employee_signature.trim()}
                       </p>
                     </div>
-                    <p className="text-[10px] text-white/40 text-center mt-2">
+                    <p className="text-[11px] font-mono text-ink-2 text-center mt-2">
                       Verified
                     </p>
                   </>
                 ) : (
-                  <p className="text-sm text-white/40 italic">None</p>
+                  <p className="text-sm text-ink-2 italic">None</p>
                 )}
               </div>
               {Array.isArray(jsa.observer_signatures) &&
                 jsa.observer_signatures.length > 0 && (
                   <div className={sectionCard}>
-                    <h4 className="text-xs uppercase text-white/40 mb-2 font-mono font-medium tracking-[0.14em]">
+                    <h4 className="text-[11px] uppercase text-ink-2 mb-2 font-mono font-medium tracking-[0.14em]">
                       Observers ({jsa.observer_signatures.length})
                     </h4>
                     <div className="space-y-3 max-h-64 overflow-y-auto">
@@ -826,23 +838,23 @@ export const JsaDetailModal = memo(function JsaDetailModal({
                         (obs: ObserverSignature, idx: number) => (
                           <div
                             key={idx}
-                            className="rounded-lg border border-white/10 bg-black/30 p-2.5 space-y-2"
+                            className="rounded-none border border-line-light bg-paper-3 p-2.5 space-y-2"
                           >
                             <div className="flex justify-between items-center gap-2">
-                              <p className="text-sm font-semibold text-white truncate">
+                              <p className="min-w-0 break-words text-sm font-semibold text-ink">
                                 {obs.name}
                               </p>
-                              <p className="text-[10px] text-white/30 shrink-0">
+                              <p className="text-[11px] font-mono text-ink-2 shrink-0">
                                 {new Date(obs.timestamp).toLocaleDateString()}
                               </p>
                             </div>
                             {obs.role && (
-                              <p className="text-xs text-white/40">{obs.role}</p>
+                              <p className="text-xs text-ink-2">{obs.role}</p>
                             )}
-                            <div className="rounded-lg border border-white/[0.05] bg-black/20 px-3 py-2">
+                            <div className="rounded-none border border-line-light bg-paper-3 px-3 py-2">
                               <p
-                                className="text-xl text-white/80 break-words"
-                                style={{ fontFamily: "Caveat, cursive" }}
+                                className="text-xl text-ink break-words"
+                                style={{ fontFamily: "var(--font-editorial)" }}
                               >
                                 {obs.signature_data}
                               </p>

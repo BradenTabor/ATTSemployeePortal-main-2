@@ -8,7 +8,7 @@ import {
   useMemo,
 } from "react";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import { Camera, CheckCheck, RotateCcw, XCircle, RefreshCw, CheckCircle2 } from "lucide-react";
+import { Camera, CheckCheck, RotateCcw, XCircle, RefreshCw, ChevronDown } from "lucide-react";
 import { logger } from "../../lib/logger";
 import { formToast } from "../../lib/formToast";
 import { cn } from "../../lib/utils";
@@ -65,10 +65,22 @@ import { ValidationSummary } from "../../components/forms/ValidationSummary";
 import { ValidatedSubmitButton } from "../../components/forms/ValidatedSubmitButton";
 import { scrollToFirstError } from "../../lib/scrollToError";
 import { AlertTriangle } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 export default function DailyEquipmentInspectionForm() {
+  const reduceMotion = useReducedMotion();
   const { user, fullName } = useAuth();
   
   // Consolidated form state for persistence
@@ -530,7 +542,7 @@ export default function DailyEquipmentInspectionForm() {
         setAdditionalPhotos([]);
         setCurrentStep(1);
         setCompletedSteps(new Set());
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
       } catch {
         formToast.dismiss();
         formToast.error(
@@ -628,7 +640,7 @@ export default function DailyEquipmentInspectionForm() {
         setShowCelebration(true);
       }
       
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
 
       // Reset form to initial state
       setForm({
@@ -800,18 +812,16 @@ export default function DailyEquipmentInspectionForm() {
 
   return (
     <DashboardLayout title="Daily Equipment Inspection" pageHeading>
-      <div className="max-w-5xl mx-auto px-3 sm:px-4 pb-10 space-y-4 sm:space-y-5">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] px-5 pb-10 space-y-6 sm:px-8">
         {/* Offline indicator */}
         <OfflineFormIndicator offlineCapable={true} />
-        <section className="relative overflow-hidden rounded-leaf-sm border border-white/10 bg-gradient-to-br from-[#121A15] via-[#0B100D] to-[#040605] p-4 sm:p-5 shadow-[0_25px_80px_rgba(0,0,0,0.55)]">
-          <div className="pointer-events-none absolute inset-0">
-            <div className="absolute -top-24 -right-6 h-48 w-48 bg-emerald-500/15 blur-[100px]" />
-          </div>
+        <section className="relative overflow-hidden rounded-none border border-line-dark bg-surface-1 p-4 sm:p-5 text-bone">
+          <FrameTicks />
           <div className="relative space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
               <div className="space-y-2">
                 <div className="flex items-center gap-3">
-                  <p className="text-[9px] uppercase text-emerald-200/80 font-mono font-medium tracking-[0.14em]">
+                  <p className="text-[11px] uppercase text-bone-2 font-mono font-medium tracking-[0.14em]">
                     Safety First
                   </p>
                   {/* Auto-save indicator */}
@@ -824,32 +834,32 @@ export default function DailyEquipmentInspectionForm() {
                     />
                   )}
                 </div>
-                <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">
-                  Daily Equipment Inspection
+                <h1 className="type-novel text-[clamp(2rem,5vw,3.5rem)]">
+                  Daily Equipment <span className="type-editorial-alt">Inspection</span>
                 </h1>
-                <p className="text-xs text-white/70 hidden sm:block max-w-xl">
+                <p className="text-xs text-bone-2 hidden sm:block max-w-xl">
                   Capture condition, checklist outcomes, and photo evidence before each shift.
                 </p>
               </div>
-              <div className="hidden lg:block min-w-[180px] rounded-xl border border-white/15 bg-white/[0.04] px-3 py-3 text-[10px] text-white/75">
-                <p className="text-[9px] uppercase text-emerald-200 mb-2 font-mono font-medium tracking-[0.14em]">Tips</p>
+              <div className="hidden lg:block min-w-[180px] rounded-none border border-line-dark bg-void px-3 py-3 text-xs text-bone-2">
+                <p className="text-[11px] uppercase text-bone-2 mb-2 font-mono font-medium tracking-[0.14em]">Tips</p>
                 <ul className="space-y-1 list-disc list-inside">
                   <li>Good lighting helps review</li>
                   <li>Capture today's attachments</li>
                 </ul>
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+            <div className="grid grid-cols-1 gap-3 xs:grid-cols-3">
               {heroStats.map((stat) => (
                 <div
                   key={stat.label}
-                  className="rounded-xl border border-white/10 bg-white/[0.05] px-3 py-3 text-white"
+                  className="rounded-none border border-line-dark bg-void px-3 py-3 text-bone"
                 >
-                  <p className="text-[9px] uppercase text-white/60 truncate font-mono font-medium tracking-[0.14em]">
+                  <p className="text-[11px] uppercase text-bone-2 break-words font-mono font-medium tracking-[0.14em]">
                     {stat.label}
                   </p>
-                  <p className="text-lg sm:text-xl font-semibold mt-1">{stat.value}</p>
-                  <p className="text-[10px] text-white/60 truncate">{stat.hint}</p>
+                  <p className="font-mono tabular-nums text-2xl sm:text-3xl mt-2">{stat.value}</p>
+                  <p className="text-xs text-bone-2 break-words">{stat.hint}</p>
                 </div>
               ))}
             </div>
@@ -869,7 +879,7 @@ export default function DailyEquipmentInspectionForm() {
           />
         )}
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-5">
+        <form onSubmit={handleSubmit} noValidate className="space-y-6 [color-scheme:light] [--canopy-disabled-text:#6A6966] [--line-dark:rgba(39,38,37,0.32)]">
           {/* Validation Summary */}
           {Object.keys(allErrors).filter(k => (allErrors as Record<string, string>)[k]).length > 0 && (
             <ValidationSummary
@@ -880,22 +890,23 @@ export default function DailyEquipmentInspectionForm() {
           )}
 
           {/* Card: Equipment Info */}
-          <section className="rounded-leaf-sm border border-white/10 bg-gradient-to-br from-[#0B100D] via-[#0B100D] to-[#040605] p-4 sm:p-5 space-y-4 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+          <section className="relative rounded-none border border-line-light bg-paper p-4 sm:p-5 space-y-4 text-ink">
+            <FrameTicks />
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[9px] uppercase text-emerald-200/70 font-mono font-medium tracking-[0.14em]">
+                <p className="text-[11px] uppercase text-ink-2 font-mono font-medium tracking-[0.14em]">
                   Step 1 · Equipment
                 </p>
-                <h2 className="text-sm sm:text-base font-semibold text-white">Equipment Info</h2>
+                <h2 className="type-novel text-xl sm:text-2xl text-ink">Equipment Info</h2>
               </div>
-              <span className="rounded-full border border-white/15 px-2 py-0.5 text-[9px] text-white/70">
+              <span className="rounded-none border border-line-light px-2 py-0.5 text-[11px] text-ink-2">
                 Required
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
-              <div className="col-span-2 sm:col-span-1">
-                <label htmlFor="submittedBy" className="block text-[10px] uppercase text-white/60 mb-1 font-mono font-medium tracking-[0.14em]">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div className="min-w-0">
+                <label htmlFor="submittedBy" className="block text-[11px] uppercase text-ink-2 mb-1 font-mono font-medium tracking-[0.14em]">
                   Submitted By *
                 </label>
                 <input
@@ -910,11 +921,11 @@ export default function DailyEquipmentInspectionForm() {
                   onBlur={() => handleFieldBlur('submittedBy' as EquipmentFormFieldKey)}
                   placeholder="Operator name"
                   className={cn(
-                    "w-full rounded-xl border bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/40",
-                    "focus:outline-none focus-visible:ring-2 transition-all",
+                    "min-h-11 min-w-0 w-full rounded-none border bg-paper px-3 py-3 text-base text-ink placeholder:text-ink-2",
+                    "focus:outline-none focus-visible:ring-2 transition-colors duration-150 motion-reduce:transition-none",
                     shouldShowError('submittedBy' as EquipmentFormFieldKey) && getFieldError('submittedBy' as EquipmentFormFieldKey)
-                      ? "border-rose-500/50 focus-visible:ring-rose-400/50"
-                      : "border-white/10 focus-visible:ring-emerald-400/60"
+                      ? "border-danger focus-visible:ring-ember"
+                      : "border-line-light focus-visible:ring-ember"
                   )}
                   aria-invalid={shouldShowError('submittedBy' as EquipmentFormFieldKey) && !!getFieldError('submittedBy' as EquipmentFormFieldKey)}
                   aria-describedby={shouldShowError('submittedBy' as EquipmentFormFieldKey) && getFieldError('submittedBy' as EquipmentFormFieldKey) ? "submittedBy-error" : undefined}
@@ -923,9 +934,9 @@ export default function DailyEquipmentInspectionForm() {
                   <motion.p 
                     id="submittedBy-error"
                     role="alert"
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="text-xs text-rose-400 mt-1 flex items-center gap-1"
+                    initial={false}
+                    animate={{ opacity: 1 }}
+                    className="text-xs text-danger mt-1 flex items-center gap-1"
                   >
                     <AlertTriangle className="w-3 h-3" />
                     {getFieldError('submittedBy' as EquipmentFormFieldKey)}
@@ -934,44 +945,47 @@ export default function DailyEquipmentInspectionForm() {
               </div>
 
               <div>
-                <label htmlFor="equipmentType" className="block text-[10px] uppercase text-white/60 mb-1 font-mono font-medium tracking-[0.14em]">
+                <label htmlFor="equipmentType" className="block text-[11px] uppercase text-ink-2 mb-1 font-mono font-medium tracking-[0.14em]">
                   Type *
                 </label>
-                <select
-                  id="equipmentType"
-                  name="equipmentType"
-                  data-testid="equipment-type-select"
-                  value={form.equipmentType}
-                  onChange={(e) => {
-                    handleEquipmentTypeSelect(e.target.value as EquipmentTypeOption | "");
-                    handleFieldBlur('equipmentType' as EquipmentFormFieldKey);
-                  }}
-                  onBlur={() => handleFieldBlur('equipmentType' as EquipmentFormFieldKey)}
-                  aria-label="Equipment type"
-                  className={cn(
-                    "w-full rounded-xl border bg-white/[0.03] px-2 py-2 text-sm text-white",
-                    "focus:outline-none focus-visible:ring-2 transition-all",
-                    shouldShowError('equipmentType' as EquipmentFormFieldKey) && getFieldError('equipmentType' as EquipmentFormFieldKey)
-                      ? "border-rose-500/50 focus-visible:ring-rose-400/50"
-                      : "border-white/10 focus-visible:ring-emerald-400/60"
-                  )}
-                  aria-invalid={shouldShowError('equipmentType' as EquipmentFormFieldKey) && !!getFieldError('equipmentType' as EquipmentFormFieldKey)}
-                  aria-describedby={shouldShowError('equipmentType' as EquipmentFormFieldKey) && getFieldError('equipmentType' as EquipmentFormFieldKey) ? "equipmentType-error" : undefined}
-                >
-                  <option value="">Select type</option>
-                  {EQUIPMENT_TYPE_OPTIONS.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative min-w-0">
+                  <select
+                    id="equipmentType"
+                    name="equipmentType"
+                    data-testid="equipment-type-select"
+                    value={form.equipmentType}
+                    onChange={(e) => {
+                      handleEquipmentTypeSelect(e.target.value as EquipmentTypeOption | "");
+                      handleFieldBlur('equipmentType' as EquipmentFormFieldKey);
+                    }}
+                    onBlur={() => handleFieldBlur('equipmentType' as EquipmentFormFieldKey)}
+                    aria-label="Equipment type"
+                    className={cn(
+                      "min-h-11 min-w-0 w-full rounded-none border bg-paper px-3 py-3 text-base text-ink appearance-none pr-9",
+                      "focus:outline-none focus-visible:ring-2 transition-colors duration-150 motion-reduce:transition-none",
+                      shouldShowError('equipmentType' as EquipmentFormFieldKey) && getFieldError('equipmentType' as EquipmentFormFieldKey)
+                        ? "border-danger focus-visible:ring-ember"
+                        : "border-line-light focus-visible:ring-ember"
+                    )}
+                    aria-invalid={shouldShowError('equipmentType' as EquipmentFormFieldKey) && !!getFieldError('equipmentType' as EquipmentFormFieldKey)}
+                    aria-describedby={shouldShowError('equipmentType' as EquipmentFormFieldKey) && getFieldError('equipmentType' as EquipmentFormFieldKey) ? "equipmentType-error" : undefined}
+                  >
+                    <option value="">Select type</option>
+                    {EQUIPMENT_TYPE_OPTIONS.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+                </div>
                 {shouldShowError('equipmentType' as EquipmentFormFieldKey) && getFieldError('equipmentType' as EquipmentFormFieldKey) && (
                   <motion.p 
                     id="equipmentType-error"
                     role="alert"
-                    className="error-message text-xs text-rose-400 mt-1 flex items-center gap-1"
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    className="error-message text-xs text-danger mt-1 flex items-center gap-1"
+                    initial={false}
+                    animate={{ opacity: 1 }}
                   >
                     <AlertTriangle className="w-3 h-3" aria-hidden="true" />
                     {getFieldError('equipmentType' as EquipmentFormFieldKey)}
@@ -980,43 +994,46 @@ export default function DailyEquipmentInspectionForm() {
               </div>
 
               <div>
-                <label htmlFor="equipmentNumber" className="block text-[10px] uppercase text-white/60 mb-1 font-mono font-medium tracking-[0.14em]">
+                <label htmlFor="equipmentNumber" className="block text-[11px] uppercase text-ink-2 mb-1 font-mono font-medium tracking-[0.14em]">
                   Number *
                 </label>
-                <select
-                  id="equipmentNumber"
-                  name="equipmentNumber"
-                  data-testid="equipment-number-select"
-                  value={form.equipmentNumber}
-                  onChange={(e) => {
-                    setForm(prev => ({ ...prev, equipmentNumber: e.target.value }));
-                    handleFieldBlur('equipmentNumber' as EquipmentFormFieldKey);
-                  }}
-                  onBlur={() => handleFieldBlur('equipmentNumber' as EquipmentFormFieldKey)}
-                  disabled={!form.equipmentType}
-                  aria-label="Equipment number"
-                  className={cn(
-                    "w-full rounded-xl border bg-white/[0.03] px-2 py-2 text-sm text-white",
-                    "focus:outline-none focus-visible:ring-2 transition-all disabled:opacity-40",
-                    shouldShowError('equipmentNumber' as EquipmentFormFieldKey) && getFieldError('equipmentNumber' as EquipmentFormFieldKey)
-                      ? "border-rose-500/50 focus-visible:ring-rose-400/50"
-                      : "border-white/10 focus-visible:ring-emerald-400/60"
-                  )}
-                  aria-invalid={shouldShowError('equipmentNumber' as EquipmentFormFieldKey) && !!getFieldError('equipmentNumber' as EquipmentFormFieldKey)}
-                  aria-describedby={shouldShowError('equipmentNumber' as EquipmentFormFieldKey) && getFieldError('equipmentNumber' as EquipmentFormFieldKey) ? "equipmentNumber-error" : undefined}
-                >
-                  <option value="">{form.equipmentType ? "Select #" : "Type first"}</option>
-                  {availableEquipmentNumbers.map((number) => (
-                    <option key={number} value={number}>{number}</option>
-                  ))}
-                </select>
+                <div className="relative min-w-0">
+                  <select
+                    id="equipmentNumber"
+                    name="equipmentNumber"
+                    data-testid="equipment-number-select"
+                    value={form.equipmentNumber}
+                    onChange={(e) => {
+                      setForm(prev => ({ ...prev, equipmentNumber: e.target.value }));
+                      handleFieldBlur('equipmentNumber' as EquipmentFormFieldKey);
+                    }}
+                    onBlur={() => handleFieldBlur('equipmentNumber' as EquipmentFormFieldKey)}
+                    disabled={!form.equipmentType}
+                    aria-label="Equipment number"
+                    className={cn(
+                      "min-h-11 min-w-0 w-full rounded-none border bg-paper px-3 py-3 text-base text-ink appearance-none pr-9",
+                      "focus:outline-none focus-visible:ring-2 transition-colors duration-150 motion-reduce:transition-none disabled:border-dashed",
+                      shouldShowError('equipmentNumber' as EquipmentFormFieldKey) && getFieldError('equipmentNumber' as EquipmentFormFieldKey)
+                        ? "border-danger focus-visible:ring-ember"
+                        : "border-line-light focus-visible:ring-ember"
+                    )}
+                    aria-invalid={shouldShowError('equipmentNumber' as EquipmentFormFieldKey) && !!getFieldError('equipmentNumber' as EquipmentFormFieldKey)}
+                    aria-describedby={shouldShowError('equipmentNumber' as EquipmentFormFieldKey) && getFieldError('equipmentNumber' as EquipmentFormFieldKey) ? "equipmentNumber-error" : undefined}
+                  >
+                    <option value="">{form.equipmentType ? "Select #" : "Type first"}</option>
+                    {availableEquipmentNumbers.map((number) => (
+                      <option key={number} value={number}>{number}</option>
+                    ))}
+                  </select>
+                  <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+                </div>
                 {shouldShowError('equipmentNumber' as EquipmentFormFieldKey) && getFieldError('equipmentNumber' as EquipmentFormFieldKey) && (
                   <motion.p 
                     id="equipmentNumber-error"
                     role="alert"
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="text-xs text-rose-400 mt-1 flex items-center gap-1"
+                    initial={false}
+                    animate={{ opacity: 1 }}
+                    className="text-xs text-danger mt-1 flex items-center gap-1"
                   >
                     <AlertTriangle className="w-3 h-3" />
                     {getFieldError('equipmentNumber' as EquipmentFormFieldKey)}
@@ -1024,47 +1041,53 @@ export default function DailyEquipmentInspectionForm() {
                 )}
               </div>
 
-              <DateField
-                label="Date"
-                value={form.inspectionDate}
-                onValueChange={(val) => setForm(prev => ({ ...prev, inspectionDate: val }))}
-                helperText="Today"
-                containerClassName="text-white"
-                labelClassName="text-[10px] uppercase tracking-[0.25em] text-white/60 mb-1"
-                className="rounded-xl border border-white/10 bg-white/[0.03] text-white placeholder:text-white/40 focus-visible:ring-emerald-400/60 focus-visible:border-emerald-400/60"
-              />
+              <div className="relative min-w-0 [&_.relative.group>[aria-hidden]]:hidden [&_input]:!pl-3 [&_input]:!pr-9 [&_input::-webkit-calendar-picker-indicator]:opacity-0">
+                <DateField
+                  label="Date"
+                  value={form.inspectionDate}
+                  onValueChange={(val) => setForm(prev => ({ ...prev, inspectionDate: val }))}
+                  helperText="Today"
+                  containerClassName="min-w-0 text-ink [&_svg]:text-ink-2 [&_p]:text-ink-2"
+                  labelClassName="type-instrument text-ink-2 mb-2"
+                  className="min-h-11 rounded-none border border-line-light bg-paper text-ink placeholder:text-ink-2 focus-visible:ring-ember focus-visible:border-ember"
+                />
+                <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-[2.35rem] h-4 w-4 text-ink-2" />
+              </div>
 
               <div>
-                <label htmlFor="template" className="block text-[10px] uppercase text-white/60 mb-1 font-mono font-medium tracking-[0.14em]">
+                <label htmlFor="template" className="block text-[11px] uppercase text-ink-2 mb-1 font-mono font-medium tracking-[0.14em]">
                   Specific Checklist Template
                   {form.equipmentType && (
-                    <span className="ml-2 text-[9px] normal-case text-emerald-400/80">
+                    <span className="ml-2 text-[11px] normal-case text-ink-2">
                       {form.template ? "(Auto-selected)" : "(Not available for this type)"}
                     </span>
                   )}
                 </label>
-                <select
-                  id="template"
-                  value={form.template}
-                  onChange={(e) => setForm(prev => ({ ...prev, template: e.target.value as EquipmentTemplate }))}
-                  aria-label="Equipment template for specific checklist items"
-                  aria-describedby="template-help"
-                  disabled={!form.equipmentType}
-                  className={cn(
-                    "w-full rounded-xl border border-white/10 bg-white/[0.03] px-2 py-2 text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60",
-                    !form.equipmentType && "opacity-50 cursor-not-allowed"
-                  )}
-                >
-                  <option value="">
-                    {form.equipmentType ? "None (use general checklist only)" : "Select equipment type first"}
-                  </option>
-                  <option value="sky_trim">Sky Trim / Jarraff</option>
-                  <option value="geo_boy">Geo Boy</option>
-                  <option value="skid_steer">Skid Steer</option>
-                  <option value="chipper">Chipper</option>
-                  <option value="chainsaw">Chainsaw</option>
-                </select>
-                <p id="template-help" className="text-[9px] text-white/50 mt-1">
+                <div className="relative min-w-0">
+                  <select
+                    id="template"
+                    value={form.template}
+                    onChange={(e) => setForm(prev => ({ ...prev, template: e.target.value as EquipmentTemplate }))}
+                    aria-label="Equipment template for specific checklist items"
+                    aria-describedby="template-help"
+                    disabled={!form.equipmentType}
+                    className={cn(
+                      "min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper px-3 py-3 text-base text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ember appearance-none pr-9",
+                      !form.equipmentType && "opacity-50 cursor-not-allowed"
+                    )}
+                  >
+                    <option value="">
+                      {form.equipmentType ? "None (use general checklist only)" : "Select equipment type first"}
+                    </option>
+                    <option value="sky_trim">Sky Trim / Jarraff</option>
+                    <option value="geo_boy">Geo Boy</option>
+                    <option value="skid_steer">Skid Steer</option>
+                    <option value="chipper">Chipper</option>
+                    <option value="chainsaw">Chainsaw</option>
+                  </select>
+                  <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
+                </div>
+                <p id="template-help" className="text-[11px] text-ink-2 mt-1">
                   {form.equipmentType 
                     ? "Template auto-selected based on equipment type. Loads equipment-specific checklist items (Section B)."
                     : "Select an equipment type above to enable template selection."
@@ -1076,19 +1099,20 @@ export default function DailyEquipmentInspectionForm() {
 
           {/* Card: General Checklist */}
           <section className={cn(
-            "rounded-leaf-sm border bg-gradient-to-br from-[#0B100D] via-[#040605] to-[#040605] p-4 sm:p-5 space-y-3 shadow-[0_20px_50px_rgba(0,0,0,0.45)]",
+            "relative rounded-none border bg-paper p-4 sm:p-5 space-y-3 text-ink",
             shouldShowError('generalChecklist' as EquipmentFormFieldKey) && getFieldError('generalChecklist' as EquipmentFormFieldKey)
-              ? "border-rose-500/30"
-              : "border-white/10"
+              ? "border-danger"
+              : "border-line-light"
           )}>
+            <FrameTicks />
             <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="text-[9px] uppercase text-emerald-200/70 font-mono font-medium tracking-[0.14em]">
+                <p className="text-[11px] uppercase text-ink-2 font-mono font-medium tracking-[0.14em]">
                   Step 2 · General
                 </p>
-                <h2 className="text-sm sm:text-base font-semibold text-white">General Checklist</h2>
+                <h2 className="type-novel text-xl sm:text-2xl text-ink">General Checklist</h2>
               </div>
-              <div className="text-right text-[10px] text-white/60">
+              <div className="text-right text-[11px] text-ink-2">
                 <p>{generalCompleteCount}/{GENERAL_ITEMS.length}</p>
                 <p>{generalPercent}%</p>
               </div>
@@ -1097,19 +1121,19 @@ export default function DailyEquipmentInspectionForm() {
               <motion.div 
                 id="generalChecklist-error"
                 role="alert"
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3"
+                initial={false}
+                animate={{ opacity: 1 }}
+                className="rounded-none border border-danger bg-danger/10 p-3"
               >
-                <p className="text-xs text-rose-400 flex items-center gap-1.5">
+                <p className="text-xs text-danger flex items-center gap-1.5">
                   <AlertTriangle className="w-3.5 h-3.5" />
                   {getFieldError('generalChecklist' as EquipmentFormFieldKey)}
                 </p>
               </motion.div>
             )}
-            <div className="h-1 rounded-full bg-white/5 overflow-hidden">
+            <div className="h-1 rounded-none bg-paper-2 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-200 transition-all"
+                className="h-full rounded-none bg-ink transition-colors duration-150 motion-reduce:transition-none"
                 style={{ width: `${generalPercent}%` }}
               />
             </div>
@@ -1119,7 +1143,7 @@ export default function DailyEquipmentInspectionForm() {
               <button
                 type="button"
                 onClick={handleMarkAllGeneralPass}
-                className="tap-44 relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-[10px] font-medium hover:bg-emerald-500/20 transition-all touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+                className="tap-44 relative min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none border border-line-light bg-paper-2 text-ink text-[11px] font-medium hover:bg-paper-3 transition-colors duration-150 motion-reduce:transition-none touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
               >
                 <CheckCheck className="w-3.5 h-3.5" />
                 All Pass
@@ -1127,7 +1151,7 @@ export default function DailyEquipmentInspectionForm() {
               <button
                 type="button"
                 onClick={handleMarkAllGeneralFail}
-                className="tap-44 relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 text-[10px] font-medium hover:bg-rose-500/20 transition-all touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+                className="tap-44 relative min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none border border-line-light bg-paper-2 text-ink text-[11px] font-medium hover:bg-paper-3 transition-colors duration-150 motion-reduce:transition-none touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
               >
                 <XCircle className="w-3.5 h-3.5" />
                 All Fail
@@ -1136,7 +1160,7 @@ export default function DailyEquipmentInspectionForm() {
                 type="button"
                 onClick={handleClearGeneralChecklist}
                 disabled={generalCompleteCount === 0}
-                className="tap-44 relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 text-white/60 text-[10px] font-medium hover:bg-white/10 transition-all disabled:opacity-40 disabled:cursor-not-allowed touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 disabled:focus-visible:ring-0"
+                className="tap-44 relative min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none border border-line-light bg-paper-2 text-ink-2 text-[11px] font-medium hover:bg-paper-3 transition-colors duration-150 motion-reduce:transition-none disabled:border-dashed disabled:cursor-not-allowed touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:focus-visible:ring-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Clear
@@ -1148,18 +1172,18 @@ export default function DailyEquipmentInspectionForm() {
                 return (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2"
+                    className="flex min-w-0 flex-col items-start justify-between gap-3 rounded-none border border-line-light bg-paper-2 p-3 xl:flex-row xl:items-center"
                   >
-                    <span className="text-xs text-white/80 truncate">{item.label}</span>
-                    <div className="inline-flex items-center gap-1.5 flex-shrink-0">
+                    <span className="text-sm text-ink break-words">{item.label}</span>
+                    <div className="grid w-full grid-cols-3 gap-2 xl:w-auto xl:shrink-0">
                       <button
                         type="button"
                         onClick={() => handleChecklistChange("general", item.id, "P")}
                         aria-label={`Mark ${item.label} as Pass${value === "P" ? " - currently selected" : ""}`}
-                        className={`min-h-[44px] min-w-[44px] px-2.5 py-1 rounded-lg border text-[10px] font-semibold transition touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 ${
+                        className={`min-h-[44px] min-w-[44px] px-3 py-1 rounded-none border text-[11px] font-semibold transition-colors duration-150 motion-reduce:transition-none touch-manipulation hover:border-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper ${
                           value === "P"
-                            ? "border-emerald-400 bg-emerald-500/20 text-emerald-100"
-                            : "border-white/10 bg-white/5 text-white/60"
+                            ? "border-ember bg-ember/10 text-ember"
+                            : "border-line-light bg-paper-2 text-ink-2"
                         }`}
                       >
                         Pass
@@ -1168,10 +1192,10 @@ export default function DailyEquipmentInspectionForm() {
                         type="button"
                         onClick={() => handleChecklistChange("general", item.id, "F")}
                         aria-label={`Mark ${item.label} as Fail${value === "F" ? " - currently selected" : ""}`}
-                        className={`min-h-[44px] min-w-[44px] px-2.5 py-1 rounded-lg border text-[10px] font-semibold transition touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 ${
+                        className={`min-h-[44px] min-w-[44px] px-3 py-1 rounded-none border text-[11px] font-semibold transition-colors duration-150 motion-reduce:transition-none touch-manipulation hover:border-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper ${
                           value === "F"
-                            ? "border-rose-400 bg-rose-500/20 text-rose-100"
-                            : "border-white/10 bg-white/5 text-white/60"
+                            ? "border-ember bg-ember/10 text-ember"
+                            : "border-line-light bg-paper-2 text-ink-2"
                         }`}
                       >
                         Fail
@@ -1180,10 +1204,10 @@ export default function DailyEquipmentInspectionForm() {
                         type="button"
                         onClick={() => handleChecklistChange("general", item.id, "N/A")}
                         aria-label={`Mark ${item.label} as Not Applicable${value === "N/A" ? " - currently selected" : ""}`}
-                        className={`min-h-[44px] min-w-[44px] px-2.5 py-1 rounded-lg border text-[10px] font-semibold transition touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 ${
+                        className={`min-h-[44px] min-w-[44px] px-3 py-1 rounded-none border text-[11px] font-semibold transition-colors duration-150 motion-reduce:transition-none touch-manipulation hover:border-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper ${
                           value === "N/A"
-                            ? "border-amber-400 bg-amber-500/20 text-amber-100"
-                            : "border-white/10 bg-white/5 text-white/60"
+                            ? "border-ember bg-ember/10 text-ember"
+                            : "border-line-light bg-paper-2 text-ink-2"
                         }`}
                       >
                         N/A
@@ -1197,19 +1221,20 @@ export default function DailyEquipmentInspectionForm() {
 
           {/* Card: Specific Equipment Checklist */}
           <section className={cn(
-            "rounded-leaf-sm border bg-gradient-to-br from-[#0B100D] via-[#040605] to-[#040605] p-4 sm:p-5 space-y-3 shadow-[0_20px_50px_rgba(0,0,0,0.45)]",
+            "relative rounded-none border bg-paper p-4 sm:p-5 space-y-3 text-ink",
             shouldShowError('specificChecklist' as EquipmentFormFieldKey) && allErrors.specificChecklist
-              ? "border-rose-500/30"
-              : "border-white/10"
+              ? "border-danger"
+              : "border-line-light"
           )}>
+            <FrameTicks />
             <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="text-[9px] uppercase text-emerald-200/70 font-mono font-medium tracking-[0.14em]">
+                <p className="text-[11px] uppercase text-ink-2 font-mono font-medium tracking-[0.14em]">
                   Step 3 · Specific
                 </p>
-                <h2 className="text-sm sm:text-base font-semibold text-white">Equipment Specific</h2>
+                <h2 className="type-novel text-xl sm:text-2xl text-ink">Equipment Specific</h2>
               </div>
-              <div className="text-right text-[10px] text-white/60">
+              <div className="text-right text-[11px] text-ink-2">
                 <p>{specificCompleteCount}/{specificItems.length || 0}</p>
                 <p>{specificItems.length === 0 ? "No template" : `${specificPercent}%`}</p>
               </div>
@@ -1218,31 +1243,31 @@ export default function DailyEquipmentInspectionForm() {
               <motion.div 
                 id="specificChecklist-error"
                 role="alert"
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 mb-2"
+                initial={false}
+                animate={{ opacity: 1 }}
+                className="rounded-none border border-danger bg-danger/10 p-3 mb-2"
               >
-                <p className="text-xs text-rose-400 flex items-center gap-1.5">
+                <p className="text-xs text-danger flex items-center gap-1.5">
                   <AlertTriangle className="w-3.5 h-3.5" />
                   {allErrors.specificChecklist}
                 </p>
               </motion.div>
             )}
-            <div className="h-1 rounded-full bg-white/5 overflow-hidden">
+            <div className="h-1 rounded-none bg-paper-2 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-200 transition-all"
+                className="h-full rounded-none bg-ink transition-colors duration-150 motion-reduce:transition-none"
                 style={{ width: `${specificItems.length === 0 ? 0 : specificPercent}%` }}
               />
             </div>
 
             {specificItems.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-white/20 bg-white/[0.02] px-3 py-4 text-xs text-white/60 text-center">
+              <div className="rounded-none border border-dashed border-line-light bg-paper-2 px-3 py-4 text-xs text-ink-2 text-center">
                 {form.template ? (
-                  <p className="text-xs text-white/60">
+                  <p className="text-xs text-ink-2">
                     {specificItems.length} specific items loaded for {form.template === 'sky_trim' ? 'Sky Trim/Jarraff' : form.template === 'geo_boy' ? 'Geo Boy' : form.template === 'skid_steer' ? 'Skid Steer' : form.template === 'chipper' ? 'Chipper' : form.template === 'chainsaw' ? 'Chainsaw' : form.template} template
                   </p>
                 ) : (
-                  <p className="text-xs text-white/60">
+                  <p className="text-xs text-ink-2">
                     Select a template above to load equipment-specific checklist items
                   </p>
                 )}
@@ -1254,7 +1279,7 @@ export default function DailyEquipmentInspectionForm() {
                   <button
                     type="button"
                     onClick={handleMarkAllSpecificPass}
-                    className="tap-44 relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-[10px] font-medium hover:bg-emerald-500/20 transition-all touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+                    className="tap-44 relative min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none border border-line-light bg-paper-2 text-ink text-[11px] font-medium hover:bg-paper-3 transition-colors duration-150 motion-reduce:transition-none touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
                   >
                     <CheckCheck className="w-3.5 h-3.5" />
                     All Pass
@@ -1262,7 +1287,7 @@ export default function DailyEquipmentInspectionForm() {
                   <button
                     type="button"
                     onClick={handleMarkAllSpecificFail}
-                    className="tap-44 relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 text-[10px] font-medium hover:bg-rose-500/20 transition-all touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+                    className="tap-44 relative min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none border border-line-light bg-paper-2 text-ink text-[11px] font-medium hover:bg-paper-3 transition-colors duration-150 motion-reduce:transition-none touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
                   >
                     <XCircle className="w-3.5 h-3.5" />
                     All Fail
@@ -1271,7 +1296,7 @@ export default function DailyEquipmentInspectionForm() {
                     type="button"
                     onClick={handleClearSpecificChecklist}
                     disabled={specificCompleteCount === 0}
-                    className="tap-44 relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 text-white/60 text-[10px] font-medium hover:bg-white/10 transition-all disabled:opacity-40 disabled:cursor-not-allowed touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 disabled:focus-visible:ring-0"
+                    className="tap-44 relative min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none border border-line-light bg-paper-2 text-ink-2 text-[11px] font-medium hover:bg-paper-3 transition-colors duration-150 motion-reduce:transition-none disabled:border-dashed disabled:cursor-not-allowed touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:focus-visible:ring-0"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Clear
@@ -1283,18 +1308,18 @@ export default function DailyEquipmentInspectionForm() {
                   return (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2"
+                      className="flex min-w-0 flex-col items-start justify-between gap-3 rounded-none border border-line-light bg-paper-2 p-3 xl:flex-row xl:items-center"
                     >
-                      <span className="text-xs text-white/80 truncate">{item.label}</span>
-                      <div className="inline-flex items-center gap-1.5 flex-shrink-0">
+                      <span className="text-sm text-ink break-words">{item.label}</span>
+                      <div className="grid w-full grid-cols-3 gap-2 xl:w-auto xl:shrink-0">
                         <button
                           type="button"
                           onClick={() => handleChecklistChange("specific", item.id, "P")}
                           aria-label={`Mark ${item.label} as Pass${value === "P" ? " - currently selected" : ""}`}
-                          className={`min-h-[44px] min-w-[44px] px-2.5 py-1 rounded-lg border text-[10px] font-semibold transition touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 ${
+                          className={`min-h-[44px] min-w-[44px] px-3 py-1 rounded-none border text-[11px] font-semibold transition-colors duration-150 motion-reduce:transition-none touch-manipulation hover:border-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper ${
                             value === "P"
-                              ? "border-emerald-400 bg-emerald-500/20 text-emerald-100"
-                              : "border-white/10 bg-white/5 text-white/60"
+                              ? "border-ember bg-ember/10 text-ember"
+                              : "border-line-light bg-paper-2 text-ink-2"
                           }`}
                         >
                           Pass
@@ -1303,10 +1328,10 @@ export default function DailyEquipmentInspectionForm() {
                           type="button"
                           onClick={() => handleChecklistChange("specific", item.id, "F")}
                           aria-label={`Mark ${item.label} as Fail${value === "F" ? " - currently selected" : ""}`}
-                          className={`min-h-[44px] min-w-[44px] px-2.5 py-1 rounded-lg border text-[10px] font-semibold transition touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 ${
+                          className={`min-h-[44px] min-w-[44px] px-3 py-1 rounded-none border text-[11px] font-semibold transition-colors duration-150 motion-reduce:transition-none touch-manipulation hover:border-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper ${
                             value === "F"
-                              ? "border-rose-400 bg-rose-500/20 text-rose-100"
-                              : "border-white/10 bg-white/5 text-white/60"
+                              ? "border-ember bg-ember/10 text-ember"
+                              : "border-line-light bg-paper-2 text-ink-2"
                           }`}
                         >
                           Fail
@@ -1315,10 +1340,10 @@ export default function DailyEquipmentInspectionForm() {
                           type="button"
                           onClick={() => handleChecklistChange("specific", item.id, "N/A")}
                           aria-label={`Mark ${item.label} as Not Applicable${value === "N/A" ? " - currently selected" : ""}`}
-                          className={`min-h-[44px] min-w-[44px] px-2.5 py-1 rounded-lg border text-[10px] font-semibold transition touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 ${
+                          className={`min-h-[44px] min-w-[44px] px-3 py-1 rounded-none border text-[11px] font-semibold transition-colors duration-150 motion-reduce:transition-none touch-manipulation hover:border-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper ${
                             value === "N/A"
-                              ? "border-amber-400 bg-amber-500/20 text-amber-100"
-                              : "border-white/10 bg-white/5 text-white/60"
+                              ? "border-ember bg-ember/10 text-ember"
+                              : "border-line-light bg-paper-2 text-ink-2"
                           }`}
                         >
                           N/A
@@ -1338,27 +1363,28 @@ export default function DailyEquipmentInspectionForm() {
               value={form.lotoData ?? null}
               onChange={(data) => setForm((prev) => ({ ...prev, lotoData: data }))}
             />
-            {allErrors.lotoData && <p role="alert" className="mt-2 text-sm text-rose-400">{allErrors.lotoData}</p>}
+            {allErrors.lotoData && <p role="alert" className="mt-2 text-sm text-danger">{allErrors.lotoData}</p>}
             </div>
           )}
 
           {/* Card: Photos (Camera Capture) */}
-          <section className="rounded-leaf-sm border border-white/10 bg-gradient-to-br from-[#0B100D] via-[#040605] to-[#040605] p-4 sm:p-5 space-y-3 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+          <section className="relative rounded-none border border-line-light bg-paper p-4 sm:p-5 space-y-3 text-ink">
+            <FrameTicks />
             <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="text-[9px] uppercase text-emerald-200/70 font-mono font-medium tracking-[0.14em]">
+                <p className="text-[11px] uppercase text-ink-2 font-mono font-medium tracking-[0.14em]">
                   Step 4 · Photos
                 </p>
-                <h2 className="text-sm sm:text-base font-semibold text-white">Photo Evidence</h2>
+                <h2 className="type-novel text-xl sm:text-2xl text-ink">Photo Evidence</h2>
               </div>
-              <div className="text-right text-[10px] text-white/60">
+              <div className="text-right text-[11px] text-ink-2">
                 <p>{photoProgress.captured}/{photoProgress.total}</p>
                 <p>{photoProgress.requiredCaptured}/{REQUIRED_PHOTO_KEYS.length} req</p>
               </div>
             </div>
-            <div className="h-1 rounded-full bg-white/5 overflow-hidden">
+            <div className="h-1 rounded-none bg-paper-2 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-200 transition-all"
+                className="h-full rounded-none bg-ink transition-colors duration-150 motion-reduce:transition-none"
                 style={{ width: `${photoPercent}%` }}
               />
             </div>
@@ -1394,45 +1420,43 @@ export default function DailyEquipmentInspectionForm() {
                     key={photo.key}
                     {...(photo.key === 'hydraulic' && { 'data-field-id': 'hydraulicPhoto' })}
                     className={cn(
-                      "relative rounded-xl border bg-white/[0.02] overflow-hidden transition",
+                      "relative rounded-none border bg-paper-2 overflow-hidden transition-colors duration-150 motion-reduce:transition-none",
                       hasError
-                        ? "border-rose-500/50 ring-2 ring-rose-500/30"
-                        : "border-white/10 hover:border-emerald-400/40"
+                        ? "border-danger ring-2 ring-danger/30"
+                        : "border-line-light hover:border-line-light"
                     )}
                   >
                     {captured && previewUrl ? (
                       // Photo captured - show thumbnail with retake option
-                      <div className="relative aspect-[4/3] group">
+                      <div className="relative group">
                         <img
                           src={previewUrl}
                           alt={`${photo.label} preview`}
-                          className="w-full h-full object-cover"
+                          className="aspect-[4/3] w-full object-cover"
                         />
-                        {/* Gradient overlay for text readability */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                        
+
                         {/* Success indicator badge */}
-                        <div className="absolute top-2 right-2 flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/90 backdrop-blur-sm">
-                          <CheckCircle2 className="w-3 h-3 text-white" />
-                          <span className="text-[9px] text-white uppercase font-mono font-medium tracking-[0.14em]">Done</span>
+                        <div className="absolute top-2 right-2 flex items-center gap-1 px-2 py-1 rounded-none border border-bone/25 bg-void text-bone">
+                          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-verdant-500" />
+                          <span className="text-[11px] text-bone uppercase font-mono font-medium tracking-[0.14em]">Done</span>
                         </div>
                         
                         {/* Photo label at bottom */}
-                        <div className="absolute bottom-0 left-0 right-0 p-2.5">
-                          <p className="text-xs font-semibold text-white truncate">
+                        <div className="border-t border-bone/25 bg-void p-2.5 [&_p]:text-bone [&_span]:text-bone">
+                          <p className="text-xs font-semibold text-bone break-words">
                             {photo.label}
-                            {photo.required && <span className="text-emerald-300 ml-1">✓</span>}
+                            {photo.required && <span className="text-bone ml-1">✓</span>}
                           </p>
                         </div>
                         
-                        {/* Retake button - appears on hover/tap */}
+                        {/* Retake remains visible on touch screens and keyboards. */}
                         <button
                           type="button"
                           onClick={() => photoRefs[photo.key].current?.click()}
-                          className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 group-hover:opacity-100 group-active:opacity-100 transition-opacity touch-manipulation focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+                          className="flex min-h-11 w-full items-center justify-center border-t border-line-light bg-paper-2 text-ink hover:bg-paper-3 focus-visible:outline-ember transition-colors duration-150 motion-reduce:transition-none"
                           aria-label={`Retake ${photo.label} photo`}
                         >
-                          <span className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/20 backdrop-blur-sm border border-white/30 text-white">
+                          <span className="flex items-center gap-2 px-3 py-2 text-ink">
                             <RefreshCw className="w-4 h-4" />
                             <span className="text-sm font-semibold">Retake</span>
                           </span>
@@ -1444,23 +1468,17 @@ export default function DailyEquipmentInspectionForm() {
                         type="button"
                         onClick={() => photoRefs[photo.key].current?.click()}
                         aria-label={`Capture ${photo.label} photo${photo.required ? " (required)" : ""}`}
-                        className="w-full aspect-[4/3] flex flex-col items-center justify-center gap-2 p-3 text-center transition hover:bg-white/[0.03] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+                        className="w-full aspect-[4/3] flex flex-col items-center justify-center gap-2 p-3 text-center transition-colors duration-150 motion-reduce:transition-none hover:bg-paper touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
                       >
-                        <span className={`inline-flex items-center justify-center rounded-xl border p-3 ${
-                          photo.required 
-                            ? "border-amber-400/40 bg-amber-500/10 text-amber-200" 
-                            : "border-emerald-400/30 bg-emerald-500/10 text-emerald-200"
-                        }`}>
+                        <span className="inline-flex items-center justify-center rounded-none border border-line-light bg-paper-2 p-3 text-ink-2">
                           <Camera className="w-5 h-5" />
                         </span>
                         <span className="flex flex-col gap-0.5">
-                          <span className="text-xs font-semibold text-white">
+                          <span className="text-xs font-semibold text-ink">
                             {photo.label}
-                            {photo.required && <span className="text-rose-300 ml-1">*</span>}
+                            {photo.required && <span className="text-danger ml-1">*</span>}
                           </span>
-                          <span className={`text-[9px] font-medium ${
-                            photo.required ? "text-amber-300/80" : "text-white/40"
-                          }`}>
+                          <span className="text-[11px] font-medium text-ink-2">
                             {photo.required ? "Tap to capture (required)" : "Tap to capture"}
                           </span>
                         </span>
@@ -1473,12 +1491,13 @@ export default function DailyEquipmentInspectionForm() {
           </section>
 
           {/* Card: Notes & Submit Combined */}
-          <section className="rounded-leaf-sm border border-white/10 bg-gradient-to-br from-[#0B100D] via-[#040605] to-[#040605] p-4 sm:p-5 space-y-3 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+          <section className="relative rounded-none border border-line-light bg-paper p-4 sm:p-5 space-y-3 text-ink">
+            <FrameTicks />
             <div>
-              <p className="text-[9px] uppercase text-emerald-200/70 font-mono font-medium tracking-[0.14em]">
+              <p className="text-[11px] uppercase text-ink-2 font-mono font-medium tracking-[0.14em]">
                 {hasAnyFail ? 'Required for failed items' : 'Optional'}
               </p>
-              <h2 className="text-sm sm:text-base font-semibold text-white">Notes</h2>
+              <h2 className="type-novel text-xl sm:text-2xl text-ink">Notes</h2>
             </div>
             <textarea
               id="equipment-notes"
@@ -1491,14 +1510,14 @@ export default function DailyEquipmentInspectionForm() {
               value={form.notes}
               onChange={(e) => setForm(prev => ({ ...prev, notes: e.target.value }))}
               rows={2}
-              className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+              className="min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper px-3 py-3 text-base text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
               placeholder="Describe deficiencies, damage, or follow-ups..."
             />
-            {allErrors.notes && <p id="equipment-notes-error" role="alert" className="text-sm text-rose-400">{allErrors.notes}</p>}
+            {allErrors.notes && <p id="equipment-notes-error" role="alert" className="text-sm text-danger">{allErrors.notes}</p>}
             
             {/* Phase 2: Optional additional photos (batch upload) */}
             <div className="space-y-2">
-              <label className="text-xs font-medium text-white/80">Additional photos (optional)</label>
+              <label className="type-instrument text-ink-2">Additional photos (optional)</label>
               <input
                 ref={additionalPhotosInputRef}
                 type="file"
@@ -1521,13 +1540,13 @@ export default function DailyEquipmentInspectionForm() {
                 <button
                   type="button"
                   onClick={() => additionalPhotosInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-xs text-white/90 hover:bg-white/10"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-none border border-line-light bg-paper-2 px-3 py-2 text-xs text-ink hover:bg-paper-3"
                 >
                   <Camera className="w-3.5 h-3.5" />
                   Add photos
                 </button>
                 {additionalPhotos.length > 0 && (
-                  <span className="text-xs text-white/60">
+                  <span className="text-xs text-ink-2">
                     {additionalPhotos.length} extra photo{additionalPhotos.length !== 1 ? "s" : ""}
                   </span>
                 )}
@@ -1535,7 +1554,7 @@ export default function DailyEquipmentInspectionForm() {
                   <button
                     type="button"
                     onClick={() => setAdditionalPhotos([])}
-                    className="text-xs text-rose-300 hover:text-rose-200"
+                    className="min-h-11 min-w-11 border border-line-light px-3 text-xs text-danger hover:bg-paper-3 focus-visible:outline-ember"
                   >
                     Clear
                   </button>
@@ -1543,13 +1562,13 @@ export default function DailyEquipmentInspectionForm() {
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-[10px] text-white/60 pt-1">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-[11px] text-ink-2 pt-1">
               <div className="flex items-center gap-1.5">
-                <span className={`h-1.5 w-1.5 rounded-full ${requiredPhotosComplete ? "bg-emerald-300" : "bg-rose-300"}`} />
+                <span className={`h-1.5 w-1.5 rounded-full ${requiredPhotosComplete ? "bg-verdant-500" : "bg-danger"}`} />
                 <span>{requiredPhotosComplete ? "Photos complete" : "Hydraulic photo needed"}</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+                <span className="h-1.5 w-1.5 rounded-full bg-verdant-500" />
                 <span>{generalCompleteCount + specificCompleteCount > 0 ? "Progress saved" : "Complete checklist"}</span>
               </div>
             </div>
@@ -1561,7 +1580,7 @@ export default function DailyEquipmentInspectionForm() {
               loading={submitting}
               errorCount={Object.keys(allErrors).filter(k => (allErrors as Record<string, string>)[k]).length}
               label={submitting ? "Submitting..." : "Submit Inspection"}
-              className="w-full"
+              className="cta-ember cta-shape-leaf min-h-12 w-full !rounded-[16px_4px_16px_4px] border !border-ember !bg-ember !bg-none !text-void !shadow-none disabled:border-dashed motion-reduce:!transform-none motion-reduce:transition-none"
             />
           </section>
         </form>

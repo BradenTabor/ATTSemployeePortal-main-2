@@ -2,10 +2,8 @@ import { memo } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { useModalOverlay } from "../../hooks/useModalOverlay";
-import { glass } from "../../lib/glass";
 import {
   AlertTriangle,
-  CheckCircle2,
   Clock,
   Fuel,
   Truck,
@@ -63,21 +61,33 @@ function formatDateTime(iso: string) {
   });
 }
 
-const sectionCard = `${glass.subtle} p-4`;
+const sectionCard = "min-w-0 border border-line-light bg-paper p-4 text-ink [overflow-wrap:anywhere]";
+const primaryAction = "inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-ember bg-ember px-4 py-2 text-sm font-semibold text-void transition-colors hover:border-bone hover:bg-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-3 motion-reduce:transition-none";
+
+function FrameTicks() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </div>
+  );
+}
 
 function SectionHeader({
   icon: Icon,
   label,
-  accent = "text-emerald-300",
+  accent = "text-ink-2",
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   accent?: string;
 }) {
   return (
-    <div className="flex items-center gap-2 mb-3 pb-2 border-b border-white/[0.06]">
+    <div className="flex items-center gap-2 mb-3 pb-2 border-b border-line-light">
       <Icon className={`w-4 h-4 ${accent}`} />
-      <h3 className="text-xs uppercase text-white/50 font-mono font-medium tracking-[0.14em]">
+      <h3 className="text-[11px] uppercase text-ink-2 font-mono font-medium tracking-[0.14em]">
         {label}
       </h3>
     </div>
@@ -86,9 +96,9 @@ function SectionHeader({
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between items-baseline gap-2 py-1">
-      <span className="text-xs text-white/40">{label}</span>
-      <span className="text-sm text-white/80 font-medium text-right truncate">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-baseline gap-3 py-2">
+      <span className="font-mono text-[11px] text-ink-2">{label}</span>
+      <span className="min-w-0 break-words text-right text-sm font-medium tabular-nums text-ink">
         {value}
       </span>
     </div>
@@ -131,13 +141,13 @@ export const DvirDetailModal = memo(function DvirDetailModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-      className="fixed inset-0 flex items-end sm:items-center justify-center"
+      transition={{ duration: prefersReducedMotion ? 0.15 : 0.45 }}
+      className="fixed inset-0 flex items-center justify-center px-5 py-5 sm:px-8 sm:py-8"
       style={{ zIndex }}
       aria-hidden
     >
       <motion.div
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 bg-void/[0.72]"
         onClick={onClose}
         aria-hidden
       />
@@ -154,56 +164,54 @@ export const DvirDetailModal = memo(function DvirDetailModal({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={
           prefersReducedMotion
-            ? { duration: 0.2 }
-            : { type: "spring", damping: 28, stiffness: 300 }
+            ? { duration: 0.15 }
+            : { duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }
         }
-        className={`relative z-10 w-full max-w-3xl max-h-[92vh] sm:max-h-[85vh] flex flex-col rounded-t-2xl sm:rounded-leaf-sm overflow-hidden mx-0 sm:mx-4 ${glass.elevated}`}
+        className="relative z-10 flex max-h-[calc(100dvh-2.5rem)] w-full min-w-0 max-w-[1320px] flex-col overflow-hidden rounded-none border border-line-dark bg-void text-bone shadow-[0_24px_80px_rgba(0,0,0,0.55)] sm:max-h-[calc(100dvh-4rem)]"
       >
+        <FrameTicks />
         {/* Sticky header */}
-        <div className="sticky top-0 z-10 bg-gray-800 border-b border-white/[0.06] px-5 sm:px-6 py-4">
-          {/* Mobile drag handle */}
-          <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3 sm:hidden" />
-
+        <div className="relative z-10 shrink-0 border-b border-line-dark bg-surface-1 px-5 py-5 [overflow-wrap:anywhere] sm:px-8">
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
-                <div className="p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                  <Truck className="w-4 h-4 text-emerald-300" aria-hidden />
+                <div className="hidden shrink-0 border border-line-dark bg-surface-2 p-2 sm:block">
+                  <Truck className="w-4 h-4 text-bone-2" aria-hidden />
                 </div>
                 <h2
                   id="dvir-detail-modal-title"
-                  className="text-lg sm:text-xl font-bold text-white truncate"
+                  className="type-novel min-w-0 break-words text-[clamp(1.25rem,3vw,2rem)] leading-tight text-bone"
                 >
-                  Truck {truckNumber || "N/A"}
+                  Truck <span className="font-editorial italic">{truckNumber || "N/A"}</span>
                 </h2>
               </div>
-              <p className="text-xs text-white/40 font-mono">
+              <p className="mt-2 font-mono text-[11px] leading-relaxed text-bone-2">
                 {formatDateTime(submittedAt)}
               </p>
             </div>
 
             <div className="flex items-center gap-2 flex-shrink-0">
               <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                className={`inline-flex min-h-8 items-center gap-1.5 rounded-none border px-2 py-1 font-mono text-[11px] ${
                   status === "failed"
-                    ? "border-red-500/40 bg-red-500/15 text-red-200"
-                    : "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
+                    ? "border-danger/60 text-bone"
+                    : "border-line-dark text-bone"
                 }`}
               >
                 {status === "failed" ? (
                   <>
-                    <AlertTriangle className="w-3 h-3" aria-hidden />
+                    <AlertTriangle className="w-3 h-3 text-danger" aria-hidden />
                     {failCount} Fail{failCount !== 1 ? "s" : ""}
                   </>
                 ) : (
                   <>
-                    <CheckCircle2 className="w-3 h-3" aria-hidden />
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" aria-hidden />
                     Passed
                   </>
                 )}
               </span>
               {hasMechanicUpdate && (
-                <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-yellow-500/30 bg-yellow-500/10 px-2.5 py-1 text-xs font-semibold text-yellow-200">
+                <span className="hidden min-h-8 items-center gap-1 rounded-none border border-line-dark px-2 py-1 font-mono text-[11px] text-bone-2 sm:inline-flex">
                   <Clock className="w-3 h-3" aria-hidden />
                   Mechanic
                 </span>
@@ -211,7 +219,7 @@ export const DvirDetailModal = memo(function DvirDetailModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-2 rounded-xl hover:bg-white/10 text-white/50 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line-dark text-bone-2 transition-colors hover:border-bone hover:bg-surface-3 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
@@ -221,14 +229,14 @@ export const DvirDetailModal = memo(function DvirDetailModal({
         </div>
 
         {/* Scrollable content */}
-        <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-5">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain bg-paper-2 px-5 py-5 text-ink [overflow-wrap:anywhere] sm:px-8">
           {/* Action bar */}
           {onUseAsTemplate && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 border-b border-line-light pb-5">
               <button
                 type="button"
                 onClick={onUseAsTemplate}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 hover:border-emerald-400/50 focus-visible:ring-2 focus-visible:ring-emerald-400/40 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 outline-none transition-all active:scale-[0.98]"
+                className={primaryAction}
               >
                 <Copy className="w-3.5 h-3.5" aria-hidden />
                 Use as Template
@@ -240,7 +248,7 @@ export const DvirDetailModal = memo(function DvirDetailModal({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className={sectionCard}>
               <SectionHeader icon={Truck} label="Vehicle" />
-              <div className="divide-y divide-white/[0.04]">
+              <div className="divide-y divide-line-light">
                 <DetailRow
                   label="Chipper"
                   value={chipperNumber ? `#${chipperNumber}` : "—"}
@@ -258,7 +266,7 @@ export const DvirDetailModal = memo(function DvirDetailModal({
             </div>
             <div className={sectionCard}>
               <SectionHeader icon={Fuel} label="Driver & Compliance" />
-              <div className="divide-y divide-white/[0.04]">
+              <div className="divide-y divide-line-light">
                 <DetailRow label="Driver" value={driversName ?? "—"} />
                 <DetailRow
                   label="License"
@@ -276,30 +284,30 @@ export const DvirDetailModal = memo(function DvirDetailModal({
           {/* Checklist results */}
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <ChevronDown className="w-4 h-4 text-white/30" aria-hidden />
-              <h3 className="text-sm font-semibold text-white">
+              <ChevronDown className="w-4 h-4 text-ink-2" aria-hidden />
+              <h3 className="text-sm font-semibold text-ink">
                 Checklist Results
               </h3>
             </div>
             {allFails.length === 0 ? (
-              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 flex-shrink-0" aria-hidden />
+              <div className="flex items-center gap-2 rounded-none border border-line-light bg-paper px-4 py-4 text-sm text-ink">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" aria-hidden />
                 All inspection items passed.
               </div>
             ) : (
-              <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 space-y-3 text-sm max-h-56 overflow-y-auto">
+              <div className="max-h-56 space-y-3 overflow-y-auto rounded-none border border-line-light border-l-danger bg-paper px-4 py-4 text-sm">
                 {vehicleFails.length > 0 && (
                   <div>
-                    <p className="text-xs uppercase text-red-200/70 mb-1.5 font-mono font-medium tracking-[0.14em]">
+                    <p className="text-[11px] uppercase text-ink-2 mb-1.5 font-mono font-medium tracking-[0.14em]">
                       Vehicle / Trailer
                     </p>
                     <ul className="space-y-1">
                       {vehicleFails.map((item) => (
                         <li
                           key={item}
-                          className="flex items-start gap-2 text-red-100"
+                          className="flex items-start gap-2 text-ink"
                         >
-                          <AlertTriangle className="w-3 h-3 mt-0.5 flex-shrink-0 text-red-300" aria-hidden />
+                          <AlertTriangle className="w-3 h-3 mt-0.5 flex-shrink-0 text-danger" aria-hidden />
                           {item}
                         </li>
                       ))}
@@ -310,20 +318,20 @@ export const DvirDetailModal = memo(function DvirDetailModal({
                   <div
                     className={
                       vehicleFails.length > 0
-                        ? "pt-2 border-t border-red-500/20"
+                        ? "pt-2 border-t border-danger/40"
                         : ""
                     }
                   >
-                    <p className="text-xs uppercase text-red-200/70 mb-1.5 font-mono font-medium tracking-[0.14em]">
+                    <p className="text-[11px] uppercase text-ink-2 mb-1.5 font-mono font-medium tracking-[0.14em]">
                       Aerial Lift
                     </p>
                     <ul className="space-y-1">
                       {aerialFails.map((item) => (
                         <li
                           key={item}
-                          className="flex items-start gap-2 text-red-100"
+                          className="flex items-start gap-2 text-ink"
                         >
-                          <AlertTriangle className="w-3 h-3 mt-0.5 flex-shrink-0 text-red-300" aria-hidden />
+                          <AlertTriangle className="w-3 h-3 mt-0.5 flex-shrink-0 text-danger" aria-hidden />
                           {item}
                         </li>
                       ))}
@@ -337,22 +345,22 @@ export const DvirDetailModal = memo(function DvirDetailModal({
           {/* Notes */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className={sectionCard}>
-              <p className="text-xs uppercase text-white/40 mb-2 font-mono font-medium tracking-[0.14em]">
+              <p className="text-[11px] uppercase text-ink-2 mb-2 font-mono font-medium tracking-[0.14em]">
                 Driver Notes
               </p>
-              <p className="text-sm text-white/70 leading-relaxed min-h-[40px]">
+              <p className="text-sm text-ink leading-relaxed min-h-[40px]">
                 {notes?.trim() || (
-                  <span className="italic text-white/30">No notes provided</span>
+                  <span className="italic text-ink-2">No notes provided</span>
                 )}
               </p>
             </div>
             <div className={sectionCard}>
-              <p className="text-xs uppercase text-white/40 mb-2 font-mono font-medium tracking-[0.14em]">
+              <p className="text-[11px] uppercase text-ink-2 mb-2 font-mono font-medium tracking-[0.14em]">
                 Aerial Notes
               </p>
-              <p className="text-sm text-white/70 leading-relaxed min-h-[40px]">
+              <p className="text-sm text-ink leading-relaxed min-h-[40px]">
                 {aerialNotes?.trim() || (
-                  <span className="italic text-white/30">No aerial notes provided</span>
+                  <span className="italic text-ink-2">No aerial notes provided</span>
                 )}
               </p>
             </div>
@@ -361,18 +369,18 @@ export const DvirDetailModal = memo(function DvirDetailModal({
           {/* Photos */}
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <Images className="w-4 h-4 text-emerald-300" aria-hidden />
-              <h3 className="text-sm font-semibold text-white">
+              <Images className="w-4 h-4 text-ink-2" aria-hidden />
+              <h3 className="text-sm font-semibold text-ink">
                 Inspection Photos
               </h3>
               {mediaEntries.length > 0 && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium">
+                <span className="border border-line-light px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-ink-2">
                   {mediaEntries.length}
                 </span>
               )}
             </div>
             {mediaEntries.length === 0 ? (
-              <p className="text-sm text-white/40 italic">
+              <p className="text-sm text-ink-2 italic">
                 No photos uploaded for this inspection.
               </p>
             ) : (
@@ -383,14 +391,14 @@ export const DvirDetailModal = memo(function DvirDetailModal({
                     href={media.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group block rounded-xl border border-white/10 bg-white/[0.03] overflow-hidden hover:border-emerald-400/30 transition-colors"
+                    className="group block min-h-11 min-w-0 overflow-hidden rounded-none border border-line-light bg-paper transition-colors hover:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
                   >
                     <img
                       src={media.url}
                       alt={media.label}
-                      className="h-32 w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                      className="h-32 w-full object-cover"
                     />
-                    <div className="px-2.5 py-2 text-[11px] text-white/50 truncate">
+                    <div className="break-words border-t border-line-light px-2.5 py-2 font-mono text-[11px] text-ink-2">
                       {media.label}
                     </div>
                   </a>
@@ -402,11 +410,11 @@ export const DvirDetailModal = memo(function DvirDetailModal({
           {/* Signatures */}
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <FileSignature className="w-4 h-4 text-emerald-300" aria-hidden />
-              <h3 className="text-sm font-semibold text-white">Signatures</h3>
+              <FileSignature className="w-4 h-4 text-ink-2" aria-hidden />
+              <h3 className="text-sm font-semibold text-ink">Signatures</h3>
             </div>
             {signatureEntries.length === 0 ? (
-              <p className="text-sm text-white/40 italic">
+              <p className="text-sm text-ink-2 italic">
                 No signatures attached.
               </p>
             ) : (
@@ -418,15 +426,15 @@ export const DvirDetailModal = memo(function DvirDetailModal({
                       href={sig.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`${sectionCard} flex flex-col gap-2 hover:border-emerald-400/30 transition-colors`}
+                      className={`${sectionCard} flex min-h-11 flex-col gap-2 transition-colors hover:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none`}
                     >
-                      <p className="text-xs uppercase text-white/40 font-mono font-medium tracking-[0.14em]">
+                      <p className="text-[11px] uppercase text-ink-2 font-mono font-medium tracking-[0.14em]">
                         {sig.label}
                       </p>
                       <img
                         src={sig.url}
                         alt={sig.label}
-                        className="h-24 w-full object-contain bg-black/30 rounded-lg"
+                        className="h-24 w-full rounded-none border border-line-light bg-paper-3 object-contain"
                       />
                     </a>
                   ) : (
@@ -434,10 +442,10 @@ export const DvirDetailModal = memo(function DvirDetailModal({
                       key={sig.label}
                       className={`${sectionCard} flex flex-col gap-2`}
                     >
-                      <p className="text-xs uppercase text-white/40 font-mono font-medium tracking-[0.14em]">
+                      <p className="text-[11px] uppercase text-ink-2 font-mono font-medium tracking-[0.14em]">
                         {sig.label}
                       </p>
-                      <p className="text-sm text-white">{sig.text ?? "—"}</p>
+                      <p className="text-sm text-ink">{sig.text ?? "—"}</p>
                     </div>
                   )
                 )}
