@@ -42,8 +42,14 @@ export default function PPEAutoSuggest({
 
   return (
     <div className={`relative ${className}`}>
-      <div className="flex rounded-lg border border-white/10 bg-white/5 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-400/50">
-        <span className="flex items-center pl-3 text-white/50" aria-hidden>
+      <div className="relative flex rounded-none border border-line-light bg-paper overflow-hidden focus-within:ring-2 focus-within:ring-ember">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-px text-ink-2">
+          <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+          <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+          <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+          <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+        </span>
+        <span className="flex items-center pl-3 text-ink-2" aria-hidden>
           <HardHat className="w-4 h-4" />
         </span>
         <input
@@ -57,19 +63,19 @@ export default function PPEAutoSuggest({
           aria-autocomplete="list"
           aria-expanded={open && filtered.length > 0}
           role="combobox"
-          className="flex-1 min-w-0 bg-transparent px-3 py-2 text-white placeholder:text-white/40 text-sm focus:outline-none"
+          className="min-h-11 flex-1 min-w-0 bg-transparent px-3 py-2 text-ink placeholder:text-ink-2 text-base focus:outline-none"
         />
       </div>
       {open && filtered.length > 0 && (
         <ul
-          className="absolute z-10 mt-1 w-full rounded-lg border border-white/10 bg-gray-900 py-1 shadow-lg max-h-48 overflow-y-auto"
+          className="absolute z-10 mt-1 w-full rounded-none border border-line-light bg-paper py-1 shadow-none max-h-48 overflow-y-auto"
           role="listbox"
         >
           {filtered.map((item) => (
             <li
               key={item}
               role="option"
-              className="px-3 py-2 text-sm text-white/90 hover:bg-white/10 cursor-pointer"
+              className="min-h-11 flex items-center border-b border-line-light px-3 py-2 text-sm text-ink hover:bg-paper-3 cursor-pointer last:border-b-0"
               onMouseDown={() => {
                 onChange?.(item);
                 setOpen(false);

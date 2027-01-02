@@ -86,34 +86,40 @@ export function SignaturePad({
 
   if (value && publicUrl) {
     return (
-      <div className={cn('space-y-2', className)}>
-        <div className="flex items-center justify-between">
-          <label className="block text-[10px] font-medium text-white/50 uppercase font-mono font-medium tracking-[0.14em]">
-            Signature {required && <span className="text-emerald-400">*</span>}
+      <div className={cn('min-w-0 space-y-3 text-bone', className)}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label className="type-instrument block text-bone-2">
+            Signature {required && <span className="text-danger">*</span>}
           </label>
           <button
             type="button"
             onClick={handleClear}
-            className="text-[10px] text-amber-400 hover:text-amber-300 transition-colors flex items-center gap-1"
+            className="flex min-h-11 items-center gap-2 rounded-none border border-line-dark bg-surface-2 px-3 py-2 text-sm text-bone transition-colors duration-150 hover:border-bone/40 hover:bg-surface-3 focus-visible:outline-ember motion-reduce:transition-none"
           >
             <Pencil className="w-3 h-3" />
             Change
           </button>
         </div>
-        <div className="rounded-xl border border-emerald-500/40 bg-black/40 p-2">
+        <div className="relative rounded-none border border-line-light bg-paper p-3">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-px text-ink-2">
+            <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+            <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+            <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+            <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+          </span>
           <img
             src={publicUrl}
             alt="Your signature"
-            className="h-20 object-contain mx-auto"
+            className="mx-auto h-20 max-w-full object-contain [filter:grayscale(1)_brightness(0.25)]"
           />
         </div>
-        {error && <p className="text-[10px] text-red-400">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
       </div>
     );
   }
 
   return (
-    <div className={cn('space-y-2', className)}>
+    <div className={cn('min-w-0 space-y-3 text-bone', className)}>
       <SignatureCanvas
         value={dataUrl}
         onChange={handleCanvasChange}
@@ -121,12 +127,12 @@ export function SignaturePad({
         required={required}
       />
       {uploading && (
-        <p className="text-[10px] text-amber-400">Uploading signature…</p>
+        <p className="type-instrument border-l border-blueprint pl-3 text-bone-2" role="status">Uploading signature…</p>
       )}
       {validationError && (
-        <p className="text-[10px] text-red-400">{validationError}</p>
+        <p className="text-sm text-danger">{validationError}</p>
       )}
-      {error && <p className="text-[10px] text-red-400">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
     </div>
   );
 }

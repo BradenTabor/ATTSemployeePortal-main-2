@@ -43,7 +43,7 @@ export function AutoSaveIndicator({
       return {
         icon: Loader2,
         text: 'Saving...',
-        color: 'text-amber-400',
+        color: 'text-bone-2',
         spin: true,
       };
     }
@@ -53,28 +53,28 @@ export function AutoSaveIndicator({
         return {
           icon: Loader2,
           text: 'Saving...',
-          color: 'text-emerald-400',
+          color: 'text-bone',
           spin: true,
         };
       case 'saved':
         return {
           icon: Check,
           text: lastSaved ? `Saved ${formatLastSaved(lastSaved)}` : 'Saved',
-          color: 'text-emerald-400',
+          color: 'text-bone',
           spin: false,
         };
       case 'error':
         return {
           icon: CloudOff,
           text: 'Save failed',
-          color: 'text-red-400',
+          color: 'text-danger',
           spin: false,
         };
       default:
         return {
           icon: Cloud,
           text: lastSaved ? `Saved ${formatLastSaved(lastSaved)}` : 'Auto-save on',
-          color: 'text-white/40',
+          color: 'text-bone-2',
           spin: false,
         };
     }
@@ -87,15 +87,20 @@ export function AutoSaveIndicator({
     <AnimatePresence mode="wait">
       <motion.div
         key={config.text}
-        initial={{ opacity: 0, y: -5 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 5 }}
-        className={`flex items-center gap-1.5 ${className}`}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.15 }}
+        className={`inline-flex min-w-0 items-center gap-2 rounded-none border border-line-dark bg-surface-1 px-2.5 py-2 ${className}`}
       >
+        {status === 'saved' && !hasUnsavedChanges && (
+          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" />
+        )}
         <Icon
-          className={`w-4 h-4 ${config.color} ${config.spin ? 'animate-spin' : ''}`}
+          aria-hidden="true"
+          className={`h-4 w-4 shrink-0 ${config.color} ${config.spin ? 'animate-spin motion-reduce:animate-none' : ''}`}
         />
-        <span className={`text-xs font-semibold ${config.color}`}>
+        <span className={`font-mono text-[11px] uppercase tracking-[0.08em] ${config.color}`}>
           {config.text}
         </span>
       </motion.div>

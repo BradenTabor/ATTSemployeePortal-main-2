@@ -1,11 +1,22 @@
+import { useModalOverlay } from '@/hooks/useModalOverlay';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Gift, Trophy } from 'lucide-react';
-import { glass } from '@/lib/glass';
 import { Z } from '@/lib/zIndex';
 import type { RewardCatalogItem } from '@/types/redemption';
 
-const modalTransition = { duration: 0.2 };
+const modalTransition = { duration: 0.15 };
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+    </span>
+  );
+}
 
 interface RedeemConfirmModalProps {
   isOpen: boolean;
@@ -26,6 +37,8 @@ export function RedeemConfirmModal({
   onConfirm,
   onCancel,
 }: RedeemConfirmModalProps) {
+  const { modalRef } = useModalOverlay({ isOpen: isOpen && !!item, onClose: () => { if (!isSubmitting) onCancel(); } });
+
   if (typeof document === 'undefined' || !item) return null;
 
   const resultingBalance = balance - item.point_cost;
@@ -34,7 +47,8 @@ export function RedeemConfirmModal({
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 flex items-center justify-center p-4"
+          key="redeem-modal"
+          className="fixed inset-0 flex items-center justify-center overflow-y-auto p-5"
           style={{ zIndex: Z.modal }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -42,74 +56,76 @@ export function RedeemConfirmModal({
           transition={modalTransition}
         >
           <motion.div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-void/80"
             onClick={!isSubmitting ? onCancel : undefined}
             aria-hidden
           />
 
           <motion.div
-            className={`relative w-full max-w-md p-6 ${glass.elevated}`}
-            initial={{ opacity: 0, scale: 0.97, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            className={`relative my-auto max-h-[calc(100dvh-40px)] w-full max-w-md overflow-y-auto rounded-none border border-line-dark bg-surface-1 p-5 text-bone sm:p-6`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={modalTransition}
             role="dialog"
             aria-modal="true"
             aria-labelledby="redeem-modal-title"
             data-testid="redeem-confirm-modal"
+            ref={modalRef}
           >
+            <FrameTicks />
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-xl bg-[#F4F7F2]/15 flex items-center justify-center">
+              <div className="h-12 w-12 shrink-0 rounded-none bg-surface-2 flex items-center justify-center">
                 {item.image_url ? (
-                  <img src={item.image_url} alt="" className="w-full h-full object-cover rounded-xl" />
+                  <img src={item.image_url} alt="" className="w-full h-full object-cover rounded-none" />
                 ) : (
-                  <Gift className="w-6 h-6 text-[#F4F7F2]" aria-hidden />
+                  <Gift className="w-6 h-6 text-bone" aria-hidden />
                 )}
               </div>
-              <div>
-                <h2 id="redeem-modal-title" className="text-lg font-semibold text-white">
-                  Confirm redemption
+              <div className="min-w-0 break-words">
+                <h2 id="redeem-modal-title" className="type-novel text-2xl text-bone">
+                  Confirm <span className="type-editorial">redemption</span>
                 </h2>
-                <p className="text-sm text-white/50">{item.name}</p>
+                <p className="text-sm text-bone-2">{item.name}</p>
               </div>
             </div>
 
-            <div className={`space-y-2 mb-5 rounded-xl p-4 ${glass.subtle} border-[#F4F7F2]/10`}>
+            <div className={`mb-5 space-y-3 border border-line-light bg-paper p-4 text-ink`}>
               <div className="flex justify-between text-sm">
-                <span className="text-white/60">Cost</span>
-                <span className="font-semibold text-[#F4F7F2] tabular-nums">{item.point_cost} pts</span>
+                <span className="text-ink-2">Cost</span>
+                <span className="font-semibold text-ink tabular-nums">{item.point_cost} pts</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-white/60">Current balance</span>
-                <span className="text-white flex items-center gap-1 tabular-nums">
-                  <Trophy className="w-3.5 h-3.5 text-amber-400" aria-hidden />
+                <span className="text-ink-2">Current balance</span>
+                <span className="text-ink flex items-center gap-1 tabular-nums">
+                  <Trophy className="w-3.5 h-3.5 text-ink-2" aria-hidden />
                   {balance} pts
                 </span>
               </div>
-              <div className="border-t border-white/[0.06] pt-2 flex justify-between text-sm">
-                <span className="text-white/60">Balance after</span>
-                <span className="font-semibold text-white tabular-nums">{resultingBalance} pts</span>
+              <div className="border-t border-line-light pt-2 flex justify-between text-sm">
+                <span className="text-ink-2">Balance after</span>
+                <span className="font-semibold text-ink tabular-nums">{resultingBalance} pts</span>
               </div>
             </div>
 
-            <p className="text-xs text-white/50 mb-4 leading-relaxed">
+            <p className="text-xs text-bone-2 mb-4 leading-relaxed">
               Points are held immediately. An admin will fulfill your request or refund you if denied.
             </p>
 
             {error && (
-              <div className="mb-4 rounded-xl border border-red-500/25 bg-red-950/40 p-3" role="alert">
-                <p className="text-sm text-red-200" data-testid="redeem-error">
+              <div className="mb-4 rounded-none border border-danger/40 bg-danger/10 p-3" role="alert">
+                <p className="text-sm text-bone" data-testid="redeem-error">
                   {error}
                 </p>
               </div>
             )}
 
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <button
                 type="button"
                 onClick={onCancel}
                 disabled={isSubmitting}
-                className="px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800 border border-white/[0.08] rounded-lg hover:bg-gray-700 transition-colors duration-200 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+                className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-sm font-medium text-bone transition-colors duration-150 hover:border-bone/40 hover:bg-surface-3 disabled:cursor-not-allowed disabled:border-dashed disabled:text-bone-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
               >
                 Back
               </button>
@@ -117,7 +133,7 @@ export function RedeemConfirmModal({
                 type="button"
                 onClick={onConfirm}
                 disabled={isSubmitting}
-                className="px-4 py-2 text-sm font-semibold text-[#040605] bg-gradient-to-r from-[#F4F7F2] to-[#8DF5A8] rounded-lg disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+                className="cta-ember cta-shape-leaf inline-flex min-h-11 min-w-0 items-center justify-center gap-1 border px-4 py-2 text-sm font-semibold transition-colors duration-150 hover:bg-[#FF5A1F] disabled:cursor-not-allowed disabled:!rounded-none disabled:!border-dashed disabled:!border-line-dark disabled:!bg-surface-2 disabled:!text-bone-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
                 data-testid="redeem-confirm-button"
               >
                 {isSubmitting ? 'Redeeming…' : 'Confirm redemption'}

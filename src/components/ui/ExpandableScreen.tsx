@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { cn } from '../../lib/utils';
 
 // Context
@@ -51,8 +51,8 @@ export function ExpandableScreen({
   defaultExpanded = false,
   onExpandChange,
   layoutId = 'expandable-card',
-  triggerRadius = '16px',
-  contentRadius = '24px',
+  triggerRadius = '0px',
+  contentRadius = '0px',
   animationDuration = 0.35,
   lockScroll = true,
 }: ExpandableScreenProps) {
@@ -128,27 +128,28 @@ export function ExpandableScreenTrigger({
   className = '',
 }: ExpandableScreenTriggerProps) {
   const { isExpanded, expand, layoutId, triggerRadius } = useExpandableScreen();
+  const reduce = useReducedMotion();
 
   return (
     <AnimatePresence initial={false}>
       {!isExpanded && (
-        <motion.div className={cn('inline-block relative w-full', className)}>
+        <motion.div key="trigger" className={cn('inline-block relative min-w-0 w-full', className)}>
           {/* Background layer with shared layoutId for morphing */}
           <motion.div
-            style={{ borderRadius: triggerRadius }}
-            layout
-            layoutId={layoutId}
-            className="absolute inset-0 transform-gpu will-change-transform bg-transparent"
+            style={{ borderRadius: triggerRadius === '0px' ? triggerRadius : 0 }}
+            layout={!reduce}
+            layoutId={reduce ? undefined : layoutId}
+            className="absolute inset-0 border border-line-dark bg-surface-1"
           />
           {/* Content layer that fades out on expand */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.15 }}
-            exit={{ opacity: 0, scale: 0.95 }}
+            initial={false}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
+            exit={{ opacity: 0 }}
             layout={false}
             onClick={expand}
-            className="relative cursor-pointer w-full"
+            className="relative min-h-11 cursor-pointer w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
           >
             {children}
           </motion.div>
@@ -174,75 +175,75 @@ export function ExpandableScreenContent({
 }: ExpandableScreenContentProps) {
   const { isExpanded, collapse, layoutId, contentRadius, animationDuration } =
     useExpandableScreen();
+  const reduce = useReducedMotion();
 
   // Use portal to render outside of any parent stacking context
   // This ensures the expanded content always appears on top
   const content = (
     <AnimatePresence initial={false}>
       {isExpanded && (
-        <>
+        <motion.div key="expanded-screen">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: animationDuration * 0.8 }}
+            transition={{ duration: reduce ? 0.15 : animationDuration * 0.8 }}
             onClick={collapse}
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm"
+            className="fixed inset-0 bg-void/80"
             style={{ zIndex: 9998 }}
           />
           
           {/* Content */}
           <div 
-            className="fixed inset-0 flex items-center justify-center p-4 sm:p-6"
+            className="pointer-events-none fixed inset-0 flex items-center justify-center px-5 py-5 text-bone sm:px-8"
             style={{ 
               zIndex: 9999,
-              backdropFilter: 'blur(12px)',
-              WebkitBackdropFilter: 'blur(12px)',
-              backgroundColor: 'rgba(255,255,255, 0.15)',
-              color: 'rgba(255,255,255, 1)',
             }}
           >
             {/* Morphing container with shared layoutId */}
             <motion.div
-              layoutId={layoutId}
-              transition={{ duration: animationDuration, ease: [0.32, 0.72, 0, 1] }}
-              style={{ borderRadius: contentRadius }}
-              layout
+              layoutId={reduce ? undefined : layoutId}
+              transition={{ duration: reduce ? 0.15 : animationDuration, ease: [0.2, 0.7, 0.2, 1] }}
+              style={{ borderRadius: contentRadius === '0px' ? contentRadius : 0 }}
+              layout={!reduce}
               className={cn(
-                'relative flex max-h-[90vh] w-full max-w-2xl overflow-hidden transform-gpu will-change-transform',
+                'pointer-events-auto relative flex max-h-[90dvh] min-w-0 w-full max-w-[1320px] overflow-hidden rounded-none border border-line-dark bg-surface-1 text-bone shadow-[0_24px_80px_rgba(0,0,0,0.55)]',
                 className
               )}
             >
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: animationDuration * 0.5, duration: 0.3 }}
-                className="relative z-20 w-full overflow-y-auto"
+                transition={{ delay: reduce ? 0 : animationDuration * 0.5, duration: 0.15 }}
+                className="relative z-20 min-w-0 w-full overflow-y-auto overscroll-contain"
               >
                 {children}
               </motion.div>
+              {['left-0 top-0 border-l border-t', 'right-0 top-0 border-r border-t', 'left-0 bottom-0 border-l border-b', 'right-0 bottom-0 border-r border-b'].map((corner) => (
+                <span key={corner} aria-hidden="true" className={`pointer-events-none absolute z-30 h-2 w-2 border-bone/50 ${corner}`} />
+              ))}
 
               {showCloseButton && (
                 <motion.button
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: animationDuration * 0.7 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: reduce ? 0 : animationDuration * 0.7, duration: 0.15 }}
                   onClick={collapse}
                   className={cn(
-                    'absolute right-4 top-4 z-30 flex h-10 w-10 items-center justify-center rounded-full transition-colors',
-                    'bg-white/10 hover:bg-white/20 text-white',
-                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50',
+                    'absolute right-4 top-4 z-30 flex h-11 w-11 items-center justify-center rounded-none border border-line-dark transition-colors motion-reduce:transition-none',
+                    'bg-surface-2 hover:bg-surface-3 text-bone',
+                    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember',
                     closeButtonClassName
                   )}
                   aria-label="Close"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-5 w-5" aria-hidden="true" />
                 </motion.button>
               )}
             </motion.div>
           </div>
-        </>
+        </motion.div>
       )}
     </AnimatePresence>
   );

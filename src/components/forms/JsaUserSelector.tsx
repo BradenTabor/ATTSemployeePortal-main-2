@@ -127,16 +127,18 @@ export function JsaUserSelector({
   );
 
   const { modalRef, zIndex } = useModalOverlay({ isOpen, onClose, zIndex: 101 });
-  if (!isOpen) return null;
 
   const content = (
-    <div className="fixed inset-0 flex items-end sm:items-center justify-center" style={{ zIndex }} aria-hidden>
+    <AnimatePresence>
+    {isOpen && (
+    <motion.div key="jsa-user-selector" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="fixed inset-0 flex items-center justify-center px-5 py-6 sm:px-8" style={{ zIndex }} aria-hidden>
       {/* Backdrop */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        transition={{ duration: 0.15 }}
+        className="absolute inset-0 bg-void/80"
         onClick={onClose}
       />
 
@@ -146,76 +148,82 @@ export function JsaUserSelector({
         role="dialog"
         aria-modal="true"
         aria-labelledby="jsa-user-selector-title"
-        initial={{ opacity: 0, y: 100 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 100 }}
-        transition={{ type: "spring", damping: 25, stiffness: 300 }}
-        className="relative w-full max-w-md bg-gradient-to-br from-gray-900 to-gray-950 rounded-t-3xl sm:rounded-leaf border border-emerald-500/30 shadow-2xl max-h-[80vh] flex flex-col"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.15 }}
+        className="relative flex max-h-[calc(100dvh-3rem)] w-full max-w-md flex-col rounded-none border border-line-dark bg-surface-1 text-bone shadow-[0_24px_80px_rgba(0,0,0,0.55)]"
         onClick={(e) => e.stopPropagation()}
       >
+        <span aria-hidden="true" className="pointer-events-none absolute inset-px z-10 text-bone-2">
+          <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+          <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+          <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+          <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+        </span>
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line-dark px-5 py-4">
           <div className="flex items-center gap-2">
-            <UserPlus className="w-5 h-5 text-emerald-400" />
-            <h3 id="jsa-user-selector-title" className="text-lg font-bold text-white">Share JSA</h3>
+            <UserPlus className="h-5 w-5 text-bone-2" />
+            <h3 id="jsa-user-selector-title" className="type-novel text-2xl text-bone">Share <span className="italic">JSA</span></h3>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-white/10 transition"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line-dark transition-colors hover:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
             aria-label="Close"
           >
-            <X className="w-5 h-5 text-white/70" />
+            <X className="h-5 w-5 text-bone-2" />
           </button>
         </div>
 
         {/* Search */}
-        <div className="p-4 border-b border-white/10">
+        <div className="shrink-0 border-b border-line-dark p-4">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-400" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name or email (optional)..."
-              className="w-full pl-10 pr-4 py-3 bg-gray-950 border border-gray-700 rounded-xl text-white text-sm placeholder:text-gray-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 transition"
+              className="min-h-11 w-full min-w-0 rounded-none border border-line-light bg-paper py-3 pl-10 pr-10 text-sm text-ink placeholder:text-ink-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
             />
             {loading && (
               <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                <Loader2 className="w-4 h-4 text-emerald-400 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin text-ink-2 motion-reduce:animate-none" />
               </div>
             )}
           </div>
-          <p className="text-xs text-gray-400 mt-2">
+          <p className="mt-2 font-mono text-[11px] text-bone-2">
             {allUsers.length > 0 
               ? `Showing ${filteredUsers.length} of ${allUsers.length} users`
               : 'Loading users...'}
           </p>
           {error && (
-            <p className="text-xs text-red-400 mt-2">{error}</p>
+            <p className="mt-2 border-l border-danger pl-3 text-sm text-bone">{error}</p>
           )}
         </div>
 
         {/* Selected Users */}
         {selectedUsers.length > 0 && (
-          <div className="px-4 py-3 border-b border-white/10 bg-emerald-500/5">
-            <p className="text-xs uppercase text-emerald-300 mb-2 font-mono font-medium tracking-[0.14em]">
+          <div className="max-h-[25dvh] shrink-0 overflow-y-auto border-b border-line-dark bg-surface-2 px-4 py-3">
+            <p className="mb-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2">
               Shared with ({selectedUsers.length})
             </p>
             <div className="flex flex-wrap gap-2">
               {selectedUsers.map((u) => (
                 <div
                   key={u.id}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 bg-emerald-600/20 border border-emerald-500/40 rounded-full text-sm"
+                  className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-none border border-ember bg-ember/10 pl-3 text-sm"
                 >
-                  <span className="text-white font-medium">
+                  <span className="min-w-0 break-words font-medium text-ember">
                     {u.full_name || u.email}
                   </span>
                   <button
                     onClick={() => handleRemoveUser(u.id)}
-                    className="p-0.5 hover:bg-emerald-500/30 rounded-full transition"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border-l border-ember/30 transition-colors hover:bg-surface-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
                     aria-label={`Remove ${u.full_name || u.email}`}
                   >
-                    <X className="w-3.5 h-3.5 text-emerald-300" />
+                    <X className="h-3.5 w-3.5 text-ember" />
                   </button>
                 </div>
               ))}
@@ -224,72 +232,73 @@ export function JsaUserSelector({
         )}
 
         {/* Search Results */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-2">
+        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-paper p-4 text-ink [--canopy-disabled-text:#272625] [--line-dark:rgba(39,38,37,0.3)]">
           {loading && (
-            <div className="flex items-center justify-center py-8">
-              <Loader2 className="w-5 h-5 text-emerald-400 animate-spin mr-2" />
-              <p className="text-sm text-gray-400">Loading users...</p>
+            <div className="flex items-center justify-center border border-line-light bg-paper-3 px-3 py-8">
+              <Loader2 className="mr-2 h-5 w-5 animate-spin text-ink-2 motion-reduce:animate-none" />
+              <p className="text-sm text-ink-2">Loading users...</p>
             </div>
           )}
 
           {!loading && error && (
-            <p className="text-sm text-red-400 text-center py-8">{error}</p>
+            <p className="border border-danger px-3 py-8 text-center text-sm text-ink">{error}</p>
           )}
 
           {!loading && !error && filteredUsers.length === 0 && (
-            <p className="text-sm text-gray-400 text-center py-8">
+            <p className="border border-dashed border-line-light px-3 py-8 text-center text-sm text-ink-2">
               {search.trim() ? 'No users match your search' : 'No users available'}
             </p>
           )}
 
-          {!loading && !error && filteredUsers.length > 0 && (
             <AnimatePresence>
-              {filteredUsers.map((u) => {
+              {!loading && !error && filteredUsers.length > 0 && filteredUsers.map((u) => {
                 const selected = isUserSelected(u.user_id);
                 return (
                   <motion.button
                     key={u.user_id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.15 }}
                     onClick={() => !selected && handleAddUser(u)}
                     disabled={selected}
                     className={cn(
-                      "w-full flex items-center justify-between p-3 rounded-xl border transition text-left",
+                      "flex min-h-11 w-full items-center justify-between rounded-none border p-3 text-left transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none",
                       selected
-                        ? 'bg-emerald-600/10 border-emerald-500/40 cursor-not-allowed'
-                        : 'bg-gray-900/50 border-gray-700 hover:border-emerald-500/50 hover:bg-gray-900'
+                        ? 'cursor-not-allowed border-ember bg-ember/10 text-ember disabled:!border-ember disabled:!bg-ember/10 disabled:!text-ember'
+                        : 'border-line-light bg-paper text-ink hover:border-ink-2 hover:bg-paper-3'
                     )}
                   >
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-white truncate">
+                      <p className="truncate text-sm font-semibold text-inherit">
                         {u.full_name || u.email}
                       </p>
                       {u.full_name && (
-                        <p className="text-xs text-gray-400 truncate">{u.email}</p>
+                        <p className="truncate text-xs text-ink-2">{u.email}</p>
                       )}
                     </div>
                     {selected && (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0 ml-2" />
+                      <CheckCircle2 className="ml-2 h-5 w-5 shrink-0 text-ember" />
                     )}
                   </motion.button>
                 );
               })}
             </AnimatePresence>
-          )}
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-3 border-t border-white/10">
+        <div className="shrink-0 border-t border-line-dark px-4 py-3">
           <button
             onClick={onClose}
-            className="w-full px-4 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl transition"
+            className="cta-ember cta-shape-leaf min-h-11 w-full border px-4 py-3 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
           >
             Done
           </button>
         </div>
       </motion.div>
-    </div>
+    </motion.div>
+    )}
+    </AnimatePresence>
   );
 
   return typeof document !== 'undefined' ? createPortal(content, document.body) : null;

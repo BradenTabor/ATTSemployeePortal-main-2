@@ -5,7 +5,7 @@
 
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Loader2 } from 'lucide-react';
+import { X, Loader2, ChevronDown } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCreateCorrectiveAction, useUpdateCorrectiveActionStatus, useVerifyCorrectiveAction } from '../../hooks/queries/useCorrectiveActions';
 import { useUsersQuery } from '../../hooks/queries/useUsersQuery';
@@ -13,6 +13,17 @@ import type { CorrectiveAction, ActionType, ActionStatus } from '../../types/cor
 import { toast } from '../../lib/toast';
 import { cn } from '../../lib/utils';
 import { Z } from "@/lib/zIndex";
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 const ACTION_TYPES: ActionType[] = ['immediate', 'short_term', 'long_term', 'systemic'];
 interface CorrectiveActionFormProps {
@@ -126,109 +137,119 @@ export default function CorrectiveActionForm({ incidentId, action, onClose, onSu
 
   const content = (
     <div style={{ zIndex: Z.modal }}
-      className="fixed inset-0 flex items-center justify-center p-4 bg-black/60"
+      className="fixed inset-0 flex items-center justify-center p-4 bg-void/90"
       role="dialog"
       aria-modal="true"
       aria-labelledby="capa-form-title"
     >
       <div
         className={cn(
-          'w-full max-w-md rounded-xl border border-white/10 bg-gray-900 p-4 shadow-xl max-h-[90vh] overflow-y-auto'
+          'relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone w-full max-w-md p-4 max-h-[90dvh] overflow-y-auto'
         )}
       >
-        <div className="flex items-center justify-between mb-4">
-          <h2 id="capa-form-title" className="text-lg font-semibold text-white">
-            {isEditing ? 'Edit Corrective Action' : 'New Corrective Action'}
+        <FrameTicks />
+        <div className="flex items-start justify-between gap-3 mb-4">
+          <h2 id="capa-form-title" className="type-novel text-2xl text-bone">
+            {isEditing ? 'Edit Corrective' : 'New Corrective'} <span className="type-editorial">Action</span>
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-white/10 text-white/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+            className="min-h-11 min-w-11 p-2 rounded-none hover:bg-surface-3 text-bone-2 hover:text-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 bg-paper p-4 text-ink [color-scheme:light] [--canopy-disabled-text:#6A6966] [--line-dark:rgba(39,38,37,0.3)]">
           <div>
-            <label className="block text-sm font-medium text-white/80 mb-1">Description *</label>
+            <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">Description *</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               required
               rows={3}
-              className="w-full rounded-lg border border-white/10 bg-white/5 text-white px-3 py-2 text-sm min-h-[80px] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
+              className="min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper text-ink px-3 py-2 text-base min-h-[80px] focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
               disabled={isEditing && action.status === 'verified'}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-white/80 mb-1">Action Type</label>
+            <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">Action Type</label>
+            <div className="relative">
             <select
               value={actionType}
               onChange={(e) => setActionType(e.target.value as ActionType)}
-              className="w-full rounded-lg border border-white/10 bg-white/5 text-white px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
+              className="min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper text-ink px-3 py-2 text-base appearance-none pr-9 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
               disabled={isEditing && action.status === 'verified'}
             >
               {ACTION_TYPES.map((t) => (
-                <option key={t} value={t} className="bg-gray-900">
+                <option key={t} value={t} className="bg-paper text-ink">
                   {t.replace('_', ' ')}
                 </option>
               ))}
             </select>
+            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-3.5 h-4 w-4 text-ink-2" />
+            </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-white/80 mb-1">Assign To</label>
+            <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">Assign To</label>
+            <div className="relative">
             <select
               value={assignedTo}
               onChange={(e) => setAssignedTo(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-white/5 text-white px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
+              className="min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper text-ink px-3 py-2 text-base appearance-none pr-9 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
               disabled={isEditing && action.status === 'verified'}
             >
-              <option value="" className="bg-gray-900">— Unassigned —</option>
+              <option value="" className="bg-paper text-ink">— Unassigned —</option>
               {users?.map((u) => (
-                <option key={u.user_id} value={u.user_id} className="bg-gray-900">
+                <option key={u.user_id} value={u.user_id} className="bg-paper text-ink">
                   {u.full_name ?? u.email}
                 </option>
               ))}
             </select>
+            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-3.5 h-4 w-4 text-ink-2" />
+            </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-white/80 mb-1">Due Date *</label>
+            <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">Due Date *</label>
+            <div className="relative">
             <input
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
               required
-              className="w-full rounded-lg border border-white/10 bg-white/5 text-white px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
+              className="min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper text-ink px-3 py-2 text-base pr-9 [&::-webkit-calendar-picker-indicator]:opacity-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
               disabled={isEditing && action.status === 'verified'}
             />
+            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-3.5 h-4 w-4 text-ink-2" />
+            </div>
           </div>
 
           {isEditing && (action.status === 'completed' || action.status === 'in_progress') && (
             <div>
-              <label className="block text-sm font-medium text-white/80 mb-1">Completion Notes</label>
+              <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">Completion Notes</label>
               <textarea
                 value={completionNotes}
                 onChange={(e) => setCompletionNotes(e.target.value)}
                 rows={2}
-                className="w-full rounded-lg border border-white/10 bg-white/5 text-white px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
+                className="min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper text-ink px-3 py-2 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
               />
             </div>
           )}
 
           {isEditing && action.status === 'completed' && !action.verified_at && (
             <div>
-              <label className="block text-sm font-medium text-white/80 mb-1">Verification Notes</label>
+              <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">Verification Notes</label>
               <textarea
                 value={verificationNotes}
                 onChange={(e) => setVerificationNotes(e.target.value)}
                 rows={2}
                 placeholder="Optional notes for verification"
-                className="w-full rounded-lg border border-white/10 bg-white/5 text-white px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
+                className="min-h-11 min-w-0 w-full rounded-none border border-line-light bg-paper text-ink px-3 py-2 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-ember"
               />
             </div>
           )}
@@ -238,9 +259,9 @@ export default function CorrectiveActionForm({ incidentId, action, onClose, onSu
               <button
                 type="submit"
                 disabled={pending}
-                className="px-4 py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/30 disabled:opacity-50 inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+                className="cta-ember cta-shape-leaf min-h-11 inline-flex items-center justify-center gap-2 border px-4 py-2 text-sm font-semibold disabled:border-dashed focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
               >
-                {pending && <Loader2 className="w-4 h-4 animate-spin" />}
+                {pending && <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" />}
                 Create
               </button>
             )}
@@ -249,7 +270,7 @@ export default function CorrectiveActionForm({ incidentId, action, onClose, onSu
                 type="button"
                 onClick={() => handleStatusChange('in_progress')}
                 disabled={pending}
-                className="px-4 py-2 rounded-lg bg-amber-500/20 border border-amber-500/30 text-amber-400 hover:bg-amber-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
+                className="cta-ember cta-shape-leaf min-h-11 inline-flex items-center justify-center gap-2 border px-4 py-2 text-sm font-semibold disabled:border-dashed focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
               >
                 Start
               </button>
@@ -259,7 +280,7 @@ export default function CorrectiveActionForm({ incidentId, action, onClose, onSu
                 type="button"
                 onClick={() => handleStatusChange('completed')}
                 disabled={pending}
-                className="px-4 py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+                className="cta-ember cta-shape-leaf min-h-11 inline-flex items-center justify-center gap-2 border px-4 py-2 text-sm font-semibold disabled:border-dashed focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
               >
                 Mark Completed
               </button>
@@ -269,7 +290,7 @@ export default function CorrectiveActionForm({ incidentId, action, onClose, onSu
                 type="button"
                 onClick={handleVerify}
                 disabled={pending}
-                className="px-4 py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+                className="cta-ember cta-shape-leaf min-h-11 inline-flex items-center justify-center gap-2 border px-4 py-2 text-sm font-semibold disabled:border-dashed focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
               >
                 Verify
               </button>
@@ -277,7 +298,7 @@ export default function CorrectiveActionForm({ incidentId, action, onClose, onSu
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-white/10 text-white/80 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+              className="min-h-11 rounded-none border border-line-light px-4 py-2 text-ink hover:bg-paper-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
             >
               {isEditing && (action.status === 'verified' || action.status === 'overdue') ? 'Close' : 'Cancel'}
             </button>

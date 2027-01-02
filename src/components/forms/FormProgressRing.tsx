@@ -2,12 +2,12 @@
  * Form Progress Ring Component
  * 
  * A circular progress indicator showing form completion percentage.
- * Features premium emerald-themed design with smooth animations.
+ * Uses the CANOPY / ORBITAL instrument palette and reduced-motion-safe transitions.
  * 
  * @module FormProgressRing
  */
 
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
 
 interface FormProgressRingProps {
@@ -30,13 +30,14 @@ export function FormProgressRing({
   showText = true,
   className = '',
 }: FormProgressRingProps) {
+  const reduceMotion = useReducedMotion();
   const radius = (size - strokeWidth) / 2;
   const circumference = radius * 2 * Math.PI;
   const strokeDashoffset = circumference - (progress / 100) * circumference;
   const isComplete = progress >= 100;
 
   return (
-    <div className={`relative inline-flex items-center justify-center ${className}`}>
+    <div className={`relative inline-flex shrink-0 items-center justify-center text-bone ${className}`}>
       {/* Background circle */}
       <svg
         width={size}
@@ -49,7 +50,7 @@ export function FormProgressRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="rgba(255,255,255,0.1)"
+          stroke="var(--line-dark)"
           strokeWidth={strokeWidth}
         />
         
@@ -59,16 +60,13 @@ export function FormProgressRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke={isComplete ? '#3DDC84' : '#5EE898'}
+          stroke="var(--ember)"
           strokeWidth={strokeWidth}
-          strokeLinecap="round"
+          strokeLinecap="butt"
           strokeDasharray={circumference}
-          initial={{ strokeDashoffset: circumference }}
+          initial={false}
           animate={{ strokeDashoffset }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
-          style={{
-            filter: isComplete ? 'drop-shadow(0 0 6px rgba(47,164,90, 0.5))' : 'none',
-          }}
+          transition={{ duration: reduceMotion ? 0 : 0.45, ease: 'easeOut' }}
         />
       </svg>
 
@@ -76,14 +74,14 @@ export function FormProgressRing({
       <div className="absolute inset-0 flex items-center justify-center">
         {isComplete ? (
           <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
           >
-            <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+            <CheckCircle2 className="w-5 h-5 text-bone" />
           </motion.div>
         ) : showText ? (
-          <span className="text-[10px] font-bold text-white/80">
+          <span className="font-mono text-[11px] font-medium tabular-nums text-bone">
             {Math.round(progress)}%
           </span>
         ) : null}
@@ -106,28 +104,22 @@ export function FormProgressBar({
   className = '',
   showLabel = true,
 }: FormProgressBarProps) {
+  const reduceMotion = useReducedMotion();
   const isComplete = progress >= 100;
 
   return (
-    <div className={`flex items-center gap-2 ${className}`}>
-      <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+    <div className={`flex min-w-0 items-center gap-3 ${className}`}>
+      <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-none bg-surface-3">
         <motion.div
-          className={`h-full rounded-full ${
-            isComplete 
-              ? 'bg-emerald-400' 
-              : 'bg-gradient-to-r from-emerald-600 to-emerald-400'
-          }`}
-          initial={{ width: 0 }}
+          className="h-full rounded-none bg-ember"
+          initial={false}
           animate={{ width: `${Math.min(progress, 100)}%` }}
-          transition={{ duration: 0.4, ease: 'easeOut' }}
-          style={{
-            boxShadow: isComplete ? '0 0 8px rgba(47,164,90, 0.5)' : 'none',
-          }}
+          transition={{ duration: reduceMotion ? 0 : 0.45, ease: 'easeOut' }}
         />
       </div>
       {showLabel && (
-        <span className={`text-[10px] font-semibold min-w-[32px] text-right ${
-          isComplete ? 'text-emerald-400' : 'text-white/60'
+        <span className={`min-w-[36px] text-right font-mono text-[11px] font-medium tabular-nums ${
+          isComplete ? 'text-bone' : 'text-bone-2'
         }`}>
           {Math.round(progress)}%
         </span>

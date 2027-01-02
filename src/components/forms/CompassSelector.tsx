@@ -45,8 +45,8 @@ export function CompassSelector({
   className,
   "aria-describedby": ariaDescribedby,
 }: CompassSelectorProps) {
-  const radius = 44;
-  const center = 52;
+  const radius = 72;
+  const center = 100;
 
   const buttons = useMemo(() => {
     return DIRECTIONS.map((dir) => {
@@ -59,33 +59,41 @@ export function CompassSelector({
   }, []);
 
   return (
-    <fieldset className={cn("space-y-2", className)}>
-      <legend className="text-sm font-medium text-white">{label}</legend>
+    <fieldset className={cn("relative min-w-0 space-y-3 rounded-none border border-line-light bg-paper p-4 text-ink", className)}>
+      <legend className="bg-paper px-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink">{label}</legend>
       {ariaDescribedby && (
         <p id={ariaDescribedby} className="sr-only">
           Select one of eight compass directions by clicking or using keyboard.
         </p>
       )}
       <div
-        className="relative inline-block w-[104px] h-[104px] rounded-full border border-white/20 bg-white/5"
+        className="relative inline-block h-[200px] w-[200px] max-w-full rounded-none border border-line-light bg-paper-2"
         role="group"
         aria-label={label}
       >
+        <span aria-hidden="true" className="pointer-events-none absolute inset-px text-ink-2">
+          <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+          <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+          <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+          <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+          <span className="absolute inset-x-5 top-1/2 border-t border-line-light" />
+          <span className="absolute inset-y-5 left-1/2 border-l border-line-light" />
+        </span>
         {buttons.map(({ dir, x, y }) => (
           <button
             key={dir}
             type="button"
             onClick={() => onChange(dir)}
             className={cn(
-              "absolute w-8 h-8 rounded-full text-xs font-medium transition-colors",
-              "focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]",
+              "absolute flex h-11 w-11 items-center justify-center rounded-none font-mono text-[11px] font-medium transition-colors duration-150 motion-reduce:transition-none",
+              "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember",
               value === dir
-                ? "bg-emerald-500/30 text-emerald-300 border border-emerald-400/50"
-                : "bg-white/10 text-white/80 border border-white/10 hover:bg-white/20"
+                ? "border border-ember bg-ember/10 text-ember"
+                : "border border-line-light bg-paper text-ink hover:border-ink-2 hover:bg-paper-3"
             )}
             style={{
-              left: `${x - 16}px`,
-              top: `${y - 16}px`,
+              left: `${x - 22}px`,
+              top: `${y - 22}px`,
             }}
             aria-pressed={value === dir}
             aria-label={`Direction ${dir}`}

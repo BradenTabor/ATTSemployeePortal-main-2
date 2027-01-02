@@ -1,26 +1,26 @@
 /**
  * Full Compliance Celebration Component
- * 
+ *
  * A premium full-page celebration overlay shown when a user completes
  * ALL THREE daily safety forms (DVIR, Equipment, JSA).
- * 
+ *
  * Features:
  * - Personalized greeting with user's name
  * - Spectacular confetti animation
  * - Animated progress ring
- * - Emerald-themed premium design
+ * - CANOPY / ORBITAL framed design
  * - Haptic feedback on mobile
- * 
+ *
  * @module FullComplianceCelebration
  */
 
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Shield, 
-  CheckCircle2, 
-  Sparkles, 
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import {
+  Shield,
+  CheckCircle2,
+  Sparkles,
   Trophy,
   Star,
   ArrowRight,
@@ -42,16 +42,8 @@ interface FullComplianceCelebrationProps {
   onDismiss: () => void;
 }
 
-// Emerald-themed confetti colors
-const CONFETTI_COLORS = [
-  '#3DDC84', // emerald-500
-  '#5EE898', // emerald-400
-  '#8DF5A8', // emerald-300
-  '#B8FF7A', // amber-400
-  '#9BEB5B', // amber-500
-  '#ffffff', // white
-  '#C8FFD4', // emerald-200
-];
+// Paper and bone celebration accents
+const CONFETTI_COLORS = ['#EFEEEA', '#E6E4DF', '#E4EAE1', '#6A6966'];
 
 // Pre-generate confetti particles to avoid runtime calculations
 function generateConfettiParticles(count: number) {
@@ -79,27 +71,28 @@ function generateSparkles(count: number) {
 }
 
 // Single confetti particle
-function ConfettiParticle({ 
-  delay, 
-  x, 
-  color, 
+function ConfettiParticle({
+  delay,
+  x,
+  color,
   rotation,
   duration,
   size,
   shape,
-}: { 
-  delay: number; 
-  x: number; 
+}: {
+  delay: number;
+  x: number;
   color: string;
   rotation: number;
   duration: number;
   size: number;
   shape: 'square' | 'circle';
 }) {
+  const shouldReduceMotion = useReducedMotion();
   return (
     <motion.div
-      className={shape === 'circle' ? 'rounded-full' : 'rounded-sm'}
-      style={{ 
+      className={shape === 'circle' ? 'motion-reduce:hidden opacity-75' : 'motion-reduce:hidden'}
+      style={{
         backgroundColor: color,
         position: 'absolute',
         left: `${x}%`,
@@ -107,14 +100,14 @@ function ConfettiParticle({
         width: size,
         height: size,
       }}
-      initial={{ y: 0, opacity: 1, rotate: 0, scale: 1 }}
-      animate={{ 
+      initial={shouldReduceMotion ? false : { y: 0, opacity: 1, rotate: 0, scale: 1 }}
+      animate={shouldReduceMotion ? { opacity: 1 } : {
         y: [0, 800],
         opacity: [1, 1, 0.8, 0],
         rotate: [0, 360 * rotation * 3],
         scale: [1, 0.8, 0.5],
       }}
-      transition={{ 
+      transition={shouldReduceMotion ? { duration: 0.15 } : {
         duration,
         delay,
         ease: [0.25, 0.1, 0.25, 1],
@@ -125,85 +118,84 @@ function ConfettiParticle({
 
 // Floating sparkle animation
 function FloatingSparkle({ x, y, delay, scale }: { x: number; y: number; delay: number; scale: number }) {
+  const shouldReduceMotion = useReducedMotion();
   return (
     <motion.div
-      className="absolute pointer-events-none"
+      className="absolute pointer-events-none motion-reduce:hidden"
       style={{ left: `${x}%`, top: `${y}%` }}
-      initial={{ opacity: 0, scale: 0 }}
-      animate={{ 
+      initial={shouldReduceMotion ? false : { opacity: 0, scale: 0 }}
+      animate={shouldReduceMotion ? { opacity: 1 } : {
         opacity: [0, 1, 0],
         scale: [0, scale, 0],
       }}
-      transition={{ 
+      transition={shouldReduceMotion ? { duration: 0.15 } : {
         duration: 2,
         delay,
         repeat: Infinity,
         repeatDelay: 1,
       }}
     >
-      <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+      <Star className="w-4 h-4 text-bone-2" />
     </motion.div>
   );
 }
 
 // Animated progress ring
 function ProgressRing() {
+  const shouldReduceMotion = useReducedMotion();
   return (
-    <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 100 100">
+    <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100">
       {/* Background ring */}
-      <circle
-        cx="50"
-        cy="50"
-        r="45"
+      <rect
+        x="5"
+        y="5"
+        width="90"
+        height="90"
         fill="none"
-        stroke="rgba(47,164,90, 0.15)"
-        strokeWidth="6"
+        stroke="rgba(224,222,215,0.14)"
+        strokeWidth="1"
       />
       {/* Animated progress ring */}
-      <motion.circle
-        cx="50"
-        cy="50"
-        r="45"
+      <motion.rect
+        x="5"
+        y="5"
+        width="90"
+        height="90"
         fill="none"
-        stroke="url(#progressGradient)"
-        strokeWidth="6"
-        strokeLinecap="round"
-        strokeDasharray="283"
-        initial={{ strokeDashoffset: 283 }}
-        animate={{ strokeDashoffset: 0 }}
-        transition={{ duration: 1.5, delay: 0.3, ease: [0.34, 1.56, 0.64, 1] }}
+        stroke="#E4EAE1"
+        strokeWidth="1"
+        strokeLinecap="butt"
+        strokeDasharray="360"
+        initial={shouldReduceMotion ? false : { strokeDashoffset: 360 }}
+        animate={shouldReduceMotion ? { opacity: 1 } : { strokeDashoffset: 0 }}
+        transition={shouldReduceMotion ? { duration: 0.15 } : { duration: 1.5, delay: 0.3, ease: [0.34, 1.56, 0.64, 1] }}
       />
-      <defs>
-        <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#3DDC84" />
-          <stop offset="50%" stopColor="#5EE898" />
-          <stop offset="100%" stopColor="#B8FF7A" />
-        </linearGradient>
-      </defs>
+      <g id="progressGradient" />
     </svg>
   );
 }
 
 // Form completion badge
-function FormBadge({ 
-  icon: Icon, 
-  label, 
-  delay 
-}: { 
-  icon: typeof Truck; 
-  label: string; 
+function FormBadge({
+  icon: Icon,
+  label,
+  delay
+}: {
+  icon: typeof Truck;
+  label: string;
   delay: number;
 }) {
+  const shouldReduceMotion = useReducedMotion();
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.8, y: 10 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ delay, type: 'spring', stiffness: 300, damping: 20 }}
-      className="flex items-center gap-2 px-3 py-1.5 bg-emerald-500/15 border border-emerald-500/30 rounded-full"
+      initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.8, y: 10 }}
+      animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+      transition={shouldReduceMotion ? { duration: 0.15 } : { delay, type: 'spring', stiffness: 300, damping: 20 }}
+      className="flex items-center gap-2 px-3 py-2 bg-surface-2 border border-line-dark rounded-none"
     >
-      <Icon className="w-3.5 h-3.5 text-emerald-400" />
-      <span className="text-xs font-medium text-emerald-300">{label}</span>
-      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+      <Icon className="w-3.5 h-3.5 text-bone" />
+      <span className="font-mono text-[11px] uppercase tracking-wide text-bone">{label}</span>
+      <CheckCircle2 className="w-3.5 h-3.5 text-bone" />
     </motion.div>
   );
 }
@@ -213,14 +205,15 @@ export function FullComplianceCelebration({
   userName,
   onDismiss,
 }: FullComplianceCelebrationProps) {
+  const shouldReduceMotion = useReducedMotion();
   const navigate = useNavigate();
   const { role } = useAuth();
   const [showConfetti, setShowConfetti] = useState(false);
-  
+
   // Generate particles on mount
   const confettiParticles = useMemo(() => generateConfettiParticles(80), []);
   const sparkles = useMemo(() => generateSparkles(12), []);
-  
+
   // Extract first name for more personal greeting
   const firstName = useMemo(() => {
     if (!userName) return 'Champion';
@@ -235,12 +228,12 @@ export function FullComplianceCelebration({
       const rafId = requestAnimationFrame(() => {
         setShowConfetti(true);
       });
-      
+
       // Haptic feedback
       if (typeof window !== 'undefined' && window.navigator?.vibrate) {
         window.navigator.vibrate([15, 10, 25, 10, 50]); // Celebration pattern
       }
-      
+
       // Stop confetti after 4 seconds
       const timer = setTimeout(() => setShowConfetti(false), 4000);
       return () => {
@@ -255,34 +248,23 @@ export function FullComplianceCelebration({
     navigate(getRoleDashboard(role));
   }, [onDismiss, navigate, role]);
 
-  // Don't render if not visible
-  if (!isVisible) return null;
-
   const content = (
     <AnimatePresence>
       {isVisible && (
-        <motion.div style={{ zIndex: Z.modal }}
-          className="fixed inset-0 flex items-center justify-center overflow-hidden"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
+        <motion.div key="full-compliance-celebration" style={{ zIndex: Z.modal }}
+          className="fixed inset-0 flex items-center justify-center overflow-y-auto bg-void px-5 py-8 sm:px-8 [&_*]:motion-reduce:!transform-none"
+          initial={shouldReduceMotion ? false : { opacity: 0 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1 }}
+          exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0 }}
+          transition={shouldReduceMotion ? { duration: 0.15 } : { duration: 0.3 }}
         >
-          {/* Premium backdrop with gradient */}
+          {/* Opaque orbital backdrop */}
           <motion.div
             className="absolute inset-0"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            style={{
-              background: `
-                radial-gradient(ellipse at 50% 0%, rgba(47,164,90, 0.15) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 80%, rgba(174,219,63, 0.1) 0%, transparent 40%),
-                radial-gradient(ellipse at 20% 80%, rgba(47,164,90, 0.1) 0%, transparent 40%),
-                rgba(0,0,0, 0.92)
-              `,
-              backdropFilter: 'blur(12px)',
-            }}
+            initial={shouldReduceMotion ? false : { opacity: 0 }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0 }}
+            style={{ background: '#040605' }}
           />
 
           {/* Confetti layer */}
@@ -318,82 +300,87 @@ export function FullComplianceCelebration({
 
           {/* Main content */}
           <motion.div
-            className="relative z-10 flex flex-col items-center text-center px-6 max-w-md"
-            initial={{ scale: 0.8, y: 30 }}
-            animate={{ scale: 1, y: 0 }}
-            exit={{ scale: 0.8, y: 30 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 25, delay: 0.1 }}
+            className="relative z-10 my-auto flex w-full max-w-md flex-col items-center border border-line-dark bg-surface-1 px-5 py-8 text-center sm:px-8"
+            initial={shouldReduceMotion ? false : { scale: 0.8, y: 30 }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { scale: 1, y: 0 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { scale: 0.8, y: 30 }}
+            transition={shouldReduceMotion ? { duration: 0.15 } : { type: 'spring', stiffness: 300, damping: 25, delay: 0.1 }}
           >
-            {/* Trophy icon with animated ring */}
+            <span aria-hidden="true" className="pointer-events-none absolute inset-px text-bone-2">
+              <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+              <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+              <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+              <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+            </span>
+            {/* Trophy and completion frame */}
             <motion.div
               className="relative w-32 h-32 mb-6"
-              initial={{ scale: 0, rotate: -180 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.2 }}
+              initial={shouldReduceMotion ? false : { scale: 0, rotate: -180 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { scale: 1, rotate: 0 }}
+              transition={shouldReduceMotion ? { duration: 0.15 } : { type: 'spring', stiffness: 200, damping: 20, delay: 0.2 }}
             >
               {/* Progress ring */}
               <ProgressRing />
-              
-              {/* Pulsing glow */}
+
+              {/* Inset frame */}
               <motion.div
-                className="absolute inset-4 rounded-full bg-emerald-500/20"
-                animate={{ 
-                  scale: [1, 1.2, 1],
-                  opacity: [0.5, 0.2, 0.5],
+                className="absolute inset-4 border border-line-dark"
+                animate={shouldReduceMotion ? { opacity: 1 } : {
+                  opacity: 1,
                 }}
-                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                transition={shouldReduceMotion ? { duration: 0.15 } : { duration: 0.15 }}
               />
-              
+
               {/* Icon container */}
-              <div className="absolute inset-6 bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-700 rounded-full flex items-center justify-center shadow-2xl shadow-emerald-500/40">
+              <div className="absolute inset-6 bg-surface-2 border border-line-dark flex items-center justify-center">
                 <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 15, delay: 0.5 }}
+                  initial={shouldReduceMotion ? false : { scale: 0 }}
+                  animate={shouldReduceMotion ? { opacity: 1 } : { scale: 1 }}
+                  transition={shouldReduceMotion ? { duration: 0.15 } : { type: 'spring', stiffness: 400, damping: 15, delay: 0.5 }}
                 >
-                  <Trophy className="w-10 h-10 text-white" strokeWidth={2} />
+                  <Trophy className="w-10 h-10 text-bone" strokeWidth={2} />
                 </motion.div>
               </div>
-              
+
               {/* Sparkle accents */}
               <motion.div
                 className="absolute -top-1 -right-1"
-                initial={{ scale: 0, rotate: -45 }}
-                animate={{ scale: 1, rotate: 0 }}
-                transition={{ delay: 0.8, type: 'spring' }}
+                initial={shouldReduceMotion ? false : { scale: 0, rotate: -45 }}
+                animate={shouldReduceMotion ? { opacity: 1 } : { scale: 1, rotate: 0 }}
+                transition={shouldReduceMotion ? { duration: 0.15 } : { delay: 0.8, type: 'spring' }}
               >
-                <Sparkles className="w-6 h-6 text-amber-400" />
+                <Sparkles className="w-6 h-6 text-bone-2" />
               </motion.div>
             </motion.div>
 
             {/* Heading */}
             <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 15 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              transition={shouldReduceMotion ? { duration: 0.15 } : { delay: 0.4 }}
               className="mb-2"
             >
-              <h2 className="text-3xl sm:text-4xl font-black text-white">
-                100% Compliant!
+              <h2 className="type-novel text-[clamp(1.75rem,7vw,2.5rem)] text-bone">
+                100% <span className="type-editorial">Compliant!</span>
               </h2>
             </motion.div>
 
             {/* Personalized greeting */}
             <motion.p
-              className="text-lg text-emerald-300 font-semibold mb-3"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
+              className="text-lg text-bone font-semibold mb-3"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              transition={shouldReduceMotion ? { duration: 0.15 } : { delay: 0.5 }}
             >
               Outstanding work, {firstName}! 🎉
             </motion.p>
 
             {/* Message */}
             <motion.p
-              className="text-white/60 mb-6 text-sm leading-relaxed max-w-xs"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
+              className="text-bone-2 mb-6 text-sm leading-relaxed max-w-xs"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              transition={shouldReduceMotion ? { duration: 0.15 } : { delay: 0.6 }}
             >
               You've completed all three daily safety forms. Your commitment to safety helps keep everyone protected.
             </motion.p>
@@ -401,9 +388,9 @@ export function FullComplianceCelebration({
             {/* Form badges */}
             <motion.div
               className="flex flex-wrap justify-center gap-2 mb-6"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.7 }}
+              initial={shouldReduceMotion ? false : { opacity: 0 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1 }}
+              transition={shouldReduceMotion ? { duration: 0.15 } : { delay: 0.7 }}
             >
               <FormBadge icon={Truck} label="DVIR" delay={0.8} />
               <FormBadge icon={Wrench} label="Equipment" delay={0.9} />
@@ -412,22 +399,22 @@ export function FullComplianceCelebration({
 
             {/* Shield badge */}
             <motion.div
-              className="flex items-center gap-2.5 px-5 py-2.5 bg-gradient-to-r from-emerald-500/20 via-emerald-500/15 to-amber-500/10 border border-emerald-500/40 rounded-leaf-sm mb-8"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 1.1, type: 'spring' }}
+              className="flex items-center gap-2.5 px-4 py-3 bg-surface-2 border border-line-dark rounded-none mb-6"
+              initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.9 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+              transition={shouldReduceMotion ? { duration: 0.15 } : { delay: 1.1, type: 'spring' }}
             >
-              <Shield className="w-5 h-5 text-emerald-400" />
-              <span className="text-sm font-bold text-white">Safety Champion</span>
-              <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+              <Shield className="w-5 h-5 text-bone" />
+              <span className="font-mono text-[11px] uppercase tracking-wide text-bone">Safety Champion</span>
+              <Star className="w-4 h-4 text-bone-2" />
             </motion.div>
 
             {/* Thank you message */}
             <motion.p
-              className="text-xs text-white/40 mb-6 max-w-xs"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1.2 }}
+              className="text-xs text-bone-2 mb-6 max-w-xs"
+              initial={shouldReduceMotion ? false : { opacity: 0 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1 }}
+              transition={shouldReduceMotion ? { duration: 0.15 } : { delay: 1.2 }}
             >
               Thank you for prioritizing safety. Your diligence makes a real difference.
             </motion.p>
@@ -435,11 +422,11 @@ export function FullComplianceCelebration({
             {/* Continue button */}
             <motion.button
               onClick={handleContinue}
-              className="flex items-center gap-2 px-8 py-3.5 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-bold rounded-xl transition-all shadow-xl shadow-emerald-900/40 active:scale-[0.98] hover:scale-[1.03]"
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.3 }}
-              whileTap={{ scale: 0.97 }}
+              className="cta-ember cta-shape-leaf flex min-h-11 items-center justify-center gap-2 border px-5 py-3 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 15 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              transition={shouldReduceMotion ? { duration: 0.15 } : { delay: 1.3 }}
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
             >
               Return to Dashboard
               <ArrowRight className="w-4 h-4" />

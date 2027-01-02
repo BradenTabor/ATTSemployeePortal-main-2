@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useState, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle, XCircle, Trophy, RefreshCw, X } from "lucide-react";
@@ -163,136 +164,108 @@ export function CertificationResultOverlay() {
   const correct = visibleResult.correct_answers || 0;
   const total = visibleResult.total_questions || 0;
 
-  return (
+  return createPortal(
     <div
-      className={`fixed inset-0 z-[9999] flex items-center justify-center p-4 transition-opacity duration-300 ${
-        isClosing ? 'opacity-0' : 'opacity-100'
-      }`}
+      className={`fixed inset-0 z-[9999] flex items-center justify-center px-5 py-6 transition-opacity sm:px-8 ${prefersReducedMotion ? 'duration-150' : 'duration-300'} ${isClosing ? 'opacity-0' : 'opacity-100'}`}
     >
-      {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+        className="absolute inset-0 bg-void/80"
         onClick={handleDismiss}
         aria-hidden="true"
       />
 
-      {/* Modal */}
       <div
         ref={modalRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="cert-result-dialog-title"
         aria-describedby="cert-result-dialog-desc"
-        className={`relative w-full max-w-md ${prefersReducedMotion ? '' : 'transform transition-all duration-300'} ${
-          isClosing && !prefersReducedMotion ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
-        }`}
+        className="relative max-h-[calc(100dvh-3rem)] w-full max-w-lg overflow-y-auto rounded-none border border-line-dark bg-surface-1 text-bone shadow-[0_24px_80px_rgba(0,0,0,0.55)]"
       >
-        <div className={`rounded-leaf-sm border-2 ${
-          passed
-            ? 'border-emerald-500/60 bg-gradient-to-b from-emerald-950/95 to-neutral-900/98'
-            : 'border-red-500/60 bg-gradient-to-b from-red-950/95 to-neutral-900/98'
-        } p-6 shadow-2xl backdrop-blur-sm`}>
-          {/* Close button */}
+        <span aria-hidden="true" className="pointer-events-none absolute inset-px text-bone-2">
+          <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+          <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+          <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+          <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+        </span>
+        <div className="p-5 sm:p-8">
           <button
             ref={closeButtonRef}
             type="button"
             onClick={handleDismiss}
-            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full text-gray-400 hover:bg-white/10 hover:text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+            className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-none border border-line-dark bg-surface-1 text-bone-2 transition-colors hover:border-bone-3 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
             aria-label="Close"
           >
             <X className="h-5 w-5" aria-hidden />
           </button>
 
-          {/* Icon */}
-          <div className="mb-6 flex justify-center">
+          <p className="type-instrument mb-6 pr-12 text-bone-2">Certification / Results</p>
+          <div className="mb-5 flex h-16 w-16 items-center justify-center border border-line-dark bg-void">
             {passed ? (
-              <div className="relative">
-                {!prefersReducedMotion && (
-                  <div className="absolute inset-0 animate-ping rounded-full bg-emerald-500/30" aria-hidden="true" />
-                )}
-                <div className="relative rounded-full bg-emerald-500/20 p-4">
-                  <Trophy className="h-16 w-16 text-emerald-400" aria-hidden />
-                </div>
-              </div>
+              <Trophy className="h-8 w-8 text-bone" aria-hidden />
             ) : (
-              <div className="rounded-full bg-red-500/20 p-4">
-                <XCircle className="h-16 w-16 text-red-400" aria-hidden />
-              </div>
+              <XCircle className="h-8 w-8 text-danger" aria-hidden />
             )}
           </div>
 
-          {/* Title */}
-          <h2 id="cert-result-dialog-title" className={`mb-2 text-center text-2xl font-bold ${
-            passed ? 'text-emerald-400' : 'text-red-400'
-          }`}>
-            {passed ? 'Congratulations!' : 'Not Passed'}
+          <h2 id="cert-result-dialog-title" className="type-novel mb-3 text-[clamp(1.75rem,7vw,2.5rem)] text-bone">
+            <span className="type-editorial-alt">{passed ? 'Congratulations!' : 'Not Passed'}</span>
           </h2>
-          
-          <p className="mb-6 text-center text-gray-300">
-            Your <span className="font-semibold text-white">{certName}</span> test has been reviewed
+
+          <p className="mb-6 break-words text-sm leading-relaxed text-bone-2">
+            Your <span className="font-semibold text-bone">{certName}</span> test has been reviewed
           </p>
 
-          {/* Score + Message (aria-describedby) */}
           <div id="cert-result-dialog-desc">
-          {/* Score Card */}
-          <div className={`mb-6 rounded-xl ${
-            passed ? 'bg-emerald-500/10' : 'bg-red-500/10'
-          } p-4 text-center`}>
-            <p className={`text-4xl font-bold ${
-              passed ? 'text-emerald-400' : 'text-red-400'
-            }`}>
-              {score}%
-            </p>
-            <p className="mt-1 text-sm text-gray-400">
-              {correct} of {total} questions correct
-            </p>
+            <div className="mb-5 border border-line-light bg-paper p-5 text-ink">
+              <p className="type-instrument mb-2 text-ink-2">Final score</p>
+              <p className={`font-mono text-4xl tabular-nums ${passed ? 'text-ink' : 'text-danger'}`}>
+                {score}%
+              </p>
+              <p className="mt-2 text-sm text-ink-2">
+                {correct} of {total} questions correct
+              </p>
+            </div>
+
+            <div className="mb-6 border border-line-dark bg-void p-4">
+              {passed ? (
+                <div className="flex items-start gap-2">
+                  <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-bone" aria-hidden />
+                  <p className="text-sm leading-relaxed text-bone-2">
+                    <span aria-hidden="true" className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-verdant-500" />
+                    Your certification is now active! Check your Resources page to view your certifications.
+                  </p>
+                </div>
+              ) : (
+                <div className="flex items-start gap-2">
+                  <RefreshCw className="mt-0.5 h-5 w-5 shrink-0 text-bone-2" aria-hidden />
+                  <p className="text-sm leading-relaxed text-bone-2">
+                    You can retake this test after 24 hours. Review the study materials and try again!
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Message */}
-          <div className={`mb-6 rounded-lg border ${
-            passed ? 'bg-emerald-950/40 border-emerald-500/30' : 'bg-amber-950/40 border-amber-500/30'
-          } p-3 shadow-md`}>
-            {passed ? (
-              <div className="flex items-start gap-2">
-                <CheckCircle className="h-5 w-5 flex-shrink-0 text-emerald-300 mt-0.5" aria-hidden />
-                <p className="text-sm font-medium text-emerald-200">
-                  Your certification is now active! Check your Resources page to view your certifications.
-                </p>
-              </div>
-            ) : (
-              <div className="flex items-start gap-2">
-                <RefreshCw className="h-5 w-5 flex-shrink-0 text-amber-300 mt-0.5" aria-hidden />
-                <p className="text-sm font-medium text-amber-200">
-                  You can retake this test after 24 hours. Review the study materials and try again!
-                </p>
-              </div>
-            )}
-          </div>
-          </div>
-
-          {/* Actions */}
-          <div className="flex gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row">
             <button
               type="button"
               onClick={handleDismiss}
-              className="flex-1 rounded-lg bg-emerald-600/80 hover:bg-emerald-600 px-4 py-3 text-sm font-medium text-white shadow-md transition-all hover:shadow-emerald-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 min-h-[44px]"
+              className="flex min-h-11 items-center justify-center rounded-none border border-line-dark bg-surface-1 px-4 py-3 text-sm font-medium text-bone transition-colors hover:border-bone-3 hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none sm:flex-1"
             >
               Dismiss
             </button>
             <button
               type="button"
               onClick={handleViewProfile}
-              className={`flex-1 rounded-lg px-4 py-3 text-sm font-medium text-white shadow-md transition-all hover:shadow-lg min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 ${
-                passed 
-                  ? 'bg-emerald-600/80 hover:bg-emerald-600 hover:shadow-emerald-500/20'
-                  : 'bg-amber-600/80 hover:bg-amber-600 hover:shadow-amber-500/20'
-              }`}
+              className="cta-ember cta-shape-leaf flex min-h-11 items-center justify-center border px-4 py-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember sm:flex-1"
             >
               {passed ? 'View Certifications' : 'Study Materials'}
             </button>
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

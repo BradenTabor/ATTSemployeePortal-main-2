@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Check } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { JSA_STEPS } from "./jsaSteps";
@@ -16,26 +16,27 @@ export function JsaStepProgress({
   onStepClick,
   className,
 }: JsaStepProgressProps) {
+  const reduceMotion = useReducedMotion();
   const progressPercent = ((currentStep - 1) / (JSA_STEPS.length - 1)) * 100;
 
   return (
-    <div className={cn("w-full", className)}>
+    <div className={cn("w-full min-w-0 rounded-none border border-line-dark bg-surface-1 p-4 text-bone", className)}>
       {/* Mobile: Simple progress bar with step count */}
       <div className="sm:hidden">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-semibold text-emerald-300">
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ember">
             Step {currentStep} of {JSA_STEPS.length}
           </span>
-          <span className="text-xs text-white/70">
+          <span className="min-w-0 text-right text-xs text-bone-2">
             {JSA_STEPS[currentStep - 1]?.title}
           </span>
         </div>
-        <div className="h-2 bg-black/40 rounded-full overflow-hidden border border-white/10">
+        <div className="h-1.5 overflow-hidden rounded-none bg-surface-3">
           <motion.div
-            className="h-full bg-gradient-to-r from-emerald-500 to-emerald-400"
-            initial={{ width: 0 }}
+            className="h-full bg-ember"
+            initial={false}
             animate={{ width: `${progressPercent}%` }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
+            transition={{ duration: reduceMotion ? 0 : 0.45, ease: "easeOut" }}
           />
         </div>
       </div>
@@ -44,14 +45,14 @@ export function JsaStepProgress({
       <div className="hidden sm:block">
         <div className="relative">
           {/* Background track */}
-          <div className="absolute top-5 left-0 right-0 h-0.5 bg-white/10" />
+          <div className="absolute top-[22px] left-0 right-0 h-px bg-line-dark" />
           
           {/* Progress fill */}
           <motion.div
-            className="absolute top-5 left-0 h-0.5 bg-gradient-to-r from-emerald-500 to-emerald-400"
-            initial={{ width: 0 }}
+            className="absolute top-[22px] left-0 h-px bg-ember"
+            initial={false}
             animate={{ width: `${progressPercent}%` }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
+            transition={{ duration: reduceMotion ? 0 : 0.45, ease: "easeOut" }}
           />
 
           {/* Step circles */}
@@ -71,22 +72,20 @@ export function JsaStepProgress({
                   aria-current={isCurrent ? "step" : undefined}
                   aria-label={`Step ${step.id}: ${step.title}${isCompleted || isPast ? ', completed' : ''}${isCurrent ? ', current step' : ''}`}
                   className={cn(
-                    "flex flex-col items-center gap-2 group",
+                    "group flex min-h-11 min-w-11 flex-col items-center gap-2 rounded-none p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed",
                     onStepClick && "cursor-pointer",
                     isCurrent && "active-step"
                   )}
                 >
                   <motion.div
                     className={cn(
-                      "w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold border-2 transition-all",
+                      "flex h-11 w-11 items-center justify-center rounded-none border font-mono text-[11px] font-medium transition-colors duration-150 motion-reduce:transition-none",
                       isCurrent
-                        ? "bg-emerald-500 border-emerald-400 text-white shadow-lg shadow-emerald-500/40"
+                        ? "border-ember bg-ember/10 text-ember"
                         : isCompleted || isPast
-                        ? "bg-emerald-600/30 border-emerald-500/50 text-emerald-300"
-                        : "bg-black/40 border-white/20 text-white/50"
+                        ? "border-line-dark bg-surface-2 text-bone"
+                        : "border-line-dark bg-surface-1 text-bone-2"
                     )}
-                    whileHover={onStepClick ? { scale: 1.1 } : undefined}
-                    whileTap={onStepClick ? { scale: 0.95 } : undefined}
                   >
                     {isCompleted || isPast ? (
                       <Check className="w-5 h-5" />
@@ -96,12 +95,12 @@ export function JsaStepProgress({
                   </motion.div>
                   <span
                     className={cn(
-                      "text-[10px] font-medium transition-colors",
+                      "font-mono text-[11px] font-medium transition-colors duration-150 motion-reduce:transition-none",
                       isCurrent
-                        ? "text-emerald-300"
+                        ? "text-ember"
                         : isCompleted || isPast
-                        ? "text-emerald-400/70"
-                        : "text-white/40"
+                        ? "text-bone"
+                        : "text-bone-2"
                     )}
                   >
                     {step.shortTitle}

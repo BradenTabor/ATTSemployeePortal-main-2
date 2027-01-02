@@ -12,6 +12,17 @@ import { getDeviceCapabilities } from '@/lib/mobilePerf';
 import { Z } from '@/lib/zIndex';
 import { getPrestigeLabel } from '@/lib/gamification/tiers';
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone/50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 const AUTO_DISMISS_MS = 7000;
 
 export function GamificationCelebration() {
@@ -52,8 +63,6 @@ export function GamificationCelebration() {
     };
   }, [isVisible, dismissGamificationCelebration]);
 
-  if (!isVisible) return null;
-
   const Icon =
     state.kind === 'first_light' ? TreePine : state.kind === 'tier_up' ? Sparkles : Award;
 
@@ -64,49 +73,52 @@ export function GamificationCelebration() {
 
   const content = (
     <AnimatePresence>
+      {isVisible && (
       <motion.div
+        key="gamification-celebration"
         style={{ zIndex: Z.modal }}
-        className="fixed inset-0 flex items-center justify-center overflow-hidden"
+        className="fixed inset-0 flex items-center justify-center overflow-y-auto px-5 py-6 sm:px-8"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: reducedMotion ? 0.01 : 0.3 }}
+        transition={{ duration: reducedMotion ? 0.15 : 0.3 }}
         role="alertdialog"
         aria-modal="true"
         aria-label={state.title}
+        onKeyDown={(event) => {
+          if (event.key === 'Tab') event.preventDefault();
+        }}
       >
         <motion.div
-          className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+          className="fixed inset-0 bg-void/80"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={{ duration: reducedMotion ? 0.15 : 0.3 }}
         />
 
         <motion.div
-          className="relative z-10 flex max-w-sm flex-col items-center px-6 text-center"
+          className="relative z-10 my-auto flex w-full max-w-sm flex-col items-start border border-line-dark bg-surface-1 p-6 text-left text-bone sm:p-8"
           initial={reducedMotion ? { opacity: 0 } : { scale: 0.92, y: 16 }}
           animate={reducedMotion ? { opacity: 1 } : { scale: 1, y: 0 }}
           exit={reducedMotion ? { opacity: 0 } : { scale: 0.92, y: 16 }}
-          transition={{ type: 'spring', stiffness: 280, damping: 26 }}
+          transition={reducedMotion ? { duration: 0.15 } : { type: 'spring', stiffness: 280, damping: 26 }}
         >
+          <FrameTicks />
           <div aria-live="assertive" aria-atomic="true" className="sr-only">
             {state.title}. {state.subtitle}
           </div>
 
           <div
-            className="relative mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-amber-700 via-emerald-700 to-teal-600 shadow-2xl shadow-emerald-900/40"
-            style={{
-              backgroundImage:
-                'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.15), transparent 55%)',
-            }}
+            className="mb-6 flex h-16 w-16 items-center justify-center border border-ember/40 bg-ember/10"
           >
-            <Icon className="h-8 w-8 text-white" aria-hidden />
+            <Icon className="h-8 w-8 text-ember" aria-hidden />
           </div>
 
-          <h2 className="mb-2 text-2xl font-bold tracking-tight text-white">{state.title}</h2>
-          <p className="mb-2 text-sm text-white/65">{state.subtitle}</p>
+          <h2 className="type-novel mb-2 text-[clamp(1.5rem,6vw,2rem)] font-semibold leading-tight text-bone">{state.title}</h2>
+          <p className="mb-2 text-sm leading-relaxed text-bone-2">{state.subtitle}</p>
           {prestigeNote && (
-            <p className="mb-6 text-xs uppercase text-amber-300/90 font-mono font-medium tracking-[0.14em]">
+            <p className="mb-6 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-bone-2">
               {prestigeNote} tier
             </p>
           )}
@@ -115,13 +127,15 @@ export function GamificationCelebration() {
           <button
             type="button"
             onClick={dismissGamificationCelebration}
-            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-600 px-8 py-3.5 font-bold text-white shadow-xl shadow-emerald-950/40 transition-all hover:from-emerald-600 hover:to-teal-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 active:scale-[0.98]"
+            autoFocus
+            className="cta-ember cta-shape-leaf flex min-h-11 w-full items-center justify-between gap-2 border border-ember px-5 py-3 font-semibold transition-colors duration-150 hover:bg-ember/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
           >
             Continue
             <ArrowRight className="h-4 w-4" aria-hidden />
           </button>
         </motion.div>
       </motion.div>
+      )}
     </AnimatePresence>
   );
 

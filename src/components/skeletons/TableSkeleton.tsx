@@ -7,24 +7,24 @@ const VARIANT_STYLES: Record<
   { border: string; background: string; cell: string }
 > = {
   emerald: {
-    border: "border-emerald-500/30",
-    background: "bg-[#0B100D]/70",
-    cell: "bg-emerald-500/30",
+    border: "border-line-light",
+    background: "bg-paper",
+    cell: "bg-ink/20",
   },
   gold: {
-    border: "border-[#F4F7F2]/30",
-    background: "bg-[#0B100D]/80",
-    cell: "bg-[#E4EAE1]/30",
+    border: "border-line-light",
+    background: "bg-paper",
+    cell: "bg-ink/20",
   },
   ember: {
-    border: "border-[#B8FF7A]/30",
-    background: "bg-[#0B100D]/80",
-    cell: "bg-[#B8FF7A]/30",
+    border: "border-line-light",
+    background: "bg-paper",
+    cell: "bg-ink/20",
   },
   purple: {
-    border: "border-purple-500/30",
-    background: "bg-[#121A15]/80",
-    cell: "bg-purple-500/30",
+    border: "border-line-light",
+    background: "bg-paper",
+    cell: "bg-ink/20",
   },
 };
 
@@ -49,31 +49,31 @@ export default function TableSkeleton({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-leaf-sm border backdrop-blur-md p-6",
+        "relative min-w-0 overflow-hidden rounded-none border p-4 sm:p-6",
         variantStyles.border,
         variantStyles.background,
         className
       )}
       aria-hidden="true"
     >
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="h-4 w-24 rounded-full bg-white/10 animate-pulse" />
-          <span className="h-4 w-16 rounded-full bg-white/10 animate-pulse" />
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-3 border-b border-line-light pb-4">
+          <span className="h-4 w-24 max-w-full bg-ink/25 motion-safe:animate-pulse" />
+          <span className="h-4 w-16 max-w-full bg-ink/20 motion-safe:animate-pulse" />
         </div>
         {rowArray.map((_, rowIdx) => (
           <div
             key={`skeleton-row-${rowIdx}`}
-            className="grid gap-3"
+            className="grid grid-cols-1 gap-3 border-b border-line-light pb-4 sm:[grid-template-columns:var(--skeleton-columns)]"
             style={{
-              gridTemplateColumns: `repeat(${safeColumns}, minmax(120px, 1fr))`,
-            }}
+              '--skeleton-columns': `repeat(${safeColumns}, minmax(0, 1fr))`,
+            } as React.CSSProperties}
           >
             {colArray.map((__, colIdx) => (
               <div
                 key={`skeleton-cell-${rowIdx}-${colIdx}`}
                 className={cn(
-                  "h-4 rounded-full animate-pulse",
+                  "h-4 min-w-0 motion-safe:animate-pulse",
                   variantStyles.cell
                 )}
               />
@@ -81,6 +81,9 @@ export default function TableSkeleton({
           </div>
         ))}
       </div>
+      {['left-0 top-0 border-l border-t', 'right-0 top-0 border-r border-t', 'left-0 bottom-0 border-l border-b', 'right-0 bottom-0 border-r border-b'].map((corner) => (
+        <span key={corner} className={`pointer-events-none absolute h-2 w-2 border-ink/50 ${corner}`} />
+      ))}
     </div>
   );
 }

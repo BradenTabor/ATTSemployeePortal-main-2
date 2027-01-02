@@ -4,33 +4,24 @@ import { cn } from "../../lib/utils";
 
 const VARIANT_STYLES = {
   default: {
-    accent: "border-l-emerald-500/60",
-    accentVisited: "border-l-emerald-400/40",
-    accentHover: "hover:border-l-emerald-500",
-    hoverShadow:
-      "hover:shadow-[0_20px_40px_rgba(0,0,0,0.3),0_0_20px_rgba(47,164,90,0.15)]",
-    focusRing: "focus-visible:ring-emerald-500/50",
+    accent: "border-line-dark",
+    accentVisited: "border-line-dark",
+    accentHover: "hover:border-ember",
+    focusRing: "focus-visible:outline-ember",
   },
   danger: {
-    accent: "border-l-red-500/60",
-    accentVisited: "border-l-red-400/40",
-    accentHover: "hover:border-l-red-500",
-    hoverShadow:
-      "hover:shadow-[0_20px_40px_rgba(0,0,0,0.3),0_0_20px_rgba(239,68,68,0.15)]",
-    focusRing: "focus-visible:ring-red-500/50",
+    accent: "border-danger/50",
+    accentVisited: "border-danger/30",
+    accentHover: "hover:border-danger",
+    focusRing: "focus-visible:outline-danger",
   },
 } as const;
 
 const BASE_CLASS =
-  "group relative overflow-hidden flex items-center justify-between gap-2 sm:gap-3 " +
-  "min-h-[52px] rounded-xl border border-white/10 border-l-[3px] " +
-  "bg-gradient-to-br from-gray-900 via-gray-900/95 to-gray-950 px-3 py-2.5 sm:px-4 sm:py-3 " +
-  "text-left shadow-lg shadow-black/25 " +
-  "before:content-[''] before:absolute before:inset-x-0 before:top-0 before:h-px " +
-  "before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:pointer-events-none " +
-  "hover:border-white/15 hover:scale-[1.01] " +
-  "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950 " +
-  "transition-[transform,box-shadow,border-color] duration-150 will-change-transform";
+  "group relative flex min-h-[72px] min-w-0 w-full items-center justify-between gap-3 " +
+  "rounded-none border bg-surface-1 px-5 py-4 text-left text-bone " +
+  "hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 " +
+  "transition-colors duration-150 motion-reduce:transition-none";
 
 export interface ResourceCardProps {
   to: string;
@@ -65,22 +56,27 @@ export function ResourceCard({
         BASE_CLASS,
         visited ? styles.accentVisited : styles.accent,
         styles.accentHover,
-        styles.hoverShadow,
         styles.focusRing,
-        visited && "opacity-80",
+        visited && "bg-void",
       )}
       aria-label={ariaLabel ?? title}
     >
+      <span aria-hidden="true" className="pointer-events-none absolute inset-px text-bone-3">
+        <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+        <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+        <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+        <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+      </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-white">{title}</p>
+        <p className="type-novel break-words text-base text-bone">{title}</p>
         {subtitle != null && (
-          <p className="truncate text-xs text-white/60 leading-relaxed">
+          <p className="mt-2 break-words text-sm leading-relaxed text-bone-2">
             {subtitle}
           </p>
         )}
       </div>
       <ChevronRight
-        className="h-4 w-4 shrink-0 text-white/30 transition-[color,transform] duration-150 ease-out group-hover:text-white/60 group-hover:translate-x-0.5"
+        className="h-4 w-4 shrink-0 text-bone-3 transition-colors duration-150 group-hover:text-ember motion-reduce:transition-none"
         strokeWidth={1.5}
         aria-hidden
       />

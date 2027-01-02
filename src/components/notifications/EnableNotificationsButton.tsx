@@ -19,7 +19,18 @@ interface EnableNotificationsButtonProps {
   className?: string;
 }
 
-const buttonStyle = 'flex min-h-11 w-full min-w-11 items-center justify-center gap-2 rounded-none border px-4 py-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-void disabled:cursor-wait disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none';
+const buttonStyle = 'flex min-h-11 w-full min-w-11 items-center justify-center gap-2 rounded-none border px-4 py-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-void disabled:cursor-wait disabled:border-dashed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 motion-reduce:transition-none';
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 function Step({ n, children }: { n: number; children: ReactNode }) {
   return (
@@ -45,7 +56,8 @@ function EnableNotificationsButtonComponent({ compact = false, className = '' }:
 
   if (isIOS && !isInstalled) {
     return (
-      <div className={`rounded-none border border-line-dark bg-surface-2 p-4 ${className}`}>
+      <div className={`relative min-w-0 rounded-none border border-line-dark bg-surface-1 p-4 ${className}`}>
+        <FrameTicks />
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-none border border-line-dark bg-surface-1">
             <Smartphone className="h-5 w-5 text-bone-2" aria-hidden />
@@ -72,7 +84,8 @@ function EnableNotificationsButtonComponent({ compact = false, className = '' }:
 
   if (isIOS && iOSVersion !== null && iOSVersion < 16.4) {
     return (
-      <div className={`flex items-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-3 ${className}`}>
+      <div className={`relative flex min-w-0 items-center gap-2 rounded-none border border-line-dark bg-surface-1 px-4 py-3 ${className}`}>
+        <FrameTicks />
         <AlertTriangle className="h-5 w-5 flex-shrink-0 text-bone-2" aria-hidden />
         <div className="min-w-0">
           <p className="text-sm font-medium text-bone">iOS update required</p>
@@ -86,7 +99,8 @@ function EnableNotificationsButtonComponent({ compact = false, className = '' }:
 
   if (permission === 'denied') {
     return (
-      <div className={`flex items-center gap-2 rounded-none border border-line-dark bg-surface-2 px-4 py-3 text-bone ${className}`}>
+      <div className={`relative flex min-w-0 items-center gap-2 rounded-none border border-line-dark bg-surface-1 px-4 py-3 text-bone ${className}`}>
+        <FrameTicks />
         <BellOff className="h-5 w-5 flex-shrink-0 text-bone-2" aria-hidden />
         <div className="min-w-0">
           <p className="text-sm font-medium">Notifications blocked</p>

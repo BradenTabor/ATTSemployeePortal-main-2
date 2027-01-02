@@ -1,11 +1,22 @@
+import { useModalOverlay } from '@/hooks/useModalOverlay';
 import { memo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, Check, Gift, X } from 'lucide-react';
 import type { AdminRedemptionRow, RedemptionStatus } from '@/types/redemption';
 import { REDEMPTION_STATUS_LABELS } from '@/lib/redemptionCopy';
-import { glass } from '@/lib/glass';
 import { Z } from "@/lib/zIndex";
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+    </span>
+  );
+}
 
 interface AdminActionNoteDialogProps {
   isOpen: boolean;
@@ -30,68 +41,71 @@ function AdminActionNoteDialog({
   onCancel,
   confirmLoading,
 }: AdminActionNoteDialogProps) {
+  const { modalRef } = useModalOverlay({ isOpen, onClose: onCancel });
+
   if (typeof document === 'undefined') return null;
 
   return createPortal(
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div style={{ zIndex: Z.modal }}
-          className="fixed inset-0 flex items-center justify-center p-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-        >
-          <motion.div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onCancel} />
-          <motion.div
-            className={`relative w-full max-w-sm p-6 ${glass.elevated}`}
-            initial={{ opacity: 0, scale: 0.95, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 10 }}
-            role="alertdialog"
-            aria-modal="true"
+    <motion.div key="admin-redemption-note" style={{ zIndex: Z.modal }}
+      className="fixed inset-0 flex items-center justify-center overflow-y-auto p-5"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.15 }}
+    >
+      <motion.div className="absolute inset-0 bg-void/80" onClick={onCancel} />
+      <motion.div
+        className={`relative my-auto max-h-[calc(100dvh-40px)] w-full max-w-sm overflow-y-auto rounded-none border border-line-dark bg-surface-1 p-5 text-bone sm:p-6`}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.15 }}
+        role="alertdialog"
+        aria-modal="true"
+        ref={modalRef}
+        aria-label={title}
+      >
+        <FrameTicks />
+        <div className="flex items-start gap-3 mb-4">
+          <div className="w-10 h-10 rounded-none bg-surface-2 flex items-center justify-center flex-shrink-0">
+            <AlertTriangle className="w-5 h-5 text-bone-2" aria-hidden />
+          </div>
+          <div>
+            <h3 className="type-novel text-xl text-bone">{title}</h3>
+            <p className="text-sm text-bone-2 mt-1">{description}</p>
+          </div>
+        </div>
+        <label className="type-instrument mb-2 block text-bone-2" htmlFor="fulfillment-note">
+          Optional note
+        </label>
+        <input
+          id="fulfillment-note"
+          type="text"
+          value={note}
+          onChange={(e) => onNoteChange(e.target.value)}
+          placeholder="e.g. Picked up at office"
+          className="mb-5 min-h-11 w-full rounded-none border border-line-light bg-paper px-3 py-2 text-ink placeholder:text-ink-2 focus:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
+        />
+        <div className="flex flex-wrap justify-end gap-2">
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={confirmLoading}
+            className="min-h-11 rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-sm font-medium text-bone transition-colors hover:bg-surface-3 disabled:border-dashed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
           >
-            <div className="flex items-start gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center flex-shrink-0">
-                <AlertTriangle className="w-5 h-5 text-amber-400" aria-hidden />
-              </div>
-              <div>
-                <h3 className="text-base font-semibold text-white">{title}</h3>
-                <p className="text-sm text-gray-400 mt-1">{description}</p>
-              </div>
-            </div>
-            <label className="block text-xs text-white/50 mb-1" htmlFor="fulfillment-note">
-              Optional note
-            </label>
-            <input
-              id="fulfillment-note"
-              type="text"
-              value={note}
-              onChange={(e) => onNoteChange(e.target.value)}
-              placeholder="e.g. Picked up at office"
-              className="w-full px-3 py-2 text-sm rounded-lg bg-gray-900 border border-white/10 text-white placeholder:text-white/30 mb-5"
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={onCancel}
-                disabled={confirmLoading}
-                className="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.04] border border-white/10 rounded-lg"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={onConfirm}
-                disabled={confirmLoading}
-                className="px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg disabled:opacity-50"
-              >
-                {confirmLoading ? 'Processing…' : confirmLabel}
-              </button>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>,
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            disabled={confirmLoading}
+            className="cta-ember cta-shape-leaf inline-flex min-h-11 min-w-0 items-center justify-center gap-1 border px-4 py-2 text-sm font-semibold transition-colors duration-150 hover:bg-[#FF5A1F] disabled:cursor-not-allowed disabled:!rounded-none disabled:!border-dashed disabled:!border-line-dark disabled:!bg-surface-2 disabled:!text-bone-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
+          >
+            {confirmLoading ? 'Processing…' : confirmLabel}
+          </button>
+        </div>
+      </motion.div>
+    </motion.div>,
     document.body,
   );
 }
@@ -155,47 +169,49 @@ export const AdminRedemptionQueue = memo(function AdminRedemptionQueue({
   };
 
   return (
-    <div className="space-y-6" data-testid="admin-redemption-queue">
+    <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-8 text-bone" data-testid="admin-redemption-queue">
       {/* Pending queue */}
       <section aria-labelledby="pending-queue-heading">
-        <h2 id="pending-queue-heading" className="text-lg font-semibold text-white mb-3">
-          Pending requests
+        <h2 id="pending-queue-heading" className="type-novel mb-4 text-2xl text-bone">
+          Pending <span className="type-editorial">requests</span>
           {pending.length > 0 && (
-            <span className="ml-2 text-sm font-normal text-[#F4F7F2]">({pending.length})</span>
+            <span className="ml-2 text-sm font-normal text-bone">({pending.length})</span>
           )}
         </h2>
 
         {pending.length === 0 ? (
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 text-center">
-            <p className="text-white/50 text-sm">No pending redemption requests.</p>
+          <div className="relative rounded-none border border-dashed border-line-dark bg-surface-1 px-5 py-6 text-center sm:px-8">
+            <FrameTicks />
+            <p className="text-bone-2 text-sm">No pending redemption requests.</p>
           </div>
         ) : (
           <ul className="space-y-3">
-            {pending.map((row, index) => (
+            {pending.map((row) => (
               <motion.li
                 key={row.id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.03 }}
-                className="rounded-xl border border-[#F4F7F2]/20 bg-white/[0.03] p-4"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.15 }}
+                className="relative rounded-none border border-line-dark bg-surface-1 px-5 py-5 sm:px-8"
                 data-testid={`admin-pending-${row.id}`}
               >
-                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <FrameTicks />
+                <div className="flex flex-col lg:flex-row lg:items-center gap-3">
                   <div className="flex items-start gap-3 flex-1 min-w-0">
-                    <div className="w-10 h-10 rounded-lg bg-[#F4F7F2]/10 flex items-center justify-center flex-shrink-0">
-                      <Gift className="w-5 h-5 text-[#F4F7F2]" aria-hidden />
+                    <div className="w-10 h-10 rounded-none bg-surface-2 flex items-center justify-center flex-shrink-0">
+                      <Gift className="w-5 h-5 text-bone" aria-hidden />
                     </div>
                     <div className="min-w-0">
-                      <p className="font-medium text-white">{row.item_name}</p>
-                      <p className="text-sm text-white/60 truncate">
+                      <p className="type-novel break-words text-lg text-bone">{row.item_name}</p>
+                      <p className="text-sm text-bone-2 truncate">
                         {row.requester_name || row.requester_email || 'Unknown user'}
                       </p>
-                      <p className="text-xs text-white/40 mt-1">
+                      <p className="mt-2 font-mono text-[11px] leading-relaxed text-bone-2">
                         {row.point_cost} pts · {formatDateTime(row.requested_at)}
                       </p>
                     </div>
                   </div>
-                  <div className="flex gap-2 sm:flex-shrink-0">
+                  <div className="grid grid-cols-2 gap-2 lg:shrink-0">
                     <button
                       type="button"
                       onClick={() => {
@@ -203,7 +219,7 @@ export const AdminRedemptionQueue = memo(function AdminRedemptionQueue({
                         setActionTarget({ row, type: 'fulfill' });
                       }}
                       disabled={actionLoading}
-                      className="flex-1 sm:flex-none px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-colors disabled:opacity-50"
+                      className="cta-ember cta-shape-leaf inline-flex min-h-11 min-w-0 items-center justify-center gap-1 border px-4 py-2 text-sm font-semibold transition-colors duration-150 hover:bg-[#FF5A1F] disabled:cursor-not-allowed disabled:!rounded-none disabled:!border-dashed disabled:!border-line-dark disabled:!bg-surface-2 disabled:!text-bone-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
                       data-testid={`fulfill-${row.id}`}
                     >
                       <Check className="w-3.5 h-3.5 inline mr-1" aria-hidden />
@@ -216,7 +232,7 @@ export const AdminRedemptionQueue = memo(function AdminRedemptionQueue({
                         setActionTarget({ row, type: 'deny' });
                       }}
                       disabled={actionLoading}
-                      className="flex-1 sm:flex-none px-3 py-2 text-xs font-semibold rounded-lg border border-red-500/30 text-red-300 hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                      className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-sm font-medium text-bone transition-colors duration-150 hover:border-bone/40 hover:bg-surface-3 disabled:cursor-not-allowed disabled:border-dashed disabled:text-bone-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
                       data-testid={`deny-${row.id}`}
                     >
                       <X className="w-3.5 h-3.5 inline mr-1" aria-hidden />
@@ -233,8 +249,8 @@ export const AdminRedemptionQueue = memo(function AdminRedemptionQueue({
       {/* History */}
       <section aria-labelledby="history-queue-heading">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <h2 id="history-queue-heading" className="text-lg font-semibold text-white">
-            Recent history
+          <h2 id="history-queue-heading" className="type-novel text-2xl text-bone">
+            Recent <span className="type-editorial">history</span>
           </h2>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by status">
             {FILTER_OPTIONS.map((opt) => (
@@ -242,10 +258,10 @@ export const AdminRedemptionQueue = memo(function AdminRedemptionQueue({
                 key={opt.value}
                 type="button"
                 onClick={() => onStatusFilterChange(opt.value)}
-                className={`px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors ${
+                className={`min-h-11 rounded-none border px-3 py-2 font-mono text-[11px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none ${
                   statusFilter === opt.value
-                    ? 'bg-[#F4F7F2]/15 border-[#F4F7F2]/30 text-[#F4F7F2]'
-                    : 'border-white/10 text-white/50 hover:text-white/80'
+                    ? 'border-ember bg-ember/10 text-ember'
+                    : 'border-line-dark text-bone-2 hover:text-bone'
                 }`}
               >
                 {opt.label}
@@ -255,24 +271,25 @@ export const AdminRedemptionQueue = memo(function AdminRedemptionQueue({
         </div>
 
         {history.length === 0 ? (
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 text-center">
-            <p className="text-white/50 text-sm">No matching redemption history.</p>
+          <div className="relative rounded-none border border-dashed border-line-dark bg-surface-1 px-5 py-6 text-center sm:px-8">
+            <FrameTicks />
+            <p className="text-bone-2 text-sm">No matching redemption history.</p>
           </div>
         ) : (
           <ul className="space-y-2">
             {history.map((row) => (
               <li
                 key={row.id}
-                className="rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm"
+                className="grid min-w-0 grid-cols-1 gap-2 border border-line-light bg-paper px-5 py-4 text-sm text-ink sm:grid-cols-2 sm:px-8"
                 data-testid={`admin-history-${row.id}`}
               >
-                <span className="text-white font-medium">{row.item_name}</span>
-                <span className="text-white/50 truncate">
+                <span className="text-ink font-medium">{row.item_name}</span>
+                <span className="text-ink-2 truncate">
                   {row.requester_name || row.requester_email}
                 </span>
-                <span className="text-[#F4F7F2]">{row.point_cost} pts</span>
-                <span className="text-white/40 text-xs">{REDEMPTION_STATUS_LABELS[row.status]}</span>
-                <span className="text-white/30 text-xs ml-auto">
+                <span className="text-ink">{row.point_cost} pts</span>
+                <span className="border border-line-light px-2 py-1 font-mono text-[11px] text-ink-2 justify-self-start">{REDEMPTION_STATUS_LABELS[row.status]}</span>
+                <span className="font-mono text-[11px] leading-relaxed text-ink-2 sm:col-span-2">
                   {formatDateTime(row.decided_at ?? row.requested_at)}
                 </span>
               </li>
@@ -282,35 +299,38 @@ export const AdminRedemptionQueue = memo(function AdminRedemptionQueue({
       </section>
 
       {actionError && (
-        <p className="text-sm text-red-300" role="alert">
+        <p className="text-sm text-danger" role="alert">
           {actionError}
         </p>
       )}
 
-      {actionTarget && (
-        <AdminActionNoteDialog
-          isOpen={!!actionTarget}
-          title={
-            actionTarget.type === 'fulfill'
-              ? 'Fulfill redemption?'
-              : 'Deny redemption?'
-          }
-          description={
-            actionTarget.type === 'fulfill'
-              ? `Mark ${actionTarget.row.item_name} as handed over to ${actionTarget.row.requester_name || 'the requester'}? This is final — points stay deducted.`
-              : `Deny ${actionTarget.row.item_name} for ${actionTarget.row.requester_name || 'the requester'}? Their ${actionTarget.row.point_cost} points will be refunded.`
-          }
-          confirmLabel={actionTarget.type === 'fulfill' ? 'Mark fulfilled' : 'Deny & refund'}
-          note={note}
-          onNoteChange={setNote}
-          onConfirm={handleConfirmAction}
-          onCancel={() => {
-            setActionTarget(null);
-            setNote('');
-          }}
-          confirmLoading={actionLoading}
-        />
-      )}
+      <AnimatePresence>
+        {actionTarget && (
+          <AdminActionNoteDialog
+            key="admin-redemption-note-dialog"
+            isOpen={!!actionTarget}
+            title={
+              actionTarget.type === 'fulfill'
+                ? 'Fulfill redemption?'
+                : 'Deny redemption?'
+            }
+            description={
+              actionTarget.type === 'fulfill'
+                ? `Mark ${actionTarget.row.item_name} as handed over to ${actionTarget.row.requester_name || 'the requester'}? This is final — points stay deducted.`
+                : `Deny ${actionTarget.row.item_name} for ${actionTarget.row.requester_name || 'the requester'}? Their ${actionTarget.row.point_cost} points will be refunded.`
+            }
+            confirmLabel={actionTarget.type === 'fulfill' ? 'Mark fulfilled' : 'Deny & refund'}
+            note={note}
+            onNoteChange={setNote}
+            onConfirm={handleConfirmAction}
+            onCancel={() => {
+              setActionTarget(null);
+              setNote('');
+            }}
+            confirmLoading={actionLoading}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 });

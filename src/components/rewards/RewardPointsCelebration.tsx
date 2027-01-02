@@ -19,15 +19,18 @@ import { useRewardCelebration } from '../../contexts/RewardCelebrationContext';
 import { getDeviceCapabilities } from '../../lib/mobilePerf';
 import { Z } from "@/lib/zIndex";
 
-const CONFETTI_COLORS = [
-  '#3DDC84',
-  '#5EE898',
-  '#8DF5A8',
-  '#B8FF7A',
-  '#9BEB5B',
-  '#ffffff',
-  '#C8FFD4',
-];
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+    </span>
+  );
+}
+
+const CONFETTI_COLORS = ['#E4EAE1', '#EFEEEA', '#A6A39D'];
 
 const PARTICLE_COUNT = 25;
 const AUTO_DISMISS_MS = 6000;
@@ -64,12 +67,12 @@ function ConfettiParticle({
 }) {
   return (
     <motion.div
-      className={shape === 'circle' ? 'rounded-full' : 'rounded-sm'}
+      className="rounded-none"
       style={{
         position: 'absolute',
         left: `${x}%`,
         top: -16,
-        width: size,
+        width: shape === 'circle' ? size / 2 : size,
         height: size,
         backgroundColor: color,
         willChange: 'transform',
@@ -145,115 +148,111 @@ export function RewardPointsCelebration() {
     }
   }, [isVisible]);
 
-  if (!isVisible) return null;
-
   const points = state.points;
   const headline =
     points === 1 ? '+1 Point collected!' : `+${points} Points collected!`;
 
   const content = (
     <AnimatePresence>
-      <motion.div style={{ zIndex: Z.modal }}
-        className="fixed inset-0 flex items-center justify-center overflow-hidden"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.3 }}
-        role="alertdialog"
-        aria-modal="true"
-        aria-label="Reward claimed"
-      >
-        {/* Backdrop — no onClick; dismiss only via Continue or Escape */}
-        <motion.div
-          className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+      {isVisible && (
+        <motion.div key="reward-celebration" style={{ zIndex: Z.modal }}
+          className="fixed inset-0 flex items-center justify-center overflow-y-auto p-5 text-bone"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-        />
-
-        {showConfetti && particles.length > 0 && (
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            {particles.map((p) => (
-              <ConfettiParticle
-                key={p.id}
-                delay={p.delay}
-                x={p.x}
-                color={p.color}
-                rotation={p.rotation}
-                duration={p.duration}
-                size={p.size}
-                shape={p.shape}
-              />
-            ))}
-          </div>
-        )}
-
-        <motion.div
-          className="relative z-10 flex flex-col items-center text-center px-6 max-w-sm"
-          initial={{ scale: 0.8, y: 20 }}
-          animate={{ scale: 1, y: 0 }}
-          exit={{ scale: 0.8, y: 20 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+          transition={{ duration: 0.15 }}
+          role="alertdialog"
+          aria-modal="true"
+          aria-label="Reward claimed"
+          onKeyDown={(event) => {
+            if (event.key === 'Tab') {
+              event.preventDefault();
+              event.currentTarget.querySelector('button')?.focus();
+            }
+          }}
         >
-          {/* Live region for screen readers — announces reward immediately */}
-          <div aria-live="assertive" aria-atomic="true" className="sr-only">
-            {headline}
-          </div>
+          {/* Backdrop — no onClick; dismiss only via Continue or Escape */}
+          <motion.div
+            className="absolute inset-0 bg-void/80"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          />
+
+          {showConfetti && particles.length > 0 && (
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+              {particles.map((p) => (
+                <ConfettiParticle
+                  key={p.id}
+                  delay={p.delay}
+                  x={p.x}
+                  color={p.color}
+                  rotation={p.rotation}
+                  duration={p.duration}
+                  size={p.size}
+                  shape={p.shape}
+                />
+              ))}
+            </div>
+          )}
 
           <motion.div
-            className="relative mb-6"
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.1 }}
+            className="relative z-10 my-auto flex max-h-[calc(100dvh-40px)] w-full max-w-sm flex-col items-start overflow-y-auto border border-line-dark bg-surface-1 px-5 py-8 text-left sm:px-8"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
           >
-            <motion.div
-              className="absolute inset-0 bg-emerald-500/20 rounded-full"
-              style={{ width: 100, height: 100, marginLeft: -18, marginTop: -18 }}
-              animate={
-                caps.prefersReducedMotion
-                  ? undefined
-                  : { scale: [1, 1.4, 1], opacity: [0.5, 0, 0.5] }
-              }
-              transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-            />
-            <div className="relative w-16 h-16 bg-gradient-to-br from-emerald-500 via-emerald-600 to-amber-600 rounded-full flex items-center justify-center shadow-2xl shadow-emerald-500/30">
-              <Gift className="w-8 h-8 text-white" strokeWidth={2} />
-              <Sparkles className="absolute -top-0.5 -right-0.5 w-5 h-5 text-amber-300" />
+            <FrameTicks />
+            {/* Live region for screen readers — announces reward immediately */}
+            <div aria-live="assertive" aria-atomic="true" className="sr-only">
+              {headline}
             </div>
+
+            <motion.div
+              className="relative mb-6"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.15 }}
+            >
+              <div className="relative flex h-16 w-16 items-center justify-center border border-line-dark bg-void">
+                <Gift className="w-8 h-8 text-bone" strokeWidth={2} aria-hidden />
+                <Sparkles className="absolute -top-0.5 -right-0.5 w-5 h-5 text-bone" aria-hidden />
+              </div>
+            </motion.div>
+
+            <motion.h2
+              className="type-novel mb-2 text-[clamp(1.75rem,7vw,2.25rem)] text-bone"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.15 }}
+            >
+              {headline}
+            </motion.h2>
+
+            <motion.p
+              className="type-editorial mb-8 text-lg text-bone-2"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.15 }}
+            >
+              Safety reward added to your total.
+            </motion.p>
+
+            <motion.button
+              autoFocus
+              onClick={dismissRewardCelebration}
+              className="cta-ember cta-shape-leaf inline-flex min-h-11 min-w-0 items-center justify-center gap-1 border px-4 py-2 text-sm font-semibold transition-colors duration-150 hover:bg-[#FF5A1F] disabled:cursor-not-allowed disabled:!rounded-none disabled:!border-dashed disabled:!border-line-dark disabled:!bg-surface-2 disabled:!text-bone-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.15 }}
+            >
+              Continue
+              <ArrowRight className="w-4 h-4" aria-hidden />
+            </motion.button>
           </motion.div>
-
-          <motion.h2
-            className="text-2xl font-bold text-white mb-2"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            {headline}
-          </motion.h2>
-
-          <motion.p
-            className="text-white/60 mb-8 text-sm"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-          >
-            Safety reward added to your total.
-          </motion.p>
-
-          <motion.button
-            onClick={dismissRewardCelebration}
-            className="flex items-center gap-2 px-8 py-3.5 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-bold rounded-xl transition-all shadow-xl shadow-emerald-900/40 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            whileHover={caps.prefersReducedMotion ? undefined : { scale: 1.03 }}
-            whileTap={caps.prefersReducedMotion ? undefined : { scale: 0.97 }}
-          >
-            Continue
-            <ArrowRight className="w-4 h-4" />
-          </motion.button>
         </motion.div>
-      </motion.div>
+      )}
     </AnimatePresence>
   );
 

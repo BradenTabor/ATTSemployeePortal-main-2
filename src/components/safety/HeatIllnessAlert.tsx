@@ -6,6 +6,17 @@
 import { useMemo } from "react";
 import { Thermometer } from "lucide-react";
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 /**
  * Heat index approximation (°F) from temperature and relative humidity (Rothfusz).
  * Simplified for 80–120°F and 40–100% humidity.
@@ -65,7 +76,8 @@ export default function HeatIllnessAlert({
 
   if (tier === null) {
     return (
-      <div className={`rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm text-white/60 ${className}`}>
+      <div className={`relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone p-4 text-sm ${className}`}>
+        <FrameTicks />
         <span className="flex items-center gap-2">
           <Thermometer className="w-4 h-4" aria-hidden />
           Heat index: {heatIndex}°F — No alert
@@ -76,30 +88,31 @@ export default function HeatIllnessAlert({
 
   const bg =
     tier === "danger"
-      ? "bg-red-500/10 border-red-500/30"
+      ? "bg-danger/10 border-danger/40"
       : tier === "warning"
-        ? "bg-amber-500/10 border-amber-500/30"
-        : "bg-amber-500/5 border-amber-500/20";
+        ? "bg-surface-1 border-ember/50"
+        : "bg-surface-1 border-line-dark";
   const text =
     tier === "danger"
-      ? "text-red-200"
+      ? "text-danger"
       : tier === "warning"
-        ? "text-amber-200"
-        : "text-amber-100";
+        ? "text-bone"
+        : "text-bone";
 
   return (
     <div
-      className={`rounded-xl border p-4 ${bg} ${text} ${className}`}
+      className={`relative min-w-0 rounded-none border p-5 ${bg} ${text} ${className}`}
       role="alert"
       aria-live="polite"
     >
-      <div className="flex items-center gap-2 font-semibold mb-2">
+      <FrameTicks />
+      <div className="flex flex-wrap items-center gap-2 font-semibold mb-2">
         <Thermometer className="w-5 h-5 flex-shrink-0" aria-hidden />
         <span>{title}</span>
-        <span className="text-white/70 font-normal">({heatIndex}°F heat index)</span>
+        <span className="text-bone-2 font-normal">({heatIndex}°F heat index)</span>
       </div>
       <p className="text-sm opacity-95">{message}</p>
-      <p className="text-xs mt-2 opacity-75">
+      <p className="font-mono text-[11px] mt-3 leading-relaxed text-bone-2">
         Based on {temperature_f}°F, {humidity_pct}% humidity. OSHA heat illness prevention guidance.
       </p>
     </div>

@@ -1,6 +1,6 @@
 /**
  * Client-side PDF certificate generation with @react-pdf/renderer.
- * Brand colors: emerald (#2FA45A, #3DDC84), dark (#042316).
+ * CANOPY / ORBITAL: warm paper, ink, hairlines, and square frame ticks.
  *
  * If @react-pdf/renderer conflicts with the build (e.g. Node-only deps in Vite),
  * alternative: render certificate content in a hidden div with print-only CSS
@@ -20,100 +20,121 @@ import type { CertificatePDFData } from "./certificatePDFDownload";
 const styles = StyleSheet.create({
   page: {
     padding: 48,
-    backgroundColor: "#ffffff",
+    backgroundColor: "#EFEEEA",
+    color: "#272625",
     fontFamily: "Helvetica",
   },
   border: {
     flex: 1,
-    borderWidth: 3,
-    borderColor: "#2FA45A",
-    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#A6A39D",
+    borderRadius: 0,
     padding: 32,
   },
   innerBorder: {
     flex: 1,
     borderWidth: 1,
-    borderColor: "#8DF5A8",
-    borderRadius: 4,
+    borderColor: "#DDDAD3",
+    borderRadius: 0,
     padding: 28,
   },
+  tick: {
+    position: "absolute",
+    width: 8,
+    height: 8,
+    borderColor: "#272625",
+  },
+  tickTopLeft: { top: 0, left: 0, borderTopWidth: 1, borderLeftWidth: 1 },
+  tickTopRight: { top: 0, right: 0, borderTopWidth: 1, borderRightWidth: 1 },
+  tickBottomLeft: { bottom: 0, left: 0, borderBottomWidth: 1, borderLeftWidth: 1 },
+  tickBottomRight: { bottom: 0, right: 0, borderBottomWidth: 1, borderRightWidth: 1 },
   title: {
-    fontSize: 22,
-    color: "#042316",
-    textAlign: "center",
+    fontSize: 28,
+    color: "#272625",
+    textAlign: "left",
     marginBottom: 8,
     fontWeight: "bold",
   },
   subtitle: {
-    fontSize: 12,
-    color: "#2FA45A",
-    textAlign: "center",
+    fontSize: 11,
+    fontFamily: "Courier",
+    letterSpacing: 1.2,
+    textTransform: "uppercase",
+    color: "#6A6966",
+    textAlign: "left",
     marginBottom: 32,
   },
   name: {
     fontSize: 20,
-    color: "#042316",
-    textAlign: "center",
+    color: "#272625",
+    textAlign: "left",
     marginBottom: 24,
     fontWeight: "bold",
   },
   certName: {
-    fontSize: 16,
-    color: "#12482A",
-    textAlign: "center",
+    fontSize: 20,
+    fontFamily: "Times-Italic",
+    color: "#272625",
+    textAlign: "left",
     marginBottom: 20,
   },
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 12,
-    paddingHorizontal: 16,
+    marginBottom: 0,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: "#DDDAD3",
   },
   label: {
-    fontSize: 10,
-    color: "#5A6B60",
+    fontSize: 11,
+    fontFamily: "Courier",
+    textTransform: "uppercase",
+    color: "#6A6966",
   },
   value: {
     fontSize: 11,
-    color: "#042316",
+    color: "#272625",
   },
   divider: {
     height: 1,
-    backgroundColor: "#D9FFE3",
+    backgroundColor: "#A6A39D",
     marginVertical: 20,
   },
   verification: {
     marginTop: 24,
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: "#C8FFD4",
+    borderTopColor: "#DDDAD3",
   },
   verificationLabel: {
-    fontSize: 9,
-    color: "#5A6B60",
-    textAlign: "center",
-    marginBottom: 4,
+    fontSize: 11,
+    fontFamily: "Courier",
+    textTransform: "uppercase",
+    color: "#6A6966",
+    textAlign: "left",
+    marginBottom: 8,
   },
   verificationCode: {
     fontSize: 12,
-    color: "#2FA45A",
-    textAlign: "center",
-    fontFamily: "Helvetica-Bold",
+    color: "#272625",
+    textAlign: "left",
+    fontFamily: "Courier-Bold",
     marginBottom: 6,
   },
   verificationUrl: {
     fontSize: 9,
-    color: "#5A6B60",
-    textAlign: "center",
+    color: "#6A6966",
+    textAlign: "left",
   },
   footer: {
     position: "absolute",
     bottom: 32,
     left: 48,
     right: 48,
-    textAlign: "center",
+    textAlign: "left",
     fontSize: 8,
-    color: "#8A9A8E",
+    color: "#6A6966",
   },
 });
 
@@ -135,6 +156,10 @@ function CertificateDocument({ data }: { data: CertificatePDFData }) {
     <Document>
       <Page size="A4" style={styles.page}>
         <View style={styles.border}>
+          <View style={[styles.tick, styles.tickTopLeft]} />
+          <View style={[styles.tick, styles.tickTopRight]} />
+          <View style={[styles.tick, styles.tickBottomLeft]} />
+          <View style={[styles.tick, styles.tickBottomRight]} />
           <View style={styles.innerBorder}>
             <Text style={styles.title}>Certificate of Completion</Text>
             <Text style={styles.subtitle}>All Terrain Tree Service</Text>

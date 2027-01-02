@@ -14,6 +14,17 @@ import { format, parseISO } from 'date-fns';
 import { cn } from '../../lib/utils';
 import { useDashboardCardTheme } from '../../contexts/dashboardCardTheme';
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 type StatusFilter = 'all' | 'open' | 'overdue' | 'completed' | 'verified';
 
 const STATUS_LABELS: Record<ActionStatus, string> = {
@@ -25,11 +36,11 @@ const STATUS_LABELS: Record<ActionStatus, string> = {
 };
 
 const STATUS_STYLES: Record<ActionStatus, string> = {
-  open: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
-  in_progress: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  completed: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-  verified: 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40',
-  overdue: 'bg-red-500/20 text-red-400 border-red-500/30',
+  open: 'bg-paper text-ink border-line-light',
+  in_progress: 'bg-paper text-ink border-line-light',
+  completed: 'bg-paper text-ink border-line-light',
+  verified: 'bg-paper text-ink border-line-light',
+  overdue: 'bg-paper text-[#A32228] border-danger/40',
 };
 
 interface CorrectiveActionListProps {
@@ -77,8 +88,8 @@ export default function CorrectiveActionList({ incidentId, className = '' }: Cor
 
   if (isLoading) {
     return (
-      <div className={cn('flex items-center justify-center py-8', className)}>
-        <Loader2 className="w-6 h-6 animate-spin text-white/60" aria-hidden />
+      <div className={cn('relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone flex items-center justify-center py-8', className)}>
+        <FrameTicks /><Loader2 className="w-6 h-6 animate-spin motion-reduce:animate-none text-bone-2" aria-hidden /><span className="ml-3 font-mono text-[11px] uppercase tracking-wide text-bone-2">Loading actions</span>
       </div>
     );
   }
@@ -86,8 +97,9 @@ export default function CorrectiveActionList({ incidentId, className = '' }: Cor
   const list = filtered;
 
   return (
-    <div className={cn(cardClass, 'p-4 space-y-4', className)}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className={cn(cardClass, 'relative min-w-0 !rounded-none !border !border-line-dark !bg-none !bg-surface-1 !text-bone !shadow-none !backdrop-blur-none mx-auto max-w-[1320px] space-y-4 px-5 py-5 sm:px-8', className)}>
+      <FrameTicks />
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {(['all', 'open', 'overdue', 'completed', 'verified'] as StatusFilter[]).map((f) => (
             <button
@@ -95,10 +107,10 @@ export default function CorrectiveActionList({ incidentId, className = '' }: Cor
               type="button"
               onClick={() => setFilter(f)}
               className={cn(
-                'min-h-[44px] px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors',
+                'min-h-[44px] px-3 py-1.5 rounded-none font-mono text-[11px] uppercase tracking-wide border transition-colors motion-reduce:transition-none',
                 filter === f
-                  ? 'bg-rose-500/20 border-rose-500/40 text-rose-300'
-                  : 'border-white/10 text-white/60 hover:bg-white/5'
+                  ? 'bg-ember/10 border-ember text-ember'
+                  : 'border-line-dark text-bone-2 hover:bg-surface-2'
               )}
             >
               {f.charAt(0).toUpperCase() + f.slice(1)}
@@ -111,7 +123,7 @@ export default function CorrectiveActionList({ incidentId, className = '' }: Cor
             setSelected(null);
             setShowForm(true);
           }}
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 text-sm hover:bg-rose-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50"
+          className="cta-ember cta-shape-leaf min-h-11 inline-flex items-center justify-center gap-2 border px-4 py-2 text-sm font-semibold disabled:border-dashed focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
         >
           <Plus className="w-4 h-4" />
           Add Action
@@ -119,19 +131,19 @@ export default function CorrectiveActionList({ incidentId, className = '' }: Cor
       </div>
 
       {list.length === 0 ? (
-        <div className="text-center py-8 space-y-2">
+        <div className="border border-dashed border-line-dark py-8 px-4 space-y-2">
           {(actions?.length ?? 0) === 0 ? (
             <>
-              <p className="text-sm text-white/50">No corrective actions yet.</p>
-              <p className="text-xs text-white/30">Create one to track safety improvements.</p>
+              <p className="text-sm text-bone-2">No corrective actions yet.</p>
+              <p className="text-xs text-bone-2">Create one to track safety improvements.</p>
             </>
           ) : (
             <>
-              <p className="text-sm text-white/50">No actions match this filter.</p>
+              <p className="text-sm text-bone-2">No actions match this filter.</p>
               <button
                 type="button"
                 onClick={() => setFilter('all')}
-                className="text-xs text-rose-300 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 rounded"
+                className="min-h-11 text-xs text-bone hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ember rounded-none"
               >
                 Show all actions
               </button>
@@ -139,32 +151,35 @@ export default function CorrectiveActionList({ incidentId, className = '' }: Cor
           )}
         </div>
       ) : (
-        <div className="rounded-xl border border-white/[0.08] overflow-hidden">
-          <table className="w-full text-left">
-            <thead>
-              <tr className="border-b border-white/10 bg-white/5">
-                <th className="px-4 py-2 text-xs font-semibold text-white/60 uppercase">Description</th>
-                <th className="px-4 py-2 text-xs font-semibold text-white/60 uppercase">Type</th>
-                <th className="px-4 py-2 text-xs font-semibold text-white/60 uppercase">Assigned To</th>
-                <th className="px-4 py-2 text-xs font-semibold text-white/60 uppercase">Due Date</th>
-                <th className="px-4 py-2 text-xs font-semibold text-white/60 uppercase">Status</th>
+        <div className="min-w-0 rounded-none border border-line-light bg-paper text-ink">
+          <table className="block w-full text-left md:table md:table-fixed">
+            <thead className="hidden md:table-header-group">
+              <tr className="border-b border-line-light bg-paper-2">
+                <th className="px-4 py-3 font-mono text-[11px] font-medium text-ink-2 uppercase tracking-wide">Description</th>
+                <th className="px-4 py-3 font-mono text-[11px] font-medium text-ink-2 uppercase tracking-wide">Type</th>
+                <th className="px-4 py-3 font-mono text-[11px] font-medium text-ink-2 uppercase tracking-wide">Assigned To</th>
+                <th className="px-4 py-3 font-mono text-[11px] font-medium text-ink-2 uppercase tracking-wide">Due Date</th>
+                <th className="px-4 py-3 font-mono text-[11px] font-medium text-ink-2 uppercase tracking-wide">Status</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="block md:table-row-group">
               {list.map((a) => (
                 <tr
                   key={a.id}
                   onClick={() => handleRowClick(a)}
-                  className="border-b border-white/5 hover:bg-white/5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 focus-visible:ring-inset"
+                  tabIndex={0}
+                  onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handleRowClick(a); } }}
+                  aria-label={a.description}
+                  className="block min-h-11 border-b border-line-light py-3 last:border-b-0 hover:bg-paper-3 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember md:table-row md:py-0"
                 >
-                  <td className="px-4 py-2 text-sm text-white/90 max-w-[200px] truncate">{a.description}</td>
-                  <td className="px-4 py-2 text-sm text-white/70 capitalize">{a.action_type.replace('_', ' ')}</td>
-                  <td className="px-4 py-2 text-sm text-white/70">{a.assigned_to ? userMap.get(a.assigned_to) ?? '—' : '—'}</td>
-                  <td className="px-4 py-2 text-sm text-white/70">{format(parseISO(a.due_date), 'MMM d, yyyy')}</td>
-                  <td className="px-4 py-2">
+                  <td data-label="Description" className="flex min-h-11 min-w-0 items-start justify-between gap-4 [overflow-wrap:anywhere] px-4 py-2 text-sm text-ink before:shrink-0 before:font-mono before:text-[11px] before:uppercase before:text-ink-2 before:content-[attr(data-label)] md:table-cell md:py-4 md:before:hidden">{a.description}</td>
+                  <td data-label="Type" className="flex min-h-11 min-w-0 items-start justify-between gap-4 [overflow-wrap:anywhere] px-4 py-2 text-sm text-ink before:shrink-0 before:font-mono before:text-[11px] before:uppercase before:text-ink-2 before:content-[attr(data-label)] md:table-cell md:py-4 md:before:hidden">{a.action_type.replace('_', ' ')}</td>
+                  <td data-label="Assigned to" className="flex min-h-11 min-w-0 items-start justify-between gap-4 [overflow-wrap:anywhere] px-4 py-2 text-sm text-ink before:shrink-0 before:font-mono before:text-[11px] before:uppercase before:text-ink-2 before:content-[attr(data-label)] md:table-cell md:py-4 md:before:hidden">{a.assigned_to ? userMap.get(a.assigned_to) ?? '—' : '—'}</td>
+                  <td data-label="Due date" className="flex min-h-11 min-w-0 items-start justify-between gap-4 [overflow-wrap:anywhere] px-4 py-2 text-sm text-ink before:shrink-0 before:font-mono before:text-[11px] before:uppercase before:text-ink-2 before:content-[attr(data-label)] md:table-cell md:py-4 md:before:hidden">{format(parseISO(a.due_date), 'MMM d, yyyy')}</td>
+                  <td data-label="Status" className="flex min-h-11 min-w-0 items-start justify-between gap-4 [overflow-wrap:anywhere] px-4 py-2 text-sm text-ink before:shrink-0 before:font-mono before:text-[11px] before:uppercase before:text-ink-2 before:content-[attr(data-label)] md:table-cell md:py-4 md:before:hidden">
                     <span
                       className={cn(
-                        'inline-flex px-2 py-0.5 rounded-md text-xs font-medium border',
+                        'inline-flex shrink-0 px-2 py-1 rounded-none font-mono text-[11px] font-medium border',
                         STATUS_STYLES[a.is_overdue ? 'overdue' : a.status]
                       )}
                     >
