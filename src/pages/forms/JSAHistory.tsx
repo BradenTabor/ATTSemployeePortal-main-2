@@ -220,7 +220,7 @@ export default function JSAHistory() {
           description="Review your JSA submissions, track identified hazards, and verify observer signatures."
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
-          searchPlaceholder="Search by location, circuit, hazards, or keywords…"
+          searchPlaceholder="Search location or keywords…"
           variant="emerald"
           totalCount={totalJsas}
         />
@@ -295,7 +295,7 @@ export default function JSAHistory() {
                             <ClipboardList className="h-4 w-4 text-ink-2" aria-hidden />
                           </div>
                           <div className="min-w-0">
-                            <p className="text-base sm:text-lg font-semibold text-ink truncate">
+                            <p className="text-base sm:text-lg font-semibold text-ink break-words line-clamp-2">
                               {jsa.work_location || "N/A"}
                             </p>
                             <p className="font-mono text-[11px] leading-relaxed text-ink-2">
