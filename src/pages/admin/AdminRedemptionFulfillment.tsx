@@ -57,35 +57,41 @@ export default function AdminRedemptionFulfillment() {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-900 via-black to-neutral-900 flex items-center justify-center">
-        <div className="text-center" data-testid="admin-access-denied">
-          <Shield className="w-16 h-16 text-red-400 mx-auto mb-4" aria-hidden />
-          <h2 className="text-2xl font-bold text-white mb-2">Access Denied</h2>
-          <p className="text-gray-400">You do not have permission to view this page.</p>
+      <main className="flex min-h-[70dvh] items-center justify-center bg-void px-5 py-16 text-bone">
+        <div className="relative w-full max-w-md border border-line-dark bg-surface-2 p-8 text-center" data-testid="admin-access-denied">
+          <Shield className="mx-auto mb-4 h-10 w-10 text-danger" aria-hidden />
+          <h2 className="type-novel text-2xl text-bone">Access Denied</h2>
+          <p className="mt-2 text-sm text-bone-2">You do not have permission to view this page.</p>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <DashboardLayout title="Redemption Fulfillment" pageHeading>
-      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 pb-8 pt-4 sm:pt-6">
+    <DashboardLayout>
+      <div className="mx-auto w-full max-w-[1320px] space-y-6 px-5 pb-[var(--canopy-dock-clearance)] pt-5 text-bone sm:px-8 sm:pt-8">
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-6"
+          className="relative border border-line-dark bg-surface-2 p-5 sm:p-7"
         >
-          <div className="flex items-center gap-3 mb-2">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F4F7F2]/15 border border-[#F4F7F2]/30">
-              <Sparkles className="w-3.5 h-3.5 text-[#F4F7F2]" aria-hidden />
-              <span className="text-xs font-medium text-[#F4F7F2]">Admin</span>
-            </div>
+          <span aria-hidden="true" className="absolute left-0 top-0 h-2.5 w-2.5 border-l border-t border-bone" />
+          <span aria-hidden="true" className="absolute right-0 top-0 h-2.5 w-2.5 border-r border-t border-bone" />
+          <span aria-hidden="true" className="absolute bottom-0 left-0 h-2.5 w-2.5 border-b border-l border-bone" />
+          <span aria-hidden="true" className="absolute bottom-0 right-0 h-2.5 w-2.5 border-b border-r border-bone" />
+          <div className="mb-3 flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 border border-line-dark px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-bone-2">
+              <Sparkles className="h-3.5 w-3.5 text-ember" aria-hidden />
+              Admin
+            </span>
           </div>
-          <div className="flex items-center gap-3">
-            <Gift className="w-8 h-8 text-[#F4F7F2]" aria-hidden />
+          <div className="flex items-start gap-3">
+            <Gift className="mt-1 h-7 w-7 shrink-0 text-ember" aria-hidden />
             <div>
-              <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">Redemption Fulfillment</h1>
-              <p className="text-sm text-white/50 mt-0.5">
+              <h1 className="type-novel text-[clamp(1.9rem,4.5vw,3.25rem)] leading-[0.95] tracking-[-0.03em] text-bone">
+                Redemption <span className="type-editorial-alt">Fulfillment</span>
+              </h1>
+              <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-bone-2">
                 Fulfill or deny employee reward requests. Deny refunds points to the requester.
               </p>
             </div>
@@ -93,13 +99,13 @@ export default function AdminRedemptionFulfillment() {
         </motion.div>
 
         {error ? (
-          <p className="text-sm text-red-300" role="alert">
+          <p className="border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger" role="alert">
             Unable to load redemption queue. Please try again.
           </p>
         ) : isLoading ? (
-          <div className="space-y-3">
+          <div className="space-y-3" aria-hidden="true">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-20 rounded-xl bg-white/[0.03] animate-pulse" />
+              <div key={i} className="h-20 animate-pulse border border-line-dark bg-surface-2 motion-reduce:animate-none" />
             ))}
           </div>
         ) : (
