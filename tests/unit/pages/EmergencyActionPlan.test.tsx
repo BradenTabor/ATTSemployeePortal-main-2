@@ -3,7 +3,7 @@
  * through the NORTH gate"). None of it may render until it is verified.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('../../../src/layouts/DashboardLayout', () => ({ default: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
@@ -24,7 +24,10 @@ describe('EmergencyActionPlan with unverified site data', () => {
     expect(screen.getByRole('link', { name: /^call 911 emergency services immediately/i })).toHaveAttribute('href', 'tel:911');
     expect(container.innerHTML).not.toMatch(FICTIONAL);
     fireEvent.click(screen.getByRole('button', { name: /helping someone/i }));
-    for (const b of screen.getAllByRole('button')) if (b.getAttribute('aria-pressed') === 'false') fireEvent.click(b);
+    // Select every emergency type so all contact and hospital blocks would render.
+    const types = within(screen.getByRole('region', { name: /emergency type selection/i })).getAllByRole('button');
+    expect(types.length).toBeGreaterThan(3);
+    types.forEach((b) => fireEvent.click(b));
     expect(container.textContent).toMatch(/Notify leadership/i);
     expect(container.innerHTML).not.toMatch(FICTIONAL);
   });
