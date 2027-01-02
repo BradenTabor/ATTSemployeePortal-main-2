@@ -430,7 +430,7 @@ export default function GeneralForemanSafetyCompliance() {
   if (!hasAccess) {
     return (
       <DashboardLayout title="Safety Compliance" hideHeader pageHeading>
-        <div className="gf-records mx-auto max-w-[1320px] px-5 sm:px-8 min-h-[60vh] flex items-center justify-center">
+        <div className="gf-records mx-auto max-w-[1320px] min-h-[60vh] flex items-center justify-center">
           <style>{RECORD_STYLES}</style>
           <div className="text-center">
             <div className="w-20 h-20 rounded-none bg-[var(--gf-panel)] flex items-center justify-center mx-auto mb-4">
@@ -460,7 +460,7 @@ export default function GeneralForemanSafetyCompliance() {
 
   return (
     <DashboardLayout title="Safety Compliance" hideHeader pageHeading>
-      <div className="gf-records bg-void w-full max-w-[1320px] mx-auto px-5 sm:px-8 pb-4 pt-4 sm:pt-6">
+      <div className="gf-records w-full max-w-[1320px] mx-auto pb-4 pt-4 sm:pt-6">
         <style>{RECORD_STYLES}</style>
         {/* Editorial page header */}
         <header className="mb-4 sm:mb-5">

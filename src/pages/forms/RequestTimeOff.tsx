@@ -290,7 +290,7 @@ export default function RequestTimeOff() {
 
   return (
     <DashboardLayout title="Request Time Off" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 px-5 pb-10 sm:px-8">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6">
         <header className="relative border border-line-dark bg-surface-1 p-5 text-bone sm:p-8">
           <FrameTicks />
           <p className="type-instrument mb-3 text-bone-2">Submit a Time-Off Request</p>

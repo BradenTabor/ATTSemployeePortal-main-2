@@ -386,7 +386,7 @@ export default function DVIRHistory() {
 
   return (
     <DashboardLayout title="DVIR History" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 bg-void px-5 pb-8 text-bone sm:px-8">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 pb-8 text-bone">
         <HistoryPageShell
           headingLevel="h1"
           subtitle="Fleet compliance"

@@ -584,7 +584,7 @@ function Dashboard() {
   return (
     <DashboardLayout title="Employee Hub" pageHeading>
       <PullToRefresh onRefresh={handleRefresh} isRefreshing={isRefreshing}>
-        <div className="employee-orbital mx-auto w-full max-w-[1320px] bg-void px-5 pb-6 pt-3 sm:px-8 sm:pt-4" data-testid="dashboard">
+        <div className="employee-orbital mx-auto w-full max-w-[1320px] pb-6 pt-3 sm:pt-4" data-testid="dashboard">
           <style>{DASHBOARD_STYLES}</style>
 
           {/* Offline Mode Banner - shows when offline or submissions queued */}

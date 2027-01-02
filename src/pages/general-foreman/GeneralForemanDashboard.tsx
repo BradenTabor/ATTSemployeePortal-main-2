@@ -188,7 +188,7 @@ export default function GeneralForemanDashboard() {
   if (role !== "general_foreman" && role !== "admin") {
     return (
       <DashboardLayout title="Access Denied" hideHeader>
-        <div className="gf-orbital mx-auto flex min-h-[50vh] w-full max-w-[1320px] items-center justify-center px-5 py-6 sm:px-8">
+        <div className="gf-orbital mx-auto flex min-h-[50vh] w-full max-w-[1320px] items-center justify-center py-6">
           <div className="orbital-frame w-full max-w-md border border-line-dark bg-surface-1 p-6 text-left sm:p-8">
             <style>{DASHBOARD_STYLES}</style>
             <div className="w-14 h-14 rounded-none border border-line-dark bg-surface-2 flex items-center justify-center mx-auto mb-4">
@@ -210,7 +210,7 @@ export default function GeneralForemanDashboard() {
 
   return (
     <DashboardLayout title="General Foreman Dashboard" hideHeader pageHeading>
-      <div className="gf-orbital mx-auto w-full max-w-[1320px] bg-void px-5 pb-6 pt-3 sm:px-8 sm:pt-4">
+      <div className="gf-orbital mx-auto w-full max-w-[1320px] pb-6 pt-3 sm:pt-4">
         <style>{DASHBOARD_STYLES}</style>
         {/* Shared welcome header remains the single editorial title. */}
         <div className="orbital-welcome orbital-frame mb-4 border border-line-dark bg-surface-1 p-5 sm:mb-5 sm:p-6">

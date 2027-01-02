@@ -1059,7 +1059,7 @@ export default function ForemanDailyReports() {
   if (role !== "foreman" && role !== "admin") {
     return (
       <DashboardLayout title="Access Denied" pageHeading>
-        <div className="daily-reports mx-auto max-w-[1320px] px-5 sm:px-8 flex items-center justify-center min-h-[60vh]">
+        <div className="daily-reports mx-auto max-w-[1320px] flex items-center justify-center min-h-[60vh]">
           <div className="border border-line-dark bg-surface-1 p-6 text-center">
             <div className="w-20 h-20 rounded-none bg-surface-2 flex items-center justify-center mx-auto mb-4">
               <Users className="w-10 h-10 text-bone-2" />
@@ -1088,7 +1088,7 @@ export default function ForemanDailyReports() {
     <DashboardLayout title="Daily Reports" pageHeading>
       <MotionConfig reducedMotion="user" transition={{ duration: enableAnimations ? 0.25 : 0.1 }}>
       <style>{REPORT_STYLES}</style>
-      <div className="daily-reports w-full max-w-[1320px] mx-auto px-5 sm:px-8 pb-6 pt-4 sm:pt-6 text-bone">
+      <div className="daily-reports w-full max-w-[1320px] mx-auto pb-6 pt-4 sm:pt-6 text-bone">
         <header className="report-frame relative mb-5 border border-line-dark bg-surface-1 p-5 sm:p-7">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">
             <span className="flex items-center gap-2"><ClipboardList className="h-4 w-4" aria-hidden />Foreman / field operations</span>

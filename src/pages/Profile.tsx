@@ -379,7 +379,7 @@ export default function Profile() {
   if (loading && !profile && isOnline) {
     return (
       <DashboardLayout title="My Profile" pageHeading>
-        <div className="mx-auto w-full min-w-0 max-w-5xl space-y-4 bg-void pb-28 pt-2 font-body text-bone sm:space-y-6 sm:pt-6">
+        <div className="mx-auto w-full min-w-0 max-w-5xl space-y-4 pb-4 pt-2 font-body text-bone sm:space-y-6 sm:pt-6">
           <h1 className="sr-only">My Profile</h1>
           <div role="status" aria-busy="true" aria-live="polite" className="relative grid min-w-0 rounded-none border border-bone/25 bg-surface-1 md:grid-cols-[minmax(0,1fr)_17rem] md:gap-x-5 md:pr-6 lg:grid-cols-[minmax(0,1fr)_12rem_17rem]">
             <CornerTicks />
@@ -434,7 +434,7 @@ export default function Profile() {
 
   return (
     <DashboardLayout title="My Profile" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-5xl space-y-4 bg-void pb-28 pt-2 font-body text-bone sm:space-y-6 sm:pt-6">
+      <div className="mx-auto w-full min-w-0 max-w-5xl space-y-4 pb-4 pt-2 font-body text-bone sm:space-y-6 sm:pt-6">
         <AnimatePresence>
           {error && (
             <motion.div key="profile-error" role="alert" aria-labelledby="profile-load-error" initial={enableAnimations ? { opacity: 0.84 } : false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: enableAnimations ? 0.15 : 0 }} className="relative flex flex-wrap items-start gap-3 rounded-none border border-danger bg-surface-2 p-5">

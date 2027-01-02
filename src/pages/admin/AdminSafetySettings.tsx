@@ -932,7 +932,7 @@ function AdminSafetySettings() {
 
   return (
     <DashboardLayout title="Safety Settings" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-4 bg-void pb-[calc(var(--canopy-dock-clearance)+2rem)] text-bone sm:space-y-6">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-4 text-bone sm:space-y-6">
         {/* Compact editorial header keeps the first settings in view on phones. */}
         <header className="relative border border-line-dark bg-surface-1 p-4 sm:p-8">
           <FrameTicks />

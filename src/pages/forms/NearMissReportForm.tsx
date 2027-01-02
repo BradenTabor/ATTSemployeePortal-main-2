@@ -304,7 +304,7 @@ export default function NearMissReportForm() {
         onRestore={restoreDraft}
         onDiscard={discardDraft}
       />
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] px-5 pb-10 sm:px-8">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px]">
         <motion.div
           initial={false}
           animate={{ opacity: 1 }}

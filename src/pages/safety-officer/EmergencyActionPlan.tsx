@@ -77,7 +77,7 @@ export default function EmergencyActionPlan() {
 
   return (
     <DashboardLayout title="Emergency Action Plan" pageHeading>
-      <div ref={scrollRef} className="relative mx-auto w-full min-w-0 max-w-[1320px] px-5 py-4 pb-24 text-bone sm:px-8" data-eap-version={config.metadata.version}>
+      <div ref={scrollRef} className="relative mx-auto w-full min-w-0 max-w-[1320px] py-4 text-bone" data-eap-version={config.metadata.version}>
         {/* Technical reading-progress rail; static with reduced motion. */}
         <motion.div
           className="pointer-events-none absolute left-5 top-0 h-px bg-blueprint print:hidden sm:left-8"

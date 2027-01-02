@@ -963,7 +963,7 @@ export default function AdminWorkSites() {
 
   return (
     <DashboardLayout title="Work Sites" pageHeading>
-      <div className="w-full min-w-0 space-y-4 bg-void py-3 text-bone sm:space-y-6 sm:py-6">
+      <div className="w-full min-w-0 space-y-4 py-3 text-bone sm:space-y-6 sm:py-6">
         {/* Header */}
         <header className="relative border border-line-dark bg-surface-1 p-4 sm:p-6">
           <FrameTicks />

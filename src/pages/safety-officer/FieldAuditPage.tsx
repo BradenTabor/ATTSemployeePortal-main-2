@@ -393,7 +393,7 @@ export default function FieldAuditPage() {
 
   return (
     <DashboardLayout title="Field Safety Audit" pageHeading>
-      <div className="relative mx-auto w-full min-w-0 max-w-[1320px] px-5 pb-12 pt-4 text-bone sm:px-8">
+      <div className="relative mx-auto w-full min-w-0 max-w-[1320px] pt-4 text-bone">
         <div className="relative z-10 space-y-5">
           {/* Header */}
           <header className={`${PANEL} p-5 sm:p-6`}>

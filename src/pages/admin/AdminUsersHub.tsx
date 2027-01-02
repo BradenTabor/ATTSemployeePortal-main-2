@@ -55,7 +55,7 @@ export default function AdminUsersHub() {
 
   return (
     <DashboardLayout>
-      <div className="w-full min-w-0 space-y-4 pb-[var(--canopy-dock-clearance)] pt-5 text-bone sm:space-y-6 sm:pt-8">
+      <div className="w-full min-w-0 space-y-4 pt-5 text-bone sm:space-y-6 sm:pt-8">
         <header className="relative min-w-0 border border-line-dark bg-surface-1 p-4 sm:p-6">
           <span aria-hidden="true" className="pointer-events-none absolute inset-px border-0 before:absolute before:left-0 before:top-0 before:h-2 before:w-2 before:border-l before:border-t before:border-bone/50 after:absolute after:bottom-0 after:right-0 after:h-2 after:w-2 after:border-b after:border-r after:border-bone/50" />
           <div className="min-w-0">

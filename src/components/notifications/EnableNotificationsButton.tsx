@@ -129,10 +129,11 @@ function EnableNotificationsButtonComponent({ compact = false, className = '' }:
         </button>
         {errorMessage}
         {!compact && (
-          <p className="text-center font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-bone-2">
-            <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#3DDC84] align-middle" />
+          <div className="type-instrument flex items-center justify-center gap-2 text-bone-2">
+            {/* Inline colour: hosts that flatten every bg-* utility must not erase the live signal. */}
+            <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: 'var(--verdant)' }} />
             Push notifications live
-          </p>
+          </div>
         )}
       </div>
     );

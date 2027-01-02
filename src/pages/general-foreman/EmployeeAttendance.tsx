@@ -223,7 +223,7 @@ export default function EmployeeAttendance() {
   if (role !== 'general_foreman' && role !== 'admin') {
     return (
       <DashboardLayout title="Access Denied" pageHeading>
-        <div className="mx-auto flex min-h-[60vh] w-full max-w-[1320px] items-center justify-center px-5 sm:px-8">
+        <div className="mx-auto flex min-h-[60vh] w-full max-w-[1320px] items-center justify-center">
           <div className="relative w-full border border-line-dark bg-surface-1 p-6 text-center">
             <FrameTicks />
             <div className="w-16 h-16 border border-line-dark flex items-center justify-center mx-auto mb-4">
@@ -240,7 +240,7 @@ export default function EmployeeAttendance() {
 
   return (
     <DashboardLayout title="Employee Attendance" pageHeading>
-      <div className="w-full min-w-0 max-w-[1320px] mx-auto px-5 sm:px-8 pb-24 pt-4 sm:pt-8 text-bone">
+      <div className="w-full min-w-0 max-w-[1320px] mx-auto pt-4 sm:pt-8 text-bone">
         <div>
           <header className="mb-6">
             <div className="relative border border-line-dark bg-surface-1 p-4 sm:p-6">

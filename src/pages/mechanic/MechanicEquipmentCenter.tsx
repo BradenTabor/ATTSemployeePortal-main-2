@@ -28,7 +28,7 @@ export default function MechanicEquipmentCenter() {
   if (unauthorized) {
     return (
       <DashboardLayout title="Equipment Inspection Center" pageHeading>
-        <div className="mx-auto w-full max-w-[1320px] px-5 py-8 sm:px-8">
+        <div className="mx-auto w-full max-w-[1320px] py-8">
           <div className="relative border border-line-dark bg-surface-1 px-5 py-12 text-center">
             <FrameTicks />
             <Shield aria-hidden="true" className="mx-auto mb-4 h-12 w-12 text-danger" />
@@ -42,8 +42,8 @@ export default function MechanicEquipmentCenter() {
 
   return (
     <DashboardLayout title="Equipment Inspection Center" pageHeading>
-      <div className="min-h-screen w-full bg-void text-bone">
-        <div className="mx-auto w-full max-w-[1320px] px-5 pb-8 pt-4 sm:px-8 sm:pt-6">
+      <div className="w-full text-bone">
+        <div className="mx-auto w-full max-w-[1320px] pb-8 pt-4 sm:pt-6">
           <motion.header
             initial={enableAnimations && !prefersReducedMotion ? { opacity: 0 } : false}
             animate={{ opacity: 1 }}

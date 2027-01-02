@@ -334,7 +334,7 @@ export default function MechanicDashboard() {
   return (
     <DashboardLayout title="Mechanic Panel" pageHeading>
       <MotionConfig reducedMotion="user">
-      <div className="mechanic-orbital mx-auto w-full min-w-0 max-w-[1320px] bg-void px-5 pb-8 pt-3 text-bone sm:px-8 sm:pt-5">
+      <div className="mechanic-orbital mx-auto w-full min-w-0 max-w-[1320px] pb-8 pt-3 text-bone sm:pt-5">
         <style>{DASHBOARD_STYLES}</style>
         
         {/* ============ COMPACT HERO HEADER ============ */}

@@ -199,7 +199,7 @@ export default function Resources() {
 
   return (
     <DashboardLayout title="Resources" pageHeading>
-      <div className="relative mx-auto w-full max-w-[1320px] space-y-8 px-5 pb-8 sm:px-8 sm:space-y-12">
+      <div className="relative mx-auto w-full max-w-[1320px] space-y-8 pb-8 sm:space-y-12">
         {/* ─── Page header ─────────────────────────────────────────── */}
         <motion.header
           className="relative border border-line-dark bg-surface-1 p-5 sm:p-8"

@@ -125,7 +125,7 @@ export default function FormHistory() {
 
   return (
     <DashboardLayout title="Forms History" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 bg-void px-5 pb-8 text-bone sm:px-8">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 pb-8 text-bone">
         {/* Back link + header */}
         <div>
           <header className="relative border border-line-dark bg-surface-1 p-5 text-bone sm:p-8">

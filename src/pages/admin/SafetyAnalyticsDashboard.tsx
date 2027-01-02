@@ -31,7 +31,7 @@ function SafetyAnalyticsDashboard() {
 
   return (
     <DashboardLayout title="Safety Analytics" pageHeading>
-      <div className="px-3 pb-8 sm:px-4">
+      <div>
         <SafetyAnalyticsView period={period} onPeriodChange={setPeriod} />
       </div>
     </DashboardLayout>

@@ -478,7 +478,7 @@ export function AdminJSAContent() {
   };
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-[1320px] bg-void px-5 pb-8 pt-6 text-bone sm:px-8 sm:pt-8 lg:px-12">
+    <div className="mx-auto w-full min-w-0 max-w-[1320px] pb-8 pt-6 text-bone sm:pt-8">
         <header className="relative mb-6 border border-line-dark bg-surface-1 p-5 sm:p-8">
           <JsaFrameTicks />
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line-dark pb-4">

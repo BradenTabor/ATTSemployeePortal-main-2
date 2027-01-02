@@ -1301,7 +1301,7 @@ export default function AdminComplianceAudit() {
   const [tab, setTab] = useState<ComplianceAuditTabId>("audit");
   return (
     <DashboardLayout>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] bg-void px-5 pb-[var(--canopy-dock-clearance)] pt-5 text-bone sm:px-8 sm:pt-8 lg:px-12">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] pt-5 text-bone sm:pt-8">
         <ComplianceAuditContent tab={tab} setTab={setTab} />
       </div>
     </DashboardLayout>

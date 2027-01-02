@@ -67,7 +67,7 @@ export default function ResourceDocView() {
   if (!section || !slug || !(section in DOC_CONFIGS)) {
     return (
       <DashboardLayout title="Document Not Found" pageHeading>
-        <div className="mx-auto max-w-[1320px] space-y-6 px-5 sm:px-8">
+        <div className="mx-auto max-w-[1320px] space-y-6">
           <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
             <FrameTicks />
             <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-bone">Document <span className="type-editorial-alt">not found</span></h1>
@@ -105,7 +105,7 @@ export default function ResourceDocView() {
   if (!entry || !markdown) {
     return (
       <DashboardLayout title="Document Not Found" pageHeading>
-        <div className="mx-auto max-w-[1320px] space-y-6 px-5 sm:px-8">
+        <div className="mx-auto max-w-[1320px] space-y-6">
           <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
             <FrameTicks />
             <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-bone">Document <span className="type-editorial-alt">not found</span></h1>
@@ -142,7 +142,7 @@ export default function ResourceDocView() {
   if (needsCertAccess && !hasAccess) {
     return (
       <DashboardLayout title="Access restricted" pageHeading>
-        <div className="mx-auto max-w-[1320px] space-y-6 px-5 sm:px-8">
+        <div className="mx-auto max-w-[1320px] space-y-6">
           <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
             <FrameTicks />
             <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-bone">Access <span className="type-editorial-alt">restricted</span></h1>
@@ -178,7 +178,7 @@ export default function ResourceDocView() {
   // ─── Document view ────────────────────────────────────────────────
   return (
     <DashboardLayout title={entry.title} pageHeading>
-      <motion.div className="mx-auto max-w-[1320px] space-y-6 sm:space-y-8 px-5 sm:px-8" {...motionProps}>
+      <motion.div className="mx-auto max-w-[1320px] space-y-6 sm:space-y-8" {...motionProps}>
         {/* Back nav */}
         <Link
           to="/resources"

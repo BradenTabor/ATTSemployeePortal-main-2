@@ -613,7 +613,7 @@ export default function Forms() {
 
   return (
     <DashboardLayout title="Company Forms" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] bg-void pb-[var(--canopy-dock-clearance)] text-bone sm:pt-2">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] text-bone sm:pt-2">
         {openCriticalTrucks.length > 0 && (
           <div className="relative mb-3 flex items-start gap-3 rounded-none border border-danger bg-surface-2 px-4 py-4" role="alert">
             <CornerTicks />

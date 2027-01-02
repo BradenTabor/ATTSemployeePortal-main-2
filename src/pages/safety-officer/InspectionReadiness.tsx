@@ -205,7 +205,7 @@ export default function InspectionReadiness() {
   if (isLoading) {
     return (
       <DashboardLayout title="Inspection Readiness">
-        <div className="mx-auto w-full max-w-[1320px] px-5 pb-20 sm:px-8" aria-busy="true" aria-live="polite">
+        <div className="mx-auto w-full max-w-[1320px]" aria-busy="true" aria-live="polite">
           <div className="relative space-y-5 border border-line-dark bg-surface-1 p-5 sm:p-6">
             <FrameTicks />
             <div className="flex items-center gap-3 text-bone-2">
@@ -228,7 +228,7 @@ export default function InspectionReadiness() {
 
   return (
     <DashboardLayout title="Inspection Readiness">
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] px-5 pb-20 text-bone sm:px-8">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] text-bone">
         <p className="type-novel mb-3 text-[clamp(1.75rem,4vw,2.5rem)]" aria-hidden>
           Live <span className="type-editorial-alt">checklist</span>
         </p>

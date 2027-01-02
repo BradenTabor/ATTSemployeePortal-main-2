@@ -109,7 +109,7 @@ export default function TeamContacts() {
 
   return (
     <DashboardLayout title="Team Contacts" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-3 bg-void pb-8 pt-2 text-bone sm:space-y-8 sm:pt-6">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-3 pb-8 pt-2 text-bone sm:space-y-8 sm:pt-6">
         <header className="relative grid min-h-[150px] min-w-0 items-center gap-3 border border-line-dark bg-surface-1 p-4 sm:grid-cols-[minmax(0,1fr)_clamp(9rem,20vw,15rem)] sm:gap-5 sm:px-6 sm:py-5">
           <CornerTicks />
           <div className="min-w-0">

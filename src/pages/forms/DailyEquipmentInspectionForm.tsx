@@ -812,7 +812,7 @@ export default function DailyEquipmentInspectionForm() {
 
   return (
     <DashboardLayout title="Daily Equipment Inspection" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] px-5 pb-10 space-y-6 sm:px-8">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6">
         {/* Offline indicator */}
         <OfflineFormIndicator offlineCapable={true} />
         <section className="relative overflow-hidden rounded-none border border-line-dark bg-surface-1 p-4 sm:p-5 text-bone">

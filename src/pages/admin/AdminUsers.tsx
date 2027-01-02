@@ -1339,7 +1339,7 @@ function AdminUsers({ embedded = false }: AdminUsersProps) {
 
   const inner = (
     <>
-      <div className={"w-full min-w-0 bg-void text-bone " + (embedded ? "" : "pb-[var(--canopy-dock-clearance)] pt-5 sm:pt-8")}>
+      <div className={"w-full min-w-0 text-bone " + (embedded ? "" : "pt-5 sm:pt-8")}>
         <header className={"relative mb-4 " + (embedded ? "" : "border border-line-dark bg-surface-1 p-4 sm:p-6 ") + (enableAnimations ? "anim-stagger" : "")}>
           {!embedded && <FrameTicks />}
           <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">

@@ -693,7 +693,7 @@ export default function MechanicDVIRCenter() {
   if (unauthorized) {
     return (
       <DashboardLayout title="Mechanic DVIR Center" pageHeading>
-        <div className="min-h-screen bg-void px-5 sm:px-8 flex items-center justify-center">
+        <div className="flex min-h-[50vh] items-center justify-center">
           <div className="relative border border-line-dark bg-surface-1 p-8 text-center">
             <FrameTicks />
             <Shield aria-hidden="true" className="w-16 h-16 text-danger mx-auto mb-4" />
@@ -707,8 +707,8 @@ export default function MechanicDVIRCenter() {
 
   return (
     <DashboardLayout title="Mechanic DVIR Center" pageHeading>
-      <div className="w-full min-h-screen bg-void text-bone">
-        <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8 pb-8 pt-5 sm:pt-8">
+      <div className="w-full text-bone">
+        <div className="mx-auto w-full max-w-[1320px] pb-8 pt-5 sm:pt-8">
           <motion.section
             initial={enableAnimations ? { opacity: 1, y: 16 } : false}
             animate={{ opacity: 1, y: 0 }}

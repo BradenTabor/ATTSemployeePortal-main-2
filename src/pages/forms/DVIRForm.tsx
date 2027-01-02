@@ -727,7 +727,7 @@ export default function DVIRForm() {
         hasUnsavedChanges={hasUnsavedChanges}
       />
       
-      <div className="mx-auto min-w-0 max-w-4xl pt-4 pb-[calc(var(--canopy-dock-clearance)+24px)] sm:pt-6">
+      <div className="mx-auto min-w-0 max-w-4xl pt-4 pb-4 sm:pt-6">
         {/* Offline indicator */}
         <OfflineFormIndicator offlineCapable={true} className="mb-4" />
 

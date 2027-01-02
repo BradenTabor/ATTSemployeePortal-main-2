@@ -875,7 +875,7 @@ export function AdminPartsFixesContent() {
   // Access check
   if (!hasAccess) {
     return (
-      <div className="mx-auto flex min-h-[50vh] w-full max-w-[1320px] items-center justify-center px-5 sm:min-h-[60vh] sm:px-8">
+      <div className="mx-auto flex min-h-[50vh] w-full max-w-[1320px] items-center justify-center sm:min-h-[60vh]">
         <div className={`${PANEL} p-6 text-center`}>
           <FrameTicks />
           <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-none bg-surface-2 flex items-center justify-center mx-auto mb-3 sm:mb-4">
@@ -889,7 +889,7 @@ export function AdminPartsFixesContent() {
   }
   
   return (
-    <div className="mx-auto w-full min-w-0 max-w-[1320px] bg-void px-5 pb-6 pt-4 text-bone sm:px-8 sm:pt-6">
+    <div className="mx-auto w-full min-w-0 max-w-[1320px] pb-6 pt-4 text-bone sm:pt-6">
         <motion.div
           initial={false}
           animate={{ opacity: 1 }}

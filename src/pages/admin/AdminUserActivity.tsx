@@ -595,7 +595,7 @@ function AdminUserActivity({ embedded = false }: AdminUserActivityProps) {
   }
 
   const inner = (
-    <div className={cn("mx-auto w-full min-w-0 max-w-[1320px] bg-void text-bone", !embedded && "px-5 pb-[var(--canopy-dock-clearance)] pt-5 sm:px-8 sm:pt-8 lg:px-12")}>
+    <div className={cn("mx-auto w-full min-w-0 max-w-[1320px] text-bone", !embedded && "pt-5 sm:pt-8")}>
       <header className={cn("mb-3 sm:mb-5", !embedded && [PANEL, "overflow-hidden bg-surface-2 p-4 sm:p-6"])}>
         {!embedded && <FrameTicks />}
         <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2", !embedded && "mb-3")}>

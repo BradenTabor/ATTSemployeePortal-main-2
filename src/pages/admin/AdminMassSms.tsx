@@ -340,7 +340,7 @@ function AdminMassSms() {
 
   return (
     <DashboardLayout title="Mass SMS" pageHeading>
-      <div className="anim-stagger mx-auto w-full min-w-0 max-w-3xl space-y-4 bg-void pb-20 pt-2 sm:space-y-6 sm:pb-8 sm:pt-6">
+      <div className="anim-stagger mx-auto w-full min-w-0 max-w-3xl space-y-4 pb-4 pt-2 sm:space-y-6 sm:pt-6">
         <header className="relative border border-line-dark bg-surface-1 px-4 py-5 text-bone sm:px-6 sm:py-6">
           <FrameTicks />
           <p className="type-instrument mb-3 flex items-center gap-2 text-bone-2">

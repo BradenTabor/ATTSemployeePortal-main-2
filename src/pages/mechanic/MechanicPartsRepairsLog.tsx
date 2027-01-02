@@ -441,7 +441,7 @@ export default function MechanicPartsRepairsLog() {
   if (!hasAccess) {
     return (
       <DashboardLayout title="Parts & Repairs Log" pageHeading>
-        <div className="mx-auto flex min-h-[60vh] w-full max-w-[1320px] items-center justify-center px-5 py-8 sm:px-8">
+        <div className="mx-auto flex min-h-[60vh] w-full max-w-[1320px] items-center justify-center py-8">
           <div className={cn(PANEL, 'w-full max-w-lg p-6 text-center sm:p-8')}>
             <FrameTicks />
             <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center border border-line-dark bg-surface-2">
@@ -457,7 +457,7 @@ export default function MechanicPartsRepairsLog() {
   
   return (
     <DashboardLayout title="Parts & Repairs Log" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] bg-void px-5 pb-8 pt-4 sm:px-8 sm:pt-6">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] pb-8 pt-4 sm:pt-6">
         <motion.header
           initial={enableAnimations ? { opacity: 1, y: 12 } : false}
           animate={enableAnimations ? { opacity: 1, y: 0 } : { opacity: 1 }}

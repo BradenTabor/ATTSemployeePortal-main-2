@@ -361,7 +361,7 @@ export default function TreeFellingJSAForm() {
         onRestore={restoreDraft}
         onDiscard={discardDraft}
       />
-      <div className="mx-auto w-full min-w-0 max-w-3xl space-y-4 bg-void px-4 pb-[calc(var(--canopy-dock-clearance)+1rem)] pt-4 text-bone sm:space-y-6 sm:px-6 sm:pt-6">
+      <div className="mx-auto w-full min-w-0 max-w-3xl space-y-4 pb-4 pt-4 text-bone sm:space-y-6 sm:pt-6">
         <header className="relative border border-line-dark bg-surface-1 p-4 sm:p-6">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-bone-2">
             <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />

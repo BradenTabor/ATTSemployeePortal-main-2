@@ -487,7 +487,7 @@ export default function AdminJobProgress() {
 
   return (
     <DashboardLayout title="Job Progress Analytics" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-4 px-4 pb-6 pt-4 text-bone sm:px-6 sm:pt-6 motion-reduce:[&_*]:!transform-none">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-4 pb-6 pt-4 text-bone sm:pt-6 motion-reduce:[&_*]:!transform-none">
         <header className="relative border border-line-dark bg-surface-1 p-4 sm:p-6">
           <FrameTicks />
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">

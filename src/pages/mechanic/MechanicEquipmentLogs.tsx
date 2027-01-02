@@ -249,7 +249,7 @@ export default function MechanicEquipmentLogs() {
   if (!hasAccess) {
     return (
       <DashboardLayout title="Fleet & Equipment Center" pageHeading>
-        <div className="mx-auto w-full max-w-[1320px] px-5 py-8 sm:px-8">
+        <div className="mx-auto w-full max-w-[1320px] py-8">
           <div className="relative border border-line-dark bg-surface-1 p-6 sm:p-8">
             <FrameTicks />
             <h1 className="type-novel text-[clamp(2rem,5vw,3.5rem)] text-bone">Fleet & Equipment <span className="type-editorial-alt">Center</span></h1>
@@ -264,7 +264,7 @@ export default function MechanicEquipmentLogs() {
 
   return (
     <DashboardLayout title="Fleet & Equipment Center" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 bg-void px-5 pb-8 pt-3 sm:px-8 sm:pt-6">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 pb-8 pt-3 sm:pt-6">
         <motion.header
           initial={enableAnimations ? { opacity: 0.84 } : false}
           animate={{ opacity: 1 }}

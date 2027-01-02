@@ -94,7 +94,7 @@ function SafetyRewardsPage() {
 
   return (
     <DashboardLayout title="Safety Rewards" pageHeading>
-      <div className="mx-auto w-full max-w-[1320px] space-y-6 px-5 pb-8 sm:px-8">
+      <div className="mx-auto w-full max-w-[1320px] space-y-6 pb-8">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0 }}

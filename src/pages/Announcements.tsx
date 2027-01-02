@@ -520,7 +520,7 @@ export default function Announcements() {
 
   return (
     <DashboardLayout title="Announcements" pageHeading>
-      <div className="mx-auto w-full max-w-[1320px] min-w-0 bg-void pb-[calc(6rem+env(safe-area-inset-bottom,0px))] pt-2 sm:pt-6" data-testid="announcements" aria-busy={loading}>
+      <div className="mx-auto w-full max-w-[1320px] min-w-0 pt-2 sm:pt-6" data-testid="announcements" aria-busy={loading}>
         <header className={cn(FRAME, "isolate mb-3 overflow-hidden p-4 sm:mb-5 sm:px-8 sm:py-5")}>
           <FrameTicks />
           <div className="grid min-h-[174px] gap-5 md:min-h-[180px] md:grid-cols-[minmax(0,1fr)_180px] md:items-center lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_180px] lg:gap-6">

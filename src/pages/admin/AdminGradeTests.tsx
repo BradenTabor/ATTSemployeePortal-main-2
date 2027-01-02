@@ -260,8 +260,8 @@ export default function AdminGradeTests() {
 
   return (
     <DashboardLayout title="Grade Certification Tests" pageHeading>
-      <div className="min-h-screen min-w-0 bg-void text-bone">
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 px-5 py-6 pb-24 sm:px-8 sm:py-8 sm:pb-24">
+      <div className="min-w-0 text-bone">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-6 py-6 sm:py-8">
         <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
           <FrameTicks />
           <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">01 / Pending Reviews</p>

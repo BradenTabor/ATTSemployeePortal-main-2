@@ -1371,7 +1371,7 @@ export default function AdminTelemetry() {
 
   return (
     <DashboardLayout title="Telemetry Dashboard" pageHeading>
-      <div className="w-full min-w-0 space-y-4 bg-void text-bone sm:space-y-5">
+      <div className="w-full min-w-0 space-y-4 text-bone sm:space-y-5">
         {/* Compact Header */}
         <motion.div
           initial={false}

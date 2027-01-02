@@ -85,7 +85,7 @@ export default function AdminRewardCatalog() {
 
   return (
     <DashboardLayout title="Reward Catalog" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] px-5 pb-8 pt-3 sm:px-6 sm:pt-5 lg:px-12">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] pb-8 pt-3 sm:pt-5">
         <header className="relative mb-4 border border-line-dark bg-surface-1 p-4 sm:mb-6 sm:p-6">
           <FrameTicks />
           <p className="type-instrument mb-3 flex items-center gap-2 text-bone-2">

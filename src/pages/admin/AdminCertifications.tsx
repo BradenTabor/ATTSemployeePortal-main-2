@@ -572,7 +572,7 @@ export default function AdminCertifications() {
 
   return (
     <DashboardLayout title="Certification Management" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-8 bg-void px-5 pb-8 text-bone [overflow-wrap:anywhere] sm:space-y-10 sm:px-8 lg:px-12">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-8 pb-8 text-bone [overflow-wrap:anywhere] sm:space-y-10">
         <header className="relative border-b border-line-dark py-6 sm:py-10">
           <div className="type-instrument mb-5 flex flex-wrap items-center justify-between gap-3 text-bone-2">
             <span>ATTS / Credential control</span>

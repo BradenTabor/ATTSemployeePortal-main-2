@@ -69,7 +69,7 @@ export default function AdminRedemptionFulfillment() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto w-full max-w-[1320px] space-y-6 px-5 pb-[var(--canopy-dock-clearance)] pt-5 text-bone sm:px-8 sm:pt-8">
+      <div className="mx-auto w-full max-w-[1320px] space-y-6 pt-5 text-bone sm:pt-8">
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}

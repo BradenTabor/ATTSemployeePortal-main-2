@@ -144,7 +144,7 @@ export default function PracticalEvaluation() {
 
   return (
     <DashboardLayout pageHeading title={`${cert.name} — Practical`}>
-      <div className="mx-auto w-full max-w-[1320px] space-y-6 px-5 pb-8 sm:px-8">
+      <div className="mx-auto w-full max-w-[1320px] space-y-6 pb-8">
         <header className="relative border border-line-dark bg-surface-1 p-5 text-bone sm:p-8">
           <FrameTicks />
           <p className="type-instrument mb-3 text-bone-2">Certification / {cert.name}</p>

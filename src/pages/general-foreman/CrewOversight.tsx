@@ -78,7 +78,7 @@ function CrewOversight() {
   if (!isAuthorized) {
     return (
       <DashboardLayout title="Crew Oversight" pageHeading>
-        <div className="w-full max-w-[1320px] mx-auto px-5 py-6 sm:px-8">
+        <div className="w-full max-w-[1320px] mx-auto py-6">
           <div role="alert" className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
             <FrameTicks />
             <div className="w-12 h-12 border border-danger/40 flex items-center justify-center mb-4">
@@ -96,7 +96,7 @@ function CrewOversight() {
 
   return (
     <DashboardLayout title="Crew Oversight" pageHeading>
-      <div className="w-full min-w-0 max-w-[1320px] mx-auto px-5 sm:px-8 pb-6 pt-4 sm:pt-6">
+      <div className="w-full min-w-0 max-w-[1320px] mx-auto pb-6 pt-4 sm:pt-6">
         {/* Field operations summary; the layout owns the page heading. */}
         <header className="mb-4 sm:mb-6">
           <motion.div

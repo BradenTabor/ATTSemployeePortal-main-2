@@ -187,7 +187,7 @@ export default function CertificationTest() {
   if (!cert) {
     return (
       <DashboardLayout title="Certification Test" pageHeading>
-        <div className="mx-auto max-w-[1320px] space-y-6 px-5 sm:px-8">
+        <div className="mx-auto max-w-[1320px] space-y-6">
           <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
             <FrameTicks />
             <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-bone">Certification <span className="type-editorial-alt">Test</span></h1>
@@ -214,7 +214,7 @@ export default function CertificationTest() {
   if (result) {
     return (
       <DashboardLayout title="Test Results" pageHeading>
-        <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8"><div className={ASSESSMENT_PAPER}><FrameTicks /><TestResults result={result} certName={cert.name} /></div></div>
+        <div className="mx-auto w-full max-w-[1320px]"><div className={ASSESSMENT_PAPER}><FrameTicks /><TestResults result={result} certName={cert.name} /></div></div>
       </DashboardLayout>
     );
   }
@@ -225,7 +225,7 @@ export default function CertificationTest() {
 
     return (
       <DashboardLayout title={`${cert.name} — Start Test`} pageHeading>
-        <motion.div className="mx-auto max-w-[1320px] space-y-6 sm:space-y-8 px-5 sm:px-8" {...motionProps}>
+        <motion.div className="mx-auto max-w-[1320px] space-y-6 sm:space-y-8" {...motionProps}>
           {/* Back nav */}
           <Link
             to="/resources"
@@ -328,7 +328,7 @@ export default function CertificationTest() {
   if (questionsLoading || !questions?.length) {
     return (
       <DashboardLayout title={cert.name} pageHeading>
-        <div className="mx-auto max-w-[1320px] space-y-4 px-5 sm:px-8">
+        <div className="mx-auto max-w-[1320px] space-y-4">
           <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
             <FrameTicks />
             <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-bone"><TitleAccent text={cert.name} /></h1>
@@ -360,7 +360,7 @@ export default function CertificationTest() {
   if (!q) {
     return (
       <DashboardLayout title={cert.name} pageHeading>
-        <div className="mx-auto max-w-[1320px] space-y-6 px-5 sm:px-8">
+        <div className="mx-auto max-w-[1320px] space-y-6">
           <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
             <FrameTicks />
             <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-bone"><TitleAccent text={cert.name} /></h1>
@@ -378,7 +378,7 @@ export default function CertificationTest() {
 
   return (
     <DashboardLayout title={cert.name} pageHeading>
-      <motion.div className="mx-auto max-w-[1320px] space-y-4 px-5 sm:px-8" {...motionProps}>
+      <motion.div className="mx-auto max-w-[1320px] space-y-4" {...motionProps}>
         <header className="relative border border-line-dark bg-surface-1 p-5 sm:p-8">
           <FrameTicks />
           <p className="type-instrument mb-3 text-bone-2">Certification Test</p>

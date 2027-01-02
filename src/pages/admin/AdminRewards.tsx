@@ -231,7 +231,7 @@ function AdminRewards() {
 
   return (
     <DashboardLayout title="Safety Rewards" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] px-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-bone sm:px-8 sm:pt-8 lg:px-12">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] pt-5 text-bone sm:pt-8">
         <header className={`${PANEL} mb-4 p-5 sm:mb-6 sm:p-8 ${enableAnimations ? 'anim-ink-in' : ''}`}>
           <FrameTicks />
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

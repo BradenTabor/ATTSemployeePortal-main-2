@@ -306,7 +306,7 @@ export default function ForemanDashboard() {
   if (role !== "foreman" && role !== "admin") {
     return (
       <DashboardLayout title="Access Denied">
-        <div className="mx-auto w-full max-w-[1320px] px-5 py-5 sm:px-8">
+        <div className="mx-auto w-full max-w-[1320px] py-5">
           <div role="alert" className="relative border border-danger/40 bg-surface-1 p-5 text-left sm:p-8">
             <FrameTicks />
             <div className="mb-4 flex h-12 w-12 items-center justify-center border border-danger/40">
@@ -330,7 +330,7 @@ export default function ForemanDashboard() {
     <DashboardLayout title="Foreman Dashboard" pageHeading>
       <MotionConfig reducedMotion="user">
       <PullToRefresh onRefresh={handleRefresh} isRefreshing={isRefreshing}>
-        <div className="foreman-orbital mx-auto w-full min-w-0 max-w-[1320px] bg-void px-5 pb-8 pt-3 text-bone sm:px-8 sm:pt-5">
+        <div className="foreman-orbital mx-auto w-full min-w-0 max-w-[1320px] pb-8 pt-3 text-bone sm:pt-5">
           <style>{DASHBOARD_STYLES}</style>
           
           {/* ============================================================ */}

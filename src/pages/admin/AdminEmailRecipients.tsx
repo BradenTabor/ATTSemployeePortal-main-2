@@ -372,7 +372,7 @@ function AdminEmailRecipients() {
 
   return (
     <DashboardLayout title="Email Recipients" pageHeading>
-      <div className="anim-stagger mx-auto w-full min-w-0 max-w-[1320px] space-y-4 bg-void pb-[calc(var(--canopy-dock-clearance)+2rem)] text-bone sm:space-y-6">
+      <div className="anim-stagger mx-auto w-full min-w-0 max-w-[1320px] space-y-4 text-bone sm:space-y-6">
         <motion.header
           initial={reduce ? false : { opacity: 1, y: 8 }}
           animate={{ opacity: 1, y: 0 }}

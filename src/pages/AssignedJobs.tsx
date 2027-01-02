@@ -901,7 +901,7 @@ function AssignedJobs() {
 
   return (
     <DashboardLayout title="My Jobs" pageHeading>
-      <div className="w-full max-w-[1320px] mx-auto px-5 sm:px-8 pb-4 pt-4 sm:pt-6">
+      <div className="w-full max-w-[1320px] mx-auto pb-4 pt-4 sm:pt-6">
         <header className="relative mb-6 border border-line-dark bg-surface-1 p-5 text-bone sm:p-8">
           <FrameTicks />
           <div className="mb-5 flex flex-wrap items-center gap-3">

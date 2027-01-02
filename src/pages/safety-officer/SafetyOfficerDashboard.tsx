@@ -207,7 +207,7 @@ export default function SafetyOfficerDashboard() {
   if (role !== "safety_officer" && role !== "admin") {
     return (
       <DashboardLayout title="Access Denied">
-        <div className="safety-orbital mx-auto flex min-h-[50vh] w-full max-w-[1320px] items-center justify-center px-5 py-6 sm:px-8">
+        <div className="safety-orbital mx-auto flex min-h-[50vh] w-full max-w-[1320px] items-center justify-center py-6">
           <div className="orbital-frame w-full max-w-md border border-line-dark bg-surface-1 p-6 text-left sm:p-8">
             <style>{DASHBOARD_STYLES}</style>
             <div className="w-16 h-16 rounded-none bg-surface-2 border border-line-dark flex items-center justify-center mx-auto mb-5">
@@ -229,7 +229,7 @@ export default function SafetyOfficerDashboard() {
 
   return (
     <DashboardLayout title="Safety Officer Dashboard" pageHeading>
-      <div className="safety-orbital relative mx-auto w-full max-w-[1320px] px-5 pb-6 pt-3 sm:px-8 sm:pt-4">
+      <div className="safety-orbital relative mx-auto w-full max-w-[1320px] pb-6 pt-3 sm:pt-4">
         <style>{DASHBOARD_STYLES}</style>
 
         <div className="relative z-10">

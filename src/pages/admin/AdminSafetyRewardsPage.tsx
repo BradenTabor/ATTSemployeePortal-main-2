@@ -670,7 +670,7 @@ function AdminSafetyRewardsPage() {
 
   return (
     <DashboardLayout title="Safety Rewards Management" pageHeading>
-      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-4 bg-void pb-8 text-bone sm:space-y-6">
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] space-y-4 pb-8 text-bone sm:space-y-6">
         {/* Header */}
         <motion.div
           initial={false}

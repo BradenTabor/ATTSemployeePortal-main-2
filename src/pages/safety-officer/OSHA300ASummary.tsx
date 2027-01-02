@@ -156,7 +156,7 @@ export default function OSHA300ASummaryPage() {
 
   return (
     <DashboardLayout title="OSHA 300A Annual Summary" pageHeading>
-      <div className="relative mx-auto w-full min-w-0 max-w-[1320px] px-5 pb-20 pt-4 text-bone sm:px-8">
+      <div className="relative mx-auto w-full min-w-0 max-w-[1320px] pt-4 text-bone">
         <Link
           to="/safety-officer-dashboard"
           className="inline-flex min-h-11 items-center gap-1.5 text-sm text-bone-2 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember transition-colors motion-reduce:transition-none mb-4"

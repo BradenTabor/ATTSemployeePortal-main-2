@@ -594,7 +594,7 @@ export default function AdminDashboard() {
   return (
     <DashboardLayout title="Admin Panel" pageHeading>
       <>
-        <div data-admin-orbital className="relative mx-auto w-full max-w-[1400px] bg-void pb-[calc(var(--canopy-dock-clearance)+2rem)] lg:pb-[calc(7rem+env(safe-area-inset-bottom))]">
+        <div data-admin-orbital className="relative mx-auto w-full max-w-[1400px]">
           <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8">
             {/* Section rail */}
             <aside className="relative z-40 -ml-[max(1.25rem,env(safe-area-inset-left))] -mr-[max(1.25rem,env(safe-area-inset-right))] mb-3 border-y border-line-dark bg-void sm:mb-4 sm:py-2 lg:sticky lg:top-[calc(var(--app-header-h)_+_16px)] lg:mx-0 lg:mb-0 lg:self-start lg:border-y-0 lg:border-r lg:pl-0 lg:pr-5 lg:pt-0">
