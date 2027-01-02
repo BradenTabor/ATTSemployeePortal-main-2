@@ -1,0 +1,5 @@
+# Design contract — round 50 (safety tabs, requests oversight, grade tests, worker qualifications, manual awards hub)
+
+Spec: docs/design/design-system.md + docs/design/tokens.json.
+Ownership: safetytabs-r45 = safety-compliance/RiskCalibrationSection.tsx, BriefingComplianceSection.tsx, SafetyAnalyticsSection.tsx; miscadmin-r45 = RequestsOversightHub.tsx, AdminGradeTests.tsx, WorkerQualifications.tsx; manualawards-r45 = ManualAwardsHub.tsx, admin/manual-awards/AwardAmountPicker.tsx, AwardPointsModal.tsx, AwardRecipientPicker.tsx, manual-awards/ManualAwardsShell.tsx.
+Invariants: CANOPY/ORBITAL; ember #FF3D00 single solid primary; neutral secondary; blueprint info only; verdant status dots only; NO lime/emerald fills/active tabs; square corners + ticks; warm paper tables/forms; dark chrome; single header; selected = ember border + ember text + ember/10 tint; selects custom ChevronDown pr-9; shared max-w-[1320px] px-5 sm:px-8; mobile 390x844 16-20px gutters, 44px targets, no overflow; preserve hooks/queries/mutations/handlers/ids/aria/testids/routes; reduced-motion; gates = bash scripts/design/check.sh typecheck|lint|unit|build.
