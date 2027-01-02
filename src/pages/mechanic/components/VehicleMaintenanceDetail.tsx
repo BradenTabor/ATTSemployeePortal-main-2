@@ -63,6 +63,17 @@ import {
   type ExportMetadata,
 } from '../../../lib/exportUtils';
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+    </span>
+  );
+}
+
 // =============================================================================
 // EXPORT COLUMN DEFINITIONS
 // =============================================================================
@@ -137,14 +148,14 @@ function MileageHistoryChart({ history, isLoading }: MileageHistoryChartProps) {
   if (isLoading) {
     return (
       <div className="h-32 flex items-center justify-center">
-        <Loader2 className="w-5 h-5 animate-spin text-white/30" />
+        <Loader2 className="w-5 h-5 motion-safe:animate-spin text-bone-2" />
       </div>
     );
   }
   
   if (history.length === 0) {
     return (
-      <div className="h-32 flex items-center justify-center text-white/40 text-xs">
+      <div className="h-32 flex items-center justify-center text-bone-2 text-xs">
         No mileage history available
       </div>
     );
@@ -172,31 +183,25 @@ function MileageHistoryChart({ history, isLoading }: MileageHistoryChartProps) {
   
   const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
   
-  // Gradient area path
+  // Flat technical area fill
   const areaPath = `${pathD} L ${points[points.length - 1].x} ${height - padding} L ${padding} ${height - padding} Z`;
   
   return (
     <div className="relative">
       {/* Chart */}
       <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-32" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="mileageGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="rgb(200, 245, 94)" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="rgb(200, 245, 94)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
         
         {/* Area fill */}
-        <path d={areaPath} fill="url(#mileageGradient)" />
+        <path id="mileageGradient" d={areaPath} fill="var(--blueprint)" fillOpacity="0.1" />
         
         {/* Line */}
         <path
           d={pathD}
           fill="none"
-          stroke="rgb(200, 245, 94)"
+          stroke="var(--blueprint)"
           strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          strokeLinecap="square"
+          strokeLinejoin="miter"
         />
         
         {/* Points */}
@@ -206,14 +211,14 @@ function MileageHistoryChart({ history, isLoading }: MileageHistoryChartProps) {
             cx={point.x}
             cy={point.y}
             r="2"
-            fill="rgb(200, 245, 94)"
-            className="hover:r-3 transition-all"
+            fill="var(--blueprint)"
+            className="hover:r-3 transition-colors motion-reduce:transition-none"
           />
         ))}
       </svg>
       
       {/* Labels */}
-      <div className="flex justify-between mt-1 text-[9px] text-white/30">
+      <div className="flex justify-between mt-1 text-[11px] text-bone-2">
         <span>{formatDate(sortedHistory[0]?.created_at)}</span>
         <span>{formatMileage(maxMileage)} mi</span>
       </div>
@@ -237,7 +242,7 @@ function ServiceTimeline({ logs, isLoading }: ServiceTimelineProps) {
   if (isLoading) {
     return (
       <div className="py-4 flex items-center justify-center">
-        <Loader2 className="w-5 h-5 animate-spin text-white/30" />
+        <Loader2 className="w-5 h-5 motion-safe:animate-spin text-ink-2" />
       </div>
     );
   }
@@ -245,8 +250,8 @@ function ServiceTimeline({ logs, isLoading }: ServiceTimelineProps) {
   if (logs.length === 0) {
     return (
       <div className="py-6 text-center">
-        <History className="w-8 h-8 text-white/20 mx-auto mb-2" />
-        <p className="text-xs text-white/40">No service history yet</p>
+        <History className="w-8 h-8 text-ink-2 mx-auto mb-2" />
+        <p className="text-xs text-ink-2">No service history yet</p>
       </div>
     );
   }
@@ -259,33 +264,33 @@ function ServiceTimeline({ logs, isLoading }: ServiceTimelineProps) {
           return (
             <motion.div
               key={log.id}
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: index * 0.05 }}
-              className="flex gap-3"
+              initial={{ opacity: 1 }}
+      transition={{ duration: 0.15 }}
+              animate={{ opacity: 1 }}
+              className="flex min-w-0 gap-3 border-b border-line-light pb-1"
             >
               {/* Timeline dot */}
               <div className="flex flex-col items-center">
-                <div className={`w-2.5 h-2.5 rounded-full bg-amber-500`} />
+                <div className={`w-2.5 h-2.5 rounded-none border border-ink-2 bg-paper-3`} />
                 {index < displayLogs.length - 1 && (
-                  <div className="w-px flex-1 bg-white/10 my-1" />
+                  <div className="w-px flex-1 bg-line-light my-1" />
                 )}
               </div>
               
               {/* Content */}
-              <div className="flex-1 pb-3">
-                <div className="flex items-center gap-2 mb-0.5">
-                  <span className="text-xs font-medium text-white">
+              <div className="flex-1 min-w-0 pb-3 break-words">
+                <div className="flex flex-wrap items-center gap-2 mb-1">
+                  <span className="text-xs font-medium text-ink">
                     {typeConfig.label}
                   </span>
-                  <span className="text-[10px] text-white/40">
+                  <span className="text-[11px] text-ink-2">
                     {formatDate(log.service_date)}
                   </span>
                 </div>
-                <p className="text-[11px] text-white/60 line-clamp-2">
+                <p className="text-[11px] text-ink-2 line-clamp-2">
                   {log.description}
                 </p>
-                <div className="flex items-center gap-3 mt-1 text-[10px] text-white/40">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 font-mono text-[11px] text-ink-2">
                   <span>{formatMileage(log.mileage_at_service)} mi</span>
                   {log.cost && <span>${log.cost.toFixed(2)}</span>}
                   <span>{log.performed_by_name}</span>
@@ -302,7 +307,7 @@ function ServiceTimeline({ logs, isLoading }: ServiceTimelineProps) {
           onClick={() => setExpanded(!expanded)}
           aria-label={expanded ? "Show less logs" : `Show ${logs.length - 3} more logs`}
           aria-expanded={expanded}
-          className="w-full mt-2 py-2 text-xs text-amber-400/70 hover:text-amber-400 flex items-center justify-center gap-1 transition-colors focus-visible:outline focus-visible:ring-2 focus-visible:ring-amber-400/50 focus-visible:ring-offset-1 rounded"
+          className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 w-full mt-2 py-2 text-xs text-ink-2 hover:text-ink-2 flex items-center justify-center gap-1 transition-colors motion-reduce:transition-none rounded-none"
         >
           {expanded ? (
             <>
@@ -335,43 +340,44 @@ function MaintenanceStatusCard({ status, icon: Icon, label }: MaintenanceStatusC
   const config = getUrgencyConfig(status.urgency);
   
   return (
-    <div className={`rounded-lg border ${config.borderColor} ${config.bgColor} p-3`}>
-      <div className="flex items-center justify-between mb-2">
+    <div className="relative rounded-none border border-line-light bg-paper p-4 text-ink">
+      <FrameTicks />
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
-          <Icon className={`w-4 h-4 ${config.iconColor}`} />
-          <span className="text-sm font-medium text-white">{label}</span>
+          <Icon className={`w-4 h-4 text-ink-2`} />
+          <span className="text-sm font-medium text-ink">{label}</span>
         </div>
-        <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${config.textColor}`}>
+        <span className={`border border-line-light px-2 py-1 rounded-none text-[11px] font-bold uppercase font-mono tracking-[0.12em] text-ink-2`}>
+          <span aria-hidden="true" className={`mr-1.5 inline-block h-1.5 w-1.5 rounded-full ${status.urgency === 'overdue' ? 'bg-danger' : status.urgency === 'due_soon' ? 'bg-ember' : 'bg-verdant-500'}`} />
           {config.label}
         </span>
       </div>
       <div className="space-y-1">
         <div className="flex justify-between text-xs">
-          <span className="text-white/50">Miles since last</span>
-          <span className="text-white/80">{formatMileage(status.milesSinceLast)}</span>
+          <span className="text-ink-2">Miles since last</span>
+          <span className="text-ink-2">{formatMileage(status.milesSinceLast)}</span>
         </div>
         <div className="flex justify-between text-xs">
-          <span className="text-white/50">Last service</span>
-          <span className="text-white/80">{formatDate(status.lastServiceDate) || 'Never'}</span>
+          <span className="text-ink-2">Last service</span>
+          <span className="text-ink-2">{formatDate(status.lastServiceDate) || 'Never'}</span>
         </div>
         <div className="flex justify-between text-xs">
-          <span className="text-white/50">Interval</span>
-          <span className="text-white/80">{formatMileage(status.intervalMiles)} mi</span>
+          <span className="text-ink-2">Interval</span>
+          <span className="text-ink-2">{formatMileage(status.intervalMiles)} mi</span>
         </div>
       </div>
       {/* Progress bar */}
-      <div className="mt-3 h-1.5 bg-black/30 rounded-full overflow-hidden">
+      <div className="mt-3 h-1.5 bg-paper-2 rounded-none overflow-hidden">
         <div 
-          className={`h-full rounded-full transition-all ${
-            status.urgency === 'overdue' ? 'bg-red-400' :
-            status.urgency === 'due_soon' ? 'bg-amber-400' :
-            status.urgency === 'upcoming' ? 'bg-blue-400' :
-            'bg-emerald-400'
+          className={`h-full rounded-none transition-colors motion-reduce:transition-none ${
+            status.urgency === 'overdue' ? 'bg-danger' :
+            status.urgency === 'due_soon' ? 'bg-ember' :
+            'bg-ink-2'
           }`}
           style={{ width: `${Math.min(status.percentageUsed, 100)}%` }}
         />
       </div>
-      <p className={`mt-1 text-[10px] ${config.textColor}`}>{status.message}</p>
+      <p className={`mt-1 text-[11px] text-ink-2`}>{status.message}</p>
     </div>
   );
 }
@@ -457,19 +463,20 @@ ${summary.summary}`;
   };
   
   return (
-    <div className="rounded-xl border border-purple-500/20 bg-gradient-to-br from-purple-500/5 to-blue-500/5 overflow-hidden">
+    <div className="relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone overflow-hidden">
+      <FrameTicks />
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-purple-500/10">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-line-dark">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-purple-500/15 border border-purple-500/25 flex items-center justify-center">
-            <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+          <div className="w-7 h-7 rounded-none bg-surface-2 border border-line-dark flex items-center justify-center">
+            <Sparkles className="w-3.5 h-3.5 text-bone-2" />
           </div>
-          <span className="text-sm font-medium text-white">AI Maintenance Summary</span>
+          <span className="type-novel text-lg font-semibold text-bone">AI Maintenance <em className="type-editorial-alt font-normal">Summary</em></span>
         </div>
         
         {summary && (
           <div className="flex items-center gap-2">
-            <span className="text-[10px] text-white/40">
+            <span className="text-[11px] text-bone-2">
               {summary.cached && '📦 '}
               {formatTimeAgo(summary.generated_at)}
             </span>
@@ -477,10 +484,10 @@ ${summary.summary}`;
               type="button"
               onClick={handleCopy}
               aria-label={copied ? "Copied" : "Copy summary"}
-              className="p-1.5 rounded-lg text-white/40 hover:text-white/70 hover:bg-white/5 transition-colors focus-visible:outline focus-visible:ring-2 focus-visible:ring-purple-400/50 focus-visible:ring-offset-1"
+              className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 p-1.5 rounded-none text-bone-2 hover:text-bone-2 hover:bg-surface-2 transition-colors motion-reduce:transition-none"
             >
               {copied ? (
-                <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden />
+                <Check className="w-3.5 h-3.5 text-bone-2" aria-hidden />
               ) : (
                 <Copy className="w-3.5 h-3.5" aria-hidden />
               )}
@@ -490,9 +497,9 @@ ${summary.summary}`;
               onClick={() => handleGenerate(true)}
               disabled={isLoading}
               aria-label={isLoading ? "Refreshing summary" : "Refresh summary"}
-              className="p-1.5 rounded-lg text-white/40 hover:text-white/70 hover:bg-white/5 transition-colors disabled:opacity-50 focus-visible:outline focus-visible:ring-2 focus-visible:ring-purple-400/50 focus-visible:ring-offset-1"
+              className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 p-1.5 rounded-none text-bone-2 hover:text-bone-2 hover:bg-surface-2 transition-colors motion-reduce:transition-none"
             >
-              <RefreshCcw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} aria-hidden />
+              <RefreshCcw className={`w-3.5 h-3.5 ${isLoading ? 'motion-safe:animate-spin' : ''}`} aria-hidden />
             </button>
           </div>
         )}
@@ -503,24 +510,24 @@ ${summary.summary}`;
         {/* Loading State */}
         {isLoading && (
           <div className="flex items-center gap-3 py-4">
-            <Loader2 className="w-5 h-5 animate-spin text-purple-400" />
-            <span className="text-sm text-white/60">Generating AI summary...</span>
+            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-bone-2" />
+            <span className="text-sm text-bone-2">Generating AI summary...</span>
           </div>
         )}
         
         {/* Error State */}
         {error && !isLoading && (
-          <div className="rounded-lg bg-red-500/10 border border-red-500/20 p-3">
+          <div role="alert" className="rounded-none bg-danger/10 border border-danger/40 p-3">
             <div className="flex items-center gap-2 mb-2">
-              <AlertCircle className="w-4 h-4 text-red-400" />
-              <span className="text-sm font-medium text-red-300">Generation Failed</span>
+              <AlertCircle className="w-4 h-4 text-danger" />
+              <span className="text-sm font-medium text-danger">Generation Failed</span>
             </div>
-            <p className="text-xs text-red-300/70 mb-3">{error}</p>
+            <p className="text-xs text-danger mb-3">{error}</p>
             <button
               type="button"
               onClick={() => handleGenerate(true)}
               aria-label="Try again to generate summary"
-              className="text-xs text-red-400 hover:text-red-300 underline focus-visible:outline focus-visible:ring-2 focus-visible:ring-red-400/50 focus-visible:ring-offset-1 rounded"
+              className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 text-xs text-danger hover:text-danger underline rounded-none"
             >
               Try again
             </button>
@@ -529,16 +536,16 @@ ${summary.summary}`;
         
         {/* Staleness Warning */}
         {summary && isStale && !isLoading && !error && (
-          <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-2.5 mb-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-amber-300">
+          <div className="rounded-none bg-surface-2 border border-line-dark p-2.5 mb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-bone-2">
                 ⚠️ Summary may be outdated
               </span>
               <button
                 type="button"
                 onClick={() => handleGenerate(true)}
                 aria-label="Refresh AI summary"
-                className="text-xs text-amber-400 hover:text-amber-300 underline focus-visible:outline focus-visible:ring-2 focus-visible:ring-amber-400/50 focus-visible:ring-offset-1 rounded"
+                className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 text-xs text-bone-2 hover:text-bone-2 underline rounded-none"
               >
                 Refresh
               </button>
@@ -548,7 +555,7 @@ ${summary.summary}`;
         
         {/* Summary Display */}
         {summary && !isLoading && !error && (
-          <p className="text-xs text-white/70 leading-relaxed">
+          <p className="text-xs text-bone-2 leading-relaxed">
             {summary.summary}
           </p>
         )}
@@ -556,15 +563,15 @@ ${summary.summary}`;
         {/* No Summary State */}
         {!summary && !isLoading && !error && (
           <div className="text-center py-4">
-            <Sparkles className="w-8 h-8 text-purple-400/30 mx-auto mb-2" />
-            <p className="text-xs text-white/50 mb-3">
+            <Sparkles className="w-8 h-8 text-bone-2 mx-auto mb-2" />
+            <p className="text-xs text-bone-2 mb-3">
               Generate an AI-powered maintenance recommendation
             </p>
             <button
               type="button"
               onClick={() => handleGenerate(false)}
               aria-label="Generate AI maintenance summary"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-blue-600 text-white text-xs font-semibold transition-all hover:shadow-lg hover:shadow-purple-500/20 focus-visible:outline focus-visible:ring-2 focus-visible:ring-purple-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+              className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 inline-flex items-center gap-2 px-4 py-2 rounded-none border border-line-dark bg-surface-2 text-bone hover:border-ember text-xs font-semibold transition-colors motion-reduce:transition-none"
             >
               <Sparkles className="w-3.5 h-3.5" aria-hidden />
               Generate Summary
@@ -693,29 +700,30 @@ export default function VehicleMaintenanceDetail({ vehicle, onLogRepair }: Vehic
   
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.2 }}
-      className="space-y-4"
+      initial={{ opacity: 1 }}
+      transition={{ duration: 0.15 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="mx-auto w-full max-w-[1320px] min-w-0 space-y-4"
     >
       {/* Header Card */}
-      <div className="rounded-xl border border-white/10 bg-[#040605] overflow-hidden">
-        <div className="bg-gradient-to-r from-[#B8FF7A]/8 to-transparent border-b border-white/5 px-4 py-3">
-          <div className="flex items-center justify-between gap-3">
+      <div className="relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone">
+        <FrameTicks />
+        <div className="bg-surface-1 border-b border-line-dark px-4 py-3">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#B8FF7A]/20 to-[#9BEB5B]/10 border border-[#B8FF7A]/20 flex items-center justify-center flex-shrink-0">
-                <Truck className="w-5 h-5 text-[#B8FF7A]" />
+              <div className="w-10 h-10 rounded-none bg-surface-1 border border-line-dark flex items-center justify-center flex-shrink-0">
+                <Truck className="w-5 h-5 text-bone-2" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-base font-semibold text-white truncate">
-                  Truck {vehicle.truckNumber}
+                <h3 className="type-novel text-2xl font-semibold text-bone break-words">
+                  Truck <em className="type-editorial-alt font-normal">{vehicle.truckNumber}</em>
                 </h3>
-                <div className="flex items-center gap-2 text-xs text-white/50">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-bone-2">
                   <span>{formatMileage(vehicle.currentMileage)} mi</span>
                   {vehicle.currentMileageDate && (
                     <>
-                      <span className="text-white/20">•</span>
+                      <span className="text-bone-2">•</span>
                       <span>Updated {formatDate(vehicle.currentMileageDate)}</span>
                     </>
                   )}
@@ -730,19 +738,19 @@ export default function VehicleMaintenanceDetail({ vehicle, onLogRepair }: Vehic
                   disabled={isExporting || isLoadingLogs || serviceLogs.length === 0}
                   aria-label={isExporting ? "Exporting..." : "Export service logs"}
                   aria-haspopup="menu"
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-500/20 border border-blue-500/30 text-blue-300 text-xs font-medium hover:bg-blue-500/30 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline focus-visible:ring-2 focus-visible:ring-blue-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+                  className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-none bg-surface-2 border border-line-dark text-bone-2 text-xs font-medium hover:bg-surface-2 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none"
                 >
-                  {isExporting ? <Loader2 className="w-3 h-3 animate-spin" aria-hidden /> : <Download className="w-3 h-3" aria-hidden />}
+                  {isExporting ? <Loader2 className="w-3 h-3 motion-safe:animate-spin" aria-hidden /> : <Download className="w-3 h-3" aria-hidden />}
                   Export
                 </button>
-                <div className="absolute right-0 top-full mt-1 w-28 bg-[#040605] border border-white/10 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-20">
-                  <button type="button" onClick={() => handleExport('csv')} disabled={isExporting} aria-label="Export as CSV" className="w-full flex items-center gap-2 px-3 py-2 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors rounded-t-lg min-h-[44px] focus-visible:outline focus-visible:ring-2 focus-visible:ring-blue-400/50 focus-visible:ring-inset">
+                <div className="absolute right-0 top-full w-32 bg-surface-1 border border-line-dark rounded-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-colors motion-reduce:transition-none z-20">
+                  <button type="button" onClick={() => handleExport('csv')} disabled={isExporting} aria-label="Export as CSV" className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 w-full flex items-center gap-2 px-3 py-2 text-xs text-bone-2 hover:text-bone hover:bg-surface-2 transition-colors motion-reduce:transition-none rounded-none min-h-[44px]">
                     <FileSpreadsheet className="w-3 h-3" aria-hidden /> CSV
                   </button>
-                  <button type="button" onClick={() => handleExport('excel')} disabled={isExporting} aria-label="Export as Excel" className="w-full flex items-center gap-2 px-3 py-2 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors min-h-[44px] focus-visible:outline focus-visible:ring-2 focus-visible:ring-blue-400/50 focus-visible:ring-inset">
+                  <button type="button" onClick={() => handleExport('excel')} disabled={isExporting} aria-label="Export as Excel" className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 w-full flex items-center gap-2 px-3 py-2 text-xs text-bone-2 hover:text-bone hover:bg-surface-2 transition-colors motion-reduce:transition-none min-h-[44px]">
                     <Table className="w-3 h-3" aria-hidden /> Excel
                   </button>
-                  <button type="button" onClick={() => handleExport('pdf')} disabled={isExporting} aria-label="Export as PDF" className="w-full flex items-center gap-2 px-3 py-2 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors rounded-b-lg min-h-[44px] focus-visible:outline focus-visible:ring-2 focus-visible:ring-blue-400/50 focus-visible:ring-inset">
+                  <button type="button" onClick={() => handleExport('pdf')} disabled={isExporting} aria-label="Export as PDF" className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 w-full flex items-center gap-2 px-3 py-2 text-xs text-bone-2 hover:text-bone hover:bg-surface-2 transition-colors motion-reduce:transition-none rounded-none min-h-[44px]">
                     <FileDown className="w-3 h-3" aria-hidden /> PDF
                   </button>
                 </div>
@@ -751,7 +759,7 @@ export default function VehicleMaintenanceDetail({ vehicle, onLogRepair }: Vehic
                 type="button"
                 onClick={onLogRepair}
                 aria-label="Log repair"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#B8FF7A] to-[#9BEB5B] text-white text-xs font-semibold transition-all hover:shadow-lg hover:shadow-[#B8FF7A]/20 focus-visible:outline focus-visible:ring-2 focus-visible:ring-[#B8FF7A]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+                className="cta-ember cta-shape-leaf min-h-11 inline-flex items-center justify-center gap-2 border px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transform-none"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden />
                 Log Repair
@@ -761,7 +769,8 @@ export default function VehicleMaintenanceDetail({ vehicle, onLogRepair }: Vehic
           {/* Export Success Message */}
           <AnimatePresence>
             {exportSuccess && (
-              <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} className="mt-2 text-[10px] text-emerald-400 flex items-center gap-1">
+              <motion.div initial={{ opacity: 1 }}
+      transition={{ duration: 0.15 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-2 text-[11px] text-bone-2 flex items-center gap-1">
                 <Check className="w-3 h-3" /> {exportSuccess}
               </motion.div>
             )}
@@ -769,11 +778,11 @@ export default function VehicleMaintenanceDetail({ vehicle, onLogRepair }: Vehic
         </div>
         
         {/* Mileage Chart */}
-        <div className="p-4 border-b border-white/5">
+        <div className="p-4 border-b border-line-dark">
           <div className="flex items-center gap-2 mb-3">
-            <TrendingUp className="w-4 h-4 text-[#B8FF7A]" />
-            <span className="text-xs font-medium text-white/70">Mileage History</span>
-            <span className="text-[10px] text-white/40">
+            <TrendingUp className="w-4 h-4 text-bone-2" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">Mileage History</span>
+            <span className="text-[11px] text-bone-2">
               ({mileageHistory.length} records)
             </span>
           </div>
@@ -785,10 +794,10 @@ export default function VehicleMaintenanceDetail({ vehicle, onLogRepair }: Vehic
 {mileageHistory.slice(0, 3).map((entry) => (
                 <div
                   key={entry.dvir_id}
-                  className="rounded-lg bg-white/[0.03] border border-white/5 px-2 py-1.5 text-center"
+                  className="rounded-none bg-surface-2 border border-line-dark px-2 py-1.5 text-center"
                 >
-                  <p className="text-xs font-medium text-white">{formatMileage(entry.mileage)}</p>
-                  <p className="text-[9px] text-white/40">{formatDate(entry.created_at)}</p>
+                  <p className="text-xs font-medium text-bone">{formatMileage(entry.mileage)}</p>
+                  <p className="text-[11px] text-bone-2">{formatDate(entry.created_at)}</p>
                 </div>
               ))}
             </div>
@@ -813,9 +822,10 @@ export default function VehicleMaintenanceDetail({ vehicle, onLogRepair }: Vehic
             <AnimatePresence>
               {showAllStatuses && (
                 <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
+                  initial={{ opacity: 1 }}
+      transition={{ duration: 0.15 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                 >
                   <MaintenanceStatusCard 
                     status={vehicle.tireReplacementStatus} 
@@ -831,7 +841,7 @@ export default function VehicleMaintenanceDetail({ vehicle, onLogRepair }: Vehic
               onClick={() => setShowAllStatuses(!showAllStatuses)}
               aria-label={showAllStatuses ? "Show less statuses" : "Show tire replacement statuses"}
               aria-expanded={showAllStatuses}
-              className="w-full py-2 text-xs text-white/40 hover:text-white/60 flex items-center justify-center gap-1 transition-colors focus-visible:outline focus-visible:ring-2 focus-visible:ring-amber-400/50 focus-visible:ring-offset-1 rounded"
+              className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 w-full py-2 text-xs text-bone-2 hover:text-bone-2 flex items-center justify-center gap-1 transition-colors motion-reduce:transition-none rounded-none"
             >
               {showAllStatuses ? (
                 <>
@@ -851,16 +861,16 @@ export default function VehicleMaintenanceDetail({ vehicle, onLogRepair }: Vehic
       
       {/* Recent DVIR Failures */}
       {vehicle.recentDvirFailures.length > 0 && (
-        <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-4">
+        <div className="rounded-none border border-danger/40 bg-danger/10 p-4">
           <div className="flex items-center gap-2 mb-2">
-            <AlertTriangle className="w-4 h-4 text-red-400" />
-            <span className="text-sm font-medium text-red-300">Recent DVIR Failures</span>
+            <AlertTriangle className="w-4 h-4 text-danger" />
+            <span className="text-sm font-medium text-danger">Recent DVIR Failures</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {vehicle.recentDvirFailures.map((failure, idx) => (
               <span 
                 key={idx}
-                className="px-2 py-0.5 rounded bg-red-500/10 border border-red-500/20 text-[10px] text-red-300"
+                className="px-2 py-0.5 rounded-none bg-danger/10 border border-danger/40 text-[11px] text-danger"
               >
                 {failure}
               </span>
@@ -878,11 +888,12 @@ export default function VehicleMaintenanceDetail({ vehicle, onLogRepair }: Vehic
       />
       
       {/* Service Timeline */}
-      <div className="rounded-xl border border-white/10 bg-[#040605] p-4">
-        <div className="flex items-center gap-2 mb-3">
-          <History className="w-4 h-4 text-[#B8FF7A]" />
-          <span className="text-xs font-medium text-white/70">Service History</span>
-          <span className="text-[10px] text-white/40">({serviceLogs.length} records)</span>
+      <div className="relative rounded-none border border-line-light bg-paper p-4 text-ink sm:p-5">
+        <FrameTicks />
+        <div className="flex flex-wrap items-center gap-2 mb-3">
+          <History className="w-4 h-4 text-ink-2" />
+          <span className="type-novel text-xl font-semibold text-ink">Service History</span>
+          <span className="text-[11px] text-ink-2">({serviceLogs.length} records)</span>
         </div>
         <ServiceTimeline logs={serviceLogs} isLoading={isLoadingLogs} />
       </div>

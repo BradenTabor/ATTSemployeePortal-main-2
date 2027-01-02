@@ -23,19 +23,15 @@ import {
   Search,
   X,
   Truck,
-  Flame,
   Clock,
   Shield,
   Package,
 } from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
-import { TextEffect } from '../../components/ui/TextEffect';
 import { getDeviceCapabilities } from '../../lib/mobilePerf';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { cn } from '../../lib/utils';
-import TableSkeleton from '../../components/skeletons/TableSkeleton';
-import CardListSkeleton from '../../components/skeletons/CardListSkeleton';
 
 // Local imports
 import { useMaintenanceData } from './hooks/useMaintenanceData';
@@ -57,6 +53,28 @@ import RepairLogForm from './components/RepairLogForm';
 import VehicleMaintenanceDetail from './components/VehicleMaintenanceDetail';
 import PartsView from './components/PartsView';
 
+const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember';
+const PANEL = 'relative rounded-none border border-line-dark bg-surface-1';
+
+function FrameTicks({ paper = false }: { paper?: boolean }) {
+  return (
+    <span aria-hidden="true" className={cn('pointer-events-none absolute inset-px', paper ? 'text-ink-2' : 'text-bone-2')}>
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
+// Presentation stays local; shared maintenance labels and thresholds are unchanged.
+function urgencyStyle(urgency: UrgencyLevel) {
+  if (urgency === 'overdue') return { chip: 'border-danger text-danger', dot: 'bg-danger' };
+  if (urgency === 'due_soon') return { chip: 'border-ember text-ember', dot: 'bg-ember' };
+  if (urgency === 'upcoming') return { chip: 'border-blueprint text-blueprint', dot: 'bg-blueprint' };
+  return { chip: 'border-line-dark text-bone-2', dot: 'bg-verdant-500' };
+}
+
 // =============================================================================
 // SCROLL REVEAL COMPONENT
 // =============================================================================
@@ -77,9 +95,9 @@ function ScrollRevealSection({
   return (
     <motion.div
       ref={ref}
-      initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.4, delay, ease: [0.4, 0, 0.2, 1] }}
+      initial={prefersReducedMotion ? false : { opacity: 1, y: 16 }}
+      animate={prefersReducedMotion ? { opacity: 1 } : isInView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: prefersReducedMotion ? 0.15 : 0.45, delay: prefersReducedMotion ? 0 : delay, ease: [0.2, 0.7, 0.2, 1] }}
       className={className}
     >
       {children}
@@ -104,15 +122,15 @@ function StatCard({ label, value, icon, color, onClick }: StatCardProps) {
     <button
       onClick={onClick}
       disabled={!onClick}
-      className={`rounded-lg sm:rounded-leaf-sm border border-[#B8FF7A]/20 bg-gradient-to-br from-[#121A15]/50 to-[#040605]/70 p-2 sm:p-4 text-left transition-all ${
-        onClick ? 'hover:border-[#B8FF7A]/40 hover:bg-[#121A15]/60 cursor-pointer' : 'cursor-default'
-      }`}
+      className={cn(PANEL, FOCUS, 'min-h-24 min-w-0 p-3 text-left transition-colors duration-150 motion-reduce:transition-none sm:p-5',
+        onClick ? 'cursor-pointer hover:border-ember hover:bg-surface-2' : 'cursor-default')}
     >
-      <div className="flex items-center gap-1.5 sm:gap-2 mb-1 sm:mb-2">
-        <div className={cn(color, "w-3 h-3 sm:w-4 sm:h-4")}>{icon}</div>
-        <span className="text-[9px] sm:text-[10px] uppercase text-amber-200/50 font-mono font-medium tracking-[0.14em]">{label}</span>
+      <FrameTicks />
+      <div className="mb-3 flex items-start gap-2">
+        <div aria-hidden="true" className={cn(color, 'h-4 w-4 shrink-0')}>{icon}</div>
+        <span className="type-instrument text-bone-2">{label}</span>
       </div>
-      <p className="text-lg sm:text-2xl font-bold text-white">{value}</p>
+      <p className="type-novel text-3xl tabular-nums text-bone sm:text-4xl">{value}</p>
     </button>
   );
 }
@@ -130,6 +148,7 @@ interface UrgentAlertCardProps {
 }
 
 function UrgentAlertCard({ type, urgency, trucks, count, onClick }: UrgentAlertCardProps) {
+  const prefersReducedMotion = useReducedMotion();
   const typeConfig = MAINTENANCE_TYPE_CONFIG[type];
   const urgencyConfig = getUrgencyConfig(urgency);
   
@@ -139,29 +158,31 @@ function UrgentAlertCard({ type, urgency, trucks, count, onClick }: UrgentAlertC
   
   return (
     <motion.button
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
+      initial={prefersReducedMotion ? false : { opacity: 1, y: 8 }}
+      animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+      transition={{ duration: prefersReducedMotion ? 0.15 : 0.45 }}
       onClick={onClick}
-      className={cn("w-full rounded-lg sm:rounded-xl border", urgencyConfig.borderColor, urgencyConfig.bgColor, "p-2.5 sm:p-4 text-left transition-all hover:scale-[1.02]")}
+      className={cn(PANEL, FOCUS, 'min-h-11 w-full p-4 text-left transition-colors hover:border-ember hover:bg-surface-2 motion-reduce:transition-none')}
     >
-      <div className="flex items-start gap-2 sm:gap-3">
-        <div className={cn("w-8 h-8 sm:w-10 sm:h-10 rounded-md sm:rounded-lg", urgencyConfig.bgColor, urgencyConfig.borderColor, "flex items-center justify-center")}>
-          <IconComponent className={cn("w-4 h-4 sm:w-5 sm:h-5", urgencyConfig.iconColor)} />
+      <FrameTicks />
+      <div className="flex items-start gap-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-line-dark text-bone-2">
+          <IconComponent aria-hidden="true" className="h-4 w-4" />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
-            <span className={cn("text-xs sm:text-sm font-semibold", urgencyConfig.textColor)}>
+          <div className="mb-2 flex flex-wrap items-start gap-2">
+            <span className="text-sm font-semibold text-bone">
               {count} {count === 1 ? 'truck needs' : 'trucks need'} {typeConfig.shortLabel}
             </span>
-            <span className={cn("px-1.5 sm:px-2 py-0.5 rounded text-[9px] sm:text-[10px] font-bold uppercase", urgencyConfig.bgColor, urgencyConfig.textColor)}>
+            <span className={cn('type-instrument border px-2 py-1', urgencyStyle(urgency).chip)}>
               {urgencyConfig.label}
             </span>
           </div>
-          <p className="text-[10px] sm:text-xs text-white/50 truncate">
+          <p className="break-words text-sm text-bone-2">
             {trucks.slice(0, 3).join(', ')}{trucks.length > 3 ? ` +${trucks.length - 3} more` : ''}
           </p>
         </div>
-        <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-white/30 flex-shrink-0" />
+        <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-bone-2" />
       </div>
     </motion.button>
   );
@@ -182,58 +203,52 @@ interface VehicleRowProps {
 
 function VehicleRow({ vehicle, isSelected, isHighlighted, onSelect, index, buttonRef }: VehicleRowProps) {
   const prefersReducedMotion = useReducedMotion();
-  const urgencyConfig = getUrgencyConfig(vehicle.overallUrgency);
+  const statusStyle = urgencyStyle(vehicle.overallUrgency);
 
   return (
     <motion.button
       ref={buttonRef}
-      initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: -8 }}
-      animate={{ 
+      initial={prefersReducedMotion ? false : { opacity: 1, x: -8 }}
+      animate={prefersReducedMotion ? { opacity: 1 } : {
         opacity: 1, 
         x: 0,
-        scale: isHighlighted ? [1, 1.02, 1] : 1,
       }}
       transition={{ 
-        delay: Math.min(index * 0.02, 0.15), 
-        duration: isHighlighted ? 0.6 : 0.2,
-        scale: { duration: 0.6, repeat: isHighlighted ? 2 : 0 }
+        delay: prefersReducedMotion ? 0 : Math.min(index * 0.02, 0.15),
+        duration: prefersReducedMotion ? 0.15 : 0.25,
       }}
       onClick={onSelect}
+      aria-pressed={isSelected}
       className={cn(
-        "w-full text-left px-2.5 sm:px-4 py-2 sm:py-3 transition-all duration-150 flex items-center gap-2 sm:gap-3 group",
+        FOCUS,
+        'group flex min-h-[76px] w-full items-center gap-3 border p-4 text-left transition-colors duration-150 motion-reduce:transition-none',
         isSelected
-          ? 'bg-gradient-to-r from-[#B8FF7A]/20 to-[#B8FF7A]/5 border-l-2 border-l-[#B8FF7A]'
-          : 'border-l-2 border-l-transparent hover:bg-white/[0.03]',
-        isHighlighted && 'ring-2 ring-[#B8FF7A]/50 ring-offset-2 ring-offset-[#040605]'
+          ? 'border-ember bg-ember/10 text-ember'
+          : 'border-transparent text-ink hover:border-line-light hover:bg-paper-2',
+        isHighlighted && 'outline outline-2 -outline-offset-2 outline-ember'
       )}
     >
       {/* Status indicator */}
-      <div className={cn(
-        "w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full flex-shrink-0",
-        vehicle.overallUrgency === 'overdue' ? 'bg-red-400' :
-        vehicle.overallUrgency === 'due_soon' ? 'bg-amber-400' :
-        vehicle.overallUrgency === 'upcoming' ? 'bg-blue-400' :
-        'bg-emerald-400'
-      )} />
+      <div aria-hidden="true" className={cn('h-2 w-2 shrink-0 rounded-full', statusStyle.dot)} />
       
       {/* Truck info */}
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <span className="font-semibold text-xs sm:text-sm text-white truncate">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={cn('break-all font-mono text-sm font-semibold', isSelected ? 'text-ember' : 'text-ink')}>
             {vehicle.truckNumber}
           </span>
           {vehicle.hasUnresolvedAnomalies && (
-            <span className="inline-flex items-center px-1 sm:px-1.5 py-0.5 bg-amber-500/20 border border-amber-500/30 rounded text-[8px] sm:text-[9px] text-amber-300 font-medium">
+            <span className="type-instrument inline-flex items-center border border-ember px-1.5 py-0.5 text-ember">
               ⚠️ {vehicle.unresolvedAnomalyCount}
             </span>
           )}
         </div>
-        <div className="flex items-center gap-1.5 sm:gap-2 mt-0.5">
-          <span className="text-[10px] sm:text-[11px] text-white/50">
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-mono text-[11px] tabular-nums text-ink-2">
             {formatMileage(vehicle.currentMileage)} mi
           </span>
-          <span className="text-[9px] sm:text-[10px] text-white/30">•</span>
-          <span className={cn("text-[9px] sm:text-[10px]", urgencyConfig.textColor)}>
+          <span className="text-[11px] text-ink-2">•</span>
+          <span className="text-xs text-ink-2">
             {vehicle.urgentItems.length > 0 
               ? `${vehicle.urgentItems.length} item${vehicle.urgentItems.length !== 1 ? 's' : ''} need attention`
               : 'All good'}
@@ -244,20 +259,20 @@ function VehicleRow({ vehicle, isSelected, isHighlighted, onSelect, index, butto
       {/* Quick status badges */}
       <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
         {vehicle.oilChangeStatus.urgency !== 'ok' && (
-          <div className={cn("w-5 h-5 sm:w-6 sm:h-6 rounded flex items-center justify-center", getUrgencyConfig(vehicle.oilChangeStatus.urgency).bgColor)}>
-            <Droplet className={cn("w-3 h-3 sm:w-3.5 sm:h-3.5", getUrgencyConfig(vehicle.oilChangeStatus.urgency).iconColor)} />
+          <div className="flex h-6 w-6 items-center justify-center border border-line-light text-ink">
+            <Droplet aria-hidden="true" className="h-3.5 w-3.5" />
           </div>
         )}
         {vehicle.tireRotationStatus.urgency !== 'ok' && (
-          <div className={cn("w-5 h-5 sm:w-6 sm:h-6 rounded flex items-center justify-center", getUrgencyConfig(vehicle.tireRotationStatus.urgency).bgColor)}>
-            <RefreshCw className={cn("w-3 h-3 sm:w-3.5 sm:h-3.5", getUrgencyConfig(vehicle.tireRotationStatus.urgency).iconColor)} />
+          <div className="flex h-6 w-6 items-center justify-center border border-line-light text-ink">
+            <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
           </div>
         )}
       </div>
       
-      <ChevronRight className={cn(
-        "w-3.5 h-3.5 sm:w-4 sm:h-4 transition-all flex-shrink-0",
-        isSelected ? 'text-[#B8FF7A]' : 'text-white/20 group-hover:text-white/40'
+      <ChevronRight aria-hidden="true" className={cn(
+        'h-4 w-4 shrink-0',
+        isSelected ? 'text-ember' : 'text-ink-2 group-hover:text-ink'
       )} />
     </motion.button>
   );
@@ -339,7 +354,7 @@ export default function MechanicPartsRepairsLog() {
         // Scroll to truck after rendering
         setTimeout(() => {
           selectedTruckRef.current?.scrollIntoView({ 
-            behavior: 'smooth', 
+            behavior: prefersReducedMotion ? 'auto' : 'smooth',
             block: 'nearest' 
           });
         }, 100);
@@ -350,11 +365,11 @@ export default function MechanicPartsRepairsLog() {
         }, 0);
       }
     }
-  }, [urlTruck, vehicles, setSearchParams]);
+  }, [urlTruck, vehicles, setSearchParams, prefersReducedMotion]);
   
   // Device capabilities
   const caps = useMemo(() => getDeviceCapabilities(), []);
-  const enableAnimations = !caps.prefersReducedMotion && !caps.isMobile;
+  const enableAnimations = !prefersReducedMotion && !caps.prefersReducedMotion && !caps.isMobile;
   
   // Filtered vehicles
   const filteredVehicles = useMemo(() => {
@@ -426,13 +441,14 @@ export default function MechanicPartsRepairsLog() {
   if (!hasAccess) {
     return (
       <DashboardLayout title="Parts & Repairs Log" pageHeading>
-        <div className="min-h-[60vh] flex items-center justify-center">
-          <div className="text-center">
-            <div className="w-20 h-20 rounded-full bg-amber-500/10 flex items-center justify-center mx-auto mb-4">
-              <Shield className="w-10 h-10 text-amber-400" />
+        <div className="mx-auto flex min-h-[60vh] w-full max-w-[1320px] items-center justify-center px-5 py-8 sm:px-8">
+          <div className={cn(PANEL, 'w-full max-w-lg p-6 text-center sm:p-8')}>
+            <FrameTicks />
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center border border-line-dark bg-surface-2">
+              <Shield aria-hidden="true" className="h-8 w-8 text-danger" />
             </div>
-            <h2 className="text-2xl font-bold text-white mb-2">Access Denied</h2>
-            <p className="text-gray-400">You do not have permission to view this page.</p>
+            <h1 className="type-novel mb-3 text-2xl text-bone">Access Denied</h1>
+            <p className="text-sm leading-relaxed text-bone-2">You do not have permission to view this page.</p>
           </div>
         </div>
       </DashboardLayout>
@@ -441,146 +457,65 @@ export default function MechanicPartsRepairsLog() {
   
   return (
     <DashboardLayout title="Parts & Repairs Log" pageHeading>
-      <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 pb-3 sm:pb-4 pt-2 sm:pt-6">
-        {/* Premium Glass Header - Ember Theme */}
-        <div className="mb-3 sm:mb-5 md:mb-6">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="relative"
-          >
-            <div 
-              className="relative overflow-hidden rounded-lg sm:rounded-leaf-sm md:rounded-leaf border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
-              style={{
-                backdropFilter: 'blur(24px) saturate(180%)',
-                WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-                background: 'linear-gradient(145deg, rgba(18,26,21, 0.6) 0%, rgba(11,16,13, 0.5) 50%, rgba(4,6,5, 0.4) 100%)',
-                boxShadow: 'inset 0 0 15px rgba(200,245,94, 0.08), 0 8px 32px rgba(0,0,0,0.5)',
-              }}
-            >
-              <div className="absolute inset-0 opacity-70 pointer-events-none" style={{ background: 'linear-gradient(125deg, rgba(255,255,255,0.15) 0%, transparent 30%, transparent 70%, rgba(255,255,255,0.05) 100%)' }} />
-              <div className="absolute inset-0 opacity-50 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 50%)' }} />
-              <div className="absolute top-0 left-0 w-24 h-24 rounded-full opacity-30 pointer-events-none" style={{ background: 'radial-gradient(circle at 50% 50%, rgba(200,245,94, 0.3) 0%, transparent 70%)', filter: 'blur(15px)' }} />
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-white/[0.15] to-transparent" />
-              
-              <div className="relative px-3 py-2.5 sm:px-5 sm:py-4 md:px-7 md:py-5">
-                <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.4, delay: 0.2 }}
-                    className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-amber-500/15 border border-amber-500/30"
-                  >
-                    <Flame className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400" />
-                    <span className="text-[9px] sm:text-[10px] uppercase text-amber-200 font-mono font-medium tracking-[0.14em]">Mechanics</span>
-                  </motion.div>
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.4, delay: 0.3 }}
-                    className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg bg-[#0B100D]/60 border border-amber-500/20"
-                  >
-                    <Package className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-amber-400" />
-                    <span className="text-[8px] sm:text-[9px] uppercase text-amber-200/70 font-mono font-medium tracking-[0.14em]">Parts & Repairs</span>
-                  </motion.div>
-                </div>
-                <div className="flex items-center gap-2 sm:gap-4">
-                  <motion.div
-                    initial={{ scaleY: 0, opacity: 0 }}
-                    animate={{ scaleY: 1, opacity: 1 }}
-                    transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                    className="w-0.5 sm:w-1 h-10 sm:h-14 md:h-16 rounded-full bg-gradient-to-b from-amber-400 via-orange-500 to-red-600 origin-top flex-shrink-0"
-                    style={{ boxShadow: '0 0 20px rgba(200,245,94, 0.4), 0 0 40px rgba(200,245,94, 0.2)' }}
-                  />
-                  <div className="flex-1 min-w-0">
-                    {enableAnimations ? (
-                      <TextEffect
-                        as="h1"
-                        preset="blurSlide"
-                        per="char"
-                        delay={0.15}
-                        className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]"
-                        segmentWrapperClassName="text-glow"
-                      >
-                        Parts & Repairs Log
-                      </TextEffect>
-                    ) : (
-                      <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">
-                        Parts & Repairs Log
-                      </h1>
-                    )}
-                    <motion.p
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.5, delay: 0.7 }}
-                      className="mt-1 sm:mt-1.5 md:mt-2 text-[10px] sm:text-xs md:text-sm text-amber-200/50 font-medium leading-relaxed max-w-xl"
-                    >
-                      Track maintenance, log repairs, and manage fleet health
-                    </motion.p>
-                  </div>
-                </div>
-              </div>
-              <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-black/[0.15] to-transparent" />
-            </div>
-          </motion.div>
-        </div>
-        
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] bg-void px-5 pb-8 pt-4 sm:px-8 sm:pt-6">
+        <motion.header
+          initial={enableAnimations ? { opacity: 1, y: 12 } : false}
+          animate={enableAnimations ? { opacity: 1, y: 0 } : { opacity: 1 }}
+          transition={{ duration: prefersReducedMotion ? 0.15 : 0.45, ease: [0.2, 0.7, 0.2, 1] }}
+          className={cn(PANEL, 'mb-6 p-5 sm:mb-8 sm:p-8')}
+        >
+          <FrameTicks />
+          <div className="type-instrument mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-bone-2">
+            <span>Mechanics</span>
+            <span className="border-l border-line-dark pl-4">Parts &amp; Repairs</span>
+          </div>
+          <h1 className="type-novel max-w-3xl text-[clamp(2rem,5vw,3.5rem)] text-bone">
+            Parts &amp; <span className="type-editorial-alt">Repairs</span> Log
+          </h1>
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-bone-2">
+            Track maintenance, log repairs, and manage fleet health
+          </p>
+        </motion.header>
+
         {/* View Mode Toggle */}
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.2 }}
-          className="mb-3 sm:mb-5"
+          initial={prefersReducedMotion ? false : { opacity: 1, y: 8 }}
+          animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: prefersReducedMotion ? 0.15 : 0.25 }}
+          className="mb-6"
         >
-          <div className="inline-flex p-0.5 sm:p-1 bg-black/40 rounded-lg sm:rounded-xl border border-white/10 backdrop-blur-sm">
+          <div className="grid grid-cols-2 gap-1 border border-line-dark bg-surface-1 p-1 sm:inline-grid">
             <button
               onClick={() => setViewMode('repairs')}
-              className={cn(
-                "relative px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-xs sm:text-sm font-medium transition-all duration-200",
+              aria-pressed={viewMode === 'repairs'}
+              className={cn(FOCUS,
+                'flex min-h-11 min-w-0 items-center justify-center gap-2 border px-4 py-2 text-sm font-medium transition-colors motion-reduce:transition-none',
                 viewMode === 'repairs'
-                  ? 'text-white'
-                  : 'text-white/50 hover:text-white/70'
+                  ? 'border-ember bg-ember/10 text-ember'
+                  : 'border-transparent text-bone-2 hover:border-line-dark hover:bg-surface-2 hover:text-bone'
               )}
             >
-              {viewMode === 'repairs' && (
-                <motion.div
-                  layoutId="activeViewTab"
-                  className="absolute inset-0 bg-gradient-to-r from-[#B8FF7A] to-[#9BEB5B] rounded-md sm:rounded-lg shadow-lg shadow-[#B8FF7A]/20"
-                  transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
-                />
-              )}
-              <span className="relative flex items-center gap-1.5 sm:gap-2">
-                <Wrench className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                <span className="hidden sm:inline">Repairs Log</span>
-                <span className="sm:hidden">Repairs</span>
-              </span>
+              <Wrench aria-hidden="true" className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">Repairs Log</span>
+              <span className="sm:hidden">Repairs</span>
             </button>
             <button
               onClick={() => setViewMode('parts')}
-              className={cn(
-                "relative px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-xs sm:text-sm font-medium transition-all duration-200",
+              aria-pressed={viewMode === 'parts'}
+              className={cn(FOCUS,
+                'flex min-h-11 min-w-0 items-center justify-center gap-2 border px-4 py-2 text-sm font-medium transition-colors motion-reduce:transition-none',
                 viewMode === 'parts'
-                  ? 'text-white'
-                  : 'text-white/50 hover:text-white/70'
+                  ? 'border-ember bg-ember/10 text-ember'
+                  : 'border-transparent text-bone-2 hover:border-line-dark hover:bg-surface-2 hover:text-bone'
               )}
             >
-              {viewMode === 'parts' && (
-                <motion.div
-                  layoutId="activeViewTab"
-                  className="absolute inset-0 bg-gradient-to-r from-[#B8FF7A] to-[#9BEB5B] rounded-md sm:rounded-lg shadow-lg shadow-[#B8FF7A]/20"
-                  transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
-                />
-              )}
-              <span className="relative flex items-center gap-1.5 sm:gap-2">
-                <Package className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                <span className="hidden sm:inline">Parts & Fixes</span>
-                <span className="sm:hidden">Parts</span>
-              </span>
+              <Package aria-hidden="true" className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">Parts &amp; Fixes</span>
+              <span className="sm:hidden">Parts</span>
             </button>
           </div>
         </motion.div>
-        
+
         {/* Conditional View Rendering */}
         {viewMode === 'parts' ? (
           <PartsView />
@@ -588,32 +523,32 @@ export default function MechanicPartsRepairsLog() {
           <>
         {/* Stats Summary */}
         <ScrollRevealSection delay={0}>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-3 sm:mb-5">
+          <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
             <StatCard 
               label="Total Vehicles" 
               value={stats.totalVehicles} 
               icon={<Truck className="w-4 h-4" />}
-              color="text-amber-400"
+              color="text-bone-2"
             />
             <StatCard 
               label="Overdue" 
               value={stats.overdueCount} 
               icon={<AlertTriangle className="w-4 h-4" />}
-              color="text-red-400"
+              color="text-danger"
               onClick={() => setUrgencyFilter('overdue')}
             />
             <StatCard 
               label="Due Soon" 
               value={stats.dueSoonCount} 
               icon={<Clock className="w-4 h-4" />}
-              color="text-amber-400"
+              color="text-bone-2"
               onClick={() => setUrgencyFilter('due_soon')}
             />
             <StatCard 
               label="All Good" 
               value={stats.okCount} 
               icon={<CheckCircle2 className="w-4 h-4" />}
-              color="text-emerald-400"
+              color="text-bone-2"
               onClick={() => setUrgencyFilter('ok')}
             />
           </div>
@@ -622,11 +557,11 @@ export default function MechanicPartsRepairsLog() {
         {/* Urgent Alerts */}
         {batchedAlerts.length > 0 && (
           <ScrollRevealSection delay={0.05}>
-            <div className="mb-3 sm:mb-5">
-              <h2 className="text-[10px] sm:text-xs uppercase text-amber-200/50 font-medium px-1 mb-2 sm:mb-3 font-mono font-medium tracking-[0.14em]">
+            <div className="mb-6">
+              <h2 className="type-instrument mb-3 text-bone-2">
                 Needs Attention
               </h2>
-              <div className="grid gap-2 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {batchedAlerts.slice(0, 6).map((alert) => (
                   <UrgentAlertCard
                     key={`${alert.type}-${alert.urgency}`}
@@ -647,10 +582,11 @@ export default function MechanicPartsRepairsLog() {
         
         {/* Filter Bar */}
         <ScrollRevealSection delay={0.1}>
-          <div className="rounded-lg sm:rounded-xl border border-[#B8FF7A]/15 bg-gradient-to-r from-[#040605] to-[#0B100D] p-2 sm:p-3 mb-3 sm:mb-5">
-            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+          <div className={cn(PANEL, 'mb-6 p-3 sm:p-4')}>
+            <FrameTicks />
+            <div className="relative flex min-w-0 flex-col gap-3 xl:flex-row">
               {/* Urgency Filter */}
-              <div className="flex gap-0.5 sm:gap-1 p-0.5 sm:p-1 bg-black/30 rounded-md sm:rounded-lg border border-white/5 overflow-x-auto">
+              <div className="grid min-w-0 grid-cols-3 gap-1 border border-line-dark bg-void p-1 sm:grid-cols-5">
                 {(['all', 'overdue', 'due_soon', 'upcoming', 'ok'] as const).map((level) => {
                   const isSelected = urgencyFilter === level;
                   const config = level === 'all' ? null : URGENCY_CONFIG[level];
@@ -658,11 +594,13 @@ export default function MechanicPartsRepairsLog() {
                     <button
                       key={level}
                       onClick={() => { setUrgencyFilter(level); setCurrentPage(1); }}
+                      aria-pressed={isSelected}
                       className={cn(
-                        "px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded text-[10px] sm:text-xs font-medium transition-all whitespace-nowrap shrink-0",
+                        FOCUS,
+                        'min-h-11 min-w-0 border px-2 py-2 text-xs font-medium transition-colors motion-reduce:transition-none',
                         isSelected
-                          ? 'bg-gradient-to-r from-[#B8FF7A] to-[#9BEB5B] text-white shadow-md'
-                          : 'text-white/60 hover:text-white hover:bg-white/5'
+                          ? 'border-ember bg-ember/10 text-ember'
+                          : 'border-transparent text-bone-2 hover:border-line-dark hover:bg-surface-2 hover:text-bone'
                       )}
                     >
                       {level === 'all' ? 'All' : config?.label}
@@ -672,19 +610,20 @@ export default function MechanicPartsRepairsLog() {
               </div>
               
               {/* Search */}
-              <div className="relative flex-1">
-                <Search className="absolute left-2 sm:left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 sm:w-4 sm:h-4 text-white/30" />
+              <div className="relative min-w-0 flex-1">
+                <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
                 <input
                   type="text"
                   placeholder="Search by truck number..."
                   value={searchQuery}
                   onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-                  className="w-full bg-black/30 border border-white/10 rounded-md sm:rounded-lg pl-7 sm:pl-8 pr-7 sm:pr-8 py-1.5 sm:py-2 text-xs sm:text-sm text-white placeholder:text-white/30 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#B8FF7A]/50 transition-all"
+                  aria-label="Search by truck number"
+                  className={cn(FOCUS, 'min-h-11 w-full rounded-none border border-line-light bg-paper py-3 pl-10 pr-12 text-sm text-ink placeholder:text-ink-2 focus:border-ember [color-scheme:light]')}
                 />
                 {searchQuery && (
                   <button
                     onClick={() => { setSearchQuery(''); setCurrentPage(1); }}
-                    className="absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors"
+                    className={cn(FOCUS, 'absolute inset-y-0 right-0 flex min-h-11 min-w-11 items-center justify-center text-ink-2 hover:text-ink')}
                     aria-label="Clear search"
                   >
                     <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -696,7 +635,7 @@ export default function MechanicPartsRepairsLog() {
               {(urgencyFilter !== 'all' || searchQuery) && (
                 <button
                   onClick={clearFilters}
-                  className="inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-medium text-amber-400/80 hover:text-amber-300 hover:bg-amber-500/10 border border-amber-500/20 transition-all shrink-0"
+                  className={cn(FOCUS, 'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 border border-line-dark bg-surface-2 px-4 py-2 text-sm text-bone-2 transition-colors hover:bg-surface-3 hover:text-bone motion-reduce:transition-none')}
                 >
                   <X className="w-3 h-3" />
                   Clear
@@ -709,32 +648,38 @@ export default function MechanicPartsRepairsLog() {
         {/* Main Content */}
         <ScrollRevealSection delay={0.15}>
           {isLoading && (
-            <div className="space-y-3">
-              <div className="hidden lg:block">
-                <TableSkeleton rows={5} columns={4} variant="ember" />
-              </div>
-              <div className="lg:hidden">
-                <CardListSkeleton rows={4} variant="ember" />
-              </div>
+            <div role="status" className="relative space-y-3 border border-line-light bg-paper p-4">
+              <FrameTicks paper />
+              <span className="sr-only">Loading maintenance records...</span>
+              {Array.from({ length: 5 }, (_, index) => (
+                <div key={index} aria-hidden="true" className={cn('min-h-20 items-center gap-4 border border-line-light p-4', index === 4 ? 'hidden lg:flex' : 'flex')}>
+                  <div className="h-9 w-9 shrink-0 bg-ink/15" />
+                  <div className="flex-1 space-y-3">
+                    <div className="h-3 w-1/3 bg-ink/20" />
+                    <div className="h-2 w-2/3 bg-ink/10" />
+                  </div>
+                </div>
+              ))}
             </div>
           )}
           
           {error && (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+            <div role="alert" className="border border-danger bg-surface-1 px-4 py-4 text-sm text-bone">
               {error}
             </div>
           )}
           
           {!isLoading && !error && (
-            <div className="grid gap-2 sm:gap-4 lg:grid-cols-3">
+            <div className="grid min-w-0 gap-4 lg:grid-cols-3">
               {/* Vehicle List */}
-              <div className="rounded-lg sm:rounded-xl border border-white/10 bg-[#040605] overflow-hidden flex flex-col">
+              <div className="relative flex min-w-0 flex-col border border-line-light bg-paper text-ink [--canopy-disabled-text:var(--ink-2)] [--line-dark:var(--line-light)]">
+                <FrameTicks paper />
                 {/* Header */}
-                <div className="flex items-center justify-between px-2.5 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-white/5 to-transparent border-b border-white/5">
+                <div className="relative flex flex-wrap items-center justify-between gap-2 border-b border-line-light px-4 py-3">
                   <div className="flex items-center gap-1.5 sm:gap-2">
-                    <Truck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#B8FF7A]" />
-                    <span className="text-[10px] sm:text-xs font-medium text-white/80">Fleet Vehicles</span>
-                    <span className="text-[9px] sm:text-[10px] text-white/40">({filteredVehicles.length})</span>
+                    <Truck aria-hidden="true" className="h-4 w-4 text-ink-2" />
+                    <span className="type-instrument text-ink">Fleet Vehicles</span>
+                    <span className="font-mono text-[11px] tabular-nums text-ink-2">({filteredVehicles.length})</span>
                   </div>
                   {/* Pagination */}
                   {filteredVehicles.length > 0 && (
@@ -742,17 +687,19 @@ export default function MechanicPartsRepairsLog() {
                       <button
                         onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                         disabled={currentPage === 1}
-                        className="p-0.5 sm:p-1 rounded text-white/40 hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                        aria-label="Previous page"
+                        className={cn(FOCUS, 'flex h-11 w-11 items-center justify-center border border-line-light text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink disabled:cursor-not-allowed disabled:border-dashed motion-reduce:transition-none')}
                       >
                         <ChevronLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       </button>
-                      <span className="text-[9px] sm:text-[10px] text-white/50 min-w-[35px] sm:min-w-[40px] text-center">
+                      <span className="min-w-10 text-center font-mono text-[11px] tabular-nums text-ink-2">
                         {currentPage}/{totalPages}
                       </span>
                       <button
                         onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                         disabled={currentPage === totalPages}
-                        className="p-0.5 sm:p-1 rounded text-white/40 hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                        aria-label="Next page"
+                        className={cn(FOCUS, 'flex h-11 w-11 items-center justify-center border border-line-light text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink disabled:cursor-not-allowed disabled:border-dashed motion-reduce:transition-none')}
                       >
                         <ChevronRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       </button>
@@ -761,11 +708,11 @@ export default function MechanicPartsRepairsLog() {
                 </div>
                 
                 {/* List */}
-                <div className="max-h-[500px] sm:max-h-[600px] overflow-y-auto flex-1 divide-y divide-white/[0.03]">
+                <div className="max-h-[500px] flex-1 divide-y divide-line-light overflow-y-auto sm:max-h-[600px]">
                   {paginatedVehicles.length === 0 ? (
-                    <div className="p-4 sm:p-6 text-center text-white/50">
-                      <Truck className="w-8 h-8 sm:w-10 sm:h-10 text-white/20 mx-auto mb-1.5 sm:mb-2" />
-                      <p className="text-xs sm:text-sm">
+                    <div className="px-5 py-10 text-center text-ink-2">
+                      <Truck aria-hidden="true" className="mx-auto mb-3 h-8 w-8 text-ink-2" />
+                      <p className="text-sm">
                         {searchQuery || urgencyFilter !== 'all' 
                           ? 'No vehicles match your filters' 
                           : 'No vehicles found'}
@@ -788,24 +735,25 @@ export default function MechanicPartsRepairsLog() {
               </div>
               
               {/* Detail Panel */}
-              <div className="lg:col-span-2">
+              <div className="min-w-0 lg:col-span-2">
                 <AnimatePresence mode="wait">
                   {!selectedVehicle && !showRepairForm ? (
                     <motion.div
                       key="empty-state"
-                      initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
+                      initial={prefersReducedMotion ? false : { opacity: 1, y: 8 }}
+                      animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
                       exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                      transition={{ duration: 0.2 }}
-                      className="h-full min-h-[300px] sm:min-h-[400px] rounded-lg sm:rounded-xl border border-white/5 bg-[#040605] p-4 sm:p-6 flex flex-col items-center justify-center text-center"
+                      transition={{ duration: prefersReducedMotion ? 0.15 : 0.25 }}
+                      className={cn(PANEL, 'flex h-full min-h-[260px] flex-col items-center justify-center p-6 text-center sm:min-h-[400px]')}
                     >
-                      <div className="inline-flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl bg-[#B8FF7A]/10 border border-[#B8FF7A]/20 mb-3 sm:mb-4">
-                        <Wrench className="w-5 h-5 sm:w-6 sm:h-6 text-[#B8FF7A]/70" />
+                      <FrameTicks />
+                      <div className="mb-5 inline-flex h-14 w-14 items-center justify-center border border-line-dark bg-surface-2">
+                        <Wrench aria-hidden="true" className="h-6 w-6 text-bone-2" />
                       </div>
-                      <p className="text-xs sm:text-sm font-medium text-white/80 mb-1">
+                      <p className="type-novel mb-3 text-xl text-bone">
                         Select a Vehicle
                       </p>
-                      <p className="text-[10px] sm:text-xs text-white/40 max-w-xs">
+                      <p className="max-w-xs text-sm leading-relaxed text-bone-2">
                         Choose a truck from the list to view maintenance status and log repairs
                       </p>
                     </motion.div>

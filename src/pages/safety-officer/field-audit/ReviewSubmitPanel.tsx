@@ -28,7 +28,6 @@ import {
 } from "lucide-react";
 import FieldAuditConfirmDialog from "./FieldAuditConfirmDialog";
 import { buildSubjectNameMap } from "./subjectDisplay";
-import { glass } from "../../../lib/glass";
 import { formToast } from "../../../lib/formToast";
 import { isOnline } from "../../../lib/offlineQueue";
 import { useAuth } from "../../../contexts/AuthContext";
@@ -65,25 +64,25 @@ const GRADE_META: Record<
   empty: {
     label: "Nothing recorded yet",
     blurb: "Run at least one check before this audit can be submitted.",
-    band: "border-white/10 bg-white/[0.02] text-white/70",
+    band: "border-line-dark bg-void text-bone-2",
     icon: ClipboardList,
   },
   incomplete: {
     label: "Not ready",
     blurb: "Fix the blockers below, then submit.",
-    band: "border-rose-500/30 bg-rose-500/[0.08] text-rose-200",
+    band: "border-danger/50 bg-surface-2 text-bone",
     icon: AlertOctagon,
   },
   findings: {
     label: "Ready — with findings",
     blurb: "Every Fail has a note. Escalate what needs a corrective action, then submit.",
-    band: "border-rose-500/30 bg-rose-500/[0.08] text-rose-200",
+    band: "border-danger/50 bg-surface-2 text-bone",
     icon: ShieldAlert,
   },
   clean: {
     label: "Ready to submit",
     blurb: "All checks recorded, no findings. Nice work.",
-    band: "border-emerald-500/30 bg-emerald-500/[0.08] text-emerald-200",
+    band: "border-line-dark bg-surface-2 text-bone",
     icon: Sparkles,
   },
 };
@@ -92,14 +91,14 @@ const GRADE_META: Record<
 const GAPS_META: (typeof GRADE_META)[ReadinessGrade] = {
   label: "Ready — with gaps",
   blurb: "You can submit now. Unanswered checks will be recorded as not assessed.",
-  band: "border-amber-500/30 bg-amber-500/[0.07] text-amber-200",
+  band: "border-ember/50 bg-surface-2 text-bone",
   icon: AlertTriangle,
 };
 
 const RESULT_CHIP: Record<FieldAuditResult, string> = {
-  pass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/25",
-  fail: "bg-rose-500/15 text-rose-300 border-rose-500/25",
-  na: "bg-white/[0.06] text-white/60 border-white/10",
+  pass: "bg-paper text-ink border-line-light",
+  fail: "bg-paper text-[#A32126] border-danger/50",
+  na: "bg-paper text-ink-2 border-line-light",
 };
 const RESULT_LABEL: Record<FieldAuditResult, string> = {
   pass: "Pass",
@@ -230,35 +229,36 @@ export default function ReviewSubmitPanel({
 
   return (
     <section
-      className={`${glass.subtleRed} p-4 sm:p-5 space-y-4`}
+      className="relative mx-auto w-full min-w-0 max-w-[1320px] space-y-5 rounded-none border border-line-dark bg-surface-1 px-5 py-5 text-bone sm:px-8 sm:py-6"
       aria-labelledby="fa-review-heading"
       data-testid="field-audit-review"
     >
-      <div className="flex items-center gap-2">
-        <ClipboardList className="w-4 h-4 text-rose-300/80" aria-hidden />
-        <h3 id="fa-review-heading" className="text-sm font-semibold text-white">
-          Review &amp; submit
+      <FrameTicks />
+      <div className="flex items-center gap-3 border-b border-line-dark pb-4">
+        <ClipboardList className="h-5 w-5 shrink-0 text-bone-2" aria-hidden />
+        <h3 id="fa-review-heading" className="type-novel text-[clamp(1.4rem,4vw,2rem)] text-bone">
+          Review &amp; <em className="type-editorial">submit</em>
         </h3>
       </div>
 
       {/* Verdict band */}
       <div
-        className={`flex items-start gap-3 rounded-xl border px-3.5 py-3 ${meta.band}`}
+        className={`flex flex-wrap items-start gap-3 rounded-none border px-4 py-4 ${meta.band}`}
         data-testid="field-audit-verdict"
         data-grade={readiness.grade}
         role="status"
       >
         <GradeIcon className="w-5 h-5 shrink-0 mt-0.5" aria-hidden />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-[1_1_150px]">
           <p className="text-sm font-semibold">{meta.label}</p>
-          <p className="text-xs opacity-80 mt-0.5">{meta.blurb}</p>
+          <p className="mt-1 text-sm leading-relaxed text-bone-2">{meta.blurb}</p>
         </div>
         {readiness.passRate !== null && (
           <div className="text-right shrink-0">
-            <p className="text-lg font-semibold tabular-nums leading-none">
+            <p className="type-novel text-2xl tabular-nums">
               {pct(readiness.passRate)}
             </p>
-            <p className="text-[10px] uppercase font-mono tracking-[0.14em] opacity-70 mt-1">
+            <p className="type-instrument mt-1 text-bone-2">
               pass rate
             </p>
           </div>
@@ -266,7 +266,7 @@ export default function ReviewSubmitPanel({
       </div>
 
       {/* Scorecard */}
-      <dl className="grid grid-cols-4 gap-2" data-testid="field-audit-scorecard">
+      <dl className="grid grid-cols-2 gap-px border border-line-light bg-line-light sm:grid-cols-4" data-testid="field-audit-scorecard">
         <ScoreCell label="Checks" value={counts.total} />
         <ScoreCell label="Pass" value={counts.pass} tone="emerald" />
         <ScoreCell
@@ -277,7 +277,7 @@ export default function ReviewSubmitPanel({
         />
         <ScoreCell label="N/A" value={counts.na} />
       </dl>
-      <p className="text-[11px] text-white/45 font-mono tracking-wide -mt-1">
+      <p className="font-mono text-[11px] leading-relaxed tracking-wide text-bone-2">
         {counts.people} {counts.people === 1 ? "person" : "people"} · {counts.equipment}{" "}
         {counts.equipment === 1 ? "unit" : "units"} · site {counts.siteAnswered}/
         {counts.siteTotal}
@@ -306,36 +306,36 @@ export default function ReviewSubmitPanel({
 
       {/* Custom items */}
       {customItems.length > 0 && (
-        <div className="rounded-xl border border-white/[0.07] bg-white/[0.015]">
+        <div className="rounded-none border border-line-light bg-paper text-ink">
           <button
             type="button"
             onClick={() => setCustomOpen((v) => !v)}
             aria-expanded={customOpen}
-            className="flex w-full items-center justify-between px-3.5 py-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 rounded-xl"
+            className="flex min-h-11 w-full items-center justify-between gap-3 rounded-none px-4 py-3 text-left transition-colors hover:bg-paper-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember motion-reduce:transition-none"
           >
-            <span className="text-xs font-medium text-white/80">
+            <span className="type-instrument text-ink">
               Custom items you added
             </span>
-            <span className="text-[11px] font-mono tabular-nums text-white/40">
+            <span className="font-mono text-[11px] tabular-nums text-ink-2">
               {customItems.length}
             </span>
           </button>
           {customOpen && (
-            <ul className="px-3.5 pb-3 space-y-1.5">
+            <ul className="border-t border-line-light px-4 pb-2">
               {customItems.map((c) => (
                 <li
                   key={c.id}
-                  className="flex items-center justify-between gap-3 text-xs"
+                  className="flex items-start justify-between gap-3 border-b border-line-light py-3 text-sm last:border-b-0"
                 >
-                  <span className="min-w-0 truncate text-white/75">
+                  <span className="min-w-0 break-words text-ink [overflow-wrap:anywhere]">
                     {c.label}
-                    <span className="text-white/35">
+                    <span className="text-ink-2">
                       {" "}
                       · {c.subjectId ? subjectNames.get(c.subjectId) ?? "Subject" : "Site"}
                     </span>
                   </span>
                   <span
-                    className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-mono uppercase ${RESULT_CHIP[c.result]}`}
+                    className={`type-instrument shrink-0 rounded-none border px-2 py-1 ${RESULT_CHIP[c.result]}`}
                   >
                     {RESULT_LABEL[c.result]}
                   </span>
@@ -351,11 +351,11 @@ export default function ReviewSubmitPanel({
         <div className="flex items-center justify-between mb-1.5">
           <label
             htmlFor="fa-closing-notes"
-            className="text-[11px] uppercase text-white/45 font-mono font-medium tracking-[0.14em]"
+            className="type-instrument text-bone-2"
           >
             Closing notes
           </label>
-          <span className="text-[10px] text-white/35 font-mono" aria-live="polite">
+          <span className="font-mono text-[11px] text-bone-2" aria-live="polite">
             {isSavingNotes ? "Saving…" : notesSaved ? "Saved" : "Optional"}
           </span>
         </div>
@@ -368,16 +368,16 @@ export default function ReviewSubmitPanel({
           maxLength={2000}
           placeholder="Overall impression, conditions, anything the foreman should know…"
           data-testid="field-audit-closing-notes"
-          className="w-full rounded-xl bg-white/[0.03] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-white/30 resize-y focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 focus:border-rose-400/40 transition-colors"
+          className="min-h-28 w-full resize-y rounded-none border border-line-light bg-paper px-4 py-3 text-base text-ink placeholder:text-ink-2 focus:border-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember"
         />
       </div>
 
       {/* Sign-off */}
       <label
-        className={`flex items-start gap-3 rounded-xl border px-3.5 py-3 cursor-pointer select-none transition-colors ${
+        className={`flex min-h-11 cursor-pointer select-none items-start gap-3 rounded-none border px-4 py-4 transition-colors motion-reduce:transition-none ${
           signedOff
-            ? "border-emerald-500/30 bg-emerald-500/[0.06]"
-            : "border-white/10 bg-white/[0.02] hover:bg-white/[0.04]"
+            ? "border-ember bg-ember/10"
+            : "border-line-dark bg-void hover:bg-surface-2"
         }`}
       >
         <span className="relative mt-0.5 shrink-0">
@@ -389,18 +389,18 @@ export default function ReviewSubmitPanel({
             className="peer absolute inset-0 z-10 h-5 w-5 cursor-pointer opacity-0"
           />
           <span
-            className="flex h-5 w-5 items-center justify-center rounded-md border border-white/25 bg-white/[0.04] peer-checked:border-emerald-400 peer-checked:bg-emerald-500 peer-focus-visible:ring-2 peer-focus-visible:ring-rose-400/50 transition-colors"
+            className="flex h-5 w-5 items-center justify-center rounded-none border border-bone-3 bg-void peer-checked:border-ember peer-checked:bg-ember/10 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ember"
             aria-hidden
           >
-            {signedOff && <Check className="w-3.5 h-3.5 text-ink-950" strokeWidth={3} />}
+            {signedOff && <Check className="h-3.5 w-3.5 text-ember" strokeWidth={3} />}
           </span>
         </span>
         <span className="min-w-0">
-          <span className="flex items-center gap-1.5 text-sm text-white/90">
-            <PenLine className="w-3.5 h-3.5 text-white/50" aria-hidden />
+          <span className="flex items-start gap-1.5 text-sm leading-relaxed text-bone">
+            <PenLine className="mt-1 h-3.5 w-3.5 shrink-0 text-bone-2" aria-hidden />
             I confirm these findings reflect what I observed on site.
           </span>
-          <span className="block text-[11px] text-white/45 mt-0.5">
+          <span className="mt-1 block break-words text-xs leading-relaxed text-bone-2 [overflow-wrap:anywhere]">
             Signed as {signoffName}. Submitted audits are locked; only an admin can
             reopen one.
           </span>
@@ -410,7 +410,7 @@ export default function ReviewSubmitPanel({
       {/* Submit */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2 pt-1">
         {submitDisabledReason && (
-          <p className="text-[11px] text-white/45 sm:mr-auto" data-testid="field-audit-submit-reason">
+          <p className="text-xs text-bone-2 sm:mr-auto" data-testid="field-audit-submit-reason">
             {submitDisabledReason}
           </p>
         )}
@@ -419,10 +419,10 @@ export default function ReviewSubmitPanel({
           onClick={handleSubmitClick}
           disabled={!canSubmit}
           data-testid="field-audit-submit-btn"
-          className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-500/30 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50"
+          className="cta-ember cta-shape-leaf inline-flex min-h-11 w-full items-center justify-center gap-2 border px-5 py-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:border-dashed motion-reduce:transform-none motion-reduce:transition-none sm:w-auto"
         >
           {isSubmitting ? (
-            <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
+            <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />
           ) : (
             <Send className="w-4 h-4" aria-hidden />
           )}
@@ -470,19 +470,20 @@ function ScoreCell({
 }) {
   const valueClass =
     tone === "emerald"
-      ? "text-emerald-300"
+      ? "text-ink"
       : tone === "rose"
-        ? "text-rose-300"
-        : "text-white";
+        ? "text-[#A32126]"
+        : "text-ink";
   return (
-    <div className="rounded-xl border border-white/[0.07] bg-white/[0.015] px-2.5 py-2 text-center">
-      <dd className={`text-lg font-semibold tabular-nums leading-none ${valueClass}`}>
+    <div className="min-w-0 bg-paper px-4 py-4">
+      <dd className={`type-novel text-2xl tabular-nums ${valueClass}`}>
         {value}
       </dd>
-      <dt className="mt-1 text-[10px] uppercase font-mono tracking-[0.14em] text-white/40">
+      <dt className="type-instrument mt-2 flex items-center gap-2 text-ink-2">
+        {tone === "emerald" && <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-verdant-500" />}
         {label}
       </dt>
-      {hint && <p className="text-[10px] text-rose-300/80 mt-0.5">{hint}</p>}
+      {hint && <p className="mt-1 font-mono text-[11px] text-[#A32126]">{hint}</p>}
     </div>
   );
 }
@@ -499,25 +500,36 @@ function IssueRow({
   return (
     <li
       className={[
-        "flex items-start gap-2.5 rounded-lg border px-3 py-2 text-xs",
+        "flex items-start gap-2.5 rounded-none border px-4 py-3 text-sm",
         isBlocker
-          ? "border-rose-500/30 bg-rose-500/[0.07] text-rose-100"
-          : "border-amber-500/20 bg-amber-500/[0.05] text-amber-100/90",
-        highlighted ? "ring-2 ring-rose-400/60" : "",
+          ? "border-danger/50 bg-void text-bone"
+          : "border-ember/40 bg-void text-bone-2",
+        highlighted ? "outline outline-2 outline-danger" : "",
       ].join(" ")}
       data-testid={`field-audit-issue-${issue.code}`}
       data-severity={issue.severity}
     >
       <Icon
-        className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${isBlocker ? "text-rose-300" : "text-amber-300"}`}
+        className={`mt-0.5 h-4 w-4 shrink-0 ${isBlocker ? "text-danger" : "text-ember"}`}
         aria-hidden
       />
       <span className="min-w-0 flex-1 leading-snug">
-        <span className="font-mono text-[10px] uppercase tracking-[0.12em] opacity-70 mr-1.5">
+        <span className="type-instrument mr-1.5">
           {isBlocker ? "Blocker" : "Warning"}
         </span>
         {issue.message}
       </span>
     </li>
+  );
+}
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
   );
 }

@@ -16,6 +16,7 @@ import {
   CheckCircle2,
   Loader2,
   ChevronRight,
+  ChevronDown,
 } from "lucide-react";
 import { useEscalateFieldAuditItem } from "../../../hooks/fieldAudit";
 import {
@@ -54,7 +55,7 @@ export default function EscalationControl({
   if (correctiveActionId) {
     return (
       <div
-        className="mt-1 inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/25 bg-emerald-500/[0.08] px-2.5 py-1.5 text-xs font-medium text-emerald-300"
+        className="mt-1 inline-flex items-center gap-2 rounded-none border border-line-light bg-paper px-3 py-2 font-mono text-[11px] text-ink"
         data-testid="field-audit-escalation-issued"
       >
         <CheckCircle2 className="w-3.5 h-3.5" aria-hidden />
@@ -91,14 +92,14 @@ export default function EscalationControl({
           onClick={() => setOpen(true)}
           disabled={Boolean(disabledReason)}
           data-testid="field-audit-escalate-toggle"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/[0.08] px-2.5 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-500/15 transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
+          className="inline-flex min-h-11 items-center gap-2 rounded-none border border-line-dark bg-surface-1 px-3 py-2 text-xs font-medium text-bone transition-colors hover:bg-surface-3 disabled:cursor-not-allowed disabled:border-dashed disabled:text-bone-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
         >
           <ShieldAlert className="w-3.5 h-3.5" aria-hidden />
           Issue corrective action
           <ChevronRight className="w-3.5 h-3.5" aria-hidden />
         </button>
         {disabledReason && (
-          <p className="mt-1 text-[11px] text-white/40">{disabledReason}</p>
+          <p className="mt-2 text-xs leading-relaxed text-bone-2">{disabledReason}</p>
         )}
       </div>
     );
@@ -106,22 +107,29 @@ export default function EscalationControl({
 
   return (
     <div
-      className="mt-2 rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-3 space-y-3"
+      className="relative mt-3 min-w-0 rounded-none border border-line-light bg-paper p-4 text-ink space-y-4 sm:p-5"
       data-testid="field-audit-escalation-form"
     >
-      <div className="flex items-center gap-1.5 text-[11px] uppercase text-amber-200/80 font-mono font-medium tracking-[0.14em]">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-ink-2">
+        <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+        <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+        <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+        <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+      </span>
+      <div className="type-novel flex items-center gap-2 text-xl leading-tight">
         <ShieldAlert className="w-3.5 h-3.5" aria-hidden />
-        Corrective action
+        Corrective <span className="type-editorial">action</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div>
           <label
-            className="block text-[11px] text-white/50 mb-1"
+            className="type-instrument mb-2 block text-ink-2"
             htmlFor={`esc-type-${itemId}`}
           >
             Action type
           </label>
+          <div className="relative">
           <select
             id={`esc-type-${itemId}`}
             value={actionType}
@@ -129,7 +137,7 @@ export default function EscalationControl({
               setActionType(e.target.value as FieldAuditActionType)
             }
             data-testid="field-audit-escalate-action-type"
-            className="w-full rounded-lg bg-white/[0.03] border border-white/10 px-2.5 py-1.5 text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
+            className="min-h-11 w-full min-w-0 appearance-none rounded-none border border-line-light bg-paper px-3 py-2 pr-9 text-base text-ink focus:border-ember focus:outline-none focus-visible:ring-2 focus-visible:ring-ember sm:text-sm"
           >
             {FIELD_AUDIT_ACTION_TYPES.map((t) => (
               <option key={t.value} value={t.value}>
@@ -137,27 +145,32 @@ export default function EscalationControl({
               </option>
             ))}
           </select>
+          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden />
+          </div>
         </div>
         <div>
           <label
-            className="block text-[11px] text-white/50 mb-1"
+            className="type-instrument mb-2 block text-ink-2"
             htmlFor={`esc-due-${itemId}`}
           >
             Due date
           </label>
+          <div className="relative group">
+          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden="true" />
           <input
             id={`esc-due-${itemId}`}
             type="date"
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
             data-testid="field-audit-escalate-due-date"
-            className="w-full rounded-lg bg-white/[0.03] border border-white/10 px-2.5 py-1.5 text-sm text-white [color-scheme:dark] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
+            className="min-h-11 w-full min-w-0 appearance-none rounded-none border border-line-light bg-paper px-3 py-2 pr-9 text-base text-ink [color-scheme:light] focus:border-ember focus:outline-none focus-visible:ring-2 focus-visible:ring-ember [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 sm:text-sm"
           />
+          </div>
         </div>
       </div>
 
       {subjectType !== "person" && (
-        <p className="text-[11px] text-white/45">
+        <p className="text-xs leading-relaxed text-ink-2">
           {subjectType === "site"
             ? "Site findings are assigned to the crew foreman."
             : "Equipment findings are assigned to the crew foreman."}
@@ -165,34 +178,34 @@ export default function EscalationControl({
       )}
 
       {subjectType === "person" && (
-        <label className="flex items-center gap-2 text-xs text-white/70 cursor-pointer select-none">
+        <label className="flex min-h-11 items-center gap-3 text-sm text-ink cursor-pointer select-none">
           <input
             type="checkbox"
             checked={deductPoints}
             onChange={(e) => setDeductPoints(e.target.checked)}
             data-testid="field-audit-escalate-deduct-points"
-            className="h-4 w-4 rounded border-white/20 bg-white/5 text-amber-500 focus:ring-amber-400/50"
+            className="h-5 w-5 shrink-0 rounded-none border border-line-light bg-paper accent-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
           />
           Also deduct safety reward points (amount set by admin)
         </label>
       )}
 
       {error && (
-        <p className="text-[11px] text-rose-300" role="alert">
+        <p className="border border-danger bg-paper p-3 text-sm text-ink" role="alert">
           {error}
         </p>
       )}
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-col gap-2 border-t border-line-light pt-4 sm:flex-row sm:items-center sm:justify-end">
         <button
           type="button"
           onClick={() => void handleIssue()}
           disabled={isEscalating}
           data-testid="field-audit-escalate-submit"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 border border-amber-500/30 px-3 py-1.5 text-xs font-semibold text-white transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
+          className="cta-ember cta-shape-leaf inline-flex min-h-11 items-center justify-center gap-2 border px-4 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-light disabled:bg-paper disabled:text-ink-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
         >
           {isEscalating ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden />
+            <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" aria-hidden />
           ) : (
             <ShieldAlert className="w-3.5 h-3.5" aria-hidden />
           )}
@@ -206,7 +219,7 @@ export default function EscalationControl({
           }}
           disabled={isEscalating}
           data-testid="field-audit-escalate-cancel"
-          className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+          className="min-h-11 rounded-none border border-line-light bg-paper px-4 py-2 text-xs font-medium text-ink transition-colors hover:bg-paper-2 disabled:cursor-not-allowed disabled:border-dashed disabled:text-ink-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
         >
           Cancel
         </button>

@@ -14,7 +14,17 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import type { VehicleMaintenanceInfo } from '../types/maintenance.types';
-import { getUrgencyConfig } from '../utils/maintenanceConstants';
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 // =============================================================================
 // TYPES
@@ -191,17 +201,18 @@ export default function MaintenanceCalendarView({ vehicles }: MaintenanceCalenda
   };
   
   return (
-    <div className="rounded-xl border border-white/10 bg-[#040605] overflow-hidden">
+    <div className="relative mx-auto w-full min-w-0 max-w-[1320px] border border-line-dark bg-surface-1 text-bone">
+      <FrameTicks />
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-[#B8FF7A]/8 to-transparent border-b border-white/5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line-dark px-5 py-5 sm:px-8">
         <div className="flex items-center gap-2">
-          <Calendar className="w-5 h-5 text-[#B8FF7A]" />
-          <h3 className="text-sm font-semibold text-white">Maintenance Calendar</h3>
+          <Calendar className="w-5 h-5 text-bone-2" />
+          <h3 className="type-novel text-xl text-bone">Maintenance <span className="type-editorial">Calendar</span></h3>
         </div>
         
         <div className="flex items-center gap-2">
           {/* Type Filter */}
-          <div className="flex gap-1 p-0.5 bg-black/30 rounded-lg">
+          <div className="flex flex-wrap gap-1 bg-void">
             {[
               { id: 'all', label: 'All' },
               { id: 'oil_change', label: 'Oil', icon: Droplet },
@@ -209,11 +220,12 @@ export default function MaintenanceCalendarView({ vehicles }: MaintenanceCalenda
             ].map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
+                aria-pressed={selectedType === id}
                 onClick={() => setSelectedType(id as typeof selectedType)}
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium transition-all ${
+                className={`min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember inline-flex items-center gap-1 border px-3 py-1 font-mono text-[11px] font-medium transition-colors motion-reduce:transition-none ${
                   selectedType === id
-                    ? 'bg-[#B8FF7A] text-white'
-                    : 'text-white/50 hover:text-white'
+                    ? 'border-ember bg-ember/10 text-ember'
+                    : 'border-line-dark text-bone-2 hover:bg-surface-2'
                 }`}
               >
                 {Icon && <Icon className="w-3 h-3" />}
@@ -225,62 +237,64 @@ export default function MaintenanceCalendarView({ vehicles }: MaintenanceCalenda
       </div>
       
       {/* Month Navigation */}
-      <div className="flex items-center justify-between px-4 py-2 border-b border-white/5">
+      <div className="flex items-center justify-between gap-2 border-t border-line-dark px-5 py-2 sm:px-8 border-b">
         <button
+          aria-label="Previous month"
           onClick={goToPrevMonth}
-          className="p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/5 transition-colors"
+          className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember p-1.5 text-bone-3 hover:text-bone hover:bg-surface-2 transition-colors motion-reduce:transition-none"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
         
-        <div className="flex items-center gap-3">
-          <span className="text-sm font-medium text-white">{monthName}</span>
+        <div className="flex min-w-0 flex-col items-center sm:flex-row sm:gap-3">
+          <span className="text-sm font-medium text-bone">{monthName}</span>
           <button
             onClick={goToToday}
-            className="px-2 py-0.5 rounded text-[10px] font-medium text-amber-400/70 hover:text-amber-400 hover:bg-amber-500/10 transition-colors"
+            className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember px-2 py-0.5 font-mono text-[11px] font-medium text-bone-2 hover:text-bone-2 hover:bg-surface-2 transition-colors motion-reduce:transition-none"
           >
             Today
           </button>
         </div>
         
         <button
+          aria-label="Next month"
           onClick={goToNextMonth}
-          className="p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/5 transition-colors"
+          className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember p-1.5 text-bone-3 hover:text-bone hover:bg-surface-2 transition-colors motion-reduce:transition-none"
         >
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>
       
       {/* Calendar Grid */}
-      <div className="p-3">
+      <div className="border-t border-line-light bg-paper px-5 py-4 text-ink sm:px-8">
         {/* Day Headers */}
-        <div className="grid grid-cols-7 gap-1 mb-2">
+        <div className="grid grid-cols-7 gap-px mb-2">
           {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-            <div key={day} className="text-center text-[10px] font-medium text-white/40 py-1">
+            <div key={day} className="text-center font-mono text-[11px] font-medium text-ink-2 py-1">
               {day}
             </div>
           ))}
         </div>
         
         {/* Days Grid */}
-        <div className="grid grid-cols-7 gap-1">
+        <div className="grid grid-cols-7 gap-px">
           {calendarDays.map((day, index) => {
             const hasItems = day.scheduledMaintenance.length > 0;
 
             return (
               <div
                 key={index}
-                className={`relative min-h-[60px] rounded-lg p-1 transition-colors ${
+                className={`relative min-h-[76px] min-w-0 p-0.5 sm:min-h-[100px] sm:p-2 transition-colors motion-reduce:transition-none ${
                   day.isToday 
-                    ? 'bg-[#B8FF7A]/20 border border-[#B8FF7A]/30' 
+                    ? 'bg-ember/10 border border-ember'
                     : day.isCurrentMonth 
-                      ? 'bg-white/[0.02] border border-white/5 hover:bg-white/[0.04]' 
-                      : 'opacity-30'
+                      ? 'bg-paper-2 border border-line-light hover:bg-paper-2'
+                      : 'border border-line-light bg-paper text-ink-2'
                 }`}
               >
                 {/* Date Number */}
-                <span className={`text-[10px] font-medium ${
-                  day.isToday ? 'text-[#B8FF7A]' : 'text-white/50'
+                <span className={`font-mono text-[11px] font-medium ${
+                  day.isToday ? 'text-ember' : 'text-ink-2'
                 }`}>
                   {day.date.getDate()}
                 </span>
@@ -289,20 +303,20 @@ export default function MaintenanceCalendarView({ vehicles }: MaintenanceCalenda
                 {hasItems && (
                   <div className="mt-1 space-y-0.5">
                     {day.scheduledMaintenance.slice(0, 3).map((item, idx) => {
-                      const urgencyConfig = getUrgencyConfig(item.urgency);
                       const Icon = item.type === 'oil_change' ? Droplet : RefreshCw;
                       return (
                         <div
                           key={idx}
-                          className={`flex items-center gap-0.5 px-1 py-0.5 rounded text-[8px] ${urgencyConfig.bgColor} ${urgencyConfig.textColor}`}
+                          title={item.truckNumber}
+                          className={`flex min-w-0 items-center gap-0.5 border px-0.5 py-1 font-mono text-[11px] ${item.urgency === 'overdue' ? 'border-danger/50 text-[#A92B32]' : item.urgency === 'due_soon' ? 'border-ink/40 text-ink' : 'border-line-light text-ink-2'}`}
                         >
-                          <Icon className="w-2.5 h-2.5" />
-                          <span className="truncate">{item.truckNumber}</span>
+                          <Icon aria-hidden="true" className="hidden h-2.5 w-2.5 shrink-0 sm:block" />
+                          <span className="min-w-0 truncate">{item.truckNumber}</span>
                         </div>
                       );
                     })}
                     {day.scheduledMaintenance.length > 3 && (
-                      <span className="text-[8px] text-white/40 px-1">
+                      <span className="block break-words font-mono text-[11px] text-ink-2 sm:px-1">
                         +{day.scheduledMaintenance.length - 3} more
                       </span>
                     )}
@@ -315,18 +329,18 @@ export default function MaintenanceCalendarView({ vehicles }: MaintenanceCalenda
       </div>
       
       {/* Legend */}
-      <div className="px-4 py-2 border-t border-white/5 flex items-center gap-4 text-[10px]">
+      <div className="px-5 sm:px-8 py-3 border-t border-line-dark flex flex-wrap items-center gap-4 font-mono text-[11px]">
         <div className="flex items-center gap-1.5">
-          <div className="w-2 h-2 rounded-full bg-red-400" />
-          <span className="text-white/50">Overdue</span>
+          <div className="h-2 w-2 bg-danger" />
+          <span className="text-bone-3">Overdue</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="w-2 h-2 rounded-full bg-amber-400" />
-          <span className="text-white/50">Due Soon</span>
+          <div className="h-2 w-2 border border-bone-2" />
+          <span className="text-bone-3">Due Soon</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="w-2 h-2 rounded-full bg-blue-400" />
-          <span className="text-white/50">Upcoming</span>
+          <div className="h-2 w-2 bg-bone-3" />
+          <span className="text-bone-3">Upcoming</span>
         </div>
       </div>
     </div>

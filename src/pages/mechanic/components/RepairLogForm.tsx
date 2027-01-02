@@ -16,6 +16,7 @@ import {
   X,
   DollarSign,
   Calendar,
+  ChevronDown,
   FileText,
 } from 'lucide-react';
 import type { 
@@ -28,6 +29,17 @@ import {
   formatMileage,
   normalizeTruckNumber,
 } from '../utils/maintenanceConstants';
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+    </span>
+  );
+}
 
 // =============================================================================
 // TYPES
@@ -61,7 +73,7 @@ function PartInput({ part, index, onChange, onRemove }: PartInputProps) {
           placeholder="Part name"
           value={part.part_name}
           onChange={(e) => onChange(index, { ...part, part_name: e.target.value })}
-          className="col-span-2 sm:col-span-1 bg-black/30 border border-white/10 text-white text-xs sm:text-sm rounded-lg px-2.5 sm:px-3 py-2.5 sm:py-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 transition-all min-h-[44px] sm:min-h-[38px]"
+          className="min-h-11 min-w-0 max-w-full placeholder:text-ink-2 col-span-2 sm:col-span-1 bg-paper-2 border border-line-light text-ink text-xs sm:text-sm rounded-none px-2.5 sm:px-3 py-2.5 sm:py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember transition-colors motion-reduce:transition-none min-h-[44px]"
         />
         <input
           type="number"
@@ -69,20 +81,20 @@ function PartInput({ part, index, onChange, onRemove }: PartInputProps) {
           min={1}
           value={part.quantity || ''}
           onChange={(e) => onChange(index, { ...part, quantity: parseInt(e.target.value) || 1 })}
-          className="bg-black/30 border border-white/10 text-white text-xs sm:text-sm rounded-lg px-2.5 sm:px-3 py-2.5 sm:py-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 transition-all min-h-[44px] sm:min-h-[38px]"
+          className="min-h-11 min-w-0 max-w-full placeholder:text-ink-2 bg-paper-2 border border-line-light text-ink text-xs sm:text-sm rounded-none px-2.5 sm:px-3 py-2.5 sm:py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember transition-colors motion-reduce:transition-none min-h-[44px]"
         />
         <input
           type="text"
           placeholder="Part #"
           value={part.part_number || ''}
           onChange={(e) => onChange(index, { ...part, part_number: e.target.value })}
-          className="bg-black/30 border border-white/10 text-white text-xs sm:text-sm rounded-lg px-2.5 sm:px-3 py-2.5 sm:py-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 transition-all min-h-[44px] sm:min-h-[38px]"
+          className="min-h-11 min-w-0 max-w-full placeholder:text-ink-2 bg-paper-2 border border-line-light text-ink text-xs sm:text-sm rounded-none px-2.5 sm:px-3 py-2.5 sm:py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember transition-colors motion-reduce:transition-none min-h-[44px]"
         />
       </div>
       <button
         type="button"
         onClick={() => onRemove(index)}
-        className="p-2.5 sm:p-2 rounded-lg text-red-400/60 hover:text-red-400 active:text-red-300 hover:bg-red-500/10 active:bg-red-500/20 transition-colors min-h-[44px] sm:min-h-[38px]"
+        className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 p-2.5 sm:p-2 rounded-none text-danger hover:text-danger active:text-danger hover:bg-danger/10 active:bg-danger/10 transition-colors motion-reduce:transition-none min-h-[44px]"
       >
         <Trash2 className="w-4 h-4" />
       </button>
@@ -196,26 +208,27 @@ export default function RepairLogForm({
   
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.2 }}
-      className="rounded-xl border border-amber-500/20 bg-gradient-to-br from-amber-950/30 to-[#040605] overflow-hidden"
+      initial={{ opacity: 1 }}
+      transition={{ duration: 0.15 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="relative min-w-0 rounded-none border border-line-dark bg-surface-1 text-bone overflow-hidden"
     >
+      <FrameTicks />
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-amber-500/10 to-transparent border-b border-amber-500/10">
+      <div className="flex items-center justify-between px-4 py-3 bg-surface-1 border-b border-line-dark">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center">
-            <Wrench className="w-4 h-4 text-amber-400" />
+          <div className="w-8 h-8 rounded-none bg-surface-2 border border-line-dark flex items-center justify-center">
+            <Wrench className="w-4 h-4 text-bone-2" />
           </div>
           <div>
-            <span className="text-sm font-medium text-white">Log Repair</span>
-            <span className="text-xs text-white/50 ml-2">Truck {truckNumber}</span>
+            <span className="type-novel text-xl font-semibold text-bone">Log <em className="type-editorial-alt font-normal">Repair</em></span>
+            <span className="text-xs text-bone-2 ml-2">Truck {truckNumber}</span>
           </div>
         </div>
         <button
           onClick={onCancel}
-          className="p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/5 transition-colors"
+          className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 p-1.5 rounded-none text-bone-2 hover:text-bone hover:bg-surface-2 transition-colors motion-reduce:transition-none"
           aria-label="Close repair form"
         >
           <X className="w-4 h-4" />
@@ -226,30 +239,31 @@ export default function RepairLogForm({
       <AnimatePresence>
         {showSuccess && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            className="absolute inset-0 bg-[#040605]/95 flex items-center justify-center z-10"
+            initial={{ opacity: 1 }}
+      transition={{ duration: 0.15 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 bg-void flex items-center justify-center z-10"
           >
             <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto mb-3">
-                <CheckCircle2 className="w-8 h-8 text-emerald-400" />
+              <div className="w-16 h-16 rounded-none bg-surface-2 flex items-center justify-center mx-auto mb-3">
+                <CheckCircle2 className="w-8 h-8 text-bone-2" />
               </div>
-              <p className="text-lg font-semibold text-white">Repair Logged!</p>
-              <p className="text-sm text-white/50">Maintenance schedule updated</p>
+              <p className="text-lg font-semibold text-bone">Repair Logged!</p>
+              <p className="text-sm text-bone-2">Maintenance schedule updated</p>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
       
       {/* Form */}
-      <form onSubmit={handleSubmit} className="p-3 sm:p-4 space-y-3 sm:space-y-4">
+      <form onSubmit={handleSubmit} className="bg-paper p-4 text-ink sm:p-5 space-y-4">
         {/* Maintenance Type */}
         <div>
-          <label className="block text-[9px] sm:text-[10px] uppercase text-white/40 mb-1.5 sm:mb-2 font-mono font-medium tracking-[0.14em]">
+          <label className="block text-[11px] uppercase font-mono tracking-[0.12em] text-ink-2 mb-1.5 sm:mb-2 font-medium">
             Maintenance Type
           </label>
-          <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
             {(['oil_change', 'tire_rotation', 'tire_replacement', 'repair', 'part_replacement', 'inspection', 'upgrade', 'other'] as MaintenanceType[]).map((type) => {
               const config = MAINTENANCE_TYPE_CONFIG[type];
               const isSelected = maintenanceType === type;
@@ -258,10 +272,10 @@ export default function RepairLogForm({
                   key={type}
                   type="button"
                   onClick={() => setMaintenanceType(type)}
-                  className={`px-1.5 sm:px-2 py-2.5 sm:py-2 rounded-md sm:rounded-lg text-[9px] sm:text-[10px] font-medium transition-all text-center min-h-[36px] sm:min-h-[32px] ${
+                  className={`min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 px-1.5 sm:px-2 py-2.5 sm:py-2 rounded-none text-[11px] font-medium transition-colors motion-reduce:transition-none text-center min-h-[44px] ${
                     isSelected
-                      ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-md'
-                      : 'bg-black/30 border border-white/10 text-white/60 hover:text-white active:text-white hover:border-white/20 active:bg-white/5'
+                      ? 'border border-ember bg-ember/10 text-ember'
+                      : 'bg-paper-2 border border-line-light text-ink-2 hover:text-ink active:text-ink hover:border-line-light active:bg-paper-2'
                   }`}
                 >
                   {config.shortLabel}
@@ -273,7 +287,7 @@ export default function RepairLogForm({
         
         {/* Description */}
         <div>
-          <label className="block text-[10px] uppercase text-white/40 mb-1 font-mono font-medium tracking-[0.14em]">
+          <label className="block text-[11px] uppercase font-mono tracking-[0.12em] text-ink-2 mb-1 font-medium">
             Description *
           </label>
           <textarea
@@ -281,14 +295,14 @@ export default function RepairLogForm({
             onChange={(e) => setDescription(e.target.value)}
             placeholder="What was done? E.g., Replaced front brake pads..."
             rows={2}
-            className="w-full bg-black/30 border border-white/10 text-white text-sm rounded-lg px-3 py-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 transition-all resize-none"
+            className="min-h-11 min-w-0 max-w-full placeholder:text-ink-2 w-full bg-paper-2 border border-line-light text-ink text-sm rounded-none px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember transition-colors motion-reduce:transition-none resize-none"
           />
         </div>
         
         {/* Mileage & Date Row */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 min-[440px]:grid-cols-2 gap-3">
           <div>
-            <label className="block text-[10px] uppercase text-white/40 mb-1 font-mono font-medium tracking-[0.14em]">
+            <label className="block text-[11px] uppercase font-mono tracking-[0.12em] text-ink-2 mb-1 font-medium">
               Mileage at Service *
             </label>
             <div className="relative">
@@ -297,37 +311,38 @@ export default function RepairLogForm({
                 value={mileageAtService}
                 onChange={(e) => setMileageAtService(e.target.value)}
                 placeholder="Current odometer"
-                className="w-full bg-black/30 border border-white/10 text-white text-sm rounded-lg pl-3 pr-10 py-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 transition-all"
+                className="min-h-11 min-w-0 max-w-full placeholder:text-ink-2 w-full bg-paper-2 border border-line-light text-ink text-sm rounded-none pl-3 pr-10 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember transition-colors motion-reduce:transition-none"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-white/30">mi</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-ink-2">mi</span>
             </div>
-            <p className="text-[10px] text-white/30 mt-1">
+            <p className="text-[11px] text-ink-2 mt-1">
               Current: {formatMileage(currentMileage)}
             </p>
           </div>
           <div>
-            <label className="block text-[10px] uppercase text-white/40 mb-1 font-mono font-medium tracking-[0.14em]">
+            <label className="block text-[11px] uppercase font-mono tracking-[0.12em] text-ink-2 mb-1 font-medium">
               Service Date *
             </label>
             <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+              <Calendar aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-2" />
               <input
                 type="date"
                 value={serviceDate}
                 onChange={(e) => setServiceDate(e.target.value)}
-                className="w-full bg-black/30 border border-white/10 text-white text-sm rounded-lg pl-9 pr-3 py-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 transition-all [color-scheme:dark]"
+                className="min-h-11 min-w-0 max-w-full placeholder:text-ink-2 w-full bg-paper-2 border border-line-light text-ink text-sm rounded-none pl-9 pr-9 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember transition-colors motion-reduce:transition-none [color-scheme:light] [&::-webkit-calendar-picker-indicator]:opacity-0"
               />
+              <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
             </div>
           </div>
         </div>
         
         {/* Cost (Optional) */}
         <div>
-          <label className="block text-[10px] uppercase text-white/40 mb-1 font-mono font-medium tracking-[0.14em]">
+          <label className="block text-[11px] uppercase font-mono tracking-[0.12em] text-ink-2 mb-1 font-medium">
             Cost (Optional)
           </label>
           <div className="relative">
-            <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+            <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-2" />
             <input
               type="number"
               step="0.01"
@@ -335,7 +350,7 @@ export default function RepairLogForm({
               value={cost}
               onChange={(e) => setCost(e.target.value)}
               placeholder="0.00"
-              className="w-full bg-black/30 border border-white/10 text-white text-sm rounded-lg pl-9 pr-3 py-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 transition-all"
+              className="min-h-11 min-w-0 max-w-full placeholder:text-ink-2 w-full bg-paper-2 border border-line-light text-ink text-sm rounded-none pl-9 pr-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember transition-colors motion-reduce:transition-none"
             />
           </div>
         </div>
@@ -343,13 +358,13 @@ export default function RepairLogForm({
         {/* Parts Used */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <label className="text-[10px] uppercase text-white/40 font-mono font-medium tracking-[0.14em]">
+            <label className="text-[11px] uppercase font-mono tracking-[0.12em] text-ink-2 font-medium">
               Parts Used (Optional)
             </label>
             <button
               type="button"
               onClick={handleAddPart}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium text-amber-400/80 hover:text-amber-300 hover:bg-amber-500/10 transition-colors"
+              className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 inline-flex items-center gap-1 px-2 py-1 rounded-none text-[11px] font-medium text-ink-2 hover:text-ink-2 hover:bg-paper-2 transition-colors motion-reduce:transition-none"
             >
               <Plus className="w-3 h-3" />
               Add Part
@@ -371,26 +386,26 @@ export default function RepairLogForm({
           )}
           
           {parts.length === 0 && (
-            <div className="rounded-lg border border-dashed border-white/10 p-3 text-center">
-              <Package className="w-5 h-5 text-white/20 mx-auto mb-1" />
-              <p className="text-xs text-white/30">No parts added yet</p>
+            <div className="rounded-none border border-dashed border-line-light p-3 text-center">
+              <Package className="w-5 h-5 text-ink-2 mx-auto mb-1" />
+              <p className="text-xs text-ink-2">No parts added yet</p>
             </div>
           )}
         </div>
         
         {/* Notes */}
         <div>
-          <label className="block text-[10px] uppercase text-white/40 mb-1 font-mono font-medium tracking-[0.14em]">
+          <label className="block text-[11px] uppercase font-mono tracking-[0.12em] text-ink-2 mb-1 font-medium">
             Additional Notes (Optional)
           </label>
           <div className="relative">
-            <FileText className="absolute left-3 top-3 w-4 h-4 text-white/30" />
+            <FileText className="absolute left-3 top-3 w-4 h-4 text-ink-2" />
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Any additional details..."
               rows={2}
-              className="w-full bg-black/30 border border-white/10 text-white text-sm rounded-lg pl-9 pr-3 py-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 transition-all resize-none"
+              className="min-h-11 min-w-0 max-w-full placeholder:text-ink-2 w-full bg-paper-2 border border-line-light text-ink text-sm rounded-none pl-9 pr-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember transition-colors motion-reduce:transition-none resize-none"
             />
           </div>
         </div>
@@ -399,10 +414,11 @@ export default function RepairLogForm({
         <AnimatePresence>
           {error && (
             <motion.div
-              initial={{ opacity: 0, y: -5 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -5 }}
-              className="rounded-lg bg-red-500/10 border border-red-500/20 px-3 py-2 text-xs font-medium text-red-300"
+              initial={{ opacity: 1 }}
+      transition={{ duration: 0.15 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              role="alert" className="rounded-none bg-danger/10 border border-danger/40 px-3 py-2 text-xs font-medium text-danger"
             >
               {error}
             </motion.div>
@@ -414,18 +430,18 @@ export default function RepairLogForm({
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 px-3 sm:px-4 py-3 sm:py-2.5 rounded-lg border border-white/10 text-white/70 text-xs sm:text-sm font-medium hover:bg-white/5 active:bg-white/10 transition-colors min-h-[44px] sm:min-h-[40px]"
+            className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 flex-1 px-3 sm:px-4 py-3 sm:py-2.5 rounded-none border border-line-light text-ink-2 text-xs sm:text-sm font-medium hover:bg-paper-2 active:bg-paper-2 transition-colors motion-reduce:transition-none min-h-[44px]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 px-3 sm:px-4 py-3 sm:py-2.5 text-xs sm:text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-lg hover:shadow-amber-500/20 min-h-[44px] sm:min-h-[40px]"
+            className="cta-ember cta-shape-leaf flex-1 min-h-11 inline-flex items-center justify-center gap-2 border px-4 py-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 disabled:cursor-not-allowed motion-reduce:transform-none"
           >
             {isSubmitting ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin" />
+                <Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 motion-safe:animate-spin" />
                 <span>Saving...</span>
               </>
             ) : (

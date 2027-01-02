@@ -24,10 +24,10 @@ import {
 type DotStatus = "none" | "in_progress" | "pass" | "fail";
 
 const DOT_CLASS: Record<DotStatus, string> = {
-  none: "bg-white/20",
-  in_progress: "bg-amber-400",
-  pass: "bg-emerald-400",
-  fail: "bg-rose-400",
+  none: "bg-bone-3",
+  in_progress: "bg-ember",
+  pass: "bg-verdant-500",
+  fail: "bg-danger",
 };
 
 const DOT_LABEL: Record<DotStatus, string> = {
@@ -83,10 +83,16 @@ export default function SiteConditionsCard({
 
   return (
     <div
-      className="rounded-xl border border-rose-500/15 bg-gradient-to-br from-rose-950/20 to-[#121A15] shadow-[0_1px_2px_rgba(0,0,0,0.3)]"
+      className="relative w-full min-w-0 max-w-[1320px] rounded-none border border-line-dark bg-surface-1 text-bone"
       data-testid="field-audit-site-card"
     >
-      <div className="flex items-center gap-3 p-3.5">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-px text-bone-3">
+        <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+        <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+        <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+        <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+      </span>
+      <div className="flex items-center gap-3 px-5 py-4 sm:px-8">
         <span
           className={`w-2.5 h-2.5 rounded-full shrink-0 ${DOT_CLASS[status]}`}
           title={DOT_LABEL[status]}
@@ -95,26 +101,26 @@ export default function SiteConditionsCard({
         <button
           type="button"
           onClick={() => setUserExpanded(!expanded)}
-          className="flex min-w-0 flex-1 items-center gap-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 rounded-lg"
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-none text-left transition-colors hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none"
           aria-expanded={expanded}
           data-testid="field-audit-site-toggle"
         >
-          <span className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-center shrink-0">
-            <TreePine className="w-4 h-4 text-rose-200/80" aria-hidden />
+          <span className="hidden h-9 w-9 shrink-0 items-center justify-center border border-line-dark bg-void sm:flex">
+            <TreePine className="w-4 h-4 text-bone-2" aria-hidden />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold text-white truncate">
-              Site conditions
+            <span className="type-novel block text-xl leading-tight">
+              Site <span className="type-editorial">conditions</span>
             </span>
-            <span className="block text-[11px] text-white/45 truncate">
+            <span className="mt-1 block text-xs leading-relaxed text-bone-2">
               Work zone · felling site · emergency prep · housekeeping
             </span>
           </span>
-          <span className="text-[11px] font-mono tabular-nums text-white/35 shrink-0">
+          <span className="type-instrument shrink-0 text-bone-2">
             {answered}/{total}
           </span>
           <ChevronDown
-            className={`w-4 h-4 text-white/40 shrink-0 transition-transform ${
+            className={`w-4 h-4 text-bone-2 shrink-0 transition-transform motion-reduce:transition-none ${
               expanded ? "rotate-180" : ""
             }`}
             aria-hidden
@@ -123,7 +129,7 @@ export default function SiteConditionsCard({
       </div>
 
       {expanded && (
-        <div className="px-3.5 pb-3.5">
+        <div className="border-t border-line-dark px-5 py-5 sm:px-8">
           <SubjectChecklist
             auditId={auditId}
             scope={{ kind: "site" }}

@@ -15,6 +15,17 @@ import { cn } from "../../../lib/utils";
 import { usePendingDefects } from "../../../hooks/mechanic/usePendingDefects";
 import type { DefectItem } from "../../../hooks/mechanic/usePendingDefects";
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r" />
+    </span>
+  );
+}
+
 // Format relative time
 function formatRelativeTime(dateStr: string): string {
   const date = new Date(dateStr);
@@ -51,24 +62,26 @@ export default function PendingDefectsWidget() {
   if (error) {
     return (
       <motion.div
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="rounded-xl border border-red-500/30 bg-red-900/10 p-4"
+        initial={{ opacity: 1 }}
+      transition={{ duration: 0.15 }}
+        animate={{ opacity: 1 }}
+        role="alert" className="relative min-w-0 rounded-none border border-danger/40 bg-surface-1 p-4 text-bone"
       >
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-red-500/15 flex items-center justify-center">
-            <AlertTriangle className="w-5 h-5 text-red-400" />
+        <FrameTicks />
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="w-10 h-10 rounded-none bg-danger/10 flex items-center justify-center">
+            <AlertTriangle className="w-5 h-5 text-danger" />
           </div>
-          <div className="flex-1">
-            <h3 className="text-sm font-bold text-red-200">Failed to Load Defects</h3>
-            <p className="text-xs text-red-300/70 mt-0.5">{error}</p>
+          <div className="flex-1 min-w-0 break-words">
+            <h3 className="text-sm font-bold text-danger">Failed to Load Defects</h3>
+            <p className="text-xs text-danger mt-0.5">{error}</p>
           </div>
           <button
             type="button"
             onClick={handleRefresh}
             disabled={refreshing}
             aria-label={refreshing ? "Retrying..." : "Retry loading defects"}
-            className="px-3 py-1.5 text-xs font-medium text-red-200 bg-red-500/20 hover:bg-red-500/30 rounded-lg transition-colors disabled:opacity-50 focus-visible:outline focus-visible:ring-2 focus-visible:ring-red-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+            className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 px-3 py-1.5 text-xs font-medium text-danger bg-danger/10 hover:bg-danger/10 rounded-none transition-colors motion-reduce:transition-none"
           >
             {refreshing ? 'Retrying...' : 'Retry'}
           </button>
@@ -79,14 +92,15 @@ export default function PendingDefectsWidget() {
   
   if (loading) {
     return (
-      <div className="rounded-xl border border-orange-500/15 bg-[#132308]/60 p-4 animate-pulse">
+      <div className="relative rounded-none border border-line-dark bg-surface-1 p-4 text-bone motion-safe:animate-pulse">
+        <FrameTicks />
         <div className="flex items-center gap-2 mb-3">
-          <div className="w-8 h-8 rounded-lg bg-orange-500/20" />
-          <div className="h-4 w-32 bg-white/10 rounded-full" />
+          <div className="w-8 h-8 rounded-none bg-bone/20" />
+          <div className="h-4 w-32 bg-bone/20 rounded-none" />
         </div>
         <div className="space-y-2">
-          <div className="h-12 rounded-lg bg-white/5" />
-          <div className="h-12 rounded-lg bg-white/5" />
+          <div className="h-12 rounded-none bg-bone/15" />
+          <div className="h-12 rounded-none bg-bone/15" />
         </div>
       </div>
     );
@@ -96,17 +110,19 @@ export default function PendingDefectsWidget() {
   if (!summary || summary.total === 0) {
     return (
       <motion.div
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="rounded-xl border border-emerald-500/20 bg-emerald-900/10 p-4"
+        initial={{ opacity: 1 }}
+      transition={{ duration: 0.15 }}
+        animate={{ opacity: 1 }}
+        className="relative rounded-none border border-line-dark bg-surface-1 p-4 text-bone"
       >
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+        <FrameTicks />
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="w-10 h-10 rounded-none bg-surface-2 flex items-center justify-center">
+            <CheckCircle2 className="w-5 h-5 text-bone-2" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-emerald-200">All Clear!</h3>
-            <p className="text-xs text-emerald-300/50">No pending defects in the last 7 days</p>
+            <h3 className="type-novel text-lg font-semibold text-bone"><span aria-hidden="true" className="mr-2 inline-block h-2 w-2 rounded-full bg-verdant-500" />All Clear!</h3>
+            <p className="text-xs text-bone-2">No pending defects in the last 7 days</p>
           </div>
         </div>
       </motion.div>
@@ -115,30 +131,32 @@ export default function PendingDefectsWidget() {
   
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 1 }}
+      transition={{ duration: 0.15 }}
+      animate={{ opacity: 1 }}
       className={cn(
-        "rounded-xl border p-4 transition-colors",
+        "relative min-w-0 rounded-none border bg-surface-1 p-4 text-bone transition-colors motion-reduce:transition-none",
         hasCritical 
-          ? "border-red-500/30 bg-gradient-to-br from-red-900/20 to-[#132308]"
-          : "border-orange-500/20 bg-gradient-to-br from-[#132308] to-[#0B100D]"
+          ? "border-danger/40"
+          : "border-line-dark"
       )}
     >
+      <FrameTicks />
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <div className={cn(
-            "w-8 h-8 rounded-lg flex items-center justify-center",
-            hasCritical ? "bg-red-500/20" : "bg-orange-500/20"
+            "w-8 h-8 rounded-none flex items-center justify-center",
+            hasCritical ? "bg-danger/10" : "bg-surface-2"
           )}>
             <AlertTriangle className={cn(
               "w-4 h-4",
-              hasCritical ? "text-red-400" : "text-orange-400"
+              hasCritical ? "text-danger" : "text-bone-2"
             )} />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-white/90">Pending Defects</h3>
-            <p className="text-[10px] text-white/40">Last 7 days</p>
+            <h3 className="type-novel text-xl font-semibold text-bone">Pending <em className="type-editorial-alt font-normal">Defects</em></h3>
+            <p className="text-[11px] text-bone-2">Last 7 days</p>
           </div>
         </div>
         
@@ -147,27 +165,27 @@ export default function PendingDefectsWidget() {
           onClick={handleRefresh}
           disabled={refreshing}
           aria-label={refreshing ? "Refreshing defects" : "Refresh pending defects"}
-          className="p-1.5 rounded-lg hover:bg-white/5 transition-colors focus-visible:outline focus-visible:ring-2 focus-visible:ring-orange-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+          className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 p-1.5 rounded-none hover:bg-surface-2 transition-colors motion-reduce:transition-none"
         >
           <RefreshCw className={cn(
-            "w-3.5 h-3.5 text-white/40 hover:text-white/60",
-            refreshing && "animate-spin"
+            "w-3.5 h-3.5 text-bone-2 hover:text-bone-2",
+            refreshing && "motion-safe:animate-spin"
           )} aria-hidden />
         </button>
       </div>
       
       {/* Summary Badges */}
-      <div className="flex gap-2 mb-3">
+      <div className="flex flex-wrap gap-2 mb-3 font-mono">
         {summary.critical > 0 && (
-          <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-red-500/15 border border-red-500/30">
-            <div className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
-            <span className="text-[10px] font-bold text-red-300">{summary.critical} Critical</span>
+          <div className="flex items-center gap-1.5 px-2 py-1 rounded-none bg-danger/10 border border-danger/40">
+            <div className="w-1.5 h-1.5 rounded-full bg-danger" />
+            <span className="text-[11px] font-bold text-danger">{summary.critical} Critical</span>
           </div>
         )}
         {summary.warning > 0 && (
-          <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20">
-            <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-            <span className="text-[10px] font-bold text-amber-300">{summary.warning} Warning</span>
+          <div className="flex items-center gap-1.5 px-2 py-1 rounded-none bg-surface-2 border border-line-dark">
+            <div className="w-1.5 h-1.5 rounded-full bg-ember" />
+            <span className="text-[11px] font-bold text-bone-2">{summary.warning} Warning</span>
           </div>
         )}
       </div>
@@ -175,47 +193,47 @@ export default function PendingDefectsWidget() {
       {/* Defect Items */}
       <div className="space-y-1.5 mb-3">
         <AnimatePresence mode="popLayout">
-          {summary.items.map((item: DefectItem, idx: number) => (
+          {summary.items.map((item: DefectItem) => (
             <motion.div
               key={item.id}
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 8 }}
-              transition={{ delay: idx * 0.05 }}
+              initial={{ opacity: 1 }}
+      transition={{ duration: 0.15 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               className={cn(
-                "flex items-center gap-2 p-2 rounded-lg border transition-colors",
+                "flex min-w-0 items-start gap-3 p-3 rounded-none border transition-colors motion-reduce:transition-none",
                 item.severity === 'critical'
-                  ? "bg-red-500/5 border-red-500/20 hover:border-red-500/40"
-                  : "bg-amber-500/5 border-amber-500/15 hover:border-amber-500/30"
+                  ? "bg-surface-2 border-danger/40 hover:border-danger"
+                  : "bg-surface-2 border-line-dark hover:border-line-dark"
               )}
             >
               <div className={cn(
-                "w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0",
-                item.severity === 'critical' ? "bg-red-500/15" : "bg-amber-500/10"
+                "w-6 h-6 rounded-none flex items-center justify-center flex-shrink-0",
+                item.severity === 'critical' ? "bg-danger/10" : "bg-surface-2"
               )}>
                 <Wrench className={cn(
                   "w-3 h-3",
-                  item.severity === 'critical' ? "text-red-400" : "text-amber-400"
+                  item.severity === 'critical' ? "text-danger" : "text-bone-2"
                 )} />
               </div>
               
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-semibold text-white/90 truncate">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs font-semibold text-bone-2 truncate">
                     {item.source === 'dvir' ? `Truck ${item.truck_number}` : item.equipment_type}
                   </span>
                   {item.severity === 'critical' && (
-                    <span className="px-1 py-0.5 text-[8px] font-bold uppercase bg-red-500/20 text-red-300 rounded">
+                    <span className="px-1 py-0.5 text-[11px] font-bold uppercase font-mono tracking-[0.12em] bg-danger/10 text-danger rounded-none">
                       Critical
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-1 text-[10px] text-white/40">
+                <div className="flex flex-wrap items-center gap-1 text-[11px] text-bone-2">
                   <span className="truncate">{item.defect_items.slice(0, 2).join(', ')}</span>
                   {item.defect_items.length > 2 && (
-                    <span className="text-white/30">+{item.defect_items.length - 2}</span>
+                    <span className="text-bone-2">+{item.defect_items.length - 2}</span>
                   )}
-                  <span className="text-white/20 mx-0.5">•</span>
+                  <span className="text-bone-2 mx-0.5">•</span>
                   <span>{formatRelativeTime(item.reported_at)}</span>
                 </div>
               </div>
@@ -230,12 +248,12 @@ export default function PendingDefectsWidget() {
           type="button"
           onClick={() => navigate('/mechanic/equipment-logs')}
           aria-label={`View all ${summary.total} defects in equipment logs`}
-          className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors group focus-visible:outline focus-visible:ring-2 focus-visible:ring-orange-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B100D]"
+          className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50 w-full flex items-center justify-center gap-1.5 py-2 rounded-none bg-surface-2 hover:bg-surface-2 transition-colors motion-reduce:transition-none group"
         >
-          <span className="text-xs font-medium text-white/60 group-hover:text-white/80">
+          <span className="text-xs font-medium text-bone-2 group-hover:text-bone-2">
             View all {summary.total} defects
           </span>
-          <ChevronRight className="w-3.5 h-3.5 text-white/40 group-hover:text-white/60 group-hover:translate-x-0.5 transition-all" aria-hidden />
+          <ChevronRight className="w-3.5 h-3.5 text-bone-2 group-hover:text-bone-2 motion-safe:group-hover:translate-x-0.5 transition-colors motion-reduce:transition-none" aria-hidden />
         </button>
       )}
     </motion.div>

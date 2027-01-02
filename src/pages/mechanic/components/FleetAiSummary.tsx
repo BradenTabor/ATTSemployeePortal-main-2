@@ -1,12 +1,11 @@
 /**
  * Fleet AI Summary Component
  * 
- * Premium AI-themed fleet maintenance overview optimized for mobile.
- * Compact design with vibrant colors and smooth animations.
+ * Fleet maintenance overview with mobile-ready priority rows and AI summaries.
  */
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { 
   Sparkles, 
   Loader2, 
@@ -33,6 +32,17 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../../lib/supabaseClient';
 import { logger } from '../../../lib/logger';
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] text-bone-2">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 // =============================================================================
 // ANIMATED AI TEXT
 // =============================================================================
@@ -40,7 +50,7 @@ import { logger } from '../../../lib/logger';
 function AnimatedAiText({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
     <span className={`relative inline-flex ${className}`}>
-      <span className="bg-gradient-to-r from-lime-200 via-lime-400 to-glacier-300 bg-clip-text text-transparent font-semibold italic font-display">
+      <span className="type-editorial text-inherit">
         {children}
       </span>
     </span>
@@ -165,6 +175,7 @@ async function generateAiSummary(truckNumber: string, forceRegenerate = false): 
 // =============================================================================
 
 export default function FleetAiSummary() {
+  const reduceMotion = useReducedMotion();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(true);
   const [schedules, setSchedules] = useState<MaintenanceSchedule[]>([]);
@@ -306,28 +317,23 @@ export default function FleetAiSummary() {
   }, []);
 
   return (
-    <div className="relative overflow-hidden">
+    <div className="mx-auto w-full min-w-0 max-w-[1320px]">
       {/* Container */}
-      <div className="relative rounded-leaf border border-bone-50/[0.1] bg-ink-900/80 overflow-hidden shadow-slab">
-        <div aria-hidden className="vein absolute inset-x-0 top-0" />
-        {/* Ambient glow */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-16 -left-16 w-48 h-48 bg-verdant-500/15 rounded-full blur-[60px]" />
-          <div className="absolute -bottom-16 -right-16 w-48 h-48 bg-lime-400/10 rounded-full blur-[60px]" />
-        </div>
+      <div className="relative border border-line-dark bg-surface-1 overflow-hidden">
+        <FrameTicks />
         
         {/* Header - Compact */}
-        <div className="relative flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border-b border-white/10">
+        <div className="relative flex items-center justify-between gap-3 px-5 py-4 sm:px-8 border-b border-line-dark">
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-leaf-sm bg-[linear-gradient(135deg,#F4F7F2_0%,#D2FFA3_100%)] flex items-center justify-center shadow-[0_2px_6px_rgba(0,0,0,0.5)]">
-              <Brain className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-ink-950" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center">
+              <Brain className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-bone-2" />
             </div>
             <div>
-              <h3 className="font-display text-lg sm:text-xl font-light text-bone-50 flex items-center gap-1.5">
+              <h3 className="type-novel flex items-center gap-1.5 text-2xl text-bone">
                 Fleet <AnimatedAiText>AI</AnimatedAiText>
               </h3>
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-bone-400 flex items-center gap-1">
-                <Zap className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-lime-400" />
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-bone-3 flex items-center gap-1">
+                <Zap className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-bone-2" />
                 <span className="hidden sm:inline">Maintenance tracking</span>
                 <span className="sm:hidden">Tracking</span>
               </p>
@@ -336,10 +342,10 @@ export default function FleetAiSummary() {
           <button
             type="button"
             onClick={toggleInfo}
-            className={`p-2 sm:p-2.5 rounded-lg sm:rounded-xl transition-all ${
+            className={`min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember p-2 sm:p-2.5   transition-colors motion-reduce:transition-none ${
               showInfo 
-                ? 'bg-verdant-500/25 text-lime-200' 
-                : 'bg-white/5 text-white/50 hover:bg-white/10 hover:text-lime-200 active:bg-verdant-500/20'
+                ? 'border border-ember bg-ember/10 text-ember'
+                : 'border border-line-dark bg-void text-bone-2 hover:bg-surface-2'
             }`}
             aria-label={showInfo ? 'Hide info' : 'Show info'}
             aria-expanded={showInfo}
@@ -351,23 +357,23 @@ export default function FleetAiSummary() {
         {/* Info Panel */}
         <AnimatePresence>
           {showInfo && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.2 }}
+            <motion.div key="fleet-info"
+              initial={reduceMotion ? false : { height: 0, opacity: 0 }}
+              animate={reduceMotion ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
+              exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0.1 : 0.2 }}
               className="overflow-hidden"
             >
-              <div className="px-3 sm:px-4 py-3 bg-verdant-500/10 border-b border-bone-50/[0.06]">
+              <div className="px-5 sm:px-8 py-4 bg-blueprint/10 border-b border-line-dark">
                 <div className="flex items-start gap-2.5">
-                  <Sparkles className="w-4 h-4 text-lime-300 mt-0.5 flex-shrink-0" />
-                  <div className="text-xs sm:text-sm text-white/70 space-y-1.5">
-                    <p className="font-semibold text-white">
+                  <Sparkles className="w-4 h-4 text-bone-2 mt-0.5 flex-shrink-0" />
+                  <div className="text-xs sm:text-sm text-bone-2 space-y-1.5">
+                    <p className="font-semibold text-bone">
                       How does Fleet <AnimatedAiText className="text-xs sm:text-sm">AI</AnimatedAiText> work?
                     </p>
                     <p className="leading-relaxed">
                       Analyzes DVIR data to track maintenance. 
-                      <span className="text-lime-300 font-medium"> Tap any truck</span> to generate an 
+                      <span className="text-bone-2 font-medium"> Tap any truck</span> to generate an
                       <AnimatedAiText className="text-xs sm:text-sm mx-1">AI</AnimatedAiText> summary.
                     </p>
                   </div>
@@ -378,20 +384,21 @@ export default function FleetAiSummary() {
         </AnimatePresence>
 
         {/* Content */}
-        <div className="relative p-3 sm:p-4">
+        <div className="relative space-y-4 px-5 py-5 sm:px-8">
           {/* Loading */}
           {isLoading && (
-            <div className="flex items-center justify-center gap-2 py-8">
-              <Loader2 className="w-5 h-5 text-lime-300 animate-spin" />
-              <span className="text-sm text-bone-300">Loading...</span>
+            <div role="status" className="space-y-4 border border-line-dark bg-void p-5">
+              <div aria-hidden="true" className="grid grid-cols-3 gap-2 motion-safe:animate-pulse"><div className="h-16 bg-bone/20" /><div className="h-16 bg-bone/10" /><div className="h-16 bg-bone/20" /></div>
+              <Loader2 className="w-5 h-5 text-bone-2 animate-spin motion-reduce:animate-none" />
+              <span className="text-sm text-bone-2">Loading...</span>
             </div>
           )}
 
           {/* Error */}
           {error && !isLoading && (
-            <div className="rounded-lg bg-red-600/20 border border-red-500/30 p-3 text-center">
-              <AlertTriangle className="w-5 h-5 text-red-400 mx-auto mb-1" />
-              <p className="text-xs text-red-300">{error}</p>
+            <div role="alert" className="bg-danger/10 border border-danger/50 p-3 text-center">
+              <AlertTriangle className="w-5 h-5 text-danger mx-auto mb-1" />
+              <p className="text-xs text-danger">{error}</p>
             </div>
           )}
 
@@ -402,40 +409,40 @@ export default function FleetAiSummary() {
               <div className="grid grid-cols-3 gap-2">
                 {/* Overdue */}
                 <motion.div 
-                  className="relative rounded-leaf-sm overflow-hidden"
-                  whileTap={{ scale: 0.98 }}
+                  className="relative overflow-hidden"
+                  whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                 >
-                  <div className="absolute inset-0 border border-red-400/30 bg-red-500/[0.12] rounded-leaf-sm" />
+                  <div className="absolute inset-0 border border-line-light bg-paper" />
                   <div className="relative p-2 sm:p-3 text-center">
-                    <AlertCircle className="w-4 h-4 text-red-300 mx-auto mb-1" />
-                    <div className="font-display text-2xl sm:text-3xl font-light tabular-nums text-red-200">{fleetStats.overdueCount}</div>
-                    <div className="font-mono text-[9px] text-bone-400 uppercase tracking-[0.18em]">Overdue</div>
+                    <AlertCircle className="w-4 h-4 text-[#A92B32] mx-auto mb-1" />
+                    <div className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#A92B32]">{fleetStats.overdueCount}</div>
+                    <div className="font-mono text-[11px] text-ink-2 uppercase tracking-[0.18em]">Overdue</div>
                   </div>
                 </motion.div>
 
                 {/* Due Soon */}
                 <motion.div 
-                  className="relative rounded-leaf-sm overflow-hidden"
-                  whileTap={{ scale: 0.98 }}
+                  className="relative overflow-hidden"
+                  whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                 >
-                  <div className="absolute inset-0 border border-sap-400/30 bg-sap-400/[0.12] rounded-leaf-sm" />
+                  <div className="absolute inset-0 border border-line-light bg-paper" />
                   <div className="relative p-2 sm:p-3 text-center">
-                    <Timer className="w-4 h-4 text-sap-300 mx-auto mb-1" />
-                    <div className="font-display text-2xl sm:text-3xl font-light tabular-nums text-sap-200">{fleetStats.dueSoonCount}</div>
-                    <div className="font-mono text-[9px] text-bone-400 uppercase tracking-[0.18em]">Soon</div>
+                    <Timer className="w-4 h-4 text-ink mx-auto mb-1" />
+                    <div className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-ink">{fleetStats.dueSoonCount}</div>
+                    <div className="font-mono text-[11px] text-ink-2 uppercase tracking-[0.18em]">Soon</div>
                   </div>
                 </motion.div>
 
                 {/* Healthy */}
                 <motion.div 
-                  className="relative rounded-leaf-sm overflow-hidden"
-                  whileTap={{ scale: 0.98 }}
+                  className="relative overflow-hidden"
+                  whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                 >
-                  <div className="absolute inset-0 border border-verdant-400/30 bg-verdant-500/[0.12] rounded-leaf-sm" />
+                  <div className="absolute inset-0 border border-line-light bg-paper" />
                   <div className="relative p-2 sm:p-3 text-center">
-                    <Shield className="w-4 h-4 text-verdant-300 mx-auto mb-1" />
-                    <div className="font-display text-2xl sm:text-3xl font-light tabular-nums text-verdant-200">{fleetStats.healthyCount}</div>
-                    <div className="font-mono text-[9px] text-bone-400 uppercase tracking-[0.18em]">OK</div>
+                    <span className="mx-auto mb-1 flex items-center justify-center gap-1.5"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-verdant-500" /><Shield className="h-4 w-4 text-ink-2" /></span>
+                    <div className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-ink">{fleetStats.healthyCount}</div>
+                    <div className="font-mono text-[11px] text-ink-2 uppercase tracking-[0.18em]">OK</div>
                   </div>
                 </motion.div>
               </div>
@@ -443,31 +450,32 @@ export default function FleetAiSummary() {
               {/* Priority Trucks - Compact */}
               {fleetStats.priorityTrucks.length > 0 ? (
                 <div className="space-y-2">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-bone-400 flex items-center gap-1.5">
-                    <Sparkles className="w-3 h-3 text-lime-300" />
-                    Tap truck for <AnimatedAiText className="text-[10px]">AI</AnimatedAiText> summary
+                  <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-bone-3 flex items-center gap-1.5">
+                    <Sparkles className="w-3 h-3 text-bone-2" />
+                    Tap truck for <AnimatedAiText className="font-mono text-[11px]">AI</AnimatedAiText> summary
                   </p>
                   <div className="space-y-1.5">
                     {fleetStats.priorityTrucks.map((truck) => (
                       <div key={truck.truckNumber}>
                         <motion.button
                           onClick={() => handleTruckSelect(truck.truckNumber)}
-                          className={`w-full flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-leaf-sm border transition-all text-left ${
+                          aria-expanded={selectedTruck === truck.truckNumber}
+                          className={`min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember w-full flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3  border transition-colors motion-reduce:transition-none text-left ${
                             selectedTruck === truck.truckNumber
-                              ? 'bg-verdant-500/15 border-lime-400/50'
+                              ? 'bg-ember/10 border-ember text-ember'
                               : truck.urgency === 'overdue'
-                              ? 'bg-ink-950/60 border-red-400/25 active:bg-red-500/10'
-                              : 'bg-ink-950/60 border-sap-400/25 active:bg-sap-400/10'
+                              ? 'bg-void border-line-dark text-bone hover:bg-surface-2'
+                              : 'bg-void border-line-dark text-bone hover:bg-surface-2'
                           }`}
-                          whileTap={{ scale: 0.98 }}
+                          whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                         >
                           {/* Icon */}
-                          <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                          <div className={`w-8 h-8 sm:w-9 sm:h-9  flex items-center justify-center flex-shrink-0 ${
                             selectedTruck === truck.truckNumber
-                              ? 'bg-[linear-gradient(135deg,#F4F7F2_0%,#D2FFA3_100%)] text-ink-950'
+                              ? 'border border-ember bg-ember/10 text-ember'
                               : truck.urgency === 'overdue' 
-                              ? 'bg-red-500/20 text-red-200 border border-red-400/30' 
-                              : 'bg-sap-400/20 text-sap-200 border border-sap-400/30'
+                              ? 'bg-void text-danger border border-line-dark'
+                              : 'bg-void text-bone-2 border border-line-dark'
                           }`}>
                             <Truck className="w-4 h-4" />
                           </div>
@@ -475,79 +483,79 @@ export default function FleetAiSummary() {
                           {/* Content */}
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="font-mono text-sm font-semibold text-bone-50">{truck.truckNumber}</span>
-                              <span className={`text-[9px] uppercase font-bold px-1.5 py-0.5 rounded ${
+                              <span className="font-mono text-sm font-semibold text-inherit break-all">{truck.truckNumber}</span>
+                              <span className={`font-mono text-[11px] uppercase font-bold px-1.5 py-0.5  ${
                                 truck.urgency === 'overdue'
-                                  ? 'bg-red-500/20 text-red-200'
-                                  : 'bg-sap-400/20 text-sap-200'
+                                  ? 'border border-danger/50 text-danger'
+                                  : 'border border-line-dark text-bone-2'
                               }`}>
                                 {truck.urgency === 'overdue' ? 'Overdue' : 'Soon'}
                               </span>
                               {truck.aiSummary && (
-                                <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-verdant-500/25 text-lime-200">
-                                  <AnimatedAiText className="text-[9px]">AI</AnimatedAiText>
+                                <span className="font-mono text-[11px] uppercase font-bold px-1.5 py-0.5 border border-line-dark text-bone-2">
+                                  <AnimatedAiText className="font-mono text-[11px]">AI</AnimatedAiText>
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center gap-1 mt-0.5 text-[10px] text-white/60">
+                            <div className="flex flex-wrap items-center gap-1 mt-0.5 font-mono text-[11px] text-bone-2">
                               {truck.issues.map((issue, idx) => (
                                 <span key={idx} className="flex items-center gap-0.5">
-                                  {issue === 'Oil' && <Droplet className="w-2.5 h-2.5 text-glacier-300" />}
-                                  {issue === 'Rotation' && <RefreshCw className="w-2.5 h-2.5 text-lime-300" />}
-                                  {issue === 'Tires' && <Circle className="w-2.5 h-2.5 text-bone-300" />}
+                                  {issue === 'Oil' && <Droplet className="w-2.5 h-2.5 text-bone-2" />}
+                                  {issue === 'Rotation' && <RefreshCw className="w-2.5 h-2.5 text-bone-2" />}
+                                  {issue === 'Tires' && <Circle className="w-2.5 h-2.5 text-bone-2" />}
                                   {issue}
-                                  {idx < truck.issues.length - 1 && <span className="text-white/30 mx-0.5">·</span>}
+                                  {idx < truck.issues.length - 1 && <span className="text-bone-3 mx-0.5">·</span>}
                                 </span>
                               ))}
                             </div>
                           </div>
                           
                           {/* Chevron */}
-                          <ChevronDown className={`w-4 h-4 flex-shrink-0 transition-transform ${
-                            selectedTruck === truck.truckNumber ? 'rotate-180 text-lime-300' : 'text-bone-500'
+                          <ChevronDown className={`w-4 h-4 flex-shrink-0 transition-transform motion-reduce:transition-none ${
+                            selectedTruck === truck.truckNumber ? 'rotate-180 text-bone-2' : 'text-bone0'
                           }`} />
                         </motion.button>
                         
                         {/* AI Summary Panel - Compact */}
                         <AnimatePresence>
                           {selectedTruck === truck.truckNumber && (
-                            <motion.div
-                              initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: 'auto', opacity: 1 }}
-                              exit={{ height: 0, opacity: 0 }}
-                              transition={{ duration: 0.2 }}
+                            <motion.div key={truck.truckNumber}
+                              initial={reduceMotion ? false : { height: 0, opacity: 0 }}
+                              animate={reduceMotion ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
+                              exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                              transition={{ duration: reduceMotion ? 0.1 : 0.2 }}
                               className="overflow-hidden"
                             >
-                              <div className="mt-1.5 rounded-leaf-sm border border-verdant-400/30 bg-verdant-500/10 p-3 sm:p-4">
+                              <div className="mt-1.5 border border-line-light bg-paper p-3 text-ink [--canopy-disabled-text:#6A6966] sm:p-4">
                                 {/* Header */}
-                                <div className="flex items-center justify-between mb-2.5">
+                                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                                   <div className="flex items-center gap-2">
-                                    <Sparkles className="w-4 h-4 text-lime-300" />
-                                    <span className="text-xs font-bold text-white">
+                                    <Sparkles className="w-4 h-4 text-ink-2" />
+                                    <span className="text-xs font-bold text-ink">
                                       <AnimatedAiText className="text-xs">AI</AnimatedAiText> Summary
                                     </span>
                                   </div>
                                   {currentSummary && (
                                     <div className="flex items-center gap-1.5">
-                                      <span className="font-mono text-[10px] text-bone-400">
+                                      <span className="font-mono text-[11px] text-ink-2">
                                         {formatTimeAgo(currentSummary.generated_at)}
                                       </span>
                                       <button
                                         type="button"
                                         onClick={handleCopy}
                                         aria-label={copied ? "Copied" : "Copy summary"}
-                                        className="p-1.5 rounded-md bg-white/5 text-white/50 hover:text-lime-200 active:bg-verdant-500/20 focus-visible:outline focus-visible:ring-2 focus-visible:ring-verdant-400/50 focus-visible:ring-offset-1"
+                                        className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember p-1.5 bg-paper-2 text-ink-2 hover:text-ink-2 active:bg-paper-2 focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-1"
                                       >
-                                        {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden /> : <Copy className="w-3.5 h-3.5" aria-hidden />}
+                                        {copied ? <Check className="w-3.5 h-3.5 text-ink-2" aria-hidden /> : <Copy className="w-3.5 h-3.5" aria-hidden />}
                                       </button>
                                       <button
                                         type="button"
                                         onClick={() => handleGenerateSummary(true)}
                                         disabled={isGenerating}
                                         aria-label={isGenerating ? "Regenerating summary" : "Regenerate summary"}
-                                        className="p-1.5 rounded-md bg-white/5 text-white/50 hover:text-lime-200 active:bg-verdant-500/20 disabled:opacity-50 focus-visible:outline focus-visible:ring-2 focus-visible:ring-verdant-400/50 focus-visible:ring-offset-1"
+                                        className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember p-1.5 bg-paper-2 text-ink-2 hover:text-ink-2 active:bg-paper-2 disabled:border-dashed disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-1"
                                       >
-                                        <RefreshCw className={`w-3.5 h-3.5 ${isGenerating ? 'animate-spin' : ''}`} aria-hidden />
+                                        <RefreshCw className={`w-3.5 h-3.5 ${isGenerating ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden />
                                       </button>
                                     </div>
                                   )}
@@ -556,15 +564,15 @@ export default function FleetAiSummary() {
                                 {/* States */}
                                 {isGenerating && (
                                   <div className="flex items-center gap-2 py-2">
-                                    <Loader2 className="w-4 h-4 text-lime-300 animate-spin" />
-                                    <span className="text-xs text-bone-300">Generating...</span>
+                                    <Loader2 className="w-4 h-4 text-ink-2 animate-spin motion-reduce:animate-none" />
+                                    <span className="text-xs text-ink-2">Generating...</span>
                                   </div>
                                 )}
                                 
                                 {summaryError && !isGenerating && (
-                                  <div className="rounded-md bg-red-500/20 border border-red-500/30 p-2 text-xs text-red-300 flex items-center justify-between">
+                                  <div role="alert" className="bg-danger/10 border border-danger/50 p-2 text-xs text-[#A92B32] flex items-center justify-between">
                                     <span>{summaryError}</span>
-                                    <button type="button" onClick={() => handleGenerateSummary(true)} aria-label="Retry generating summary" className="text-red-400 underline ml-2 focus-visible:outline focus-visible:ring-2 focus-visible:ring-red-400/50 focus-visible:ring-offset-1 rounded">
+                                    <button type="button" onClick={() => handleGenerateSummary(true)} aria-label="Retry generating summary" className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember text-[#A92B32] underline ml-2 focus-visible:ring-2 focus-visible:ring-red-400/50 focus-visible:ring-offset-1">
                                       Retry
                                     </button>
                                   </div>
@@ -572,8 +580,8 @@ export default function FleetAiSummary() {
                                 
                                 {currentSummary && !isGenerating && !summaryError && (
                                   <div className="relative pl-3">
-                                    <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-gradient-to-b from-lime-300 via-verdant-400 to-glacier-400 rounded-full" />
-                                    <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
+                                    <div className="absolute left-0 top-0 bottom-0 w-px bg-ink/20" />
+                                    <p className="max-w-[68ch] break-words text-xs sm:text-sm text-ink leading-relaxed">
                                       {currentSummary.summary}
                                     </p>
                                   </div>
@@ -583,8 +591,8 @@ export default function FleetAiSummary() {
                                   <div className="text-center py-2">
                                     <motion.button
                                       onClick={() => handleGenerateSummary(false)}
-                                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-leaf-sm bg-[linear-gradient(135deg,#F4F7F2_0%,#D2FFA3_100%)] text-ink-950 font-mono text-[10px] uppercase tracking-[0.16em] font-semibold shadow-[0_2px_6px_rgba(0,0,0,0.5)]"
-                                      whileTap={{ scale: 0.95 }}
+                                      className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember inline-flex items-center gap-1.5 border border-ember bg-ember px-4 py-2 text-void hover:bg-ember/90 font-mono text-[11px] uppercase tracking-[0.16em] font-semibold"
+                                      whileTap={reduceMotion ? undefined : { scale: 0.95 }}
                                     >
                                       <Sparkles className="w-3.5 h-3.5" />
                                       Generate <AnimatedAiText className="text-xs">AI</AnimatedAiText> Summary
@@ -597,7 +605,7 @@ export default function FleetAiSummary() {
                                   type="button"
                                   onClick={() => navigate(`/mechanic/parts-repairs?truck=${encodeURIComponent(truck.truckNumber)}`)}
                                   aria-label={`View details and log repairs for truck ${truck.truckNumber}`}
-                                  className="mt-2.5 pt-2.5 border-t border-bone-50/[0.08] text-xs text-lime-300 hover:text-lime-200 flex items-center gap-1 w-full focus-visible:outline focus-visible:ring-2 focus-visible:ring-verdant-400/50 focus-visible:ring-offset-1 rounded"
+                                  className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember mt-2.5 pt-2.5 border-t border-line-light text-xs text-ink-2 hover:text-ink-2 flex items-center gap-1 w-full focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-1"
                                 >
                                   <Wrench className="w-3 h-3" aria-hidden />
                                   View details & log repairs
@@ -612,15 +620,15 @@ export default function FleetAiSummary() {
                   </div>
                 </div>
               ) : fleetStats.totalTrucks > 0 ? (
-                <div className="rounded-lg sm:rounded-xl bg-emerald-600/20 border border-emerald-500/30 p-4 text-center">
-                  <CheckCircle2 className="w-6 h-6 text-emerald-400 mx-auto mb-1" />
-                  <p className="text-sm font-bold text-emerald-200">All healthy!</p>
-                  <p className="text-xs text-emerald-300/60">No maintenance needed</p>
+                <div className="border border-line-dark bg-void p-5 text-center">
+                  <CheckCircle2 className="w-6 h-6 text-bone-2 mx-auto mb-1" />
+                  <p className="flex items-center justify-center gap-2 text-sm font-bold text-bone"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-verdant-500" />All healthy!</p>
+                  <p className="text-xs text-bone-2">No maintenance needed</p>
                 </div>
               ) : (
-                <div className="rounded-lg sm:rounded-xl bg-white/5 border border-white/10 p-4 text-center">
-                  <Wrench className="w-6 h-6 text-white/30 mx-auto mb-1" />
-                  <p className="text-sm text-white/50">No trucks yet</p>
+                <div className="border border-line-dark bg-void p-5 text-center">
+                  <Wrench className="w-6 h-6 text-bone-3 mx-auto mb-1" />
+                  <p className="text-sm text-bone-3">No trucks yet</p>
                 </div>
               )}
 
@@ -628,8 +636,8 @@ export default function FleetAiSummary() {
               {fleetStats.totalTrucks > 0 && (
                 <motion.button
                   onClick={() => navigate('/mechanic/parts-repairs')}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-leaf-sm bg-ink-950/60 border border-bone-50/[0.1] text-bone-100 font-mono text-[10px] uppercase tracking-[0.18em] hover:border-lime-400/50 hover:bg-ink-900/80 transition-colors"
-                  whileTap={{ scale: 0.98 }}
+                  className="min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-void border border-line-dark text-bone-2 font-mono text-[11px] uppercase tracking-[0.18em] hover:border-line-dark hover:bg-surface-1 transition-colors motion-reduce:transition-none"
+                  whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                 >
                   <Wrench className="w-4 h-4" />
                   View All {fleetStats.totalTrucks} Trucks
