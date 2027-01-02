@@ -395,8 +395,10 @@ export function StepReview({
     if (filledSpans.length > 0) completedSections++;
     if (form.employeeSignature.trim() || form.employeeSignaturePath) completedSections++;
     
-    const completionPercent =
-      typeof progress === "number" && Number.isFinite(progress)
+    const isSubmitted = form.status === "completed";
+    const completionPercent = isSubmitted
+      ? 100
+      : typeof progress === "number" && Number.isFinite(progress)
         ? Math.round(progress)
         : Math.round((completedSections / 6) * 100);
     
@@ -407,7 +409,7 @@ export function StepReview({
       jobsCount,
       spansCount: filledSpans.length,
       completionPercent,
-      isComplete: completedSections >= 5 && (form.employeeSignature.trim() || !!form.employeeSignaturePath),
+      isComplete: isSubmitted || (completedSections >= 5 && (form.employeeSignature.trim() || !!form.employeeSignaturePath)),
     };
   }, [form, weatherLabels, filledSpans, progress, requiredPpe.length]);
 
@@ -494,7 +496,7 @@ export function StepReview({
               </div>
             )}
             <span className="text-sm font-semibold text-bone">
-              {completionStats.isComplete ? "Ready to Submit" : "JSA Progress"}
+              {form.status === "completed" ? "Submitted — Complete" : completionStats.isComplete ? "Ready to Submit" : "JSA Progress"}
             </span>
           </div>
           <span className="font-mono text-lg font-medium tabular-nums text-bone">
@@ -541,7 +543,7 @@ export function StepReview({
               className="flex items-start gap-1.5 text-sm text-bone-2"
             >
               <Shield className="w-3.5 h-3.5" />
-              All required sections complete. Sign below to finalize.
+              {form.status === "completed" ? "This JSA has been submitted and is complete. Editing updates the submitted record." : "All required sections complete. Sign below to finalize."}
             </motion.p>
           ) : (
             <motion.p

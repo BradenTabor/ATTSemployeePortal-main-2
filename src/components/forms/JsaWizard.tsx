@@ -277,9 +277,8 @@ export function JsaWizard({
       <div ref={contentRef} className="relative z-0 min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-void" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
         <div className="mx-auto max-w-2xl px-3 py-4 sm:px-6 sm:py-6">
           {banner != null && <div className="mb-3 flex justify-end">{banner}</div>}
-          <AnimatePresence mode="wait" custom={direction}>
-            <motion.div key={currentStep} custom={direction} variants={slideVariants} initial="enter" animate="center" exit="exit"
-              transition={{ x: { duration: reduceMotion ? 0 : 0.25, ease: "easeOut" }, opacity: { duration: 0.15 } }}>
+          <motion.div key={currentStep} custom={direction} variants={slideVariants} initial="enter" animate="center"
+            transition={{ x: { duration: reduceMotion ? 0 : 0.25, ease: "easeOut" }, opacity: { duration: 0.15 } }}>
               <div className="relative mb-4 border border-line-light bg-[var(--paper)] p-4 text-ink sm:mb-6 sm:p-5">
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-ink">
                   <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
@@ -291,8 +290,7 @@ export function JsaWizard({
                 <h2 className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em] sm:text-3xl">{currentStepData?.title}</h2>
               </div>
               {children}
-            </motion.div>
-          </AnimatePresence>
+          </motion.div>
         </div>
       </div>
 

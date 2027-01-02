@@ -363,9 +363,11 @@ async function main() {
     try {
       let seqN = 0;
       const seqStart = Date.now();
+      const seqTimes = [];
       const seqShot = async () => {
-        const elapsed = ((Date.now() - seqStart) / 1000).toFixed(1);
-        await page.evaluate((t) => { window.__seqTimes = window.__seqTimes || []; window.__seqTimes.push(Number(t)); }, elapsed).catch(() => {});
+        const elapsedNum = (Date.now() - seqStart) / 1000;
+        const elapsed = elapsedNum.toFixed(3);
+        seqTimes.push(Number(elapsedNum.toFixed(3)));
         await page.evaluate((label) => {
           let el = document.getElementById('__seq_hud');
           if (!el) {
@@ -384,57 +386,75 @@ async function main() {
       await page.evaluate(() => window.scrollTo(0, 380)).catch(() => {}); await sleep(350); await seqShot();
       await page.evaluate(() => window.scrollTo(0, 0)).catch(() => {}); await sleep(250); await seqShot();
       await page.goto(BASE + '/forms', { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
-      await sleep(350); await seqShot();
-      await sleep(900); await seqShot();
+      await seqShot(); await sleep(150); await seqShot(); await sleep(300); await seqShot(); await sleep(700); await seqShot();
       const search = page.locator('input[type="search"], input[placeholder*="Search" i]').first();
       if (await search.count() && await search.isVisible().catch(() => false)) {
         await search.click({ timeout: 2500 }).catch(() => {});
         await page.keyboard.type('safe', { delay: 45 }).catch(() => {});
-        await sleep(150); await seqShot();
-        await sleep(550); await seqShot();
+        await seqShot(); await sleep(120); await seqShot(); await sleep(300); await seqShot(); await sleep(600); await seqShot();
         await page.keyboard.type('ty', { delay: 45 }).catch(() => {});
-        await sleep(150); await seqShot();
-        await sleep(550); await seqShot();
+        await seqShot(); await sleep(120); await seqShot(); await sleep(350); await seqShot();
         await search.fill('').catch(() => {});
-        await sleep(300); await seqShot();
+        await seqShot(); await sleep(300); await seqShot();
       }
       await page.goto(BASE + '/forms/jsa', { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
-      await sleep(1000); await seqShot();
+      await seqShot(); await sleep(150); await seqShot(); await sleep(350); await seqShot();
+      const restoreBtn = page.locator('[aria-label="Restore draft"]').first();
+      if (await restoreBtn.count() && await restoreBtn.isVisible().catch(() => false)) {
+        await restoreBtn.click({ timeout: 2500 }).catch(() => {});
+        await sleep(150); await seqShot();
+        const contBtn = page.getByRole('button', { name: /^Continue$/ }).first();
+        if (await contBtn.count() && await contBtn.isVisible().catch(() => false)) {
+          await contBtn.click({ timeout: 2500 }).catch(() => {});
+        }
+        await sleep(150); await seqShot();
+        await sleep(450); await seqShot();
+      } else {
+        await sleep(400); await seqShot(); await sleep(400); await seqShot();
+      }
+      // Satisfy the required work-location field so stepper navigation can advance
+      const locInput = page.locator('input[placeholder="Street, city, project"]').first();
+      if (await locInput.count() && await locInput.isVisible().catch(() => false)) {
+        await locInput.fill('Design QA Site').catch(() => {});
+        await sleep(200); await seqShot();
+      }
       for (const n of [2, 4, 6]) {
         const btn = page.locator(`[data-testid="jsa-step-${n}"]`).first();
         if (await btn.count() && await btn.isVisible().catch(() => false)) {
           await btn.click({ timeout: 2500 }).catch(() => {});
-          await sleep(150); await seqShot();
-          await sleep(550); await seqShot();
+          await seqShot(); await sleep(120); await seqShot(); await sleep(150); await seqShot(); await sleep(400); await seqShot();
         }
       }
-      // Timestamped contact sheet: 6 frames (load → loaded → typed → JSA top → step2 150ms → review)
+      // Timestamped contact sheets: dense ms burst frames around route loads, typing and step changes
       try {
         const sharp = (await import('sharp')).default;
-        const times = await page.evaluate(() => window.__seqTimes || []);
-        const picks = [3, 4, 5, 10, 11, 16];
-        const tileW = 640, tileH = 400, labelH = 30, gap = 10, cols = 3, rows = 2;
-        const W = cols * tileW + (cols - 1) * gap;
-        const H = rows * (tileH + labelH) + (rows - 1) * gap;
-        const composites = [];
-        for (let k = 0; k < picks.length; k++) {
-          const idx = picks[k];
-          const f = path.join(OUT, 'motion', `motion-seq-${String(idx).padStart(2, '0')}.jpg`);
-          try {
-            await sharp(f).metadata();
-          } catch { continue; }
-          const img = await sharp(f).resize(tileW, tileH, { fit: 'cover' }).toBuffer();
-          const x = (k % cols) * (tileW + gap);
-          const y = Math.floor(k / cols) * (tileH + labelH + gap);
-          const t = typeof times[idx] === 'number' ? times[idx].toFixed(1) : '?';
-          const svg = `<svg width="${tileW}" height="${labelH}" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#080b09"/><rect x="1" y="1" width="${tileW - 2}" height="${labelH - 2}" fill="none" stroke="#FF3D00" stroke-width="1"/><text x="10" y="21" font-family="ui-monospace,monospace" font-size="16" font-weight="700" fill="#F4F7F2">SEQ ${String(idx).padStart(2, '0')} · +${t}s</text></svg>`;
-          composites.push({ input: Buffer.from(svg), left: x, top: y }, { input: img, left: x, top: y + labelH });
-        }
-        if (composites.length) {
-          const sheetFile = path.join(OUT, 'motion', 'seq-contact-sheet.jpg');
-          await sharp({ create: { width: W, height: H, channels: 3, background: '#080b09' } }).composite(composites).jpeg({ quality: 88 }).toFile(sheetFile);
-          summary.files.push(path.relative(OUT, sheetFile));
-        }
+        const times = seqTimes;
+        try { await (await import('node:fs/promises')).writeFile(path.join(OUT, 'motion', 'seq-times.json'), JSON.stringify(times)); } catch { /* ignore */ }
+        const buildSheet = async (name, picks, cols, tileW, tileH) => {
+          const labelH = 30, gap = 10, rows = Math.ceil(picks.length / cols);
+          const W = cols * tileW + (cols - 1) * gap;
+          const H = rows * (tileH + labelH) + (rows - 1) * gap;
+          const composites = [];
+          for (let k = 0; k < picks.length; k++) {
+            const idx = picks[k];
+            const f = path.join(OUT, 'motion', `motion-seq-${String(idx).padStart(2, '0')}.jpg`);
+            try { await sharp(f).metadata(); } catch { continue; }
+            const img = await sharp(f).resize(tileW, tileH, { fit: 'cover' }).toBuffer();
+            const x = (k % cols) * (tileW + gap);
+            const y = Math.floor(k / cols) * (tileH + labelH + gap);
+            const t = typeof times[idx] === 'number' ? times[idx].toFixed(3) : '?';
+            const dt = k > 0 && typeof times[idx] === 'number' && typeof times[picks[k - 1]] === 'number' ? ` · Δ+${(times[idx] - times[picks[k - 1]]).toFixed(3)}s` : '';
+            const svg = `<svg width="${tileW}" height="${labelH}" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#080b09"/><rect x="1" y="1" width="${tileW - 2}" height="${labelH - 2}" fill="none" stroke="#FF3D00" stroke-width="1"/><text x="10" y="21" font-family="ui-monospace,monospace" font-size="15" font-weight="700" fill="#F4F7F2">SEQ ${String(idx).padStart(2, '0')} · +${t}s${dt}</text></svg>`;
+            composites.push({ input: Buffer.from(svg), left: x, top: y }, { input: img, left: x, top: y + labelH });
+          }
+          if (!composites.length) return;
+          const file = path.join(OUT, 'motion', name);
+          await sharp({ create: { width: W, height: H, channels: 3, background: '#080b09' } }).composite(composites).jpeg({ quality: 88 }).toFile(file);
+          summary.files.push(path.relative(OUT, file));
+        };
+        await buildSheet('seq-contact-sheet.jpg', [3, 6, 9, 17, 22, 31], 3, 640, 400);
+        await buildSheet('seq-search-sheet.jpg', [6, 7, 8, 9, 10, 11, 12, 13], 4, 480, 300);
+        await buildSheet('seq-transition-sheet.jpg', [21, 22, 23, 26, 28, 29, 30, 31], 4, 480, 300);
       } catch { /* ignore contact sheet */ }
     } catch { /* ignore interaction sequence */ }
     const state = await ctx.storageState();

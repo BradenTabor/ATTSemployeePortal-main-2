@@ -90,10 +90,15 @@ function pickCandidateImages() {
   if (reduced.length) picked.push(reduced[0]);
   const seqMotion = motion.filter((p) => /motion-seq-/.test(path.basename(p)));
   if (seqMotion.length) {
-    const sheet = motion.find((p) => /seq-contact-sheet/.test(path.basename(p)));
-    if (sheet) picked.push(sheet);
-    if (seqMotion.length >= 12) {
-      // Frames 4/5 = loaded → typed; 10/11 = JSA top → step 2 (150ms apart); last = review
+    for (const re of [/seq-contact-sheet/, /seq-search-sheet/, /seq-transition-sheet/]) {
+      const sheet = motion.find((p) => re.test(path.basename(p)));
+      if (sheet) picked.push(sheet);
+    }
+    if (seqMotion.length >= 24) {
+      // Dense ms burst: JSA route load (16-19), step-2 click (20-23)
+      const idxs = [22, 26, 28, 31];
+      picked.push(...idxs.map((i) => seqMotion[i]).filter(Boolean));
+    } else if (seqMotion.length >= 12) {
       const idxs = [4, 5, 10, 11, seqMotion.length - 1];
       picked.push(...idxs.map((i) => seqMotion[i]).filter(Boolean));
     } else {
