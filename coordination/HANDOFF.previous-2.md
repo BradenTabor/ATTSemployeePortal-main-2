@@ -17,9 +17,9 @@ Done:
 Running: none
 Needs the owner: none
 Next 3 actions:
-  1. swarm inspect 1798848070080-766dbf1c --results
-  2. swarm "describe the goal in one sentence"
-  3. swarm status
+  1. swarm integrate 1798848402879-04f2e040 --queue
+  2. swarm inspect 1798848070080-766dbf1c --results
+  3. swarm "describe the goal in one sentence"
 Rules:
   - Route cheapest first: Haiku (anthropic), Cursor, Codex; Claude only after two failures; Hermes only for research; OpenRouter only for non-sensitive bookkeeping.
   - Never merge to main, deploy, raise a spend cap or add a paid service without the owner's explicit OK.
@@ -30,4 +30,4 @@ Rules:
 
 Pending approvals: none
 
-Generated at: 2027-01-02T00:06:05.888Z
+Generated at: 2027-01-02T00:16:00.446Z
