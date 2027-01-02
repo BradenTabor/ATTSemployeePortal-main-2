@@ -29,6 +29,17 @@ interface SubjectsTrayProps {
   crewId: string | null;
 }
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-50">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 export default function SubjectsTray({ auditId, crewId }: SubjectsTrayProps) {
   const { data: configItems = [], isLoading: configLoading } =
     useAuditChecklistItems();
@@ -137,21 +148,27 @@ export default function SubjectsTray({ auditId, crewId }: SubjectsTrayProps) {
   if (configLoading || subjectsLoading) {
     return (
       <div
-        className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-8"
+        className="relative flex min-w-0 flex-col items-start gap-4 rounded-none border border-line-dark bg-surface-1 p-5"
         data-testid="field-audit-subjects-loading"
       >
-        <Loader2 className="w-4 h-4 text-rose-300 animate-spin" aria-hidden />
-        <span className="text-sm text-white/60">Loading checklist…</span>
+        <FrameTicks />
+        <Loader2 className="w-4 h-4 text-bone-2 animate-spin motion-reduce:animate-none" aria-hidden />
+        <span className="text-sm text-bone-2">Loading checklist…</span>
+        <div aria-hidden="true" className="w-full space-y-3">
+          <div className="h-12 border border-line-dark bg-bone/10" />
+          <div className="h-12 border border-line-dark bg-bone/10" />
+          <div className="h-12 border border-line-dark bg-bone/10" />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4" data-testid="field-audit-subjects-tray">
+    <div className="min-w-0 space-y-5" data-testid="field-audit-subjects-tray">
       {/* Audit-wide site checks — bound to the audit, not a person or unit. */}
       <div className="flex items-center gap-2">
-        <MapPinned className="w-4 h-4 text-rose-300/80" aria-hidden />
-        <h3 className="text-sm font-semibold text-white">Site</h3>
+        <MapPinned className="w-4 h-4 text-bone-2" aria-hidden />
+        <h3 className="type-novel text-xl text-bone">Site</h3>
       </div>
       <SiteConditionsCard
         auditId={auditId}
@@ -166,9 +183,9 @@ export default function SubjectsTray({ auditId, crewId }: SubjectsTrayProps) {
       />
 
       <div className="flex items-center gap-2 pt-1">
-        <Users className="w-4 h-4 text-rose-300/80" aria-hidden />
-        <h3 className="text-sm font-semibold text-white">Subjects</h3>
-        <span className="text-[11px] font-mono tabular-nums text-white/35">
+        <Users className="w-4 h-4 text-bone-2" aria-hidden />
+        <h3 className="type-novel text-xl text-bone">Subjects</h3>
+        <span className="border border-line-dark px-2 py-1 text-[11px] font-mono tabular-nums text-bone-2">
           {subjects.length}
         </span>
       </div>
@@ -183,9 +200,9 @@ export default function SubjectsTray({ auditId, crewId }: SubjectsTrayProps) {
       />
 
       {subjects.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-white/15 bg-white/[0.01] px-4 py-6 text-center">
-          <p className="text-sm text-white/55">No subjects yet.</p>
-          <p className="mt-1 text-xs text-white/35">
+        <div className="rounded-none border border-dashed border-line-dark bg-void px-4 py-6 text-left">
+          <p className="text-sm font-medium text-bone">No subjects yet.</p>
+          <p className="mt-2 max-w-prose text-sm leading-relaxed text-bone-2">
             Add the equipment and crew you&apos;re auditing to start their Pass /
             Fail checks.
           </p>

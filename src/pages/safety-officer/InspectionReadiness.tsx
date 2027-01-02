@@ -8,7 +8,6 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Check, X, AlertTriangle, Loader2, FileDown, ClipboardCheck } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { supabase } from "../../lib/supabaseClient";
-import { glass } from "../../lib/glass";
 import type { jsPDF as JsPDFType } from "jspdf";
 import { toZonedTime } from "date-fns-tz";
 
@@ -28,9 +27,20 @@ function getTodayStr(): string {
 }
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 8 },
+  hidden: { opacity: 1, y: 8 },
   visible: { opacity: 1, y: 0 },
 };
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-bone-3">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 export default function InspectionReadiness() {
   const [generating, setGenerating] = useState(false);
@@ -195,8 +205,22 @@ export default function InspectionReadiness() {
   if (isLoading) {
     return (
       <DashboardLayout title="Inspection Readiness">
-        <div className="max-w-3xl mx-auto flex items-center justify-center min-h-[40vh]" aria-busy="true" aria-live="polite">
-          <Loader2 className="w-8 h-8 animate-spin text-rose-400" aria-hidden />
+        <div className="mx-auto w-full max-w-[1320px] px-5 pb-20 sm:px-8" aria-busy="true" aria-live="polite">
+          <div className="relative space-y-5 border border-line-dark bg-surface-1 p-5 sm:p-6">
+            <FrameTicks />
+            <div className="flex items-center gap-3 text-bone-2">
+              <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden />
+              <span className="type-instrument">Loading checklist…</span>
+            </div>
+            <div aria-hidden="true" className="space-y-px bg-line-dark">
+              {[0, 1, 2].map((row) => (
+                <div key={row} className="space-y-3 bg-surface-2 p-5">
+                  <div className="h-4 w-3/4 bg-bone/20" />
+                  <div className="h-3 w-1/2 bg-bone/10" />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </DashboardLayout>
     );
@@ -204,72 +228,71 @@ export default function InspectionReadiness() {
 
   return (
     <DashboardLayout title="Inspection Readiness">
-      <div className="max-w-3xl mx-auto pb-20">
-        <p className="text-xs font-medium text-rose-200/60 uppercase mb-1.5 font-mono font-medium tracking-[0.14em]" aria-hidden>
-          Live checklist
+      <div className="mx-auto w-full min-w-0 max-w-[1320px] px-5 pb-20 text-bone sm:px-8">
+        <p className="type-novel mb-3 text-[clamp(1.75rem,4vw,2.5rem)]" aria-hidden>
+          Live <span className="type-editorial-alt">checklist</span>
         </p>
-        <p className="text-sm text-white/70 leading-relaxed mb-4 max-w-[60ch]">
+        <p className="mb-6 max-w-[60ch] text-sm leading-relaxed text-bone-2">
           OSHA inspection preparedness from live data. Verify 300A posting and electrical qualifications manually.
         </p>
 
-        {/* Summary pills — inline dense strip */}
+        {/* Neutral status ledger; verdant is reserved for the pass dot. */}
         <div
-          className="flex items-center gap-3 mb-4"
+          className="relative mb-6 grid grid-cols-3 border border-line-dark bg-surface-1"
           role="status"
           aria-live="polite"
           aria-label={`Checklist summary: ${summary.compliant} compliant, ${summary.warning} to verify, ${summary.nonCompliant} need attention`}
         >
-          <span className="inline-flex items-center gap-1.5 text-sm font-mono tabular-nums text-emerald-400">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden />
+          <FrameTicks />
+          <span className="flex min-w-0 flex-wrap items-center gap-2 border-r border-line-dark p-3 font-mono text-xl tabular-nums text-bone sm:p-5 sm:text-3xl">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-verdant-500" aria-hidden />
             {summary.compliant}
-            <span className="text-[10px] uppercase text-white/40 font-sans font-mono font-medium tracking-[0.14em]">pass</span>
+            <span className="type-instrument w-full text-bone-2">pass</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 text-sm font-mono tabular-nums text-amber-400">
-            <span className="w-2 h-2 rounded-full bg-amber-400" aria-hidden />
+          <span className="flex min-w-0 flex-wrap items-center gap-2 border-r border-line-dark p-3 font-mono text-xl tabular-nums text-bone sm:p-5 sm:text-3xl">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-ember" aria-hidden />
             {summary.warning}
-            <span className="text-[10px] uppercase text-white/40 font-sans font-mono font-medium tracking-[0.14em]">verify</span>
+            <span className="type-instrument w-full text-bone-2">verify</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 text-sm font-mono tabular-nums text-rose-400">
-            <span className="w-2 h-2 rounded-full bg-rose-400" aria-hidden />
+          <span className="flex min-w-0 flex-wrap items-center gap-2 p-3 font-mono text-xl tabular-nums text-bone sm:p-5 sm:text-3xl">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-danger" aria-hidden />
             {summary.nonCompliant}
-            <span className="text-[10px] uppercase text-white/40 font-sans font-mono font-medium tracking-[0.14em]">action</span>
+            <span className="type-instrument w-full text-bone-2">action</span>
           </span>
         </div>
 
         {/* Checklist */}
-        <div className={`${glass.card} overflow-hidden`}>
-          <div className="px-3 py-2.5 border-b border-white/[0.06] flex items-center gap-2">
-            <ClipboardCheck className="w-4 h-4 text-rose-400 flex-shrink-0" aria-hidden />
-            <span className="text-xs font-medium text-white/80 uppercase font-mono font-medium tracking-[0.14em]">Checklist</span>
+        <div className="relative min-w-0 rounded-none border border-line-dark bg-surface-1">
+          <FrameTicks />
+          <div className="flex items-center gap-2 border-b border-line-dark px-4 py-4 sm:px-5">
+            <ClipboardCheck className="h-4 w-4 shrink-0 text-bone-2" aria-hidden />
+            <span className="type-instrument text-bone-2">Checklist</span>
           </div>
-          <ul className="divide-y divide-white/[0.04]" aria-label="Inspection readiness checklist">
+          <ul className="divide-y divide-line-light bg-paper text-ink" aria-label="Inspection readiness checklist">
             {items.map((item, index) => (
               <motion.li
                 key={item.id}
                 variants={shouldReduceMotion ? {} : itemVariants}
-                initial="hidden"
+                initial={shouldReduceMotion ? false : "hidden"}
                 animate="visible"
-                transition={{ duration: 0.2, delay: Math.min(index * 0.04, 0.24) }}
-                className={`flex items-start gap-2.5 px-3 py-2.5 transition-colors duration-150 ${
-                  item.status === "compliant"
-                    ? "bg-green-950/20 border-l-2 border-emerald-500/40"
-                    : item.status === "non-compliant"
-                      ? "bg-rose-950/20 border-l-2 border-rose-500/40"
-                      : "bg-amber-950/15 border-l-2 border-amber-500/30"
-                }`}
+                transition={{ duration: shouldReduceMotion ? 0.1 : 0.2, delay: shouldReduceMotion ? 0 : Math.min(index * 0.04, 0.24) }}
+                className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:flex-row sm:gap-4 sm:px-5"
               >
-                <span className="flex-shrink-0 mt-0.5" aria-hidden>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-none border border-line-light" aria-hidden>
                   {item.status === "compliant" ? (
-                    <Check className="w-4 h-4 text-emerald-400" strokeWidth={2} />
+                    <span className="relative">
+                      <Check className="h-4 w-4 text-ink" strokeWidth={2} />
+                      <span className="absolute -right-2 -top-1 h-1.5 w-1.5 rounded-full bg-verdant-500" />
+                    </span>
                   ) : item.status === "non-compliant" ? (
-                    <X className="w-4 h-4 text-rose-400" strokeWidth={2} />
+                    <X className="h-4 w-4 text-danger" strokeWidth={2} />
                   ) : (
-                    <AlertTriangle className="w-4 h-4 text-amber-400" strokeWidth={2} />
+                    <AlertTriangle className="h-4 w-4 text-ink-2" strokeWidth={2} />
                   )}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium text-white leading-tight">{item.label}</div>
-                  <div className="text-xs text-white/50 mt-0.5 leading-relaxed font-mono">{item.detail}</div>
+                  <div className="break-words text-base font-medium leading-snug text-ink">{item.label}</div>
+                  <div className="mt-2 break-words font-mono text-[11px] leading-relaxed text-ink-2">{item.detail}</div>
                 </div>
               </motion.li>
             ))}
@@ -277,17 +300,17 @@ export default function InspectionReadiness() {
         </div>
 
         {/* CTA */}
-        <div className="mt-4">
+        <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line-dark pt-5">
           <button
             type="button"
             onClick={generatePdf}
             disabled={generating}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-xl bg-rose-600/20 border border-rose-500/25 text-rose-300 font-medium hover:bg-rose-600/30 hover:border-rose-500/35 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-150"
+            className="cta-ember cta-shape-leaf inline-flex min-h-11 w-full items-center justify-center gap-2 border px-5 py-3 text-sm font-semibold transition-colors duration-150 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:border-dashed motion-reduce:transition-none sm:w-auto"
             aria-busy={generating}
             aria-live="polite"
           >
             {generating ? (
-              <Loader2 className="w-5 h-5 animate-spin" aria-hidden />
+              <Loader2 className="w-5 h-5 animate-spin motion-reduce:animate-none" aria-hidden />
             ) : (
               <FileDown className="w-5 h-5" aria-hidden />
             )}

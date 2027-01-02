@@ -11,6 +11,17 @@ import {
 } from "../../hooks/useCertifications";
 import { useUserQuery } from "../../hooks/queries/useUsersQuery";
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 type ChecklistState = Record<
   string,
   { item_id: string; item_name: string; passed: boolean; notes: string }[]
@@ -86,8 +97,11 @@ export default function PracticalEvaluation() {
 
   if (!cert) {
     return (
-      <DashboardLayout title="Practical Evaluation">
-        <div className="mx-auto max-w-lg rounded-xl border border-white/10 bg-white/5 p-6 text-center text-gray-400">
+      <DashboardLayout title="Practical Evaluation" pageHeading>
+        <div className="mx-auto max-w-[1320px] border border-line-dark bg-surface-1 px-5 py-6 text-bone-2 sm:px-8">
+          <header className="relative border-b border-line-dark pb-5">
+            <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-bone">Practical <span className="type-editorial-alt">evaluation</span></h1>
+          </header>
           {types === undefined ? "Loading…" : "Certification not found."}
         </div>
       </DashboardLayout>
@@ -96,9 +110,12 @@ export default function PracticalEvaluation() {
 
   if (canEvalLoading || templatesLoading) {
     return (
-      <DashboardLayout title={`${cert.name} — Practical`}>
-        <div className="mx-auto max-w-lg rounded-xl border border-white/10 bg-white/5 p-6 text-center text-gray-400">
-          Loading…
+      <DashboardLayout pageHeading title={`${cert.name} — Practical`}>
+        <div className="mx-auto max-w-[1320px] border border-line-dark bg-surface-1 px-5 py-6 text-bone-2 sm:px-8">
+          <header className="relative border-b border-line-dark pb-5">
+            <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-bone">Practical <span className="type-editorial-alt">evaluation</span></h1>
+          </header>
+          <p className="pt-4">Loading…</p>
         </div>
       </DashboardLayout>
     );
@@ -106,12 +123,15 @@ export default function PracticalEvaluation() {
 
   if (!canEval) {
     return (
-      <DashboardLayout title={`${cert.name} — Practical`}>
-        <div className="mx-auto max-w-lg space-y-4 rounded-xl border border-white/10 bg-white/5 p-6 text-center">
-          <p className="text-amber-400">You are not authorized to perform this evaluation.</p>
+      <DashboardLayout pageHeading title={`${cert.name} — Practical`}>
+        <div className="mx-auto max-w-[1320px] space-y-4 border border-line-dark bg-surface-1 px-5 py-6 text-bone sm:px-8">
+          <header className="relative border-b border-line-dark pb-5">
+            <h1 className="type-novel text-[clamp(2rem,5vw,4rem)] text-bone">Practical <span className="type-editorial-alt">evaluation</span></h1>
+          </header>
+          <p className="text-bone-2">You are not authorized to perform this evaluation.</p>
           <Link
             to="/admin/certifications"
-            className="inline-block rounded-lg bg-amber-500/20 px-4 py-2 text-sm font-medium text-amber-400 hover:bg-amber-500/30"
+            className="inline-flex min-h-11 items-center rounded-none border border-line-dark bg-surface-2 px-4 py-2 text-sm font-medium text-bone-2 hover:bg-surface-2"
           >
             Back to Certifications
           </Link>
@@ -123,22 +143,28 @@ export default function PracticalEvaluation() {
   const cats = (templates ?? []).sort((a, b) => a.category_order - b.category_order);
 
   return (
-    <DashboardLayout title={`${cert.name} — Practical`}>
-      <div className="mx-auto max-w-2xl space-y-6 px-4">
-        <p className="text-sm text-gray-400">
+    <DashboardLayout pageHeading title={`${cert.name} — Practical`}>
+      <div className="mx-auto w-full max-w-[1320px] space-y-6 px-5 pb-8 sm:px-8">
+        <header className="relative border border-line-dark bg-surface-1 p-5 text-bone sm:p-8">
+          <FrameTicks />
+          <p className="type-instrument mb-3 text-bone-2">Certification / {cert.name}</p>
+          <h1 className="type-novel text-[clamp(2rem,5vw,4rem)]">Practical <span className="type-editorial-alt">evaluation</span></h1>
+        </header>
+        <p className="text-sm text-bone-2">
           Evaluating {evaluatee?.full_name ?? "Unknown"} for {cert.name}.
         </p>
 
         {cats.map((t) => (
-          <section key={t.id} className="rounded-xl border border-white/10 bg-white/5 p-4">
-            <h3 className="mb-3 text-sm font-semibold text-white">{t.category_name.replace(/_/g, " ")}</h3>
+          <section key={t.id} className="relative border border-line-light bg-paper p-5 text-ink sm:p-6">
+            <FrameTicks />
+            <h3 className="type-instrument mb-4 text-ink">{t.category_name.replace(/_/g, " ")}</h3>
             <div className="space-y-2 sm:space-y-2">
               {(checklist[t.category_name] ?? initialChecklist[t.category_name] ?? []).map((it, idx) => (
                 <div
                   key={it.item_id}
-                  className="flex flex-col gap-2 rounded-lg border border-white/10 bg-black/20 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:py-2"
+                  className="flex flex-col gap-2 rounded-none border border-line-light bg-paper px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:py-2"
                 >
-                  <span className="min-w-0 text-sm text-white sm:flex-1" id={`label-${t.category_name}-${it.item_id}`}>
+                  <span className="min-w-0 text-base text-ink sm:flex-1" id={`label-${t.category_name}-${it.item_id}`}>
                     {it.item_name}
                   </span>
                   <fieldset
@@ -148,7 +174,7 @@ export default function PracticalEvaluation() {
                     <legend className="sr-only">
                       {it.item_name}: Pass or Fail
                     </legend>
-                    <label className="flex min-h-[44px] min-w-[72px] cursor-pointer items-center justify-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-3 py-2 text-xs transition-colors hover:bg-white/10 has-[:checked]:border-emerald-500/50 has-[:checked]:bg-emerald-500/20 sm:min-h-0 sm:min-w-0 sm:justify-start">
+                    <label className="flex min-h-[44px] min-w-[72px] cursor-pointer items-center justify-center gap-1.5 rounded-none border border-line-light bg-paper px-3 py-2 text-sm text-ink transition-colors hover:border-ember has-[:checked]:border-ember has-[:checked]:bg-ember/10 has-[:checked]:text-ember has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ember">
                       <input
                         type="radio"
                         name={`${t.category_name}-${it.item_id}`}
@@ -159,7 +185,7 @@ export default function PracticalEvaluation() {
                       />
                       Pass
                     </label>
-                    <label className="flex min-h-[44px] min-w-[72px] cursor-pointer items-center justify-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-3 py-2 text-xs transition-colors hover:bg-white/10 has-[:checked]:border-red-500/50 has-[:checked]:bg-red-500/20 sm:min-h-0 sm:min-w-0 sm:justify-start">
+                    <label className="flex min-h-[44px] min-w-[72px] cursor-pointer items-center justify-center gap-1.5 rounded-none border border-line-light bg-paper px-3 py-2 text-sm text-ink transition-colors hover:border-ember has-[:checked]:border-ember has-[:checked]:bg-ember/10 has-[:checked]:text-ember has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ember">
                       <input
                         type="radio"
                         name={`${t.category_name}-${it.item_id}`}
@@ -178,11 +204,11 @@ export default function PracticalEvaluation() {
         ))}
 
         <div>
-          <label className="mb-1 block text-sm text-gray-400">Evaluator notes</label>
+          <label className="mb-1 block type-instrument text-bone-2">Evaluator notes</label>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm text-white placeholder-gray-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+            className="w-full rounded-none border border-line-light bg-paper px-4 py-3 text-base text-ink placeholder:text-ink-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
             rows={3}
             placeholder="Optional"
           />
@@ -193,13 +219,13 @@ export default function PracticalEvaluation() {
             type="button"
             onClick={handleSubmit}
             disabled={submitEval.isPending}
-            className="min-h-[44px] rounded-lg bg-amber-500/20 px-4 py-3 text-sm font-medium text-amber-400 hover:bg-amber-500/30 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+            className="cta-ember cta-shape-leaf min-h-[44px] border px-5 py-3 text-sm font-semibold disabled:border-dashed disabled:border-line-dark disabled:bg-surface-2 disabled:text-bone-2 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
           >
             {submitEval.isPending ? "Submitting…" : "Submit evaluation"}
           </button>
           <Link
             to="/admin/certifications"
-            className="flex min-h-[44px] items-center rounded-lg bg-white/10 px-4 py-3 text-sm text-gray-300 hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+            className="flex min-h-[44px] items-center rounded-none border border-line-dark bg-surface-2 px-4 py-3 text-sm text-gray-300 hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
           >
             Cancel
           </Link>

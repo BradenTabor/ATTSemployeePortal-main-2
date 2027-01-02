@@ -122,7 +122,7 @@ export default function ChecklistRow({
   };
 
   return (
-    <div className="rounded-xl border border-white/[0.07] bg-white/[0.015] px-3.5 py-3">
+    <div className="min-w-0 rounded-none border border-line-light bg-paper px-4 py-4 text-ink [--canopy-disabled-text:var(--ink-2)] [--line-dark:var(--line-light)]">
       {/* Phones: label above a full-width P/F/NA row so the text never wraps
           one word per line beside the buttons. sm+: label left, buttons right. */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
@@ -135,16 +135,16 @@ export default function ChecklistRow({
               onBlur={() => onCustomLabelBlur?.()}
               placeholder="Custom item label"
               aria-label="Custom item label"
-              className="w-full rounded-lg bg-white/[0.03] border border-white/10 px-2.5 py-1.5 text-sm text-white placeholder-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 focus:border-rose-400/40"
+              className="min-h-11 w-full rounded-none border border-line-light bg-paper-2 px-3 py-2.5 text-sm text-ink placeholder:text-ink-2 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember focus:border-ember"
             />
           ) : (
-            <p id={labelId} className="text-sm text-white/90 leading-snug">
+            <p id={labelId} className="break-words text-sm font-medium leading-relaxed text-ink">
               {label}
             </p>
           )}
           {standardRef && (
             <span
-              className="mt-1 inline-flex items-center gap-1 rounded-md bg-white/[0.04] border border-white/[0.06] px-1.5 py-0.5 text-[10px] font-mono text-white/45"
+              className="mt-2 inline-flex max-w-full items-start gap-1.5 break-words rounded-none border border-line-light bg-paper-2 px-2 py-1 font-mono text-[11px] text-ink-2"
               title={standardRef}
             >
               <Info className="w-3 h-3" aria-hidden />
@@ -155,7 +155,7 @@ export default function ChecklistRow({
 
         <div className="flex items-center gap-2 shrink-0">
           {saving && (
-            <Loader2 className="w-3.5 h-3.5 text-white/40 animate-spin" aria-hidden />
+            <Loader2 className="w-3.5 h-3.5 shrink-0 text-ink-2 animate-spin motion-reduce:animate-none" aria-hidden />
           )}
           <ChecklistTriState
             value={value}
@@ -168,7 +168,7 @@ export default function ChecklistRow({
               type="button"
               onClick={onRemoveAdHoc}
               aria-label="Remove custom item"
-              className="rounded-lg p-1.5 text-white/40 hover:text-rose-300 hover:bg-rose-500/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-none border border-line-light p-2 text-ink-2 hover:border-danger hover:text-danger transition-colors motion-reduce:transition-none focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
             >
               <X className="w-4 h-4" aria-hidden />
             </button>
@@ -178,7 +178,7 @@ export default function ChecklistRow({
 
       {/* Fail → required note + optional/required photo */}
       {isFail && (
-        <div className="mt-3 space-y-2.5 pl-0.5">
+        <div className="mt-4 space-y-3 border-t border-line-light pt-4">
           <div>
             <textarea
               value={note}
@@ -189,13 +189,13 @@ export default function ChecklistRow({
               aria-label="Finding note"
               aria-invalid={noteMissing}
               className={[
-                "w-full rounded-lg bg-white/[0.03] border px-2.5 py-2 text-sm text-white placeholder-white/30 resize-y",
-                "focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50",
-                noteMissing ? "border-rose-400/50" : "border-white/10 focus:border-rose-400/40",
+                "min-h-24 w-full rounded-none border bg-paper-2 px-3 py-2.5 text-sm text-ink placeholder:text-ink-2 resize-y",
+                "focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember",
+                noteMissing ? "border-danger" : "border-line-light focus:border-ember",
               ].join(" ")}
             />
             {noteMissing && (
-              <p className="mt-1 text-[11px] text-rose-300" role="alert">
+              <p className="mt-1 text-[11px] text-danger" role="alert">
                 A note is required on a Fail.
               </p>
             )}
@@ -215,7 +215,7 @@ export default function ChecklistRow({
                 href={previewUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="block w-12 h-12 rounded-lg overflow-hidden border border-white/10"
+                className="block w-12 h-12 shrink-0 rounded-none overflow-hidden border border-line-light focus-visible:outline-2 focus-visible:outline-ember"
               >
                 <img
                   src={previewUrl}
@@ -228,7 +228,7 @@ export default function ChecklistRow({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs font-medium text-white/70 hover:text-white hover:bg-white/[0.06] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-none border border-line-light bg-paper-2 px-3 py-2 text-xs font-medium text-ink hover:bg-paper-3 hover:border-ink-2 transition-colors motion-reduce:transition-none focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
             >
               <Camera className="w-3.5 h-3.5" aria-hidden />
               {hasPhoto ? "Replace photo" : "Add photo"}
@@ -238,7 +238,7 @@ export default function ChecklistRow({
               <button
                 type="button"
                 onClick={onRemovePhoto}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs font-medium text-white/50 hover:text-rose-300 hover:bg-rose-500/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-none border border-line-light bg-paper-2 px-3 py-2 text-xs font-medium text-ink-2 hover:text-danger hover:border-danger transition-colors motion-reduce:transition-none focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden />
                 Remove
@@ -249,7 +249,7 @@ export default function ChecklistRow({
               <button
                 type="button"
                 onClick={onRetryPhoto}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/[0.08] px-2.5 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-500/15 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-none border border-line-light bg-paper-2 px-3 py-2 text-xs font-medium text-ink hover:border-ink-2 hover:bg-paper-3 transition-colors motion-reduce:transition-none focus:outline-none focus-visible:outline-2 focus-visible:outline-ember"
               >
                 <RefreshCw className="w-3.5 h-3.5" aria-hidden />
                 Retry upload
@@ -257,19 +257,19 @@ export default function ChecklistRow({
             )}
 
             {pendingPhotoName && !photoRetry && (
-              <span className="text-[11px] text-white/40 truncate max-w-[10rem]">
+              <span className="text-[11px] font-mono text-ink-2 truncate max-w-[10rem]">
                 {pendingPhotoName}
               </span>
             )}
           </div>
 
           {photoMissing && (
-            <p className="text-[11px] text-amber-300/90" role="alert">
+            <p className="text-[11px] text-danger" role="alert">
               A photo is required for this finding.
             </p>
           )}
           {photoRetry && (
-            <p className="flex items-center gap-1.5 text-[11px] text-amber-300/90" role="alert">
+            <p className="flex items-center gap-1.5 text-[11px] text-danger" role="alert">
               <AlertTriangle className="w-3 h-3" aria-hidden />
               Photo upload failed — the finding is saved; retry the photo before submitting.
             </p>
@@ -296,7 +296,7 @@ export default function ChecklistRow({
       )}
 
       {error && (
-        <p className="mt-2 text-[11px] text-rose-300" role="alert">
+        <p className="mt-2 text-[11px] text-danger" role="alert">
           {error}
         </p>
       )}

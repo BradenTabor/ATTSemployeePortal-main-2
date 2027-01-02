@@ -10,6 +10,17 @@ import { SAFETY_ENTRIES } from "../content/safetyIndex";
 import { getDeviceCapabilities } from "../lib/mobilePerf";
 import { PowerSafeTrainingOverlay, PowerSafeStickyNote } from "../components/content/PowerSafeTrainingOverlay";
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-px !m-0 text-current opacity-60">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 // ─── Visited-link tracking via localStorage ─────────────────────────
 
 const VISITED_KEY = "atts-visited-resources";
@@ -46,7 +57,7 @@ function useVisitedResources() {
 function SkeletonCard() {
   return (
     <div
-      className="rounded-xl min-h-[52px] bg-gray-800 animate-pulse"
+      className="rounded-none min-h-[52px] bg-bone/15 motion-safe:animate-pulse motion-reduce:animate-none"
       aria-hidden
     />
   );
@@ -56,10 +67,10 @@ function SkeletonSection() {
   return (
     <section aria-busy="true" aria-label="Loading section">
       <div className="mb-3 sm:mb-4 space-y-2">
-        <div className="w-24 h-3 rounded bg-gray-800 animate-pulse" />
-        <div className="w-48 h-5 rounded bg-gray-800 animate-pulse" />
+        <div className="w-24 h-3 rounded-none bg-bone/15 motion-safe:animate-pulse motion-reduce:animate-none" />
+        <div className="w-48 h-5 rounded-none bg-bone/15 motion-safe:animate-pulse motion-reduce:animate-none" />
       </div>
-      <div className="space-y-2.5 sm:space-y-3">
+      <div className="space-y-3 [&_*]:!rounded-none [&_*]:!shadow-none [&_*]:!bg-none [&_*]:!backdrop-blur-none [&_a]:!border-line-light [&_a]:!bg-paper [&_a]:!text-ink [&_a]:min-h-11 [&_a]:hover:!border-ember [&_a]:focus-visible:!outline-ember [&_p]:!text-ink-2 [&_h3]:!text-ink [&_span]:!text-ink-2 [&_svg]:!text-ink-2 [&_[class*='bg-emerald']]:!bg-transparent [&_[class*='bg-green']]:!bg-transparent [&_[class*='text-emerald']]:!text-ink-2 [&_[class*='border-emerald']]:!border-line-light [&_*]:motion-reduce:!animate-none [&_*]:motion-reduce:!transform-none">
         <SkeletonCard />
         <SkeletonCard />
         <SkeletonCard />
@@ -72,10 +83,10 @@ function SkeletonSection() {
 
 function SectionError({ message, onRetry }: { message?: string; onRetry?: () => void }) {
   return (
-    <div className="rounded-xl border border-red-500/20 bg-gray-900 px-4 py-3">
+    <div className="rounded-none border border-danger/40 bg-surface-1 px-4 py-3">
       <div className="flex items-center gap-2.5">
-        <AlertCircle className="w-4 h-4 shrink-0 text-red-400" strokeWidth={1.5} aria-hidden />
-        <p className="text-sm text-white/60">
+        <AlertCircle className="w-4 h-4 shrink-0 text-danger" strokeWidth={1.5} aria-hidden />
+        <p className="text-sm text-bone-2">
           {message || "Unable to load this section. Please try again later."}
         </p>
       </div>
@@ -84,7 +95,7 @@ function SectionError({ message, onRetry }: { message?: string; onRetry?: () => 
           type="button"
           onClick={onRetry}
           aria-label="Retry loading"
-          className="mt-2.5 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 px-4 py-2.5 text-sm font-medium text-white shadow-md shadow-black/20 transition-colors duration-150"
+          className="mt-2.5 inline-flex min-h-[44px] items-center gap-1.5 rounded-none border border-line-dark bg-surface-2 hover:border-ember px-4 py-2.5 text-sm font-medium text-bone   transition-colors duration-150"
         >
           <RefreshCw className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
           Retry
@@ -97,7 +108,7 @@ function SectionError({ message, onRetry }: { message?: string; onRetry?: () => 
 // ─── Motion variants ────────────────────────────────────────────────
 
 const sectionVariants = {
-  hidden: { opacity: 0, y: 8 },
+  hidden: { opacity: 1, y: 8 },
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
@@ -116,12 +127,12 @@ export default function Resources() {
   const [powerSafeStickyVisible, setPowerSafeStickyVisible] = useState(false);
   const { visited, markVisited } = useVisitedResources();
 
-  // Scroll-linked ambient gradient orb
+  // Scroll-linked neutral surface tone
   const { scrollYProgress } = useScroll();
-  const orbR = useTransform(scrollYProgress, [0, 0.3, 0.6, 1], [10, 16, 30, 16]);
-  const orbG = useTransform(scrollYProgress, [0, 0.3, 0.6, 1], [22, 50, 30, 50]);
-  const orbB = useTransform(scrollYProgress, [0, 0.3, 0.6, 1], [40, 30, 35, 30]);
-  const orbBackground = useMotionTemplate`radial-gradient(ellipse 80% 50% at 50% 15%, rgba(${orbR}, ${orbG}, ${orbB}, 0.35) 0%, transparent 70%)`;
+  const orbR = useTransform(scrollYProgress, [0, 0.3, 0.6, 1], [11, 18, 11, 18]);
+  const orbG = useTransform(scrollYProgress, [0, 0.3, 0.6, 1], [16, 26, 16, 26]);
+  const orbB = useTransform(scrollYProgress, [0, 0.3, 0.6, 1], [13, 21, 13, 21]);
+  const orbBackground = useMotionTemplate`rgb(${orbR}, ${orbG}, ${orbB})`;
 
   const recordByCert = (id: string) =>
     records?.find((r) => r.certification_type_id === id) ?? null;
@@ -141,7 +152,7 @@ export default function Resources() {
   const renderCertificationsContent = () => {
     if (typesLoading) {
       return (
-        <div className="space-y-2.5 sm:space-y-3">
+        <div className="space-y-3 [&_*]:!rounded-none [&_*]:!shadow-none [&_*]:!bg-none [&_*]:!backdrop-blur-none [&_a]:!border-line-light [&_a]:!bg-paper [&_a]:!text-ink [&_a]:min-h-11 [&_a]:hover:!border-ember [&_a]:focus-visible:!outline-ember [&_p]:!text-ink-2 [&_h3]:!text-ink [&_span]:!text-ink-2 [&_svg]:!text-ink-2 [&_[class*='bg-emerald']]:!bg-transparent [&_[class*='bg-green']]:!bg-transparent [&_[class*='text-emerald']]:!text-ink-2 [&_[class*='border-emerald']]:!border-line-light [&_*]:motion-reduce:!animate-none [&_*]:motion-reduce:!transform-none">
           <SkeletonCard />
           <SkeletonCard />
           <SkeletonCard />
@@ -160,7 +171,7 @@ export default function Resources() {
 
     if (types?.length) {
       return (
-        <div className="space-y-2.5 sm:space-y-3">
+        <div className="space-y-3 [&_*]:!rounded-none [&_*]:!shadow-none [&_*]:!bg-none [&_*]:!backdrop-blur-none [&_a]:!border-line-light [&_a]:!bg-paper [&_a]:!text-ink [&_a]:min-h-11 [&_a]:hover:!border-ember [&_a]:focus-visible:!outline-ember [&_p]:!text-ink-2 [&_h3]:!text-ink [&_span]:!text-ink-2 [&_svg]:!text-ink-2 [&_[class*='bg-emerald']]:!bg-transparent [&_[class*='bg-green']]:!bg-transparent [&_[class*='text-emerald']]:!text-ink-2 [&_[class*='border-emerald']]:!border-line-light [&_*]:motion-reduce:!animate-none [&_*]:motion-reduce:!transform-none">
           {types.map((cert) => (
             <CertificationCard
               key={cert.id}
@@ -175,9 +186,9 @@ export default function Resources() {
     }
 
     return (
-      <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-gray-900 to-gray-950 p-3 sm:p-4 text-center shadow-md shadow-black/20 before:content-[''] before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:pointer-events-none">
-        <p className="text-sm text-white/60">No certifications available.</p>
-        <p className="mt-1 text-xs text-white/40">
+      <div className="relative border border-line-dark bg-surface-1 p-5 text-left">
+        <p className="text-sm text-bone-2">No certifications available.</p>
+        <p className="mt-1 text-xs text-bone-2">
           Contact your administrator if you expect to see them here.
         </p>
       </div>
@@ -188,51 +199,37 @@ export default function Resources() {
 
   return (
     <DashboardLayout title="Resources" pageHeading>
-      {/* Scroll-linked ambient gradient orb */}
-      {!prefersReducedMotion && (
-        <motion.div
-          className="pointer-events-none fixed inset-0 z-0"
-          style={{ background: orbBackground }}
-          aria-hidden
-        />
-      )}
-
-      <div className="relative z-10 mx-auto max-w-2xl space-y-6 sm:space-y-8 w-full">
+      <div className="relative mx-auto w-full max-w-[1320px] space-y-8 px-5 pb-8 sm:px-8 sm:space-y-12">
         {/* ─── Page header ─────────────────────────────────────────── */}
         <motion.header
-          className="relative text-center"
-          variants={sectionVariants}
+          className="relative border border-line-dark bg-surface-1 p-5 sm:p-8"
+          style={{ background: orbBackground }}
+          variants={prefersReducedMotion ? undefined : sectionVariants}
           initial={motionInitial}
           animate="visible"
           custom={0}
         >
-          <div
-            className="pointer-events-none absolute inset-x-0 -top-16 bottom-0"
-            aria-hidden
-            style={{
-              background:
-                "radial-gradient(ellipse 60% 80% at 50% 0%, rgba(47,164,90,0.07) 0%, transparent 70%)",
-            }}
-          />
-          <p className="relative text-xs font-medium uppercase text-emerald-400/80 font-mono font-medium tracking-[0.14em]">
+          <FrameTicks />
+          <p className="type-instrument text-bone-2">
             Company Resources
           </p>
-          <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)] relative mt-1">
-            Resources
+          <h1 className="type-novel text-bone text-[clamp(2rem,5vw,4rem)] relative mt-3">
+            <span className="type-editorial-alt">Resources</span>
           </h1>
-          <p className="relative text-sm text-white/60 mt-1">
+          <p className="relative text-sm text-bone-2 mt-1">
             Training, certifications, safety references, and emergency procedures
           </p>
         </motion.header>
 
         {/* ─── In Case of Emergency ────────────────────────────────── */}
         <motion.section
-          className="relative overflow-hidden rounded-leaf-sm border border-red-500/30 bg-gradient-to-br from-red-950/90 to-red-950/70 p-4 sm:p-6 shadow-lg shadow-black/25 emergency-glow-pulse before:content-[''] before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-red-400/10 before:to-transparent before:pointer-events-none"
-          variants={sectionVariants}
+          className="relative border border-danger/40 bg-surface-1 p-5 sm:p-8"
+          variants={prefersReducedMotion ? undefined : sectionVariants}
           initial={motionInitial}
           animate="visible"
           custom={1}
         >
+          <FrameTicks />
           <div className="flex items-center gap-3 mb-2">
             <div className="flex items-center justify-center w-20 h-20 shrink-0">
               <img
@@ -246,9 +243,9 @@ export default function Resources() {
                 aria-hidden
               />
             </div>
-            <h2 className="text-lg font-semibold text-white">In Case of Emergency</h2>
+            <h2 className="text-lg font-semibold text-bone">In Case of Emergency</h2>
           </div>
-          <p className="mb-3 text-sm text-white/60">
+          <p className="mb-3 text-sm text-bone-2">
             Emergency contacts, 911, hospital directions, evacuation procedures, and OSHA reporting.
           </p>
           <ResourceCard
@@ -261,37 +258,24 @@ export default function Resources() {
           />
         </motion.section>
 
-        {/* ─── Power Safe Training CTA — do not modify ─────────────── */}
-        <section className="flex justify-center py-4 sm:py-6">
+        {/* Power Safe Training */}
+        <section className="border-y border-line-dark py-5">
           <motion.button
             type="button"
             onClick={() => setPowerSafeOverlayOpen(true)}
-            className="group relative flex items-center justify-center gap-2 sm:gap-3 py-3 px-5 sm:py-4 sm:px-8 rounded-xl sm:rounded-leaf-sm text-white font-bold text-base sm:text-lg shadow-xl sm:shadow-2xl transition-all duration-300 hover:scale-[1.02] sm:hover:scale-[1.03] hover:shadow-[0_15px_40px_-10px_rgba(125,205,162,0.5)] focus-visible:outline focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#040605] min-h-[48px] sm:min-h-[56px] overflow-hidden"
-            style={{
-              background: 'linear-gradient(135deg, #1F7A44 0%, #2FA45A 25%, #4CCB8F 50%, #8DF5A8 75%, #1F7A44 100%)',
-              backgroundSize: '200% 200%',
-              animation: prefersReducedMotion ? 'none' : 'pulse-gradient 4s ease-in-out infinite',
-            }}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] as const }}
+            className="cta-ember cta-shape-leaf inline-flex min-h-11 w-full items-center justify-center gap-3 border px-5 py-4 text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember sm:w-auto"
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
           >
-            <div
-              className="hidden sm:block absolute inset-0 opacity-30 pointer-events-none"
-              style={{
-                background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%)',
-                backgroundSize: '200% 100%',
-                animation: prefersReducedMotion ? 'none' : 'shimmer-sweep 3s ease-in-out infinite',
-              }}
-            />
-            <Shield className="w-5 h-5 sm:w-6 sm:h-6 relative z-10 transition-transform group-hover:scale-110" />
-            <span className="relative z-10">Power Safe Training</span>
+            <Shield className="h-5 w-5" aria-hidden />
+            <span>Power Safe Training</span>
           </motion.button>
         </section>
 
         {/* ─── Certifications ──────────────────────────────────────── */}
         <motion.section
-          variants={sectionVariants}
+          variants={prefersReducedMotion ? undefined : sectionVariants}
           initial={motionInitial}
           animate="visible"
           custom={2}
@@ -301,8 +285,8 @@ export default function Resources() {
           ) : (
             <>
               <div className="mb-3 sm:mb-4">
-                <p className="text-xs font-medium uppercase text-emerald-400/80 mb-1 font-mono font-medium tracking-[0.14em]">Certifications</p>
-                <h2 className="text-lg font-semibold text-white">Take Tests &amp; Track Status</h2>
+                <p className="type-instrument mb-2 text-bone-2">Certifications</p>
+                <h2 className="text-lg font-semibold text-bone">Take Tests &amp; Track Status</h2>
               </div>
               {renderCertificationsContent()}
             </>
@@ -311,17 +295,17 @@ export default function Resources() {
 
         {/* ─── Training Materials ───────────────────────────────────── */}
         <motion.section
-          variants={sectionVariants}
+          variants={prefersReducedMotion ? undefined : sectionVariants}
           initial={motionInitial}
           animate="visible"
           custom={3}
         >
           <div className="mb-3 sm:mb-4">
-            <p className="text-xs font-medium uppercase text-emerald-400/80 mb-1 font-mono font-medium tracking-[0.14em]">Training Materials</p>
-            <h2 className="text-lg font-semibold text-white">Reference Docs &amp; Study Guides</h2>
+            <p className="type-instrument mb-2 text-bone-2">Training Materials</p>
+            <h2 className="text-lg font-semibold text-bone">Reference Docs &amp; Study Guides</h2>
           </div>
           {visibleTrainingEntries.length > 0 ? (
-            <div className="space-y-2.5 sm:space-y-3">
+            <div className="space-y-3 [&_*]:!rounded-none [&_*]:!shadow-none [&_*]:!bg-none [&_*]:!backdrop-blur-none [&_a]:!border-line-light [&_a]:!bg-paper [&_a]:!text-ink [&_a]:min-h-11 [&_a]:hover:!border-ember [&_a]:focus-visible:!outline-ember [&_p]:!text-ink-2 [&_h3]:!text-ink [&_span]:!text-ink-2 [&_svg]:!text-ink-2 [&_[class*='bg-emerald']]:!bg-transparent [&_[class*='bg-green']]:!bg-transparent [&_[class*='text-emerald']]:!text-ink-2 [&_[class*='border-emerald']]:!border-line-light [&_*]:motion-reduce:!animate-none [&_*]:motion-reduce:!transform-none">
               {visibleTrainingEntries.map((entry) => (
                 <ResourceCard
                   key={entry.id}
@@ -334,25 +318,25 @@ export default function Resources() {
               ))}
             </div>
           ) : (
-            <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-gray-900 to-gray-950 p-3 sm:p-4 text-center shadow-md shadow-black/20 before:content-[''] before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:pointer-events-none">
-              <p className="text-sm text-white/60">No training materials available.</p>
+            <div className="relative border border-line-dark bg-surface-1 p-5 text-left">
+              <p className="text-sm text-bone-2">No training materials available.</p>
             </div>
           )}
         </motion.section>
 
         {/* ─── Safety Resources ─────────────────────────────────────── */}
         <motion.section
-          variants={sectionVariants}
+          variants={prefersReducedMotion ? undefined : sectionVariants}
           initial={motionInitial}
           animate="visible"
           custom={4}
         >
           <div className="mb-3 sm:mb-4">
-            <p className="text-xs font-medium uppercase text-emerald-400/80 mb-1 font-mono font-medium tracking-[0.14em]">Safety Resources</p>
-            <h2 className="text-lg font-semibold text-white">Quick Reference &amp; Guidelines</h2>
+            <p className="type-instrument mb-2 text-bone-2">Safety Resources</p>
+            <h2 className="text-lg font-semibold text-bone">Quick Reference &amp; Guidelines</h2>
           </div>
           {SAFETY_ENTRIES.length > 0 ? (
-            <div className="space-y-2.5 sm:space-y-3">
+            <div className="space-y-3 [&_*]:!rounded-none [&_*]:!shadow-none [&_*]:!bg-none [&_*]:!backdrop-blur-none [&_a]:!border-line-light [&_a]:!bg-paper [&_a]:!text-ink [&_a]:min-h-11 [&_a]:hover:!border-ember [&_a]:focus-visible:!outline-ember [&_p]:!text-ink-2 [&_h3]:!text-ink [&_span]:!text-ink-2 [&_svg]:!text-ink-2 [&_[class*='bg-emerald']]:!bg-transparent [&_[class*='bg-green']]:!bg-transparent [&_[class*='text-emerald']]:!text-ink-2 [&_[class*='border-emerald']]:!border-line-light [&_*]:motion-reduce:!animate-none [&_*]:motion-reduce:!transform-none">
               {SAFETY_ENTRIES.map((entry) => (
                 <ResourceCard
                   key={entry.id}
@@ -365,8 +349,8 @@ export default function Resources() {
               ))}
             </div>
           ) : (
-            <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-gray-900 to-gray-950 p-3 sm:p-4 text-center shadow-md shadow-black/20 before:content-[''] before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:pointer-events-none">
-              <p className="text-sm text-white/60">No safety resources available.</p>
+            <div className="relative border border-line-dark bg-surface-1 p-5 text-left">
+              <p className="text-sm text-bone-2">No safety resources available.</p>
             </div>
           )}
         </motion.section>
