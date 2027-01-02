@@ -4,26 +4,36 @@ import DashboardLayout from "../../layouts/DashboardLayout";
 import { EquipmentInspectionControlCenter } from "../../components/mechanic/EquipmentInspectionControlCenter";
 import { Wrench, Shield, Flame } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
-import { TextEffect } from "../../components/ui/TextEffect";
 import { getDeviceCapabilities } from "../../lib/mobilePerf";
+
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 text-bone-3">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
 
 export default function MechanicEquipmentCenter() {
   const { role } = useAuth();
   const prefersReducedMotion = useReducedMotion();
   const unauthorized = role && role !== "mechanic" && role !== "admin";
 
-  // Device capabilities for animation decisions
   const caps = useMemo(() => getDeviceCapabilities(), []);
   const enableAnimations = !caps.prefersReducedMotion && !caps.isMobile;
 
   if (unauthorized) {
     return (
       <DashboardLayout title="Equipment Inspection Center" pageHeading>
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center">
-          <div className="text-center">
-            <Shield className="w-16 h-16 text-red-400 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-white mb-2">Access Denied</h2>
-            <p className="text-gray-400">You do not have permission to view this page.</p>
+        <div className="mx-auto w-full max-w-[1320px] px-5 py-8 sm:px-8">
+          <div className="relative border border-line-dark bg-surface-1 px-5 py-12 text-center">
+            <FrameTicks />
+            <Shield aria-hidden="true" className="mx-auto mb-4 h-12 w-12 text-danger" />
+            <h1 className="type-novel mb-3 text-[clamp(2rem,5vw,3rem)] text-bone">Access <span className="type-editorial italic">Denied</span></h1>
+            <p className="text-sm text-bone-2">You do not have permission to view this page.</p>
           </div>
         </div>
       </DashboardLayout>
@@ -32,69 +42,38 @@ export default function MechanicEquipmentCenter() {
 
   return (
     <DashboardLayout title="Equipment Inspection Center" pageHeading>
-      <div className="w-full min-h-screen bg-gradient-to-br from-[#0B100D] via-[#040605] to-[#040605]">
-        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pb-4 pt-4 sm:pt-6">
-          {/* Premium Glass Header - Ember Theme */}
-          <div className="mb-5 md:mb-6">
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="relative"
-            >
-              <div 
-                className="relative overflow-hidden rounded-leaf-sm md:rounded-leaf border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
-                style={{
-                  backdropFilter: 'blur(24px) saturate(180%)',
-                  WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-                  background: 'linear-gradient(145deg, rgba(18,26,21, 0.6) 0%, rgba(11,16,13, 0.5) 50%, rgba(4,6,5, 0.4) 100%)',
-                  boxShadow: 'inset 0 0 15px rgba(200,245,94, 0.08), 0 8px 32px rgba(0,0,0,0.5)',
-                }}
-              >
-                <div className="absolute inset-0 opacity-70 pointer-events-none" style={{ background: 'linear-gradient(125deg, rgba(255,255,255,0.15) 0%, transparent 30%, transparent 70%, rgba(255,255,255,0.05) 100%)' }} />
-                <div className="absolute inset-0 opacity-50 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 50%)' }} />
-                <div className="absolute top-0 left-0 w-24 h-24 rounded-full opacity-30 pointer-events-none" style={{ background: 'radial-gradient(circle at 50% 50%, rgba(200,245,94, 0.3) 0%, transparent 70%)', filter: 'blur(15px)' }} />
-                <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-white/[0.15] to-transparent" />
-                <div className="absolute top-0 bottom-0 left-0 w-[1px] bg-gradient-to-b from-transparent via-white/[0.1] to-transparent" />
-                <div className="absolute top-0 bottom-0 right-0 w-[1px] bg-gradient-to-b from-transparent via-black/[0.1] to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-black/[0.15] to-transparent" />
-
-                <div className="relative px-5 py-4 md:px-7 md:py-5">
-                  <div className="flex items-center gap-3 mb-3">
-                    <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, delay: 0.2 }} className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30">
-                      <Flame className="w-3.5 h-3.5 text-amber-400" />
-                      <span className="text-[10px] uppercase text-amber-200 font-mono font-medium tracking-[0.14em]">Fleet Ops</span>
-                    </motion.div>
-                    <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, delay: 0.3 }} className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0B100D]/60 border border-amber-500/20">
-                      <Wrench className="w-3 h-3 text-amber-400" />
-                      <span className="text-[9px] uppercase text-amber-200/70 font-mono font-medium tracking-[0.14em]">{role === "admin" ? "ADMIN" : "MECH"}</span>
-                    </motion.div>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <motion.div initial={{ scaleY: 0, opacity: 0 }} animate={{ scaleY: 1, opacity: 1 }} transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} className="w-1 h-14 md:h-16 rounded-full bg-gradient-to-b from-amber-400 via-orange-500 to-red-600 origin-top flex-shrink-0" style={{ boxShadow: '0 0 20px rgba(200,245,94, 0.4), 0 0 40px rgba(200,245,94, 0.2)' }} />
-                    <div className="flex-1 min-w-0">
-                      {enableAnimations ? (
-                        <TextEffect as="h1" preset="blurSlide" per="char" delay={0.15} className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]" segmentWrapperClassName="text-glow">
-                          Equipment Center
-                        </TextEffect>
-                      ) : (
-                        <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">Equipment Center</h1>
-                      )}
-                      <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.7 }} className="mt-1.5 md:mt-2 text-xs sm:text-sm text-amber-200/50 font-medium leading-relaxed max-w-xl">
-                        Review inspections and log fixes
-                      </motion.p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </div>
+      <div className="min-h-screen w-full bg-void text-bone">
+        <div className="mx-auto w-full max-w-[1320px] px-5 pb-8 pt-4 sm:px-8 sm:pt-6">
+          <motion.header
+            initial={enableAnimations && !prefersReducedMotion ? { opacity: 0 } : false}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
+            className="relative mb-5 border border-line-dark bg-surface-1 px-5 py-6 sm:mb-6 sm:px-7 sm:py-8"
+          >
+            <FrameTicks />
+            <div className="mb-5 flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2">
+              <span className="inline-flex items-center gap-2">
+                <Flame aria-hidden="true" className="h-3.5 w-3.5 text-ember" />
+                Fleet Ops
+              </span>
+              <span className="inline-flex items-center gap-2 border-l border-line-dark pl-3">
+                <Wrench aria-hidden="true" className="h-3.5 w-3.5" />
+                {role === "admin" ? "ADMIN" : "MECH"}
+              </span>
+            </div>
+            <h1 className="type-novel break-words text-[clamp(2rem,5vw,4rem)] text-bone">
+              Equipment <span className="type-editorial italic">Center</span>
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone-2">
+              Review inspections and log fixes
+            </p>
+          </motion.header>
 
           <motion.div
-            className="space-y-4"
+            className="min-w-0 space-y-4"
             initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.15 }}
           >
             <EquipmentInspectionControlCenter />
           </motion.div>

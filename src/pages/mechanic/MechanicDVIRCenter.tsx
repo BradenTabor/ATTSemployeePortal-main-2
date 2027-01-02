@@ -3,8 +3,6 @@ import { motion, AnimatePresence, useReducedMotion, useInView } from "framer-mot
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { useAuth } from "../../contexts/AuthContext";
 import { supabase } from "../../lib/supabaseClient";
-import CardListSkeleton from "../../components/skeletons/CardListSkeleton";
-import TableSkeleton from "../../components/skeletons/TableSkeleton";
 import { DateField } from "../../components/forms/GlassyPickers";
 import {
   AlertTriangle,
@@ -14,11 +12,11 @@ import {
   Search,
   X,
   ChevronRight,
+  ChevronDown,
   Images,
   FileSignature,
   Truck,
   Shield,
-  Flame,
   ListChecks,
   ClipboardList,
   ChevronLeft,
@@ -30,8 +28,44 @@ import {
 import { logger } from "../../lib/logger";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useRef } from "react";
-import { TextEffect } from "../../components/ui/TextEffect";
 import { getDeviceCapabilities } from "../../lib/mobilePerf";
+
+const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none";
+const FIELD = `w-full min-w-0 min-h-11 rounded-none border border-line-light bg-paper px-3 py-2.5 text-base text-ink placeholder:text-ink-2 transition-colors focus:border-ember ${FOCUS}`;
+
+function FrameTicks({ paper = false }: { paper?: boolean }) {
+  return (
+    <span aria-hidden="true" className={`pointer-events-none absolute inset-px !m-0 ${paper ? "text-ink/50" : "text-bone/60"}`}>
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
+function DVIRLoadingSkeleton() {
+  return (
+    <div role="status" aria-label="Loading DVIR reports" className="grid gap-4 lg:grid-cols-3">
+      <span className="sr-only">Loading DVIR reports…</span>
+      <div aria-hidden="true" className="relative space-y-4 border border-line-dark bg-surface-1 p-5">
+        <FrameTicks />
+        {Array.from({ length: 5 }, (_, index) => (
+          <div key={index} className="space-y-2 border-b border-line-dark pb-4">
+            <div className="h-4 w-2/3 bg-bone/20" />
+            <div className="h-3 w-full bg-bone/10" />
+          </div>
+        ))}
+      </div>
+      <div aria-hidden="true" className="relative space-y-5 border border-line-light bg-paper p-5 lg:col-span-2">
+        <FrameTicks paper />
+        <div className="h-7 w-1/2 bg-ink/20" />
+        <div className="h-24 bg-ink/10" />
+        <div className="h-24 bg-ink/10" />
+      </div>
+    </div>
+  );
+}
 
 // Scroll reveal wrapper component
 function ScrollRevealSection({ 
@@ -50,9 +84,9 @@ function ScrollRevealSection({
   return (
     <motion.div
       ref={ref}
-      initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.4, delay, ease: [0.4, 0, 0.2, 1] }}
+      initial={prefersReducedMotion ? false : { opacity: 1, y: 16 }}
+      animate={isInView && !prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 1 }}
+      transition={{ duration: prefersReducedMotion ? 0.1 : 0.45, delay: prefersReducedMotion ? 0 : delay, ease: [0.2, 0.7, 0.2, 1] }}
       className={className}
     >
       {children}
@@ -237,7 +271,7 @@ function hasMechanicUpdate(report: DVIRReport) {
 
 // Animation variants - defined outside component for stable references
 const listItemVariants = {
-  hidden: { opacity: 0, x: -10 },
+  hidden: { opacity: 1, x: -10 },
   visible: (i: number) => ({
     opacity: 1,
     x: 0,
@@ -270,7 +304,7 @@ const pageTransitionReduced = {
   transition: { duration: 0.1 },
 };
 
-// Memoized report list item component - COMPACT VERSION
+// Memoized report row
 const ReportListItem = memo(function ReportListItem({
   report,
   index,
@@ -297,35 +331,35 @@ const ReportListItem = memo(function ReportListItem({
       initial="hidden"
       animate="visible"
       onClick={onSelect}
-      className={`w-full text-left px-3 py-2.5 transition-all duration-150 flex items-center gap-2.5 group ${
+      className={`w-full min-h-11 text-left px-4 py-3 border transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ember motion-reduce:transition-none flex items-center gap-3 group ${
         isSelected
-          ? "bg-gradient-to-r from-[#B8FF7A]/20 to-[#B8FF7A]/5 border-l-2 border-l-[#B8FF7A]"
-          : "border-l-2 border-l-transparent hover:bg-white/[0.03]"
+          ? "border-ember bg-ember/10 text-ember"
+          : "border-transparent text-bone hover:bg-surface-2"
       }`}
     >
       {/* Status indicator dot */}
       <div className={`w-2 h-2 rounded-full flex-shrink-0 ${
-        status === "failed" ? "bg-red-400" : "bg-emerald-400"
+        status === "failed" ? "bg-danger" : "bg-verdant-500"
       }`} />
       
       {/* Content */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
-          <span className="font-medium text-sm text-white truncate">
+          <span className={`font-medium text-sm truncate ${isSelected ? "text-ember" : "text-bone"}`}>
             {report.truck_number || "N/A"}
           </span>
           {mechanicFlag && (
-            <span className="inline-flex items-center px-1.5 py-0.5 bg-amber-500/20 border border-amber-500/30 rounded text-[9px] text-amber-300 font-medium">
+            <span className="inline-flex items-center px-1.5 py-0.5 bg-surface-2 border border-line-dark rounded-none font-mono text-[11px] text-bone-2 font-medium">
               Fixed
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2 mt-0.5">
-          <span className="text-[11px] text-white/50 truncate">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+          <span className="text-[11px] text-bone-2 truncate">
             {report.drivers_name || "Unknown"}
           </span>
-          <span className="text-[10px] text-white/30">•</span>
-          <span className="text-[10px] text-white/40">
+          <span className="text-[11px] text-bone-2">•</span>
+          <span className="text-[11px] text-bone-2">
             {formatDateTime(report.created_at)}
           </span>
         </div>
@@ -334,12 +368,12 @@ const ReportListItem = memo(function ReportListItem({
       {/* Right side */}
       <div className="flex items-center gap-2 flex-shrink-0">
         {allFails.length > 0 && (
-          <span className="text-[10px] font-medium text-red-300 bg-red-500/15 px-1.5 py-0.5 rounded">
+          <span className="font-mono text-[11px] text-danger border border-danger/40 px-1.5 py-0.5">
             {allFails.length}
           </span>
         )}
-        <ChevronRight className={`w-4 h-4 transition-all ${
-          isSelected ? "text-[#B8FF7A]" : "text-white/20 group-hover:text-white/40"
+        <ChevronRight aria-hidden="true" className={`w-4 h-4 transition-colors ${
+          isSelected ? "text-ember" : "text-bone-2 group-hover:text-bone-2"
         }`} />
       </div>
     </motion.button>
@@ -654,16 +688,17 @@ export default function MechanicDVIRCenter() {
 
   // Device capabilities for animation decisions
   const caps = useMemo(() => getDeviceCapabilities(), []);
-  const enableAnimations = !caps.prefersReducedMotion && !caps.isMobile;
+  const enableAnimations = !prefersReducedMotion && !caps.prefersReducedMotion && !caps.isMobile;
 
   if (unauthorized) {
     return (
       <DashboardLayout title="Mechanic DVIR Center" pageHeading>
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center">
-          <div className="text-center">
-            <Shield className="w-16 h-16 text-red-400 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-white mb-2">Access Denied</h2>
-            <p className="text-gray-400">You do not have permission to view this page.</p>
+        <div className="min-h-screen bg-void px-5 sm:px-8 flex items-center justify-center">
+          <div className="relative border border-line-dark bg-surface-1 p-8 text-center">
+            <FrameTicks />
+            <Shield aria-hidden="true" className="w-16 h-16 text-danger mx-auto mb-4" />
+            <h2 className="type-novel text-2xl text-bone mb-2">Access Denied</h2>
+            <p className="text-bone-2">You do not have permission to view this page.</p>
           </div>
         </div>
       </DashboardLayout>
@@ -672,74 +707,40 @@ export default function MechanicDVIRCenter() {
 
   return (
     <DashboardLayout title="Mechanic DVIR Center" pageHeading>
-      <div className="w-full min-h-screen bg-gradient-to-br from-[#0B100D] via-[#040605] to-[#040605] overflow-x-hidden">
-        <div className="w-full max-w-7xl mx-auto px-2.5 sm:px-4 md:px-6 pb-3 pt-3 sm:pb-4 sm:pt-4 md:pt-6">
-          {/* Premium Glass Header - Ember Theme (compressed on mobile) */}
-          <div className="mb-3 sm:mb-5 md:mb-6">
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="relative"
-            >
-              <div 
-                className="relative overflow-hidden rounded-xl sm:rounded-leaf-sm md:rounded-leaf border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
-                style={{
-                  backdropFilter: 'blur(24px) saturate(180%)',
-                  WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-                  background: 'linear-gradient(145deg, rgba(18,26,21, 0.6) 0%, rgba(11,16,13, 0.5) 50%, rgba(4,6,5, 0.4) 100%)',
-                  boxShadow: 'inset 0 0 15px rgba(200,245,94, 0.08), 0 8px 32px rgba(0,0,0,0.5)',
-                }}
-              >
-                <div className="absolute inset-0 opacity-70 pointer-events-none" style={{ background: 'linear-gradient(125deg, rgba(255,255,255,0.15) 0%, transparent 30%, transparent 70%, rgba(255,255,255,0.05) 100%)' }} />
-                <div className="absolute inset-0 opacity-50 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 50%)' }} />
-                <div className="absolute top-0 left-0 w-24 h-24 rounded-full opacity-30 pointer-events-none" style={{ background: 'radial-gradient(circle at 50% 50%, rgba(200,245,94, 0.3) 0%, transparent 70%)', filter: 'blur(15px)' }} />
-                <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-white/[0.15] to-transparent" />
-                <div className="absolute top-0 bottom-0 left-0 w-[1px] bg-gradient-to-b from-transparent via-white/[0.1] to-transparent" />
-                <div className="absolute top-0 bottom-0 right-0 w-[1px] bg-gradient-to-b from-transparent via-black/[0.1] to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-black/[0.15] to-transparent" />
-
-                <div className="relative px-3 py-3 sm:px-5 sm:py-4 md:px-7 md:py-5">
-                  <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
-                    <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, delay: 0.2 }} className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-amber-500/15 border border-amber-500/30">
-                      <Flame className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400" />
-                      <span className="text-[9px] sm:text-[10px] uppercase sm:tracking-[0.2em] text-amber-200 font-mono font-medium tracking-[0.14em]">Mechanics</span>
-                    </motion.div>
-                    <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, delay: 0.3 }} className="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg bg-[#0B100D]/60 border border-amber-500/20">
-                      <Wrench className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-amber-400" />
-                      <span className="text-[8px] sm:text-[9px] uppercase text-amber-200/70 font-mono font-medium tracking-[0.14em]">{role === "admin" ? "ADMIN" : "MECH"}</span>
-                    </motion.div>
-                  </div>
-                  <div className="flex items-center gap-2 sm:gap-4">
-                    <motion.div initial={{ scaleY: 0, opacity: 0 }} animate={{ scaleY: 1, opacity: 1 }} transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} className="w-0.5 sm:w-1 h-10 sm:h-14 md:h-16 rounded-full bg-gradient-to-b from-amber-400 via-orange-500 to-red-600 origin-top flex-shrink-0" style={{ boxShadow: '0 0 20px rgba(200,245,94, 0.4), 0 0 40px rgba(200,245,94, 0.2)' }} />
-                    <div className="flex-1 min-w-0">
-                      {enableAnimations ? (
-                        <TextEffect as="h1" preset="blurSlide" per="char" delay={0.15} className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]" segmentWrapperClassName="text-glow">
-                          DVIR Center
-                        </TextEffect>
-                      ) : (
-                        <h1 className="type-display font-light text-bone-50 text-[clamp(1.6rem,3.8vw,2.6rem)]">DVIR Center</h1>
-                      )}
-                      <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.7 }} className="mt-1 sm:mt-1.5 md:mt-2 text-[11px] sm:text-xs md:text-sm text-amber-200/50 font-medium leading-relaxed max-w-xl">
-                        Review inspections and document repairs
-                      </motion.p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </div>
+      <div className="w-full min-h-screen bg-void text-bone">
+        <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8 pb-8 pt-5 sm:pt-8">
+          <motion.section
+            initial={enableAnimations ? { opacity: 1, y: 16 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: enableAnimations ? 0.45 : 0.1, ease: [0.2, 0.7, 0.2, 1] }}
+            className="relative mb-6 border border-line-dark bg-surface-1 p-5 sm:p-8"
+          >
+            <FrameTicks />
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-dark pb-4">
+              <p className="type-instrument text-bone-2">01 / Mechanics</p>
+              <span className="type-instrument border border-line-dark px-2 py-1 text-bone-2">
+                {role === "admin" ? "ADMIN" : "MECH"}
+              </span>
+            </div>
+            <h2 className="type-novel mt-5 text-[clamp(1.75rem,5vw,3rem)] text-bone">
+              Inspections &amp; <span className="type-editorial-alt">repairs</span>
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone-2">
+              Review inspections and document repairs
+            </p>
+          </motion.section>
 
           <div className="space-y-3 sm:space-y-4">
-            {/* Compact Filter Bar - Not collapsible for faster access */}
+            {/* Status and search */}
             <ScrollRevealSection delay={0}>
-              <div className="rounded-lg sm:rounded-xl border border-[#B8FF7A]/15 bg-gradient-to-r from-[#040605] to-[#0B100D] p-2 sm:p-3">
+              <div className="relative border border-line-dark bg-surface-1 p-3 sm:p-4">
+                <FrameTicks />
                 <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
                   {/* Status Toggle */}
-                  <div className="flex gap-0.5 sm:gap-1 p-0.5 sm:p-1 bg-black/30 rounded-md sm:rounded-lg border border-white/5">
+                  <div className="flex gap-1 p-1 bg-void border border-line-dark">
                     {[
-                      { id: "failed", label: "Need Review", icon: AlertTriangle, count: failedReports.length, color: "text-red-400" },
-                      { id: "passed", label: "Passed", icon: CheckCircle2, count: passedReports.length, color: "text-emerald-400" },
+                      { id: "failed", label: "Need Review", icon: AlertTriangle, count: failedReports.length, color: "text-danger" },
+                      { id: "passed", label: "Passed", icon: CheckCircle2, count: passedReports.length, color: "text-bone-2" },
                     ].map(({ id, label, icon: Icon, count, color }) => (
                       <button
                         key={id}
@@ -747,16 +748,16 @@ export default function MechanicDVIRCenter() {
                           setActiveTab(id as "failed" | "passed");
                           setCurrentPage(1);
                         }}
-                        className={`flex-1 inline-flex min-h-[40px] items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded text-[11px] sm:text-xs font-medium transition-all ${
+                        className={`${FOCUS} flex-1 inline-flex min-h-11 items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 border rounded-none text-[11px] sm:text-xs font-medium transition-colors ${
                           activeTab === id
-                            ? "bg-gradient-to-r from-[#B8FF7A] to-[#9BEB5B] text-white shadow-md"
-                            : "text-white/60 hover:text-white hover:bg-white/5"
+                            ? "border-ember bg-ember/10 text-ember"
+                            : "border-transparent text-bone-2 hover:text-bone hover:bg-surface-2"
                         }`}
                       >
-                        <Icon className={`w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0 ${activeTab === id ? "text-white" : color}`} />
-                        <span className="hidden sm:inline">{label}</span>
-                        <span className={`px-1 sm:px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold ${
-                          activeTab === id ? "bg-white/20" : "bg-white/10"
+                        <Icon aria-hidden="true" className={`w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0 ${activeTab === id ? "text-ember" : color}`} />
+                        <span>{label}</span>
+                        <span className={`px-1 sm:px-1.5 py-0.5 rounded-none font-mono text-[11px] font-medium ${
+                          activeTab === id ? "border border-ember/40 text-ember" : "border border-line-dark text-bone-2"
                         }`}>
                           {count}
                         </span>
@@ -766,7 +767,7 @@ export default function MechanicDVIRCenter() {
 
                   {/* Search */}
                   <div className="relative flex-1 min-w-0">
-                    <Search className="absolute left-2 sm:left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 sm:w-4 sm:h-4 text-white/30 flex-shrink-0" />
+                    <Search aria-hidden="true" className="absolute left-2 sm:left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-2 flex-shrink-0" />
                     <input
                       type="text"
                       placeholder="Search truck or driver..."
@@ -775,7 +776,7 @@ export default function MechanicDVIRCenter() {
                         setSearchQuery(e.target.value);
                         setCurrentPage(1);
                       }}
-                      className="w-full min-w-0 bg-black/30 border border-white/10 rounded-md sm:rounded-lg pl-7 sm:pl-8 pr-7 sm:pr-8 py-1.5 sm:py-2 text-xs sm:text-sm text-white placeholder:text-white/30 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#B8FF7A]/50 focus-visible:border-[#B8FF7A]/30 transition-all"
+                      className={`${FIELD} pl-10 pr-12`}
                     />
                     {searchQuery && (
                       <button
@@ -783,10 +784,10 @@ export default function MechanicDVIRCenter() {
                           setSearchQuery("");
                           setCurrentPage(1);
                         }}
-                        className="absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors p-0.5"
+                        className={`absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 flex items-center justify-center text-ink-2 hover:text-ink transition-colors ${FOCUS}`}
                         aria-label="Clear search"
                       >
-                        <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                        <X aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </button>
                     )}
                   </div>
@@ -795,9 +796,9 @@ export default function MechanicDVIRCenter() {
                   {hasActiveFilters && (
                     <button
                       onClick={clearFilters}
-                      className="inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-medium text-amber-400/80 hover:text-amber-300 hover:bg-amber-500/10 border border-amber-500/20 transition-all"
+                      className={`inline-flex min-h-11 items-center justify-center gap-2 border border-line-dark px-3 py-2 text-xs text-bone-2 hover:text-bone hover:bg-surface-2 transition-colors ${FOCUS}`}
                     >
-                      <X className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                      <X aria-hidden="true" className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                       Clear
                     </button>
                   )}
@@ -805,38 +806,30 @@ export default function MechanicDVIRCenter() {
               </div>
             </ScrollRevealSection>
 
-            {/* DVIR Records Section - Compact */}
+            {/* DVIR records */}
             <ScrollRevealSection delay={0.1}>
               {/* Loading / Error */}
-              {loading && (
-                <div className="space-y-3">
-                  <div className="hidden lg:block">
-                    <TableSkeleton rows={5} columns={4} variant="ember" />
-                  </div>
-                  <div className="lg:hidden">
-                    <CardListSkeleton rows={4} variant="ember" />
-                  </div>
-                </div>
-              )}
+              {loading && <DVIRLoadingSkeleton />}
 
               {error && (
-                <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+                <div role="alert" className="rounded-none border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
                   {error}
                 </div>
               )}
 
               {!loading && !error && (
                 <div className="grid gap-3 sm:gap-4 lg:grid-cols-3">
-                  {/* Left: Reports List - Compact */}
-                  <div className="rounded-lg sm:rounded-xl border border-white/10 bg-[#040605] overflow-hidden flex flex-col min-h-0">
-                    {/* Compact header */}
-                    <div className="flex items-center justify-between px-2 sm:px-3 py-1.5 sm:py-2 bg-gradient-to-r from-white/5 to-transparent border-b border-white/5 shrink-0">
+                  {/* Reports list */}
+                  <div className="relative border border-line-dark bg-surface-1 flex flex-col min-h-0">
+                    <FrameTicks />
+                    {/* Reports header */}
+                    <div className="flex items-center justify-between px-4 py-3 bg-surface-2 border-b border-line-dark shrink-0 flex-wrap gap-2">
                       <div className="flex items-center gap-2">
-                        <div className={`w-2 h-2 rounded-full ${activeTab === "failed" ? "bg-red-400" : "bg-emerald-400"}`} />
-                        <span className="text-xs font-medium text-white/80">
+                        <div className={`w-2 h-2 rounded-full ${activeTab === "failed" ? "bg-danger" : "bg-verdant-500"}`} />
+                        <span className="text-xs font-medium text-bone-2">
                           {activeTab === "failed" ? "Need Review" : "Passed"}
                         </span>
-                        <span className="text-[10px] text-white/40">({filteredReports.length})</span>
+                        <span className="text-[11px] text-bone-2">({filteredReports.length})</span>
                       </div>
                       {/* Compact pagination */}
                       {filteredReports.length > 0 && (
@@ -845,31 +838,31 @@ export default function MechanicDVIRCenter() {
                             onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
                             disabled={currentPage === 1}
                             aria-label="Previous page"
-                            className="tap-44 relative p-1 rounded text-white/40 hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                            className={`relative flex min-h-11 min-w-11 items-center justify-center border border-line-dark text-bone-2 hover:text-bone hover:bg-surface-3 disabled:border-dashed disabled:cursor-not-allowed transition-colors ${FOCUS}`}
                           >
-                            <ChevronLeft className="w-3.5 h-3.5" />
+                            <ChevronLeft aria-hidden="true" className="w-3.5 h-3.5" />
                           </button>
-                          <span className="text-[10px] text-white/50 min-w-[40px] text-center">
+                          <span className="text-[11px] text-bone-2 min-w-[40px] text-center">
                             {currentPage}/{totalPages}
                           </span>
                           <button
                             onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
                             disabled={currentPage === totalPages}
                             aria-label="Next page"
-                            className="tap-44 relative p-1 rounded text-white/40 hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                            className={`relative flex min-h-11 min-w-11 items-center justify-center border border-line-dark text-bone-2 hover:text-bone hover:bg-surface-3 disabled:border-dashed disabled:cursor-not-allowed transition-colors ${FOCUS}`}
                           >
-                            <ChevronRight className="w-3.5 h-3.5" />
+                            <ChevronRight aria-hidden="true" className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       )}
                     </div>
 
                     {/* Scrollable list - shorter on mobile so detail panel is visible */}
-                    <div className="max-h-[220px] sm:max-h-[320px] lg:max-h-[500px] overflow-y-auto flex-1 min-h-0 divide-y divide-white/[0.03]">
+                    <div className="max-h-[220px] sm:max-h-[320px] lg:max-h-[500px] overflow-y-auto flex-1 min-h-0 divide-y divide-line-dark">
                       {filteredReports.length === 0 ? (
-                        <div className="p-4 text-center text-white/50">
-                          <CheckCircle2 className="w-8 h-8 text-white/20 mx-auto mb-2" />
-                          <p className="text-xs">
+                        <div className="p-4 text-center text-bone-2">
+                          <CheckCircle2 aria-hidden="true" className="w-8 h-8 text-bone-2 mx-auto mb-2" />
+                          <p className="text-sm">
                             {searchQuery ? "No matches" : activeTab === "failed" ? "All clear!" : "No records"}
                           </p>
                         </div>
@@ -889,22 +882,23 @@ export default function MechanicDVIRCenter() {
                     </div>
                   </div>
 
-                  {/* Right: Detail View - Compact */}
+                  {/* Report detail */}
                   <div className="lg:col-span-2 min-w-0">
                     <AnimatePresence mode="wait">
                       {!selectedReport ? (
                         <motion.div
                           key="empty-state"
                           {...(prefersReducedMotion ? pageTransitionReduced : pageTransition)}
-                          className="h-full min-h-[200px] sm:min-h-[280px] lg:min-h-[300px] rounded-lg sm:rounded-xl border border-white/5 bg-[#040605] p-4 sm:p-6 flex flex-col items-center justify-center text-center"
+                          className="h-full min-h-[200px] sm:min-h-[280px] lg:min-h-[300px] relative border border-line-dark bg-surface-1 p-5 sm:p-8 flex flex-col items-center justify-center text-center"
                         >
-                          <div className="inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-amber-500/10 border border-amber-500/20 mb-2 sm:mb-3">
-                            <ClipboardList className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400/70" />
+                          <FrameTicks />
+                          <div className="inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-none bg-surface-2 border border-line-dark mb-2 sm:mb-3">
+                            <ClipboardList aria-hidden="true" className="w-4 h-4 sm:w-5 sm:h-5 text-bone-2" />
                           </div>
-                          <p className="text-xs sm:text-sm font-medium text-white/80 mb-0.5">
+                          <p className="type-novel text-xl text-bone mb-1">
                             Select a DVIR
                           </p>
-                          <p className="text-[11px] sm:text-xs text-white/40">
+                          <p className="text-[11px] sm:text-xs text-bone-2">
                             Choose a report to view details
                           </p>
                         </motion.div>
@@ -914,48 +908,49 @@ export default function MechanicDVIRCenter() {
                           {...(prefersReducedMotion ? pageTransitionReduced : pageTransition)}
                           className="space-y-2 sm:space-y-3"
                         >
-                          {/* Report Details Card - Compact */}
-                          <div className="rounded-lg sm:rounded-xl border border-white/10 bg-[#040605] overflow-hidden min-w-0">
-                            {/* Card Header - Compact with contrast */}
-                            <div className="bg-gradient-to-r from-amber-500/8 to-transparent border-b border-white/5 px-3 sm:px-4 py-2 sm:py-3">
+                          {/* Inspection document */}
+                          <div className="relative border border-line-light bg-paper min-w-0">
+                            <FrameTicks paper />
+                            {/* Report header */}
+                            <div className="bg-paper-2 border-b border-line-light px-3 sm:px-4 py-2 sm:py-3">
                               <div className="flex items-center justify-between gap-2 sm:gap-3 flex-wrap">
                                 <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-                                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-md sm:rounded-lg bg-gradient-to-br from-amber-500/20 to-amber-600/10 border border-amber-500/20 flex items-center justify-center flex-shrink-0">
-                                    <Truck className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" />
+                                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-none border border-line-light flex items-center justify-center flex-shrink-0">
+                                    <Truck aria-hidden="true" className="w-4 h-4 sm:w-5 sm:h-5 text-ink-2" />
                                   </div>
                                   <div className="min-w-0">
-                                    <h3 className="text-sm sm:text-base font-semibold text-white truncate">
+                                    <h3 className="type-novel text-xl sm:text-2xl text-ink break-words">
                                       Truck {selectedReport.truck_number || "N/A"}
                                     </h3>
-                                    <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-white/50 flex-wrap">
+                                    <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-ink-2 flex-wrap">
                                       <span className="truncate">{selectedReport.drivers_name || "Unknown"}</span>
-                                      <span className="text-white/20">•</span>
+                                      <span className="text-ink-2">•</span>
                                       <span>{selectedReport.mileage?.toLocaleString() || "—"} mi</span>
                                     </div>
                                   </div>
                                 </div>
                                 <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
                                   {hasMechanicUpdate(selectedReport) && (
-                                    <span className="inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 sm:py-1 bg-amber-500/15 border border-amber-500/25 rounded text-[9px] sm:text-[10px] font-medium text-amber-300">
-                                      <Wrench className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                                    <span className="inline-flex items-center gap-1 border border-line-light px-2 py-1 font-mono text-[11px] text-ink">
+                                      <Wrench aria-hidden="true" className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                                       Fixed
                                     </span>
                                   )}
                                   <span
-                                    className={`inline-flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-medium ${
+                                    className={`inline-flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-none text-[11px] sm:text-xs font-medium ${
                                       getStatus(selectedReport) === "failed"
-                                        ? "bg-red-500/15 text-red-300 border border-red-500/25"
-                                        : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
+                                        ? "bg-danger/15 text-[#A1242B] border border-danger/25"
+                                        : "bg-paper-2 text-ink border border-line-light"
                                     }`}
                                   >
                                     {getStatus(selectedReport) === "failed" ? (
                                       <>
-                                        <AlertTriangle className="w-3.5 h-3.5" />
+                                        <AlertTriangle aria-hidden="true" className="w-3.5 h-3.5" />
                                         Review
                                       </>
                                     ) : (
                                       <>
-                                        <CheckCircle2 className="w-3.5 h-3.5" />
+                                        <CheckCircle2 aria-hidden="true" className="w-3.5 h-3.5" />
                                         Passed
                                       </>
                                     )}
@@ -964,36 +959,36 @@ export default function MechanicDVIRCenter() {
                               </div>
                             </div>
 
-                            {/* Card Body - Compact */}
+                            {/* Inspection findings */}
                             <div className="px-3 sm:px-4 py-3 sm:py-4 space-y-3 sm:space-y-4">
-                              {/* Failed Items - Compact */}
+                              {/* Failed items */}
                               {(() => {
                                 const { vehicleFails, aerialFails, allFails } = getFailedItems(selectedReport);
 
                                 if (allFails.length === 0) {
                                   return (
-                                    <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 flex items-center gap-2">
-                                      <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-                                      <span className="text-sm text-emerald-300">All items passed</span>
+                                    <div className="rounded-none border border-line-light bg-paper-2 px-3 py-2 flex items-center gap-2">
+                                      <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-ink flex-shrink-0" />
+                                      <span className="text-sm text-ink">All items passed</span>
                                     </div>
                                   );
                                 }
 
                                 return (
                                   <div className="space-y-2">
-                                    <div className="flex items-center gap-2 text-xs font-medium text-red-300">
-                                      <AlertTriangle className="w-3.5 h-3.5" />
+                                    <div className="flex items-center gap-2 text-xs font-medium text-[#A1242B]">
+                                      <AlertTriangle aria-hidden="true" className="w-3.5 h-3.5" />
                                       {allFails.length} Failed Item{allFails.length !== 1 ? "s" : ""}
                                     </div>
 
                                     <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">
                                       {vehicleFails.length > 0 && (
-                                        <div className="rounded-md sm:rounded-lg border border-red-500/20 bg-red-500/5 p-2 sm:p-2.5 max-h-32 sm:max-h-40 overflow-y-auto">
-                                          <div className="text-[10px] uppercase text-red-300/70 mb-1.5 font-mono font-medium tracking-[0.14em]">Vehicle / Trailer</div>
+                                        <div className="rounded-none border border-danger/20 bg-danger/5 p-2 sm:p-2.5 max-h-32 sm:max-h-40 overflow-y-auto">
+                                          <div className="text-[11px] uppercase text-[#A1242B] mb-1.5 font-mono font-medium tracking-[0.14em]">Vehicle / Trailer</div>
                                           <ul className="space-y-1">
                                             {vehicleFails.map((label) => (
-                                              <li key={label} className="flex items-start gap-1.5 text-xs text-red-200/80">
-                                                <span className="w-1 h-1 bg-red-400 rounded-full mt-1.5 flex-shrink-0" />
+                                              <li key={label} className="flex items-start gap-1.5 text-xs text-[#A1242B]">
+                                                <span className="w-1 h-1 bg-danger rounded-full mt-1.5 flex-shrink-0" />
                                                 {label}
                                               </li>
                                             ))}
@@ -1002,12 +997,12 @@ export default function MechanicDVIRCenter() {
                                       )}
 
                                       {aerialFails.length > 0 && (
-                                        <div className="rounded-md sm:rounded-lg border border-orange-500/20 bg-orange-500/5 p-2 sm:p-2.5 max-h-32 sm:max-h-40 overflow-y-auto">
-                                          <div className="text-[10px] uppercase text-orange-300/70 mb-1.5 font-mono font-medium tracking-[0.14em]">Aerial Lift</div>
+                                        <div className="rounded-none border border-danger/30 bg-danger/5 p-2 sm:p-2.5 max-h-32 sm:max-h-40 overflow-y-auto">
+                                          <div className="text-[11px] uppercase text-[#A1242B] mb-1.5 font-mono font-medium tracking-[0.14em]">Aerial Lift</div>
                                           <ul className="space-y-1">
                                             {aerialFails.map((label) => (
-                                              <li key={label} className="flex items-start gap-1.5 text-xs text-orange-200/80">
-                                                <span className="w-1 h-1 bg-orange-400 rounded-full mt-1.5 flex-shrink-0" />
+                                              <li key={label} className="flex items-start gap-1.5 text-xs text-[#A1242B]">
+                                                <span className="w-1 h-1 bg-danger rounded-full mt-1.5 flex-shrink-0" />
                                                 {label}
                                               </li>
                                             ))}
@@ -1019,44 +1014,44 @@ export default function MechanicDVIRCenter() {
                                 );
                               })()}
 
-                              {/* Driver Notes & Vehicle Details - Compact row */}
+                              {/* Driver notes and vehicle details */}
                               <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">
-                                <div className="rounded-md sm:rounded-lg border border-white/5 bg-white/[0.02] p-2 sm:p-2.5">
-                                  <div className="text-[10px] uppercase text-white/30 mb-1 font-mono font-medium tracking-[0.14em]">Driver Notes</div>
-                                  <p className="text-xs text-white/60 line-clamp-2">
+                                <div className="rounded-none border border-line-light bg-paper-2 p-2 sm:p-2.5">
+                                  <div className="text-[11px] uppercase text-ink-2 mb-1 font-mono font-medium tracking-[0.14em]">Driver Notes</div>
+                                  <p className="text-sm text-ink-2 break-words">
                                     {selectedReport.notes?.trim() || "No notes"}
                                   </p>
                                 </div>
-                                <div className="rounded-md sm:rounded-lg border border-white/5 bg-white/[0.02] p-2 sm:p-2.5">
-                                  <div className="text-[10px] uppercase text-white/30 mb-1 font-mono font-medium tracking-[0.14em]">Vehicle Info</div>
-                                  <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] text-white/50">
+                                <div className="rounded-none border border-line-light bg-paper-2 p-2 sm:p-2.5">
+                                  <div className="text-[11px] uppercase text-ink-2 mb-1 font-mono font-medium tracking-[0.14em]">Vehicle Info</div>
+                                  <div className="grid grid-cols-1 gap-1 text-xs text-ink-2 break-words">
                                     <span>Chipper: {selectedReport.chipper_number || "—"}</span>
                                     <span>Trailer: {selectedReport.trailer_number || "—"}</span>
                                   </div>
                                 </div>
                               </div>
 
-                              {/* Full Checklist Review - Collapsible & Compact */}
-                              <details className="group">
-                                <summary className="flex items-center justify-between cursor-pointer py-1.5 sm:py-2 text-[11px] sm:text-xs font-medium text-white/60 hover:text-white/80 transition-colors">
+                              {/* Full checklist review */}
+                              <details className="group border-t border-line-light">
+                                <summary className={`flex items-center justify-between min-h-11 cursor-pointer py-3 text-[11px] sm:text-xs font-medium text-ink-2 hover:text-ink transition-colors ${FOCUS}`}>
                                   <span className="flex items-center gap-1.5">
-                                    <ListChecks className="w-3.5 h-3.5 text-amber-400/70" />
+                                    <ListChecks aria-hidden="true" className="w-3.5 h-3.5 text-ink-2" />
                                     Full Checklist Review
                                   </span>
-                                  <ChevronRight className="w-3.5 h-3.5 transition-transform group-open:rotate-90" />
+                                  <ChevronRight aria-hidden="true" className="w-3.5 h-3.5 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
                                 </summary>
                                 <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 pt-1.5 sm:pt-2">
-                                  <div className="rounded-md sm:rounded-lg border border-white/5 bg-white/[0.02] p-2 sm:p-2.5">
-                                    <div className="text-[10px] uppercase text-white/30 mb-1.5 sm:mb-2 font-mono font-medium tracking-[0.14em]">Vehicle / Trailer</div>
+                                  <div className="rounded-none border border-line-light bg-paper-2 p-2 sm:p-2.5">
+                                    <div className="text-[11px] uppercase text-ink-2 mb-1.5 sm:mb-2 font-mono font-medium tracking-[0.14em]">Vehicle / Trailer</div>
                                     <div className="max-h-36 sm:max-h-48 overflow-y-auto space-y-0.5">
                                       {VEHICLE_TRAILER_ITEMS.map((item) => {
                                         const value = selectedReport.vehicle_trailer_checklist?.[item.id];
                                         const status = value === "P" ? "pass" : value === "F" ? "fail" : value === "N/A" ? "na" : "pending";
                                         return (
-                                          <div key={item.id} className="flex items-center justify-between py-1 text-[11px] text-white/60 gap-2">
-                                            <span className="truncate">{item.label}</span>
+                                          <div key={item.id} className="flex items-center justify-between py-1 text-[11px] text-ink-2 gap-2 border-b border-line-light">
+                                            <span className="min-w-0 break-words">{item.label}</span>
                                             <span className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                                              status === "pass" ? "bg-emerald-400" : status === "fail" ? "bg-red-400" : status === "na" ? "bg-amber-400" : "bg-white/20"
+                                              status === "pass" ? "bg-verdant-500" : status === "fail" ? "bg-danger" : status === "na" ? "bg-ink-2" : "bg-surface-3"
                                             }`} />
                                           </div>
                                         );
@@ -1064,17 +1059,17 @@ export default function MechanicDVIRCenter() {
                                     </div>
                                   </div>
 
-                                  <div className="rounded-md sm:rounded-lg border border-white/5 bg-white/[0.02] p-2 sm:p-2.5">
-                                    <div className="text-[10px] uppercase text-white/30 mb-1.5 sm:mb-2 font-mono font-medium tracking-[0.14em]">Aerial Lift</div>
+                                  <div className="rounded-none border border-line-light bg-paper-2 p-2 sm:p-2.5">
+                                    <div className="text-[11px] uppercase text-ink-2 mb-1.5 sm:mb-2 font-mono font-medium tracking-[0.14em]">Aerial Lift</div>
                                     <div className="max-h-36 sm:max-h-48 overflow-y-auto space-y-0.5">
                                       {AERIAL_LIFT_ITEMS.map((item) => {
                                         const value = selectedReport.aerial_checklist?.[item.id];
                                         const status = value === "P" ? "pass" : value === "F" ? "fail" : value === "N/A" ? "na" : "pending";
                                         return (
-                                          <div key={item.id} className="flex items-center justify-between py-1 text-[11px] text-white/60 gap-2">
-                                            <span className="truncate">{item.label}</span>
+                                          <div key={item.id} className="flex items-center justify-between py-1 text-[11px] text-ink-2 gap-2 border-b border-line-light">
+                                            <span className="min-w-0 break-words">{item.label}</span>
                                             <span className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                                              status === "pass" ? "bg-emerald-400" : status === "fail" ? "bg-red-400" : status === "na" ? "bg-amber-400" : "bg-white/20"
+                                              status === "pass" ? "bg-verdant-500" : status === "fail" ? "bg-danger" : status === "na" ? "bg-ink-2" : "bg-surface-3"
                                             }`} />
                                           </div>
                                         );
@@ -1085,16 +1080,16 @@ export default function MechanicDVIRCenter() {
                               </details>
 
                               {/* Photos Section - Collapsible */}
-                              <details className="group">
-                                <summary className="flex items-center justify-between cursor-pointer py-1.5 sm:py-2 text-[11px] sm:text-xs font-medium text-white/60 hover:text-white/80 transition-colors">
+                              <details className="group border-t border-line-light">
+                                <summary className={`flex items-center justify-between min-h-11 cursor-pointer py-3 text-[11px] sm:text-xs font-medium text-ink-2 hover:text-ink transition-colors ${FOCUS}`}>
                                   <span className="flex items-center gap-1.5">
-                                    <Images className="w-3.5 h-3.5 text-amber-400/70" />
+                                    <Images aria-hidden="true" className="w-3.5 h-3.5 text-ink-2" />
                                     Photos ({mediaEntries.length})
                                   </span>
-                                  <ChevronRight className="w-3.5 h-3.5 transition-transform group-open:rotate-90" />
+                                  <ChevronRight aria-hidden="true" className="w-3.5 h-3.5 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
                                 </summary>
                                 {mediaEntries.length === 0 ? (
-                                  <p className="text-[11px] text-white/40 pt-1">No photos uploaded</p>
+                                  <p className="text-[11px] text-ink-2 pt-1">No photos uploaded</p>
                                 ) : (
                                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-2 pt-1.5 sm:pt-2">
                                     {mediaEntries.map((media) => (
@@ -1103,10 +1098,10 @@ export default function MechanicDVIRCenter() {
                                         href={media.url}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="group/img block rounded-lg border border-white/5 bg-black/30 overflow-hidden transition-all hover:border-amber-500/30"
+                                        className={`group/img block rounded-none border border-line-light bg-paper overflow-hidden transition-colors hover:border-ink/50 ${FOCUS}`}
                                       >
-                                        <img loading="lazy" src={media.url} alt={media.label} className="h-16 sm:h-20 w-full object-cover transition-transform duration-200 group-hover/img:scale-105" />
-                                        <div className="px-1 sm:px-1.5 py-0.5 sm:py-1 text-[8px] sm:text-[9px] text-white/40 truncate">{media.label}</div>
+                                        <img loading="lazy" src={media.url} alt={media.label} className="h-16 sm:h-20 w-full object-cover transition-transform duration-200 motion-safe:group-hover/img:scale-105" />
+                                        <div className="px-1 sm:px-1.5 py-0.5 sm:py-1 text-[11px] text-ink-2 truncate">{media.label}</div>
                                       </a>
                                     ))}
                                   </div>
@@ -1114,18 +1109,18 @@ export default function MechanicDVIRCenter() {
                               </details>
 
                               {/* Signatures Section - Collapsible */}
-                              <details className="group">
-                                <summary className="flex items-center justify-between cursor-pointer py-1.5 sm:py-2 text-[11px] sm:text-xs font-medium text-white/60 hover:text-white/80 transition-colors">
+                              <details className="group border-t border-line-light">
+                                <summary className={`flex items-center justify-between min-h-11 cursor-pointer py-3 text-[11px] sm:text-xs font-medium text-ink-2 hover:text-ink transition-colors ${FOCUS}`}>
                                   <span className="flex items-center gap-1.5">
-                                    <FileSignature className="w-3.5 h-3.5 text-amber-400/70" />
+                                    <FileSignature aria-hidden="true" className="w-3.5 h-3.5 text-ink-2" />
                                     Signatures ({signatureEntries.length})
                                   </span>
-                                  <ChevronRight className="w-3.5 h-3.5 transition-transform group-open:rotate-90" />
+                                  <ChevronRight aria-hidden="true" className="w-3.5 h-3.5 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
                                 </summary>
                                 {signatureEntries.length === 0 ? (
-                                  <p className="text-[11px] text-white/40 pt-1">No signatures</p>
+                                  <p className="text-[11px] text-ink-2 pt-1">No signatures</p>
                                 ) : (
-                                  <div className="grid grid-cols-2 gap-1.5 sm:gap-2 pt-1.5 sm:pt-2">
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                                     {signatureEntries.map((signature) =>
                                       "url" in signature && signature.url ? (
                                         <a
@@ -1133,18 +1128,18 @@ export default function MechanicDVIRCenter() {
                                           href={signature.url}
                                           target="_blank"
                                           rel="noopener noreferrer"
-                                          className="rounded-lg border border-white/5 bg-black/30 p-2 transition-all hover:border-amber-500/30"
+                                          className={`rounded-none border border-line-light bg-paper p-2 transition-colors hover:border-ink/50 ${FOCUS}`}
                                         >
-                                          <div className="text-[9px] text-white/40 mb-1 truncate">{signature.label}</div>
+                                          <div className="text-[11px] text-ink-2 mb-1 truncate">{signature.label}</div>
                                           <img loading="lazy" src={signature.url} alt={signature.label} className="h-16 w-full object-contain" />
                                         </a>
                                       ) : (
                                         <div
                                           key={signature.label}
-                                          className="rounded-lg border border-white/5 bg-black/30 p-2"
+                                          className="rounded-none border border-line-light bg-paper p-2"
                                         >
-                                          <div className="text-[9px] text-white/40 mb-1 truncate">{signature.label}</div>
-                                          <p className="text-[11px] text-white truncate">{signature.text ?? "—"}</p>
+                                          <div className="text-[11px] text-ink-2 mb-1 truncate">{signature.label}</div>
+                                          <p className="text-[11px] text-ink truncate">{signature.text ?? "—"}</p>
                                         </div>
                                       )
                                     )}
@@ -1154,57 +1149,61 @@ export default function MechanicDVIRCenter() {
                             </div>
                           </div>
 
-                          {/* Mechanic Update Form - Enhanced with Cost & Parts */}
-                          <div className="rounded-lg sm:rounded-xl border border-amber-500/20 bg-gradient-to-br from-amber-950/30 to-[#040605] overflow-hidden min-w-0">
-                            <div className="flex items-center justify-between px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-amber-500/10 to-transparent border-b border-amber-500/10">
+                          {/* Repair record */}
+                          <div className="relative border border-line-light bg-paper min-w-0">
+                            <FrameTicks paper />
+                            <div className="flex items-center justify-between px-3 sm:px-4 py-3 bg-paper-2 border-b border-line-light">
                               <div className="flex items-center gap-1.5 sm:gap-2">
-                                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-md sm:rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center">
-                                  <Wrench className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400" />
+                                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-none bg-paper-2 border border-line-light flex items-center justify-center">
+                                  <Wrench aria-hidden="true" className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-ink-2" />
                                 </div>
-                                <span className="text-xs sm:text-sm font-medium text-white">Record Fix</span>
+                                <span className="text-xs sm:text-sm font-medium text-ink">Record Fix</span>
                               </div>
                             </div>
 
-                            <div className="px-3 sm:px-4 py-2 sm:py-3 space-y-2 sm:space-y-3">
+                            <div className="px-4 sm:px-5 py-4 sm:py-5 space-y-4">
                               {/* Truck # & Date Row */}
-                              <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                  <label className="block text-[10px] uppercase text-white/40 mb-1 font-mono font-medium tracking-[0.14em]">Truck #</label>
+                                  <label className="block text-[11px] uppercase text-ink-2 mb-1 font-mono font-medium tracking-[0.14em]">Truck #</label>
                                   <input
                                     value={updateTruckNumber}
                                     onChange={(e) => setUpdateTruckNumber(e.target.value)}
                                     placeholder="e.g., 101"
-                                    className="w-full min-w-0 bg-black/30 border border-white/10 text-white text-xs sm:text-sm rounded-md sm:rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 transition-all min-h-[36px] sm:min-h-[40px]"
+                                    className={FIELD}
                                   />
                                 </div>
-                                <DateField
-                                  label="Date"
-                                  value={updateDate}
-                                  onValueChange={setUpdateDate}
-                                  variant="ember"
-                                  containerClassName="text-white [&_label]:text-[9px] sm:[&_label]:text-[10px] [&_label]:uppercase [&_label]:tracking-wider [&_label]:text-white/40 [&_label]:mb-1"
-                                  labelClassName="!text-[9px] sm:!text-[10px] !uppercase !tracking-wider !text-white/40"
-                                  className="!rounded-md sm:!rounded-lg !py-1.5 sm:!py-2 !px-2 sm:!px-3 !text-xs sm:!text-sm border-amber-500/20 !min-h-[36px] sm:!min-h-[40px]"
-                                />
+                                <div className="relative min-w-0">
+                                  <DateField
+                                    label="Date"
+                                    value={updateDate}
+                                    onValueChange={setUpdateDate}
+                                    variant="ember"
+                                    containerClassName="min-w-0 text-ink [&_*]:rounded-none [&_*]:shadow-none [&_*]:backdrop-blur-none [&_input]:bg-paper [&_input]:text-ink [&_button]:min-h-11 [&_button]:text-ink [&_svg]:text-ink-2"
+                                    labelClassName="!font-mono !text-[11px] !uppercase !tracking-[0.12em] !text-ink-2"
+                                    className="!min-h-11 !rounded-none !border-line-light !bg-paper !bg-none !py-2.5 !pl-9 !pr-9 !text-base !text-ink focus-visible:!ring-ember"
+                                  />
+                                  <ChevronDown aria-hidden="true" className="pointer-events-none absolute bottom-3.5 right-3 h-4 w-4 text-ink-2" />
+                                </div>
                               </div>
 
                               {/* Fix Description */}
                               <div>
-                                <label className="block text-[9px] sm:text-[10px] uppercase text-white/40 mb-0.5 sm:mb-1 font-mono font-medium tracking-[0.14em]">Fix Applied *</label>
+                                <label className="block text-[11px] uppercase text-ink-2 mb-0.5 sm:mb-1 font-mono font-medium tracking-[0.14em]">Fix Applied *</label>
                                 <textarea
                                   value={updateDeficiencyCorrected}
                                   onChange={(e) => setUpdateDeficiencyCorrected(e.target.value)}
                                   placeholder="What was done? E.g., Replaced brake pads..."
                                   rows={2}
-                                  className="w-full min-w-0 bg-black/30 border border-white/10 text-white text-xs sm:text-sm rounded-md sm:rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 transition-all resize-none"
+                                  className={FIELD}
                                 />
                               </div>
 
                               {/* Cost Input */}
                               <div>
-                                <label className="block text-[9px] sm:text-[10px] uppercase text-white/40 mb-0.5 sm:mb-1 font-mono font-medium tracking-[0.14em]">Cost (Optional)</label>
+                                <label className="block text-[11px] uppercase text-ink-2 mb-0.5 sm:mb-1 font-mono font-medium tracking-[0.14em]">Cost (Optional)</label>
                                 <div className="relative">
-                                  <DollarSign className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 sm:w-4 sm:h-4 text-white/30" />
+                                  <DollarSign aria-hidden="true" className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 sm:w-4 sm:h-4 text-ink-2" />
                                   <input
                                     type="number"
                                     step="0.01"
@@ -1212,23 +1211,23 @@ export default function MechanicDVIRCenter() {
                                     value={updateCost}
                                     onChange={(e) => setUpdateCost(e.target.value)}
                                     placeholder="0.00"
-                                    className="w-full bg-black/30 border border-white/10 text-white text-xs sm:text-sm rounded-md sm:rounded-lg pl-8 sm:pl-9 pr-2 sm:pr-3 py-1.5 sm:py-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 transition-all min-h-[36px] sm:min-h-[40px]"
+                                    className={`${FIELD} pl-9`}
                                   />
                                 </div>
                               </div>
 
                               {/* Parts Used - stacked on mobile, grid on sm+ */}
                               <div>
-                                <div className="flex items-center justify-between mb-1 sm:mb-2">
-                                  <label className="text-[9px] sm:text-[10px] uppercase text-white/40 font-mono font-medium tracking-[0.14em]">
+                                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                  <label className="text-[11px] uppercase text-ink-2 font-mono font-medium tracking-[0.14em]">
                                     Parts Used (Optional)
                                   </label>
                                   <button
                                     type="button"
                                     onClick={handleAddPart}
-                                    className="inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded text-[9px] sm:text-[10px] font-medium text-amber-400/80 hover:text-amber-300 hover:bg-amber-500/10 transition-colors"
+                                    className={`inline-flex min-h-11 items-center gap-1 border border-line-light bg-paper px-3 py-2 text-xs text-ink hover:bg-paper-3 transition-colors ${FOCUS}`}
                                   >
-                                    <Plus className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                                    <Plus aria-hidden="true" className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                                     Add Part
                                   </button>
                                 </div>
@@ -1243,7 +1242,7 @@ export default function MechanicDVIRCenter() {
                                             placeholder="Part name"
                                             value={part.part_name}
                                             onChange={(e) => handlePartChange(index, { ...part, part_name: e.target.value })}
-                                            className="col-span-2 sm:col-span-1 min-w-0 bg-black/30 border border-white/10 text-white text-[11px] sm:text-xs rounded-md sm:rounded-lg px-2 sm:px-2.5 py-1.5 sm:py-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 transition-all min-h-[32px] sm:min-h-[36px]"
+                                            className={`${FIELD} col-span-2 sm:col-span-1`}
                                           />
                                           <input
                                             type="number"
@@ -1251,22 +1250,23 @@ export default function MechanicDVIRCenter() {
                                             min={1}
                                             value={part.quantity || ""}
                                             onChange={(e) => handlePartChange(index, { ...part, quantity: parseInt(e.target.value) || 1 })}
-                                            className="min-w-0 bg-black/30 border border-white/10 text-white text-[11px] sm:text-xs rounded-md sm:rounded-lg px-2 sm:px-2.5 py-1.5 sm:py-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 transition-all min-h-[32px] sm:min-h-[36px]"
+                                            className={FIELD}
                                           />
                                           <input
                                             type="text"
                                             placeholder="Part #"
                                             value={part.part_number || ""}
                                             onChange={(e) => handlePartChange(index, { ...part, part_number: e.target.value })}
-                                            className="min-w-0 bg-black/30 border border-white/10 text-white text-[11px] sm:text-xs rounded-md sm:rounded-lg px-2 sm:px-2.5 py-1.5 sm:py-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 transition-all min-h-[32px] sm:min-h-[36px]"
+                                            className={FIELD}
                                           />
                                         </div>
                                         <button
                                           type="button"
                                           onClick={() => handlePartRemove(index)}
-                                          className="p-1.5 sm:p-2 rounded-md sm:rounded-lg text-red-400/60 hover:text-red-400 hover:bg-red-500/10 transition-colors min-h-[32px] sm:min-h-[36px] shrink-0"
+                                          aria-label="Remove part"
+                                          className={`flex min-h-11 min-w-11 shrink-0 items-center justify-center border border-line-light text-[#A1242B] hover:border-danger hover:bg-danger/10 transition-colors ${FOCUS}`}
                                         >
-                                          <Trash2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                                          <Trash2 aria-hidden="true" className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                                         </button>
                                       </div>
                                     ))}
@@ -1274,35 +1274,38 @@ export default function MechanicDVIRCenter() {
                                 )}
                                 
                                 {updateParts.length === 0 && (
-                                  <div className="rounded-md sm:rounded-lg border border-dashed border-white/10 p-2 sm:p-3 text-center">
-                                    <Package className="w-4 h-4 sm:w-5 sm:h-5 text-white/20 mx-auto mb-0.5 sm:mb-1" />
-                                    <p className="text-[9px] sm:text-[10px] text-white/30">No parts added yet</p>
+                                  <div className="rounded-none border border-dashed border-line-light p-2 sm:p-3 text-center">
+                                    <Package aria-hidden="true" className="w-4 h-4 sm:w-5 sm:h-5 text-ink-2 mx-auto mb-0.5 sm:mb-1" />
+                                    <p className="text-[11px] text-ink-2">No parts added yet</p>
                                   </div>
                                 )}
                               </div>
 
                               {/* Remarks */}
                               <div>
-                                <label className="block text-[9px] sm:text-[10px] uppercase text-white/40 mb-0.5 sm:mb-1 font-mono font-medium tracking-[0.14em]">Additional Notes (Optional)</label>
+                                <label className="block text-[11px] uppercase text-ink-2 mb-0.5 sm:mb-1 font-mono font-medium tracking-[0.14em]">Additional Notes (Optional)</label>
                                 <textarea
                                   value={updateRemarks}
                                   onChange={(e) => setUpdateRemarks(e.target.value)}
                                   rows={2}
                                   placeholder="Any additional details..."
-                                  className="w-full min-w-0 bg-black/30 border border-white/10 text-white text-xs sm:text-sm rounded-md sm:rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 transition-all resize-none"
+                                  className={FIELD}
                                 />
                               </div>
 
                               <AnimatePresence>
                                 {saveMessage && (
                                   <motion.div
-                                    initial={{ opacity: 0, y: -5 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -5 }}
-                                    className={`rounded-lg px-3 py-2 text-xs font-medium ${
+                                    key="save-feedback"
+                                    role={saveMessage.includes("✅") ? "status" : "alert"}
+                                    initial={prefersReducedMotion ? false : { opacity: 0, y: -5 }}
+                                    animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -5 }}
+                                    transition={{ duration: prefersReducedMotion ? 0.1 : 0.15 }}
+                                    className={`rounded-none px-3 py-2 text-xs font-medium ${
                                       saveMessage.includes("✅")
-                                        ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-300"
-                                        : "bg-red-500/10 border border-red-500/20 text-red-300"
+                                        ? "bg-paper-2 border border-line-light text-ink"
+                                        : "bg-danger/10 border border-danger/20 text-[#A1242B]"
                                     }`}
                                   >
                                     {saveMessage}
@@ -1314,16 +1317,16 @@ export default function MechanicDVIRCenter() {
                                 type="button"
                                 onClick={handleSaveUpdate}
                                 disabled={savingUpdate}
-                                className="w-full inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-md sm:rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-lg hover:shadow-amber-500/20 min-h-[40px] sm:min-h-[44px]"
+                                className={`cta-ember cta-shape-leaf w-full inline-flex min-h-11 items-center justify-center gap-2 border border-ember px-4 py-3 text-sm font-semibold disabled:border-dashed disabled:cursor-not-allowed transition-colors ${FOCUS}`}
                               >
                                 {savingUpdate ? (
                                   <>
-                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                    <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin" />
                                     Saving...
                                   </>
                                 ) : (
                                   <>
-                                    <CheckCircle2 className="w-4 h-4" />
+                                    <CheckCircle2 aria-hidden="true" className="w-4 h-4" />
                                     Save Update
                                   </>
                                 )}

@@ -15,6 +15,7 @@ import {
   Camera,
   X,
   ChevronRight,
+  ChevronDown,
   ChevronLeft,
   CheckCircle2,
 } from "lucide-react";
@@ -24,13 +25,24 @@ import { LOTOSection } from "../forms/LOTOSection";
 import type { LOTOData } from "../../types/electricalHazard";
 import type { PostgrestFilterBuilder } from "@supabase/postgrest-js";
 
+function FrameTicks() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 text-bone-3">
+      <span className="absolute left-0 top-0 h-2 w-2 border-l border-t border-current" />
+      <span className="absolute right-0 top-0 h-2 w-2 border-r border-t border-current" />
+      <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-current" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-current" />
+    </span>
+  );
+}
+
 // Scroll reveal wrapper component
-function ScrollRevealSection({ 
-  children, 
+function ScrollRevealSection({
+  children,
   delay = 0,
-  className = "" 
-}: { 
-  children: React.ReactNode; 
+  className = ""
+}: {
+  children: React.ReactNode;
   delay?: number;
   className?: string;
 }) {
@@ -41,9 +53,9 @@ function ScrollRevealSection({
   return (
     <motion.div
       ref={ref}
-      initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.4, delay, ease: [0.4, 0, 0.2, 1] }}
+      initial={prefersReducedMotion ? false : { opacity: 0 }}
+      animate={isInView || prefersReducedMotion ? { opacity: 1 } : {}}
+      transition={{ duration: 0.15, delay: prefersReducedMotion ? 0 : delay }}
       className={className}
     >
       {children}
@@ -205,7 +217,7 @@ const detailTransition = {
   initial: { opacity: 0, y: 8 },
   animate: { opacity: 1, y: 0 },
   exit: { opacity: 0, y: -8 },
-  transition: { duration: 0.2 },
+  transition: { duration: 0.15 },
 };
 
 const detailTransitionReduced = {
@@ -508,7 +520,7 @@ export function EquipmentInspectionControlCenter({
 
   if (authLoading && !hasRole) {
     return (
-      <div className="rounded-leaf border border-[#B8FF7A]/30 bg-[#121A15]/80 p-6 text-center text-sm text-white/70">
+      <div className="rounded-none border border-line-dark bg-surface-1 p-6 text-center text-sm text-bone-2">
         Loading mechanic permissions...
       </div>
     );
@@ -516,18 +528,19 @@ export function EquipmentInspectionControlCenter({
 
   if (unauthorized) {
     return (
-      <div className="rounded-leaf border border-[#B8FF7A]/30 bg-[#121A15]/80 p-6 text-center text-sm text-white/70">
+      <div className="rounded-none border border-line-dark bg-surface-1 p-6 text-center text-sm text-bone-2">
         You do not have permission to view equipment inspections.
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       {/* Compact Filter Bar */}
       <ScrollRevealSection delay={0}>
-        <div className="rounded-xl border border-[#B8FF7A]/15 bg-gradient-to-r from-[#040605] to-[#0B100D] p-3">
-          <div className="flex flex-col sm:flex-row gap-3">
+        <div className="relative border border-line-dark bg-surface-1 p-4">
+          <FrameTicks />
+          <div className="flex min-w-0 flex-col gap-3 xl:flex-row">
             {/* Status dropdown - compact */}
             <div className="relative">
               <select
@@ -536,13 +549,13 @@ export function EquipmentInspectionControlCenter({
                   setStatusFilter(e.target.value as typeof statusFilter);
                   setCurrentPage(1);
                 }}
-                className="w-full sm:w-auto bg-black/30 border border-white/10 rounded-lg px-3 py-2 pr-8 text-sm text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 appearance-none cursor-pointer transition-all"
+                className="w-full xl:w-auto px-3 py-2 appearance-none cursor-pointer pr-9 min-h-11 min-w-0 rounded-none border border-line-light bg-paper text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-50 text-sm"
               >
                 <option value="attention">Needs Attention</option>
                 <option value="all">All Inspections</option>
                 <option value="passed">Passed Only</option>
               </select>
-              <ClipboardList className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-amber-400/60 pointer-events-none" />
+              <ChevronDown aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-ink-2 pointer-events-none" />
             </div>
 
             {/* Type dropdown - compact */}
@@ -553,7 +566,7 @@ export function EquipmentInspectionControlCenter({
                   setTypeFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full sm:w-auto bg-black/30 border border-white/10 rounded-lg px-3 py-2 pr-8 text-sm text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 appearance-none cursor-pointer transition-all"
+                className="w-full xl:w-auto px-3 py-2 appearance-none cursor-pointer pr-9 min-h-11 min-w-0 rounded-none border border-line-light bg-paper text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-50 text-sm"
               >
                 <option value="">All Types</option>
                 {EQUIPMENT_TYPE_OPTIONS.map((option) => (
@@ -562,12 +575,12 @@ export function EquipmentInspectionControlCenter({
                   </option>
                 ))}
               </select>
-              <Wrench className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-amber-400/60 pointer-events-none" />
+              <ChevronDown aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-ink-2 pointer-events-none" />
             </div>
 
             {/* Search - compact */}
-            <div className="relative flex-1">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+            <div className="relative min-w-0 flex-1">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-2" />
               <input
                 value={search}
                 onChange={(e) => {
@@ -575,7 +588,7 @@ export function EquipmentInspectionControlCenter({
                   setCurrentPage(1);
                 }}
                 placeholder="Search equipment or operator..."
-                className="w-full bg-black/30 border border-white/10 rounded-lg pl-8 pr-8 py-2 text-sm text-white placeholder:text-white/30 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 transition-all"
+                className="w-full pl-8 pr-11 py-2 min-h-11 min-w-0 rounded-none border border-line-light bg-paper text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-50 text-sm"
               />
               {search && (
                 <button
@@ -583,7 +596,7 @@ export function EquipmentInspectionControlCenter({
                     setSearch("");
                     setCurrentPage(1);
                   }}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 text-ink-2 hover:text-bone transition-colors min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50"
                   aria-label="Clear search"
                 >
                   <X className="w-4 h-4" />
@@ -595,7 +608,7 @@ export function EquipmentInspectionControlCenter({
             {hasActiveFilters && (
               <button
                 onClick={clearFilters}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-medium text-amber-400/80 hover:text-amber-300 hover:bg-amber-500/10 border border-amber-500/20 transition-all"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-none text-xs font-medium text-bone-2 hover:text-bone-2 hover:bg-surface-2 border border-line-dark transition-colors min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border disabled:border-dashed disabled:border-line-dark"
               >
                 <X className="w-3 h-3" />
                 Clear
@@ -609,7 +622,7 @@ export function EquipmentInspectionControlCenter({
       <ScrollRevealSection delay={0.1}>
         {/* Loading / Error */}
         {loading && (
-          <div className="space-y-3">
+          <div className="space-y-3 [&_*]:rounded-none [&_.animate-pulse]:motion-reduce:animate-none [&_[class*=bg-]]:bg-surface-3">
             <div className="hidden lg:block">
               <TableSkeleton rows={5} columns={4} variant="ember" />
             </div>
@@ -619,23 +632,24 @@ export function EquipmentInspectionControlCenter({
           </div>
         )}
         {error && (
-          <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+          <div className="rounded-none border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
             {error}
           </div>
         )}
 
         {!loading && !error && (
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             {/* Inspection List Panel - Compact */}
-            <div className="rounded-xl border border-white/10 bg-[#040605] overflow-hidden flex flex-col">
+            <div className="relative flex min-w-0 flex-col overflow-hidden border border-line-dark bg-surface-1">
+              <FrameTicks />
               {/* Compact header with inline pagination */}
-              <div className="flex items-center justify-between px-3 py-2 bg-gradient-to-r from-white/5 to-transparent border-b border-white/5">
+              <div className="flex items-center justify-between px-3 py-2 border-b border-line-dark">
                 <div className="flex items-center gap-2">
-                  <div className={`w-2 h-2 rounded-full ${statusFilter === "attention" ? "bg-red-400" : statusFilter === "passed" ? "bg-emerald-400" : "bg-amber-400"}`} />
-                  <span className="text-xs font-medium text-white/80">
+                  <div className={`w-2 h-2 rounded-full ${statusFilter === "attention" ? "bg-danger" : statusFilter === "passed" ? "bg-verdant" : "bg-bone-3"}`} />
+                  <span className="text-xs font-medium text-bone-2">
                     {statusFilter === "attention" ? "Attention" : statusFilter === "passed" ? "Passed" : "All"}
                   </span>
-                  <span className="text-[10px] text-white/40">({totalCount})</span>
+                  <span className="text-[11px] text-bone-2">({totalCount})</span>
                 </div>
                 {/* Compact pagination */}
                 {totalCount > 0 && (
@@ -644,30 +658,30 @@ export function EquipmentInspectionControlCenter({
                       onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
                       disabled={currentPage === 1}
                       aria-label="Previous page"
-                      className="tap-44 relative p-1 rounded text-white/40 hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                      className="tap-44 relative p-1 rounded-none text-bone-2 hover:text-bone hover:bg-surface-2 disabled:opacity-30 disabled:cursor-not-allowed transition-colors min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                     </button>
-                    <span className="text-[10px] text-white/50 min-w-[40px] text-center">
+                    <span className="text-[11px] text-bone-2 min-w-[40px] text-center">
                       {currentPage}/{totalPages}
                     </span>
                     <button
                       onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
                       disabled={currentPage === totalPages}
                       aria-label="Next page"
-                      className="tap-44 relative p-1 rounded text-white/40 hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                      className="tap-44 relative p-1 rounded-none text-bone-2 hover:text-bone hover:bg-surface-2 disabled:opacity-30 disabled:cursor-not-allowed transition-colors min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border-dashed disabled:opacity-50"
                     >
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 )}
               </div>
-              
+
               {/* Scrollable list - compact */}
-              <div className="max-h-[500px] overflow-y-auto flex-1 divide-y divide-white/[0.03]">
+              <div className="max-h-[500px] overflow-y-auto flex-1 divide-y divide-line-dark">
                 {paginatedInspections.length === 0 ? (
-                  <div className="p-4 text-center text-white/50">
-                    <ClipboardList className="w-8 h-8 text-white/20 mx-auto mb-2" />
+                  <div className="p-4 text-center text-bone-2">
+                    <ClipboardList className="w-8 h-8 text-bone-2 mx-auto mb-2" />
                     <p className="text-xs">No matches found</p>
                   </div>
                 ) : (
@@ -684,38 +698,38 @@ export function EquipmentInspectionControlCenter({
                         initial="hidden"
                         animate="visible"
                         onClick={() => setSelectedId(inspection.id)}
-                        className={`w-full text-left px-3 py-2.5 transition-all duration-150 flex items-center gap-2.5 group ${
+                        className={`min-h-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ember w-full text-left px-3 py-2.5 transition-colors duration-150 flex items-center gap-2.5 group ${
                           isSelected
-                            ? "bg-gradient-to-r from-amber-500/20 to-amber-500/5 border-l-2 border-l-amber-500"
-                            : "border-l-2 border-l-transparent hover:bg-white/[0.03]"
+                            ? "border border-ember bg-ember/10 text-ember"
+                            : "border border-transparent text-bone hover:bg-surface-2"
                         }`}
                       >
                         {/* Status indicator dot */}
                         <div className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                          hasFailures ? "bg-red-400" : "bg-emerald-400"
+                          hasFailures ? "bg-danger" : "bg-verdant"
                         }`} />
-                        
+
                         {/* Content */}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-medium text-sm text-white truncate">
+                            <span className="font-medium text-sm text-inherit truncate">
                               {inspection.equipment_number || "N/A"}
                             </span>
-                            <span className="text-[10px] text-white/40 truncate">
+                            <span className="text-[11px] text-bone-2 truncate">
                               {inspection.equipment_type || ""}
                             </span>
                             {hasFix && (
-                              <span className="inline-flex items-center px-1.5 py-0.5 bg-amber-500/20 border border-amber-500/30 rounded text-[9px] text-amber-300 font-medium">
+                              <span className="inline-flex items-center px-1.5 py-0.5 bg-surface-2 border border-line-dark rounded-none text-[11px] text-bone-2 font-medium">
                                 Fixed
                               </span>
                             )}
                           </div>
                           <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-[11px] text-white/50 truncate">
+                            <span className="text-[11px] text-bone-2 truncate">
                               {inspection.submitted_by || "Unknown"}
                             </span>
-                            <span className="text-[10px] text-white/30">•</span>
-                            <span className="text-[10px] text-white/40">
+                            <span className="text-[11px] text-bone-2">•</span>
+                            <span className="text-[11px] text-bone-2">
                               {new Date(inspection.created_at).toLocaleDateString("en-US", {
                                 month: "short",
                                 day: "numeric",
@@ -723,10 +737,10 @@ export function EquipmentInspectionControlCenter({
                             </span>
                           </div>
                         </div>
-                        
+
                         {/* Arrow */}
-                        <ChevronRight className={`w-4 h-4 transition-all flex-shrink-0 ${
-                          isSelected ? "text-amber-500" : "text-white/20 group-hover:text-white/40"
+                        <ChevronRight className={`w-4 h-4 transition-colors flex-shrink-0 ${
+                          isSelected ? "text-ember" : "text-bone-2 group-hover:text-bone-2"
                         }`} />
                       </motion.button>
                     );
@@ -736,21 +750,21 @@ export function EquipmentInspectionControlCenter({
             </div>
 
             {/* Detail Panel - Compact */}
-            <div className="lg:col-span-2">
+            <div className="min-w-0">
               <AnimatePresence mode="wait">
                 {!selectedInspection ? (
                   <motion.div
                     key="empty-state"
                     {...(prefersReducedMotion ? detailTransitionReduced : detailTransition)}
-                    className="h-full min-h-[300px] rounded-xl border border-white/5 bg-[#040605] p-6 flex flex-col items-center justify-center text-center"
+                    className="h-full min-h-[300px] rounded-none border border-line-dark bg-surface-1 p-6 flex flex-col items-center justify-center text-center"
                   >
-                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 mb-3">
-                      <ClipboardList className="w-5 h-5 text-amber-400/70" />
+                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-none bg-surface-2 border border-line-dark mb-3">
+                      <ClipboardList className="w-5 h-5 text-bone-2" />
                     </div>
-                    <p className="text-sm font-medium text-white/80 mb-0.5">
+                    <p className="text-sm font-medium text-bone-2 mb-0.5">
                       Select an inspection
                     </p>
-                    <p className="text-xs text-white/40">
+                    <p className="text-xs text-bone-2">
                       Choose a record to view details
                     </p>
                   </motion.div>
@@ -761,37 +775,38 @@ export function EquipmentInspectionControlCenter({
                     className="space-y-3"
                   >
                     {/* Inspection Summary Card - Compact */}
-                    <div className="rounded-xl border border-white/10 bg-[#040605] overflow-hidden">
+                    <div className="relative overflow-hidden border border-line-dark bg-surface-1">
+                      <FrameTicks />
                       {/* Compact header */}
-                      <div className="bg-gradient-to-r from-amber-500/8 to-transparent border-b border-white/5 px-4 py-3">
-                        <div className="flex items-center justify-between gap-3">
+                      <div className="border-b border-line-dark px-4 py-3">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-500/20 to-amber-600/10 border border-amber-500/20 flex items-center justify-center flex-shrink-0">
-                              <Wrench className="w-5 h-5 text-amber-400" />
+                            <div className="w-10 h-10 rounded-none border border-line-dark flex items-center justify-center flex-shrink-0">
+                              <Wrench className="w-5 h-5 text-bone-2" />
                             </div>
                             <div className="min-w-0">
-                              <h3 className="text-base font-semibold text-white truncate">
+                              <h3 className="text-base font-semibold text-bone truncate">
                                 {selectedInspection.equipment_number || "Unknown"}
                               </h3>
-                              <div className="flex items-center gap-2 text-xs text-white/50">
+                              <div className="flex items-center gap-2 text-xs text-bone-2">
                                 <span>{selectedInspection.equipment_type || "Equipment"}</span>
-                                <span className="text-white/20">•</span>
+                                <span className="text-bone-2">•</span>
                                 <span>{formatDate(selectedInspection.inspection_date)}</span>
                               </div>
                             </div>
                           </div>
                           <div className="flex items-center gap-2 flex-shrink-0">
                             {selectedInspection.mechanic_fixes && (
-                              <span className="inline-flex items-center gap-1 px-2 py-1 bg-amber-500/15 border border-amber-500/25 rounded text-[10px] font-medium text-amber-300">
+                              <span className="inline-flex items-center gap-1 px-2 py-1 bg-surface-2 border border-line-dark rounded-none text-[11px] font-medium text-bone-2">
                                 <Wrench className="w-3 h-3" />
                                 Fixed
                               </span>
                             )}
                             <span
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium ${
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-none text-xs font-medium ${
                                 inspectionHasFailures(selectedInspection)
-                                  ? "bg-red-500/15 text-red-300 border border-red-500/25"
-                                  : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
+                                  ? "bg-danger/10 text-danger border border-danger/40"
+                                  : "bg-surface-1 text-bone border border-line-dark"
                               }`}
                             >
                               {inspectionHasFailures(selectedInspection) ? (
@@ -811,16 +826,16 @@ export function EquipmentInspectionControlCenter({
                       </div>
 
                       {/* Card Body - Compact */}
-                      <div className="px-4 py-4 space-y-4">
+                      <div className="space-y-4 bg-paper px-4 py-4 text-ink">
                         {/* Quick summary row */}
                         <div className="grid gap-2 sm:grid-cols-2">
-                          <div className="rounded-lg border border-white/5 bg-white/[0.02] p-2.5">
-                            <div className="text-[10px] uppercase text-white/30 mb-1 font-mono font-medium tracking-[0.14em]">Submitted by</div>
-                            <p className="text-xs text-white/70">{selectedInspection.submitted_by || "Unknown"}</p>
+                          <div className="rounded-none border border-line-light bg-paper p-2.5">
+                            <div className="text-[11px] uppercase text-ink-2 mb-1 font-mono font-medium tracking-[0.14em]">Submitted by</div>
+                            <p className="text-xs text-ink-2">{selectedInspection.submitted_by || "Unknown"}</p>
                           </div>
-                          <div className="rounded-lg border border-white/5 bg-white/[0.02] p-2.5">
-                            <div className="text-[10px] uppercase text-white/30 mb-1 font-mono font-medium tracking-[0.14em]">Notes</div>
-                            <p className="text-xs text-white/60 line-clamp-2">
+                          <div className="rounded-none border border-line-light bg-paper p-2.5">
+                            <div className="text-[11px] uppercase text-ink-2 mb-1 font-mono font-medium tracking-[0.14em]">Notes</div>
+                            <p className="text-xs text-ink-2 line-clamp-2">
                               {selectedInspection.notes?.trim() || "No notes"}
                             </p>
                           </div>
@@ -828,26 +843,26 @@ export function EquipmentInspectionControlCenter({
 
                         {/* Checklists - Collapsible */}
                         <details className="group" open>
-                          <summary className="flex items-center justify-between cursor-pointer py-2 text-xs font-medium text-white/60 hover:text-white/80 transition-colors">
+                          <summary className="flex items-center justify-between cursor-pointer py-2 text-xs font-medium text-ink-2 hover:text-ink-2 transition-colors min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border disabled:border-dashed disabled:border-line-light">
                             <span className="flex items-center gap-1.5">
-                              <ClipboardCheck className="w-3.5 h-3.5 text-amber-400/70" />
+                              <ClipboardCheck className="w-3.5 h-3.5 text-ink-2" />
                               Checklists
                             </span>
-                            <ChevronRight className="w-3.5 h-3.5 transition-transform group-open:rotate-90" />
+                            <ChevronRight className="w-3.5 h-3.5 transition-transform group-open:" />
                           </summary>
                           <div className="grid gap-2 sm:grid-cols-2 pt-2">
                             {/* General Checklist */}
-                            <div className="rounded-lg border border-white/5 bg-white/[0.02] p-2.5">
-                              <div className="text-[10px] uppercase text-white/30 mb-2 font-mono font-medium tracking-[0.14em]">General</div>
+                            <div className="rounded-none border border-line-light bg-paper p-2.5">
+                              <div className="text-[11px] uppercase text-ink-2 mb-2 font-mono font-medium tracking-[0.14em]">General</div>
                               <div className="max-h-48 overflow-y-auto space-y-0.5">
                                 {GENERAL_ITEMS.map((item) => {
                                   const value = selectedInspection.general_checklist?.[item.id];
                                   const status = value === "P" ? "pass" : value === "F" ? "fail" : value === "N/A" ? "na" : "pending";
                                   return (
-                                    <div key={item.id} className="flex items-center justify-between py-1 text-[11px] text-white/60 gap-2">
+                                    <div key={item.id} className="flex items-center justify-between py-1 text-[11px] text-ink-2 gap-2">
                                       <span className="truncate">{item.label}</span>
                                       <span className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                                        status === "pass" ? "bg-emerald-400" : status === "fail" ? "bg-red-400" : status === "na" ? "bg-amber-400" : "bg-white/20"
+                                        status === "pass" ? "bg-verdant" : status === "fail" ? "bg-danger" : status === "na" ? "bg-amber" : "bg-bone-3"
                                       }`} />
                                     </div>
                                   );
@@ -856,20 +871,20 @@ export function EquipmentInspectionControlCenter({
                             </div>
 
                             {/* Template-specific Checklist */}
-                            <div className="rounded-lg border border-white/5 bg-white/[0.02] p-2.5">
-                              <div className="text-[10px] uppercase text-white/30 mb-2 font-mono font-medium tracking-[0.14em]">Template</div>
+                            <div className="rounded-none border border-line-light bg-paper p-2.5">
+                              <div className="text-[11px] uppercase text-ink-2 mb-2 font-mono font-medium tracking-[0.14em]">Template</div>
                               {getSpecificItems(selectedInspection.template).length === 0 ? (
-                                <p className="text-[11px] text-white/40">No template</p>
+                                <p className="text-[11px] text-ink-2">No template</p>
                               ) : (
                                 <div className="max-h-48 overflow-y-auto space-y-0.5">
                                   {getSpecificItems(selectedInspection.template).map((item) => {
                                     const value = selectedInspection.specific_checklist?.[item.id];
                                     const status = value === "P" ? "pass" : value === "F" ? "fail" : value === "N/A" ? "na" : "pending";
                                     return (
-                                      <div key={item.id} className="flex items-center justify-between py-1 text-[11px] text-white/60 gap-2">
+                                      <div key={item.id} className="flex items-center justify-between py-1 text-[11px] text-ink-2 gap-2">
                                         <span className="truncate">{item.label}</span>
                                         <span className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                                          status === "pass" ? "bg-emerald-400" : status === "fail" ? "bg-red-400" : status === "na" ? "bg-amber-400" : "bg-white/20"
+                                          status === "pass" ? "bg-verdant" : status === "fail" ? "bg-danger" : status === "na" ? "bg-amber" : "bg-bone-3"
                                         }`} />
                                       </div>
                                     );
@@ -884,18 +899,18 @@ export function EquipmentInspectionControlCenter({
                         {selectedInspection.loto_required && (
                           selectedInspection.loto_data
                             ? <LOTOSection value={selectedInspection.loto_data} onChange={() => {}} disabled />
-                            : <p role="alert" className="text-sm text-amber-200">Lockout/tagout required; no details recorded.</p>
+                            : <p role="alert" className="text-sm text-ink-2">Lockout/tagout required; no details recorded.</p>
                         )}
                         <details className="group">
-                          <summary className="flex items-center justify-between cursor-pointer py-2 text-xs font-medium text-white/60 hover:text-white/80 transition-colors">
+                          <summary className="flex items-center justify-between cursor-pointer py-2 text-xs font-medium text-ink-2 hover:text-ink-2 transition-colors min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:border disabled:border-dashed disabled:border-line-light">
                             <span className="flex items-center gap-1.5">
-                              <Camera className="w-3.5 h-3.5 text-amber-400/70" />
+                              <Camera className="w-3.5 h-3.5 text-ink-2" />
                               Photos ({photoEntries.length})
                             </span>
-                            <ChevronRight className="w-3.5 h-3.5 transition-transform group-open:rotate-90" />
+                            <ChevronRight className="w-3.5 h-3.5 transition-transform group-open:" />
                           </summary>
                           {photoEntries.length === 0 ? (
-                            <p className="text-[11px] text-white/40 pt-1">No photos uploaded</p>
+                            <p className="text-[11px] text-ink-2 pt-1">No photos uploaded</p>
                           ) : (
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
                               {photoEntries.map((photo) => (
@@ -904,10 +919,10 @@ export function EquipmentInspectionControlCenter({
                                   href={photo.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="group/img block rounded-lg border border-white/5 bg-black/30 overflow-hidden transition-all hover:border-amber-500/30"
+                                  className="group/img block rounded-none border border-line-light bg-paper overflow-hidden transition-colors hover:border-line-light"
                                 >
-                                  <img loading="lazy" src={photo.url} alt={photo.label} className="h-16 w-full object-cover transition-transform duration-200 group-hover/img:scale-105" />
-                                  <div className="px-1.5 py-1 text-[9px] text-white/40 truncate">{photo.label}</div>
+                                  <img loading="lazy" src={photo.url} alt={photo.label} className="h-16 w-full object-cover transition-transform duration-200" />
+                                  <div className="px-1.5 py-1 text-[11px] text-ink-2 truncate">{photo.label}</div>
                                 </a>
                               ))}
                             </div>
@@ -917,40 +932,41 @@ export function EquipmentInspectionControlCenter({
                     </div>
 
                     {/* Mechanic Fix Log - Compact */}
-                    <div className="rounded-xl border border-amber-500/20 bg-gradient-to-br from-amber-950/30 to-[#040605] overflow-hidden">
-                      <div className="flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-amber-500/10 to-transparent border-b border-amber-500/10">
+                    <div className="relative overflow-hidden border border-line-dark bg-surface-1">
+                      <FrameTicks />
+                      <div className="flex items-center justify-between px-4 py-2.5 border-b border-line-dark">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center">
-                            <Wrench className="w-3.5 h-3.5 text-amber-400" />
+                          <div className="w-7 h-7 rounded-none bg-surface-2 border border-line-dark flex items-center justify-center">
+                            <Wrench className="w-3.5 h-3.5 text-bone-2" />
                           </div>
-                          <span className="text-sm font-medium text-white">Record Fix</span>
+                          <h2 className="type-novel text-lg text-bone">Record <span className="type-editorial italic">Fix</span></h2>
                         </div>
                         {selectedInspection.last_mechanic_updated_at && (
-                          <span className="text-[10px] text-white/40">
+                          <span className="text-[11px] text-bone-2">
                             Updated {new Date(selectedInspection.last_mechanic_updated_at).toLocaleDateString()}
                           </span>
                         )}
                       </div>
 
-                      <div className="px-4 py-3 space-y-3">
+                      <div className="space-y-3 bg-paper px-4 py-4 text-ink">
                         <textarea
                           value={mechanicNotes}
                           onChange={(e) => setMechanicNotes(e.target.value)}
                           rows={2}
                           placeholder="Describe the fix, parts used, or follow-up needed..."
-                          className="w-full bg-black/30 border border-white/10 text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/50 transition-all resize-none"
+                          className="w-full px-3 py-2 resize-none min-h-11 min-w-0 rounded-none border border-line-light bg-paper text-ink placeholder:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-50 text-sm"
                         />
 
                         <AnimatePresence>
                           {saveMessage && (
                             <motion.div
-                              initial={{ opacity: 0, y: -5 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: -5 }}
-                              className={`rounded-lg px-3 py-2 text-xs font-medium ${
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              className={`rounded-none px-3 py-2 text-xs font-medium ${
                                 saveMessage.includes("✅")
-                                  ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-300"
-                                  : "bg-red-500/10 border border-red-500/20 text-red-300"
+                                  ? "bg-paper border border-line-light text-ink-2"
+                                  : "bg-danger/10 border border-danger/40 text-danger"
                               }`}
                             >
                               {saveMessage}
@@ -962,11 +978,11 @@ export function EquipmentInspectionControlCenter({
                           type="button"
                           onClick={handleSaveFix}
                           disabled={savingFix}
-                          className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-lg hover:shadow-amber-500/20"
+                          className="w-full min-h-11 inline-flex items-center justify-center gap-2 border border-ember bg-ember px-5 py-3 text-sm font-semibold text-void hover:bg-ember/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-light disabled:bg-paper disabled:text-ink-2"
                         >
                           {savingFix ? (
                             <>
-                              <Loader2 className="w-4 h-4 animate-spin" />
+                              <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                               Saving...
                             </>
                           ) : (
